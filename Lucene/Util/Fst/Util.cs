@@ -729,7 +729,7 @@ public sealed class Util
     /// <summary>
     /// Just maps each UTF16 unit (char) to the ints in an IntsRef.
     /// </summary>
-    public static IntsRef ToUTF16(ICharSequence s, IntsRefBuilder scratch)
+    public static IntsRef ToUTF16(string s, IntsRefBuilder scratch)
     {
         int charLimit = s.Length;
         scratch.SetLength(charLimit);

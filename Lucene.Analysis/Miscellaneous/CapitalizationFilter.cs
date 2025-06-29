@@ -29,11 +29,11 @@ public sealed class CapitalizationFilter : TokenFilter
     private readonly bool onlyFirstWord;
     private readonly CharArraySet keep;
     private readonly bool forceFirstLetter;
-    private readonly Collection<char[]> okPrefix;
+    private readonly ICollection<char[]> okPrefix;
     private readonly int minWordLength;
     private readonly int maxWordCount;
     private readonly int maxTokenLength;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Creates a CapitalizationFilter with the default parameters.
     /// 
@@ -59,8 +59,9 @@ public sealed class CapitalizationFilter : TokenFilter
     /// <param name = "maxWordCount">if the token contains more then maxWordCount words, the capitalization is
     ///     assumed to be correct.</param>
     /// <param name = "maxTokenLength">???</param>
-    public CapitalizationFilter(TokenStream @in, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, Collection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength) : base(@in)
+    public CapitalizationFilter(TokenStream @in, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         this.onlyFirstWord = onlyFirstWord;
         this.keep = keep;
         this.forceFirstLetter = forceFirstLetter;
@@ -90,7 +91,7 @@ public sealed class CapitalizationFilter : TokenFilter
         if (!input.IncrementToken())
             return false;
         char[] termBuffer = termAtt.Buffer();
-        int termBufferLength = termAtt.length();
+        int termBufferLength = termAtt.Length;
         char[] backup = null;
         if (maxWordCount < DEFAULT_MAX_WORD_COUNT)
         {
@@ -144,7 +145,7 @@ public sealed class CapitalizationFilter : TokenFilter
         {
             for (int i = 0; i < length; i++)
             {
-                buffer[offset + i] = Character.ToLowerCase(buffer[offset + i]);
+                buffer[offset + i] = char.ToLower(buffer[offset + i]);
             }
 
             return;
@@ -154,7 +155,7 @@ public sealed class CapitalizationFilter : TokenFilter
         {
             if (wordCount == 0 && forceFirstLetter)
             {
-                buffer[offset] = Character.ToUpperCase(buffer[offset]);
+                buffer[offset] = char.ToUpper(buffer[offset]);
             }
 
             return;
@@ -194,10 +195,10 @@ public sealed class CapitalizationFilter : TokenFilter
         /*char[] chars = w.toCharArray();
          StringBuilder word = new StringBuilder( w.length() );
          word.append( Character.toUpperCase( chars[0] ) );*/
-        buffer[offset] = Character.ToUpperCase(buffer[offset]);
+        buffer[offset] = char.ToUpper(buffer[offset]);
         for (int i = 1; i < length; i++)
         {
-            buffer[offset + i] = Character.ToLowerCase(buffer[offset + i]);
+            buffer[offset + i] = char.ToLower(buffer[offset + i]);
         } // return word.toString();
     }
 }

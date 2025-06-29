@@ -62,7 +62,7 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", "bogusArg", "bogusValue");
         }));
@@ -79,7 +79,7 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNonPositivePrefixLengthArgument()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "-5");
         }));

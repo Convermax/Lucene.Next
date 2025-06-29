@@ -204,7 +204,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof", 1, 1, 100, false);
         AssertTokenStreamContents(ts, hashes, new int[] { 0 }, new int[] { 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE }, new int[] { 1 }, new int[] { 1 }, 24, 0, null, true, null);
         ts = CreateTokenStream(5, "woof woof woof woof woof", 2, 1, 1, false);
-        AssertTokenStreamContents(ts, new string[] { new string (new char[] { 0, 0, 8449, 54077, 64133, 32857, 8605, 41409 }), new string (new char[] { 0, 1, 16887, 58164, 39536, 14926, 6529, 17276 }) }, new int[] { 0, 0 }, new int[] { 24, 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 24, 0, null, true, null);
+        AssertTokenStreamContents(ts, new string[] { new string (new char[] { (char)0, (char)0, (char)8449, (char)54077, (char)64133, (char)32857, (char)8605, (char)41409 }), new string (new char[] { (char)0, (char)1, (char)16887, (char)58164, (char)39536, (char)14926, (char)6529, (char)17276 }) }, new int[] { 0, 0 }, new int[] { 24, 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 24, 0, null, true, null);
     }
 
     public virtual void TestTokenStream1()
@@ -212,7 +212,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         string[] hashes = new string[]
         {
             "℁팽徭聙↝ꇁ홱杯",
-            new string (new char[] { 36347, 63457, 43013, 56843, 52284, 34231, 57934, 42302 })
+            new string (new char[] { (char)36347, (char)63457, (char)43013, (char)56843, (char)52284, (char)34231, (char)57934, (char)42302 })
         };
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof" + " " + "woof woof woof woof puff", 1, 1, 100, false);
         AssertTokenStreamContents(ts, hashes, new int[] { 0, 0 }, new int[] { 49, 49 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 49, 0, null, true, null);
@@ -220,12 +220,12 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
 
     private List<string> GetTokens(TokenStream ts)
     {
-        List<string> tokens = new List();
+        List<string> tokens = new List<string>();
         ts.Reset();
         while (ts.IncrementToken())
         {
-            CharTermAttribute termAttribute = ts.GetAttribute(typeof(CharTermAttribute));
-            string token = new string (termAttribute.Buffer(), 0, termAttribute.length());
+            CharTermAttribute termAttribute = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            string token = new string (termAttribute.Buffer(), 0, termAttribute.Length);
             tokens.Add(token);
         }
 
@@ -272,7 +272,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         tokens = GetTokens(ts);
         ts.Dispose();
         AssertEquals(100, tokens.Count);
-        HashSet<string> set = new HashSet(tokens);
+        HashSet<string> set = new HashSet<string>(tokens);
         AssertEquals(2, set.Count);
         bool rolled = false;
         string first = null;
@@ -316,7 +316,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
     public static TokenStream CreateTokenStream(int shingleSize, string shingles, int hashCount, int bucketCount, int hashSetSize, bool withRotation)
     {
         Tokenizer tokenizer = CreateMockShingleTokenizer(shingleSize, shingles);
-        Dictionary<string, string> lshffargs = new Dictionary();
+        Dictionary<string, string> lshffargs = new Dictionary<string, string>();
         lshffargs.Put("hashCount", "" + hashCount);
         lshffargs.Put("bucketCount", "" + bucketCount);
         lshffargs.Put("hashSetSize", "" + hashSetSize);

@@ -46,7 +46,7 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
 
     public virtual void TestMissingParam()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("LimitTokenPosition");
         }));
@@ -79,7 +79,7 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("LimitTokenPosition", "maxTokenPosition", "3", "bogusArg", "bogusValue");
         }));

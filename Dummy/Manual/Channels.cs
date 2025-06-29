@@ -8,6 +8,11 @@ namespace System;
 
 public class Channels
 {
+    public static T NewChannel<T>(Stream dictIS)
+    {
+        throw new NotImplementedException();
+    }
+
     public static Stream? NewInputStream(SeekableByteChannel channel)
     {
         throw new NotImplementedException();

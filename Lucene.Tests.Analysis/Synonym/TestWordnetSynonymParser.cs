@@ -46,7 +46,7 @@ public class TestWordnetSynonymParser : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, false));

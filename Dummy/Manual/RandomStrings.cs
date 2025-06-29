@@ -294,4 +294,9 @@ public class RandomStrings
         }
         return CodePointsToString(codepoints, actual);
     }
+
+    public static string RandomAsciiLettersOfLengthBetween(Random random, int length1, int length2)
+    {
+        throw new NotImplementedException();
+    }
 }

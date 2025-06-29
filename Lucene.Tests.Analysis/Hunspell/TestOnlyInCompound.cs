@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestOnlyInCompound : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestOnlyInCompound()
     {
         Init("onlyincompound.aff", "onlyincompound.dic");
     }

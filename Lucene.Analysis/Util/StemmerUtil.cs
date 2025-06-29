@@ -38,7 +38,7 @@ public class StemmerUtil
     /// <returns>true if <code>s</code> starts with <code>prefix</code></returns>
     public static bool StartsWith(char[] s, int len, string prefix)
     {
-        int prefixLen = prefix.Length();
+        int prefixLen = prefix.Length;
         if (prefixLen > len)
             return false;
         for (int i = 0; i < prefixLen; i++)
@@ -56,7 +56,7 @@ public class StemmerUtil
     /// <returns>true if <code>s</code> ends with <code>suffix</code></returns>
     public static bool EndsWith(char[] s, int len, string suffix)
     {
-        int suffixLen = suffix.Length();
+        int suffixLen = suffix.Length;
         if (suffixLen > len)
             return false;
         for (int i = suffixLen - 1; i >= 0; i--)

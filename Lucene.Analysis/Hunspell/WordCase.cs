@@ -42,62 +42,79 @@ internal enum WordCase
     /// e.g "-" or "/" or "42"
     /// </summary>
     NEUTRAL
-// --------------------
-// TODO enum body members
-// static WordCase caseOf(char[] word, int length) {
-//     CharCase startCase = charCase(word[0]);
-//     boolean seenUpper = false;
-//     boolean seenLower = false;
-//     for (int i = 1; i < length; i++) {
-//         CharCase cc = charCase(word[i]);
-//         seenUpper = seenUpper || cc == CharCase.UPPER;
-//         seenLower = seenLower || cc == CharCase.LOWER;
-//         if (seenUpper && seenLower)
-//             break;
-//     }
-//     return get(startCase, seenUpper, seenLower);
-// }
-// static WordCase caseOf(ICharSequence word) {
-//     return caseOf(word, word.length());
-// }
-// static WordCase caseOf(ICharSequence word, int length) {
-//     CharCase startCase = charCase(word.charAt(0));
-//     boolean seenUpper = false;
-//     boolean seenLower = false;
-//     for (int i = 1; i < length; i++) {
-//         CharCase cc = charCase(word.charAt(i));
-//         seenUpper = seenUpper || cc == CharCase.UPPER;
-//         seenLower = seenLower || cc == CharCase.LOWER;
-//         if (seenUpper && seenLower)
-//             break;
-//     }
-//     return get(startCase, seenUpper, seenLower);
-// }
-// private static WordCase get(CharCase startCase, boolean seenUpper, boolean seenLower) {
-//     if (seenLower && seenUpper)
-//         return MIXED;
-//     switch(startCase) {
-//         case LOWER:
-//             return seenUpper ? MIXED : LOWER;
-//         case UPPER:
-//             return !seenLower ? UPPER : TITLE;
-//         case NEUTRAL:
-//         default:
-//             return seenLower ? LOWER : seenUpper ? UPPER : NEUTRAL;
-//     }
-// }
-// private static CharCase charCase(char c) {
-//     if (Character.isUpperCase(c)) {
-//         return CharCase.UPPER;
-//     }
-//     if (Character.isLowerCase(c) && Character.toUpperCase(c) != c) {
-//         return CharCase.LOWER;
-//     }
-//     return CharCase.NEUTRAL;
-// }
-// private enum CharCase {
-// 
-//     UPPER, LOWER, NEUTRAL
-// }
-// --------------------
+}
+
+public static class WordCaseUtils
+{
+    internal static WordCase CaseOf(char[] word, int length)
+    {
+        CharCase startCase = ToCharCase(word[0]);
+        bool seenUpper = false;
+        bool seenLower = false;
+        for (int i = 1; i < length; i++)
+        {
+            CharCase cc = ToCharCase(word[i]);
+            seenUpper = seenUpper || cc == CharCase.UPPER;
+            seenLower = seenLower || cc == CharCase.LOWER;
+            if (seenUpper && seenLower)
+                break;
+        }
+        return Get(startCase, seenUpper, seenLower);
+    }
+    private static WordCase Get(CharCase startCase, bool seenUpper, bool seenLower)
+    {
+        if (seenLower && seenUpper)
+            return WordCase.MIXED;
+        switch (startCase)
+        {
+            case CharCase.LOWER:
+                return seenUpper ? WordCase.MIXED : WordCase.LOWER;
+            case CharCase.UPPER:
+                return !seenLower ? WordCase.UPPER : WordCase.TITLE;
+            case CharCase.NEUTRAL:
+            default:
+                return seenLower ? WordCase.LOWER : seenUpper ? WordCase.UPPER : WordCase.NEUTRAL;
+        }
+    }
+    internal static WordCase CaseOf(ICharSequence word)
+    {
+        return CaseOf(word, word.Length);
+    }
+    internal static WordCase CaseOf(string word)
+    {
+        return CaseOf(word.AsCharSequence(), word.Length);
+    }
+    internal static WordCase CaseOf(ICharSequence word, int length)
+    {
+        CharCase startCase = ToCharCase(word.CharAt(0));
+        bool seenUpper = false;
+        bool seenLower = false;
+        for (int i = 1; i < length; i++)
+        {
+            CharCase cc = ToCharCase(word.CharAt(i));
+            seenUpper = seenUpper || cc == CharCase.UPPER;
+            seenLower = seenLower || cc == CharCase.LOWER;
+            if (seenUpper && seenLower)
+                break;
+        }
+        return Get(startCase, seenUpper, seenLower);
+    }
+    private static CharCase ToCharCase(char c)
+    {
+        if (Char.IsUpper(c))
+        {
+            return CharCase.UPPER;
+        }
+        if (Character.IsLower(c) && Character.ToUpper(c) != c)
+        {
+            return CharCase.LOWER;
+        }
+        return CharCase.NEUTRAL;
+    }
+    private enum CharCase
+    {
+
+        UPPER, LOWER, NEUTRAL
+    }
+
 }

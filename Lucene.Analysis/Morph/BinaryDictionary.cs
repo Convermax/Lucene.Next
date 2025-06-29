@@ -23,16 +23,20 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Morph;
-public abstract class BinaryDictionary<T> : Dictionary<T>
+public abstract class BinaryDictionary
 {
     public static readonly string DICT_FILENAME_SUFFIX = "$buffer.dat";
     public static readonly string TARGETMAP_FILENAME_SUFFIX = "$targetMap.dat";
     public static readonly string POSDICT_FILENAME_SUFFIX = "$posDict.dat";
+}
+public abstract class BinaryDictionary<T> : Dictionary<T>
+    where T : MorphData
+{
     private readonly int[] targetMapOffsets, targetMap;
     protected readonly ByteBuffer buffer;
     protected BinaryDictionary(IOSupplier<System.IO.Stream> targetMapResource, IOSupplier<System.IO.Stream> dictResource, string targetMapCodecHeader, string dictCodecHeader, int dictCodecVersion)
     {
-        using (System.IO.Stream mapIS = new System.IO.BufferedStream(targetMapResource.Get()))
+        using (System.IO.Stream mapIS = new System.IO.BufferedStream(targetMapResource()))
         {
             Lucene.Store.DataInput @in = new InputStreamDataInput(mapIS);
             CodecUtil.CheckHeader(@in, targetMapCodecHeader, dictCodecVersion, dictCodecVersion);
@@ -42,13 +46,13 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
         }
 
         // no buffering here, as we load in one large buffer
-        using (System.IO.Stream dictIS = dictResource.Get())
+        using (System.IO.Stream dictIS = dictResource())
         {
             Lucene.Store.DataInput @in = new InputStreamDataInput(dictIS);
             CodecUtil.CheckHeader(@in, dictCodecHeader, dictCodecVersion, dictCodecVersion);
             int size = @in.ReadVInt();
-            ByteBuffer tmpBuffer = ByteBuffer.AllocateDirect(size);
-            ReadableByteChannel channel = Channels.NewChannel(dictIS);
+            ByteBuffer tmpBuffer = ByteBuffer.Allocate(size);
+            ReadableByteChannel channel = Channels.NewChannel<ReadableByteChannel>(dictIS);
             int read = channel.Read(tmpBuffer);
             if (read != size)
             {

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Hu;
 internal class HungarianLightStemmer
@@ -89,6 +90,7 @@ internal class HungarianLightStemmer
                 case 'e':
                     if (s[len - 2] == s[len - 3] && !IsVowel(s[len - 2]))
                         return len - 2;
+                break;
             }
         }
 
@@ -155,6 +157,7 @@ internal class HungarianLightStemmer
                 case 'e':
                     if (len > 4)
                         return len - 2;
+                    goto default;
                 default:
                     return len - 1;
                     break;

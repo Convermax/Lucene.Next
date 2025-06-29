@@ -96,11 +96,11 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     private int bufferedPos;
     // holds text for each buffered part, or null if it's a simple slice of the original term
     private char[][] bufferedTermParts = new char[4][];
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttribute = AddAttribute(typeof(KeywordAttribute));
-    private readonly OffsetAttribute offsetAttribute = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncAttribute = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAttribute = AddAttribute(typeof(PositionLengthAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly KeywordAttribute keywordAttribute;
+    private readonly OffsetAttribute offsetAttribute;
+    private readonly PositionIncrementAttribute posIncAttribute;
+    private readonly PositionLengthAttribute posLenAttribute;
     // used for iterating word delimiter breaks
     private readonly WordDelimiterIterator iterator;
     // used for concatenating runs of similar typed subwords (word,number)
@@ -130,6 +130,11 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// <param name = "protWords">If not null is the set of tokens to protect from being delimited</param>
     public WordDelimiterGraphFilter(TokenStream @in, bool adjustInternalOffsets, byte[] charTypeTable, int configurationFlags, CharArraySet protWords) : base(@in)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         if ((configurationFlags & ~(GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_WORDS | CATENATE_NUMBERS | CATENATE_ALL | PRESERVE_ORIGINAL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE | IGNORE_KEYWORDS)) != 0)
         {
             throw new ArgumentException("flags contains unrecognized flag: " + configurationFlags);
@@ -274,7 +279,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
                     return true;
                 }
 
-                int termLength = termAttribute.length();
+                int termLength = termAttribute.Length;
                 char[] termBuffer = termAttribute.Buffer();
                 accumPosInc += posIncAttribute.GetPositionIncrement();
                 // iterate & cache all word parts up front:
@@ -372,7 +377,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             // smaller start offset
             int iOff = this.pclass.bufferedParts[4 * i + 2];
             int jOff = this.pclass.bufferedParts[4 * j + 2];
-            int cmp = Integer.Compare(iOff, jOff);
+            int cmp = iOff.CompareTo(jOff);
             if (cmp != 0)
             {
                 return cmp;
@@ -381,7 +386,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             // longer end offset
             iOff = this.pclass.bufferedParts[4 * i + 3];
             jOff = this.pclass.bufferedParts[4 * j + 3];
-            return Integer.Compare(jOff, iOff);
+            return jOff.CompareTo(iOff);
         }
 
         protected override void Swap(int i, int j)
@@ -456,7 +461,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// </summary>
     private void SaveState()
     {
-        savedTermLength = termAttribute.length();
+        savedTermLength = termAttribute.Length;
         savedStartOffset = offsetAttribute.StartOffset();
         savedEndOffset = offsetAttribute.EndOffset();
         savedState = CaptureState();
@@ -565,8 +570,8 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         /// </summary>
         internal void Write()
         {
-            char[] termPart = new char[buffer.Length()];
-            buffer.GetChars(0, buffer.Length(), termPart, 0);
+            char[] termPart = new char[buffer.Length];
+            buffer.GetChars(0, buffer.Length, termPart, 0);
             this.pclass.Buffer(termPart, startPos, this.pclass.wordPos, startPart, endPart);
         }
 
@@ -576,7 +581,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         /// <returns>{@code true} if the concatenation is empty, {@code false} otherwise</returns>
         internal bool IsEmpty()
         {
-            return buffer.Length() == 0;
+            return buffer.Length == 0;
         }
 
         internal bool IsNotEmpty()
@@ -609,7 +614,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & GENERATE_NUMBER_PARTS) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }
@@ -619,7 +624,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & CATENATE_WORDS) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }
@@ -629,7 +634,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & CATENATE_NUMBERS) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }
@@ -639,7 +644,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & CATENATE_ALL) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }
@@ -649,7 +654,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & PRESERVE_ORIGINAL) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }
@@ -659,7 +664,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & SPLIT_ON_CASE_CHANGE) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }
@@ -669,7 +674,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & SPLIT_ON_NUMERICS) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }
@@ -679,7 +684,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
 
         if ((flags & STEM_ENGLISH_POSSESSIVE) != 0)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(" | ");
             }

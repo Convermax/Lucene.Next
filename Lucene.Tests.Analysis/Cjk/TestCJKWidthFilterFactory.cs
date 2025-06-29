@@ -37,7 +37,7 @@ public class TestCJKWidthFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("CJKWidth", "bogusArg", "bogusValue");
         }));

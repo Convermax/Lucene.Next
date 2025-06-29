@@ -18,17 +18,18 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.Globalization.UnicodeCategory;
 
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class WordDelimiterIterator
 {
-    internal static readonly int LOWER = 0x01;
-    internal static readonly int UPPER = 0x02;
-    internal static readonly int DIGIT = 0x04;
-    internal static readonly int SUBWORD_DELIM = 0x08;
+    internal const byte LOWER = 0x01;
+    internal const byte UPPER = 0x02;
+    internal const byte DIGIT = 0x04;
+    internal const byte SUBWORD_DELIM = 0x08;
     // combinations: for testing, not for setting bits
-    public static readonly int ALPHA = 0x03;
-    public static readonly int ALPHANUM = 0x07;
+    public const byte ALPHA = 0x03;
+    public const byte ALPHANUM = 0x07;
     /// <summary>
     /// Indicates the end of iteration
     /// </summary>
@@ -84,11 +85,11 @@ public sealed class WordDelimiterIterator
         for (int i = 0; i < 256; i++)
         {
             byte code = 0;
-            if (Character.IsLowerCase(i))
+            if (Character.IsLower(i))
             {
                 code |= LOWER;
             }
-            else if (Character.IsUpperCase(i))
+            else if (Character.IsUpper(i))
             {
                 code |= UPPER;
             }
@@ -330,22 +331,22 @@ public sealed class WordDelimiterIterator
     {
         switch (Character.GetType(ch))
         {
-            case Character.UPPERCASE_LETTER:
+            case UppercaseLetter:
                 return UPPER;
-            case Character.LOWERCASE_LETTER:
+            case LowercaseLetter:
                 return LOWER;
-            case Character.TITLECASE_LETTER:
-            case Character.MODIFIER_LETTER:
-            case Character.OTHER_LETTER:
-            case Character.NON_SPACING_MARK:
-            case Character.ENCLOSING_MARK:
-            case Character.COMBINING_SPACING_MARK:
+            case TitlecaseLetter:
+            case ModifierLetter:
+            case OtherLetter:
+            case NonSpacingMark:
+            case EnclosingMark:
+            case SpacingCombiningMark:
                 return ALPHA;
-            case Character.DECIMAL_DIGIT_NUMBER:
-            case Character.LETTER_NUMBER:
-            case Character.OTHER_NUMBER:
+            case DecimalDigitNumber:
+            case LetterNumber:
+            case OtherNumber:
                 return DIGIT;
-            case Character.SURROGATE:
+            case Surrogate:
                 return ALPHA | DIGIT;
             default:
                 return SUBWORD_DELIM;

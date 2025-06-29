@@ -34,17 +34,17 @@ public class TestLatvianStemmer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new LatvianStemFilter(tokenizer));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestNouns1()
@@ -460,7 +460,7 @@ public class TestLatvianStemmer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new LatvianStemFilter(tokenizer));

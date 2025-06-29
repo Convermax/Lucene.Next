@@ -10,8 +10,8 @@ namespace System;
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
 public class SkippableFactAttribute : FactAttribute
 {
-    public SkippableFactAttribute(string v)
+    public SkippableFactAttribute(string v = null)
     {
-        Skip = "SkippableFact";
+        Skip = v ?? "SkippableFact";
     }
 }

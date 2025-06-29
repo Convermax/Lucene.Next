@@ -40,8 +40,8 @@ public class Word2VecSynonymProvider
     {
         this.word2VecModel = model;
         RandomVectorScorerSupplier scorerSupplier = defaultFlatVectorScorer.GetRandomVectorScorerSupplier(SIMILARITY_FUNCTION, word2VecModel);
-        HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, HnswGraphBuilder.randSeed, word2VecModel.Count);
-        this.hnswGraph = builder.Build(word2VecModel.Count);
+        HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, HnswGraphBuilder.randSeed, word2VecModel.Size());
+        this.hnswGraph = builder.Build(word2VecModel.Size());
     }
 
     public virtual Collection<TermAndBoost> GetSynonyms(BytesRef term, int maxSynonymsPerTerm, float minAcceptedSimilarity)

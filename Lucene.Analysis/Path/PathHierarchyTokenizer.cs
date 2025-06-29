@@ -56,6 +56,10 @@ public class PathHierarchyTokenizer : Tokenizer
 
     public PathHierarchyTokenizer(AttributeFactory factory, int bufferSize, char delimiter, char replacement, int skip) : base(factory)
     {
+
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         if (bufferSize < 0)
         {
             throw new ArgumentException("bufferSize cannot be negative");
@@ -79,9 +83,9 @@ public class PathHierarchyTokenizer : Tokenizer
     private readonly char delimiter;
     private readonly char replacement;
     private readonly int skip;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
+    private readonly PositionIncrementAttribute posIncAtt;
     private int startPosition = 0;
     private int skipped = 0;
     private bool endDelimiter = false;
@@ -113,7 +117,7 @@ public class PathHierarchyTokenizer : Tokenizer
             {
                 if (skipped > skip)
                 {
-                    length += resultToken.Length();
+                    length += resultToken.Length;
                     termAtt.SetLength(length);
                     offsetAtt.SetOffset(CorrectOffset(startPosition), CorrectOffset(startPosition + length));
                     if (added)
@@ -180,7 +184,7 @@ public class PathHierarchyTokenizer : Tokenizer
             }
         }
 
-        length += resultToken.Length();
+        length += resultToken.Length;
         termAtt.SetLength(length);
         offsetAtt.SetOffset(CorrectOffset(startPosition), CorrectOffset(startPosition + length));
         resultToken.SetLength(0);

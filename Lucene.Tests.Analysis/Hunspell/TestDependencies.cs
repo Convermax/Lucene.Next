@@ -22,13 +22,12 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestDependencies : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestDependencies()
     {
         Init("dependencies.aff", "dependencies.dic");
     }
 
-    public virtual void TestDependencies()
+    public virtual void DoTestDependencies()
     {
         AssertStemsTo("drink", "drink", "drink");
         AssertStemsTo("drinks", "drink", "drink");

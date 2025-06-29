@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Commongrams;
 public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
@@ -32,12 +33,12 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
         CommonGramsFilterFactory factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt", "ignoreCase", "true"));
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
-        AssertTrue("words Size: " + words.Count()() + " is not: " + 2, words.Count()() == 2);
+        AssertTrue("words Size: " + words.Count() + " is not: " + 2, words.Count() == 2);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
         factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt, common-2.txt", "ignoreCase", "true"));
         words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
-        AssertTrue("words Size: " + words.Count()() + " is not: " + 4, words.Count()() == 4);
+        AssertTrue("words Size: " + words.Count() + " is not: " + 4, words.Count() == 4);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
         factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-snowball.txt", "format", "snowball", "ignoreCase", "true"));
         words = factory.GetCommonWords();
@@ -89,7 +90,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("CommonGrams", "bogusArg", "bogusValue");
         }));

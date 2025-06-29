@@ -6,6 +6,11 @@ using System.Threading.Tasks;
 
 namespace System;
 
-public class CharacterIterator
+public class CharacterIterator : ICloneable
 {
+    public static char DONE => throw new NotImplementedException();
+    public virtual object Clone()
+    {
+        throw new NotImplementedException();
+    }
 }

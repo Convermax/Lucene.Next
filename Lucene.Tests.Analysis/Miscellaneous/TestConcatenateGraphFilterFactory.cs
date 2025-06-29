@@ -82,7 +82,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => TokenFilterFactory("ConcatenateGraph", "bogusArg", "bogusValue")));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenFilterFactory("ConcatenateGraph", "bogusArg", "bogusValue")));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 

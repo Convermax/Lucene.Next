@@ -27,10 +27,12 @@ namespace Lucene.Analysis.Ar;
 public sealed class ArabicStemFilter : TokenFilter
 {
     private readonly ArabicStemmer stemmer = new ArabicStemmer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
     public ArabicStemFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()

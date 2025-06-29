@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Synonym;
 [Obsolete("Obsolete")]
@@ -41,7 +42,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            System.@out.Println("  add input=" + input + " output=" + output + " keepOrig=" + keepOrig);
+            DummySystem.@out.Println("  add input=" + input + " output=" + output + " keepOrig=" + keepOrig);
         }
 
         CharsRefBuilder inputCharsRef = new CharsRefBuilder();
@@ -61,7 +62,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            System.@out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
+            DummySystem.@out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
         }
 
         tokensIn.SetReader(new System.IO.StringReader(input));
@@ -72,7 +73,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                DummySystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
             }
 
             AssertTrue(expectedUpto < expected.Length);
@@ -86,7 +87,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                     AssertTrue(tokensOut.IncrementToken());
                     if (VERBOSE)
                     {
-                        System.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                        DummySystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
                     }
                 }
 
@@ -130,7 +131,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensOut.Dispose();
         if (VERBOSE)
         {
-            System.@out.Println("  incr: END");
+            DummySystem.@out.Println("  incr: END");
         }
 
         AssertEquals(expectedUpto, expected.Length);
@@ -149,7 +150,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, false));
@@ -175,7 +176,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, false));
@@ -209,10 +210,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute(typeof(CharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute(typeof(PositionIncrementAttribute));
-        posLenAtt = tokensOut.AddAttribute(typeof(PositionLengthAttribute));
-        offsetAtt = tokensOut.AddAttribute(typeof(OffsetAttribute));
+        termAtt = tokensOut.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAtt = tokensOut.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = tokensOut.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = tokensOut.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         Verify("a b c", "a/bar b/fee c");
         // syn output extends beyond input tokens
         Verify("x a b c d", "x a/bar b/fee c/dog d/harness holder extras");
@@ -250,7 +251,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         return new string (s);
     }
 
-    private class OneSyn
+    public class OneSyn
     {
         internal string @in;
         internal IList<string> @out;
@@ -259,8 +260,8 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     public virtual string SlowSynMatcher(string doc, IList<OneSyn> syns, int maxOutputLength)
     {
-        AssertTrue(doc.Length() % 2 == 0);
-        int numInputs = doc.Length() / 2;
+        AssertTrue(doc.Length % 2 == 0);
+        int numInputs = doc.Length / 2;
         bool[] keepOrigs = new bool[numInputs];
         bool[] hasMatch = new bool[numInputs];
         DummyArrays.Fill(keepOrigs, false);
@@ -279,19 +280,19 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
                 AssertTrue(idx % 2 == 0);
                 int matchIDX = idx / 2;
-                AssertTrue(syn.@in.Length() % 2 == 1);
+                AssertTrue(syn.@in.Length % 2 == 1);
                 if (matches[matchIDX] == null)
                 {
                     matches[matchIDX] = syn;
                 }
-                else if (syn.@in.Length() > matches[matchIDX].@in.Length())
+                else if (syn.@in.Length > matches[matchIDX].@in.Length)
                 {
                     // Greedy conflict resolution: longer match wins:
                     matches[matchIDX] = syn;
                 }
                 else
                 {
-                    AssertTrue(syn.@in.Length() < matches[matchIDX].@in.Length());
+                    AssertTrue(syn.@in.Length < matches[matchIDX].@in.Length);
                 }
             }
         }
@@ -303,7 +304,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             OneSyn match = matches[inputIDX];
             if (match != null)
             {
-                int synInLength = (1 + match.@in.Length()) / 2;
+                int synInLength = (1 + match.@in.Length) / 2;
                 for (int nextInputIDX = inputIDX + 1; nextInputIDX < numInputs && nextInputIDX < (inputIDX + synInLength); nextInputIDX++)
                 {
                     matches[nextInputIDX] = null;
@@ -320,7 +321,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                 continue;
             }
 
-            for (int idx = 0; idx < (1 + syn.@in.Length()) / 2; idx++)
+            for (int idx = 0; idx < (1 + syn.@in.Length) / 2; idx++)
             {
                 hasMatch[inputIDX + idx] = true;
                 keepOrigs[inputIDX + idx] |= syn.keepOrig;
@@ -329,7 +330,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             foreach (string synOut in syn.@out)
             {
                 string[] synOutputs = synOut.Split(" ");
-                AssertEquals(synOutputs.Length, (1 + synOut.Length()) / 2);
+                AssertEquals(synOutputs.Length, (1 + synOut.Length) / 2);
                 int matchEnd = inputIDX + synOutputs.Length;
                 int synUpto = 0;
                 for (int matchIDX = inputIDX; matchIDX < matchEnd; matchIDX++)
@@ -350,8 +351,8 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                         if (synOutputs.Length == 1)
                         {
                             // Add full endOffset
-                            endOffset = (inputIDX * 2) + syn.@in.Length();
-                            posLen = syn.keepOrig ? (1 + syn.@in.Length()) / 2 : 1;
+                            endOffset = (inputIDX * 2) + syn.@in.Length;
+                            posLen = syn.keepOrig ? (1 + syn.@in.Length) / 2 : 1;
                         }
                         else
                         {
@@ -379,7 +380,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
             if (inputIDX < numInputs && (!hasMatch[inputIDX] || keepOrigs[inputIDX]))
             {
-                AssertTrue(inputTokens[inputIDX].Length() != 0);
+                AssertTrue(inputTokens[inputIDX].Length != 0);
                 sb.Append(inputTokens[inputIDX]);
                 posHasOutput = true;
             }
@@ -414,16 +415,16 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         string document = GetRandomString('a', alphabetSize, docLen);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: doc=" + document);
+            DummySystem.@out.Println("TEST: doc=" + document);
         }
 
         int numSyn = AtLeast(5);
-        Dictionary<string, OneSyn> synMap = new Dictionary();
-        IList<OneSyn> syns = new List();
+        Dictionary<string, OneSyn> synMap = new Dictionary<string, OneSyn>();
+        IList<OneSyn> syns = new List<OneSyn>();
         bool dedup = Random().NextBoolean();
         if (VERBOSE)
         {
-            System.@out.Println("  dedup=" + dedup);
+            DummySystem.@out.Println("  dedup=" + dedup);
         }
 
         b = new SynonymMap.Builder(dedup);
@@ -436,7 +437,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                 s = new OneSyn();
                 s.@in = synIn;
                 syns.Add(s);
-                s.@out = new List();
+                s.@out = new List<string>();
                 synMap.Put(synIn, s);
                 s.keepOrig = Random().NextBoolean();
             }
@@ -446,7 +447,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             Add(synIn, synOut, s.keepOrig);
             if (VERBOSE)
             {
-                System.@out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + s.@out + " keepOrig=" + s.keepOrig);
+                DummySystem.@out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + s.@out + " keepOrig=" + s.keepOrig);
             }
         }
 
@@ -458,10 +459,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute(typeof(CharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute(typeof(PositionIncrementAttribute));
-        posLenAtt = tokensOut.AddAttribute(typeof(PositionLengthAttribute));
-        offsetAtt = tokensOut.AddAttribute(typeof(OffsetAttribute));
+        termAtt = tokensOut.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAtt = tokensOut.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = tokensOut.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = tokensOut.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         if (dedup)
         {
             PruneDups(syns);
@@ -470,7 +471,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         string expected = SlowSynMatcher(document, syns, 5);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: expected=" + expected);
+            DummySystem.@out.Println("TEST: expected=" + expected);
         }
 
         Verify(document, expected);
@@ -478,7 +479,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private void PruneDups(IList<OneSyn> syns)
     {
-        HashSet<string> seen = new HashSet();
+        HashSet<string> seen = new HashSet<string>();
         foreach (OneSyn syn in syns)
         {
             int idx = 0;
@@ -505,7 +506,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         while (true)
         {
             string s = TestUtil.RandomUnicodeString(Random()).Trim();
-            if (s.Length() != 0 && s.IndexOf('\0') == -1)
+            if (s.Length != 0 && s.IndexOf('\0') == -1)
             {
                 return s;
             }
@@ -538,7 +539,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, ignoreCase));
@@ -607,7 +608,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
             TokenStream syns = new SynonymFilter(tokenizer, map, ignoreCase);
@@ -647,7 +648,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer4 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, ignoreCase));
@@ -675,7 +676,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             int numEntries = AtLeast(10);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
+                DummySystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
             }
 
             for (int j = 0; j < numEntries; j++)
@@ -693,7 +694,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer5 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true, IndexWriter.MAX_TERM_LENGTH / 2);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, ignoreCase));
@@ -728,7 +729,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer6 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -755,10 +756,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute(typeof(CharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute(typeof(PositionIncrementAttribute));
-        posLenAtt = tokensOut.AddAttribute(typeof(PositionLengthAttribute));
-        offsetAtt = tokensOut.AddAttribute(typeof(OffsetAttribute));
+        termAtt = tokensOut.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAtt = tokensOut.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = tokensOut.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = tokensOut.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         if (keepOrig)
         {
             Verify("xyzzy bbb pot of gold", "xyzzy bbb/bbbb1 pot/bbbb2 of gold");
@@ -796,7 +797,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer7 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -824,7 +825,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer8 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -852,7 +853,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer9 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -878,7 +879,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer10 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -906,7 +907,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer11 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -933,10 +934,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute(typeof(CharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute(typeof(PositionIncrementAttribute));
-        offsetAtt = tokensOut.AddAttribute(typeof(OffsetAttribute));
-        posLenAtt = tokensOut.AddAttribute(typeof(PositionLengthAttribute));
+        termAtt = tokensOut.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAtt = tokensOut.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        offsetAtt = tokensOut.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posLenAtt = tokensOut.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         // Make sure endOffset inherits from previous input token:
         Verify("a", "a b:1");
     }
@@ -968,7 +969,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer12 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -994,7 +995,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer13 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -1021,7 +1022,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer14 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -1047,7 +1048,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer15 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SynonymFilter(tokenizer, map, true));
@@ -1064,7 +1065,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenizer = new MockTokenizer();
         tokenizer.SetReader(new System.IO.StringReader("aa bb"));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new SynonymFilter(tokenizer, new SynonymMap.Builder(true).Build(), true);
         }));

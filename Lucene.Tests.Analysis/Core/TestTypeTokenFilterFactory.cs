@@ -53,7 +53,7 @@ public class TestTypeTokenFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestMissingTypesParameter()
     {
         // not supplying 'types' parameter should cause an IllegalArgumentException
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Type");
         }));
@@ -64,7 +64,7 @@ public class TestTypeTokenFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Type", "types", "stoptypes-1.txt", "bogusArg", "bogusValue");
         }));

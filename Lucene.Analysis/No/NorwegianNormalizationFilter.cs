@@ -29,10 +29,11 @@ public sealed class NorwegianNormalizationFilter : TokenFilter
     private readonly ScandinavianNormalizer normalizer;
     public NorwegianNormalizationFilter(TokenStream input) : base(input)
     {
-        this.normalizer = new ScandinavianNormalizer(EnumSet.Of(Foldings.AE, Foldings.OE, Foldings.AA));
+        charTermAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        this.normalizer = new ScandinavianNormalizer(EnumSet<Foldings>.Of(Foldings.AE, Foldings.OE, Foldings.AA));
     }
 
-    private readonly CharTermAttribute charTermAttribute = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute charTermAttribute;
     public override bool IncrementToken()
     {
         if (!input.IncrementToken())
@@ -40,7 +41,7 @@ public sealed class NorwegianNormalizationFilter : TokenFilter
             return false;
         }
 
-        charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer(), charTermAttribute.length()));
+        charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer(), charTermAttribute.Length));
         return true;
     }
 }

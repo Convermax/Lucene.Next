@@ -18,11 +18,12 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.Br;
 internal class BrazilianStemmer
 {
-    private static readonly Locale locale = new Locale.Builder().SetLanguageTag("pt-BR").Build();
+    private static readonly CultureInfo locale = CultureInfo.GetCultureInfo("pt-BR");
     /// <summary>
     /// Changed term
     /// </summary>
@@ -40,7 +41,7 @@ internal class BrazilianStemmer
     /// </summary>
     /// <param name = "term">The term that should be stemmed.</param>
     /// <returns>Discriminator for <code>term</code></returns>
-    protected virtual string Stem(string term)
+    public virtual string Stem(string term)
     {
         // altered the term
         bool altered = false;
@@ -85,7 +86,7 @@ internal class BrazilianStemmer
     /// <returns>true if, and only if, the given term consists in letters.</returns>
     private bool IsStemmable(string term)
     {
-        for (int c = 0; c < term.Length(); c++)
+        for (int c = 0; c < term.Length; c++)
         {
             // Discard terms that contain non-letter characters.
             if (!Character.IsLetter(term.CharAt(c)))
@@ -103,7 +104,7 @@ internal class BrazilianStemmer
     /// <returns>true if it can be indexed</returns>
     private bool IsIndexable(string term)
     {
-        return (term.Length() < 30) && (term.Length() > 2);
+        return (term.Length < 30) && (term.Length > 2);
     }
 
     /// <summary>
@@ -133,7 +134,7 @@ internal class BrazilianStemmer
         }
 
         // find 1st vowel
-        i = value.Length() - 1;
+        i = value.Length - 1;
         for (j = 0; j < i; j++)
         {
             if (IsVowel(value.CharAt(j)))
@@ -186,7 +187,7 @@ internal class BrazilianStemmer
             return null;
         }
 
-        i = value.Length() - 1;
+        i = value.Length - 1;
         // RV - IF the second letter is a consonant, RV is the region after
         //      the next following vowel,
         if ((i > 0) && !IsVowel(value.CharAt(1)))
@@ -250,7 +251,7 @@ internal class BrazilianStemmer
         }
 
         value = value.ToLowerCase(locale);
-        for (j = 0; j < value.Length(); j++)
+        for (j = 0; j < value.Length; j++)
         {
             if ((value.CharAt(j) == 'á') || (value.CharAt(j) == 'â') || (value.CharAt(j) == 'ã'))
             {
@@ -312,7 +313,7 @@ internal class BrazilianStemmer
             return false;
         }
 
-        if (suffix.Length() > value.Length())
+        if (suffix.Length > value.Length)
         {
             return false;
         }
@@ -356,7 +357,7 @@ internal class BrazilianStemmer
             return value;
         }
 
-        return value.Substring(0, value.Length() - toRemove.Length());
+        return value.Substring(0, value.Length - toRemove.Length);
     }
 
     /// <summary>
@@ -380,7 +381,7 @@ internal class BrazilianStemmer
     private void CreateCT(string term)
     {
         CT = ChangeTerm(term);
-        if (CT.Length() < 2)
+        if (CT.Length < 2)
             return;
         // if the first character is ... , remove it
         if ((CT.CharAt(0) == '"') || (CT.CharAt(0) == '\'') || (CT.CharAt(0) == '-') || (CT.CharAt(0) == ',') || (CT.CharAt(0) == ';') || (CT.CharAt(0) == '.') || (CT.CharAt(0) == '?') || (CT.CharAt(0) == '!'))
@@ -388,12 +389,12 @@ internal class BrazilianStemmer
             CT = CT.Substring(1);
         }
 
-        if (CT.Length() < 2)
+        if (CT.Length < 2)
             return;
         // if the last character is ... , remove it
-        if ((CT.CharAt(CT.Length() - 1) == '-') || (CT.CharAt(CT.Length() - 1) == ',') || (CT.CharAt(CT.Length() - 1) == ';') || (CT.CharAt(CT.Length() - 1) == '.') || (CT.CharAt(CT.Length() - 1) == '?') || (CT.CharAt(CT.Length() - 1) == '!') || (CT.CharAt(CT.Length() - 1) == '\'') || (CT.CharAt(CT.Length() - 1) == '"'))
+        if ((CT.CharAt(CT.Length - 1) == '-') || (CT.CharAt(CT.Length - 1) == ',') || (CT.CharAt(CT.Length - 1) == ';') || (CT.CharAt(CT.Length - 1) == '.') || (CT.CharAt(CT.Length - 1) == '?') || (CT.CharAt(CT.Length - 1) == '!') || (CT.CharAt(CT.Length - 1) == '\'') || (CT.CharAt(CT.Length - 1) == '"'))
         {
-            CT = CT.Substring(0, CT.Length() - 1);
+            CT = CT.Substring(0, CT.Length - 1);
         }
     }
 
@@ -414,7 +415,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 6
-        if (CT.Length() >= 6)
+        if (CT.Length >= 6)
         {
             if (Suffix(CT, "imentos") && Suffix(R2, "imentos"))
             {
@@ -466,7 +467,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 5
-        if (CT.Length() >= 5)
+        if (CT.Length >= 5)
         {
             if (Suffix(CT, "acoes") && Suffix(R2, "acoes"))
             {
@@ -536,7 +537,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 4
-        if (CT.Length() >= 4)
+        if (CT.Length >= 4)
         {
             if (Suffix(CT, "acao") && Suffix(R2, "acao"))
             {
@@ -624,7 +625,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 3
-        if (CT.Length() >= 3)
+        if (CT.Length >= 3)
         {
             if (Suffix(CT, "eza") && Suffix(R2, "eza"))
             {
@@ -730,7 +731,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 6
-        if (RV.Length() >= 6)
+        if (RV.Length >= 6)
         {
             if (Suffix(RV, "iremos"))
             {
@@ -812,7 +813,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 5
-        if (RV.Length() >= 5)
+        if (RV.Length >= 5)
         {
             if (Suffix(RV, "irmos"))
             {
@@ -978,7 +979,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 4
-        if (RV.Length() >= 4)
+        if (RV.Length >= 4)
         {
             if (Suffix(RV, "aria"))
             {
@@ -1228,7 +1229,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 3
-        if (RV.Length() >= 3)
+        if (RV.Length >= 3)
         {
             if (Suffix(RV, "ada"))
             {
@@ -1310,7 +1311,7 @@ internal class BrazilianStemmer
         }
 
         // suffix length = 2
-        if (RV.Length() >= 2)
+        if (RV.Length >= 2)
         {
             if (Suffix(RV, "ia"))
             {

@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Tr;
 public class TestApostropheFilter : BaseTokenStreamTestCase
 {
-    public virtual void TestApostropheFilter()
+    public virtual void DoTestApostropheFilter()
     {
         TokenStream stream = WhitespaceMockTokenizer("Türkiye'de 2003'te Van Gölü'nü gördüm");
         stream = new TurkishLowerCaseFilter(stream);

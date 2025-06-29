@@ -30,14 +30,16 @@ public sealed class BrazilianStemFilter : TokenFilter
     /// </summary>
     private BrazilianStemmer stemmer = new BrazilianStemmer();
     private HashSet<object> exclusions = null;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt ;
+    private readonly KeywordAttribute keywordAttr;
     /// <summary>
     /// Creates a new BrazilianStemFilter
     /// </summary>
     /// <param name = "in">the source {@link TokenStream}</param>
     public BrazilianStemFilter(TokenStream @in) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()

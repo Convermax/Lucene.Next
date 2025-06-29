@@ -23,8 +23,8 @@ namespace Lucene.Analysis.Hunspell;
 public class NGramFragmentChecker : FragmentChecker
 {
     private readonly int n;
-    private readonly Lucene.Util.BitSet hashes;
-    private NGramFragmentChecker(int n, Lucene.Util.BitSet hashes)
+    private readonly System.BitSet hashes;
+    private NGramFragmentChecker(int n, System.BitSet hashes)
     {
         if (n < 2 || n > 4)
             throw new ArgumentException("N should be between 2 and 4: " + n);
@@ -43,13 +43,13 @@ public class NGramFragmentChecker : FragmentChecker
 
     public virtual bool HasImpossibleFragmentAround(ICharSequence word, int start, int end)
     {
-        if (word.length() < n)
+        if (word.Length < n)
         {
             return false;
         }
 
         int firstIntersectingStart = Math.Max(0, start - n + 1);
-        int lastIntersectingStart = Math.Min(end - 1, word.length() - n);
+        int lastIntersectingStart = Math.Min(end - 1, word.Length - n);
         for (int i = firstIntersectingStart; i <= lastIntersectingStart; i++)
         {
             if (!hashes[Math.Abs(LowCollisionHash(word, i, i + n) % hashes.Count())])
@@ -86,14 +86,14 @@ public class NGramFragmentChecker : FragmentChecker
     public static NGramFragmentChecker FromAllSimpleWords(int n, Dictionary dictionary, Runnable checkCanceled)
     {
         // some empirical numbers
-        Lucene.Util.BitSet hashes = new Lucene.Util.BitSet(1 << (7 + n * 3));
+        System.BitSet hashes = new System.BitSet(1 << (7 + n * 3));
         ProcessNGrams(n, dictionary, checkCanceled, CollectHashes(hashes));
         return new NGramFragmentChecker(n, hashes);
     }
 
-    private static NGramConsumer CollectHashes(Lucene.Util.BitSet hashes)
+    private static NGramConsumer CollectHashes(System.BitSet hashes)
     {
-        return ((word, start, end) => hashes.Set(Math.Abs(LowCollisionHash(word, start, end) % hashes.Count)));
+        return ((word, start, end) => hashes.Set(Math.Abs(LowCollisionHash(word, start, end) % hashes.Count())));
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public class NGramFragmentChecker : FragmentChecker
     /// <param name = "words">the strings to extract n-grams from</param>
     public static NGramFragmentChecker FromWords(int n, Collection<ICharSequence> words)
     {
-        Lucene.Util.BitSet hashes = new Lucene.Util.BitSet(Integer.HighestOneBit(words.Count) * 4);
+        System.BitSet hashes = new System.BitSet(Integer.HighestOneBit(words.Count) * 4);
         NGramConsumer consumer = CollectHashes(hashes);
         foreach (ICharSequence word in words)
         {
@@ -128,11 +128,15 @@ public class NGramFragmentChecker : FragmentChecker
     public static void ProcessNGrams(int n, Dictionary dictionary, Runnable checkCanceled, NGramConsumer consumer)
     {
         WordFormGenerator gen = new AnonymousWordFormGenerator(dictionary);
-        gen.GenerateAllSimpleWords(new AnonymousAction(), checkCanceled);
+        gen.GenerateAllSimpleWords(new AnonymousAction(n, consumer).Accept, checkCanceled);
     }
 
     private sealed class AnonymousWordFormGenerator : WordFormGenerator
     {
+        public AnonymousWordFormGenerator(Dictionary dictionary) : base(dictionary)
+        {
+        }
+
         protected override bool CanStemToOriginal(AffixedWord derived)
         {
             // overgenerate a bit, but avoid very expensive checks
@@ -143,18 +147,27 @@ public class NGramFragmentChecker : FragmentChecker
     private sealed class AnonymousAction /*: Action*/
     {
         internal DictEntry lastEntry = null;
-        internal WordCase lastEntryCase = null;
+        internal WordCase? lastEntryCase = null;
+        private int n;
+        private NGramConsumer consumer;
+
+        public AnonymousAction(int n, NGramConsumer consumer)
+        {
+            this.n = n;
+            this.consumer = consumer;
+        }
+
         public void Accept(AffixedWord aw)
         {
             string word = aw.GetWord();
-            consumer.ProcessNGrams(this.pclass.n, word);
+            consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word));
             if (ShouldVaryCase(aw.GetDictEntry()))
             {
-                consumer.ProcessNGrams(this.pclass.n, word.ToUpperCase(Locale.ROOT));
-                if (word.Length() > 1)
+                consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word.ToUpperCase(Locale.ROOT)));
+                if (word.Length > 1)
                 {
-                    string capitalized = Character.ToUpperCase(word.CharAt(0)) + word.Substring(1, Math.Min(this.pclass.n, word.Length()));
-                    consumer.ProcessNGrams(this.pclass.n, capitalized);
+                    string capitalized = char.ToUpper(word.CharAt(0)) + word.Substring(1, Math.Min(this.n, word.Length));
+                    consumer.ProcessNGrams(this.n, CharBuffer.Wrap(capitalized));
                 }
             }
         }
@@ -164,30 +177,31 @@ public class NGramFragmentChecker : FragmentChecker
             if (entry != lastEntry)
             {
                 lastEntry = entry;
-                lastEntryCase = WordCase.CaseOf(entry.GetStem());
+                lastEntryCase = WordCaseUtils.CaseOf(entry.GetStem());
             }
 
             return lastEntryCase != WordCase.MIXED && lastEntryCase != WordCase.NEUTRAL;
         }
+
     }
 
     /// <summary>
     /// A callback for n-gram ranges in words
     /// </summary>
-    public interface NGramConsumer
+        public  delegate void NGramConsumer(ICharSequence word, int start, int end);
+}
+public static class NGramConsumerHelper
+{
+    /// <summary>
+    /// Call {@link #processNGram} for each fragment of the length {@code n} in the given word
+    /// </summary>
+    public static void ProcessNGrams(this NGramFragmentChecker.NGramConsumer consumer, int n, ICharSequence word)
     {
-        void ProcessNGram(ICharSequence word, int start, int end);
-        /// <summary>
-        /// Call {@link #processNGram} for each fragment of the length {@code n} in the given word
-        /// </summary>
-        void ProcessNGrams(int n, ICharSequence word)
+        if (word.Length >= n)
         {
-            if (word.length() >= n)
+            for (int i = 0; i <= word.Length - n; i++)
             {
-                for (int i = 0; i <= word.length() - n; i++)
-                {
-                    ProcessNGram(word, i, i + n);
-                }
+                consumer(word, i, i + n);
             }
         }
     }

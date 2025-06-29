@@ -124,7 +124,7 @@ public abstract class CharArrayIterator : CharacterIterator
         return Current();
     }
 
-    public virtual CharArrayIterator Clone()
+    public override CharArrayIterator Clone()
     {
         try
         {
@@ -133,7 +133,7 @@ public abstract class CharArrayIterator : CharacterIterator
         catch (CloneNotSupportedException e)
         {
             // CharacterIterator does not allow you to throw CloneNotSupported
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
@@ -160,7 +160,7 @@ public abstract class CharArrayIterator : CharacterIterator
         // SContinue so we won't break around them.
         protected override char JreBugWorkaround(char ch)
         {
-            return ch >= 0xD800 && ch <= 0xDFFF ? 0x002C : ch;
+            return ch >= (char)0xD800 && ch <= (char)0xDFFF ? (char)0x002C : ch;
         }
     }
 
@@ -195,7 +195,7 @@ public abstract class CharArrayIterator : CharacterIterator
         // instead we treat them all as ALetter so we won't break around them.
         protected override char JreBugWorkaround(char ch)
         {
-            return ch >= 0xD800 && ch <= 0xDFFF ? 0x0041 : ch;
+            return ch >= (char)0xD800 && ch <= (char)0xDFFF ? (char)0x0041 : ch;
         }
     }
 

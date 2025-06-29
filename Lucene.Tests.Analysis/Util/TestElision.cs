@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Util;
 public class TestElision : BaseTokenStreamTestCase
 {
-    public virtual void TestElision()
+    public virtual void DoTestElision()
     {
         string test = "Plop, juste pour voir l'embrouille avec O'brian. M'enfin.";
         Tokenizer tokenizer = new StandardTokenizer(NewAttributeFactory());
@@ -43,8 +43,8 @@ public class TestElision : BaseTokenStreamTestCase
 
     private IList<string> Filter(TokenFilter filter)
     {
-        IList<string> tas = new List();
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
+        IList<string> tas = new List<string>();
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         filter.Reset();
         while (filter.IncrementToken())
         {
@@ -65,7 +65,7 @@ public class TestElision : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new ElisionFilter(tokenizer, FrenchAnalyzer.DEFAULT_ARTICLES));

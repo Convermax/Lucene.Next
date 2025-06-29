@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestTwoSuffixes : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestTwoSuffixes()
     {
         Init("twosuffixes.aff", "twosuffixes.dic");
     }

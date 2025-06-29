@@ -83,5 +83,10 @@ public class DummyBufferedStream:Stream
         @out.Dispose();
         base.Dispose(disposing);
     }
+
+    public byte[] ReadNBytes(int v)
+    {
+        throw new NotImplementedException();
+    }
 }
 

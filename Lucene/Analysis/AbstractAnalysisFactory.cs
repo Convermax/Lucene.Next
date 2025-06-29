@@ -68,7 +68,7 @@ public abstract class AbstractAnalysisFactory
     /// <summary>
     /// Initialize this factory via a set of key-value pairs.
     /// </summary>
-    protected AbstractAnalysisFactory(Dictionary<string, string> args)
+    protected AbstractAnalysisFactory(IDictionary<string, string> args)
     {
         originalArgs = Map.CopyOf(args);
         string version = Get(args, LUCENE_MATCH_VERSION_PARAM);
@@ -151,7 +151,7 @@ public abstract class AbstractAnalysisFactory
         }
     }
 
-    public virtual string Get(Dictionary<string, string> args, string name)
+    public virtual string Get(IDictionary<string, string> args, string name)
     {
         // defaultVal = null
         return args.RemoveAt(name);

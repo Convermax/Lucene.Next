@@ -29,8 +29,7 @@ namespace Lucene.Analysis.Hunspell;
 public class TestHunspellStemFilter : BaseTokenStreamTestCase
 {
     private static Dictionary dictionary;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestHunspellStemFilter()
     {
         // no multiple try-with to workaround bogus VerifyError
         System.IO.Stream affixStream = typeof(TestStemmer).GetResourceAsStream("simple.aff");
@@ -48,9 +47,9 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
         tempDir.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         dictionary = null;
     }
 
@@ -93,7 +92,7 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new HunspellStemFilter(tokenizer, dictionary));
@@ -109,7 +108,7 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new HunspellStemFilter(tokenizer, dictionary));
@@ -140,7 +139,7 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new HunspellStemFilter(tokenizer, d));

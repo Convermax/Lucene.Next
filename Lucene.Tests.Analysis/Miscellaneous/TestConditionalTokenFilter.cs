@@ -38,16 +38,17 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     internal bool reset = false;
     private sealed class AssertingLowerCaseFilter : TokenFilter
     {
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private readonly CharTermAttribute termAtt;
         public AssertingLowerCaseFilter(TokenStream @in) : base(@in)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
         {
             if (input.IncrementToken())
             {
-                CharacterUtils.ToLowerCase(termAtt.Buffer(), 0, termAtt.length());
+                CharacterUtils.ToLowerCase(termAtt.Buffer(), 0, termAtt.Length);
                 return true;
             }
             else
@@ -78,10 +79,11 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     private class SkipMatchingFilter : ConditionalTokenFilter
     {
         private readonly Regex pattern;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private readonly CharTermAttribute termAtt;
         internal SkipMatchingFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, string termRegex) : base(input, inputFactory)
         {
-            pattern = Pattern.Compile(termRegex);
+            pattern = new Regex(termRegex, RegexOptions.Compiled);
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         protected override bool ShouldFilter()
@@ -93,7 +95,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     public virtual void TestSimple()
     {
         TokenStream stream = WhitespaceMockTokenizer("Alice Bob Clara David");
-        TokenStream t = new SkipMatchingFilter(stream, AssertingLowerCaseFilter.New(), ".*o.*");
+        TokenStream t = new SkipMatchingFilter(stream, s=> new AssertingLowerCaseFilter(s), ".*o.*");
         AssertTokenStreamContents(t, new string[] { "alice", "Bob", "clara", "david" });
         AssertTrue(closed);
         AssertTrue(reset);
@@ -102,11 +104,12 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class TokenSplitter : TokenFilter
     {
-        internal readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        internal readonly CharTermAttribute termAtt;
         internal State state = null;
         internal string half;
-        protected TokenSplitter(TokenStream input) : base(input)
+        public TokenSplitter(TokenStream input) : base(input)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -134,15 +137,16 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     public virtual void TestMultitokenWrapping()
     {
         TokenStream stream = WhitespaceMockTokenizer("tokenpos1 tokenpos2 tokenpos3 tokenpos4");
-        TokenStream ts = new SkipMatchingFilter(stream, TokenSplitter.New(), ".*2.*");
+        TokenStream ts = new SkipMatchingFilter(stream, s => new TokenSplitter(s), ".*2.*");
         AssertTokenStreamContents(ts, new string[] { "toke", "npos1", "tokenpos2", "toke", "npos3", "toke", "npos4" });
     }
 
     private sealed class EndTrimmingFilter : FilteringTokenFilter
     {
-        internal readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+        internal readonly OffsetAttribute offsetAtt;
         public EndTrimmingFilter(TokenStream @in) : base(@in)
         {
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
 
         protected override bool Accept()
@@ -160,15 +164,19 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     public virtual void TestEndPropagation()
     {
         CannedTokenStream cts2 = new CannedTokenStream(0, 20, new Token("alice", 0, 5), new Token("bob", 6, 8));
-        TokenStream ts2 = new AnonymousConditionalTokenFilter(cts2, EndTrimmingFilter.New());
+        TokenStream ts2 = new AnonymousConditionalTokenFilter(cts2, s => new EndTrimmingFilter(s));
         AssertTokenStreamContents(ts2, new string[] { "alice", "bob" }, null, null, null, null, null, 18);
         CannedTokenStream cts1 = new CannedTokenStream(0, 20, new Token("alice", 0, 5), new Token("bob", 6, 8));
-        TokenStream ts1 = new AnonymousConditionalTokenFilter1(cts1, EndTrimmingFilter.New());
+        TokenStream ts1 = new AnonymousConditionalTokenFilter1(cts1, s => new EndTrimmingFilter(s));
         AssertTokenStreamContents(ts1, new string[] { "alice", "bob" }, null, null, null, null, null, 20);
     }
 
     private sealed class AnonymousConditionalTokenFilter : ConditionalTokenFilter
     {
+        public AnonymousConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input, inputFactory)
+        {
+        }
+
         protected override bool ShouldFilter()
         {
             return true;
@@ -177,6 +185,10 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousConditionalTokenFilter1 : ConditionalTokenFilter
     {
+        public AnonymousConditionalTokenFilter1(TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input, inputFactory)
+        {
+        }
+
         protected override bool ShouldFilter()
         {
             return false;
@@ -210,6 +222,15 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousConditionalTokenFilter2 : ConditionalTokenFilter
     {
+        private Tokenizer source;
+        private Func<TokenStream, ShingleFilter> value;
+
+        public AnonymousConditionalTokenFilter2(Tokenizer source, Func<TokenStream, ShingleFilter> value): base(source, value)
+        {
+            this.source = source;
+            this.value = value;
+        }
+
         protected override bool ShouldFilter()
         {
             return true;
@@ -218,7 +239,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new ClassicTokenizer();
             TokenStream sink = new AnonymousConditionalTokenFilter2(source, ((@in) => new ShingleFilter(@in, 2)));
@@ -240,7 +261,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new ClassicTokenizer();
             TokenStream sink = new ProtectedTermFilter(protectedTerms, source, ((@in) => new ShingleFilter(@in, 2)));
@@ -270,7 +291,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new StandardTokenizer();
             TokenStream sink = new ShingleFilter(source, 3);
@@ -313,25 +334,25 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestConsistentOffsets()
     {
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         Analyzer analyzer = new AnonymousAnalyzer3(seed);
         CheckRandomData(Random(), analyzer, 1);
     }
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new NGramTokenizer();
             TokenStream sink = new ValidatingTokenFilter(new KeywordRepeatFilter(source), "stage 0");
             sink = new ValidatingTokenFilter(sink, "stage 1");
-            sink = new RandomSkippingFilter(sink, seed, ((@in) => new TypeTokenFilter(@in, Collections.Singleton("word"))));
+            sink = new RandomSkippingFilter(sink, seed, ((@in) => new TypeTokenFilter(@in, Collections.Singleton<string>("word"))));
             sink = new ValidatingTokenFilter(sink, "last stage");
             return new TokenStreamComponents(source, sink);
         }
 
-        private readonly long seed;
-        public AnonymousAnalyzer3(long seed)
+        private readonly int seed;
+        public AnonymousAnalyzer3(int seed)
         {
             this.seed = seed;
         }
@@ -342,7 +363,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         TokenStream ts = WhitespaceMockTokenizer("cyk jvboq मॢि");
         ts = new GermanStemFilter(ts);
         ts = new NonRandomSkippingFilter(ts, ((@in) => new FixedShingleFilter(@in, 2)), true, false, true);
-        ts = new NonRandomSkippingFilter(ts, IndicNormalizationFilter.New(), true);
+        ts = new NonRandomSkippingFilter(ts, s=> new IndicNormalizationFilter(s), true);
         AssertTokenStreamContents(ts, new string[] { "jvboq" });
     }
 
@@ -353,16 +374,17 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         // has the correct posInc afterwards
         TokenStream ts = WhitespaceMockTokenizer("one two three");
         ts = new KeywordRepeatFilter(ts);
-        ts = new NonRandomSkippingFilter(ts, PositionAssertingTokenFilter.New(), false, true, true, true, true, false);
+        ts = new NonRandomSkippingFilter(ts, s => new PositionAssertingTokenFilter(s), false, true, true, true, true, false);
         AssertTokenStreamContents(ts, new string[] { "one", "one", "two", "two", "three", "three" }, new int[] { 1, 0, 1, 0, 1, 0 });
     }
 
     private sealed class PositionAssertingTokenFilter : TokenFilter
     {
         internal bool reset = false;
-        internal readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        protected PositionAssertingTokenFilter(TokenStream input) : base(input)
+        internal readonly PositionIncrementAttribute posIncAtt;
+        public PositionAssertingTokenFilter(TokenStream input) : base(input)
         {
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         public override void Reset()
@@ -387,8 +409,8 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     private class RandomSkippingFilter : ConditionalTokenFilter
     {
         internal Random random;
-        internal readonly long seed;
-        protected RandomSkippingFilter(TokenStream input, long seed, Func<TokenStream, TokenStream> inputFactory) : base(input, inputFactory)
+        internal readonly int seed;
+        public RandomSkippingFilter(TokenStream input, int seed, Func<TokenStream, TokenStream> inputFactory) : base(input, inputFactory)
         {
             this.seed = seed;
             this.random = new Random(seed);
@@ -415,7 +437,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         /// </summary>
         /// <param name = "input">the input TokenStream</param>
         /// <param name = "inputFactory">a factory function to create a new instance of the TokenFilter to wrap</param>
-        protected NonRandomSkippingFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, params bool[] shouldFilters) : base(input, inputFactory)
+        public NonRandomSkippingFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, params bool[] shouldFilters) : base(input, inputFactory)
         {
             this.shouldFilters = shouldFilters;
         }

@@ -1,35 +1,36 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Synonym;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
 public sealed class Word2VecSynonymFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncrementAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncrementAtt;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly TypeAttribute typeAtt;
     private readonly Word2VecSynonymProvider synonymProvider;
     private readonly int maxSynonymsPerTerm;
     private readonly float minAcceptedSimilarity;
@@ -45,6 +46,10 @@ public sealed class Word2VecSynonymFilter : TokenFilter
     ///     the retrieved ones</param>
     public Word2VecSynonymFilter(TokenStream input, Word2VecSynonymProvider synonymProvider, int maxSynonymsPerTerm, float minAcceptedSimilarity) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrementAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         if (synonymProvider == null)
         {
             throw new ArgumentException("The SynonymProvider must be non-null");
@@ -63,7 +68,7 @@ public sealed class Word2VecSynonymFilter : TokenFilter
             ClearAttributes();
             RestoreState(this.lastState);
             termAtt.SetEmpty();
-            termAtt.Append(synonym.Term().Utf8ToString());
+            termAtt.Append(synonym.term.Utf8ToString());
             typeAtt.SetType(SynonymGraphFilter.TYPE_SYNONYM);
             posLenAtt.SetPositionLength(1);
             posIncrementAtt.SetPositionIncrement(0);
@@ -73,7 +78,7 @@ public sealed class Word2VecSynonymFilter : TokenFilter
         if (input.IncrementToken())
         {
             BytesRefBuilder bytesRefBuilder = new BytesRefBuilder();
-            bytesRefBuilder.CopyChars(termAtt.Buffer(), 0, termAtt.length());
+            bytesRefBuilder.CopyChars(termAtt.Buffer(), 0, termAtt.Length);
             BytesRef term = bytesRefBuilder.Get();
             Collection<TermAndBoost> synonyms = this.synonymProvider.GetSynonyms(term, maxSynonymsPerTerm, minAcceptedSimilarity);
             if (!synonyms.IsEmpty())

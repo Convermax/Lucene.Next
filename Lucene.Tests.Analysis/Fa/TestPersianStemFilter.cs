@@ -35,17 +35,17 @@ public class TestPersianStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new MockTokenizer();
             return new TokenStreamComponents(source, new PersianStemFilter(source));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestAnSuffix()
@@ -111,7 +111,7 @@ public class TestPersianStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new PersianStemFilter(tokenizer));

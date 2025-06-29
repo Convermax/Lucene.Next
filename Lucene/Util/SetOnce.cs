@@ -20,8 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public sealed class SetOnce<T> : ICloneable
-    where T: notnull
+public sealed class SetOnce
 {
     /// <summary>
     /// Thrown when {@link SetOnce#set(Object)} is called more than once.
@@ -32,7 +31,10 @@ public sealed class SetOnce<T> : ICloneable
         {
         }
     }
-
+}
+public sealed class SetOnce<T> : ICloneable
+    where T : notnull
+{
     /// <summary>
     /// Holding object and marking that it was already set
     /// </summary>
@@ -73,7 +75,7 @@ public sealed class SetOnce<T> : ICloneable
     {
         if (!TrySet(obj))
         {
-            throw new AlreadySetException();
+            throw new SetOnce.AlreadySetException();
         }
     }
 

@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class DropIfFlaggedFilter : FilteringTokenFilter
 {
-    private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+    private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt;
     private readonly int dropFlags;
     /// <summary>
     /// Construct a token stream filtering the given input.
@@ -33,6 +33,7 @@ public sealed class DropIfFlaggedFilter : FilteringTokenFilter
     /// <param name = "dropFlags">a combination of flags that indicates that the token should be dropped.</param>
     public DropIfFlaggedFilter(TokenStream input, int dropFlags) : base(input)
     {
+        flagsAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         this.dropFlags = dropFlags;
     }
 

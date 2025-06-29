@@ -52,12 +52,12 @@ public class TestPersianNormalizationFilterFactory : BaseTokenStreamFactoryTestC
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("PersianNormalization", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("PersianStem", "bogusArg", "bogusValue");
         }));

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ru;
 internal class RussianLightStemmer
@@ -40,6 +41,7 @@ internal class RussianLightStemmer
                 case 'н':
                     if (s[len - 2] == 'н')
                         return len - 1;
+                    break;
             }
 
         return len;

@@ -26,7 +26,7 @@ public sealed class CodepointCountFilter : FilteringTokenFilter
 {
     private readonly int min;
     private readonly int max;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Create a new {@link CodepointCountFilter}. This will filter out tokens whose {@link
     /// CharTermAttribute} is either too short ({@link Character#codePointCount(char[], int, int)} &lt;
@@ -37,6 +37,7 @@ public sealed class CodepointCountFilter : FilteringTokenFilter
     /// <param name = "max">the maximum length</param>
     public CodepointCountFilter(TokenStream @in, int min, int max) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         if (min < 0)
         {
             throw new ArgumentException("minimum length must be greater than or equal to zero");
@@ -53,7 +54,7 @@ public sealed class CodepointCountFilter : FilteringTokenFilter
 
     protected override bool Accept()
     {
-        int max32 = termAtt.length();
+        int max32 = termAtt.Length;
         int min32 = max32 >> 1;
         if (min32 >= min && max32 <= max)
         {
@@ -68,7 +69,7 @@ public sealed class CodepointCountFilter : FilteringTokenFilter
         else
         {
             // we must count to be sure
-            int len = Character.CodePointCount(termAtt.Buffer(), 0, termAtt.length());
+            int len = Character.CodePointCount(termAtt.Buffer(), 0, termAtt.Length);
             return (len >= min && len <= max);
         }
     }

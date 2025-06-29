@@ -72,7 +72,7 @@ public class TestTypeAsSynonymFilter : BaseTokenStreamTestCase
         token.SetFlags(7);
         Token token2 = new Token("foo", 4, 6);
         TokenStream ts = new CannedTokenStream(token, token2);
-        ts = new TypeAsSynonymFilter(ts, "", Collections.EmptySet(), 5);
+        ts = new TypeAsSynonymFilter(ts, "", Collections.EmptySet<string>(), 5);
         // "word" is the default type!
         AssertTokenStreamContents(ts, new string[] { "foo", "bar", "foo", "word" }, new int[] { 0, 0, 4, 4 }, new int[] { 2, 2, 6, 6 }, null, null, null, null, null, null, false, null, new int[] { 7, 5, 0, 0 });
     }

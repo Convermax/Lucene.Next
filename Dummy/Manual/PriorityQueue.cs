@@ -16,6 +16,11 @@ public class PriorityQueue<T>
     {
         holder = new PriorityQueue<T, T>();
     }
+    public PriorityQueue(IComparer<T> anonymousIComparer)
+    {
+        holder = new PriorityQueue<T, T>(anonymousIComparer);
+    }
+
 
     public PriorityQueue(int n, IComparer<T> anonymousIComparer)
     {
@@ -40,6 +45,21 @@ public class PriorityQueue<T>
     public T Poll()
     {
         return holder.Dequeue();
+    }
+
+    public Stream<T> Stream()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Add(T item)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool IsEmpty()
+    {
+        throw new NotImplementedException();
     }
 
     public T[] ToArray()

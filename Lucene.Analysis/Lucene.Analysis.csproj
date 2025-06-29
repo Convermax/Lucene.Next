@@ -29,6 +29,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
+    <ProjectReference Include="..\Snowball\Snowball.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="Lucene.Tests.Analysis" />
+	</ItemGroup>
 </Project>

@@ -44,10 +44,10 @@ public abstract class TokenInfoFST
 
     private FST.Arc<J2N.Numerics.Int64>[] CacheRootArcs()
     {
-        FST.Arc<J2N.Numerics.Int64>[] rootCache = new FST.Arc[1 + (cacheCeiling - cacheFloor)];
-        FST.Arc<J2N.Numerics.Int64> firstArc = new FST.Arc();
+        FST.Arc<J2N.Numerics.Int64>[] rootCache = new FST.Arc<J2N.Numerics.Int64>[1 + (cacheCeiling - cacheFloor)];
+        FST.Arc<J2N.Numerics.Int64> firstArc = new FST.Arc<J2N.Numerics.Int64>();
         fst.GetFirstArc(firstArc);
-        FST.Arc<J2N.Numerics.Int64> arc = new FST.Arc();
+        FST.Arc<J2N.Numerics.Int64> arc = new FST.Arc<J2N.Numerics.Int64>();
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: jump to cacheFloor, readNextRealArc to ceiling? (just be careful we don't add bugs)
         for (int i = 0; i < rootCache.Length; i++)

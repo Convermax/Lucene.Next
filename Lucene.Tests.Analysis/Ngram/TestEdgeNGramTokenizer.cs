@@ -34,7 +34,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new EdgeNGramTokenizer(0, 0).SetReader(input);
         }));
@@ -42,7 +42,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput2()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new EdgeNGramTokenizer(2, 1).SetReader(input);
         }));
@@ -50,7 +50,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput3()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new EdgeNGramTokenizer(-1, 2).SetReader(input);
         }));
@@ -105,7 +105,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new EdgeNGramTokenizer(min, max);
             return new TokenStreamComponents(tokenizer, tokenizer);

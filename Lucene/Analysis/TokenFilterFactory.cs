@@ -112,7 +112,7 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// Initialize this factory via a set of key-value pairs.
     /// </summary>
-    protected TokenFilterFactory(Dictionary<string, string> args) : base(args)
+    protected TokenFilterFactory(IDictionary<string, string> args) : base(args)
     {
     }
 

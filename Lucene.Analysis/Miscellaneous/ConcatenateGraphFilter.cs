@@ -1,26 +1,27 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using Lucene.Util.Fst;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -42,11 +43,11 @@ public sealed class ConcatenateGraphFilter : TokenStream
     public static readonly Rune DEFAULT_TOKEN_SEPARATOR = new Rune(SEP_LABEL);
     public static readonly bool DEFAULT_PRESERVE_SEP = true;
     public static readonly bool DEFAULT_PRESERVE_POSITION_INCREMENTS = true;
-    private readonly BytesRefBuilderTermAttribute bytesAtt = AddAttribute(typeof(BytesRefBuilderTermAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly BytesRefBuilderTermAttribute bytesAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly OffsetAttribute offsetAtt;
     private readonly TokenStream inputTokenStream;
-    private readonly Rune tokenSeparator;
+    private readonly Rune? tokenSeparator;
     private readonly bool preservePositionIncrements;
     private readonly int maxGraphExpansions;
     private LimitedFiniteStringsIterator finiteStrings;
@@ -78,8 +79,11 @@ public sealed class ConcatenateGraphFilter : TokenStream
     ///     stability and memory of the machine.</param>
     /// <exception cref = "TooComplexToDeterminizeException">if the tokenStream graph has more than {@code
     ///     maxGraphExpansions} expansions</exception>
-    public ConcatenateGraphFilter(TokenStream inputTokenStream, Rune tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions)
+    public ConcatenateGraphFilter(TokenStream inputTokenStream, Rune? tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions)
     {
+        bytesAtt = AddAttribute<BytesRefBuilderTermAttribute>(typeof(BytesRefBuilderTermAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         // Don't call the super(input) ctor - this is a true delegate and has a new attribute source
         // since we consume
         // the input stream entirely in the first call to incrementToken
@@ -88,6 +92,10 @@ public sealed class ConcatenateGraphFilter : TokenStream
         this.preservePositionIncrements = preservePositionIncrements;
         this.maxGraphExpansions = maxGraphExpansions;
     }
+    public ConcatenateGraphFilter(TokenStream inputTokenStream, char tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions):this(inputTokenStream, (Rune) tokenSeparator, preservePositionIncrements, maxGraphExpansions)
+    {
+
+    }
 
     /// <summary>
     /// Calls {@link #ConcatenateGraphFilter(org.apache.lucene.analysis.TokenStream,
@@ -95,7 +103,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// </summary>
     /// <param name = "preserveSep">Whether {@link #SEP_LABEL} should separate the input tokens in the
     ///     concatenated token</param>
-    public ConcatenateGraphFilter(TokenStream inputTokenStream, bool preserveSep, bool preservePositionIncrements, int maxGraphExpansions) : this(inputTokenStream, (preserveSep) ? DEFAULT_TOKEN_SEPARATOR : null, preservePositionIncrements, maxGraphExpansions)
+    public ConcatenateGraphFilter(TokenStream inputTokenStream, bool preserveSep, bool preservePositionIncrements, int maxGraphExpansions) : this(inputTokenStream, preserveSep ? DEFAULT_TOKEN_SEPARATOR : null, preservePositionIncrements, maxGraphExpansions)
     {
     }
 
@@ -104,10 +112,10 @@ public sealed class ConcatenateGraphFilter : TokenStream
         base.Reset();
         // we only capture this if we really need it to save the UTF-8 to UTF-16 conversion
         // may return null
-        charTermAttribute = GetAttribute(typeof(CharTermAttribute));
+        charTermAttribute = GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         // make sure the TermToBytesRefAttribute attribute is implemented by our class, not via
         // CharTermAttribute's
-        if (!(GetAttribute(typeof(TermToBytesRefAttribute)) is BytesRefBuilderTermAttributeImpl))
+        if (!(GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)) is BytesRefBuilderTermAttributeImpl))
             Debug.Fail("GetAttribute(typeof(TermToBytesRefAttribute))isBytesRefBuilderTermAttributeImpl");
         wasReset = true;
     }
@@ -127,7 +135,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
             finiteStrings = new LimitedFiniteStringsIterator(automaton, maxGraphExpansions);
             // note: would be nice to know the startOffset but toAutomaton doesn't capture it.  We'll
             // assume 0
-            endOffset = inputTokenStream.GetAttribute(typeof(OffsetAttribute)).EndOffset();
+            endOffset = inputTokenStream.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute)).EndOffset();
         }
 
         IntsRef @string = finiteStrings.Next();
@@ -137,7 +145,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         }
 
         ClearAttributes();
-        if (finiteStrings.Count() > 1)
+        if (finiteStrings.Size() > 1)
         {
             // if number of iterated strings so far is more than one...
             // stacked
@@ -146,7 +154,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
         offsetAtt.SetOffset(0, endOffset);
         // now we have UTF-8
-        Util.ToBytesRef(@string, bytesAtt.Builder());
+        Lucene.Util.Fst.Util.ToBytesRef(@string, bytesAtt.Builder());
         if (charTermAttribute != null)
         {
             charTermAttribute.SetLength(0);
@@ -207,7 +215,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         TokenStreamToAutomaton tsta;
         if (tokenSeparator != null)
         {
-            tsta = new EscapingTokenStreamToAutomaton(tokenSeparator);
+            tsta = new EscapingTokenStreamToAutomaton(tokenSeparator.Value.Value);
         }
         else
         {
@@ -266,7 +274,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
     // Replaces SEP with epsilon or remaps them if
     // we were asked to preserve them:
-    private static Lucene.Util.Automaton.Automaton ReplaceSep(Lucene.Util.Automaton.Automaton a, Rune tokenSeparator)
+    private static Lucene.Util.Automaton.Automaton ReplaceSep(Lucene.Util.Automaton.Automaton a, Rune? tokenSeparator)
     {
         Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
         // Copy all states over
@@ -295,7 +303,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
                     if (tokenSeparator != null)
                     {
                         // Remap to tokenSeparator:
-                        result.AddTransition(state, t.dest, tokenSeparator);
+                        result.AddTransition(state, t.dest, tokenSeparator.Value.Value);
                     }
                     else
                     {
@@ -388,7 +396,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector.Reflect(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
+            reflector(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
         }
 
         public ICharSequence ToUTF16()

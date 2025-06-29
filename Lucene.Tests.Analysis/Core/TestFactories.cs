@@ -25,6 +25,9 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Lucene.Util.Version;
+using System.Reflection;
+using System.Linq.Expressions;
 
 namespace Lucene.Analysis.Core;
 [Nightly]
@@ -111,12 +114,12 @@ public class TestFactories : BaseTokenStreamTestCase
     /// </summary>
     private AbstractAnalysisFactory Initialize(Type factoryClazz)
     {
-        Dictionary<string, string> args = new Dictionary();
+        Dictionary<string, string> args = new Dictionary<string, string>();
         args.Put("luceneMatchVersion", Version.LATEST.ToString());
-        Constructor<AbstractAnalysisFactory> ctor;
+        ConstructorInfo ctor;
         try
         {
-            ctor = factoryClazz.GetConstructor(typeof(Dictionary));
+            ctor = factoryClazz.GetConstructor(typeof(Dictionary<string, string>));
         }
         catch (Exception e)
         {
@@ -126,17 +129,17 @@ public class TestFactories : BaseTokenStreamTestCase
         AbstractAnalysisFactory factory = null;
         try
         {
-            factory = ctor.NewInstance(args);
+            factory = ctor.NewInstance<AbstractAnalysisFactory>(args);
         }
-        catch (InstantiationException e)
+        catch (MissingMethodException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(MissingMethodException), e);
         }
-        catch (IllegalAccessException e)
+        catch (MethodAccessException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(MethodAccessException), e);
         }
-        catch (InvocationTargetException e)
+        catch (TargetInvocationException e)
         {
             if (e.GetCause() is ArgumentException)
             {
@@ -166,6 +169,10 @@ public class TestFactories : BaseTokenStreamTestCase
     private TokenizerFactory assertingTokenizer = new AnonymousTokenizerFactory(new Dictionary());
     private sealed class AnonymousTokenizerFactory : TokenizerFactory
     {
+        public AnonymousTokenizerFactory(Dictionary<string, string> args) : base(args)
+        {
+        }
+
         public override MockTokenizer Create(AttributeFactory factory)
         {
             return new MockTokenizer(factory);
@@ -186,7 +193,7 @@ public class TestFactories : BaseTokenStreamTestCase
             this.tokenfilter = tokenfilter;
         }
 
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tf = tokenizer.Create(NewAttributeFactory());
             if (tokenfilter != null)
@@ -199,7 +206,7 @@ public class TestFactories : BaseTokenStreamTestCase
             }
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             if (charFilter != null)
             {

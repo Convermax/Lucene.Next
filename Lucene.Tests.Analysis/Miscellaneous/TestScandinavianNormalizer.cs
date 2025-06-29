@@ -28,7 +28,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 {
     public virtual void TestNoFoldings()
     {
-        Analyzer analyzer = CreateAnalyzer(Collections.EmptySet());
+        Analyzer analyzer = CreateAnalyzer(Collections.EmptySet<Foldings>());
         CheckOneTerm(analyzer, "aa", "aa");
         CheckOneTerm(analyzer, "ao", "ao");
         CheckOneTerm(analyzer, "ae", "ae");
@@ -107,15 +107,24 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
         analyzer.Dispose();
     }
 
-    private Analyzer CreateAnalyzer(HashSet<Foldings> foldings)
+    private Analyzer CreateAnalyzer(ISet<Foldings> foldings)
     {
-        return new AnonymousAnalyzer();
+        return new AnonymousAnalyzer(foldings);
     }
 
     private sealed class AnonymousTokenFilter : TokenFilter
     {
-        private readonly CharTermAttribute charTermAttribute = AddAttribute(typeof(CharTermAttribute));
-        private readonly ScandinavianNormalizer normalizer = new ScandinavianNormalizer(foldings);
+        private readonly CharTermAttribute charTermAttribute;
+        private readonly ScandinavianNormalizer normalizer;
+        private ISet<Foldings> foldings;
+
+        public AnonymousTokenFilter(TokenStream input, ISet<Foldings> foldings) : base(input)
+        {
+            this.foldings = foldings;
+            charTermAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            normalizer = new ScandinavianNormalizer(foldings);
+        }
+
         public override bool IncrementToken()
         {
             if (!input.IncrementToken())
@@ -123,17 +132,24 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
                 return false;
             }
 
-            charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer(), charTermAttribute.length()));
+            charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer(), charTermAttribute.Length));
             return true;
         }
     }
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string field)
+        private ISet<Foldings> foldings;
+
+        public AnonymousAnalyzer(ISet<Foldings> foldings)
+        {
+            this.foldings = foldings;
+        }
+
+        public override TokenStreamComponents CreateComponents(string field)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            TokenStream stream = new AnonymousTokenFilter(tokenizer);
+            TokenStream stream = new AnonymousTokenFilter(tokenizer, foldings);
             return new TokenStreamComponents(tokenizer, stream);
         }
     }

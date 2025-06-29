@@ -26,17 +26,18 @@ public sealed class LengthFilter : FilteringTokenFilter
 {
     private readonly int min;
     private readonly int max;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Create a new {@link LengthFilter}. This will filter out tokens whose {@link CharTermAttribute}
-    /// is either too short ({@link CharTermAttribute#length()} &lt; min) or too long ({@link
-    /// CharTermAttribute#length()} &gt; max).
+    /// is either too short ({@link ChartermAttribute.Length} &lt; min) or too long ({@link
+    /// ChartermAttribute.Length} &gt; max).
     /// </summary>
     /// <param name = "in">the {@link TokenStream} to consume</param>
     /// <param name = "min">the minimum length</param>
     /// <param name = "max">the maximum length</param>
     public LengthFilter(TokenStream @in, int min, int max) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         if (min < 0)
         {
             throw new ArgumentException("minimum length must be greater than or equal to zero");
@@ -53,7 +54,7 @@ public sealed class LengthFilter : FilteringTokenFilter
 
     protected override bool Accept()
     {
-        int len = termAtt.length();
+        int len = termAtt.Length;
         return (len >= min && len <= max);
     }
 }

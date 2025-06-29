@@ -42,9 +42,9 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     protected readonly int minSubwordSize;
     protected readonly int maxSubwordSize;
     protected readonly bool onlyLongestMatch;
-    protected readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    protected readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    protected readonly CharTermAttribute termAtt;
+    protected readonly OffsetAttribute offsetAtt;
+    private readonly PositionIncrementAttribute posIncAtt;
     private State current;
     protected CompoundWordTokenFilterBase(TokenStream input, CharArraySet dictionary, bool onlyLongestMatch) : this(input, dictionary, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE, onlyLongestMatch)
     {
@@ -99,7 +99,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
         if (input.IncrementToken())
         {
             // Only words longer than minWordSize get processed
-            if (termAtt.length() >= this.minWordSize)
+            if (termAtt.Length >= this.minWordSize)
             {
                 Decompose();
                 // only capture the state if we really need it for producing new tokens
@@ -144,10 +144,12 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
         /// </summary>
         public CompoundToken(int offset, int length)
         {
-            this.txt = this.termAtt.SubSequence(offset, offset + length);
+            this.txt = this.pclass.termAtt.SubSequence(offset, offset + length);
             // offsets of the original word
-            this.startOffset = this.offsetAtt.StartOffset();
-            this.endOffset = this.offsetAtt.EndOffset();
+            this.startOffset = this.pclass.offsetAtt.StartOffset();
+            this.endOffset = this.pclass.offsetAtt.EndOffset();
         }
+
+        private readonly CompoundWordTokenFilterBase pclass;
     }
 }

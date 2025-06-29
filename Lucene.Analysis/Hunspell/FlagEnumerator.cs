@@ -24,7 +24,7 @@ namespace Lucene.Analysis.Hunspell;
 internal class FlagEnumerator
 {
     private readonly StringBuilder builder = new StringBuilder();
-    private readonly Dictionary<string, int> indices = new Dictionary();
+    private readonly Dictionary<string, int> indices = new Dictionary<string, int>();
     internal FlagEnumerator()
     {
         // no flags -> ord 0
@@ -35,28 +35,28 @@ internal class FlagEnumerator
     {
         DummyArrays.Sort(chars);
         string key = new string (chars);
-        if (key.Length() > Character.MAX_VALUE)
+        if (key.Length > char.MaxValue)
         {
             throw new ArgumentException("Too many flags: " + key);
         }
 
-        int existing = indices[key];
+        int? existing = indices.GetValueOrDefault(key);
         if (existing != null)
         {
-            return existing;
+            return existing.Value;
         }
 
-        int result = builder.Length();
+        int result = builder.Length;
         indices.Put(key, result);
-        builder.Append((char)(key.Length()));
+        builder.Append((char)(key.Length));
         builder.Append(key);
         return result;
     }
 
     internal virtual Lookup Finish()
     {
-        char[] result = new char[builder.Length()];
-        builder.GetChars(0, builder.Length(), result, 0);
+        char[] result = new char[builder.Length];
+        builder.GetChars(0, builder.Length, result, 0);
         return new Lookup(result);
     }
 
@@ -79,7 +79,7 @@ internal class FlagEnumerator
     internal class Lookup
     {
         private readonly char[] data;
-        private Lookup(char[] data)
+        internal Lookup(char[] data)
         {
             this.data = data;
         }

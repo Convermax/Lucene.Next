@@ -60,7 +60,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         }
 
         StringBuilder indexMatched = new StringBuilder();
-        for (int i = 0; i < output.Length(); i++)
+        for (int i = 0; i < output.Length; i++)
         {
             indexMatched.Append((cs.CorrectOffset(i) < 0 ? "-" : input.CharAt(cs.CorrectOffset(i))));
         }
@@ -69,14 +69,14 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         bool indexMatchedGood = expectedIndexMatchedOutput.ContentEquals(indexMatched);
         if (!outputGood || !indexMatchedGood || false)
         {
-            System.@out.Println("Pattern : " + pattern);
-            System.@out.Println("Replac. : " + replacement);
-            System.@out.Println("Input   : " + input);
-            System.@out.Println("Output  : " + output);
-            System.@out.Println("Expected: " + expectedOutput);
-            System.@out.Println("Output/i: " + indexMatched);
-            System.@out.Println("Expected: " + expectedIndexMatchedOutput);
-            System.@out.Println();
+            DummySystem.@out.Println("Pattern : " + pattern);
+            DummySystem.@out.Println("Replac. : " + replacement);
+            DummySystem.@out.Println("Input   : " + input);
+            DummySystem.@out.Println("Output  : " + output);
+            DummySystem.@out.Println("Expected: " + expectedOutput);
+            DummySystem.@out.Println("Output/i: " + indexMatched);
+            DummySystem.@out.Println("Expected: " + expectedIndexMatchedOutput);
+            DummySystem.@out.Println();
         }
 
         AssertTrue("Output doesn't match.", outputGood);
@@ -91,7 +91,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         string BLOCK = "this is test.";
         CharFilter cs = new PatternReplaceCharFilter(Pattern("(aa)\\s+(bb)\\s+(cc)"), "$1$2$3", new System.IO.StringReader(BLOCK));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "this", "is", "test." }, new int[] { 0, 5, 8 }, new int[] { 4, 7, 13 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "this", "is", "test." }, new int[] { 0, 5, 8 }, new int[] { 4, 7, 13 }, BLOCK.Length);
     }
 
     // 012345678
@@ -112,7 +112,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         string BLOCK = "aa bb cc";
         CharFilter cs = new PatternReplaceCharFilter(Pattern("(aa)\\s+(bb)\\s+(cc)"), "$1#$2#$3", new System.IO.StringReader(BLOCK));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "aa#bb#cc" }, new int[] { 0 }, new int[] { 8 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "aa#bb#cc" }, new int[] { 0 }, new int[] { 8 }, BLOCK.Length);
     }
 
     //           11111
@@ -124,7 +124,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         string BLOCK = "aa bb cc dd";
         CharFilter cs = new PatternReplaceCharFilter(Pattern("(aa)\\s+(bb)\\s+(cc)"), "$1##$2###$3", new System.IO.StringReader(BLOCK));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "aa##bb###cc", "dd" }, new int[] { 0, 9 }, new int[] { 8, 11 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "aa##bb###cc", "dd" }, new int[] { 0, 9 }, new int[] { 8, 11 }, BLOCK.Length);
     }
 
     // 01234567
@@ -135,7 +135,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         string BLOCK = " a  a";
         CharFilter cs = new PatternReplaceCharFilter(Pattern("a"), "aa", new System.IO.StringReader(BLOCK));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "aa", "aa" }, new int[] { 1, 4 }, new int[] { 2, 5 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "aa", "aa" }, new int[] { 1, 4 }, new int[] { 2, 5 }, BLOCK.Length);
     }
 
     //           11111
@@ -147,7 +147,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         string BLOCK = "aa  bb   cc dd";
         CharFilter cs = new PatternReplaceCharFilter(Pattern("(aa)\\s+(bb)\\s+(cc)"), "$1#$2", new System.IO.StringReader(BLOCK));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "aa#bb", "dd" }, new int[] { 0, 12 }, new int[] { 11, 14 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "aa#bb", "dd" }, new int[] { 0, 12 }, new int[] { 11, 14 }, BLOCK.Length);
     }
 
     //           111111111122222222223333
@@ -159,7 +159,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         string BLOCK = "  aa bb cc --- aa bb aa   bb   cc";
         CharFilter cs = new PatternReplaceCharFilter(Pattern("(aa)\\s+(bb)\\s+(cc)"), "$1  $2  $3", new System.IO.StringReader(BLOCK));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "aa", "bb", "cc", "---", "aa", "bb", "aa", "bb", "cc" }, new int[] { 2, 6, 9, 11, 15, 18, 21, 25, 29 }, new int[] { 4, 8, 10, 14, 17, 20, 23, 27, 33 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "aa", "bb", "cc", "---", "aa", "bb", "aa", "bb", "cc" }, new int[] { 2, 6, 9, 11, 15, 18, 21, 25, 29 }, new int[] { 4, 8, 10, 14, 17, 20, 23, 27, 33 }, BLOCK.Length);
     }
 
     public virtual void Test2blocksMultiMatches()
@@ -167,7 +167,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         string BLOCK = "  aa bb cc --- aa bb aa. bb aa   bb cc";
         CharFilter cs = new PatternReplaceCharFilter(Pattern("(aa)\\s+(bb)"), "$1##$2", new System.IO.StringReader(BLOCK));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "aa##bb", "cc", "---", "aa##bb", "aa.", "bb", "aa##bb", "cc" }, new int[] { 2, 8, 11, 15, 21, 25, 28, 36 }, new int[] { 7, 10, 14, 20, 24, 27, 35, 38 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "aa##bb", "cc", "---", "aa##bb", "aa.", "bb", "aa##bb", "cc" }, new int[] { 2, 8, 11, 15, 21, 25, 28, 36 }, new int[] { 7, 10, 14, 20, 24, 27, 35, 38 }, BLOCK.Length);
     }
 
     //           11111111112222222222333333333
@@ -181,12 +181,12 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         cs = new PatternReplaceCharFilter(Pattern("bb"), "b", cs);
         cs = new PatternReplaceCharFilter(Pattern("ccc"), "c", cs);
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "aa", "b", "-", "c", ".", "---", "b", "aa", ".", "c", "c", "b" }, new int[] { 1, 3, 6, 8, 12, 14, 18, 21, 23, 25, 29, 33 }, new int[] { 2, 5, 7, 11, 13, 17, 20, 22, 24, 28, 32, 35 }, BLOCK.Length());
+        AssertTokenStreamContents(ts, new string[] { "aa", "b", "-", "c", ".", "---", "b", "aa", ".", "c", "c", "b" }, new int[] { 1, 3, 6, 8, 12, 14, 18, 21, 23, 25, 29, 33 }, new int[] { 2, 5, 7, 11, 13, 17, 20, 22, 24, 28, 32, 35 }, BLOCK.Length);
     }
 
     private Regex Pattern(string p)
     {
-        return Pattern.Compile(p);
+        return new Regex(p, RegexOptions.Compiled);
     }
 
     /// <summary>
@@ -200,18 +200,18 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
     [SkippableFact]
     public virtual void TestNastyPattern()
     {
-        Regex p = Pattern.Compile("(c.+)*xy");
+        Regex p = new Regex("(c.+)*xy", RegexOptions.Compiled);
         string input = "[;<!--aecbbaa--><    febcfdc fbb = \"fbeeebff\" fc = dd   >\\';<eefceceaa e= babae\" eacbaff =\"fcfaccacd\" = bcced>>><  bccaafe edb = ecfccdff\"   <?</script><    edbd ebbcd=\"faacfcc\" aeca= bedbc ceeaac =adeafde aadccdaf = \"afcc ffda=aafbe &#x16921ed5\"1843785582']";
-        for (int i = 0; i < input.Length(); i++)
+        for (int i = 0; i < input.Length; i++)
         {
             Matcher matcher = p.Matcher(input.Substring(0, i));
             long t = DummySystem.NanoTime();
             if (matcher.Find())
             {
-                System.@out.Println(matcher.Group());
+                DummySystem.@out.Println(matcher.Group());
             }
 
-            System.@out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(DummySystem.NanoTime() - t));
+            DummySystem.@out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(DummySystem.NanoTime() - t));
         }
     }
 
@@ -221,7 +221,7 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
     public virtual void TestRandomStrings()
     {
         int numPatterns = 5;
-        Random random = new Random(Random().NextLong());
+        Random random = new Random(Random().NextInt());
         for (int i = 0; i < numPatterns; i++)
         {
             Regex p = TestUtil.RandomPattern(Random());
@@ -239,13 +239,13 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new PatternReplaceCharFilter(p, replacement, reader);
         }

@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestComplexPrefix : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestComplexPrefix()
     {
         Init("complexprefix.aff", "complexprefix.dic");
     }

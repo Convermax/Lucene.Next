@@ -64,6 +64,21 @@ public class LongStream
     {
         return new LongStream(enumerable.Order());
     }
+    public OptionalLong Average()
+    {
+        var en = enumerable.GetEnumerator();
+        if (!en.MoveNext())
+            return new OptionalLong(null);
+        var seed = en.Current;
+        var count = 1;
+        while(en.MoveNext())
+        {
+            seed += en.Current;
+            count++;
+        }
+        return new OptionalLong(seed / count);
+    }
+
 
     public long[] ToArray()
     {

@@ -27,10 +27,12 @@ public class NumericPayloadTokenFilter : TokenFilter
 {
     private readonly string typeMatch;
     private readonly BytesRef thePayload;
-    private readonly PayloadAttribute payloadAtt = AddAttribute(typeof(PayloadAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private readonly PayloadAttribute payloadAtt;
+    private readonly TypeAttribute typeAtt;
     public NumericPayloadTokenFilter(TokenStream input, float payload, string typeMatch) : base(input)
     {
+        payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         this.typeMatch = Objects.RequireNonNull(typeMatch, "typeMatch");
         // Need to encode the payload
         this.thePayload = new BytesRef(PayloadHelper.EncodeFloat(payload));

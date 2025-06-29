@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Lv;
 internal class LatvianStemmer
@@ -215,6 +216,7 @@ internal class LatvianStemmer
                 case 'ē':
                 case 'ū':
                     n++;
+                    break;
             }
         }
 

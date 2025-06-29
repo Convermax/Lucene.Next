@@ -1005,7 +1005,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         return GetEnumerator();
     }
 
-    public object this[char key]
+    public VType this[char key]
     {
         get
         {

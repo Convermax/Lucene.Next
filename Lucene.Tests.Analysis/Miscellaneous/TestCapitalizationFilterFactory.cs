@@ -226,7 +226,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Capitalization", "bogusArg", "bogusValue");
         }));
@@ -247,7 +247,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
         )
         {
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 System.IO.TextReader reader = new System.IO.StringReader("foo foobar super-duper-trooper");
                 TokenStream stream = WhitespaceMockTokenizer(reader);

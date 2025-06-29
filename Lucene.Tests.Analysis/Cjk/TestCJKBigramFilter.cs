@@ -36,7 +36,7 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new StandardTokenizer();
             return new TokenStreamComponents(t, new CJKBigramFilter(t));
@@ -45,17 +45,17 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new StandardTokenizer();
             return new TokenStreamComponents(t, new CJKBigramFilter(t, 0xff, true));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(analyzer, unibiAnalyzer);
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestHuge()
@@ -72,7 +72,7 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new StandardTokenizer();
             return new TokenStreamComponents(t, new CJKBigramFilter(t, CJKBigramFilter.HAN));
@@ -88,7 +88,7 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new StandardTokenizer();
             return new TokenStreamComponents(t, new CJKBigramFilter(t, 0xff, false));
@@ -109,7 +109,7 @@ public class TestCJKBigramFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer4 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new StandardTokenizer();
             return new TokenStreamComponents(t, new CJKBigramFilter(t, CJKBigramFilter.HAN, true));

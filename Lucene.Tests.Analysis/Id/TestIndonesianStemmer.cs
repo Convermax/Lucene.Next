@@ -54,10 +54,10 @@ public class TestIndonesianStemmer : BaseTokenStreamTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(a, b);
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ public class TestIndonesianStemmer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new IndonesianStemFilter(tokenizer));

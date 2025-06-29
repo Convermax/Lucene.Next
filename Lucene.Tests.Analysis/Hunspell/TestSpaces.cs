@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestSpaces : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestSpaces()
     {
         Init("spaces.aff", "spaces.dic");
     }

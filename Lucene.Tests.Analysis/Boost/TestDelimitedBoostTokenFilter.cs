@@ -30,8 +30,8 @@ public class TestDelimitedBoostTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|0.4 red|0.5 fox|0.2 jumped|0.1 over the lazy|0.8 brown|0.9 dogs|0.9";
         DelimitedBoostTokenFilter filter = new DelimitedBoostTokenFilter(WhitespaceMockTokenizer(test), DelimitedBoostTokenFilterFactory.DEFAULT_DELIMITER);
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
-        BoostAttribute boostAtt = filter.AddAttribute(typeof(BoostAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        BoostAttribute boostAtt = filter.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, boostAtt, 1.0F);
         AssertTermEquals("quick", filter, termAtt, boostAtt, 0.4F);
@@ -70,8 +70,8 @@ public class TestDelimitedBoostTokenFilter : BaseTokenStreamTestCase
 
     internal virtual void AssertTermEquals(string expected, TokenStream stream, float expectedBoost)
     {
-        CharTermAttribute termAtt = stream.GetAttribute(typeof(CharTermAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        CharTermAttribute termAtt = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
         float actualBoost = boostAtt.GetBoost();

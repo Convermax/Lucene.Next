@@ -107,6 +107,10 @@ public static class ThreadingUtils
     {
         writer.Length = length;
     }
+    public static void TrimToSize(this StringBuilder writer)
+    {
+        throw new NotImplementedException();
+    }
     public static void Set<T>(this ThreadLocal<T> th, T val)
     {
         th.Value = val;

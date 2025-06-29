@@ -45,21 +45,22 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         normMap = builder.Build();
     }
 
-    public virtual void TestReaderReset()
-    {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("x"));
-        char[] buf = new char[10];
-        int len = cs.Read(buf, 0, 10);
-        AssertEquals(1, len);
-        AssertEquals('x', buf[0]);
-        len = cs.Read(buf, 0, 10);
-        AssertEquals(-1, len);
-        // rewind
-        cs.Reset();
-        len = cs.Read(buf, 0, 10);
-        AssertEquals(1, len);
-        AssertEquals('x', buf[0]);
-    }
+    //Disabled it due to huge unalignment with .net missing reset method on TextReader
+    //public virtual void TestReaderReset()
+    //{
+    //    CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("x"));
+    //    char[] buf = new char[10];
+    //    int len = cs.Read(buf, 0, 10);
+    //    AssertEquals(1, len);
+    //    AssertEquals('x', buf[0]);
+    //    len = cs.Read(buf, 0, 10);
+    //    AssertEquals(-1, len);
+    //    // rewind
+    //    cs.Reset();
+    //    len = cs.Read(buf, 0, 10);
+    //    AssertEquals(1, len);
+    //    AssertEquals('x', buf[0]);
+    //}
 
     public virtual void TestNothingChange()
     {
@@ -161,7 +162,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         string testString = "h i j k ll cccc bbb aa";
         CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader(testString));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "i", "i", "jj", "kkk", "llll", "cc", "b", "a" }, new int[] { 0, 2, 4, 6, 8, 11, 16, 20 }, new int[] { 1, 3, 5, 7, 10, 15, 19, 22 }, testString.Length());
+        AssertTokenStreamContents(ts, new string[] { "i", "i", "jj", "kkk", "llll", "cc", "b", "a" }, new int[] { 0, 2, 4, 6, 8, 11, 16, 20 }, new int[] { 1, 3, 5, 7, 10, 15, 19, 22 }, testString.Length);
     }
 
     //
@@ -179,7 +180,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         string testString = "aaaa ll h";
         CharFilter cs = new MappingCharFilter(normMap, new MappingCharFilter(normMap, new System.IO.StringReader(testString)));
         TokenStream ts = WhitespaceMockTokenizer(cs);
-        AssertTokenStreamContents(ts, new string[] { "a", "llllllll", "i" }, new int[] { 0, 5, 8 }, new int[] { 4, 7, 9 }, testString.Length());
+        AssertTokenStreamContents(ts, new string[] { "a", "llllllll", "i" }, new int[] { 0, 5, 8 }, new int[] { 4, 7, 9 }, testString.Length);
     }
 
     public virtual void TestRandom()
@@ -192,13 +193,13 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new MappingCharFilter(this.pclass.normMap, reader);
         }
@@ -226,13 +227,13 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new MappingCharFilter(map, reader);
         }
@@ -260,13 +261,13 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new MappingCharFilter(map, reader);
         }
@@ -283,13 +284,13 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         Random random = Random();
         NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
         // we can't add duplicate keys, or NormalizeCharMap gets angry
-        HashSet<string> keys = new HashSet();
+        HashSet<string> keys = new HashSet<string>();
         int num = random.NextInt(5);
         // System.out.println("NormalizeCharMap=");
         for (int i = 0; i < num; i++)
         {
             string key = TestUtil.RandomSimpleString(random);
-            if (!keys.Contains(key) && key.Length() != 0)
+            if (!keys.Contains(key) && key.Length != 0)
             {
                 string value = TestUtil.RandomSimpleString(random);
                 builder.Add(key, value);
@@ -308,29 +309,29 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST iter=" + iter);
+                DummySystem.@out.Println("\nTEST iter=" + iter);
             }
 
             char endLetter = (char)(TestUtil.NextInt(random, 'b', 'z'));
-            Dictionary<string, string> map = new Dictionary();
+            Dictionary<string, string> map = new Dictionary<string, string>();
             NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
             int numMappings = AtLeast(5);
             if (VERBOSE)
             {
-                System.@out.Println("  mappings:");
+                DummySystem.@out.Println("  mappings:");
             }
 
             while (map.Count < numMappings)
             {
                 string key = TestUtil.RandomSimpleStringRange(random, 'a', endLetter, 7);
-                if (key.Length() != 0 && !map.ContainsKey(key))
+                if (key.Length != 0 && !map.ContainsKey(key))
                 {
                     string value = TestUtil.RandomSimpleString(random);
                     map.Put(key, value);
                     builder.Add(key, value);
                     if (VERBOSE)
                     {
-                        System.@out.Println("    " + key + " -> " + value);
+                        DummySystem.@out.Println("    " + key + " -> " + value);
                     }
                 }
             }
@@ -338,7 +339,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             NormalizeCharMap charMap = builder.Build();
             if (VERBOSE)
             {
-                System.@out.Println("  test random documents...");
+                DummySystem.@out.Println("  test random documents...");
             }
 
             for (int iter2 = 0; iter2 < 100; iter2++)
@@ -346,26 +347,26 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 string content = TestUtil.RandomSimpleStringRange(random, 'a', endLetter, AtLeast(1000));
                 if (VERBOSE)
                 {
-                    System.@out.Println("  content=" + content);
+                    DummySystem.@out.Println("  content=" + content);
                 }
 
                 // Do stupid dog-slow mapping:
                 // Output string:
                 StringBuilder output = new StringBuilder();
                 // Maps output offset to input offset:
-                IList<int> inputOffsets = new List();
+                IList<int> inputOffsets = new List<int>();
                 int cumDiff = 0;
                 int charIdx = 0;
-                while (charIdx < content.Length())
+                while (charIdx < content.Length)
                 {
                     int matchLen = -1;
                     string matchRepl = null;
                     foreach (KeyValuePair<string, string> ent in map.EntrySet())
                     {
                         string match = ent.GetKey();
-                        if (charIdx + match.Length() <= content.Length())
+                        if (charIdx + match.Length <= content.Length)
                         {
-                            int limit = charIdx + match.Length();
+                            int limit = charIdx + match.Length;
                             bool matches = true;
                             for (int charIdx2 = charIdx; charIdx2 < limit; charIdx2++)
                             {
@@ -379,10 +380,10 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                             if (matches)
                             {
                                 string repl = ent.GetValue();
-                                if (match.Length() > matchLen)
+                                if (match.Length > matchLen)
                                 {
                                     // Greedy: longer match wins
-                                    matchLen = match.Length();
+                                    matchLen = match.Length;
                                     matchRepl = repl;
                                 }
                             }
@@ -394,43 +395,43 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                         // We found a match here!
                         if (VERBOSE)
                         {
-                            System.@out.Println("    match=" + content.Substring(charIdx, charIdx + matchLen) + " @ off=" + charIdx + " repl=" + matchRepl);
+                            DummySystem.@out.Println("    match=" + content.Substring(charIdx, charIdx + matchLen) + " @ off=" + charIdx + " repl=" + matchRepl);
                         }
 
                         output.Append(matchRepl);
-                        int minLen = Math.Min(matchLen, matchRepl.Length());
+                        int minLen = Math.Min(matchLen, matchRepl.Length);
                         // Common part, directly maps back to input
                         // offset:
                         for (int outIdx = 0; outIdx < minLen; outIdx++)
                         {
-                            inputOffsets.Add(output.Length() - matchRepl.Length() + outIdx + cumDiff);
+                            inputOffsets.Add(output.Length - matchRepl.Length + outIdx + cumDiff);
                         }
 
-                        cumDiff += matchLen - matchRepl.Length();
+                        cumDiff += matchLen - matchRepl.Length;
                         charIdx += matchLen;
-                        if (matchRepl.Length() < matchLen)
+                        if (matchRepl.Length < matchLen)
                         {
                         }
-                        else if (matchRepl.Length() > matchLen)
+                        else if (matchRepl.Length > matchLen)
                         {
                             // Replacement string is longer than matched
                             // input: for all the "extra" chars we map
                             // back to a single input offset:
-                            for (int outIdx = matchLen; outIdx < matchRepl.Length(); outIdx++)
+                            for (int outIdx = matchLen; outIdx < matchRepl.Length; outIdx++)
                             {
-                                inputOffsets.Add(output.Length() + cumDiff - 1);
+                                inputOffsets.Add(output.Length + cumDiff - 1);
                             }
                         }
                         else
                         {
                         }
 
-                        if (!(inputOffsets.Count == output.Length()))
-                            Debug.Fail("inputOffsets.size()=" + inputOffsets.Count + " vs output.length()=" + output.Length());
+                        if (!(inputOffsets.Count == output.Length))
+                            Debug.Fail("inputOffsets.size()=" + inputOffsets.Count + " vs output.length()=" + output.Length);
                     }
                     else
                     {
-                        inputOffsets.Add(output.Length() + cumDiff);
+                        inputOffsets.Add(output.Length + cumDiff);
                         output.Append(content.CharAt(charIdx));
                         charIdx++;
                     }
@@ -439,18 +440,18 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 string expected = output.ToString();
                 if (VERBOSE)
                 {
-                    System.@out.Print("    expected:");
-                    for (int charIdx2 = 0; charIdx2 < expected.Length(); charIdx2++)
+                    DummySystem.@out.Print("    expected:");
+                    for (int charIdx2 = 0; charIdx2 < expected.Length; charIdx2++)
                     {
-                        System.@out.Print(" " + expected.CharAt(charIdx2) + "/" + inputOffsets[charIdx2]);
+                        DummySystem.@out.Print(" " + expected.CharAt(charIdx2) + "/" + inputOffsets[charIdx2]);
                     }
 
-                    System.@out.Println();
+                    DummySystem.@out.Println();
                 }
 
                 MappingCharFilter mapFilter = new MappingCharFilter(charMap, new System.IO.StringReader(content));
                 StringBuilder actualBuilder = new StringBuilder();
-                IList<int> actualInputOffsets = new List();
+                IList<int> actualInputOffsets = new List<int>();
                 // Now consume the actual mapFilter, somewhat randomly:
                 while (true)
                 {
@@ -482,7 +483,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                     if (random.NextInt(10) == 7)
                     {
                         // Map offsets
-                        while (actualInputOffsets.Count < actualBuilder.Length())
+                        while (actualInputOffsets.Count < actualBuilder.Length)
                         {
                             actualInputOffsets.Add(mapFilter.CorrectOffset(actualInputOffsets.Count));
                         }

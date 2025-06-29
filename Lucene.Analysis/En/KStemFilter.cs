@@ -25,10 +25,12 @@ namespace Lucene.Analysis.En;
 public sealed class KStemFilter : TokenFilter
 {
     private readonly KStemmer stemmer = new KStemmer();
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAtt = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly KeywordAttribute keywordAtt;
     public KStemFilter(TokenStream @in) : base(@in)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     /// <summary>
@@ -41,7 +43,7 @@ public sealed class KStemFilter : TokenFilter
         if (!input.IncrementToken())
             return false;
         char[] term = termAttribute.Buffer();
-        int len = termAttribute.length();
+        int len = termAttribute.Length;
         if ((!keywordAtt.IsKeyword()) && stemmer.Stem(term, len))
         {
             termAttribute.SetEmpty().Append(stemmer.AsCharSequence());

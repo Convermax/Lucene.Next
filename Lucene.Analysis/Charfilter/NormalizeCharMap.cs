@@ -26,7 +26,7 @@ namespace Lucene.Analysis.Charfilter;
 public class NormalizeCharMap
 {
     internal readonly FST<CharsRef> map;
-    internal readonly CharObjectHashMap<FST.Arc<CharsRef>> cachedRootArcs = new CharObjectHashMap();
+    internal readonly CharObjectHashMap<FST.Arc<CharsRef>> cachedRootArcs = new CharObjectHashMap<FST.Arc<CharsRef>>();
     // Use the builder to create:
     private NormalizeCharMap(FST<CharsRef> map)
     {
@@ -36,7 +36,7 @@ public class NormalizeCharMap
             try
             {
                 // Pre-cache root arcs:
-                FST.Arc<CharsRef> scratchArc = new FST.Arc();
+                FST.Arc<CharsRef> scratchArc = new FST.Arc<CharsRef>();
                 FST.BytesReader fstReader = map.GetBytesReader();
                 map.GetFirstArc(scratchArc);
                 if (FST.TargetHasArcs(scratchArc))
@@ -59,7 +59,7 @@ public class NormalizeCharMap
             catch (System.IO.IOException ioe)
             {
                 // Bogus FST IOExceptions!!  (will never happen)
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
     }
@@ -73,7 +73,7 @@ public class NormalizeCharMap
     /// <remarks>@lucene.experimental</remarks>
     public class Builder
     {
-        private readonly Dictionary<string, string> pendingPairs = new TreeMap();
+        private readonly IDictionary<string, string> pendingPairs = new TreeMap<string, string>();
         /// <summary>
         /// Records a replacement to be applied to the input stream. Whenever <code>singleMatch</code>
         /// occurs in the input, it will be replaced with <code>replacement</code>.
@@ -84,7 +84,7 @@ public class NormalizeCharMap
         ///     previously added</exception>
         public virtual void Add(string match, string replacement)
         {
-            if (match.Length() == 0)
+            if (match.Length == 0)
             {
                 throw new ArgumentException("cannot match the empty string");
             }
@@ -104,11 +104,11 @@ public class NormalizeCharMap
             try
             {
                 Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
-                FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE2, outputs).Build();
+                FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.INPUT_TYPE.BYTE2, outputs).Build();
                 IntsRefBuilder scratch = new IntsRefBuilder();
                 foreach (KeyValuePair<string, string> ent in pendingPairs.EntrySet())
                 {
-                    fstCompiler.Add(Util.ToUTF16(ent.GetKey(), scratch), new CharsRef(ent.GetValue()));
+                    fstCompiler.Add(Lucene.Util.Fst.Util.ToUTF16(ent.GetKey(), scratch), new CharsRef(ent.GetValue()));
                 }
 
                 map = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
@@ -117,7 +117,7 @@ public class NormalizeCharMap
             catch (System.IO.IOException ioe)
             {
                 // Bogus FST IOExceptions!!  (will never happen)
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
 
             return new NormalizeCharMap(map);

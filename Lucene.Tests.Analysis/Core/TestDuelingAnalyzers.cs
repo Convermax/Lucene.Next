@@ -29,8 +29,7 @@ namespace Lucene.Analysis.Core;
 public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 {
     private static CharacterRunAutomaton jvmLetter;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestDuelingAnalyzers()
     {
         Lucene.Util.Automaton.Automaton single = new Lucene.Util.Automaton.Automaton();
         int initial = single.CreateState();
@@ -49,9 +48,9 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         jvmLetter = new CharacterRunAutomaton(repeat);
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         jvmLetter = null;
     }
 
@@ -71,7 +70,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer, tokenizer);
@@ -100,7 +99,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer, tokenizer);
@@ -123,7 +122,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer, tokenizer);
@@ -151,7 +150,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer, tokenizer);
@@ -174,7 +173,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer4 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer, tokenizer);
@@ -202,7 +201,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer5 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer, tokenizer);
@@ -215,12 +214,12 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
     {
         left.Reset();
         right.Reset();
-        CharTermAttribute leftTerm = left.AddAttribute(typeof(CharTermAttribute));
-        CharTermAttribute rightTerm = right.AddAttribute(typeof(CharTermAttribute));
-        OffsetAttribute leftOffset = left.AddAttribute(typeof(OffsetAttribute));
-        OffsetAttribute rightOffset = right.AddAttribute(typeof(OffsetAttribute));
-        PositionIncrementAttribute leftPos = left.AddAttribute(typeof(PositionIncrementAttribute));
-        PositionIncrementAttribute rightPos = right.AddAttribute(typeof(PositionIncrementAttribute));
+        CharTermAttribute leftTerm = left.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        CharTermAttribute rightTerm = right.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        OffsetAttribute leftOffset = left.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        OffsetAttribute rightOffset = right.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        PositionIncrementAttribute leftPos = left.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionIncrementAttribute rightPos = right.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         while (left.IncrementToken())
         {
             AssertTrue("wrong number of tokens for input: " + s, right.IncrementToken());

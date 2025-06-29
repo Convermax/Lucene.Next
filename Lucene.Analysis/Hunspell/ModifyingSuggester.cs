@@ -26,11 +26,11 @@ internal class ModifyingSuggester
     private readonly LinkedHashSet<Suggestion> result;
     private readonly string misspelled;
     private readonly WordCase wordCase;
-    private readonly FragmentChecker fragmentChecker;
+    private readonly FragmentChecker.FragmentChecker fragmentChecker;
     private readonly bool proceedPastRep;
     private readonly char[] tryChars;
     private readonly Hunspell speller;
-    internal ModifyingSuggester(Hunspell speller, LinkedHashSet<Suggestion> result, string misspelled, WordCase wordCase, FragmentChecker checker, bool proceedPastRep)
+    internal ModifyingSuggester(Hunspell speller, LinkedHashSet<Suggestion> result, string misspelled, WordCase wordCase, FragmentChecker.FragmentChecker checker, bool proceedPastRep)
     {
         this.speller = speller;
         tryChars = speller.dictionary.tryChars.ToCharArray();
@@ -65,17 +65,17 @@ internal class ModifyingSuggester
         else if (wordCase == WordCase.MIXED)
         {
             int dot = misspelled.IndexOf('.');
-            if (dot > 0 && dot < misspelled.Length() - 1)
+            if (dot > 0 && dot < misspelled.Length - 1)
             {
                 string afterDot = misspelled.Substring(dot + 1);
-                if (WordCase.CaseOf(afterDot) == WordCase.TITLE)
+                if (WordCaseUtils.CaseOf(afterDot) == WordCase.TITLE)
                 {
                     result.Add(CreateSuggestion(misspelled.Substring(0, dot + 1) + " " + afterDot));
                 }
             }
 
             char first = misspelled.CharAt(0);
-            bool capitalized = Character.IsUpperCase(first);
+            bool capitalized = char.IsUpper(first);
             if (capitalized)
             {
                 hasGoodSuggestions |= TryVariationsOf(speller.dictionary.CaseFold(first) + misspelled.Substring(1));
@@ -87,7 +87,7 @@ internal class ModifyingSuggester
                 hasGoodSuggestions |= TryVariationsOf(speller.dictionary.ToTitleCase(low));
             }
 
-            IList<Suggestion> reordered = new List();
+            IList<Suggestion> reordered = new List<Suggestion>();
             foreach (Suggestion candidate in result)
             {
                 Suggestion changed = CapitalizeAfterSpace(candidate.raw);
@@ -117,10 +117,10 @@ internal class ModifyingSuggester
     private Suggestion CapitalizeAfterSpace(string candidate)
     {
         int space = candidate.IndexOf(' ');
-        int tail = candidate.Length() - space - 1;
-        if (space > 0 && !misspelled.RegionMatches(misspelled.Length() - tail, candidate, space + 1, tail))
+        int tail = candidate.Length - space - 1;
+        if (space > 0 && !misspelled.RegionMatches(misspelled.Length - tail, candidate, space + 1, tail, StringComparison.Ordinal))
         {
-            return CreateSuggestion(candidate.Substring(0, space + 1) + Character.ToUpperCase(candidate.CharAt(space + 1)) + candidate.Substring(space + 2));
+            return CreateSuggestion(candidate.Substring(0, space + 1) + char.ToUpper(candidate.CharAt(space + 1)) + candidate.Substring(space + 2));
         }
 
         return null;
@@ -149,7 +149,7 @@ internal class ModifyingSuggester
         IList<Suggestion> goodSplit = CheckDictionaryForSplitSuggestions(word);
         if (!goodSplit.IsEmpty())
         {
-            IList<Suggestion> copy = new List(result);
+            IList<Suggestion> copy = new List<Suggestion>(result);
             result.Clear();
             result.AddAll(goodSplit);
             if (hasGoodSuggestions)
@@ -181,16 +181,16 @@ internal class ModifyingSuggester
         int before = result.Count();
         foreach (RepEntry entry in speller.dictionary.repTable)
         {
-            foreach (string candidate in entry.Substitute(word))
+            foreach (string subst in entry.Substitute(word))
             {
-                candidate = candidate.Trim();
+                string candidate = subst.Trim();
                 if (TrySuggestion(candidate))
                 {
                     hasBest = true;
                     continue;
                 }
 
-                if (candidate.Contains(" ") && DummyArrays.Stream(candidate.Split(" ")).AllMatch(this.CheckSimpleWord()))
+                if (candidate.Contains(" ") && DummyArrays.Stream(candidate.Split(" ")).AllMatch(this.CheckSimpleWord))
                 {
                     result.Add(CreateSuggestion(candidate));
                 }
@@ -204,28 +204,28 @@ internal class ModifyingSuggester
 
     private void EnumerateMapReplacements(string word, string accumulated, int offset)
     {
-        if (offset == word.Length())
+        if (offset == word.Length)
         {
             TrySuggestion(accumulated);
             return;
         }
 
-        int length = accumulated.Length();
+        int length = accumulated.Length;
         foreach (IList<string> entries in speller.dictionary.mapTable)
         {
             foreach (string entry in entries)
             {
-                if (word.RegionMatches(offset, entry, 0, entry.Length()))
+                if (word.RegionMatches(offset, entry, 0, entry.Length,StringComparison.Ordinal))
                 {
                     foreach (string replacement in entries)
                     {
                         if (!entry.Equals(replacement))
                         {
-                            string next = accumulated + replacement;
-                            int end = length + replacement.Length();
-                            if (!fragmentChecker.HasImpossibleFragmentAround(next, length, end))
+                            string subnext = accumulated + replacement;
+                            int end = length + replacement.Length;
+                            if (!fragmentChecker(CharBuffer.Wrap(subnext), length, end))
                             {
-                                EnumerateMapReplacements(word, next, offset + entry.Length());
+                                EnumerateMapReplacements(word, subnext, offset + entry.Length);
                             }
                         }
                     }
@@ -234,7 +234,7 @@ internal class ModifyingSuggester
         }
 
         string next = accumulated + word.CharAt(offset);
-        if (!fragmentChecker.HasImpossibleFragmentAround(next, length, length + 1))
+        if (!fragmentChecker(CharBuffer.Wrap(next), length, length + 1))
         {
             EnumerateMapReplacements(word, next, offset + 1);
         }
@@ -242,12 +242,12 @@ internal class ModifyingSuggester
 
     private bool CheckSimpleWord(string part)
     {
-        return true.Equals(speller.CheckSimpleWord(part.ToCharArray(), part.Length(), null));
+        return true.Equals(speller.CheckSimpleWord(part.ToCharArray(), part.Length, null));
     }
 
     private void TrySwappingChars(string word)
     {
-        int length = word.Length();
+        int length = word.Length;
         for (int i = 0; i < length - 1; i++)
         {
             char c1 = word.CharAt(i);
@@ -281,10 +281,10 @@ internal class ModifyingSuggester
 
     private void TryNeighborKeys(string word)
     {
-        for (int i = 0; i < word.Length(); i++)
+        for (int i = 0; i < word.Length; i++)
         {
             char c = word.CharAt(i);
-            char up = Character.ToUpperCase(c);
+            char up = char.ToUpper(c);
             if (up != c)
             {
                 TrySuggestion(word.Substring(0, i) + up + word.Substring(i + 1));
@@ -295,7 +295,7 @@ internal class ModifyingSuggester
             {
                 if (group.IndexOf(c) >= 0)
                 {
-                    for (int j = 0; j < group.Length(); j++)
+                    for (int j = 0; j < group.Length; j++)
                     {
                         if (group.CharAt(j) != c)
                         {
@@ -309,7 +309,7 @@ internal class ModifyingSuggester
 
     private void TryModifiedSuggestions(int modOffset, string candidate)
     {
-        if (!fragmentChecker.HasImpossibleFragmentAround(candidate, modOffset, modOffset + 1))
+        if (!fragmentChecker(CharBuffer.Wrap(candidate), modOffset, modOffset + 1))
         {
             TrySuggestion(candidate);
         }
@@ -317,9 +317,9 @@ internal class ModifyingSuggester
 
     private void TryLongSwap(string word)
     {
-        for (int i = 0; i < word.Length(); i++)
+        for (int i = 0; i < word.Length; i++)
         {
-            for (int j = i + 2; j < word.Length() && j <= i + MAX_CHAR_DISTANCE; j++)
+            for (int j = i + 2; j < word.Length && j <= i + MAX_CHAR_DISTANCE; j++)
             {
                 char c1 = word.CharAt(i);
                 char c2 = word.CharAt(j);
@@ -332,9 +332,9 @@ internal class ModifyingSuggester
 
     private void TryRemovingChar(string word)
     {
-        if (word.Length() == 1)
+        if (word.Length == 1)
             return;
-        for (int i = 0; i < word.Length(); i++)
+        for (int i = 0; i < word.Length; i++)
         {
             TrySuggestion(word.Substring(0, i) + word.Substring(i + 1));
         }
@@ -342,29 +342,29 @@ internal class ModifyingSuggester
 
     private void TryAddingChar(string word)
     {
-        for (int i = 0; i <= word.Length(); i++)
+        for (int i = 0; i <= word.Length; i++)
         {
             string prefix = word.Substring(0, i);
             string suffix = word.Substring(i);
             foreach (char toInsert in tryChars)
             {
-                TryModifiedSuggestions(prefix.Length(), prefix + toInsert + suffix);
+                TryModifiedSuggestions(prefix.Length, prefix + toInsert + suffix);
             }
         }
     }
 
     private void TryMovingChar(string word)
     {
-        for (int i = 0; i < word.Length(); i++)
+        for (int i = 0; i < word.Length; i++)
         {
             string prefix = word.Substring(0, i);
-            for (int j = i + 2; j < word.Length() && j <= i + MAX_CHAR_DISTANCE; j++)
+            for (int j = i + 2; j < word.Length && j <= i + MAX_CHAR_DISTANCE; j++)
             {
                 TrySuggestion(prefix + word.Substring(i + 1, j) + word.CharAt(i) + word.Substring(j));
                 TrySuggestion(prefix + word.CharAt(j) + word.Substring(i, j) + word.Substring(j + 1));
             }
 
-            if (i < word.Length() - 1)
+            if (i < word.Length - 1)
             {
                 TrySuggestion(prefix + word.Substring(i + 1) + word.CharAt(i));
             }
@@ -373,7 +373,7 @@ internal class ModifyingSuggester
 
     private void TryReplacingChar(string word)
     {
-        for (int i = 0; i < word.Length(); i++)
+        for (int i = 0; i < word.Length; i++)
         {
             string prefix = word.Substring(0, i);
             string suffix = word.Substring(i + 1);
@@ -381,7 +381,7 @@ internal class ModifyingSuggester
             {
                 if (toInsert != word.CharAt(i))
                 {
-                    TryModifiedSuggestions(prefix.Length(), prefix + toInsert + suffix);
+                    TryModifiedSuggestions(prefix.Length, prefix + toInsert + suffix);
                 }
             }
         }
@@ -392,7 +392,7 @@ internal class ModifyingSuggester
     private void TryTwoDuplicateChars(string word)
     {
         int dupLen = 0;
-        for (int i = 2; i < word.Length(); i++)
+        for (int i = 2; i < word.Length; i++)
         {
             if (word.CharAt(i) == word.CharAt(i - 2))
             {
@@ -412,8 +412,8 @@ internal class ModifyingSuggester
 
     private IList<Suggestion> CheckDictionaryForSplitSuggestions(string word)
     {
-        IList<Suggestion> result = new List();
-        for (int i = 1; i < word.Length() - 1; i++)
+        IList<Suggestion> result = new List<Suggestion>();
+        for (int i = 1; i < word.Length - 1; i++)
         {
             string w1 = word.Substring(0, i);
             string w2 = word.Substring(i);
@@ -438,14 +438,14 @@ internal class ModifyingSuggester
 
     private void TrySplitting(string word)
     {
-        for (int i = 1; i < word.Length(); i++)
+        for (int i = 1; i < word.Length; i++)
         {
             string w1 = word.Substring(0, i);
             string w2 = word.Substring(i);
             if (CheckSimpleWord(w1) && CheckSimpleWord(w2))
             {
                 result.Add(CreateSuggestion(w1 + " " + w2));
-                if (w1.Length() > 1 && w2.Length() > 1 && ShouldSplitByDash())
+                if (w1.Length > 1 && w2.Length > 1 && ShouldSplitByDash())
                 {
                     result.Add(CreateSuggestion(w1 + "-" + w2));
                 }
@@ -458,7 +458,7 @@ internal class ModifyingSuggester
         return speller.dictionary.tryChars.Contains("-") || speller.dictionary.tryChars.Contains("a");
     }
 
-    private readonly HashSet<string> tried = new HashSet();
+    private readonly HashSet<string> tried = new HashSet<string>();
     private bool TrySuggestion(string candidate)
     {
         return tried.Add(candidate) && speller.CheckWord(candidate) && result.Add(CreateSuggestion(candidate));

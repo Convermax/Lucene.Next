@@ -2,7 +2,7 @@ using Lucene.Analysis;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using Org.Tartarus.Snowball.Ext;
+using Snowball;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Snowball;
 public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
@@ -35,9 +36,9 @@ public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
         string[] gold = new string[test.Length];
         for (int i = 0; i < test.Length; i++)
         {
-            stemmer.SetCurrent(test[i]);
+            stemmer.Current = (test[i]);
             stemmer.Stem();
-            gold[i] = stemmer.GetCurrent();
+            gold[i] = stemmer.Current;
         }
 
         System.IO.TextReader reader = new System.IO.StringReader(text);
@@ -62,7 +63,7 @@ public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("SnowballPorter", "bogusArg", "bogusValue");
         }));

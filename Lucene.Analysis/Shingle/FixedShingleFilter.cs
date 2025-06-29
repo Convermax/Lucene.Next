@@ -1,23 +1,24 @@
-using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
 using J2N;
-using J2N.IO;
 using J2N.Collections;
+using J2N.IO;
 using J2N.Numerics;
 using J2N.Text;
-using J2N.Threading.Atomic;
 using J2N.Threading;
+using J2N.Threading.Atomic;
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -28,10 +29,10 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     private readonly int shingleSize;
     private readonly string tokenSeparator;
     private readonly string fillerToken;
-    private readonly PositionIncrementAttribute incAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private readonly PositionIncrementAttribute incAtt;
+    private readonly OffsetAttribute offsetAtt;
+    private readonly CharTermAttribute termAtt;
+    private readonly TypeAttribute typeAtt;
     private readonly CharTermAttribute buffer = new CharTermAttributeImpl();
     /// <summary>
     /// Creates a FixedShingleFilter over an input token stream
@@ -51,6 +52,11 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     /// <param name = "fillerToken">a String to use to represent gaps in the input stream (due to eg stopwords)</param>
     public FixedShingleFilter(TokenStream input, int shingleSize, string tokenSeparator, string fillerToken) : base(input)
     {
+        incAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        buffer = new CharTermAttributeImpl();
         if (shingleSize <= 1 || shingleSize > MAX_SHINGLE_SIZE)
         {
             throw new ArgumentException("Shingle size must be between 2 and " + MAX_SHINGLE_SIZE + ", got " + shingleSize);

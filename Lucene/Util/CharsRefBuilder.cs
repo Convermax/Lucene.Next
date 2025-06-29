@@ -80,7 +80,7 @@ public class CharsRefBuilder : IAppendable
         @ref.length = 0;
     }
 
-    public virtual IAppendable Append(ICharSequence csq)
+    public virtual CharsRefBuilder Append(ICharSequence csq)
     {
         if (csq == null)
         {
@@ -90,7 +90,7 @@ public class CharsRefBuilder : IAppendable
         return Append(csq, 0, csq.Length);
     }
 
-    public virtual IAppendable Append(ICharSequence csq, int start, int end)
+    public virtual CharsRefBuilder Append(ICharSequence csq, int start, int end)
     {
         if (csq == null)
         {
@@ -202,10 +202,11 @@ public class CharsRefBuilder : IAppendable
         throw new NotSupportedException();
     }
 
-    public J2N.Text.IAppendable Append(string? value)
+    public CharsRefBuilder Append(string? value)
     {
         return this.Append(CharBuffer.Wrap(value));
     }
+
 
     public J2N.Text.IAppendable Append(string? value, int startIndex, int end)
     {
@@ -235,5 +236,20 @@ public class CharsRefBuilder : IAppendable
     J2N.Text.IAppendable J2N.Text.IAppendable.Append(char[]? value, int startIndex, int count)
     {
         return Append(value, startIndex, count);
+    }
+
+    IAppendable IAppendable.Append(string? value)
+    {
+        return Append(value);
+    }
+
+    IAppendable IAppendable.Append(ICharSequence? value, int startIndex, int count)
+    {
+        return Append(value, startIndex, count);
+    }
+
+    IAppendable IAppendable.Append(ICharSequence? value)
+    {
+        return Append(value);
     }
 }

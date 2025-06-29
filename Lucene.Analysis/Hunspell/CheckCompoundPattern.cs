@@ -52,28 +52,28 @@ internal class CheckCompoundPattern
         return endChars + " " + beginChars + (replacement == null ? "" : " -> " + replacement);
     }
 
-    internal virtual bool ProhibitsCompounding(CharsRef word, int breakPos, Root<object> rootBefore, Root<object> rootAfter)
+    internal virtual bool ProhibitsCompounding(CharsRef word, int breakPos, Root<CharsRef> rootBefore, Root<CharsRef> rootAfter)
     {
         if (IsNonAffixedPattern(endChars))
         {
-            if (!CharsMatch(word, breakPos - rootBefore.Word().Length(), rootBefore.Word()))
+            if (!CharsMatch(word, breakPos - rootBefore.word.length, rootBefore.word))
             {
                 return false;
             }
         }
-        else if (!CharsMatch(word, breakPos - endChars.Length(), endChars))
+        else if (!CharsMatch(word, breakPos - endChars.Length, CharBuffer.Wrap(endChars)))
         {
             return false;
         }
 
         if (IsNonAffixedPattern(beginChars))
         {
-            if (!CharsMatch(word, breakPos, rootAfter.Word()))
+            if (!CharsMatch(word, breakPos, rootAfter.word))
             {
                 return false;
             }
         }
-        else if (!CharsMatch(word, breakPos, beginChars))
+        else if (!CharsMatch(word, breakPos, CharBuffer.Wrap(beginChars)))
         {
             return false;
         }
@@ -94,14 +94,14 @@ internal class CheckCompoundPattern
 
     private static bool IsNonAffixedPattern(string pattern)
     {
-        return pattern.Length() == 1 && pattern.CharAt(0) == '0';
+        return pattern.Length == 1 && pattern.CharAt(0) == '0';
     }
 
-    private bool HasAllFlags(Root<object> root, char[] flags)
+    private bool HasAllFlags(Root<CharsRef> root, char[] flags)
     {
         foreach (char flag in flags)
         {
-            if (!dictionary.HasFlag(root.EntryId(), flag))
+            if (!dictionary.HasFlag(root.entryId, flag))
             {
                 return false;
             }
@@ -112,9 +112,9 @@ internal class CheckCompoundPattern
 
     internal virtual CharsRef ExpandReplacement(CharsRef word, int breakPos)
     {
-        if (replacement != null && CharsMatch(word, breakPos, replacement))
+        if (replacement != null && CharsMatch(word, breakPos, CharBuffer.Wrap(replacement)))
         {
-            return new CharsRef(new string (word.chars, 0, word.offset + breakPos) + endChars + beginChars + word.SubSequence(breakPos + replacement.Length(), word.length));
+            return new CharsRef(new string (word.chars, 0, word.offset + breakPos) + endChars + beginChars + word.SubSequence(breakPos + replacement.Length, word.length));
         }
 
         return null;
@@ -122,12 +122,12 @@ internal class CheckCompoundPattern
 
     internal virtual int EndLength()
     {
-        return endChars.Length();
+        return endChars.Length;
     }
 
     private static bool CharsMatch(CharsRef word, int offset, ICharSequence pattern)
     {
-        int len = pattern.length();
+        int len = pattern.Length;
         if (word.length - offset < len || offset < 0 || offset > word.length)
         {
             return false;

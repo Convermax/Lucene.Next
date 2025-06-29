@@ -44,7 +44,7 @@ public class Word2VecSynonymFilterFactory : TokenFilterFactory, ResourceLoaderAw
         string modelFormat = Get(args, "format", "dl4j").ToUpperCase(Locale.ROOT);
         try
         {
-            this.format = Word2VecSupportedFormats.ValueOf(modelFormat);
+            this.format = Enum.Parse<Word2VecSupportedFormats>(modelFormat);
         }
         catch (ArgumentException exc)
         {

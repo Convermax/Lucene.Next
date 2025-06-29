@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestFlagLong : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFlagLong()
     {
         Init("flaglong.aff", "flaglong.dic");
     }

@@ -71,17 +71,17 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
         reader = DirectoryReader.Open(dir);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         appAnalyzer.Dispose();
         reader.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestNoStopwords()
     {
         // Note: an empty list of fields passed in
-        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Collections.EmptyList(), 1);
+        protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Collections.EmptyList<string>(), 1);
         TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("variedField", "quick");
         AssertTokenStreamContents(protectedTokenStream, new string[] { "quick" });
         protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");

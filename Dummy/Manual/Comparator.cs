@@ -40,4 +40,10 @@ public class Comparator
     {
         return WrapperUtils.Create<T>((l, r) => l.CompareTo(r));
     }
+
+    public static IComparer<T> ReverseOrder<T>()
+        where T : IComparable<T>
+    {
+        return WrapperUtils.Create<T>((l, r) => - l.CompareTo(r));
+    }
 }

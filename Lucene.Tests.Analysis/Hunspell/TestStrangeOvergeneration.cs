@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestStrangeOvergeneration : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestStrangeOvergeneration()
     {
         Init("strange-overgeneration.aff", "strange-overgeneration.dic");
     }

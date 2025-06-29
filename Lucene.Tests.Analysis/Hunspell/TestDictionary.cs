@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.Text.Encoding;
 
 namespace Lucene.Analysis.Hunspell;
 public class TestDictionary : LuceneTestCase
@@ -57,9 +58,9 @@ public class TestDictionary : LuceneTestCase
         Dictionary dictionary = LoadDictionary("simple.aff", "simple.dic");
         using (System.IO.Stream stream = GetType().GetResourceAsStream("simple.dic"))
         {
-            System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(stream, UTF_8));
-            HashSet<string> allWords = reader.Lines().Skip(1).Map(((s) => s.Split("/")[0])).Collect(Collectors.ToSet());
-            int maxLength = allWords.Stream().MapToInt(@string.Length()).Max().OrElseThrow();
+            System.IO.StreamReader reader = new System.IO.StreamReader(stream, UTF8);
+            HashSet<string> allWords = new Stream<string>(reader.Lines().Skip(1)).Map(((s) => s.Split("/")[0])).Collect(Collectors.ToSet<string>());
+            int maxLength = allWords.Stream().MapToInt(v=>v.Length).Max().OrElseThrow();
             for (int min = 1; min <= maxLength + 1; min++)
             {
                 for (int max = min; max <= maxLength + 1; max++)
@@ -80,15 +81,15 @@ public class TestDictionary : LuceneTestCase
     private void CheckProcessWords(Dictionary dictionary, HashSet<string> allWords, int minLength, int maxLength)
     {
         HashSet<string> processed = ProcessSuggestibleWords(dictionary, minLength, maxLength);
-        HashSet<string> filtered = allWords.Stream().Filter(((s) => minLength <= s.Length() && s.Length() <= maxLength)).Collect(Collectors.ToSet());
+        HashSet<string> filtered = allWords.Stream().Filter(((s) => minLength <= s.Length && s.Length <= maxLength)).Collect(Collectors.ToSet<string>());
         AssertEquals("For lengths [" + minLength + "," + maxLength + "]", filtered, processed);
     }
 
     private static HashSet<string> ProcessSuggestibleWords(Dictionary dictionary, int minLength, int maxLength)
     {
-        HashSet<string> processed = new HashSet();
+        HashSet<string> processed = new HashSet<string>();
         dictionary.words.ProcessSuggestibleWords(minLength, maxLength, ((e) => processed.Add(e.Root().ToString())));
-        HashSet<string> cached = new HashSet();
+        HashSet<string> cached = new HashSet<string>();
         SuggestibleEntryCache.BuildCache(dictionary.words).ProcessSuggestibleWords(minLength, maxLength, ((e) => cached.Add(e.Root().ToString())));
         AssertEquals(processed, cached);
         return processed;
@@ -124,21 +125,21 @@ public class TestDictionary : LuceneTestCase
     // malformed rule causes ParseException
     public virtual void TestInvalidData()
     {
-        ParseException expected = ExpectThrows(typeof(ParseException), (() => LoadDictionary("broken.aff", "simple.dic")));
+        ParseException expected = ExpectThrows<ParseException>(typeof(ParseException), (() => LoadDictionary("broken.aff", "simple.dic")));
         AssertTrue(expected.GetMessage().StartsWith("Invalid syntax"));
-        AssertEquals(24, expected.GetErrorOffset());
-        IList<string> names = List.Of("broken_missingAffRule.aff", "broken_extraAffRule.aff", "broken_extraAffRule_last.aff", "broken_extraAffRule_beforeAnother.aff", "broken_mismatchedAffix.aff");
+        AssertEquals(24, expected.ErrorOffset);
+        IList<string> names = new List<string> { "broken_missingAffRule.aff", "broken_extraAffRule.aff", "broken_extraAffRule_last.aff", "broken_extraAffRule_beforeAnother.aff", "broken_mismatchedAffix.aff" };
         foreach (string name in names)
         {
             string msg = "Expected ParseException on " + name;
-            ExpectThrows(typeof(ParseException), msg, (() => LoadDictionary(name, "simple.dic")));
+            ExpectThrows<ParseException>(typeof(ParseException), msg, (() => LoadDictionary(name, "simple.dic")));
         }
     }
 
     public virtual void TestUsingFlagsBeforeFlagDirective()
     {
-        byte[] aff = "KEEPCASE 42\nFLAG num".GetBytes(UTF_8);
-        byte[] dic = "1\nfoo/42".GetBytes(UTF_8);
+        byte[] aff = "KEEPCASE 42\nFLAG num".GetBytes(UTF8);
+        byte[] dic = "1\nfoo/42".GetBytes(UTF8);
         Dictionary dictionary = new Dictionary(new ByteBuffersDirectory(), "", new System.IO.MemoryStream(aff), new System.IO.MemoryStream(dic));
         AssertEquals(42, dictionary.keepcase);
     }
@@ -193,6 +194,10 @@ public class TestDictionary : LuceneTestCase
 
     private sealed class AnonymousDictionary : Dictionary
     {
+        public AnonymousDictionary(Store.Directory tempDir, string tempFileNamePrefix, Stream affix, Stream dictionary) : base(tempDir, tempFileNamePrefix, affix, dictionary)
+        {
+        }
+
         protected override bool TolerateAffixRuleCountMismatches()
         {
             return true;
@@ -209,14 +214,14 @@ public class TestDictionary : LuceneTestCase
         }
     }
 
-    private class CloseCheckInputStream : FilterInputStream
+    private class CloseCheckInputStream : Stream, IDisposable
     {
         private bool closed = false;
-        public CloseCheckInputStream(System.IO.Stream @delegate) : base(@delegate)
+        public CloseCheckInputStream(System.IO.Stream @delegate)
         {
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             this.closed = true;
             base.Dispose();
@@ -225,6 +230,43 @@ public class TestDictionary : LuceneTestCase
         public virtual bool IsClosed()
         {
             return this.closed;
+        }
+
+        public override bool CanRead => throw new NotImplementedException();
+
+        public override bool CanSeek => throw new NotImplementedException();
+
+        public override bool CanWrite => throw new NotImplementedException();
+
+        public override long Length => throw new NotImplementedException();
+
+        public override long Position { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
+
+        public override void Flush()
+        {
+            throw new NotImplementedException();
+        }
+
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void SetLength(long value)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
         }
     }
 
@@ -245,7 +287,7 @@ public class TestDictionary : LuceneTestCase
 
     public virtual void TestReplacements()
     {
-        TreeMap<string, string> map = new TreeMap();
+        TreeMap<string, string> map = new TreeMap<string, string>();
         map.Put("a", "b");
         map.Put("ab", "c");
         map.Put("c", "de");
@@ -282,21 +324,21 @@ public class TestDictionary : LuceneTestCase
 
     private static string GetDictionaryEncoding(string affFile)
     {
-        Dictionary dictionary = new Dictionary(new ByteBuffersDirectory(), "", new System.IO.MemoryStream(affFile.GetBytes(UTF_8)), new System.IO.MemoryStream("1\nmock".GetBytes(UTF_8)));
+        Dictionary dictionary = new Dictionary(new ByteBuffersDirectory(), "", new System.IO.MemoryStream(affFile.GetBytes(UTF8)), new System.IO.MemoryStream("1\nmock".GetBytes(UTF8)));
         return dictionary.decoder.Charset().Name();
     }
 
     public virtual void TestFlagWithCrazyWhitespace()
     {
-        AssertNotNull(Dictionary.GetFlagParsingStrategy("FLAG\tUTF-8", UTF_8));
-        AssertNotNull(Dictionary.GetFlagParsingStrategy("FLAG    UTF-8", UTF_8));
+        AssertNotNull(Dictionary.GetFlagParsingStrategy("FLAG\tUTF-8", UTF8));
+        AssertNotNull(Dictionary.GetFlagParsingStrategy("FLAG    UTF-8", UTF8));
     }
 
     public virtual void TestUtf8Flag()
     {
         Dictionary.FlagParsingStrategy strategy = Dictionary.GetFlagParsingStrategy("FLAG\tUTF-8", Dictionary.DEFAULT_CHARSET);
         string src = "привет";
-        string asAscii = new string (src.GetBytes(UTF_8), Dictionary.DEFAULT_CHARSET);
+        string asAscii = Dictionary.DEFAULT_CHARSET.GetString(src.GetBytes(UTF8));
         AssertNotEquals(src, asAscii);
         AssertEquals(src, new string (strategy.ParseFlags(asAscii)));
     }
@@ -307,12 +349,12 @@ public class TestDictionary : LuceneTestCase
         AssertNull(dic.LookupEntries("nonexistent"));
         DictEntries simpleNoun = dic.LookupEntries("simplenoun");
         AssertEquals(1, simpleNoun.Count);
-        AssertEquals(Collections.EmptyList(), simpleNoun.GetMorphologicalValues(0, "aa:"));
-        AssertEquals(List.Of("42"), simpleNoun.GetMorphologicalValues(0, "fr:"));
-        AssertEquals(List.Of("42"), simpleNoun[0].GetMorphologicalValues("fr:"));
+        AssertEquals(Collections.EmptyList<string>(), simpleNoun.GetMorphologicalValues(0, "aa:"));
+        AssertEquals(new List<string> { "42" }, simpleNoun.GetMorphologicalValues(0, "fr:"));
+        AssertEquals(new List<string> { "42" }, simpleNoun[0].GetMorphologicalValues("fr:"));
         AssertEquals("A", simpleNoun[0].GetFlags());
         DictEntries lay = dic.LookupEntries("lay");
-        string actual = IntStream.Range(0, 3).MapToObj(lay.GetMorphologicalData()).Sorted().Collect(Collectors.Joining("; "));
+        string actual = IntStream.Range(0, 3).MapToObj(lay.GetMorphologicalData).Sorted().Collect(Collectors.Joining("; "));
         AssertEquals("is:past_2 po:verb st:lie; is:present po:verb; po:noun", actual);
         DictEntries sing = dic.LookupEntries("sing");
         AssertEquals(1, sing.Count);

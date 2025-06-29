@@ -25,9 +25,9 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public sealed class HunspellStemFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly KeywordAttribute keywordAtt = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly KeywordAttribute keywordAtt;
     private readonly Stemmer stemmer;
     private IList<CharsRef> buffer;
     private State savedState;
@@ -59,6 +59,10 @@ public sealed class HunspellStemFilter : TokenFilter
     /// <param name = "longestOnly">true if only the longest term should be output.</param>
     public HunspellStemFilter(TokenStream input, Dictionary dictionary, bool dedup, bool longestOnly) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+
         // don't waste time deduping if longestOnly is set
         this.dedup = dedup && longestOnly == false;
         this.stemmer = new Stemmer(dictionary);
@@ -86,7 +90,7 @@ public sealed class HunspellStemFilter : TokenFilter
             return true;
         }
 
-        buffer = dedup ? stemmer.UniqueStems(termAtt.Buffer(), termAtt.length()) : stemmer.Stem(termAtt.Buffer(), termAtt.length());
+        buffer = dedup ? stemmer.UniqueStems(termAtt.Buffer(), termAtt.Length) : stemmer.Stem(termAtt.Buffer(), termAtt.Length);
         if (buffer.IsEmpty())
         {
             // we do not know this word, return it unchanged
@@ -95,9 +99,9 @@ public sealed class HunspellStemFilter : TokenFilter
 
         if (longestOnly && buffer.Count > 1)
         {
-            buffer.Sort(((o1, o2) =>
+            buffer.Sort(WrapperUtils.Create<CharsRef>((o1, o2) =>
             {
-                int cmp = Integer.Compare(o2.length, o1.length);
+                int cmp = o2.length.CompareTo(o1.length);
                 if (cmp == 0)
                 {
                     // tie break on text

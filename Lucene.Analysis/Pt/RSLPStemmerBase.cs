@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Pt;
 public abstract class RSLPStemmerBase
@@ -29,9 +30,9 @@ public abstract class RSLPStemmerBase
     /// </summary>
     protected class Rule
     {
-        protected readonly char[] suffix;
+        internal readonly char[] suffix;
         protected readonly char[] replacement;
-        protected readonly int min;
+        internal readonly int min;
         /// <summary>
         /// Create a rule.
         /// </summary>
@@ -126,7 +127,7 @@ public abstract class RSLPStemmerBase
     /// </summary>
     protected class Step
     {
-        protected readonly string name;
+        internal readonly string name;
         protected readonly Rule[] rules;
         protected readonly int min;
         protected readonly char[][] suffixes;
@@ -145,7 +146,7 @@ public abstract class RSLPStemmerBase
             {
                 min = int.MaxValue;
                 foreach (Rule r in rules)
-                    min = Math.Min(min, r.min + r.suffix.length);
+                    min = Math.Min(min, r.min + r.suffix.Length);
             }
 
             this.min = min;
@@ -202,8 +203,8 @@ public abstract class RSLPStemmerBase
         try
         {
             System.IO.Stream @is = clazz.GetResourceAsStream(resource);
-            LineNumberReader r = new LineNumberReader(new System.IO.StreamReader(@is, StandardCharsets.UTF_8));
-            Dictionary<string, Step> steps = new Dictionary();
+            LineNumberReader r = new LineNumberReader(new System.IO.StreamReader(@is, Encoding.UTF8));
+            Dictionary<string, Step> steps = new Dictionary<string, Step>();
             string step;
             while ((step = ReadLine(r)) != null)
             {
@@ -216,14 +217,14 @@ public abstract class RSLPStemmerBase
         }
         catch (System.IO.IOException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(IOException), e);
         }
     }
 
-    private static readonly Regex headerPattern = Pattern.Compile("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+),\\s*(0|1),\\s*\\{(.*)\\},\\s*$");
-    private static readonly Regex stripPattern = Pattern.Compile("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+)\\s*\\}\\s*(,|(\\}\\s*;))$");
-    private static readonly Regex repPattern = Pattern.Compile("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+),\\s*\"([^\"]*)\"\\}\\s*(,|(\\}\\s*;))$");
-    private static readonly Regex excPattern = Pattern.Compile("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+),\\s*\"([^\"]*)\",\\s*\\{(.*)\\}\\s*\\}\\s*(,|(\\}\\s*;))$");
+    private static readonly Regex headerPattern = new Regex("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+),\\s*(0|1),\\s*\\{(.*)\\},\\s*$", RegexOptions.Compiled);
+    private static readonly Regex stripPattern = new Regex("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+)\\s*\\}\\s*(,|(\\}\\s*;))$", RegexOptions.Compiled);
+    private static readonly Regex repPattern = new Regex("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+),\\s*\"([^\"]*)\"\\}\\s*(,|(\\}\\s*;))$", RegexOptions.Compiled);
+    private static readonly Regex excPattern = new Regex("^\\{\\s*\"([^\"]*)\",\\s*([0-9]+),\\s*\"([^\"]*)\",\\s*\\{(.*)\\}\\s*\\}\\s*(,|(\\}\\s*;))$", RegexOptions.Compiled);
     private static Step ParseStep(LineNumberReader r, string header)
     {
         Matcher matcher = headerPattern.Matcher(header);
@@ -244,7 +245,7 @@ public abstract class RSLPStemmerBase
 
     private static Rule[] ParseRules(LineNumberReader r, int type)
     {
-        IList<Rule> rules = new List();
+        IList<Rule> rules = new List<Rule>();
         string line;
         while ((line = ReadLine(r)) != null)
         {
@@ -290,7 +291,7 @@ public abstract class RSLPStemmerBase
 
     private static string[] ParseList(string s)
     {
-        if (s.Length() == 0)
+        if (s.Length == 0)
             return null;
         string[] list = s.Split(",");
         for (int i = 0; i < list.Length; i++)
@@ -300,7 +301,7 @@ public abstract class RSLPStemmerBase
 
     private static string ParseString(string s)
     {
-        return s.Substring(1, s.Length() - 1);
+        return s.Substring(1, s.Length - 1);
     }
 
     private static string ReadLine(LineNumberReader r)
@@ -309,7 +310,7 @@ public abstract class RSLPStemmerBase
         while ((line = r.ReadLine()) != null)
         {
             line = line.Trim();
-            if (line.Length() > 0 && line.CharAt(0) != '#')
+            if (line.Length > 0 && line.CharAt(0) != '#')
                 return line;
         }
 

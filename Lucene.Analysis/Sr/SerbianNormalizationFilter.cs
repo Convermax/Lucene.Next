@@ -24,9 +24,10 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Sr;
 public sealed class SerbianNormalizationFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     public SerbianNormalizationFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -34,7 +35,7 @@ public sealed class SerbianNormalizationFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] buffer = termAtt.Buffer();
-            int length = termAtt.length();
+            int length = termAtt.Length;
             for (int i = 0; i < length; i++)
             {
                 char c = buffer[i];

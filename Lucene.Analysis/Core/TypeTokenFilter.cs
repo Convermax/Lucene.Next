@@ -24,8 +24,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Core;
 public sealed class TypeTokenFilter : FilteringTokenFilter
 {
-    private readonly HashSet<string> stopTypes;
-    private readonly TypeAttribute typeAttribute = AddAttribute(typeof(TypeAttribute));
+    private readonly ISet<string> stopTypes;
+    private readonly TypeAttribute typeAttribute;
     private readonly bool useWhiteList;
     /// <summary>
     /// Create a new {@link TypeTokenFilter}.
@@ -34,8 +34,9 @@ public sealed class TypeTokenFilter : FilteringTokenFilter
     /// <param name = "stopTypes">the types to filter</param>
     /// <param name = "useWhiteList">if true, then tokens whose type is in stopTypes will be kept, otherwise
     ///     they will be filtered out</param>
-    public TypeTokenFilter(TokenStream input, HashSet<string> stopTypes, bool useWhiteList) : base(input)
+    public TypeTokenFilter(TokenStream input, ISet<string> stopTypes, bool useWhiteList) : base(input)
     {
+        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         this.stopTypes = Objects.RequireNonNull(stopTypes, "stopTypes");
         this.useWhiteList = useWhiteList;
     }
@@ -43,7 +44,7 @@ public sealed class TypeTokenFilter : FilteringTokenFilter
     /// <summary>
     /// Create a new {@link TypeTokenFilter} that filters tokens out (useWhiteList=false).
     /// </summary>
-    public TypeTokenFilter(TokenStream input, HashSet<string> stopTypes) : this(input, stopTypes, false)
+    public TypeTokenFilter(TokenStream input, ISet<string> stopTypes) : this(input, stopTypes, false)
     {
     }
 

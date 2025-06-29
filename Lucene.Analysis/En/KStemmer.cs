@@ -1590,8 +1590,8 @@ internal class KStemmer
          */
         if (matchedEntry != null)
             return matchedEntry;
-        DictEntry e = dict_ht.Get(word.GetArray(), 0, word.Length());
-        if (e != null && !e.exception)
+        bool hasVal = dict_ht.TryGetValue(word.GetArray(), 0, word.Length(),out DictEntry? e);
+        if (hasVal && !e.exception)
         {
             // only cache if it's not an exception.
             matchedEntry = e;
@@ -1664,7 +1664,7 @@ internal class KStemmer
 
     private void SetSuffix(string s)
     {
-        SetSuff(s, s.Length());
+        SetSuff(s, s.Length);
     }
 
     /* replace old suffix with s */
@@ -1683,11 +1683,11 @@ internal class KStemmer
     // almost all uses of lookup() return immediately and are
     // followed by another lookup in the dict. Store the match
     // to avoid this double lookup.
-    internal DictEntry matchedEntry = null;
+    internal DictEntry? matchedEntry = null;
     private bool Lookup()
     {
-        matchedEntry = dict_ht.Get(word.GetArray(), 0, word.Count);
-        return matchedEntry != null;
+        var hasValue = dict_ht.TryGetValue(word.GetArray(), 0, word.Size(),out matchedEntry);
+        return hasValue;
     }
 
     // Set<String> lookups = new HashSet<>();
@@ -2558,7 +2558,7 @@ internal class KStemmer
 
     internal virtual string Stem(string term)
     {
-        bool changed = Stem(term.ToCharArray(), term.Length());
+        bool changed = Stem(term.ToCharArray(), term.Length);
         if (!changed)
             return term;
         return AsString();
@@ -2577,7 +2577,7 @@ internal class KStemmer
 
     internal virtual ICharSequence AsCharSequence()
     {
-        return result != null ? result : word;
+        return result != null ? CharBuffer.Wrap(result) : word;
     }
 
     internal virtual string GetString()
@@ -2622,8 +2622,8 @@ internal class KStemmer
 
         // first check the stemmer dictionaries, and avoid using the
         // cache if it's in there.
-        DictEntry entry = dict_ht.Get(term, 0, len);
-        if (entry != null)
+        bool hasVal = dict_ht.TryGetValue(term, 0, len, out DictEntry? entry);
+        if (hasVal)
         {
             if (entry.root != null)
             {

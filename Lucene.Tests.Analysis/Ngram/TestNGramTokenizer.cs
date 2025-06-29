@@ -36,7 +36,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new NGramTokenizer(2, 1);
         }));
@@ -44,7 +44,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput2()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NGramTokenizer tok = new NGramTokenizer(0, 1);
             tok.SetReader(input);
@@ -107,7 +107,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new NGramTokenizer(min, max);
             return new TokenStreamComponents(tokenizer, tokenizer);
@@ -133,10 +133,10 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
         TestNGrams(minGram, maxGram, s, nonTokenChars, false);
     }
 
-    internal static int[] ToCodePoints(CharSequence s)
+    internal static int[] ToCodePoints(ICharSequence s)
     {
-        int[] codePoints = new int[Character.CodePointCount(s, 0, s.length())];
-        for (int i = 0, j = 0; i < s.length(); ++j)
+        int[] codePoints = new int[Character.CodePointCount(s, 0, s.Length)];
+        for (int i = 0, j = 0; i < s.Length; ++j)
         {
             codePoints[j] = Character.CodePointAt(s, i);
             i += Character.CharCount(codePoints[j]);
@@ -147,7 +147,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
     internal static bool IsTokenChar(string nonTokenChars, int codePoint)
     {
-        for (int i = 0; i < nonTokenChars.Length();)
+        for (int i = 0; i < nonTokenChars.Length;)
         {
             int cp = nonTokenChars.CodePointAt(i);
             if (cp == codePoint)
@@ -164,7 +164,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
     internal static void TestNGrams(int minGram, int maxGram, string s, string nonTokenChars, bool edgesOnly)
     {
         // convert the string to code points
-        int[] codePoints = ToCodePoints(s);
+        int[] codePoints = ToCodePoints(CharBuffer.Wrap(s));
         int[] offsets = new int[codePoints.Length + 1];
         for (int i = 0; i < codePoints.Length; ++i)
         {
@@ -173,10 +173,10 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
         Tokenizer grams = new AnonymousNGramTokenizer(minGram, maxGram, edgesOnly, nonTokenChars);
         grams.SetReader(new System.IO.StringReader(s));
-        CharTermAttribute termAtt = grams.AddAttribute(typeof(CharTermAttribute));
-        PositionIncrementAttribute posIncAtt = grams.AddAttribute(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLenAtt = grams.AddAttribute(typeof(PositionLengthAttribute));
-        OffsetAttribute offsetAtt = grams.AddAttribute(typeof(OffsetAttribute));
+        CharTermAttribute termAtt = grams.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PositionIncrementAttribute posIncAtt = grams.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionLengthAttribute posLenAtt = grams.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        OffsetAttribute offsetAtt = grams.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         grams.Reset();
         for (int start = 0; start < codePoints.Length; ++start)
         {
@@ -208,8 +208,8 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
         AssertFalse(grams.IncrementToken());
         grams.End();
-        AssertEquals(s.Length(), offsetAtt.StartOffset());
-        AssertEquals(s.Length(), offsetAtt.EndOffset());
+        AssertEquals(s.Length, offsetAtt.StartOffset());
+        AssertEquals(s.Length, offsetAtt.EndOffset());
     }
 
     private sealed class AnonymousNGramTokenizer : NGramTokenizer
@@ -219,15 +219,9 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
             return nonTokenChars.IndexOf(chr) < 0;
         }
 
-        private readonly object minGram;
-        private readonly object maxGram;
-        private readonly object edgesOnly;
         private readonly string nonTokenChars;
-        public AnonymousNGramTokenizer(object minGram, object maxGram, object edgesOnly, string nonTokenChars) : base(minGram, maxGram, edgesOnly)
+        public AnonymousNGramTokenizer(int minGram, int maxGram, bool edgesOnly, string nonTokenChars) : base(minGram, maxGram, edgesOnly)
         {
-            this.minGram = minGram;
-            this.maxGram = maxGram;
-            this.edgesOnly = edgesOnly;
             this.nonTokenChars = nonTokenChars;
         }
     }

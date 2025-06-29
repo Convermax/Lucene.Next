@@ -22,73 +22,72 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-[TestCaseOrdering(typeof(TestCaseOrdering.AlphabeticOrder))]
+//[TestCaseOrdering(typeof(TestCaseOrdering.AlphabeticOrder))]
 public class TestPerformance : LuceneTestCase
 {
     private static System.IO.DirectoryInfo corporaDir;
-    [BeforeClass]
-    public static void ResolveCorpora()
+    public TestPerformance()
     {
-        string dir = System.GetProperty("hunspell.corpora");
+        string dir = DummySystem.GetProperty("hunspell.corpora");
         Assume.AssumeFalse("Requires test word corpora at -Dhunspell.corpora=...", dir == null);
-        corporaDir = Paths[dir];
+        corporaDir = new DirectoryInfo(dir);
     }
 
-    [Test]
+    [Fact]
     public virtual void En()
     {
         CheckAnalysisPerformance("en", 1200000);
     }
 
-    [Test]
+    [Fact]
     public virtual void En_suggest()
     {
         CheckSuggestionPerformance("en", 3500);
     }
 
-    [Test]
+    [Fact]
     public virtual void Ru()
     {
         CheckAnalysisPerformance("ru", 400000);
     }
 
-    [Test]
+    [Fact]
     public virtual void Ru_suggest()
     {
         CheckSuggestionPerformance("ru", 1000);
     }
 
-    [Test]
+    [Fact]
     public virtual void De()
     {
         CheckAnalysisPerformance("de", 300000);
     }
 
-    [Test]
+    [Fact]
     public virtual void De_suggest()
     {
         CheckSuggestionPerformance("de", 250);
     }
 
-    [Test]
+    [Fact]
     public virtual void Fr()
     {
         CheckAnalysisPerformance("fr", 100000);
     }
 
-    [Test]
+    [Fact]
     public virtual void Fr_suggest()
     {
         CheckSuggestionPerformance("fr", 1000);
     }
 
-    [Test]
+    [Fact]
     public virtual void Uk()
     {
         CheckAnalysisPerformance("uk", 200000);
     }
 
-    [Test]
+    [Fact]
     public virtual void Uk_suggest()
     {
         CheckSuggestionPerformance("uk", 800);
@@ -99,7 +98,7 @@ public class TestPerformance : LuceneTestCase
         long start = DummySystem.NanoTime();
         System.IO.DirectoryInfo aff = FindAffFile(code);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
-        System.@out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start) + "ms");
+        DummySystem.@out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start) + "ms");
         return dictionary;
     }
 
@@ -119,7 +118,7 @@ public class TestPerformance : LuceneTestCase
             Measure("Stemming " + code, words.Count, ((blackHole) => StemWords(words, stemmer, blackHole)));
             Measure("Multi-threaded stemming " + code, words.Count, ((blackHole) =>
             {
-                IList<Future<object>> futures = new List();
+                IList<Future<DummyVoid>> futures = new List<Future<DummyVoid>>();
                 for (int i = 0; i < cpus; i++)
                 {
                     Stemmer localStemmer = new Stemmer(dictionary);
@@ -135,7 +134,7 @@ public class TestPerformance : LuceneTestCase
                 }
                 catch (Exception e)
                 {
-                    throw new Exception(e);
+                    throw new Exception(nameof(Exception), e);
                 }
             }));
             Measure("Spellchecking " + code, words.Count, ((blackHole) =>
@@ -152,7 +151,7 @@ public class TestPerformance : LuceneTestCase
             AssertTrue(executor.AwaitTermination(1, TimeUnit.MINUTES));
         }
 
-        System.@out.Println();
+        DummySystem.@out.Println();
     }
 
     private void StemWords(IList<string> words, Stemmer stemmer, Action<object> blackHole)
@@ -173,7 +172,7 @@ public class TestPerformance : LuceneTestCase
         Suggester optimized = @base.WithSuggestibleEntryCache().WithFragmentChecker(FragmentChecker(dictionary, code));
         Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.THROW_EXCEPTION, checkCanceled);
         IList<string> words = LoadWords(code, wordCount, dictionary).Stream().Distinct().Filter(((w) => HasQuickSuggestions(speller, @base, optimized, w))).ToList();
-        System.@out.Println("Checking " + words.Count + " misspelled words");
+        DummySystem.@out.Println("Checking " + words.Count + " misspelled words");
         Measure("Suggestions for " + code, words.Count, ((blackHole) =>
         {
             foreach (string word in words)
@@ -181,23 +180,23 @@ public class TestPerformance : LuceneTestCase
                 blackHole.Accept(optimized.SuggestNoTimeout(word, checkCanceled));
             }
         }));
-        System.@out.Println();
+        DummySystem.@out.Println();
     }
 
-    private static FragmentChecker FragmentChecker(Dictionary dictionary, string langCode)
+    private static FragmentChecker.FragmentChecker FragmentChecker(Dictionary dictionary, string langCode)
     {
         long started = DummySystem.NanoTime();
         var trigram = NGramFragmentChecker.FromAllSimpleWords(3, dictionary, (() =>
         {
         }));
         long elapsed = TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - started);
-        System.@out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
+        DummySystem.@out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
         if ("de".Equals(langCode))
         {
-            return ((word, start, end) => word.CharAt(0) != '-' && word.CharAt(word.Length() - 1) != '-' && trigram.HasImpossibleFragmentAround(word, start, end));
+            return ((word, start, end) => word.CharAt(0) != '-' && word.CharAt(word.Length - 1) != '-' && trigram.HasImpossibleFragmentAround(word, start, end));
         }
 
-        return trigram;
+        return trigram.HasImpossibleFragmentAround;
     }
 
     private bool HasQuickSuggestions(Hunspell speller, Suggester @base, Suggester optimized, string word)
@@ -216,7 +215,7 @@ public class TestPerformance : LuceneTestCase
         }
         catch (SuggestionTimeoutException _)
         {
-            System.@out.Println("Timeout happened for " + word + ", skipping");
+            DummySystem.@out.Println("Timeout happened for " + word + ", skipping");
             return false;
         }
 
@@ -242,22 +241,22 @@ public class TestPerformance : LuceneTestCase
 
     private IList<string> LoadWords(string code, int wordCount, Dictionary dictionary)
     {
-        System.IO.DirectoryInfo dataPath = corporaDir.Resolve(code + ".txt");
+        System.IO.FileSystemInfo dataPath = corporaDir.Resolve(code + ".txt");
         if (!Files.IsReadable(dataPath))
         {
             throw new AssumptionViolatedException("Missing text corpora at: " + dataPath);
         }
 
-        IList<string> words = new List();
+        IList<string> words = new List<string>();
         using (System.IO.Stream stream = Files.NewInputStream(dataPath))
         {
-            System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(stream, StandardCharsets.UTF_8));
+            System.IO.StreamReader reader = new System.IO.StreamReader(stream, Encoding.UTF8);
             while (true)
             {
                 string line = reader.ReadLine();
                 if (line == null)
                     break;
-                foreach (string token in line.Split("[^\\p{IsLetter}" + Pattern.Quote(dictionary.wordChars) + "]+"))
+                foreach (string token in line.Split("[^\\p{IsLetter}" + Regex.Escape(dictionary.wordChars) + "]+"))
                 {
                     string word = StripPunctuation(token);
                     if (word != null)
@@ -287,30 +286,27 @@ public class TestPerformance : LuceneTestCase
         // warmup
         for (int i = 0; i < 2; i++)
         {
-            iteration.Run(consumer);
+            iteration(consumer);
         }
 
-        IList<long> times = new List();
+        IList<long> times = new List<long>();
         for (int i = 0; i < 7; i++)
         {
             long start = DummySystem.NanoTime();
-            iteration.Run(consumer);
+            iteration(consumer);
             times.Add(TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - start));
         }
 
-        double average = times.Stream().MapToLong(@long.LongValue()).Average().OrElseThrow();
-        System.@out.Println(what + (": average " + average) + (" (" + (average / wordCount) + " per word)") + (", all times = " + times));
+        double average = times.Stream().MapToLong(v=>v).Average().OrElseThrow();
+        DummySystem.@out.Println(what + (": average " + average) + (" (" + (average / wordCount) + " per word)") + (", all times = " + times));
     }
 
-    private interface Iteration
-    {
-        void Run(Action<object> blackHole);
-    }
+        private delegate void Iteration(Action<object> blackHole);
 
     internal static string StripPunctuation(string token)
     {
         int start = 0;
-        int end = token.Length();
+        int end = token.Length;
         while (start < end && IsPunctuation(token.CharAt(start)))
             start++;
         while (start < end - 1 && IsPunctuation(token.CharAt(end - 1)))

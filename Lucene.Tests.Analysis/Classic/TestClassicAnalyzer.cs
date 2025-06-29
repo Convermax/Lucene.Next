@@ -36,10 +36,10 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         a = new ClassicAnalyzer();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestMaxTermLength()

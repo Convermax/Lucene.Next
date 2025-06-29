@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
 record Root<T>(T word, int entryId) : IComparable<Root<T>>
+    where T:IComparable<T>
 {
     public override string ToString()
     {
@@ -29,6 +30,6 @@ record Root<T>(T word, int entryId) : IComparable<Root<T>>
 
     public virtual int CompareTo(Root<T> o)
     {
-        return CharSequence.Compare(word, o.word);
+        return word.CompareTo(o.word);
     }
 }

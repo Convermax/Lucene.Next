@@ -56,7 +56,7 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
         {
             IList<string> wlist = null;
             IList<string> files = SplitFileNames(mapping);
-            wlist = new List();
+            wlist = new List<string>();
             foreach (string file in files)
             {
                 IList<string> lines = GetLines(loader, file.Trim());
@@ -101,10 +101,10 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
     }
 
     internal char[] @out = new char[256];
-    protected virtual string ParseString(string s)
+    public virtual string ParseString(string s)
     {
         int readPos = 0;
-        int len = s.Length();
+        int len = s.Length;
         int writePos = 0;
         while (readPos < len)
         {
@@ -140,7 +140,7 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
                     case 'u':
                         if (readPos + 3 >= len)
                             throw new ArgumentException("Invalid escaped char in [" + s + "]");
-                        c = (char)(int.Parse(s.Substring(readPos, readPos + 4), 16));
+                        c = (char)(Convert.ToInt32(s.Substring(readPos, readPos + 4), 16));
                         readPos += 4;
                         break;
                 }

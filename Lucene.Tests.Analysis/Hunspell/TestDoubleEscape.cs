@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestDoubleEscape : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestDoubleEscape()
     {
         Init("double-escaped.aff", "double-escaped.dic");
     }

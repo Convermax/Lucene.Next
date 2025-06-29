@@ -1,35 +1,36 @@
-using static Lucene.Analysis.Commongrams.CommonGramsFilter;
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Commongrams.CommonGramsFilter;
 
 namespace Lucene.Analysis.Commongrams;
 [IgnoreRandomChains(reason: "TODO: doesn't handle graph inputs")]
 public sealed class CommonGramsQueryFilter : TokenFilter
 {
-    private readonly TypeAttribute typeAttribute = AddAttribute(typeof(TypeAttribute));
-    private readonly PositionIncrementAttribute posIncAttribute = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLengthAttribute = AddAttribute(typeof(PositionLengthAttribute));
+    private readonly TypeAttribute typeAttribute;
+    private readonly PositionIncrementAttribute posIncAttribute;
+    private readonly PositionLengthAttribute posLengthAttribute;
     private State previous;
     private string previousType;
     private bool exhausted;
@@ -39,6 +40,9 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// <param name = "input">CommonGramsFilter the QueryFilter will use</param>
     public CommonGramsQueryFilter(CommonGramsFilter input) : base(input)
     {
+        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLengthAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
     }
 
     public override void Reset()

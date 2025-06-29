@@ -26,7 +26,7 @@ public class TestKeepWordFilter : BaseTokenStreamTestCase
 {
     public virtual void TestStopAndGo()
     {
-        HashSet<string> words = new HashSet();
+        HashSet<string> words = new HashSet<string>();
         words.Add("aaa");
         words.Add("bbb");
         string input = "xxx yyy aaa zzz BBB ccc ddd EEE";
@@ -45,7 +45,7 @@ public class TestKeepWordFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestRandomStrings()
     {
-        HashSet<string> words = new HashSet();
+        HashSet<string> words = new HashSet<string>();
         words.Add("a");
         words.Add("b");
         Analyzer a = new AnonymousAnalyzer(words);
@@ -55,7 +55,7 @@ public class TestKeepWordFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream stream = new KeepWordFilter(tokenizer, new CharArraySet(words, true));

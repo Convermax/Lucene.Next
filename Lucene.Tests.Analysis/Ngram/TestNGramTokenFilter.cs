@@ -37,7 +37,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new NGramTokenFilter(input, 2, 1, false);
         }));
@@ -45,7 +45,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput2()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new NGramTokenFilter(input, 0, 1, false);
         }));
@@ -142,7 +142,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenFilter filters = new ASCIIFoldingFilter(tokenizer);
@@ -155,7 +155,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
     {
         TokenStream source = WhitespaceMockTokenizer("seventeen one two three four");
         TokenStream input = new NGramTokenFilter(source, 8, 8, false);
-        PositionIncrementAttribute posIncAtt = input.AddAttribute(typeof(PositionIncrementAttribute));
+        PositionIncrementAttribute posIncAtt = input.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         input.Reset();
         while (input.IncrementToken())
         {
@@ -183,7 +183,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new NGramTokenFilter(tokenizer, min, max, preserveOriginal));
@@ -210,7 +210,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new NGramTokenFilter(tokenizer, 2, 15, false));
@@ -222,21 +222,21 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
         for (int i = 0; i < 20; i++)
         {
             string s = TestUtil.RandomUnicodeString(Random(), 10);
-            int codePointCount = s.CodePointCount(0, s.Length());
+            int codePointCount = s.CodePointCount(0, s.Length);
             int minGram = TestUtil.NextInt(Random(), 1, 3);
             int maxGram = TestUtil.NextInt(Random(), minGram, 10);
             bool preserveOriginal = TestUtil.NextInt(Random(), 0, 1) % 2 == 0;
             TokenStream tk = new KeywordTokenizer();
             ((Tokenizer)(tk)).SetReader(new System.IO.StringReader(s));
             tk = new NGramTokenFilter(tk, minGram, maxGram, preserveOriginal);
-            CharTermAttribute termAtt = tk.AddAttribute(typeof(CharTermAttribute));
-            OffsetAttribute offsetAtt = tk.AddAttribute(typeof(OffsetAttribute));
+            CharTermAttribute termAtt = tk.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            OffsetAttribute offsetAtt = tk.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             tk.Reset();
             if (codePointCount < minGram && preserveOriginal)
             {
                 AssertTrue(tk.IncrementToken());
                 AssertEquals(0, offsetAtt.StartOffset());
-                AssertEquals(s.Length(), offsetAtt.EndOffset());
+                AssertEquals(s.Length, offsetAtt.EndOffset());
                 AssertEquals(s, termAtt.ToString());
             }
 
@@ -246,7 +246,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
                 {
                     AssertTrue(tk.IncrementToken());
                     AssertEquals(0, offsetAtt.StartOffset());
-                    AssertEquals(s.Length(), offsetAtt.EndOffset());
+                    AssertEquals(s.Length, offsetAtt.EndOffset());
                     int startIndex = Character.OffsetByCodePoints(s, 0, start);
                     int endIndex = Character.OffsetByCodePoints(s, 0, end);
                     AssertEquals(s.Substring(startIndex, endIndex), termAtt.ToString());
@@ -257,7 +257,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
             {
                 AssertTrue(tk.IncrementToken());
                 AssertEquals(0, offsetAtt.StartOffset());
-                AssertEquals(s.Length(), offsetAtt.EndOffset());
+                AssertEquals(s.Length, offsetAtt.EndOffset());
                 AssertEquals(s, termAtt.ToString());
             }
 

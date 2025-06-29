@@ -21,13 +21,17 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Synonym.Word2vec;
-public record TermAndBoost(BytesRef term, float boost)
+public record TermAndBoost
 {
+
+    public BytesRef term;
+    public float boost;
     /// <summary>
     /// Creates a new TermAndBoost
     /// </summary>
-    public TermAndBoost()
+    public TermAndBoost(BytesRef term, float boost)
     {
-        term = BytesRef.DeepCopyOf(term);
+        this.term = BytesRef.DeepCopyOf(term);
+        this.boost = boost;
     }
 }

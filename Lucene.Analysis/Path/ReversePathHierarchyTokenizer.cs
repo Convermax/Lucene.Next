@@ -65,6 +65,9 @@ public class ReversePathHierarchyTokenizer : Tokenizer
 
     public ReversePathHierarchyTokenizer(AttributeFactory factory, int bufferSize, char delimiter, char replacement, int skip) : base(factory)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         if (bufferSize < 0)
         {
             throw new ArgumentException("bufferSize cannot be negative");
@@ -90,9 +93,9 @@ public class ReversePathHierarchyTokenizer : Tokenizer
     private readonly char delimiter;
     private readonly char replacement;
     private readonly int skip;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
+    private readonly PositionIncrementAttribute posIncAtt;
     private int endPosition = 0;
     private int finalOffset = 0;
     private int skipped = 0;
@@ -134,12 +137,12 @@ public class ReversePathHierarchyTokenizer : Tokenizer
                 delimitersCount++;
             }
 
-            if (resultTokenBuffer.Length < resultToken.Length())
+            if (resultTokenBuffer.Length < resultToken.Length)
             {
-                resultTokenBuffer = new char[resultToken.Length()];
+                resultTokenBuffer = new char[resultToken.Length];
             }
 
-            resultToken.GetChars(0, resultToken.Length(), resultTokenBuffer, 0);
+            resultToken.GetChars(0, resultToken.Length, resultTokenBuffer, 0);
             resultToken.SetLength(0);
             int idx = delimitersCount - 1 - skip;
             if (idx >= 0)

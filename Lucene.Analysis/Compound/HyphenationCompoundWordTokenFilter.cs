@@ -129,21 +129,21 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
         // NOTE:
         // we check against token and the token that is one character
         // shorter to avoid problems with genitive 's characters and other binding characters
-        if (dictionary != null && !this.calcSubMatches && (dictionary.Contains(termAtt.Buffer(), 0, termAtt.length()) || termAtt.length() > 1 && dictionary.Contains(termAtt.Buffer(), 0, termAtt.length() - 1)))
+        if (dictionary != null && !this.calcSubMatches && (dictionary.Contains(termAtt.Buffer(), 0, termAtt.Length) || termAtt.Length > 1 && dictionary.Contains(termAtt.Buffer(), 0, termAtt.Length - 1)))
         {
             // the whole token is in the dictionary - do not decompose
             return;
         }
 
         // get the hyphenation points
-        Hyphenation hyphens = hyphenator.Hyphenate(termAtt.Buffer(), 0, termAtt.length(), 1, 1);
+        Hyphenation hyphens = hyphenator.Hyphenate(termAtt.Buffer(), 0, termAtt.Length, 1, 1);
         // No hyphen points found -> exit
         if (hyphens == null)
         {
             return;
         }
 
-        int maxSubwordSize = Math.Min(this.maxSubwordSize, termAtt.length() - 1);
+        int maxSubwordSize = Math.Min(this.maxSubwordSize, termAtt.Length - 1);
         // hyp of the longest token added (for noSub)
         int consumed = -1;
         int[] hyp = hyphens.GetHyphenationPoints();

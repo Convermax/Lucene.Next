@@ -33,13 +33,13 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, IndexWriter.MAX_TERM_LENGTH / 2);
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new HTMLStripCharFilter(reader);
         }
@@ -59,7 +59,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     public virtual void TestHTML()
     {
         System.IO.Stream stream = GetType().GetResourceAsStream("htmlStripReaderTest.html");
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(stream, StandardCharsets.UTF_8));
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(stream, Encoding.UTF8));
         StringBuilder builder = new StringBuilder();
         int ch = -1;
         while ((ch = reader.Read()) != -1)
@@ -77,7 +77,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     public virtual void TestMSWord14GeneratedHTML()
     {
         System.IO.Stream stream = GetType().GetResourceAsStream("MS-Word 14 generated.htm");
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(stream, StandardCharsets.UTF_8));
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(stream, Encoding.UTF8));
         string gold = "This is a test";
         StringBuilder builder = new StringBuilder();
         int ch = 0;
@@ -92,27 +92,27 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestGamma()
     {
-        AssertHTMLStripsTo("&Gamma;", "Γ", new HashSet(DummyArrays.AsList("reserved")));
+        AssertHTMLStripsTo("&Gamma;", "Γ", new HashSet<string>(DummyArrays.AsList("reserved")));
     }
 
     public virtual void TestEntities()
     {
         string test = "&nbsp; &lt;foo&gt; &Uuml;bermensch &#61; &Gamma; bar &#x393;";
         string gold = "  <foo> Übermensch = Γ bar Γ";
-        AssertHTMLStripsTo(test, gold, new HashSet(DummyArrays.AsList("reserved")));
+        AssertHTMLStripsTo(test, gold, new HashSet<string>(DummyArrays.AsList("reserved")));
     }
 
     public virtual void TestMoreEntities()
     {
         string test = "&nbsp; &lt;junk/&gt; &nbsp; &#33; &#64; and &#8217;";
         string gold = "  <junk/>   ! @ and ’";
-        AssertHTMLStripsTo(test, gold, new HashSet(DummyArrays.AsList("reserved")));
+        AssertHTMLStripsTo(test, gold, new HashSet<string>(DummyArrays.AsList("reserved")));
     }
 
     public virtual void TestReserved()
     {
         string test = "aaa bbb <reserved ccc=\"ddddd\"> eeee </reserved> ffff <reserved ggg=\"hhhh\"/> <other/>";
-        HashSet<string> set = new HashSet();
+        HashSet<string> set = new HashSet<string>();
         set.Add("reserved");
         System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(test), set);
         StringBuilder builder = new StringBuilder();
@@ -254,7 +254,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         StringBuilder testBuilder = new StringBuilder(HTMLStripCharFilter.GetInitialBufferSize() + 50);
         testBuilder.Append("ah<?> ??????");
         AppendChars(testBuilder, HTMLStripCharFilter.GetInitialBufferSize() + 500);
-        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StreamReader(new System.IO.StringReader(testBuilder.ToString()))); // force the use of BufferedReader
+        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(testBuilder.ToString())); // force the use of BufferedReader
         AssertHTMLStripsTo(reader, testBuilder.ToString(), null);
         testBuilder.SetLength(0);
         // comments
@@ -304,7 +304,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void DoTestOffsets(string @in)
     {
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(new System.IO.StringReader(@in)));
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StringReader(@in));
         int ch = 0;
         // offset in the reader
         int off = 0;
@@ -334,8 +334,8 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     internal static void AssertLegalOffsets(string @in)
     {
-        int length = @in.Length();
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(new System.IO.StringReader(@in)));
+        int length = @in.Length;
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StringReader(@in));
         int off = 0;
         while (reader.Read() != -1)
         {
@@ -398,7 +398,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         string test = "one<script no-value-attr>callSomeMethod();</script>two";
         string gold = "one<script no-value-attr></script>two";
-        HashSet<string> escapedTags = new HashSet(DummyArrays.AsList("SCRIPT"));
+        HashSet<string> escapedTags = new HashSet<string>(DummyArrays.AsList("SCRIPT"));
         AssertHTMLStripsTo(test, gold, escapedTags);
     }
 
@@ -413,7 +413,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         string test = "one<style type=\"text/css\"> body,font,a { font-family:arial; } </style>two";
         string gold = "one<style type=\"text/css\"></style>two";
-        HashSet<string> escapedTags = new HashSet(DummyArrays.AsList("STYLE"));
+        HashSet<string> escapedTags = new HashSet<string>(DummyArrays.AsList("STYLE"));
         AssertHTMLStripsTo(test, gold, escapedTags);
     }
 
@@ -436,7 +436,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         string test = "one<BR class='whatever'>two</\nBR\n>";
         string gold = "one<BR class='whatever'>two</\nBR\n>";
-        HashSet<string> escapedTags = new HashSet(DummyArrays.AsList("BR"));
+        HashSet<string> escapedTags = new HashSet<string>(DummyArrays.AsList("BR"));
         AssertHTMLStripsTo(test, gold, escapedTags);
     }
 

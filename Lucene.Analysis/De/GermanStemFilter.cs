@@ -29,14 +29,16 @@ public sealed class GermanStemFilter : TokenFilter
     /// The actual token in the input stream.
     /// </summary>
     private GermanStemmer stemmer = new GermanStemmer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
     /// <summary>
     /// Creates a {@link GermanStemFilter} instance
     /// </summary>
     /// <param name = "in">the source {@link TokenStream}</param>
     public GermanStemFilter(TokenStream @in) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     /// <summary>

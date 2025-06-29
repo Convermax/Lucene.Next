@@ -46,7 +46,7 @@ internal sealed class Stemmer
     /// <returns>List of stems for the word</returns>
     public IList<CharsRef> Stem(string word)
     {
-        return Stem(word.ToCharArray(), word.Length());
+        return Stem(word.ToCharArray(), word.Length);
     }
 
     /// <summary>
@@ -74,8 +74,8 @@ internal sealed class Stemmer
             {
                 StringBuilder segment = new StringBuilder();
                 dictionary.CleanInput(scratchSegment, segment);
-                char[] scratchBuffer = new char[segment.Length()];
-                length = segment.Length();
+                char[] scratchBuffer = new char[segment.Length];
+                length = segment.Length;
                 segment.GetChars(0, length, scratchBuffer, 0);
                 word = scratchBuffer;
             }
@@ -99,10 +99,7 @@ internal sealed class Stemmer
         }
     }
 
-    public interface CaseVariationProcessor
-    {
-        bool Process(char[] word, int length, WordCase originalCase);
-    }
+    public delegate bool CaseVariationProcessor(char[] word, int length, WordCase? originalCase);
 
     internal bool VaryCase(char[] word, int length, WordCase wordCase, CaseVariationProcessor processor)
     {
@@ -110,12 +107,12 @@ internal sealed class Stemmer
         if (wordCase == WordCase.UPPER)
         {
             char[] aposCase = CapitalizeAfterApostrophe(titleBuffer, length);
-            if (aposCase != null && !processor.Process(aposCase, length, wordCase))
+            if (aposCase != null && !processor(aposCase, length, wordCase))
             {
                 return false;
             }
 
-            if (!processor.Process(titleBuffer, length, wordCase))
+            if (!processor(titleBuffer, length, wordCase))
             {
                 return false;
             }
@@ -132,7 +129,7 @@ internal sealed class Stemmer
         }
 
         char[] lowerBuffer = CaseFoldLower(titleBuffer != null ? titleBuffer : word, length);
-        if (!processor.Process(lowerBuffer, length, wordCase))
+        if (!processor(lowerBuffer, length, wordCase))
         {
             return false;
         }
@@ -150,12 +147,12 @@ internal sealed class Stemmer
     /// </summary>
     internal WordCase CaseOf(char[] word, int length)
     {
-        if (dictionary.ignoreCase || length == 0 || Character.IsLowerCase(word[0]))
+        if (dictionary.ignoreCase || length == 0 || Character.IsLower(word[0]))
         {
             return WordCase.MIXED;
         }
 
-        return WordCase.CaseOf(word, length);
+        return WordCaseUtils.CaseOf(word, length);
     }
 
     /// <summary>
@@ -193,11 +190,11 @@ internal sealed class Stemmer
             if (word[i] == '\'')
             {
                 char next = word[i + 1];
-                char upper = Character.ToUpperCase(next);
+                char upper = Char.ToUpper(next);
                 if (upper != next)
                 {
                     char[] copy = ArrayUtil.CopyOfSubArray(word, 0, length);
-                    copy[i + 1] = Character.ToUpperCase(upper);
+                    copy[i + 1] = Char.ToUpper(upper);
                     return copy;
                 }
             }
@@ -214,7 +211,7 @@ internal sealed class Stemmer
         string src = new string (word, 0, length);
         foreach (string s in result.ToList())
         {
-            if (!s.Equals(src) && !processor.Process(s.ToCharArray(), s.Length(), null))
+            if (!s.Equals(src) && !processor(s.ToCharArray(), s.Length, null))
             {
                 return false;
             }
@@ -243,7 +240,7 @@ internal sealed class Stemmer
             if (depth > 5)
             {
                 // cut off too large enumeration
-                return Stream.Of(new string (word, start, length - start));
+                return Stream<string>.Of(new string (word, start, length - start));
             }
 
             int ss = FindSS(start);
@@ -257,10 +254,10 @@ internal sealed class Stemmer
                 Stream<string> tails = ReplaceSS(ss + 2, depth + 1);
                 if (tails == null)
                 {
-                    tails = Stream.Of(new string (word, ss + 2, length - ss - 2));
+                    tails = Stream<string>.Of(new string (word, ss + 2, length - ss - 2));
                 }
 
-                return tails.FlatMap(((s) => Stream.Of(prefix + "ss" + s, prefix + "ß" + s)));
+                return tails.FlatMap(((s) => Stream<string>.Of(prefix + "ss" + s, prefix + "ß" + s)));
             }
         }
 
@@ -298,7 +295,7 @@ internal sealed class Stemmer
                 }
 
                 CharsRef charsRef = new CharsRef(word, offset, length);
-                if (!processor.ProcessRoot(charsRef, entryId, MorphDataId(forms, i), -1, -1, -1, -1))
+                if (!processor(charsRef, entryId, MorphDataId(forms, i), -1, -1, -1, -1))
                 {
                     return false;
                 }
@@ -337,7 +334,7 @@ internal sealed class Stemmer
                         continue;
                     }
 
-                    if (!processor.ProcessRoot(new CharsRef(word, offset, length), entryId, this.pclass.MorphDataId(forms, i), outerPrefix, innerPrefix, outerSuffix, innerSuffix))
+                    if (!processor(new CharsRef(word, offset, length), entryId, this.pclass.MorphDataId(forms, i), outerPrefix, innerPrefix, outerSuffix, innerSuffix))
                     {
                         return false;
                     }
@@ -372,7 +369,7 @@ internal sealed class Stemmer
         }
 
         CharArraySet terms = new CharArraySet(8, dictionary.ignoreCase);
-        IList<CharsRef> deduped = new List();
+        IList<CharsRef> deduped = new List<CharsRef>();
         foreach (CharsRef s in stems)
         {
             if (!terms.Contains(s))
@@ -385,8 +382,6 @@ internal sealed class Stemmer
         return deduped;
     }
 
-    public interface RootProcessor
-    {
         /// <summary>
         /// </summary>
         /// <param name = "stem">the text of the found dictionary entry</param>
@@ -399,8 +394,7 @@ internal sealed class Stemmer
         /// <param name = "outerSuffix">the id of the outer suffix applied to the stem, or -1 if none</param>
         /// <param name = "innerSuffix">the id of the inner suffix applied to the stem, or -1 if none</param>
         /// <returns>whether the processing should be continued</returns>
-        bool ProcessRoot(CharsRef stem, int formID, int morphDataId, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix);
-    }
+        public delegate bool RootProcessor(CharsRef stem, int formID, int morphDataId, int outerPrefix, int innerPrefix, int outerSuffix, int innerSuffix);
 
     private string StemException(int morphDataId)
     {
@@ -411,7 +405,7 @@ internal sealed class Stemmer
             if (start >= 0)
             {
                 int nextSpace = data.IndexOf(' ', start + 3);
-                return data.Substring(start + 3, nextSpace < 0 ? data.Length() : nextSpace);
+                return data.Substring(start + 3, nextSpace < 0 ? data.Length : nextSpace);
             }
         }
 
@@ -434,7 +428,7 @@ internal sealed class Stemmer
             }
 
             dictionary.oconv.ApplyMappings(scratchSegment);
-            char[] cleaned = new char[scratchSegment.Length()];
+            char[] cleaned = new char[scratchSegment.Length];
             scratchSegment.GetChars(0, cleaned.Length, cleaned, 0);
             return new CharsRef(cleaned, 0, cleaned.Length);
         }
@@ -461,7 +455,7 @@ internal sealed class Stemmer
     /// <returns>whether the processing should be continued</returns>
     internal bool RemoveAffixes(char[] word, int offset, int length, bool doPrefix, int outerPrefix, int innerPrefix, int outerSuffix, StemCandidateProcessor processor)
     {
-        FST.Arc<IntsRef> arc = new FST.Arc();
+        FST.Arc<IntsRef> arc = new FST.Arc<IntsRef>();
         if (doPrefix && dictionary.prefixes != null)
         {
             FST<IntsRef> fst = dictionary.prefixes;
@@ -732,7 +726,7 @@ internal sealed class Stemmer
 
     internal abstract class StemCandidateProcessor
     {
-        private readonly WordContext context;
+        internal readonly WordContext context;
         internal StemCandidateProcessor(WordContext context)
         {
             this.context = context;

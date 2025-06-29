@@ -99,7 +99,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         w.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
         Terms vector = r.TermVectors()[0].Terms("field");
-        AssertEquals(1, vector.Count);
+        AssertEquals(1, vector.Size());
         Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
         termsEnum.Next();
         AssertEquals(2, termsEnum.TotalTermFreq());
@@ -122,8 +122,8 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
     {
         TeeSinkTokenFilter source = new TeeSinkTokenFilter(WhitespaceMockTokenizer(buffer1.ToString()));
         TokenStream sink = source.NewSinkTokenStream();
-        source.AddAttribute(typeof(CheckClearAttributesAttribute));
-        sink.AddAttribute(typeof(CheckClearAttributesAttribute));
+        source.AddAttribute<CheckClearAttributesAttribute>(typeof(CheckClearAttributesAttribute));
+        sink.AddAttribute<CheckClearAttributesAttribute>(typeof(CheckClearAttributesAttribute));
         AssertTokenStreamContents(source, tokens1);
         AssertTokenStreamContents(sink, tokens1);
     }
@@ -132,7 +132,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
     {
         TeeSinkTokenFilter tee1 = new TeeSinkTokenFilter(WhitespaceMockTokenizer(buffer1.ToString()));
         TokenStream source1 = new CachingTokenFilter(tee1);
-        tee1.AddAttribute(typeof(CheckClearAttributesAttribute));
+        tee1.AddAttribute<CheckClearAttributesAttribute>(typeof(CheckClearAttributesAttribute));
         MockTokenizer tokenizer = new MockTokenizer(tee1.GetAttributeFactory(), MockTokenizer.WHITESPACE, false);
         tokenizer.SetReader(new System.IO.StringReader(buffer2.ToString()));
         TeeSinkTokenFilter tee2 = new TeeSinkTokenFilter(tokenizer);
@@ -182,7 +182,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         for (int k = 0; k < tokCount.Length; k++)
         {
             StringBuilder buffer = new StringBuilder();
-            System.@out.Println("-----Tokens: " + tokCount[k] + "-----");
+            DummySystem.@out.Println("-----Tokens: " + tokCount[k] + "-----");
             for (int i = 0; i < tokCount[k]; i++)
             {
                 buffer.Append(English.IntToEnglish(i).ToUpperCase(Locale.ROOT)).Append(' ');
@@ -193,8 +193,8 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
             TokenStream sink = new ModuloTokenFilter(teeStream.NewSinkTokenStream(), 100);
             teeStream.ConsumeAllTokens();
             TokenStream stream = new ModuloTokenFilter(StandardTokenizer(buffer), 100);
-            CharTermAttribute tfTok = stream.AddAttribute(typeof(CharTermAttribute));
-            CharTermAttribute sinkTok = sink.AddAttribute(typeof(CharTermAttribute));
+            CharTermAttribute tfTok = stream.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            CharTermAttribute sinkTok = sink.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             for (int i = 0; stream.IncrementToken(); i++)
             {
                 AssertTrue(sink.IncrementToken());
@@ -209,14 +209,14 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 for (int i = 0; i < 20; i++)
                 {
                     stream = StandardTokenizer(buffer);
-                    PositionIncrementAttribute posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
+                    PositionIncrementAttribute posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
                     while (stream.IncrementToken())
                     {
                         tfPos += posIncrAtt.GetPositionIncrement();
                     }
 
                     stream = new ModuloTokenFilter(StandardTokenizer(buffer), modCounts[j]);
-                    posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
+                    posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
                     while (stream.IncrementToken())
                     {
                         tfPos += posIncrAtt.GetPositionIncrement();
@@ -224,7 +224,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 }
 
                 long finish = DummySystem.NanoTime();
-                System.@out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                DummySystem.@out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 int sinkPos = 0;
                 // simulate one field with one sink
                 start = DummySystem.NanoTime();
@@ -232,14 +232,14 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 {
                     teeStream = new TeeSinkTokenFilter(StandardTokenizer(buffer));
                     sink = new ModuloTokenFilter(teeStream.NewSinkTokenStream(), modCounts[j]);
-                    PositionIncrementAttribute posIncrAtt = teeStream.GetAttribute(typeof(PositionIncrementAttribute));
+                    PositionIncrementAttribute posIncrAtt = teeStream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
                     while (teeStream.IncrementToken())
                     {
                         sinkPos += posIncrAtt.GetPositionIncrement();
                     }
 
                     // System.out.println("Modulo--------");
-                    posIncrAtt = sink.GetAttribute(typeof(PositionIncrementAttribute));
+                    posIncrAtt = sink.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
                     while (sink.IncrementToken())
                     {
                         sinkPos += posIncrAtt.GetPositionIncrement();
@@ -247,11 +247,11 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 }
 
                 finish = DummySystem.NanoTime();
-                System.@out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                DummySystem.@out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 AssertTrue(sinkPos + " does not equal: " + tfPos, sinkPos == tfPos);
             }
 
-            System.@out.Println("- End Tokens: " + tokCount[k] + "-----");
+            DummySystem.@out.Println("- End Tokens: " + tokCount[k] + "-----");
         }
     }
 

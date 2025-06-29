@@ -31,9 +31,9 @@ internal class RepEntry
     {
         mustStart = rawPattern.StartsWith("^");
         mustEnd = rawPattern.EndsWith("$");
-        pattern = rawPattern.Substring(mustStart ? 1 : 0, rawPattern.Length() - (mustEnd ? 1 : 0));
+        pattern = rawPattern.Substring(mustStart ? 1 : 0, rawPattern.Length - (mustEnd ? 1 : 0));
         replacement = rawReplacement.Replace('_', ' ');
-        patternLen = pattern.Length();
+        patternLen = pattern.Length;
     }
 
     internal virtual bool IsMiddle()
@@ -46,18 +46,18 @@ internal class RepEntry
         if (mustStart)
         {
             bool matches = mustEnd ? word.Equals(pattern) : word.StartsWith(pattern);
-            return matches ? Collections.SingletonList(replacement + word.Substring(patternLen)) : Collections.EmptyList();
+            return matches ? Collections.SingletonList(replacement + word.Substring(patternLen)) : Collections.EmptyList<string>();
         }
 
         if (mustEnd)
         {
-            return word.EndsWith(pattern) ? Collections.SingletonList(word.Substring(0, word.Length() - patternLen) + replacement) : Collections.EmptyList();
+            return word.EndsWith(pattern) ? Collections.SingletonList(word.Substring(0, word.Length - patternLen) + replacement) : Collections.EmptyList<string>();
         }
 
         int pos = word.IndexOf(pattern);
         if (pos < 0)
-            return Collections.EmptyList();
-        IList<string> result = new List();
+            return Collections.EmptyList<string>();
+        IList<string> result = new List<string>();
         while (pos >= 0)
         {
             result.Add(word.Substring(0, pos) + replacement + word.Substring(pos + patternLen));

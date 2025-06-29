@@ -1,25 +1,26 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -99,14 +100,18 @@ public sealed class ClassicTokenizer : Tokenizer
     private void Init()
     {
         this.scanner = new ClassicTokenizerImpl(input);
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
     }
 
     // this tokenizer generates three attributes:
     // term offset, positionIncrement and type
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private CharTermAttribute termAtt;
+    private OffsetAttribute offsetAtt;
+    private PositionIncrementAttribute posIncrAtt;
+    private TypeAttribute typeAtt;
     /*
      * (non-Javadoc)
      *
@@ -129,12 +134,12 @@ public sealed class ClassicTokenizer : Tokenizer
                 posIncrAtt.SetPositionIncrement(skippedPositions + 1);
                 scanner.GetText(termAtt);
                 int start = scanner.Yychar();
-                offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.length()));
+                offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
                 if (tokenType == ClassicTokenizer.ACRONYM_DEP)
                 {
                     typeAtt.SetType(ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.HOST]);
                     // remove extra '.'
-                    termAtt.SetLength(termAtt.length() - 1);
+                    termAtt.SetLength(termAtt.Length - 1);
                 }
                 else
                 {

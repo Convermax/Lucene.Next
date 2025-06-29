@@ -20,6 +20,10 @@ public static class RandomUtils
     {
         throw new NotImplementedException();
     }
+    public static IntStream Ints(this Random random, long streamSize, int randomNumberBound)
+    {
+        throw new NotImplementedException();
+    }
     public static int NextInt(this Random random)
     {
         return random.Next();

@@ -1,27 +1,28 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Search;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -29,13 +30,13 @@ namespace Lucene.Analysis.Miscellaneous;
 [Obsolete("Obsolete")]
 public sealed class WordDelimiterFilter : TokenFilter
 {
-    public static readonly int LOWER = 0x01;
-    public static readonly int UPPER = 0x02;
-    public static readonly int DIGIT = 0x04;
-    public static readonly int SUBWORD_DELIM = 0x08;
+    public const byte LOWER = 0x01;
+    public const byte UPPER = 0x02;
+    public const byte DIGIT = 0x04;
+    public const byte SUBWORD_DELIM = 0x08;
     // combinations: for testing, not for setting bits
-    public static readonly int ALPHA = 0x03;
-    public static readonly int ALPHANUM = 0x07;
+    public const byte ALPHA = 0x03;
+    public const byte ALPHANUM = 0x07;
     /// <summary>
     /// Causes parts of words to be generated:
     /// 
@@ -97,11 +98,11 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// </summary>
     internal readonly CharArraySet protWords;
     private readonly int flags;
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttribute = AddAttribute(typeof(KeywordAttribute));
-    private readonly OffsetAttribute offsetAttribute = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncAttribute = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly TypeAttribute typeAttribute = AddAttribute(typeof(TypeAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly KeywordAttribute keywordAttribute;
+    private readonly OffsetAttribute offsetAttribute;
+    private readonly PositionIncrementAttribute posIncAttribute;
+    private readonly TypeAttribute typeAttribute;
     // used for iterating word delimiter breaks
     private readonly WordDelimiterIterator iterator;
     // used for concatenating runs of similar typed subwords (word,number)
@@ -134,6 +135,11 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <param name = "protWords">If not null is the set of tokens to protect from being delimited</param>
     public WordDelimiterFilter(TokenStream @in, byte[] charTypeTable, int configurationFlags, CharArraySet protWords) : base(@in)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         this.flags = configurationFlags;
         this.protWords = protWords;
         this.iterator = new WordDelimiterIterator(charTypeTable, Has(SPLIT_ON_CASE_CHANGE), Has(SPLIT_ON_NUMERICS), Has(STEM_ENGLISH_POSSESSIVE));
@@ -167,7 +173,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                     return true;
                 }
 
-                int termLength = termAttribute.length();
+                int termLength = termAttribute.Length;
                 char[] termBuffer = termAttribute.Buffer();
                 accumPosInc += posIncAttribute.GetPositionIncrement();
                 iterator.SetText(termBuffer, termLength);
@@ -330,10 +336,10 @@ public sealed class WordDelimiterFilter : TokenFilter
     {
         protected override int Compare(int i, int j)
         {
-            int cmp = Integer.Compare(this.pclass.startOff[i], this.pclass.startOff[j]);
+            int cmp = this.pclass.startOff[i].CompareTo(this.pclass.startOff[j]);
             if (cmp == 0)
             {
-                cmp = Integer.Compare(this.pclass.posInc[j], this.pclass.posInc[i]);
+                cmp = this.pclass.posInc[j].CompareTo(this.pclass.posInc[i]);
             }
 
             return cmp;
@@ -382,14 +388,14 @@ public sealed class WordDelimiterFilter : TokenFilter
         savedEndOffset = offsetAttribute.EndOffset();
         // if length by start + end offsets doesn't match the term text then assume this is a synonym
         // and don't adjust the offsets.
-        hasIllegalOffsets = (savedEndOffset - savedStartOffset != termAttribute.length());
+        hasIllegalOffsets = (savedEndOffset - savedStartOffset != termAttribute.Length);
         savedType = typeAttribute.Type();
-        if (savedBuffer.Length < termAttribute.length())
+        if (savedBuffer.Length < termAttribute.Length)
         {
-            savedBuffer = new char[ArrayUtil.Oversize(termAttribute.length(), sizeof(char))];
+            savedBuffer = new char[ArrayUtil.Oversize(termAttribute.Length, sizeof(char))];
         }
 
-        Array.Copy(termAttribute.Buffer(), 0, savedBuffer, 0, termAttribute.length());
+        Array.Copy(termAttribute.Buffer(), 0, savedBuffer, 0, termAttribute.Length);
         iterator.text = savedBuffer;
         hasSavedState = true;
     }
@@ -586,15 +592,15 @@ public sealed class WordDelimiterFilter : TokenFilter
         /// </summary>
         internal void Write()
         {
-            ClearAttributes();
-            if (this.pclass.termAttribute.Length() < buffer.Length())
+            this.pclass.ClearAttributes();
+            if (this.pclass.termAttribute.Length < buffer.Length)
             {
-                this.pclass.termAttribute.ResizeBuffer(buffer.Length());
+                this.pclass.termAttribute.ResizeBuffer(buffer.Length);
             }
 
             char[] termbuffer = this.pclass.termAttribute.Buffer();
-            buffer.GetChars(0, buffer.Length(), termbuffer, 0);
-            this.pclass.termAttribute.SetLength(buffer.Length());
+            buffer.GetChars(0, buffer.Length, termbuffer, 0);
+            this.pclass.termAttribute.SetLength(buffer.Length);
             if (this.pclass.hasIllegalOffsets)
             {
                 this.pclass.offsetAttribute.SetOffset(this.pclass.savedStartOffset, this.pclass.savedEndOffset);
@@ -615,7 +621,7 @@ public sealed class WordDelimiterFilter : TokenFilter
         /// <returns>{@code true} if the concatenation is empty, {@code false} otherwise</returns>
         internal bool IsEmpty()
         {
-            return buffer.Length() == 0;
+            return buffer.Length == 0;
         }
 
         /// <summary>
@@ -636,6 +642,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             Write();
             Clear();
         }
+        private readonly WordDelimiterFilter pclass;
     } // questions:
 // negative numbers?  -42 indexed as just 42?
 // dollar sign?  $42

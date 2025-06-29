@@ -49,12 +49,12 @@ public class Word2VecModel : FloatVectorValues
     {
         modelEntry = modelEntry.NormalizeVector();
         this.termsAndVectors[loadedCount++] = modelEntry;
-        this.word2Vec.Add(modelEntry.Term());
+        this.word2Vec.Add(modelEntry.term);
     }
 
     public override float[] VectorValue(int targetOrd)
     {
-        return termsAndVectors[targetOrd].Vector();
+        return termsAndVectors[targetOrd].vector;
     }
 
     public virtual float[] VectorValue(BytesRef term)
@@ -63,12 +63,12 @@ public class Word2VecModel : FloatVectorValues
         if (termOrd < 0)
             return null;
         TermAndVector entry = this.termsAndVectors[termOrd];
-        return (entry == null) ? null : entry.Vector();
+        return (entry == null) ? null : entry.vector;
     }
 
     public virtual BytesRef TermValue(int targetOrd)
     {
-        return termsAndVectors[targetOrd].Term();
+        return termsAndVectors[targetOrd].term;
     }
 
     public override int Dimension()

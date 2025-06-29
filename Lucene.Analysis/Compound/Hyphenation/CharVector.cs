@@ -86,7 +86,7 @@ public class CharVector : ICloneable
 
     public virtual CharVector Clone()
     {
-        CharVector cv = new CharVector(array.Clone(), blockSize);
+        CharVector cv = new CharVector((char[])array.Clone(), blockSize);
         cv.n = this.n;
         return cv;
     }

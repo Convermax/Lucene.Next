@@ -22,14 +22,14 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Ro;
 internal class RomanianNormalizer
 {
-    internal static readonly char CAPITAL_S_WITH_COMMA_BELOW = 'Ș';
-    internal static readonly char SMALL_S_WITH_COMMA_BELOW = 'ș';
-    internal static readonly char CAPITAL_T_WITH_COMMA_BELOW = 'Ț';
-    internal static readonly char SMALL_T_WITH_COMMA_BELOW = 'ț';
-    internal static readonly char CAPITAL_S_WITH_CEDILLA = 'Ş';
-    internal static readonly char SMALL_S_WITH_CEDILLA = 'ş';
-    internal static readonly char CAPITAL_T_WITH_CEDILLA = 'Ţ';
-    internal static readonly char SMALL_T_WITH_CEDILLA = 'ţ';
+    internal const char CAPITAL_S_WITH_COMMA_BELOW = 'Ș';
+    internal const char SMALL_S_WITH_COMMA_BELOW = 'ș';
+    internal const char CAPITAL_T_WITH_COMMA_BELOW = 'Ț';
+    internal const char SMALL_T_WITH_COMMA_BELOW = 'ț';
+    internal const char CAPITAL_S_WITH_CEDILLA = 'Ş';
+    internal const char SMALL_S_WITH_CEDILLA = 'ş';
+    internal const char CAPITAL_T_WITH_CEDILLA = 'Ţ';
+    internal const char SMALL_T_WITH_CEDILLA = 'ţ';
     /// <summary>
     /// Normalize an input buffer of Romanian text
     /// </summary>

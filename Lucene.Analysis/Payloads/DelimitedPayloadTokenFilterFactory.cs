@@ -75,7 +75,7 @@ public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLo
         }
         else
         {
-            encoder = loader.NewInstance(encoderClass, typeof(PayloadEncoder));
+            encoder = loader.NewInstance<PayloadEncoder>(encoderClass, typeof(PayloadEncoder));
         }
     }
 }

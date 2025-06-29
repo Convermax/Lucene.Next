@@ -27,9 +27,10 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
 {
     public ScandinavianFoldingFilter(TokenStream input) : base(input)
     {
+        charTermAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
-    private readonly CharTermAttribute charTermAttribute = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute charTermAttribute;
     // Å
     private static readonly char AA = 'Å';
     // å
@@ -58,7 +59,7 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
         }
 
         char[] buffer = charTermAttribute.Buffer();
-        int length = charTermAttribute.length();
+        int length = charTermAttribute.Length;
         int i;
         for (i = 0; i < length; i++)
         {

@@ -58,7 +58,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
 
     private void HandleWrappedFilterArgs(Dictionary<string, string> args)
     {
-        LinkedHashMap<string, Dictionary<string, string>> wrappedFilterArgs = new LinkedHashMap();
+        LinkedHashMap<string, Dictionary<string, string>> wrappedFilterArgs = new LinkedHashMap<string, Dictionary<string, string>>();
         SplitAt(',', wrappedFilters).ForEach(((filterName) =>
         {
             // Format: SPIname[-id]
@@ -69,11 +69,12 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
                 throw new ArgumentException("wrappedFilters contains duplicate '" + filterName + "'. Add unique '-id' suffixes (stripped prior to SPI lookup).");
             }
 
-            wrappedFilterArgs.Put(filterName, new Dictionary());
+            wrappedFilterArgs.Put(filterName, new Dictionary<string, string>());
         }));
-        for (IEnumerator<KeyValuePair<string, string>> iterator = args.EntrySet().GetEnumerator(); iterator.HasNext();)
+        var toRemove = new List<string>();
+        for (IEnumerator<KeyValuePair<string, string>> iterator = args.EntrySet().GetEnumerator(); iterator.MoveNext();)
         {
-            KeyValuePair<string, string> entry = iterator.Next();
+            KeyValuePair<string, string> entry = iterator.Current;
             string filterArgKey = entry.GetKey();
             string argValue = entry.GetValue();
             IList<string> splitKey = SplitAt(FILTER_ARG_SEPARATOR, filterArgKey); // Format: filterName.argKey
@@ -87,9 +88,14 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
                     Dictionary<string, string> filterArgs = wrappedFilterArgs.ComputeIfAbsent(filterName, ((_) => new Dictionary()));
                     string argKey = splitKey[1];
                     filterArgs.Put(argKey, argValue); // argKey is guaranteed unique, don't need to check for duplicates
-                    iterator.Remove();
+                    toRemove.Add(entry.Key);
+                    //iterator.Remove();
                 }
             }
+        }
+        foreach(var item in toRemove)
+        {
+            args.Remove(item);
         }
 
         if (args.IsEmpty())
@@ -100,7 +106,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
 
     private void PopulateInnerFilters(LinkedHashMap<string, Dictionary<string, string>> wrappedFilterArgs)
     {
-        IList<TokenFilterFactory> innerFilters = new List();
+        IList<TokenFilterFactory> innerFilters = new List<TokenFilterFactory>();
         wrappedFilterArgs.ForEach(((filterName, filterArgs) =>
         {
             // Format: SPIname[-id]

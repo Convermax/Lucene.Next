@@ -33,7 +33,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
         WhitespaceTokenizer wt = new WhitespaceTokenizer();
         wt.SetReader(new System.IO.StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
-        CharTermAttribute term = cgf.AddAttribute(typeof(CharTermAttribute));
+        CharTermAttribute term = cgf.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         cgf.Reset();
         AssertTrue(cgf.IncrementToken());
         AssertEquals("How", term.ToString());
@@ -57,7 +57,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
         wt.SetReader(new System.IO.StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         CommonGramsQueryFilter nsf = new CommonGramsQueryFilter(cgf);
-        CharTermAttribute term = wt.AddAttribute(typeof(CharTermAttribute));
+        CharTermAttribute term = wt.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         nsf.Reset();
         AssertTrue(nsf.IncrementToken());
         AssertEquals("How_the", term.ToString());
@@ -118,7 +118,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
         }
     }
 
-    public virtual void TestCommonGramsFilter()
+    public virtual void DoTestCommonGramsFilter()
     {
         Analyzer a = new AnonymousAnalyzer1();
         // Stop words used below are "of" "the" and "s"
@@ -251,7 +251,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             CommonGramsFilter cgf = new CommonGramsFilter(t, commonWords);
@@ -261,7 +261,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             CommonGramsFilter cgf = new CommonGramsFilter(t, commonWords);

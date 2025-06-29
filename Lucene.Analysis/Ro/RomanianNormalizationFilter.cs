@@ -25,16 +25,17 @@ namespace Lucene.Analysis.Ro;
 public sealed class RomanianNormalizationFilter : TokenFilter
 {
     private readonly RomanianNormalizer normalizer = new RomanianNormalizer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     public RomanianNormalizationFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
     {
         if (input.IncrementToken())
         {
-            int newlen = normalizer.Normalize(termAtt.Buffer(), termAtt.length());
+            int newlen = normalizer.Normalize(termAtt.Buffer(), termAtt.Length);
             termAtt.SetLength(newlen);
             return true;
         }

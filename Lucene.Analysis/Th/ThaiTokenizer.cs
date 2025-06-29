@@ -46,8 +46,8 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     private readonly CharArrayIterator wrapper = CharArrayIterator.NewWordInstance();
     internal int sentenceStart;
     internal int sentenceEnd;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
     /// <summary>
     /// Creates a new ThaiTokenizer
     /// </summary>
@@ -60,6 +60,8 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// </summary>
     public ThaiTokenizer(AttributeFactory factory) : base(factory, (BreakIterator)(sentenceProto.Clone()))
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));   
         if (!DBBI_AVAILABLE)
         {
             throw new NotSupportedException("This JRE does not have support for Thai segmentation");

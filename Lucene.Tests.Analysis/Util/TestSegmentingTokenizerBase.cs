@@ -36,7 +36,7 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new WholeSentenceTokenizer());
         }
@@ -44,16 +44,16 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new SentenceAndWordTokenizer());
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(sentence, sentenceAndWord);
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -155,10 +155,12 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
     {
         internal int sentenceStart, sentenceEnd;
         internal bool hasSentence;
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+        private CharTermAttribute termAtt;
+        private OffsetAttribute offsetAtt;
         public WholeSentenceTokenizer() : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT))
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
 
         protected override void SetNextSentence(int sentenceStart, int sentenceEnd)
@@ -194,11 +196,14 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         internal int sentenceStart, sentenceEnd;
         internal int wordStart, wordEnd;
         internal int posBoost = -1; // initially set to -1 so the first word in the document doesn't get a pos boost
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-        private PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        private CharTermAttribute termAtt;
+        private OffsetAttribute offsetAtt;
+        private PositionIncrementAttribute posIncAtt;
         public SentenceAndWordTokenizer() : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT))
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         protected override void SetNextSentence(int sentenceStart, int sentenceEnd)

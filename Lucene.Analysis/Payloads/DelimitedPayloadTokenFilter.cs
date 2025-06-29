@@ -26,11 +26,13 @@ public sealed class DelimitedPayloadTokenFilter : TokenFilter
 {
     public static readonly char DEFAULT_DELIMITER = '|';
     private readonly char delimiter;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PayloadAttribute payAtt = AddAttribute(typeof(PayloadAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PayloadAttribute payAtt;
     private readonly PayloadEncoder encoder;
     public DelimitedPayloadTokenFilter(TokenStream input, char delimiter, PayloadEncoder encoder) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        payAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         this.delimiter = delimiter;
         this.encoder = Objects.RequireNonNull(encoder, "encoder");
     }
@@ -40,7 +42,7 @@ public sealed class DelimitedPayloadTokenFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] buffer = termAtt.Buffer();
-            int length = termAtt.length();
+            int length = termAtt.Length;
             for (int i = 0; i < length; i++)
             {
                 if (buffer[i] == delimiter)

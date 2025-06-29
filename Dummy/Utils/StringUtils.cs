@@ -64,6 +64,7 @@ public static class StringUtils
     }
     public static void GetChars(this StringBuilder str, int start, int len, char[] dest, int idx)
     {
+        //TODO: use CopyTo directly
         str.ToString().CopyTo(start, dest, idx, len);
     }
     public static IEnumerable<int> CodePoints(this ICharSequence str)
@@ -74,6 +75,14 @@ public static class StringUtils
     {
         return str.Substring(start, end - start);
     }
+    public static string Strip(this string str)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool IsBlank(this string str)
+    {
+        throw new NotImplementedException();
+    }
     public static ICharSequence SubSequence(this string str, int start, int end)
     {
         return CharBuffer.Wrap(str.Substring(start, end - start));
@@ -82,8 +91,34 @@ public static class StringUtils
     {
         return str.Subsequence(start, end - start);
     }
+    public static string Substring(this StringBuilder str, int start, int end)
+    {
+        var dst = new char[end - start];
+        str.CopyTo(start,dst,0, dst.Length);
+        return new string(dst);
+    }
     public static string Repeat(this string str, int times)
     {
         return string.Join(string.Empty, Enumerable.Repeat(str, times));
+    }
+    public static void SetCharAt(this StringBuilder str, int pos, char ch)
+    {
+        str[pos] = ch;
+    }
+    public static void DeleteCharAt(this StringBuilder str, int pos)
+    {
+        str.Delete(pos, 1);
+    }
+    public static char CharAt(this StringBuilder str, int pos)
+    {
+        return str[pos];
+    }
+    public static Encoding Charset(this Encoding enc)
+    {
+        return enc;
+    }
+    public static string Name(this Encoding enc)
+    {
+        return enc.EncodingName;
     }
 }

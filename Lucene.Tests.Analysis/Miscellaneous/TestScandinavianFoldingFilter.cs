@@ -34,7 +34,7 @@ public class TestScandinavianFoldingFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string field)
+        public override TokenStreamComponents CreateComponents(string field)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream stream = new ScandinavianFoldingFilter(tokenizer);
@@ -42,10 +42,10 @@ public class TestScandinavianFoldingFilter : BaseTokenStreamTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         analyzer.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void Test()
@@ -111,7 +111,7 @@ public class TestScandinavianFoldingFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new ScandinavianFoldingFilter(tokenizer));

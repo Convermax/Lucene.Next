@@ -65,17 +65,17 @@ public class TestBengaliFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("IndicNormalization", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("BengaliNormalization", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("BengaliStem", "bogusArg", "bogusValue");
         }));

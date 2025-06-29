@@ -31,7 +31,7 @@ public abstract class CharacterDefinition
     private readonly bool[] groupMap;
     protected CharacterDefinition(IOSupplier<System.IO.Stream> charDefResource, string charDefCodecHeader, int charDefCodecVersion, int classCount)
     {
-        using (System.IO.Stream @is = charDefResource.Get())
+        using (System.IO.Stream @is = charDefResource())
         {
             Lucene.Store.DataInput @in = new InputStreamDataInput(@is);
             CodecUtil.CheckHeader(@in, charDefCodecHeader, charDefCodecVersion, charDefCodecVersion);

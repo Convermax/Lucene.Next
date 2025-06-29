@@ -31,10 +31,10 @@ public class TestUAX29URLEmailAnalyzer : BaseTokenStreamTestCase
         a = new UAX29URLEmailAnalyzer();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestHugeDoc()

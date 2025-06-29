@@ -25,7 +25,7 @@ namespace Lucene.Analysis.Miscellaneous;
 public class ProtectedTermFilter : ConditionalTokenFilter
 {
     private readonly CharArraySet protectedTerms;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Creates a new ProtectedTermFilter
     /// </summary>
@@ -34,12 +34,13 @@ public class ProtectedTermFilter : ConditionalTokenFilter
     /// <param name = "inputFactory">a factory function to create the wrapped filter(s)</param>
     public ProtectedTermFilter(CharArraySet protectedTerms, TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input, inputFactory)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         this.protectedTerms = protectedTerms;
     }
 
     protected override bool ShouldFilter()
     {
-        bool b = protectedTerms.Contains(termAtt.Buffer(), 0, termAtt.length());
+        bool b = protectedTerms.Contains(termAtt.Buffer(), 0, termAtt.Length);
         return b == false;
     }
 }

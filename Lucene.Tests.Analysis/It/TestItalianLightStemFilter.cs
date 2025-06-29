@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.It;
 public class TestItalianLightStemFilter : BaseTokenStreamTestCase
@@ -35,17 +36,17 @@ public class TestItalianLightStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(source, new ItalianLightStemFilter(source));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         analyzer.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -73,7 +74,7 @@ public class TestItalianLightStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new ItalianLightStemFilter(tokenizer));

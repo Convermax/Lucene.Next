@@ -45,7 +45,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
     {
         TokenStream stream = WhitespaceMockTokenizer("Des mot clés À LA CHAÎNE À Á Â Ã Ä Å Æ Ç È É Ê Ë Ì Í Î Ï Ĳ Ð Ñ" + " Ò Ó Ô Õ Ö Ø Œ Þ Ù Ú Û Ü Ý Ÿ à á â ã ä å æ ç è é ê ë ì í î ï ĳ" + " ð ñ ò ó ô õ ö ø œ ß þ ù ú û ü ý ÿ ﬁ ﬂ");
         ASCIIFoldingFilter filter = new ASCIIFoldingFilter(stream, Random().NextBoolean());
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         filter.Reset();
         AssertNextTerms("Des", "Des", filter, termAtt);
         AssertNextTerms("mot", "mot", filter, termAtt);
@@ -130,7 +130,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
     {
         TokenStream stream = WhitespaceMockTokenizer("§ ¦ ¤ END");
         ASCIIFoldingFilter filter = new ASCIIFoldingFilter(stream, true);
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         filter.Reset();
         AssertNextTerms("§", "§", filter, termAtt);
         AssertNextTerms("¦", "¦", filter, termAtt);
@@ -655,8 +655,8 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
             "~"
         };
         // Construct input text and expected output tokens
-        IList<string> expectedUnfoldedTokens = new List();
-        IList<string> expectedFoldedTokens = new List();
+        IList<string> expectedUnfoldedTokens = new List<string>();
+        IList<string> expectedFoldedTokens = new List<string>();
         StringBuilder inputText = new StringBuilder();
         for (int n = 0; n < foldings.Length; n += 2)
         {
@@ -671,7 +671,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
             // with the folded duplicated as many times as the number of characters in
             // the input text.
             StringBuilder expected = new StringBuilder();
-            int numChars = foldings[n].Length();
+            int numChars = foldings[n].Length;
             for (int m = 0; m < numChars; ++m)
             {
                 expected.Append(foldings[n + 1]);
@@ -683,13 +683,13 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
 
         TokenStream stream = WhitespaceMockTokenizer(inputText.ToString());
         ASCIIFoldingFilter filter = new ASCIIFoldingFilter(stream, Random().NextBoolean());
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         IEnumerator<string> unfoldedIter = expectedUnfoldedTokens.GetEnumerator();
         IEnumerator<string> foldedIter = expectedFoldedTokens.GetEnumerator();
         filter.Reset();
-        while (foldedIter.HasNext())
+        while (foldedIter.MoveNext())
         {
-            AssertNextTerms(unfoldedIter.Next(), foldedIter.Next(), filter, termAtt);
+            AssertNextTerms(unfoldedIter.Next(), foldedIter.Current, filter, termAtt);
         }
 
         AssertFalse(filter.IncrementToken());
@@ -707,7 +707,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new ASCIIFoldingFilter(tokenizer, Random().NextBoolean()));
@@ -723,7 +723,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new ASCIIFoldingFilter(tokenizer, Random().NextBoolean()));

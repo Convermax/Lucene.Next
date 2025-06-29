@@ -24,13 +24,14 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class TrimFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Create a new {@link TrimFilter}.
     /// </summary>
     /// <param name = "in">the stream to consume</param>
     public TrimFilter(TokenStream @in) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -38,7 +39,7 @@ public sealed class TrimFilter : TokenFilter
         if (!input.IncrementToken())
             return false;
         char[] termBuffer = termAtt.Buffer();
-        int len = termAtt.length();
+        int len = termAtt.Length;
         // TODO: Is this the right behavior or should we return false?  Currently, "  ", returns true,
         // so I think this should
         // also return true
@@ -50,12 +51,12 @@ public sealed class TrimFilter : TokenFilter
         int start = 0;
         int end = 0;
         // eat the first characters
-        for (start = 0; start < len && Character.IsWhitespace(termBuffer[start]); start++)
+        for (start = 0; start < len && char.IsWhiteSpace(termBuffer[start]); start++)
         {
         }
 
         // eat the end characters
-        for (end = len; end >= start && Character.IsWhitespace(termBuffer[end - 1]); end--)
+        for (end = len; end >= start && char.IsWhiteSpace(termBuffer[end - 1]); end--)
         {
         }
 

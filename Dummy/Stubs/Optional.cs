@@ -59,7 +59,11 @@ public class Optional<T>
     {
         return HasValue() ? _value : throw new InvalidOperationException();
     }
-    
+    public T OrElseThrow(Func<Exception> cb)
+    {
+        return HasValue() ? _value : throw cb();
+    }
+
     public Optional<T> Filter(Func<T, bool> filter)
     {
         return HasValue() && filter(_value) ? new Optional<T>(_value) : Optional<T>.Empty();

@@ -32,6 +32,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Synonym;
 public class TestSynonymGraphFilter : BaseTokenStreamTestCase
@@ -110,7 +111,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string testFile = "a => 1";
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows(typeof(ParseException), (() => parser.Parse(new System.IO.StringReader(testFile))));
+        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new System.IO.StringReader(testFile))));
         analyzer.Dispose();
     }
 
@@ -122,7 +123,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string testFile = "a => b => c";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows(typeof(ParseException), (() => parser.Parse(new System.IO.StringReader(testFile))));
+        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new System.IO.StringReader(testFile))));
         analyzer.Dispose();
     }
 
@@ -355,7 +356,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenizer = new MockTokenizer();
         tokenizer.SetReader(new System.IO.StringReader("aa bb"));
-        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => new SynonymGraphFilter(tokenizer, new SynonymMap.Builder(true).Build(), true)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SynonymGraphFilter(tokenizer, new SynonymMap.Builder(true).Build(), true)));
         AssertEquals("fst must be non-null", ex.GetMessage());
     }
 
@@ -512,7 +513,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         {
             string s = TestUtil.RandomUnicodeString(Random()).Trim();
             // String s = TestUtil.randomSimpleString(random()).trim();
-            if (s.Length() != 0 && s.IndexOf('\0') == -1)
+            if (s.Length != 0 && s.IndexOf('\0') == -1)
             {
                 return s;
             }
@@ -543,7 +544,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
             TokenStream syns = new SynonymGraphFilter(tokenizer, map, ignoreCase);
@@ -631,7 +632,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             int numEntries = AtLeast(10);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
+                DummySystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
             }
 
             for (int j = 0; j < numEntries; j++)
@@ -807,25 +808,27 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     private Analyzer GetAnalyzer(SynonymMap.Builder b, bool ignoreCase)
     {
         SynonymMap map = b.Build();
-        return new AnonymousAnalyzer1(map, ignoreCase);
+        return new AnonymousAnalyzer1(this, map, ignoreCase);
     }
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, IndexWriter.MAX_TERM_LENGTH / 2);
             // Make a local variable so testRandomHuge doesn't share it across threads!
             SynonymGraphFilter synFilter = new SynonymGraphFilter(tokenizer, map, ignoreCase);
-            this.flattenFilter = null;
-            this.synFilter = synFilter;
+            this.pclass.flattenFilter = null;
+            this.pclass.synFilter = synFilter;
             return new TokenStreamComponents(tokenizer, synFilter);
         }
 
         private readonly SynonymMap map;
         private readonly bool ignoreCase;
-        public AnonymousAnalyzer1(SynonymMap map, bool ignoreCase)
+        private readonly TestSynonymGraphFilter pclass;
+        public AnonymousAnalyzer1(TestSynonymGraphFilter pclass, SynonymMap map, bool ignoreCase)
         {
+            this.pclass = pclass;
             this.map = map;
             this.ignoreCase = ignoreCase;
         }
@@ -837,26 +840,28 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     private Analyzer GetFlattenAnalyzer(SynonymMap.Builder b, bool ignoreCase)
     {
         SynonymMap map = b.Build();
-        return new AnonymousAnalyzer2(map, ignoreCase);
+        return new AnonymousAnalyzer2(this, map, ignoreCase);
     }
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true, IndexWriter.MAX_TERM_LENGTH / 2);
             // Make a local variable so testRandomHuge doesn't share it across threads!
             SynonymGraphFilter synFilter = new SynonymGraphFilter(tokenizer, map, ignoreCase);
             FlattenGraphFilter flattenFilter = new FlattenGraphFilter(synFilter);
-            this.synFilter = synFilter;
-            this.flattenFilter = flattenFilter;
+            this.pclass.synFilter = synFilter;
+            this.pclass.flattenFilter = flattenFilter;
             return new TokenStreamComponents(tokenizer, flattenFilter);
         }
 
         private readonly SynonymMap map;
         private readonly bool ignoreCase;
-        public AnonymousAnalyzer2(SynonymMap map, bool ignoreCase)
+        private readonly TestSynonymGraphFilter pclass;
+        public AnonymousAnalyzer2(TestSynonymGraphFilter pclass, SynonymMap map, bool ignoreCase)
         {
+            this.pclass = pclass;
             this.map = map;
             this.ignoreCase = ignoreCase;
         }
@@ -902,7 +907,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         StringBuilder b = new StringBuilder();
         foreach (char c in chars)
         {
-            if (b.Length() > 0)
+            if (b.Length > 0)
             {
                 b.Append(' ');
             }
@@ -931,14 +936,14 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         bool dedup = Random().NextBoolean();
         bool flatten = Random().NextBoolean();
         SynonymMap.Builder b = new SynonymMap.Builder(dedup);
-        IList<OneSyn> syns = new List();
+        IList<OneSyn> syns = new List<OneSyn>();
         // Makes random syns from random a / b tokens, mapping to random x / y tokens
         if (VERBOSE)
         {
-            System.@out.Println("TEST: make " + synCount + " syns");
-            System.@out.Println("  bias for a over b=" + bias);
-            System.@out.Println("  dedup=" + dedup);
-            System.@out.Println("  flatten=" + flatten);
+            DummySystem.@out.Println("TEST: make " + synCount + " syns");
+            DummySystem.@out.Println("  bias for a over b=" + bias);
+            DummySystem.@out.Println("  dedup=" + dedup);
+            DummySystem.@out.Println("  flatten=" + flatten);
         }
 
         int maxSynLength = 0;
@@ -952,7 +957,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             maxSynLength = Math.Max(maxSynLength, syn.@in.Length);
             if (VERBOSE)
             {
-                System.@out.Println("  " + syn);
+                DummySystem.@out.Println("  " + syn);
             }
 
             Add(b, ToTokenString(syn.@in), ToTokenString(syn.@out), syn.keepOrig);
@@ -1013,24 +1018,24 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             string doc = ToTokenString(RandomBinaryChars(50, 100, bias, 'a'));
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + iter + " doc=" + doc);
+                DummySystem.@out.Println("TEST: iter=" + iter + " doc=" + doc);
             }
 
             Lucene.Util.Automaton.Automaton expected = SlowSynFilter(doc, syns, flatten);
             if (VERBOSE)
             {
-                System.@out.Println("  expected:\n" + expected.ToDot());
+                DummySystem.@out.Println("  expected:\n" + expected.ToDot());
                 if (flatten)
                 {
                     Lucene.Util.Automaton.Automaton unflattened = ToAutomaton(aNoFlattened.TokenStream("field", new System.IO.StringReader(doc)));
-                    System.@out.Println("  actual unflattened:\n" + unflattened.ToDot());
+                    DummySystem.@out.Println("  actual unflattened:\n" + unflattened.ToDot());
                 }
             }
 
             Lucene.Util.Automaton.Automaton actual = ToAutomaton(a.TokenStream("field", new System.IO.StringReader(doc)));
             if (VERBOSE)
             {
-                System.@out.Println("  actual:\n" + actual.ToDot());
+                DummySystem.@out.Println("  actual:\n" + actual.ToDot());
             }
 
             AssertTrue("maxLookaheadUsed=" + synFilter.GetMaxLookaheadUsed() + " maxSynLength=" + maxSynLength, synFilter.GetMaxLookaheadUsed() <= maxSynLength);
@@ -1105,13 +1110,13 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     /// </summary>
     private static bool Accepts(Lucene.Util.Automaton.Automaton a, IntsRef path)
     {
-        HashSet<int> states = new HashSet();
+        HashSet<int> states = new HashSet<int>();
         states.Add(0);
         Transition t = new Transition();
         for (int i = 0; i < path.length; i++)
         {
             int digit = path.ints[path.offset + i];
-            HashSet<int> nextStates = new HashSet();
+            HashSet<int> nextStates = new HashSet<int>();
             foreach (int state in states)
             {
                 int count = a.InitTransition(state, t);
@@ -1151,7 +1156,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string[] tokens = doc.Split(" +");
         if (VERBOSE)
         {
-            System.@out.Println("  doc has " + tokens.Length + " tokens");
+            DummySystem.@out.Println("  doc has " + tokens.Length + " tokens");
         }
 
         int i = 0;
@@ -1160,14 +1165,14 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         while (i < tokens.Length)
         {
             // Consider all possible syn matches starting at this point:
-            if (!(tokens[i].Length() == 1))
-                Debug.Fail("tokens[i].Length()==1");
+            if (!(tokens[i].Length == 1))
+                Debug.Fail("tokens[i].Length==1");
             if (VERBOSE)
             {
-                System.@out.Println("    i=" + i);
+                DummySystem.@out.Println("    i=" + i);
             }
 
-            IList<OneSyn> matches = new List();
+            IList<OneSyn> matches = new List<OneSyn>();
             foreach (OneSyn syn in syns)
             {
                 if (i + syn.@in.Length <= tokens.Length)
@@ -1212,7 +1217,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 // We have match(es) starting at this token
                 if (VERBOSE)
                 {
-                    System.@out.Println("  matches @ i=" + i + ": " + matches);
+                    DummySystem.@out.Println("  matches @ i=" + i + ": " + matches);
                 }
 
                 // We keepOrig if any of the matches said to:
@@ -1225,7 +1230,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 IList<int> flatStates;
                 if (flatten)
                 {
-                    flatStates = new List();
+                    flatStates = new List<int>();
                 }
                 else
                 {
@@ -1293,9 +1298,9 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
 
     private Lucene.Util.Automaton.Automaton ToAutomaton(TokenStream ts)
     {
-        PositionIncrementAttribute posIncAtt = ts.AddAttribute(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLenAtt = ts.AddAttribute(typeof(PositionLengthAttribute));
-        CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
+        PositionIncrementAttribute posIncAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionLengthAttribute posLenAtt = ts.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         ts.Reset();
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int srcNode = -1;
@@ -1423,7 +1428,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         analyzer.Dispose();
         SynonymMap map = parser.Build();
         analyzer = GetFlattenAnalyzer(parser, true);
-        BytesRef value = Util.Get(map.fst, Util.ToUTF32(new CharsRef("usa"), new IntsRefBuilder()));
+        BytesRef value = Lucene.Util.Fst.Util.Get(map.fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef("usa"), new IntsRefBuilder()));
         ByteArrayDataInput bytesReader = new ByteArrayDataInput(value.bytes, value.offset, value.length);
         int code = bytesReader.ReadVInt();
         int count = code >>> 1;
@@ -1518,7 +1523,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             this.synonymMap = synonymMap;
         }
 
-        protected override TokenStreamComponents CreateComponents(string s)
+        public override TokenStreamComponents CreateComponents(string s)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream tokenStream = new SynonymGraphFilter(tokenizer, synonymMap, true); // Ignore case True

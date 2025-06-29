@@ -24,13 +24,14 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.El;
 public sealed class GreekLowerCaseFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Create a GreekLowerCaseFilter that normalizes Greek token text.
     /// </summary>
     /// <param name = "in">TokenStream to filter</param>
     public GreekLowerCaseFilter(TokenStream @in) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -38,7 +39,7 @@ public sealed class GreekLowerCaseFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] chArray = termAtt.Buffer();
-            int chLen = termAtt.length();
+            int chLen = termAtt.Length;
             for (int i = 0; i < chLen;)
             {
                 i += Character.ToChars(LowerCase(Character.CodePointAt(chArray, i, chLen)), chArray, i);
@@ -97,7 +98,7 @@ public sealed class GreekLowerCaseFilter : TokenFilter
                 /* reserved */
                 return 'ς';
             default:
-                return Character.ToLowerCase(codepoint);
+                return Character.ToLower(codepoint);
                 break;
         }
     }

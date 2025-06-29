@@ -94,7 +94,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute(typeof(PayloadAttribute));
+            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
             AssertNotNull(payAttr);
             BytesRef payData = payAttr.GetPayload();
             AssertNotNull(payData);
@@ -173,7 +173,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute(typeof(PayloadAttribute));
+            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
             AssertNotNull(payAttr);
             BytesRef payData = payAttr.GetPayload();
             AssertNotNull(payData);
@@ -191,22 +191,22 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     public virtual void TestBogusArguments()
     {
         ArgumentException expected = null;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenizerFactory("NGram", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenizerFactory("EdgeNGram", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("NGram", "minGramSize", "2", "maxGramSize", "5", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("EdgeNGram", "minGramSize", "2", "maxGramSize", "5", "bogusArg", "bogusValue");
         }));

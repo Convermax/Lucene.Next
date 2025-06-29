@@ -95,7 +95,7 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
         result = new StopFilter(result, stopwords);
         if (!stemExclusionSet.IsEmpty())
             result = new SetKeywordMarkerFilter(result, stemExclusionSet);
-        result = new SnowballFilter(result, new org.tartarus.snowball.ext.RussianStemmer());
+        result = new SnowballFilter(result, new global::Snowball.RussianStemmer());
         return new TokenStreamComponents(source, result);
     }
 

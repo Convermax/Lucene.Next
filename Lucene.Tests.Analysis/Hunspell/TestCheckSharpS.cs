@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestCheckSharpS : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestCheckSharpS()
     {
         Init("checksharps.aff", "checksharps.dic");
     }

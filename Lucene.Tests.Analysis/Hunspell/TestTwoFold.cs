@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestTwoFold : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestTwoFold()
     {
         Init("twofold.aff", "morph.dic");
     }

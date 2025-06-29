@@ -40,14 +40,14 @@ public sealed class ConcatenatingTokenStream : TokenStream
     public ConcatenatingTokenStream(params TokenStream[] sources) : base(CombineSources(sources))
     {
         this.sources = sources;
-        this.offsetAtt = AddAttribute(typeof(OffsetAttribute));
-        this.posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        this.offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        this.posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         this.sourceOffsets = new OffsetAttribute[sources.Length];
         this.sourceIncrements = new PositionIncrementAttribute[sources.Length];
         for (int i = 0; i < sources.Length; i++)
         {
-            this.sourceOffsets[i] = sources[i].AddAttribute(typeof(OffsetAttribute));
-            this.sourceIncrements[i] = sources[i].AddAttribute(typeof(PositionIncrementAttribute));
+            this.sourceOffsets[i] = sources[i].AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            this.sourceIncrements[i] = sources[i].AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
     }
 
@@ -59,9 +59,9 @@ public sealed class ConcatenatingTokenStream : TokenStream
             for (int i = 1; i < sources.Length; i++)
             {
                 IEnumerator<Type> it = sources[i].GetAttributeClassesIterator();
-                while (it.HasNext())
+                while (it.MoveNext())
                 {
-                    @base.AddAttribute(it.Next());
+                    @base.AddAttribute<Lucene.Util.Attribute>(it.Current);
                 }
 
                 // check attributes can be captured

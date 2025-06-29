@@ -14,6 +14,10 @@ public class IntStream:IEnumerable<int>
     {
         return new IntStream(Enumerable.Range(v, sampleSize - v));
     }
+    public IntStream Limit(int v)
+    {
+        return new IntStream(enumerable.Take(v));
+    }
 
     public Optional<int>? FindAny()
     {
@@ -83,5 +87,10 @@ public class IntStream:IEnumerable<int>
     public Stream<T> Map<T>(Func<int, T> value)
     {
         return new Stream<T>(enumerable.Select(value));
+    }
+
+    public bool NoneMatch(Func<int, bool> value)
+    {
+        throw new NotImplementedException();
     }
 }

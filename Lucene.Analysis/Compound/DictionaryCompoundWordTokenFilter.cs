@@ -77,7 +77,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
                     {
                         if (longestMatchToken != null)
                         {
-                            if (longestMatchToken.txt.length() < j)
+                            if (longestMatchToken.txt.Length < j)
                             {
                                 longestMatchToken = new CompoundToken(i, j);
                             }

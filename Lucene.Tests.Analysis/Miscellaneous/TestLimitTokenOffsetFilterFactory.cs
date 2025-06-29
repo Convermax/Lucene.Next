@@ -47,7 +47,7 @@ public class TestLimitTokenOffsetFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestRequired()
     {
         // param is required
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("LimitTokenOffset");
         }));
@@ -59,7 +59,7 @@ public class TestLimitTokenOffsetFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("LimitTokenOffset", LimitTokenOffsetFilterFactory.MAX_START_OFFSET, "3", "bogusArg", "bogusValue");
         }));

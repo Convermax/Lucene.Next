@@ -93,7 +93,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer);
@@ -102,7 +102,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
             tokenizer.SetMaxTokenLength(UAX29URLEmailTokenizer.MAX_TOKEN_LENGTH_LIMIT); // Tokenize arbitrary length URLs
@@ -113,7 +113,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
             TokenFilter filter = new EmailFilter(tokenizer);
@@ -121,10 +121,10 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(a, urlAnalyzer, emailAnalyzer);
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -132,9 +132,10 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
     /// </summary>
     private class URLFilter : TokenFilter
     {
-        private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+        private readonly TypeAttribute typeAtt;
         public URLFilter(TokenStream @in) : base(@in)
         {
+            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         }
 
         public override bool IncrementToken()
@@ -158,9 +159,10 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
     /// </summary>
     private class EmailFilter : TokenFilter
     {
-        private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+        private readonly TypeAttribute typeAtt;
         public EmailFilter(TokenStream @in) : base(@in)
         {
+            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         }
 
         public override bool IncrementToken()
@@ -326,7 +328,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         string luceneResourcesWikiPage;
         try
         {
-            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPage.html"), StandardCharsets.UTF_8);
+            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPage.html"), Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
@@ -345,18 +347,18 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             }
         }
 
-        AssertTrue(null != luceneResourcesWikiPage && luceneResourcesWikiPage.Length() > 0);
+        AssertTrue(null != luceneResourcesWikiPage && luceneResourcesWikiPage.Length > 0);
         System.IO.StreamReader bufferedReader = null;
         string[] urls;
         try
         {
-            IList<string> urlList = new List();
-            bufferedReader = new System.IO.StreamReader(new System.IO.StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPageURLs.txt"), StandardCharsets.UTF_8));
+            IList<string> urlList = new List<string>();
+            bufferedReader = new System.IO.StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPageURLs.txt"), Encoding.UTF8);
             string line;
             while (null != (line = bufferedReader.ReadLine()))
             {
                 line = line.Trim();
-                if (line.Length() > 0)
+                if (line.Length > 0)
                 {
                     urlList.Add(line);
                 }
@@ -382,7 +384,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         string randomTextWithEmails;
         try
         {
-            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("random.text.with.email.addresses.txt"), StandardCharsets.UTF_8);
+            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("random.text.with.email.addresses.txt"), Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
@@ -401,18 +403,18 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             }
         }
 
-        AssertTrue(null != randomTextWithEmails && randomTextWithEmails.Length() > 0);
+        AssertTrue(null != randomTextWithEmails && randomTextWithEmails.Length > 0);
         System.IO.StreamReader bufferedReader = null;
         string[] emails;
         try
         {
-            IList<string> emailList = new List();
-            bufferedReader = new System.IO.StreamReader(new System.IO.StreamReader(GetType().GetResourceAsStream("email.addresses.from.random.text.with.email.addresses.txt"), StandardCharsets.UTF_8));
+            IList<string> emailList = new List<string>();
+            bufferedReader = new System.IO.StreamReader(GetType().GetResourceAsStream("email.addresses.from.random.text.with.email.addresses.txt"), Encoding.UTF8);
             string line;
             while (null != (line = bufferedReader.ReadLine()))
             {
                 line = line.Trim();
-                if (line.Length() > 0)
+                if (line.Length > 0)
                 {
                     emailList.Add(line);
                 }
@@ -446,7 +448,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         string randomTextWithURLs;
         try
         {
-            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("random.text.with.urls.txt"), StandardCharsets.UTF_8);
+            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("random.text.with.urls.txt"), Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
@@ -465,18 +467,18 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             }
         }
 
-        AssertTrue(null != randomTextWithURLs && randomTextWithURLs.Length() > 0);
+        AssertTrue(null != randomTextWithURLs && randomTextWithURLs.Length > 0);
         System.IO.StreamReader bufferedReader = null;
         string[] urls;
         try
         {
-            IList<string> urlList = new List();
-            bufferedReader = new System.IO.StreamReader(new System.IO.StreamReader(GetType().GetResourceAsStream("urls.from.random.text.with.urls.txt"), StandardCharsets.UTF_8));
+            IList<string> urlList = new List<string>();
+            bufferedReader = new System.IO.StreamReader(GetType().GetResourceAsStream("urls.from.random.text.with.urls.txt"), Encoding.UTF8);
             string line;
             while (null != (line = bufferedReader.ReadLine()))
             {
                 line = line.Trim();
-                if (line.Length() > 0)
+                if (line.Length > 0)
                 {
                     urlList.Add(line);
                 }
@@ -654,7 +656,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         Stream<string> TLDs;
         using (System.IO.Stream @is = GetType().GetResourceAsStream("TLDs.txt"))
         {
-            TLDs = Stream.Of(new string (@is.ReadAllBytes(), StandardCharsets.UTF_8).Split("\n")).Filter(((line) => !line.Trim().StartsWith("#") && !line.IsBlank()));
+            TLDs = Stream<string>.Of(new StreamReader(@is, Encoding.UTF8).ReadToEnd().Split("\n")).Filter(((line) => !line.Trim().StartsWith("#") && !line.IsBlank()));
         }
 
         Analyzer analyzer = new AnonymousAnalyzer3();
@@ -667,7 +669,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new UAX29URLEmailTokenizer(NewAttributeFactory()));
         }

@@ -57,7 +57,7 @@ public class TypeTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
         IList<string> files = SplitFileNames(stopTypesFiles);
         if (files.Count > 0)
         {
-            stopTypes = new HashSet();
+            stopTypes = new HashSet<string>();
             foreach (string file in files)
             {
                 IList<string> typesLines = GetLines(loader, file.Trim());

@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestAlternateCasing : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestAlternateCasing()
     {
         Init("alternate-casing.aff", "alternate-casing.dic");
     }

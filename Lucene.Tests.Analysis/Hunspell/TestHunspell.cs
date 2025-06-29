@@ -47,7 +47,7 @@ public class TestHunspell : LuceneTestCase
     public virtual void TestCustomCheckCanceledGivesPartialResult()
     {
         Dictionary dictionary = LoadDictionary(false, "simple.aff", "simple.dic");
-        IList<string> expected = List.Of("apach");
+        IList<string> expected = new List<string> { "apach" };
         AssertEquals(expected, new Hunspell(dictionary, NO_TIMEOUT, (() =>
         {
         })).Suggest("apac"));
@@ -64,7 +64,7 @@ public class TestHunspell : LuceneTestCase
         // pass a long timeout so that slower CI servers are more predictable.
         AssertEquals(expected, hunspell.Suggest("apac", TimeUnit.DAYS.ToMillis(1)));
         counter.Set(0);
-        var e = AssertThrows(typeof(SuggestionTimeoutException), (() => new Suggester(dictionary).SuggestNoTimeout("apac", checkCanceled)));
+        var e = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), (() => new Suggester(dictionary).SuggestNoTimeout("apac", checkCanceled)));
         AssertEquals(expected, e.GetPartialResult());
         AssertEquals("msg", e.GetMessage());
     }
@@ -78,17 +78,17 @@ public class TestHunspell : LuceneTestCase
         {
         }));
         AssertFalse(incomplete.Spell(word));
-        AssertEquals(Collections.EmptyList(), incomplete.Suggest(word, timeLimitMs));
+        AssertEquals(Collections.EmptyList<string>(), incomplete.Suggest(word, timeLimitMs));
         Hunspell throwing = new Hunspell(dictionary, THROW_EXCEPTION, (() =>
         {
         }));
         AssertFalse(throwing.Spell(word));
-        SuggestionTimeoutException exception = AssertThrows(typeof(SuggestionTimeoutException), (() => throwing.Suggest(word, timeLimitMs)));
-        AssertEquals(Collections.EmptyList(), exception.GetPartialResult());
+        SuggestionTimeoutException exception = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), (() => throwing.Suggest(word, timeLimitMs)));
+        AssertEquals(Collections.EmptyList<string>(), exception.GetPartialResult());
         Hunspell noLimit = new Hunspell(dictionary, NO_TIMEOUT, (() =>
         {
         }));
-        AssertEquals(Collections.EmptyList(), noLimit.Suggest(word.Substring(0, 5), timeLimitMs));
+        AssertEquals(Collections.EmptyList<string>(), noLimit.Suggest(word.Substring(0, 5), timeLimitMs));
     }
 
     public virtual void TestStemmingApi()
@@ -101,28 +101,28 @@ public class TestHunspell : LuceneTestCase
     public virtual void TestAnalysisApi()
     {
         Hunspell hunspell = LoadNoTimeout("base");
-        AssertEquals(hunspell.AnalyzeSimpleWord("nonexistent"), List.Of());
+        AssertEquals(hunspell.AnalyzeSimpleWord("nonexistent"), new List<string> { });
         AffixedWord word = hunspell.AnalyzeSimpleWord("recreated")[0];
-        CheckAffixedWord(word, "create", List.Of("A"), List.Of("D"));
+        CheckAffixedWord(word, "create", new List<string> { "A" }, new List<string> { "D" });
     }
 
     public virtual void TestAnalysisSeveralSuffixes()
     {
         Hunspell hunspell = LoadNoTimeout("needaffix5");
         AffixedWord word = hunspell.AnalyzeSimpleWord("pseudoprefoopseudosufbar")[0];
-        CheckAffixedWord(word, "foo", List.Of("C"), List.Of("B", "A"));
+        CheckAffixedWord(word, "foo", new List<string> { "C" }, new List<string> { "B", "A" });
     }
 
     public virtual void TestAnalysisFlagLong()
     {
         AffixedWord word = LoadNoTimeout("flaglong").AnalyzeSimpleWord("foos")[0];
-        CheckAffixedWord(word, "foo", List.Of(), List.Of("Y1"));
+        CheckAffixedWord(word, "foo", new List<string> { }, new List<string> { "Y1" });
     }
 
     public virtual void TestAnalysisFlagNum()
     {
         AffixedWord word = LoadNoTimeout("flagnum").AnalyzeSimpleWord("foos")[0];
-        CheckAffixedWord(word, "foo", List.Of(), List.Of("65000"));
+        CheckAffixedWord(word, "foo", new List<string> { }, new List<string> { "65000" });
     }
 
     public virtual void TestAnalysisMorphData()
@@ -133,10 +133,10 @@ public class TestHunspell : LuceneTestCase
         AffixedWord noun = words[words[0] != verb ? 0 : 1];
         AssertNotNull(verb);
         AssertNotNull(noun);
-        CheckAffixedWord(verb, "work", List.Of(), List.Of("A"));
-        CheckAffixedWord(noun, "work", List.Of(), List.Of("B"));
-        AssertEquals(List.Of("worknoun"), noun.GetDictEntry().GetMorphologicalValues("st:"));
-        AssertEquals(List.Of("workverb"), verb.GetDictEntry().GetMorphologicalValues("st:"));
+        CheckAffixedWord(verb, "work", new List<string> { }, new List<string> { "A" });
+        CheckAffixedWord(noun, "work", new List<string> { }, new List<string> { "B" });
+        AssertEquals(new List<string> { "worknoun" }, noun.GetDictEntry().GetMorphologicalValues("st:"));
+        AssertEquals(new List<string> { "workverb" }, verb.GetDictEntry().GetMorphologicalValues("st:"));
         AssertEquals("st:worknoun", noun.GetDictEntry().GetMorphologicalData());
         AssertEquals("st:workverb", verb.GetDictEntry().GetMorphologicalData());
     }
@@ -144,8 +144,8 @@ public class TestHunspell : LuceneTestCase
     private void CheckAffixedWord(AffixedWord word, string stem, IList<string> prefixFlags, IList<string> suffixFlags)
     {
         AssertEquals(stem, word.GetDictEntry().GetStem());
-        AssertEquals(prefixFlags, word.GetPrefixes().Stream().Map(AffixedWord.Affix.GetFlag()).ToList());
-        AssertEquals(suffixFlags, word.GetSuffixes().Stream().Map(AffixedWord.Affix.GetFlag()).ToList());
+        AssertEquals(prefixFlags, word.GetPrefixes().Stream().Map(v=>v.GetFlag()).ToList());
+        AssertEquals(suffixFlags, word.GetSuffixes().Stream().Map(v=>v.GetFlag()).ToList());
     }
 
     private Hunspell LoadNoTimeout(string name)
@@ -172,20 +172,20 @@ public class TestHunspell : LuceneTestCase
             "creation",
             "creations"
         };
-        IList<string> expected = Stream.Concat(Stream.Of(createFormsBase).FlatMap(((s) => Stream.Of(s, "pro" + s, "re" + s))), Stream.Of("creative")).Sorted().ToList();
-        Dictionary<string, AffixedWord> expanded = TestSpellChecking.CheckExpansionGeneratesCorrectWords(h, "create", "base").Stream().Collect(Collectors.ToMap(((w) => w.GetWord()), ((w) => w)));
+        IList<string> expected = Stream<string>.Concat(Stream<string>.Of(createFormsBase).FlatMap(((s) => Stream<string>.Of(s, "pro" + s, "re" + s))), new Stream<string>(new List<string> { "creative" })).Sorted().ToList();
+        Dictionary<string, AffixedWord> expanded = TestSpellChecking.CheckExpansionGeneratesCorrectWords(h, "create", "base").Stream().Collect(Collectors.ToMap(((AffixedWord w) => w.GetWord()), ((w) => w)));
         AssertEquals(expected, expanded.KeySet().Stream().Sorted().ToList());
-        CheckAffixedWord(expanded["created"], "create", List.Of(), List.Of("D"));
-        CheckAffixedWord(expanded["recreated"], "create", List.Of("A"), List.Of("D"));
+        CheckAffixedWord(expanded["created"], "create", new List<string> { }, new List<string> { "D" });
+        CheckAffixedWord(expanded["recreated"], "create", new List<string> { "A" }, new List<string> { "D" });
         WordFormGenerator generator = new WordFormGenerator(h.dictionary);
         IList<AffixedWord> overrideFlag = generator.GetAllWordForms("create", "U", (() =>
         {
         }));
-        AssertEquals(Set.Of("create", "uncreate"), overrideFlag.Stream().Map(((w) => w.GetWord())).Collect(Collectors.ToSet()));
+        AssertEquals(Set.Of("create", "uncreate"), overrideFlag.Stream().Map(((w) => w.GetWord())).Collect(Collectors.ToSet<string>()));
         IList<AffixedWord> nonExistentRoot = generator.GetAllWordForms("form", "S", (() =>
         {
         }));
-        AssertEquals(Set.Of("form", "forms"), nonExistentRoot.Stream().Map(((w) => w.GetWord())).Collect(Collectors.ToSet()));
+        AssertEquals(Set.Of("form", "forms"), nonExistentRoot.Stream().Map(((w) => w.GetWord())).Collect(Collectors.ToSet<string>()));
     }
 
     public virtual void TestCompressingApi()
@@ -213,7 +213,7 @@ public class TestHunspell : LuceneTestCase
         CheckCompression(h, "toEdit=[], toAdd=[form/GS], extra=[]", "formings", "forming", "form", "forms");
         CheckCompression(h, "toEdit=[], toAdd=[f/def], extra=[]", "f", "fd", "fe", "ff");
         WordFormGenerator gen = new WordFormGenerator(h.dictionary);
-        EntrySuggestion fAbc = gen.Compress(List.Of("f", "fa", "fb", "fc"), Set.Of("fyy", "fxx"), (() =>
+        EntrySuggestion fAbc = gen.Compress(new List<string> { "f", "fa", "fb", "fc" }, new HashSet<string> { "fyy", "fxx" }, (() =>
         {
         }));
         AssertEquals("toEdit=[], toAdd=[f/abc], extra=[]", fAbc.InternalsToString());
@@ -243,24 +243,24 @@ public class TestHunspell : LuceneTestCase
     public virtual void TestCompressingWithProhibition()
     {
         WordFormGenerator gen = new WordFormGenerator(LoadNoTimeout("compress").dictionary);
-        AssertEquals("toEdit=[], toAdd=[form/S], extra=[]", gen.Compress(List.Of("form", "forms"), Set.Of("formx"), (() =>
+        AssertEquals("toEdit=[], toAdd=[form/S], extra=[]", gen.Compress(new List<string> { "form", "forms" }, Set.Of("formx"), (() =>
         {
         })).InternalsToString());
-        AssertEquals("toEdit=[], toAdd=[form, formx], extra=[]", gen.Compress(List.Of("form", "formx"), Set.Of("forms"), (() =>
+        AssertEquals("toEdit=[], toAdd=[form, formx], extra=[]", gen.Compress(new List<string> { "form", "formx" }, Set.Of("forms"), (() =>
         {
         })).InternalsToString());
     }
 
     private void CheckCompression(Hunspell h, string expected, params string[] words)
     {
-        AssertEquals(expected, h.Compress(List.Of(words)).InternalsToString());
+        AssertEquals(expected, h.Compress(words).InternalsToString());
     }
 
     public virtual void TestSuggestionOrderStabilityOnDictionaryEditing()
     {
         string original = "some_word";
-        IList<string> words = new List();
-        for (char c = 0; c < 65535; c++)
+        IList<string> words = new List<string>();
+        for (char c = (char)0; c < 65535; c++)
         {
             if (Character.IsLetter(c))
             {
@@ -270,8 +270,8 @@ public class TestHunspell : LuceneTestCase
 
         string smallDict = "1\n" + String.Join("\n", words.SubList(0, words.Count / 4));
         string largerDict = "1\n" + String.Join("\n", words);
-        Dictionary small = LoadDictionary(false, new System.IO.MemoryStream(new byte[0]), new System.IO.MemoryStream(smallDict.GetBytes(StandardCharsets.UTF_8)));
-        Dictionary larger = LoadDictionary(false, new System.IO.MemoryStream(new byte[0]), new System.IO.MemoryStream(largerDict.GetBytes(StandardCharsets.UTF_8)));
+        Dictionary small = LoadDictionary(false, new System.IO.MemoryStream(new byte[0]), new System.IO.MemoryStream(smallDict.GetBytes(Encoding.UTF8)));
+        Dictionary larger = LoadDictionary(false, new System.IO.MemoryStream(new byte[0]), new System.IO.MemoryStream(largerDict.GetBytes(Encoding.UTF8)));
         AssertFalse(new Hunspell(small).Spell(original));
         IList<string> smallSug = LoadNoTimeout(small).Suggest(original);
         IList<string> largerSug = LoadNoTimeout(larger).Suggest(original);

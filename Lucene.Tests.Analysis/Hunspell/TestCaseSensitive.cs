@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestCaseSensitive : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestCaseSensitive()
     {
         Init("casesensitive.aff", "casesensitive.dic");
     }

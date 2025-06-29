@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Wikipedia.WikipediaTokenizer;
 
 namespace Lucene.Analysis.Wikipedia;
 public class TestWikipediaTokenizer : BaseTokenStreamTestCase
@@ -30,23 +31,23 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
     public virtual void TestSimple()
     {
         string text = "This is a [[Category:foo]]";
-        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet());
+        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet<string>());
         tf.SetReader(new System.IO.StringReader(text));
-        AssertTokenStreamContents(tf, new string[] { "This", "is", "a", "foo" }, new int[] { 0, 5, 8, 21 }, new int[] { 4, 7, 9, 24 }, new string[] { "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", CATEGORY }, new int[] { 1, 1, 1, 1 }, text.Length());
+        AssertTokenStreamContents(tf, new string[] { "This", "is", "a", "foo" }, new int[] { 0, 5, 8, 21 }, new int[] { 4, 7, 9, 24 }, new string[] { "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", CATEGORY }, new int[] { 1, 1, 1, 1 }, text.Length);
     }
 
     public virtual void TestHandwritten()
     {
         // make sure all tokens are in only one type
         string test = "[[link]] This is a [[Category:foo]] Category  This is a linked [[:Category:bar none withstanding]] " + "Category This is (parens) This is a [[link]]  This is an external URL [http://lucene.apache.org] " + "Here is ''italics'' and ''more italics'', '''bold''' and '''''five quotes''''' " + " This is a [[link|display info]]  This is a period.  Here is $3.25 and here is 3.50.  Here's Johnny.  " + "==heading== ===sub head=== followed by some text  [[Category:blah| ]] " + "''[[Category:ital_cat]]''  here is some that is ''italics [[Category:foo]] but is never closed." + "'''same [[Category:foo]] goes for this '''''and2 [[Category:foo]] and this" + " [http://foo.boo.com/test/test/ Test Test] [http://foo.boo.com/test/test/test.html Test Test]" + " [http://foo.boo.com/test/test/test.html?g=b&c=d Test Test] <ref>Citation</ref> <sup>martian</sup> <span class=\"glue\">code</span>";
-        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet());
+        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet<string>());
         tf.SetReader(new System.IO.StringReader(test));
         AssertTokenStreamContents(tf, new string[] { "link", "This", "is", "a", "foo", "Category", "This", "is", "a", "linked", "bar", "none", "withstanding", "Category", "This", "is", "parens", "This", "is", "a", "link", "This", "is", "an", "external", "URL", "http://lucene.apache.org", "Here", "is", "italics", "and", "more", "italics", "bold", "and", "five", "quotes", "This", "is", "a", "link", "display", "info", "This", "is", "a", "period", "Here", "is", "3.25", "and", "here", "is", "3.50", "Here's", "Johnny", "heading", "sub", "head", "followed", "by", "some", "text", "blah", "ital", "cat", "here", "is", "some", "that", "is", "italics", "foo", "but", "is", "never", "closed", "same", "foo", "goes", "for", "this", "and2", "foo", "and", "this", "http://foo.boo.com/test/test/", "Test", "Test", "http://foo.boo.com/test/test/test.html", "Test", "Test", "http://foo.boo.com/test/test/test.html?g=b&c=d", "Test", "Test", "Citation", "martian", "code" }, new string[] { INTERNAL_LINK, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", CATEGORY, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", CATEGORY, CATEGORY, CATEGORY, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", INTERNAL_LINK, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", EXTERNAL_LINK_URL, "<ALPHANUM>", "<ALPHANUM>", ITALICS, "<ALPHANUM>", ITALICS, ITALICS, BOLD, "<ALPHANUM>", BOLD_ITALICS, BOLD_ITALICS, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", INTERNAL_LINK, INTERNAL_LINK, INTERNAL_LINK, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<NUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<NUM>", "<APOSTROPHE>", "<ALPHANUM>", HEADING, SUB_HEADING, SUB_HEADING, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", CATEGORY, CATEGORY, CATEGORY, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", ITALICS, CATEGORY, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", BOLD, CATEGORY, "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", BOLD_ITALICS, CATEGORY, "<ALPHANUM>", "<ALPHANUM>", EXTERNAL_LINK_URL, EXTERNAL_LINK, EXTERNAL_LINK, EXTERNAL_LINK_URL, EXTERNAL_LINK, EXTERNAL_LINK, EXTERNAL_LINK_URL, EXTERNAL_LINK, EXTERNAL_LINK, CITATION, "<ALPHANUM>", "<ALPHANUM>" });
     }
 
     public virtual void TestLinkPhrases()
     {
-        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet());
+        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet<string>());
         tf.SetReader(new System.IO.StringReader(LINK_PHRASES));
         CheckLinkPhrases(tf);
     }
@@ -59,14 +60,14 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
     public virtual void TestLinks()
     {
         string test = "[http://lucene.apache.org/java/docs/index.html#news here] [http://lucene.apache.org/java/docs/index.html?b=c here] [https://lucene.apache.org/java/docs/index.html?b=c here]";
-        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet());
+        WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet<string>());
         tf.SetReader(new System.IO.StringReader(test));
         AssertTokenStreamContents(tf, new string[] { "http://lucene.apache.org/java/docs/index.html#news", "here", "http://lucene.apache.org/java/docs/index.html?b=c", "here", "https://lucene.apache.org/java/docs/index.html?b=c", "here" }, new string[] { EXTERNAL_LINK_URL, EXTERNAL_LINK, EXTERNAL_LINK_URL, EXTERNAL_LINK, EXTERNAL_LINK_URL, EXTERNAL_LINK });
     }
 
     public virtual void TestLucene1133()
     {
-        HashSet<string> untoks = new HashSet();
+        HashSet<string> untoks = new HashSet<string>();
         untoks.Add(WikipediaTokenizer.CATEGORY);
         untoks.Add(WikipediaTokenizer.ITALICS);
         // should be exactly the same, regardless of untoks
@@ -81,7 +82,7 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestBoth()
     {
-        HashSet<string> untoks = new HashSet();
+        HashSet<string> untoks = new HashSet<string>();
         untoks.Add(WikipediaTokenizer.CATEGORY);
         untoks.Add(WikipediaTokenizer.ITALICS);
         string test = "[[Category:a b c d]] [[Category:e f g]] [[link here]] [[link there]] ''italics here'' something ''more italics'' [[Category:h   i   j]]";
@@ -120,7 +121,7 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
             0,
             0
         };
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = tf.AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = tf.AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         tf.Reset();
         for (int i = 0; i < expectedFlags.Length; i++)
         {
@@ -145,9 +146,9 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet());
+            Tokenizer tokenizer = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet<string>());
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
     }
@@ -166,9 +167,9 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet());
+            Tokenizer tokenizer = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.TOKENS_ONLY, Collections.EmptySet<string>());
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
     }

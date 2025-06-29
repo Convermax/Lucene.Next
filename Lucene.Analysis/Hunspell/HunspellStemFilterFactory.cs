@@ -72,10 +72,10 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
     {
         string[] dicts = dictionaryFiles.Split(",");
         System.IO.Stream affix = null;
-        IList<System.IO.Stream> dictionaries = new List();
+        IList<System.IO.Stream> dictionaries = new List<Stream>();
         try
         {
-            dictionaries = new List();
+            dictionaries = new List<Stream>();
             foreach (string file in dicts)
             {
                 dictionaries.Add(loader.OpenResource(file));

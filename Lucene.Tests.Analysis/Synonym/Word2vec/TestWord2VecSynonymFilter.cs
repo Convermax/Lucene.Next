@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Synonym.Word2vec;
 public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
 {
-    [Test]
+    [Fact]
     public virtual void SynonymExpansion_oneCandidate_shouldBeExpandedWithinThreshold()
     {
         int maxSynonymPerTerm = 10;
@@ -43,7 +43,7 @@ public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
         a.Dispose();
     }
 
-    [Test]
+    [Fact]
     public virtual void SynonymExpansion_oneCandidate_shouldBeExpandedWithTopKSynonyms()
     {
         int maxSynonymPerTerm = 2;
@@ -60,7 +60,7 @@ public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
         a.Dispose();
     }
 
-    [Test]
+    [Fact]
     public virtual void SynonymExpansion_twoCandidates_shouldBothBeExpanded()
     {
         Word2VecModel model = new Word2VecModel(8, 2);
@@ -78,7 +78,7 @@ public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
         a.Dispose();
     }
 
-    [Test]
+    [Fact]
     public virtual void SynonymExpansion_forMinAcceptedSimilarity_shouldExpandToNoneSynonyms()
     {
         Word2VecModel model = new Word2VecModel(4, 2);
@@ -99,7 +99,7 @@ public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             // Make a local variable so testRandomHuge doesn't share it across threads!

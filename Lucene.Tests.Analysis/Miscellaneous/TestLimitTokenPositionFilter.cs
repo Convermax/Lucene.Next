@@ -36,7 +36,7 @@ public class TestLimitTokenPositionFilter : BaseTokenStreamTestCase
 
         )
         {
-            Analyzer a = new AnonymousAnalyzer();
+            Analyzer a = new AnonymousAnalyzer(consumeAll);
             // don't use assertAnalyzesTo here, as the end offset is not the end of the string (unless
             // consumeAll is true, in which case it's correct)!
             AssertTokenStreamContents(a.TokenStream("dummy", "1  2     3  4  5"), new string[] { "1", "2" }, new int[] { 0, 3 }, new int[] { 1, 4 }, consumeAll ? 16 : null);
@@ -51,7 +51,14 @@ public class TestLimitTokenPositionFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        private bool consumeAll;
+
+        public AnonymousAnalyzer(bool consumeAll)
+        {
+            this.consumeAll = consumeAll;
+        }
+
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             // if we are consuming all tokens, we can use the checks, otherwise we can't

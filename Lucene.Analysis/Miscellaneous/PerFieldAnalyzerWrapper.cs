@@ -24,7 +24,7 @@ namespace Lucene.Analysis.Miscellaneous;
 public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
 {
     private readonly Analyzer defaultAnalyzer;
-    private readonly Dictionary<string, Analyzer> fieldAnalyzers;
+    private readonly IDictionary<string, Analyzer> fieldAnalyzers;
     /// <summary>
     /// Constructs with default analyzer.
     /// </summary>
@@ -43,7 +43,7 @@ public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
     public PerFieldAnalyzerWrapper(Analyzer defaultAnalyzer, Dictionary<string, Analyzer> fieldAnalyzers) : base(PER_FIELD_REUSE_STRATEGY)
     {
         this.defaultAnalyzer = defaultAnalyzer;
-        this.fieldAnalyzers = (fieldAnalyzers != null) ? fieldAnalyzers : Collections.EmptyMap();
+        this.fieldAnalyzers = (fieldAnalyzers != null) ? fieldAnalyzers : Collections.EmptyMap<string, Analyzer>();
     }
 
     protected override Analyzer GetWrappedAnalyzer(string fieldName)

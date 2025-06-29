@@ -32,11 +32,11 @@ public class TestKeepFilterFactory : BaseTokenStreamFactoryTestCase
         KeepWordFilterFactory factory = (KeepWordFilterFactory)(TokenFilterFactory("KeepWord", "words", "keep-1.txt", "ignoreCase", "true"));
         CharArraySet words = factory.GetWords();
         AssertTrue("words is null and it shouldn't be", words != null);
-        AssertTrue("words Size: " + words.Count()() + " is not: " + 2, words.Count()() == 2);
+        AssertTrue("words Size: " + words.Count() + " is not: " + 2, words.Count() == 2);
         factory = (KeepWordFilterFactory)(TokenFilterFactory("KeepWord", "words", "keep-1.txt, keep-2.txt", "ignoreCase", "true"));
         words = factory.GetWords();
         AssertTrue("words is null and it shouldn't be", words != null);
-        AssertTrue("words Size: " + words.Count()() + " is not: " + 4, words.Count()() == 4);
+        AssertTrue("words Size: " + words.Count() + " is not: " + 4, words.Count() == 4);
         factory = (KeepWordFilterFactory)(TokenFilterFactory("KeepWord", "words", "keep-snowball.txt", "format", "snowball", "ignoreCase", "true"));
         words = factory.GetWords();
         AssertEquals(8, words.Count);
@@ -59,7 +59,7 @@ public class TestKeepFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("KeepWord", "bogusArg", "bogusValue");
         }));

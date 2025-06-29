@@ -30,12 +30,12 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
     public virtual void TestPerField()
     {
         string text = "Qwerty";
-        Dictionary<string, Analyzer> analyzerPerField = Collections.SingletonMap("special", new SimpleAnalyzer());
+        IDictionary<string, Analyzer> analyzerPerField = Collections.SingletonMap<string, Analyzer>("special", new SimpleAnalyzer());
         Analyzer defaultAnalyzer = new WhitespaceAnalyzer();
-        PerFieldAnalyzerWrapper analyzer = new PerFieldAnalyzerWrapper(defaultAnalyzer, analyzerPerField);
+        PerFieldAnalyzerWrapper analyzer = new PerFieldAnalyzerWrapper(defaultAnalyzer, analyzerPerField.ToDictionary());
         using (TokenStream tokenStream = analyzer.TokenStream("field", text))
         {
-            CharTermAttribute termAtt = tokenStream.GetAttribute(typeof(CharTermAttribute));
+            CharTermAttribute termAtt = tokenStream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             tokenStream.Reset();
             AssertTrue(tokenStream.IncrementToken());
             AssertEquals("WhitespaceAnalyzer does not lowercase", "Qwerty", termAtt.ToString());
@@ -45,7 +45,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
 
         using (TokenStream tokenStream = analyzer.TokenStream("special", text))
         {
-            CharTermAttribute termAtt = tokenStream.GetAttribute(typeof(CharTermAttribute));
+            CharTermAttribute termAtt = tokenStream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             tokenStream.Reset();
             AssertTrue(tokenStream.IncrementToken());
             AssertEquals("SimpleAnalyzer lowercases", "qwerty", termAtt.ToString());
@@ -65,7 +65,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         Analyzer specialAnalyzer = new SimpleAnalyzer();
         Analyzer defaultAnalyzer = new WhitespaceAnalyzer();
         TokenStream ts1, ts2, ts3, ts4;
-        PerFieldAnalyzerWrapper wrapper1 = new PerFieldAnalyzerWrapper(defaultAnalyzer, Collections.SingletonMap("special", specialAnalyzer));
+        PerFieldAnalyzerWrapper wrapper1 = new PerFieldAnalyzerWrapper(defaultAnalyzer, Collections.SingletonMap<string, Analyzer>("special", specialAnalyzer).ToDictionary());
         // test that the PerFieldWrapper returns the same instance as original Analyzer:
         ts1 = defaultAnalyzer.TokenStream("something", text);
         ts2 = wrapper1.TokenStream("something", text);
@@ -84,7 +84,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         ts2 = wrapper1.TokenStream("special", text);
         AssertSame(ts1, ts2);
         // Wrap PerField with another PerField. In that case all TokenStreams returned must be the same:
-        PerFieldAnalyzerWrapper wrapper3 = new PerFieldAnalyzerWrapper(wrapper1, Collections.SingletonMap("moreSpecial", specialAnalyzer));
+        PerFieldAnalyzerWrapper wrapper3 = new PerFieldAnalyzerWrapper(wrapper1, Collections.SingletonMap<string, Analyzer>("moreSpecial", specialAnalyzer).ToDictionary());
         ts1 = specialAnalyzer.TokenStream("special", text);
         ts2 = wrapper3.TokenStream("special", text);
         AssertSame(ts1, ts2);
@@ -126,7 +126,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         Analyzer a = new AnonymousAnalyzer();
         AssertAnalyzesTo(a, "ab", new string[] { "aab" }, new int[] { 0 }, new int[] { 2 });
         // now wrap in PFAW
-        PerFieldAnalyzerWrapper p = new PerFieldAnalyzerWrapper(a, Collections.EmptyMap());
+        PerFieldAnalyzerWrapper p = new PerFieldAnalyzerWrapper(a, Collections.EmptyMap<string, Analyzer>().ToDictionary());
         AssertAnalyzesTo(p, "ab", new string[] { "aab" }, new int[] { 0 }, new int[] { 2 });
         p.Dispose();
         // TODO: fix this about PFAW, its a trap
@@ -135,12 +135,12 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new MockCharFilter(reader, 7);
         }

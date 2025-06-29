@@ -25,7 +25,7 @@ namespace Lucene.Analysis.Util;
 public sealed class ElisionFilter : TokenFilter
 {
     private readonly CharArraySet articles;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Constructs an elision filter with a Set of stop words
     /// </summary>
@@ -34,6 +34,7 @@ public sealed class ElisionFilter : TokenFilter
     public ElisionFilter(TokenStream input, CharArraySet articles) : base(input)
     {
         this.articles = Objects.RequireNonNull(articles, "articles");
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     /// <summary>
@@ -44,7 +45,7 @@ public sealed class ElisionFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] termBuffer = termAtt.Buffer();
-            int termLength = termAtt.length();
+            int termLength = termAtt.Length;
             int index = -1;
             for (int i = 0; i < termLength; i++)
             {

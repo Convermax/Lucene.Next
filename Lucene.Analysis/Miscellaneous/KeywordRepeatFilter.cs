@@ -24,14 +24,16 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class KeywordRepeatFilter : TokenFilter
 {
-    private readonly KeywordAttribute keywordAttribute = AddAttribute(typeof(KeywordAttribute));
-    private readonly PositionIncrementAttribute posIncAttr = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly KeywordAttribute keywordAttribute;
+    private readonly PositionIncrementAttribute posIncAttr;
     private State state;
     /// <summary>
     /// Construct a token stream filtering the given input.
     /// </summary>
     public KeywordRepeatFilter(TokenStream input) : base(input)
     {
+        keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        posIncAttr = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     public override bool IncrementToken()

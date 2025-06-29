@@ -25,10 +25,12 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Payloads;
 public class TokenOffsetPayloadTokenFilter : TokenFilter
 {
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PayloadAttribute payAtt = AddAttribute(typeof(PayloadAttribute));
+    private readonly OffsetAttribute offsetAtt;
+    private readonly PayloadAttribute payAtt;
     public TokenOffsetPayloadTokenFilter(TokenStream input) : base(input)
     {
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        payAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
     }
 
     public override bool IncrementToken()

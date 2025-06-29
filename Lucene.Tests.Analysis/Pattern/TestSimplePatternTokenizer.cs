@@ -59,7 +59,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestOneToken()
     {
         Tokenizer t = new SimplePatternTokenizer(".*");
-        CharTermAttribute termAtt = t.GetAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         string s;
         do
         {
@@ -83,7 +83,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestEmptyStringPatternOneMatch()
     {
         Tokenizer t = new SimplePatternTokenizer("a*");
-        CharTermAttribute termAtt = t.GetAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         t.SetReader(new System.IO.StringReader("bbab"));
         t.Reset();
         AssertTrue(t.IncrementToken());
@@ -94,8 +94,8 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndOffset()
     {
         Tokenizer t = new SimplePatternTokenizer("a+");
-        CharTermAttribute termAtt = t.GetAttribute(typeof(CharTermAttribute));
-        OffsetAttribute offsetAtt = t.GetAttribute(typeof(OffsetAttribute));
+        CharTermAttribute termAtt = t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        OffsetAttribute offsetAtt = t.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         t.SetReader(new System.IO.StringReader("aaabbb"));
         t.Reset();
         AssertTrue(t.IncrementToken());
@@ -152,7 +152,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         a.AddTransition(start, mid2, 'a', 'z');
         a.AddTransition(mid1, end, 'b');
         a.AddTransition(mid2, end, 'b');
-        ExpectThrows(typeof(ArgumentException), (() => new SimplePatternTokenizer(a)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SimplePatternTokenizer(a)));
     }
 
     public virtual void TestOffsetCorrection()
@@ -166,7 +166,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         // create SimplePatternTokenizer
         Tokenizer stream = new SimplePatternTokenizer("Günther");
         stream.SetReader(charStream);
-        AssertTokenStreamContents(stream, new string[] { "Günther", "Günther" }, new int[] { 0, 13 }, new int[] { 12, 25 }, INPUT.Length());
+        AssertTokenStreamContents(stream, new string[] { "Günther", "Günther" }, new int[] { 0, 13 }, new int[] { 12, 25 }, INPUT.Length);
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     private static string TsToString(TokenStream @in)
     {
         StringBuilder @out = new StringBuilder();
-        CharTermAttribute termAtt = @in.AddAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = @in.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         // extra safety to enforce, that the state is not preserved and also
         // assign bogus values
         @in.ClearAttributes();
@@ -183,7 +183,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         @in.Reset();
         while (@in.IncrementToken())
         {
-            if (@out.Length() > 0)
+            if (@out.Length > 0)
             {
                 @out.Append(' ');
             }
@@ -212,7 +212,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new SimplePatternTokenizer("a");
             return new TokenStreamComponents(tokenizer);
@@ -221,7 +221,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new SimplePatternTokenizer("a");
             return new TokenStreamComponents(tokenizer);

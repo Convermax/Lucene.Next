@@ -28,7 +28,7 @@ public class TestIrishLowerCaseFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Test lowercase
     /// </summary>
-    public virtual void TestIrishLowerCaseFilter()
+    public virtual void DoTestIrishLowerCaseFilter()
     {
         TokenStream stream = WhitespaceMockTokenizer("nAthair tUISCE hARD");
         IrishLowerCaseFilter filter = new IrishLowerCaseFilter(stream);
@@ -44,7 +44,7 @@ public class TestIrishLowerCaseFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new IrishLowerCaseFilter(tokenizer));

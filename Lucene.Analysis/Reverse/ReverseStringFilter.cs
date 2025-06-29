@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Reverse;
 public sealed class ReverseStringFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     private readonly char marker;
     private static readonly char NOMARKER = '\uffff';
     /// <summary>
@@ -63,6 +63,7 @@ public sealed class ReverseStringFilter : TokenFilter
     /// <param name = "marker">A character used to mark reversed tokens</param>
     public ReverseStringFilter(TokenStream @in, char marker) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         this.marker = marker;
     }
 
@@ -70,7 +71,7 @@ public sealed class ReverseStringFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            int len = termAtt.length();
+            int len = termAtt.Length;
             if (marker != NOMARKER)
             {
                 len++;
@@ -140,14 +141,14 @@ public sealed class ReverseStringFilter : TokenFilter
         {
             char frontLow = buffer[i + 1];
             char endHigh = buffer[end - 1];
-            bool surAtFront = allowFrontSur && Character.IsSurrogatePair(frontHigh, frontLow);
+            bool surAtFront = allowFrontSur && char.IsSurrogatePair(frontHigh, frontLow);
             if (surAtFront && (len < 3))
             {
                 // nothing to do since surAtFront is allowed and 1 char left
                 return;
             }
 
-            bool surAtEnd = allowEndSur && Character.IsSurrogatePair(endHigh, endLow);
+            bool surAtEnd = allowEndSur && char.IsSurrogatePair(endHigh, endLow);
             allowFrontSur = allowEndSur = true;
             if (surAtFront == surAtEnd)
             {

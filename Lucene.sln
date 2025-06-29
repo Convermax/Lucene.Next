@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Analysis", "Lucene.A
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Tests.Analysis", "Lucene.Tests.Analysis\Lucene.Tests.Analysis.csproj", "{61B48E2F-8E9E-4311-BA4B-328F51E025C9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Snowball", "Snowball\Snowball.csproj", "{B41F8842-23C2-9102-7E9E-F43F2D3D576B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -63,6 +65,10 @@ Global
 		{61B48E2F-8E9E-4311-BA4B-328F51E025C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{61B48E2F-8E9E-4311-BA4B-328F51E025C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{61B48E2F-8E9E-4311-BA4B-328F51E025C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B41F8842-23C2-9102-7E9E-F43F2D3D576B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B41F8842-23C2-9102-7E9E-F43F2D3D576B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B41F8842-23C2-9102-7E9E-F43F2D3D576B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B41F8842-23C2-9102-7E9E-F43F2D3D576B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

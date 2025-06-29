@@ -34,15 +34,15 @@ internal class ConvTable
         try
         {
             Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
-            FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE2, outputs).Build();
+            FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.INPUT_TYPE.BYTE2, outputs).Build();
             IntsRefBuilder scratchInts = new IntsRefBuilder();
             foreach (KeyValuePair<string, string> entry in mappings.EntrySet())
             {
                 string key = entry.GetKey();
-                if (!(key.Length() > 0))
+                if (!(key.Length > 0))
                     Debug.Fail("key.Length()>0");
                 firstCharHashes.Set(key.CharAt(0) % mod);
-                Util.ToUTF16(key, scratchInts);
+                Lucene.Util.Fst.Util.ToUTF16(key, scratchInts);
                 fstCompiler.Add(scratchInts.Get(), new CharsRef(entry.GetValue()));
             }
 
@@ -50,7 +50,7 @@ internal class ConvTable
         }
         catch (System.IO.IOException bogus)
         {
-            throw new Exception(bogus);
+            throw new Exception(nameof(IOException), bogus);
         }
     }
 
@@ -61,7 +61,7 @@ internal class ConvTable
         FST.Arc<CharsRef> arc = null;
         int longestMatch;
         CharsRef longestOutput;
-        for (int i = 0; i < sb.Length(); i++)
+        for (int i = 0; i < sb.Length; i++)
         {
             if (!MightReplaceChar(sb.CharAt(i)))
             {
@@ -70,16 +70,16 @@ internal class ConvTable
 
             if (firstArc == null)
             {
-                firstArc = fst.GetFirstArc(new FST.Arc());
+                firstArc = fst.GetFirstArc(new FST.Arc<CharsRef>());
                 bytesReader = fst.GetBytesReader();
-                arc = new FST.Arc();
+                arc = new FST.Arc<CharsRef>();
             }
 
             arc.CopyFrom(firstArc);
             CharsRef output = fst.outputs.GetNoOutput();
             longestMatch = -1;
             longestOutput = null;
-            for (int j = i; j < sb.Length(); j++)
+            for (int j = i; j < sb.Length; j++)
             {
                 char ch = sb.CharAt(j);
                 try
@@ -93,7 +93,7 @@ internal class ConvTable
                 }
                 catch (System.IO.IOException bogus)
                 {
-                    throw new Exception(bogus);
+                    throw new Exception(nameof(IOException), bogus);
                 }
 
                 if (arc.IsFinal())

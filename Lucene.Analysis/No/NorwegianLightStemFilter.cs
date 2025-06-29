@@ -26,8 +26,8 @@ namespace Lucene.Analysis.No;
 public sealed class NorwegianLightStemFilter : TokenFilter
 {
     private readonly NorwegianLightStemmer stemmer;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
     /// <summary>
     /// Calls {@link #NorwegianLightStemFilter(TokenStream, int) NorwegianLightStemFilter(input,
     /// BOKMAAL)}
@@ -44,6 +44,8 @@ public sealed class NorwegianLightStemFilter : TokenFilter
     public NorwegianLightStemFilter(TokenStream input, int flags) : base(input)
     {
         stemmer = new NorwegianLightStemmer(flags);
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()
@@ -52,7 +54,7 @@ public sealed class NorwegianLightStemFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.length());
+                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length);
                 termAtt.SetLength(newlen);
             }
 

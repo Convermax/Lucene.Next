@@ -30,7 +30,7 @@ public abstract class ConnectionCosts
     private readonly int forwardSize;
     protected ConnectionCosts(IOSupplier<System.IO.Stream> connectionCostResource, string connectionCostsCodecHeader, int dictCodecVersion)
     {
-        using (System.IO.Stream @is = new System.IO.BufferedStream(connectionCostResource.Get()))
+        using (System.IO.Stream @is = new System.IO.BufferedStream(connectionCostResource()))
         {
             Lucene.Store.DataInput @in = new InputStreamDataInput(@is);
             CodecUtil.CheckHeader(@in, connectionCostsCodecHeader, dictCodecVersion, dictCodecVersion);
@@ -38,7 +38,7 @@ public abstract class ConnectionCosts
             int backwardSize = @in.ReadVInt();
             int size = forwardSize * backwardSize;
             // copy the matrix into a direct byte buffer
-            ByteBuffer tmpBuffer = ByteBuffer.AllocateDirect(size * 2);
+            ByteBuffer tmpBuffer = ByteBuffer.Allocate(size * 2);
             int accum = 0;
             for (int j = 0; j < backwardSize; j++)
             {

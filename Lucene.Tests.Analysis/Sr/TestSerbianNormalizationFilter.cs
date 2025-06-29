@@ -34,7 +34,7 @@ public class TestSerbianNormalizationFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream stream = new SerbianNormalizationFilter(tokenizer);
@@ -42,10 +42,10 @@ public class TestSerbianNormalizationFilter : BaseTokenStreamTestCase
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         analyzer.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ public class TestSerbianNormalizationFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new SerbianNormalizationFilter(tokenizer));

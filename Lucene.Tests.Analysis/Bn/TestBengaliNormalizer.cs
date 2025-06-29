@@ -89,15 +89,15 @@ public class TestBengaliNormalizer : BaseTokenStreamTestCase
             string randomBengali = TestUtil.RandomSimpleStringRange(Random(), 'ঀ', '\u09ff', 7);
             try
             {
-                int newLen = normalizer.Normalize(randomBengali.ToCharArray(), randomBengali.Length());
+                int newLen = normalizer.Normalize(randomBengali.ToCharArray(), randomBengali.Length);
                 // should not return negative length
                 AssertTrue(newLen >= 0);
                 // should not increase length of string
-                AssertTrue(newLen <= randomBengali.Length());
+                AssertTrue(newLen <= randomBengali.Length);
             }
             catch (Exception e)
             {
-                System.err.Println("normalizer failed on input: '" + randomBengali + "' (" + Escape(randomBengali) + ")");
+                DummySystem.err.Println("normalizer failed on input: '" + randomBengali + "' (" + Escape(randomBengali) + ")");
                 throw e;
             }
         }
@@ -119,7 +119,7 @@ public class TestBengaliNormalizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new BengaliNormalizationFilter(tokenizer));

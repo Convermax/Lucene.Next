@@ -31,7 +31,7 @@ public class MappingCharFilter : BaseCharFilter
     private readonly FST<CharsRef> map;
     private readonly FST.BytesReader fstReader;
     private readonly RollingCharBuffer buffer = new RollingCharBuffer();
-    private readonly FST.Arc<CharsRef> scratchArc = new FST.Arc();
+    private readonly FST.Arc<CharsRef> scratchArc = new FST.Arc<CharsRef>();
     private readonly CharObjectHashMap<FST.Arc<CharsRef>> cachedRootArcs;
     private CharsRef replacement;
     private int replacementPointer;
@@ -54,12 +54,14 @@ public class MappingCharFilter : BaseCharFilter
         }
     }
 
+    //This method intentionally left there to cause compilation warns/error in case we actually using it in some place we dont aware of
     public virtual void Reset()
     {
-        input.Reset();
-        buffer.Reset(input);
-        replacement = null;
-        inputOff = 0;
+        throw new NotImplementedException("There is no resetting in net framework and does not seems like we using it anywhere");
+        //input.Reset();
+        //buffer.Reset(input);
+        //replacement = null;
+        //inputOff = 0;
     }
 
     public override int Read()
@@ -79,7 +81,7 @@ public class MappingCharFilter : BaseCharFilter
             int firstCH = buffer[inputOff];
             if (firstCH != -1)
             {
-                FST.Arc<CharsRef> arc = cachedRootArcs[(char)(firstCH)];
+                FST.Arc<CharsRef>? arc = (FST.Arc<CharsRef>?)cachedRootArcs[(char)(firstCH)];
                 if (arc != null)
                 {
                     if (!FST.TargetHasArcs(arc))

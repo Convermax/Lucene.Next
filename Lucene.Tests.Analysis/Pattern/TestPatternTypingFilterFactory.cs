@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Pattern;
 public class TestPatternTypingFilterFactory : BaseTokenStreamFactoryTestCase

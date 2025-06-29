@@ -133,6 +133,7 @@ public sealed class UAX29URLEmailTokenizer : Tokenizer
     public UAX29URLEmailTokenizer()
     {
         this.scanner = GetScanner();
+        Init();
     }
 
     /// <summary>
@@ -141,6 +142,7 @@ public sealed class UAX29URLEmailTokenizer : Tokenizer
     public UAX29URLEmailTokenizer(AttributeFactory factory) : base(factory)
     {
         this.scanner = GetScanner();
+        Init();
     }
 
     private UAX29URLEmailTokenizerImpl GetScanner()
@@ -148,12 +150,20 @@ public sealed class UAX29URLEmailTokenizer : Tokenizer
         return new UAX29URLEmailTokenizerImpl(input);
     }
 
+    private void Init()
+    {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+    }
+
     // this tokenizer generates three attributes:
     // term offset, positionIncrement and type
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private CharTermAttribute termAtt;
+    private OffsetAttribute offsetAtt;
+    private PositionIncrementAttribute posIncrAtt;
+    private TypeAttribute typeAtt;
     public override bool IncrementToken()
     {
         ClearAttributes();
@@ -171,7 +181,7 @@ public sealed class UAX29URLEmailTokenizer : Tokenizer
                 posIncrAtt.SetPositionIncrement(skippedPositions + 1);
                 scanner.GetText(termAtt);
                 int start = scanner.Yychar();
-                offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.length()));
+                offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
                 typeAtt.SetType(TOKEN_TYPES[tokenType]);
                 return true;
             }

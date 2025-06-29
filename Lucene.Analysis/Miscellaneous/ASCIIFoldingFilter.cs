@@ -25,14 +25,16 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class ASCIIFoldingFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncAttr = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncAttr ;
     private readonly bool preserveOriginal;
     private char[] output = new char[512];
     private int outputPos;
     private State state;
     public ASCIIFoldingFilter(TokenStream input) : this(input, false)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAttr = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>
@@ -69,7 +71,7 @@ public sealed class ASCIIFoldingFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] buffer = termAtt.Buffer();
-            int length = termAtt.length();
+            int length = termAtt.Length;
             // If no characters actually require rewriting then we
             // just return token as-is:
             for (int i = 0; i < length; ++i)

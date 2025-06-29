@@ -29,7 +29,7 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
     /// </summary>
     public static readonly string NAME = "conditional";
     private IList<TokenFilterFactory> innerFilters;
-    protected ConditionalTokenFilterFactory(Dictionary<string, string> args) : base(args)
+    protected ConditionalTokenFilterFactory(IDictionary<string, string> args) : base(args)
     {
     }
 

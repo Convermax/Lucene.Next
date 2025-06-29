@@ -20,18 +20,20 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static Lucene.Analysis.Util.StemmerUtil;
+
 namespace Lucene.Analysis.Fa;
 internal class PersianNormalizer
 {
-    internal static readonly char YEH = 'ي';
-    internal static readonly char FARSI_YEH = 'ی';
-    internal static readonly char YEH_BARREE = 'ے';
-    internal static readonly char KEHEH = 'ک';
-    internal static readonly char KAF = 'ك';
-    internal static readonly char HAMZA_ABOVE = 'ٔ';
-    internal static readonly char HEH_YEH = 'ۀ';
-    internal static readonly char HEH_GOAL = 'ہ';
-    internal static readonly char HEH = 'ه';
+    internal const char YEH = 'ي';
+    internal const char FARSI_YEH = 'ی';
+    internal const char YEH_BARREE = 'ے';
+    internal const char KEHEH = 'ک';
+    internal const char KAF = 'ك';
+    internal const char HAMZA_ABOVE = 'ٔ';
+    internal const char HEH_YEH = 'ۀ';
+    internal const char HEH_GOAL = 'ہ';
+    internal const char HEH = 'ه';
     /// <summary>
     /// Normalize an input buffer of Persian text
     /// </summary>

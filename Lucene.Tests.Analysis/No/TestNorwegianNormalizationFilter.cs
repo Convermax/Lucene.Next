@@ -89,7 +89,7 @@ public class TestNorwegianNormalizationFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new ScandinavianNormalizationFilter(tokenizer));
@@ -113,7 +113,7 @@ public class TestNorwegianNormalizationFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string field)
+        public override TokenStreamComponents CreateComponents(string field)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream stream = new NorwegianNormalizationFilter(tokenizer);

@@ -136,10 +136,12 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
      */
     private sealed class LargePosIncTokenFilter : TokenFilter
     {
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        protected LargePosIncTokenFilter(TokenStream input) : base(input)
+        private CharTermAttribute termAtt;
+        private PositionIncrementAttribute posIncAtt;
+        public LargePosIncTokenFilter(TokenStream input) : base(input)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -160,7 +162,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
     public virtual void TestPositionIncrements()
     {
         int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        CharArraySet protWords = new CharArraySet(new HashSet(DummyArrays.AsList("NUTCH")), false);
+        CharArraySet protWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("NUTCH")), false);
         /* analyzer that uses whitespace + wdf */
         Analyzer a = new AnonymousAnalyzer(flags, protWords);
         /* in this case, works as expected. */
@@ -249,8 +251,14 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousKeywordMarkerFilter : KeywordMarkerFilter
     {
-        private readonly CharTermAttribute term = AddAttribute(typeof(CharTermAttribute));
-        public override bool IsKeyword()
+        private readonly CharTermAttribute term ;
+
+        public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
+        {
+            term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        }
+
+        protected override bool IsKeyword()
         {
             // Marks terms starting with the letter 'k' as keywords
             return term.ToString().CharAt(0) == 'k';
@@ -339,7 +347,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -355,7 +363,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer6 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, protectedWords));
@@ -382,7 +390,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -398,7 +406,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer7 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, IndexWriter.MAX_TERM_LENGTH / 2);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, protectedWords));
@@ -422,7 +430,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (random.NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -438,7 +446,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer8 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, protectedWords));
@@ -462,7 +470,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer9 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, null));
@@ -484,7 +492,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer10 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterFilter(tokenizer, flags, null));

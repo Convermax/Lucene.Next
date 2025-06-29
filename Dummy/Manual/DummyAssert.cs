@@ -306,6 +306,11 @@ public class DummyAssert
     {
         Assert.Throws(type, cb);
     }
+    public static T AssertThrows<T>(Type type, Action cb)
+        where T: Exception
+    {
+        return Assert.Throws<T>(cb);
+    }
     public static void AssertThrows(string description, Type type, Action cb)
     {
         Assert.Throws(type, cb);

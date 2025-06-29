@@ -35,29 +35,29 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Lexical states.
     /// </summary>
-    private static readonly int YYINITIAL = 0;
-    private static readonly int AMPERSAND = 2;
-    private static readonly int NUMERIC_CHARACTER = 4;
-    private static readonly int CHARACTER_REFERENCE_TAIL = 6;
-    private static readonly int LEFT_ANGLE_BRACKET = 8;
-    private static readonly int BANG = 10;
-    private static readonly int COMMENT = 12;
-    private static readonly int SCRIPT = 14;
-    private static readonly int SCRIPT_COMMENT = 16;
-    private static readonly int LEFT_ANGLE_BRACKET_SLASH = 18;
-    private static readonly int LEFT_ANGLE_BRACKET_SPACE = 20;
-    private static readonly int CDATA = 22;
-    private static readonly int SERVER_SIDE_INCLUDE = 24;
-    private static readonly int SINGLE_QUOTED_STRING = 26;
-    private static readonly int DOUBLE_QUOTED_STRING = 28;
-    private static readonly int END_TAG_TAIL_INCLUDE = 30;
-    private static readonly int END_TAG_TAIL_EXCLUDE = 32;
-    private static readonly int END_TAG_TAIL_SUBSTITUTE = 34;
-    private static readonly int START_TAG_TAIL_INCLUDE = 36;
-    private static readonly int START_TAG_TAIL_EXCLUDE = 38;
-    private static readonly int START_TAG_TAIL_SUBSTITUTE = 40;
-    private static readonly int STYLE = 42;
-    private static readonly int STYLE_COMMENT = 44;
+    private const int YYINITIAL = 0;
+    private const int AMPERSAND = 2;
+    private const int NUMERIC_CHARACTER = 4;
+    private const int CHARACTER_REFERENCE_TAIL = 6;
+    private const int LEFT_ANGLE_BRACKET = 8;
+    private const int BANG = 10;
+    private const int COMMENT = 12;
+    private const int SCRIPT = 14;
+    private const int SCRIPT_COMMENT = 16;
+    private const int LEFT_ANGLE_BRACKET_SLASH = 18;
+    private const int LEFT_ANGLE_BRACKET_SPACE = 20;
+    private const int CDATA = 22;
+    private const int SERVER_SIDE_INCLUDE = 24;
+    private const int SINGLE_QUOTED_STRING = 26;
+    private const int DOUBLE_QUOTED_STRING = 28;
+    private const int END_TAG_TAIL_INCLUDE = 30;
+    private const int END_TAG_TAIL_EXCLUDE = 32;
+    private const int END_TAG_TAIL_SUBSTITUTE = 34;
+    private const int START_TAG_TAIL_INCLUDE = 36;
+    private const int START_TAG_TAIL_EXCLUDE = 38;
+    private const int START_TAG_TAIL_SUBSTITUTE = 40;
+    private const int STYLE = 42;
+    private const int STYLE_COMMENT = 44;
     /// <summary>
     /// ZZ_LEXSTATE[l] is the state in the DFA for the lexical state l
     /// ZZ_LEXSTATE[l+1] is the state in the DFA for the lexical state l
@@ -132,7 +132,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -163,7 +163,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -194,7 +194,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -258,7 +258,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -312,7 +312,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -390,8 +390,8 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// </summary>
     private bool zzEOFDone;
     /* user code: */
-    private static readonly Dictionary<string, string> upperCaseVariantsAccepted = new Dictionary();
-    private static readonly CharArrayMap<Rune> entityValues = new CharArrayMap(253, false);
+    private static readonly Dictionary<string, string> upperCaseVariantsAccepted = new Dictionary<string, string>();
+    private static readonly CharArrayMap<Rune> entityValues = new CharArrayMap<Rune>(253, false);
     static HTMLStripCharFilter()
     {
         upperCaseVariantsAccepted.Put("quot", "QUOT");
@@ -911,7 +911,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         };
         for (int i = 0; i < entities.Length; i += 2)
         {
-            Character value = entities[i + 1].CharAt(0);
+            Rune value = entities[i + 1].EnumerateRunes().First();
             entityValues.Put(entities[i], value);
             string upperCaseVariant = upperCaseVariantsAccepted[entities[i]];
             if (upperCaseVariant != null)
@@ -940,7 +940,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     private int outputCharCount;
     private int eofReturnValue;
     private TextSegment inputSegment = new TextSegment(INITIAL_INPUT_SEGMENT_SIZE);
-    private TextSegment outputSegment = inputSegment;
+    private TextSegment outputSegment;
     private TextSegment entitySegment = new TextSegment(2);
     /// <summary>
     /// Creates a new HTMLStripCharFilter over the provided Reader
@@ -951,7 +951,8 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     ///  will not be filtered out.</param>
     public HTMLStripCharFilter(System.IO.TextReader @in, HashSet<string> escapedTags) : this(@in)
     {
-        if (null != escapedTags)
+		outputSegment = inputSegment;
+		if (null != escapedTags)
         {
             foreach (string tag in escapedTags)
             {
@@ -989,9 +990,9 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                 return -1;
             }
 
-            int ch = NextChar();
+            int in_ch = NextChar();
             ++outputCharCount;
-            return ch;
+            return in_ch;
         }
 
         int ch = outputSegment.NextChar();
@@ -1150,13 +1151,13 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /* not supposed to occur according to specification of java.io.Reader */
         if (numRead == 0)
         {
-            throw new java.io.IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+            throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
         }
 
         if (numRead > 0)
         {
             zzEndRead += numRead;
-            if (Character.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
+            if (Char.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
             {
                 if (numRead == requested)
                 {
@@ -1321,7 +1322,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }
@@ -1534,6 +1535,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         inputSegment.Clear();
                         inputSegment.Append('&');
                         Yybegin(AMPERSAND);
+                        break;
                     }
 
                     case 56:
@@ -1544,6 +1546,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         inputSegment.Clear();
                         inputSegment.Append('<');
                         Yybegin(LEFT_ANGLE_BRACKET);
+                        break;
                     }
 
                     case 57:
@@ -1563,6 +1566,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         inputSegment.Append('#');
                         Yybegin(NUMERIC_CHARACTER);
+                        break;
                     }
 
                     case 59:
@@ -1590,7 +1594,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             {
                                 outputSegment = entitySegment;
                                 outputSegment.Clear();
-                                if (codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE)
+                                if (codePoint >= Character.MinSurrogate && codePoint <= Character.MaxSurrogate)
                                 {
                                     outputSegment.UnsafeWrite(REPLACEMENT_CHARACTER);
                                 }
@@ -1614,6 +1618,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             Yybegin(YYINITIAL);
                             return outputSegment.NextChar();
                         }
+                        break;
                     }
 
                     case 60:
@@ -1634,6 +1639,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         inputSegment.Write(zzBuffer, zzStartRead, Yylength());
                         Yybegin(LEFT_ANGLE_BRACKET_SPACE);
+                        break;
                     }
 
                     case 62:
@@ -1642,6 +1648,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         inputSegment.Append('!');
                         Yybegin(BANG);
+                        break;
                     }
 
                     case 63:
@@ -1650,6 +1657,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         inputSegment.Append('/');
                         Yybegin(LEFT_ANGLE_BRACKET_SLASH);
+                        break;
                     }
 
                     case 64:
@@ -1665,6 +1673,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             Yybegin(START_TAG_TAIL_SUBSTITUTE);
                         }
+                        break;
                     }
 
                     case 65:
@@ -1680,6 +1689,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             Yybegin(START_TAG_TAIL_EXCLUDE);
                         }
+                        break;
                     }
 
                     case 66:
@@ -1687,6 +1697,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 13:
                     {
                         inputSegment.Append(Yytext());
+                        break;
                     }
 
                     case 67:
@@ -1699,12 +1710,14 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         AddOffCorrectMap(outputCharCount, cumulativeDiff);
                         inputSegment.Clear();
                         Yybegin(YYINITIAL);
+                        break;
                     }
 
                     case 68:
                         break;
                     case 15:
                     {
+                        break;
                     }
 
                     case 69:
@@ -1713,6 +1726,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         restoreState = SCRIPT_COMMENT;
                         Yybegin(DOUBLE_QUOTED_STRING);
+                        break;
                     }
 
                     case 70:
@@ -1721,6 +1735,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         restoreState = SCRIPT_COMMENT;
                         Yybegin(SINGLE_QUOTED_STRING);
+                        break;
                     }
 
                     case 71:
@@ -1728,6 +1743,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 18:
                     {
                         inputSegment.Write(zzBuffer, zzStartRead, Yylength());
+                        break;
                     }
 
                     case 72:
@@ -1743,6 +1759,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             Yybegin(END_TAG_TAIL_SUBSTITUTE);
                         }
+                        break;
                     }
 
                     case 73:
@@ -1758,6 +1775,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             Yybegin(END_TAG_TAIL_EXCLUDE);
                         }
+                        break;
                     }
 
                     case 74:
@@ -1782,6 +1800,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         previousRestoreState = restoreState;
                         restoreState = SERVER_SIDE_INCLUDE;
                         Yybegin(DOUBLE_QUOTED_STRING);
+                        break;
                     }
 
                     case 76:
@@ -1791,6 +1810,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         previousRestoreState = restoreState;
                         restoreState = SERVER_SIDE_INCLUDE;
                         Yybegin(SINGLE_QUOTED_STRING);
+                        break;
                     }
 
                     case 77:
@@ -1799,6 +1819,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         Yybegin(restoreState);
                         restoreState = previousRestoreState;
+                        break;
                     }
 
                     case 78:
@@ -1835,6 +1856,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         inputSegment.Clear();
                         outputSegment = inputSegment;
                         Yybegin(YYINITIAL);
+                        break;
                     }
 
                     case 81:
@@ -1856,6 +1878,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         restoreState = STYLE_COMMENT;
                         Yybegin(DOUBLE_QUOTED_STRING);
+                        break;
                     }
 
                     case 83:
@@ -1864,6 +1887,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         restoreState = STYLE_COMMENT;
                         Yybegin(SINGLE_QUOTED_STRING);
+                        break;
                     }
 
                     case 84:
@@ -1873,10 +1897,13 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         int length = Yylength();
                         inputSegment.Write(zzBuffer, zzStartRead, length);
                         entitySegment.Clear();
-                        char ch = entityValues.Get(zzBuffer, zzStartRead, length).CharValue();
+                        if (!entityValues.TryGetValue(zzBuffer, zzStartRead, length, out var entry))
+                            throw new NotImplementedException();
+                        char ch = (char)entry.Value;
                         entitySegment.Append(ch);
                         outputSegment = entitySegment;
                         Yybegin(CHARACTER_REFERENCE_TAIL);
+                        break;
                     }
 
                     case 85:
@@ -1892,7 +1919,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             int codePoint = 0;
                             try
                             {
-                                codePoint = int.Parse(hexCharRef, 16);
+                                codePoint = Convert.ToInt32(hexCharRef, 16);
                             }
                             catch (Exception e)
                             {
@@ -1904,7 +1931,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             {
                                 outputSegment = entitySegment;
                                 outputSegment.Clear();
-                                if (codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE)
+                                if (codePoint >= Character.MinSurrogate && codePoint <= Character.MaxSurrogate)
                                 {
                                     outputSegment.UnsafeWrite(REPLACEMENT_CHARACTER);
                                 }
@@ -1928,6 +1955,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             Yybegin(YYINITIAL);
                             return outputSegment.NextChar();
                         }
+                        break;
                     }
 
                     case 86:
@@ -1943,6 +1971,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             Yybegin(COMMENT);
                         }
+                        break;
                     }
 
                     case 87:
@@ -1977,6 +2006,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         AddOffCorrectMap(outputCharCount, cumulativeDiff);
                         inputSegment.Clear();
                         Yybegin(YYINITIAL);
+                        break;
                     }
 
                     case 89:
@@ -1984,6 +2014,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 36:
                     {
                         Yybegin(SCRIPT);
+                        break;
                     }
 
                     case 90:
@@ -2017,6 +2048,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         // position the correction at (already output length) [ + (substitution length) = 0 ]
                         AddOffCorrectMap(outputCharCount, cumulativeDiff);
                         Yybegin(YYINITIAL);
+                        break;
                     }
 
                     case 92:
@@ -2024,6 +2056,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 39:
                     {
                         Yybegin(restoreState);
+                        break;
                     }
 
                     case 93:
@@ -2031,6 +2064,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 40:
                     {
                         Yybegin(STYLE);
+                        break;
                     }
 
                     case 94:
@@ -2038,6 +2072,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 41:
                     {
                         Yybegin(SCRIPT_COMMENT);
+                        break;
                     }
 
                     case 95:
@@ -2045,6 +2080,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 42:
                     {
                         Yybegin(STYLE_COMMENT);
+                        break;
                     }
 
                     case 96:
@@ -2053,6 +2089,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         restoreState = COMMENT;
                         Yybegin(SERVER_SIDE_INCLUDE);
+                        break;
                     }
 
                     case 97:
@@ -2061,6 +2098,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         restoreState = SCRIPT_COMMENT;
                         Yybegin(SERVER_SIDE_INCLUDE);
+                        break;
                     }
 
                     case 98:
@@ -2069,6 +2107,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         restoreState = STYLE_COMMENT;
                         Yybegin(SERVER_SIDE_INCLUDE);
+                        break;
                     }
 
                     case 99:
@@ -2083,6 +2122,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             inputStart += 1 + Yylength();
                             return outputSegment.NextChar();
                         }
+                        break;
                     }
 
                     case 100:
@@ -2097,6 +2137,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             inputStart += 1 + Yylength();
                             return outputSegment.NextChar();
                         }
+                        break;
                     }
 
                     case 101:
@@ -2117,6 +2158,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             inputSegment.Clear();
                             Yybegin(CDATA);
                         }
+                        break;
                     }
 
                     case 102:
@@ -2156,7 +2198,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         inputSegment.Clear();
                         Yybegin(YYINITIAL);
                         // add (previously matched input length) -- current match and substitution handled below
-                        cumulativeDiff += yychar - inputStart;
+                        cumulativeDiff += checked((int)(yychar - inputStart));
                         // position at (already output length) -- substitution handled below
                         int offsetCorrectionPos = outputCharCount;
                         int returnValue;
@@ -2189,31 +2231,31 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         try
                         {
                             // High surrogates are in decimal range [55296, 56319]
-                            highSurrogate = (char)(int.Parse(surrogatePair.Substring(1, 6)));
+                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6)));
                         }
                         catch (Exception e)
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.Substring(1, 6) + "'");
+                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                         }
 
-                        if (Character.IsHighSurrogate(highSurrogate))
+                        if (Char.IsHighSurrogate(highSurrogate))
                         {
                             char lowSurrogate = '\0';
                             try
                             {
                                 // Low surrogates are in decimal range [56320, 57343]
-                                lowSurrogate = (char)(int.Parse(surrogatePair.Substring(9, 14)));
+                                lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14)));
                             }
                             catch (Exception e)
                             {
                                 // should never happen
                                 if (!(false))
-                                    Debug.Fail("Exception parsing low surrogate '" + surrogatePair.Substring(9, 14) + "'");
+                                    Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                             }
 
-                            if (Character.IsLowSurrogate(lowSurrogate))
+                            if (Char.IsLowSurrogate(lowSurrogate))
                             {
                                 outputSegment = entitySegment;
                                 outputSegment.Clear();
@@ -2229,9 +2271,10 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         }
 
                         // Consume only '#'
-                        Yypushback(surrogatePair.Length() - 1);
+                        Yypushback(surrogatePair.Length - 1);
                         inputSegment.Append('#');
                         Yybegin(NUMERIC_CHARACTER);
+                        break;
                     }
 
                     case 105:
@@ -2244,28 +2287,28 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         try
                         {
                             // High surrogates are in decimal range [55296, 56319]
-                            highSurrogate = (char)(int.Parse(surrogatePair.Substring(1, 6)));
+                            highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6)));
                         }
                         catch (Exception e)
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.Substring(1, 6) + "'");
+                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                         }
 
-                        if (Character.IsHighSurrogate(highSurrogate))
+                        if (Char.IsHighSurrogate(highSurrogate))
                         {
                             outputSegment = entitySegment;
                             outputSegment.Clear();
                             try
                             {
-                                outputSegment.UnsafeWrite((char)(int.Parse(surrogatePair.Substring(10, 14), 16)));
+                                outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
                             }
                             catch (Exception e)
                             {
                                 // should never happen
                                 if (!(false))
-                                    Debug.Fail("Exception parsing low surrogate '" + surrogatePair.Substring(10, 14) + "'");
+                                    Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                             }
 
                             // add (previously matched input length) + (this match length) - (substitution length)
@@ -2278,9 +2321,10 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         }
 
                         // Consume only '#'
-                        Yypushback(surrogatePair.Length() - 1);
+                        Yypushback(surrogatePair.Length - 1);
                         inputSegment.Append('#');
                         Yybegin(NUMERIC_CHARACTER);
+                        break;
                     }
 
                     case 106:
@@ -2293,28 +2337,28 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         char lowSurrogate = '\0';
                         try
                         {
-                            highSurrogate = (char)(int.Parse(surrogatePair.Substring(2, 6), 16));
+                            highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
                         }
                         catch (Exception e)
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.Substring(2, 6) + "'");
+                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                         }
 
                         try
                         {
                             // Low surrogates are in decimal range [56320, 57343]
-                            lowSurrogate = (char)(int.Parse(surrogatePair.Substring(9, 14)));
+                            lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14)));
                         }
                         catch (Exception e)
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing low surrogate '" + surrogatePair.Substring(9, 14) + "'");
+                                Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                         }
 
-                        if (Character.IsLowSurrogate(lowSurrogate))
+                        if (Char.IsLowSurrogate(lowSurrogate))
                         {
                             outputSegment = entitySegment;
                             outputSegment.Clear();
@@ -2329,9 +2373,10 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         }
 
                         // Consume only '#'
-                        Yypushback(surrogatePair.Length() - 1);
+                        Yypushback(surrogatePair.Length - 1);
                         inputSegment.Append('#');
                         Yybegin(NUMERIC_CHARACTER);
+                        break;
                     }
 
                     case 107:
@@ -2345,24 +2390,24 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         char highSurrogate = '\0';
                         try
                         {
-                            highSurrogate = (char)(int.Parse(surrogatePair.Substring(2, 6), 16));
+                            highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
                         }
                         catch (Exception e)
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.Substring(2, 6) + "'");
+                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                         }
 
                         try
                         {
-                            outputSegment.UnsafeWrite((char)(int.Parse(surrogatePair.Substring(10, 14), 16)));
+                            outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
                         }
                         catch (Exception e)
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing low surrogate '" + surrogatePair.Substring(10, 14) + "'");
+                                Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                         }
 
                         // add (previously matched input length) + (this match length) - (substitution length)

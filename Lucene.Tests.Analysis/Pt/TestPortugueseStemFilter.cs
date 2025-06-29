@@ -36,17 +36,17 @@ public class TestPortugueseStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new MockTokenizer(MockTokenizer.SIMPLE, true);
             return new TokenStreamComponents(source, new PortugueseStemFilter(source));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         analyzer.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -76,7 +76,7 @@ public class TestPortugueseStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream sink = new SetKeywordMarkerFilter(source, exclusionSet);
@@ -107,7 +107,7 @@ public class TestPortugueseStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new PortugueseStemFilter(tokenizer));

@@ -38,7 +38,7 @@ public class Dl4jModelReader : IDisposable
             string fileName = entry.GetName();
             if (fileName.StartsWith(MODEL_FILE_NAME_PREFIX))
             {
-                System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(word2VecModelZipFile, StandardCharsets.UTF_8));
+                System.IO.StreamReader reader = new System.IO.StreamReader(word2VecModelZipFile, Encoding.UTF8);
                 string header = reader.ReadLine();
                 string[] headerValues = header.Split(" ");
                 int dictionarySize = int.Parse(headerValues[0]);
@@ -77,7 +77,7 @@ public class Dl4jModelReader : IDisposable
 
         for (int i = 1; i < tokens.Length; i++)
         {
-            vector[i - 1] = Float.ParseFloat(tokens[i]);
+            vector[i - 1] = float.Parse(tokens[i]);
         }
 
         return new TermAndVector(term, vector);
@@ -85,7 +85,7 @@ public class Dl4jModelReader : IDisposable
 
     internal static BytesRef DecodeB64Term(string term)
     {
-        byte[] buffer = Base64.GetDecoder().Decode(term.Substring(4));
+        byte[] buffer = Convert.FromBase64String(term.Substring(4));
         return new BytesRef(buffer, 0, buffer.Length);
     }
 

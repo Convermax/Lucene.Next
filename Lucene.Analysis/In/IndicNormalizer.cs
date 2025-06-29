@@ -20,8 +20,10 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Text.Unicode;
+using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.In;
+using static System.Text.Unicode.UnicodeRanges;
 internal class IndicNormalizer
 {
     private class ScriptData
@@ -36,7 +38,7 @@ internal class IndicNormalizer
         }
     }
 
-    private static readonly IdentityHashMap<UnicodeRange, ScriptData> scripts = new IdentityHashMap(9);
+    private static readonly IdentityHashMap<UnicodeRange, ScriptData> scripts = new IdentityHashMap<UnicodeRange, ScriptData>(9);
     private static int Flag(UnicodeRange ub)
     {
         return scripts[ub].flag;
@@ -44,15 +46,15 @@ internal class IndicNormalizer
 
     static IndicNormalizer()
     {
-        scripts.Put(DEVANAGARI, new ScriptData(1, 0x0900));
-        scripts.Put(BENGALI, new ScriptData(2, 0x0980));
-        scripts.Put(GURMUKHI, new ScriptData(4, 0x0A00));
-        scripts.Put(GUJARATI, new ScriptData(8, 0x0A80));
-        scripts.Put(ORIYA, new ScriptData(16, 0x0B00));
-        scripts.Put(TAMIL, new ScriptData(32, 0x0B80));
-        scripts.Put(TELUGU, new ScriptData(64, 0x0C00));
-        scripts.Put(KANNADA, new ScriptData(128, 0x0C80));
-        scripts.Put(MALAYALAM, new ScriptData(256, 0x0D00)); 
+        scripts.Put(Devanagari, new ScriptData(1, 0x0900));
+        scripts.Put(Bengali, new ScriptData(2, 0x0980));
+        scripts.Put(Gurmukhi, new ScriptData(4, 0x0A00));
+        scripts.Put(Gujarati, new ScriptData(8, 0x0A80));
+        scripts.Put(Oriya, new ScriptData(16, 0x0B00));
+        scripts.Put(Tamil, new ScriptData(32, 0x0B80));
+        scripts.Put(Telugu, new ScriptData(64, 0x0C00));
+        scripts.Put(Kannada, new ScriptData(128, 0x0C80));
+        scripts.Put(Malayalam, new ScriptData(256, 0x0D00)); 
         foreach (ScriptData sd in scripts.Values())
         {
             sd.decompMask = new System.BitSet(0x7F);
@@ -85,7 +87,7 @@ internal class IndicNormalizer
             0x3E,
             0x45,
             0x11,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -93,7 +95,7 @@ internal class IndicNormalizer
             0x3E,
             0x46,
             0x12,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -101,7 +103,7 @@ internal class IndicNormalizer
             0x3E,
             0x47,
             0x13,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -109,7 +111,7 @@ internal class IndicNormalizer
             0x3E,
             0x48,
             0x14,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -117,7 +119,7 @@ internal class IndicNormalizer
             0x3E,
             -1,
             0x06,
-            Flag(DEVANAGARI) | Flag(BENGALI) | Flag(GURMUKHI) | Flag(GUJARATI) | Flag(ORIYA)
+            Flag(Devanagari) | Flag(Bengali) | Flag(Gurmukhi) | Flag(Gujarati) | Flag(Oriya)
         },
         new[]
         {
@@ -125,7 +127,7 @@ internal class IndicNormalizer
             0x45,
             -1,
             0x72,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -133,7 +135,7 @@ internal class IndicNormalizer
             0x45,
             -1,
             0x0D,
-            Flag(GUJARATI)
+            Flag(Gujarati)
         },
         new[]
         {
@@ -141,7 +143,7 @@ internal class IndicNormalizer
             0x46,
             -1,
             0x04,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -149,7 +151,7 @@ internal class IndicNormalizer
             0x47,
             -1,
             0x0F,
-            Flag(GUJARATI)
+            Flag(Gujarati)
         },
         new[]
         {
@@ -157,7 +159,7 @@ internal class IndicNormalizer
             0x48,
             -1,
             0x10,
-            Flag(GURMUKHI) | Flag(GUJARATI)
+            Flag(Gurmukhi) | Flag(Gujarati)
         },
         new[]
         {
@@ -165,7 +167,7 @@ internal class IndicNormalizer
             0x49,
             -1,
             0x11,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -173,7 +175,7 @@ internal class IndicNormalizer
             0x4A,
             -1,
             0x12,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -181,7 +183,7 @@ internal class IndicNormalizer
             0x4B,
             -1,
             0x13,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -189,7 +191,7 @@ internal class IndicNormalizer
             0x4C,
             -1,
             0x14,
-            Flag(DEVANAGARI) | Flag(GURMUKHI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gurmukhi) | Flag(Gujarati)
         },
         new[]
         {
@@ -197,7 +199,7 @@ internal class IndicNormalizer
             0x45,
             -1,
             0x11,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -205,7 +207,7 @@ internal class IndicNormalizer
             0x46,
             -1,
             0x12,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -213,7 +215,7 @@ internal class IndicNormalizer
             0x47,
             -1,
             0x13,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -221,7 +223,7 @@ internal class IndicNormalizer
             0x48,
             -1,
             0x14,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -229,7 +231,7 @@ internal class IndicNormalizer
             0x57,
             -1,
             0x08,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -237,7 +239,7 @@ internal class IndicNormalizer
             0x41,
             -1,
             0x0A,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -245,7 +247,7 @@ internal class IndicNormalizer
             0x57,
             -1,
             0x0A,
-            Flag(TAMIL) | Flag(MALAYALAM)
+            Flag(Tamil) | Flag(Malayalam)
         },
         new[]
         {
@@ -253,7 +255,7 @@ internal class IndicNormalizer
             0x46,
             -1,
             0x10,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -261,7 +263,7 @@ internal class IndicNormalizer
             0x45,
             -1,
             0x0D,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -269,7 +271,7 @@ internal class IndicNormalizer
             0x46,
             -1,
             0x0E,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -277,7 +279,7 @@ internal class IndicNormalizer
             0x47,
             -1,
             0x10,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -285,7 +287,7 @@ internal class IndicNormalizer
             0x57,
             -1,
             0x10,
-            Flag(ORIYA)
+            Flag(Oriya)
         },
         new[]
         {
@@ -293,7 +295,7 @@ internal class IndicNormalizer
             0x3E,
             -1,
             0x13,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -301,7 +303,7 @@ internal class IndicNormalizer
             0x4C,
             -1,
             0x14,
-            Flag(TELUGU) | Flag(KANNADA)
+            Flag(Telugu) | Flag(Kannada)
         },
         new[]
         {
@@ -309,7 +311,7 @@ internal class IndicNormalizer
             0x55,
             -1,
             0x13,
-            Flag(TELUGU)
+            Flag(Telugu)
         },
         new[]
         {
@@ -317,7 +319,7 @@ internal class IndicNormalizer
             0x57,
             -1,
             0x14,
-            Flag(TAMIL) | Flag(MALAYALAM)
+            Flag(Tamil) | Flag(Malayalam)
         },
         new[]
         {
@@ -325,7 +327,7 @@ internal class IndicNormalizer
             0x57,
             -1,
             0x14,
-            Flag(ORIYA)
+            Flag(Oriya)
         },
         new[]
         {
@@ -333,7 +335,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x58,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -341,7 +343,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x59,
-            Flag(DEVANAGARI) | Flag(GURMUKHI)
+            Flag(Devanagari) | Flag(Gurmukhi)
         },
         new[]
         {
@@ -349,7 +351,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x5A,
-            Flag(DEVANAGARI) | Flag(GURMUKHI)
+            Flag(Devanagari) | Flag(Gurmukhi)
         },
         new[]
         {
@@ -357,7 +359,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x5B,
-            Flag(DEVANAGARI) | Flag(GURMUKHI)
+            Flag(Devanagari) | Flag(Gurmukhi)
         },
         new[]
         {
@@ -365,7 +367,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x5C,
-            Flag(DEVANAGARI) | Flag(BENGALI) | Flag(ORIYA)
+            Flag(Devanagari) | Flag(Bengali) | Flag(Oriya)
         },
         new[]
         {
@@ -373,7 +375,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x5D,
-            Flag(DEVANAGARI) | Flag(BENGALI) | Flag(ORIYA)
+            Flag(Devanagari) | Flag(Bengali) | Flag(Oriya)
         },
         new[]
         {
@@ -381,7 +383,7 @@ internal class IndicNormalizer
             0x4D,
             0xFF,
             0x7A,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -389,7 +391,7 @@ internal class IndicNormalizer
             0x4D,
             0xFF,
             0x4E,
-            Flag(BENGALI)
+            Flag(Bengali)
         },
         new[]
         {
@@ -397,7 +399,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x29,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -405,7 +407,7 @@ internal class IndicNormalizer
             0x4D,
             0xFF,
             0x7B,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -413,7 +415,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x5E,
-            Flag(DEVANAGARI) | Flag(GURMUKHI)
+            Flag(Devanagari) | Flag(Gurmukhi)
         },
         new[]
         {
@@ -421,7 +423,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x5F,
-            Flag(DEVANAGARI) | Flag(BENGALI)
+            Flag(Devanagari) | Flag(Bengali)
         },
         new[]
         {
@@ -429,7 +431,7 @@ internal class IndicNormalizer
             0x41,
             0x41,
             0x0B,
-            Flag(TELUGU)
+            Flag(Telugu)
         },
         new[]
         {
@@ -437,7 +439,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x31,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -445,7 +447,7 @@ internal class IndicNormalizer
             0x4D,
             0xFF,
             0x7C,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -453,7 +455,7 @@ internal class IndicNormalizer
             0x4D,
             0xFF,
             0x7D,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -461,7 +463,7 @@ internal class IndicNormalizer
             0x3C,
             -1,
             0x34,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -469,7 +471,7 @@ internal class IndicNormalizer
             0x4D,
             0xFF,
             0x7E,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -477,7 +479,7 @@ internal class IndicNormalizer
             0x41,
             -1,
             0x2E,
-            Flag(TELUGU)
+            Flag(Telugu)
         },
         new[]
         {
@@ -485,7 +487,7 @@ internal class IndicNormalizer
             0x45,
             -1,
             0x49,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -493,7 +495,7 @@ internal class IndicNormalizer
             0x46,
             -1,
             0x4A,
-            Flag(DEVANAGARI)
+            Flag(Devanagari)
         },
         new[]
         {
@@ -501,7 +503,7 @@ internal class IndicNormalizer
             0x47,
             -1,
             0x4B,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -509,7 +511,7 @@ internal class IndicNormalizer
             0x48,
             -1,
             0x4C,
-            Flag(DEVANAGARI) | Flag(GUJARATI)
+            Flag(Devanagari) | Flag(Gujarati)
         },
         new[]
         {
@@ -517,7 +519,7 @@ internal class IndicNormalizer
             0x55,
             -1,
             0x40,
-            Flag(KANNADA)
+            Flag(Kannada)
         },
         new[]
         {
@@ -525,7 +527,7 @@ internal class IndicNormalizer
             0x41,
             -1,
             0x42,
-            Flag(GURMUKHI)
+            Flag(Gurmukhi)
         },
         new[]
         {
@@ -533,7 +535,7 @@ internal class IndicNormalizer
             0x3E,
             -1,
             0x4A,
-            Flag(TAMIL) | Flag(MALAYALAM)
+            Flag(Tamil) | Flag(Malayalam)
         },
         new[]
         {
@@ -541,7 +543,7 @@ internal class IndicNormalizer
             0x42,
             0x55,
             0x4B,
-            Flag(KANNADA)
+            Flag(Kannada)
         },
         new[]
         {
@@ -549,7 +551,7 @@ internal class IndicNormalizer
             0x42,
             -1,
             0x4A,
-            Flag(KANNADA)
+            Flag(Kannada)
         },
         new[]
         {
@@ -557,7 +559,7 @@ internal class IndicNormalizer
             0x46,
             -1,
             0x48,
-            Flag(MALAYALAM)
+            Flag(Malayalam)
         },
         new[]
         {
@@ -565,7 +567,7 @@ internal class IndicNormalizer
             0x55,
             -1,
             0x47,
-            Flag(TELUGU) | Flag(KANNADA)
+            Flag(Telugu) | Flag(Kannada)
         },
         new[]
         {
@@ -573,7 +575,7 @@ internal class IndicNormalizer
             0x56,
             -1,
             0x48,
-            Flag(TELUGU) | Flag(KANNADA)
+            Flag(Telugu) | Flag(Kannada)
         },
         new[]
         {
@@ -581,7 +583,7 @@ internal class IndicNormalizer
             0x57,
             -1,
             0x4C,
-            Flag(TAMIL) | Flag(MALAYALAM)
+            Flag(Tamil) | Flag(Malayalam)
         },
         new[]
         {
@@ -589,7 +591,7 @@ internal class IndicNormalizer
             0x3E,
             -1,
             0x4B,
-            Flag(BENGALI) | Flag(ORIYA) | Flag(TAMIL) | Flag(MALAYALAM)
+            Flag(Bengali) | Flag(Oriya) | Flag(Tamil) | Flag(Malayalam)
         },
         new[]
         {
@@ -597,7 +599,7 @@ internal class IndicNormalizer
             0x57,
             -1,
             0x4C,
-            Flag(BENGALI) | Flag(ORIYA)
+            Flag(Bengali) | Flag(Oriya)
         },
         new[]
         {
@@ -605,7 +607,7 @@ internal class IndicNormalizer
             0x55,
             -1,
             0x4B,
-            Flag(KANNADA)
+            Flag(Kannada)
         },
         new[]
         {
@@ -613,7 +615,7 @@ internal class IndicNormalizer
             0x3F,
             -1,
             0x07,
-            Flag(GURMUKHI)
+            Flag(Gurmukhi)
         },
         new[]
         {
@@ -621,7 +623,7 @@ internal class IndicNormalizer
             0x40,
             -1,
             0x08,
-            Flag(GURMUKHI)
+            Flag(Gurmukhi)
         },
         new[]
         {
@@ -629,7 +631,7 @@ internal class IndicNormalizer
             0x47,
             -1,
             0x0F,
-            Flag(GURMUKHI)
+            Flag(Gurmukhi)
         },
         new[]
         {
@@ -637,7 +639,7 @@ internal class IndicNormalizer
             0x41,
             -1,
             0x09,
-            Flag(GURMUKHI)
+            Flag(Gurmukhi)
         },
         new[]
         {
@@ -645,7 +647,7 @@ internal class IndicNormalizer
             0x42,
             -1,
             0x0A,
-            Flag(GURMUKHI)
+            Flag(Gurmukhi)
         },
         new[]
         {
@@ -653,7 +655,7 @@ internal class IndicNormalizer
             0x4B,
             -1,
             0x13,
-            Flag(GURMUKHI)
+            Flag(Gurmukhi)
         }
     };
  
@@ -669,7 +671,7 @@ internal class IndicNormalizer
     {
         for (int i = 0; i < len; i++)
         {
-            UnicodeRange block = Character.UnicodeBlock.Of(text[i]);
+            UnicodeRange block = UnicodeBlock.Of(text[i]);
             ScriptData sd = scripts[block];
             if (sd != null)
             {
@@ -691,7 +693,7 @@ internal class IndicNormalizer
             /* need at least 2 chars! */
             return len;
         int ch1 = text[pos + 1] - sd.@base;
-        UnicodeRange block1 = Character.UnicodeBlock.Of(text[pos + 1]);
+        UnicodeRange block1 = UnicodeBlock.Of(text[pos + 1]);
         if (block1 != block0)
             /* needs to be the same writing system */
             return len;
@@ -699,7 +701,7 @@ internal class IndicNormalizer
         if (pos + 2 < len)
         {
             ch2 = text[pos + 2] - sd.@base;
-            UnicodeRange block2 = Character.UnicodeBlock.Of(text[pos + 2]);
+            UnicodeRange block2 = UnicodeBlock.Of(text[pos + 2]);
             if (text[pos + 2] == '‍')
                 ch2 = 0xFF;
             else if (block2 != block1)

@@ -52,7 +52,7 @@ public class Word2VecSynonymProviderFactory
     {
         switch (format)
         {
-            case DL4J:
+            case Word2VecSupportedFormats.DL4J:
                 return new Dl4jModelReader(stream);
         }
 

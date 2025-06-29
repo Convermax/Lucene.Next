@@ -143,10 +143,10 @@ public class TestPatternCaptureGroupTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            return new TokenStreamComponents(tokenizer, new PatternCaptureGroupTokenFilter(tokenizer, false, Pattern.Compile("((..)(..))")));
+            return new TokenStreamComponents(tokenizer, new PatternCaptureGroupTokenFilter(tokenizer, false, new Regex("((..)(..))", RegexOptions.Compiled)));
         }
     }
 
@@ -155,7 +155,7 @@ public class TestPatternCaptureGroupTokenFilter : BaseTokenStreamTestCase
         Regex[] patterns = new Regex[regexes.Length];
         for (int i = 0; i < regexes.Length; i++)
         {
-            patterns[i] = Pattern.Compile(regexes[i]);
+            patterns[i] = new Regex(regexes[i], RegexOptions.Compiled);
         }
 
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);

@@ -26,7 +26,7 @@ public sealed class PatternReplaceFilter : TokenFilter
 {
     private readonly string replacement;
     private readonly bool all;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     private readonly Matcher m;
     /// <summary>
     /// Constructs an instance to replace either the first, or all occurrences
@@ -40,6 +40,7 @@ public sealed class PatternReplaceFilter : TokenFilter
     /// <remarks>@seeMatcher#quoteReplacement</remarks>
     public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         this.replacement = (null == replacement) ? "" : replacement;
         this.all = all;
         this.m = p.Matcher(termAtt);

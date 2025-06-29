@@ -50,15 +50,15 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousTokenStream : TokenStream
     {
-        internal CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        internal OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-        internal PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        internal CharTermAttribute termAtt;
+        internal OffsetAttribute offsetAtt;
+        internal PositionIncrementAttribute posIncAtt;
         public override bool IncrementToken()
         {
-            if (toks.HasNext())
+            if (toks.MoveNext())
             {
                 ClearAttributes();
-                Token tok = toks.Next();
+                Token tok = toks.Current;
                 termAtt.SetEmpty().Append(tok);
                 offsetAtt.SetOffset(tok.StartOffset(), tok.EndOffset());
                 posIncAtt.SetPositionIncrement(tok.GetPositionIncrement());
@@ -74,6 +74,9 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
         public AnonymousTokenStream(IEnumerator<Token> toks)
         {
             this.toks = toks;
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
     }
 
@@ -98,7 +101,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
         while (true)
         {
             string s = TestUtil.RandomUnicodeString(Random()).Trim();
-            if (s.Length() != 0 && s.IndexOf('\0') == -1)
+            if (s.Length != 0 && s.IndexOf('\0') == -1)
             {
                 return s;
             }
@@ -135,7 +138,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
             TokenStream stream = new SynonymGraphFilter(tokenizer, map, ignoreCase);
@@ -160,7 +163,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new RemoveDuplicatesTokenFilter(tokenizer));

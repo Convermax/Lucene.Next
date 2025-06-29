@@ -26,7 +26,7 @@ namespace Lucene.Analysis.Query;
 public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
 {
     private readonly Analyzer @delegate;
-    private readonly Dictionary<string, HashSet<string>> stopWordsPerField = new Dictionary();
+    private readonly Dictionary<string, HashSet<string>> stopWordsPerField = new Dictionary<string, HashSet<string>>();
     // The default maximum percentage (40%) of index documents which
     // can contain a term, after which the term is considered to be a stop word.
     public static readonly float defaultMaxDocFreqPercent = 0.4F;
@@ -76,7 +76,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <param name = "maxPercentDocs">The maximum percentage (between 0.0 and 1.0) of index documents which
     ///     contain a term, after which the word is considered to be a stop word</param>
     /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
-    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, Collection<string> fields, float maxPercentDocs) : this(@delegate, indexReader, fields, (int)((indexReader.NumDocs() * maxPercentDocs)))
+    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, float maxPercentDocs) : this(@delegate, indexReader, fields, (int)((indexReader.NumDocs() * maxPercentDocs)))
     {
     }
 
@@ -89,12 +89,12 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <param name = "fields">Selection of fields to calculate stopwords for</param>
     /// <param name = "maxDocFreq">Document frequency terms should be above in order to be stopwords</param>
     /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
-    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, Collection<string> fields, int maxDocFreq) : base(@delegate.GetReuseStrategy())
+    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, int maxDocFreq) : base(@delegate.GetReuseStrategy())
     {
         this.@delegate = @delegate;
         foreach (string field in fields)
         {
-            HashSet<string> stopWords = new HashSet();
+            HashSet<string> stopWords = new HashSet<string>();
             Terms terms = MultiTerms.GetTerms(indexReader, field);
             CharsRefBuilder spare = new CharsRefBuilder();
             if (terms != null)
@@ -150,7 +150,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <returns>the stop words (as terms)</returns>
     public Term[] GetStopWords()
     {
-        IList<Term> allStopWords = new List();
+        IList<Term> allStopWords = new List<Term>();
         foreach (KeyValuePair<string, HashSet<string>> entry in stopWordsPerField.EntrySet())
         {
             string field = entry.GetKey();

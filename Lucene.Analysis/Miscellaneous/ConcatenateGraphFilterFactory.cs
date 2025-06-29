@@ -28,7 +28,7 @@ public class ConcatenateGraphFilterFactory : TokenFilterFactory
     /// SPI name
     /// </summary>
     public static readonly string NAME = "concatenateGraph";
-    private Rune tokenSeparator;
+    private Rune? tokenSeparator;
     private bool preservePositionIncrements;
     private int maxGraphExpansions;
     public ConcatenateGraphFilterFactory(Dictionary<string, string> args) : base(args)
@@ -55,26 +55,26 @@ public class ConcatenateGraphFilterFactory : TokenFilterFactory
         return new ConcatenateGraphFilter(input, tokenSeparator, preservePositionIncrements, maxGraphExpansions);
     }
 
-    protected virtual Rune GetCharacter(Dictionary<string, string> args, string name, Rune defaultVal)
+    protected virtual Rune? GetCharacter(Dictionary<string, string> args, string name, Rune defaultVal)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         if (s == null)
         {
             return defaultVal;
         }
-        else if (s.Length() == 0)
+        else if (s.Length == 0)
         {
             return null;
         }
         else
         {
-            if (s.Length() != 1)
+            if (s.Length != 1)
             {
                 throw new ArgumentException(name + " should be a char. \"" + s + "\" is invalid");
             }
             else
             {
-                return s.CharAt(0);
+                return s.EnumerateRunes().First();
             }
         }
     }

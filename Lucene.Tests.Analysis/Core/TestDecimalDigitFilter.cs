@@ -30,11 +30,10 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
     private Analyzer tokenized;
     private Analyzer keyword;
     private static SparseFixedBitSet DECIMAL_DIGIT_CODEPOINTS;
-    [BeforeClass]
-    public static void Init_DECIMAL_DIGIT_CODEPOINTS()
+    public TestDecimalDigitFilter()
     {
-        DECIMAL_DIGIT_CODEPOINTS = new SparseFixedBitSet(Character.MAX_CODE_POINT);
-        for (int codepoint = Character.MIN_CODE_POINT; codepoint < Character.MAX_CODE_POINT; codepoint++)
+        DECIMAL_DIGIT_CODEPOINTS = new SparseFixedBitSet(Character.MaxCodePoint);
+        for (int codepoint = Character.MinCodePoint; codepoint < Character.MaxCodePoint; codepoint++)
         {
             if (Character.IsDigit(codepoint))
             {
@@ -46,8 +45,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
             Debug.Fail("0<DECIMAL_DIGIT_CODEPOINTS.Cardinality()");
     }
 
-    [AfterClass]
-    public static void Destroy_DECIMAL_DIGIT_CODEPOINTS()
+    public void Destroy_DECIMAL_DIGIT_CODEPOINTS()
     {
         DECIMAL_DIGIT_CODEPOINTS = null;
     }
@@ -61,7 +59,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new DecimalDigitFilter(tokenizer));
@@ -70,18 +68,19 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new DecimalDigitFilter(tokenizer));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
+        Destroy_DECIMAL_DIGIT_CODEPOINTS();
         tokenized.Dispose();
         keyword.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -228,10 +227,10 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         if (0 == cmp)
         {
             // dead even, flip a coin
-            int result = Random().NextBoolean() ? lower : higher;
-            if (!(Character.IsDigit(result)))
-                Debug.Fail("Character.IsDigit(result)");
-            return result;
+            int subresult = Random().NextBoolean() ? lower : higher;
+            if (!(Character.IsDigit(subresult)))
+                Debug.Fail("Character.IsDigit(subresult)");
+            return subresult;
         }
 
         int result = (cmp < 0) ? lower : higher;

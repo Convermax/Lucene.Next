@@ -8,7 +8,7 @@ public abstract class ExecutorService : Executor, IDisposable
     public abstract bool AwaitTermination(long v, TimeUnit sECONDS);
     public abstract void Dispose();
 
-    public IEnumerable<CompletableFuture<T>> InvokeAll<T>(List<Func<T>> tasks)
+    public IEnumerable<CompletableFuture<T>> InvokeAll<T>(IList<Func<T>> tasks)
     {
         throw new NotImplementedException();
     }
@@ -28,6 +28,13 @@ public abstract class ExecutorService : Executor, IDisposable
         var future = new RunnableFuture<T>(call);
         future.Run();
         return future;
-
+    }
+    public Future<DummyVoid> Submit(Action call)
+    {
+        return Submit(() =>
+        {
+            call();
+            return new DummyVoid();
+        });
     }
 }

@@ -1,24 +1,25 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -102,19 +103,19 @@ public sealed class WikipediaTokenizer : Tokenizer
     /// </summary>
     private readonly WikipediaTokenizerImpl scanner;
     private int tokenOutput = TOKENS_ONLY;
-    private HashSet<string> untokenizedTypes = Collections.EmptySet();
+    private ISet<string> untokenizedTypes = Collections.EmptySet<string>();
     private IEnumerator<AttributeSource.State> tokens = null;
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+    private OffsetAttribute offsetAtt;
+    private TypeAttribute typeAtt;
+    private PositionIncrementAttribute posIncrAtt;
+    private CharTermAttribute termAtt;
+    private Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt;
     private bool first;
     /// <summary>
     /// Creates a new instance of the {@link WikipediaTokenizer}. Attaches the <code>input</code> to a
     /// newly created JFlex scanner.
     /// </summary>
-    public WikipediaTokenizer() : this(TOKENS_ONLY, Collections.EmptySet())
+    public WikipediaTokenizer() : this(TOKENS_ONLY, Collections.EmptySet<string>())
     {
     }
 
@@ -123,7 +124,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     /// Attaches the <code>input</code> to the newly created JFlex scanner.
     /// </summary>
     /// <param name = "tokenOutput">One of {@link #TOKENS_ONLY}, {@link #UNTOKENIZED_ONLY}, {@link #BOTH}</param>
-    public WikipediaTokenizer(int tokenOutput, HashSet<string> untokenizedTypes)
+    public WikipediaTokenizer(int tokenOutput, ISet<string> untokenizedTypes)
     {
         this.scanner = new WikipediaTokenizerImpl(this.input);
         Init(tokenOutput, untokenizedTypes);
@@ -135,14 +136,20 @@ public sealed class WikipediaTokenizer : Tokenizer
     /// org.apache.lucene.util.AttributeFactory}.
     /// </summary>
     /// <param name = "tokenOutput">One of {@link #TOKENS_ONLY}, {@link #UNTOKENIZED_ONLY}, {@link #BOTH}</param>
-    public WikipediaTokenizer(AttributeFactory factory, int tokenOutput, HashSet<string> untokenizedTypes) : base(factory)
+    public WikipediaTokenizer(AttributeFactory factory, int tokenOutput, ISet<string> untokenizedTypes) : base(factory)
     {
         this.scanner = new WikipediaTokenizerImpl(this.input);
         Init(tokenOutput, untokenizedTypes);
     }
 
-    private void Init(int tokenOutput, HashSet<string> untokenizedTypes)
+    private void Init(int tokenOutput, ISet<string> untokenizedTypes)
     {
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        flagsAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+
         // TODO: cutover to enum
         if (tokenOutput != TOKENS_ONLY && tokenOutput != UNTOKENIZED_ONLY && tokenOutput != BOTH)
         {
@@ -160,9 +167,9 @@ public sealed class WikipediaTokenizer : Tokenizer
      */
     public override bool IncrementToken()
     {
-        if (tokens != null && tokens.HasNext())
+        if (tokens != null && tokens.MoveNext())
         {
-            AttributeSource.State state = tokens.Next();
+            AttributeSource.State state = tokens.Current;
             RestoreState(state);
             return true;
         }
@@ -213,7 +220,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         int lastPos = theStart + numAdded;
         int tmpTokType;
         int numSeen = 0;
-        IList<AttributeSource.State> tmp = new List();
+        IList<AttributeSource.State> tmp = new List<AttributeSource.State>();
         SetupSavedToken(0, type);
         tmp.Add(CaptureState());
         // while we can get a token and that token is the same type and we have not transitioned to a
@@ -238,7 +245,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         // TODO: this is inefficient
         string s = buffer.ToString().Trim();
         termAtt.SetEmpty().Append(s);
-        offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length()));
+        offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length));
         flagsAtt.SetFlags(UNTOKENIZED_TOKEN_FLAG);
         // The way the loop is written, we will have proceeded to the next token.  We need to pushback
         // the scanner to lastPos
@@ -287,7 +294,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         // TODO: this is inefficient
         string s = buffer.ToString().Trim();
         termAtt.SetEmpty().Append(s);
-        offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length()));
+        offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length));
         flagsAtt.SetFlags(UNTOKENIZED_TOKEN_FLAG);
         // The way the loop is written, we will have proceeded to the next token.  We need to pushback
         // the scanner to lastPos
@@ -305,7 +312,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     {
         scanner.GetText(termAtt);
         int start = scanner.Yychar();
-        offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.length()));
+        offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
     }
 
     public override void Dispose()

@@ -67,7 +67,7 @@ public class StemmerOverrideFilterFactory : TokenFilterFactory, ResourceLoaderAw
                     foreach (string line in list)
                     {
                         string[] mapping = line.Split("\t", 2);
-                        builder.Add(mapping[0], mapping[1]);
+                        builder.Add(CharBuffer.Wrap(mapping[0]), CharBuffer.Wrap(mapping[1]));
                     }
                 }
 

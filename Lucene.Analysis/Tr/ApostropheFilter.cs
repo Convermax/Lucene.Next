@@ -24,9 +24,10 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Tr;
 public sealed class ApostropheFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     public ApostropheFilter(TokenStream @in) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -34,7 +35,7 @@ public sealed class ApostropheFilter : TokenFilter
         if (!input.IncrementToken())
             return false;
         char[] buffer = termAtt.Buffer();
-        int length = termAtt.length();
+        int length = termAtt.Length;
         for (int i = 0; i < length; i++)
             if (buffer[i] == '\'' || buffer[i] == '’')
             {

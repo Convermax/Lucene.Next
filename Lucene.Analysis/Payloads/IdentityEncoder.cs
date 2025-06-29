@@ -23,28 +23,28 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Payloads;
 public class IdentityEncoder : AbstractEncoder
 {
-    protected Charset charset = StandardCharsets.UTF_8;
+    protected Encoding charset = Encoding.UTF8;
     public IdentityEncoder()
     {
     }
 
-    public IdentityEncoder(Charset charset)
+    public IdentityEncoder(Encoding charset)
     {
         this.charset = charset;
     }
 
     public override BytesRef Encode(char[] buffer, int offset, int length)
     {
-        ByteBuffer bb = charset.Encode(CharBuffer.Wrap(buffer, offset, length));
-        if (bb.HasArray())
+        ByteBuffer bb = ByteBuffer.Wrap(charset.GetBytes(buffer, offset, length));
+        if (bb.HasArray)
         {
-            return new BytesRef(bb.Array(), bb.ArrayOffset() + bb.Position(), bb.Remaining());
+            return new BytesRef(bb.Array, bb.ArrayOffset + bb.Position, bb.Remaining);
         }
         else
         {
             // normally it should always have an array, but who knows?
-            byte[] b = new byte[bb.Remaining()];
-            bb[b];
+            byte[] b = new byte[bb.Remaining];
+            bb.Get(b);
             return new BytesRef(b);
         }
     }

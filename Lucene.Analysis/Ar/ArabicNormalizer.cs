@@ -19,27 +19,28 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Ar;
 internal class ArabicNormalizer
 {
-    internal static readonly char ALEF = 'ا';
-    internal static readonly char ALEF_MADDA = 'آ';
-    internal static readonly char ALEF_HAMZA_ABOVE = 'أ';
-    internal static readonly char ALEF_HAMZA_BELOW = 'إ';
-    internal static readonly char YEH = 'ي';
-    internal static readonly char DOTLESS_YEH = 'ى';
-    internal static readonly char TEH_MARBUTA = 'ة';
-    internal static readonly char HEH = 'ه';
-    internal static readonly char TATWEEL = 'ـ';
-    internal static readonly char FATHATAN = 'ً';
-    internal static readonly char DAMMATAN = 'ٌ';
-    internal static readonly char KASRATAN = 'ٍ';
-    internal static readonly char FATHA = 'َ';
-    internal static readonly char DAMMA = 'ُ';
-    internal static readonly char KASRA = 'ِ';
-    internal static readonly char SHADDA = 'ّ';
-    internal static readonly char SUKUN = 'ْ';
+    internal const char ALEF = 'ا';
+    internal const char ALEF_MADDA = 'آ';
+    internal const char ALEF_HAMZA_ABOVE = 'أ';
+    internal const char ALEF_HAMZA_BELOW = 'إ';
+    internal const char YEH = 'ي';
+    internal const char DOTLESS_YEH = 'ى';
+    internal const char TEH_MARBUTA = 'ة';
+    internal const char HEH = 'ه';
+    internal const char TATWEEL = 'ـ';
+    internal const char FATHATAN = 'ً';
+    internal const char DAMMATAN = 'ٌ';
+    internal const char KASRATAN = 'ٍ';
+    internal const char FATHA = 'َ';
+    internal const char DAMMA = 'ُ';
+    internal const char KASRA = 'ِ';
+    internal const char SHADDA = 'ّ';
+    internal const char SUKUN = 'ْ';
     /// <summary>
     /// Normalize an input buffer of Arabic text
     /// </summary>

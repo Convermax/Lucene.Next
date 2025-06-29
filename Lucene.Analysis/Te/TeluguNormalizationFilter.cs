@@ -26,10 +26,12 @@ namespace Lucene.Analysis.Te;
 public sealed class TeluguNormalizationFilter : TokenFilter
 {
     private readonly TeluguNormalizer normalizer = new TeluguNormalizer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAtt = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAtt;
     public TeluguNormalizationFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()
@@ -37,7 +39,7 @@ public sealed class TeluguNormalizationFilter : TokenFilter
         if (input.IncrementToken())
         {
             if (!keywordAtt.IsKeyword())
-                termAtt.SetLength(normalizer.Normalize(termAtt.Buffer(), termAtt.length()));
+                termAtt.SetLength(normalizer.Normalize(termAtt.Buffer(), termAtt.Length));
             return true;
         }
 

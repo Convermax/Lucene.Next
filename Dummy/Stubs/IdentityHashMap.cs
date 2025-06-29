@@ -1,15 +1,30 @@
 
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+
 namespace System;
 public class IdentityHashMap<T1, T2> : Dictionary<T1, T2>
 {
-    private Dictionary<IDisposable, Exception> openFileHandles;
+    class IdentityHashMapComparer : IEqualityComparer<T1>
+    {
+        public bool Equals(T1? x, T1? y)
+        {
+            return Object.Equals(x, y);
+        }
 
-    public IdentityHashMap()
-    {
-        this.openFileHandles = openFileHandles;
+        public int GetHashCode([DisallowNull] T1 obj)
+        {
+            return RuntimeHelpers.GetHashCode(obj);
+        }
     }
-    public IdentityHashMap(Dictionary<IDisposable, Exception> openFileHandles)
+    public IdentityHashMap(): base(new IdentityHashMapComparer())
     {
-        this.openFileHandles = openFileHandles;
+    }
+    public IdentityHashMap(int count):base(count, new IdentityHashMapComparer())
+    {
+    }
+    public IdentityHashMap(Dictionary<T1, T2> openFileHandles):base(openFileHandles, new IdentityHashMapComparer())
+    {
     }
 }

@@ -33,7 +33,7 @@ public interface DictEntries : IReadOnlyList<DictEntry>
     /// </summary>
     string GetMorphologicalData(int entryIndex)
     {
-        return Get(entryIndex).GetMorphologicalData();
+        return this[entryIndex].GetMorphologicalData();
     }
 
     /// <summary>
@@ -41,6 +41,6 @@ public interface DictEntries : IReadOnlyList<DictEntry>
     /// </summary>
     IList<string> GetMorphologicalValues(int entryIndex, string key)
     {
-        return Get(entryIndex).GetMorphologicalValues(key);
+        return this[entryIndex].GetMorphologicalValues(key);
     }
 }

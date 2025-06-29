@@ -33,10 +33,10 @@ public class TestSoraniStemFilter : BaseTokenStreamTestCase
         a = new SoraniAnalyzer();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestIndefiniteSingular()
@@ -126,7 +126,7 @@ public class TestSoraniStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new SoraniStemFilter(tokenizer));
@@ -147,7 +147,7 @@ public class TestSoraniStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
             TokenStream stream = new SoraniNormalizationFilter(tokenizer);

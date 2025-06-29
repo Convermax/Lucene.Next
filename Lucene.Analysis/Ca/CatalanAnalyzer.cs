@@ -4,7 +4,7 @@ using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.Util;
 using Lucene.Util;
-using Org.Tartarus.Snowball.Ext;
+using Snowball;
 using J2N;
 using J2N.IO;
 using J2N.Collections;

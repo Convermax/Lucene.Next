@@ -25,7 +25,7 @@ namespace Lucene.Analysis.Miscellaneous;
 public class DateRecognizerFilter : FilteringTokenFilter
 {
     public static readonly string DATE_TYPE = "date";
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     private readonly DateFormat dateFormat;
     /// <summary>
     /// Uses {@link DateFormat#DEFAULT} and {@link Locale#ENGLISH} to create a {@link DateFormat}

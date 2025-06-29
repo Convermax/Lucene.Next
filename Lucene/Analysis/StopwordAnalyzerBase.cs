@@ -73,7 +73,7 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// <param name = "stopwords">the stopwords reader to load</param>
     /// <returns>a CharArraySet containing the distinct stopwords from the given reader</returns>
     /// <exception cref = "IOException">if loading the stopwords throws an {@link IOException}</exception>
-    protected static CharArraySet LoadStopwordSet(System.IO.StreamReader stopwords)
+    protected static CharArraySet LoadStopwordSet(System.IO.TextReader stopwords)
     {
         try
         {

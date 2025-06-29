@@ -82,11 +82,11 @@ public sealed class FilesystemResourceLoader : ResourceLoader
 
     public T NewInstance<T>(string cname, Type expectedType)
     {
-        return @delegate.NewInstance(cname, expectedType);
+        return @delegate.NewInstance<T>(cname, expectedType);
     }
 
     public Type FindClass<T>(string cname, Type expectedType)
     {
-        return @delegate.FindClass(cname, expectedType);
+        return @delegate.FindClass<T>(cname, expectedType);
     }
 }

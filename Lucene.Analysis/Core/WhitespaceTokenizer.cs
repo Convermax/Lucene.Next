@@ -68,6 +68,6 @@ public sealed class WhitespaceTokenizer : CharTokenizer
     /// </summary>
     protected override bool IsTokenChar(int c)
     {
-        return !Character.IsWhitespace(c);
+        return !Character.IsWhiteSpace(c);
     }
 }

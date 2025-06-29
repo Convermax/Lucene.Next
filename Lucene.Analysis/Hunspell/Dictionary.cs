@@ -36,8 +36,8 @@ public class Dictionary
     private static readonly int DEFAULT_FLAGS = 65510;
     // called 'ONLYUPCASEFLAG' in Hunspell
     internal static readonly char HIDDEN_FLAG = (char)(65511);
-    internal static readonly Charset DEFAULT_CHARSET = StandardCharsets.ISO_8859_1;
-    internal CharsetDecoder decoder = ReplacingDecoder(DEFAULT_CHARSET);
+    internal static readonly Encoding DEFAULT_CHARSET = Encoding.GetEncoding("iso-8859-1");
+    internal Encoding decoder = ReplacingDecoder(DEFAULT_CHARSET);
     internal FST<IntsRef> prefixes;
     internal FST<IntsRef> suffixes;
     internal Breaks breaks = Breaks.DEFAULT;
@@ -45,7 +45,7 @@ public class Dictionary
     /// All condition checks used by prefixes and suffixes. these are typically re-used across many
     /// affix stripping rules. so these are deduplicated, to save RAM.
     /// </summary>
-    internal List<AffixCondition> patterns = new List();
+    internal List<AffixCondition> patterns = new List<AffixCondition>();
     /// <summary>
     /// The entries in the .dic file, mapping to their set of flags
     /// </summary>
@@ -76,7 +76,7 @@ public class Dictionary
     private string[] morphAliases;
     private int morphAliasCount = 0;
     // empty data at 0
-    internal readonly IList<string> morphData = new List(Collections.SingletonList(""));
+    internal readonly IList<string> morphData = new List<string>(Collections.SingletonList(""));
     /// <summary>
     /// we set this during sorting, so we know to add an extra int (index in {@link #morphData}) to FST
     /// output
@@ -101,7 +101,7 @@ public class Dictionary
     internal int compoundMin = 3, compoundMax = int.MaxValue;
     // nullable
     internal CompoundRule[] compoundRules;
-    internal IList<CheckCompoundPattern> checkCompoundPatterns = new List();
+    internal IList<CheckCompoundPattern> checkCompoundPatterns = new List<CheckCompoundPattern>();
     // ignored characters (dictionary, affix, inputs)
     private char[] ignore;
     internal string tryChars = "";
@@ -112,8 +112,8 @@ public class Dictionary
         "zxcvbnm"
     };
     internal bool enableSplitSuggestions = true;
-    internal IList<RepEntry> repTable = new List();
-    internal IList<IList<string>> mapTable = new List();
+    internal IList<RepEntry> repTable = new List<RepEntry>();
+    internal IList<IList<string>> mapTable = new List<IList<string>>();
     internal int maxDiff = 5;
     internal int maxNGramSuggestions = 4;
     internal bool onlyMaxDiff;
@@ -165,15 +165,15 @@ public class Dictionary
     public Dictionary(System.IO.Stream affix, IList<System.IO.Stream> dictionaries, bool ignoreCase, SortingStrategy sortingStrategy)
     {
         this.ignoreCase = ignoreCase;
-        using (System.IO.BufferedStream affixStream = new AnonymousSystemIOBufferedStream(affix, MAX_PROLOGUE_SCAN_WINDOW))
+        using (DummyBufferedStream affixStream = new AnonymousSystemIOBufferedStream(affix, MAX_PROLOGUE_SCAN_WINDOW))
         {
             // I assume we don't support other BOMs (utf16, etc.)? We trivially could,
             // by adding maybeConsume() with a proper bom... but I don't see hunspell repo to have
             // any such exotic examples.
-            Charset streamCharset;
+            Encoding streamCharset;
             if (MaybeConsume(affixStream, BOM_UTF8))
             {
-                streamCharset = StandardCharsets.UTF_8;
+                streamCharset = Encoding.UTF8;
             }
             else
             {
@@ -210,6 +210,10 @@ public class Dictionary
 
     private sealed class AnonymousSystemIOBufferedStream : DummyBufferedStream
     {
+        public AnonymousSystemIOBufferedStream(Stream @out, int size) : base(@out, size)
+        {
+        }
+
         protected override void Dispose(bool disposing)
         {
         }
@@ -243,7 +247,7 @@ public class Dictionary
     private IntsRef Lookup(FST<IntsRef> fst, char[] word)
     {
         FST.BytesReader bytesReader = fst.GetBytesReader();
-        FST.Arc<IntsRef> arc = fst.GetFirstArc(new FST.Arc());
+        FST.Arc<IntsRef> arc = fst.GetFirstArc(new FST.Arc<IntsRef>());
         // Accumulate output as we go
         IntsRef output = fst.outputs.GetNoOutput();
         for (int i = 0, cp; i < word.Length; i += Character.CharCount(cp))
@@ -270,7 +274,7 @@ public class Dictionary
         }
         catch (System.IO.IOException bogus)
         {
-            throw new Exception(bogus);
+            throw new Exception(nameof(IOException), bogus);
         }
 
         return fst.outputs.Add(output, arc.Output());
@@ -282,18 +286,18 @@ public class Dictionary
     /// <param name = "affixStream">InputStream to read the content of the affix file from</param>
     /// <param name = "decoder">CharsetDecoder to decode the content of the file</param>
     /// <exception cref = "IOException">Can be thrown while reading from the InputStream</exception>
-    private void ReadAffixFile(System.IO.Stream affixStream, CharsetDecoder decoder, FlagEnumerator flags)
+    private void ReadAffixFile(System.IO.Stream affixStream, Encoding decoder, FlagEnumerator flags)
     {
-        TreeMap<string, IntArrayList> prefixes = new TreeMap();
-        TreeMap<string, IntArrayList> suffixes = new TreeMap();
+        TreeMap<string, IntArrayList> prefixes = new TreeMap<string, IntArrayList>();
+        TreeMap<string, IntArrayList> suffixes = new TreeMap<string, IntArrayList>();
         CharHashSet prefixContFlags = new CharHashSet();
         CharHashSet suffixContFlags = new CharHashSet();
-        Dictionary<string, int> seenPatterns = new Dictionary();
+        Dictionary<string, int> seenPatterns = new Dictionary<string, int>();
         // zero condition -> 0 ord
         seenPatterns.Put(AffixCondition.ALWAYS_TRUE_KEY, 0);
         patterns.Add(null);
         // zero strip -> 0 ord
-        Dictionary<string, int> seenStrips = new LinkedHashMap();
+        Dictionary<string, int> seenStrips = new LinkedHashMap<string, int>();
         seenStrips.Put("", 0);
         LineNumberReader reader = new LineNumberReader(new System.IO.StreamReader(affixStream, decoder));
         string line;
@@ -542,7 +546,7 @@ public class Dictionary
         int totalChars = 0;
         foreach (string strip in seenStrips.KeySet())
         {
-            totalChars += strip.Length();
+            totalChars += strip.Length;
         }
 
         stripData = new char[totalChars];
@@ -552,8 +556,8 @@ public class Dictionary
         foreach (string strip in seenStrips.KeySet())
         {
             stripOffsets[currentIndex++] = currentOffset;
-            strip.GetChars(0, strip.Length(), stripData, currentOffset);
-            currentOffset += strip.Length();
+            strip.GetChars(0, strip.Length, stripData, currentOffset);
+            currentOffset += strip.Length;
         }
 
         if (!(currentIndex == seenStrips.Count))
@@ -572,8 +576,8 @@ public class Dictionary
     private IList<string> ParseMapEntry(LineNumberReader reader, string line)
     {
         string unparsed = FirstArgument(reader, line);
-        IList<string> mapEntry = new List();
-        for (int j = 0; j < unparsed.Length(); j++)
+        IList<string> mapEntry = new List<string>();
+        for (int j = 0; j < unparsed.Length; j++)
         {
             if (unparsed.CharAt(j) == '(')
             {
@@ -588,7 +592,7 @@ public class Dictionary
             }
             else
             {
-                mapEntry.Add(String.ValueOf(unparsed.CharAt(j)));
+                mapEntry.Add(Convert.ToString(unparsed.CharAt(j)));
             }
         }
 
@@ -619,10 +623,10 @@ public class Dictionary
     /// <returns>the dictionary entries for the given root, or {@code null} if there's none</returns>
     public virtual DictEntries LookupEntries(string root)
     {
-        IntsRef forms = LookupWord(root.ToCharArray(), 0, root.Length());
+        IntsRef forms = LookupWord(root.ToCharArray(), 0, root.Length);
         if (forms == null)
             return null;
-        return new DictEntriesImpl();
+        return new DictEntriesImpl(this, root, forms);
     }
 
     internal class DictEntriesImpl : AbstractList<DictEntry>, DictEntries
@@ -634,10 +638,19 @@ public class Dictionary
 
         public override DictEntry Get(int entryIndex)
         {
-            return DictEntry(root, forms.ints[forms.offset + (entryIndex * this.pclass.FormStep())], this.pclass.hasCustomMorphData ? forms.ints[forms.offset + entryIndex * 2 + 1] : 0);
+            return this.pclass.DictEntry(root, forms.ints[forms.offset + (entryIndex * this.pclass.FormStep())], this.pclass.hasCustomMorphData ? forms.ints[forms.offset + entryIndex * 2 + 1] : 0);
         }
 
         private readonly Dictionary pclass;
+        private string root;
+        private IntsRef forms;
+
+        public DictEntriesImpl(Dictionary pclass, string root, IntsRef forms)
+        {
+            this.pclass = pclass;
+            this.root = root;
+            this.forms = forms;
+        }
     }
 
     internal virtual DictEntry DictEntry(string root, int flagId, int morphDataId)
@@ -649,7 +662,7 @@ public class Dictionary
     {
         public override string GetFlags()
         {
-            return this.flagParsingStrategy.PrintFlags(this.pclass.flagLookup.GetFlags(flagId));
+            return this.pclass.flagParsingStrategy.PrintFlags(this.pclass.flagLookup.GetFlags(flagId));
         }
 
         public override string GetMorphologicalData()
@@ -720,9 +733,9 @@ public class Dictionary
 
     private Breaks ParseBreaks(LineNumberReader reader, string line)
     {
-        HashSet<string> starting = new LinkedHashSet();
-        HashSet<string> ending = new LinkedHashSet();
-        HashSet<string> middle = new LinkedHashSet();
+        HashSet<string> starting = new LinkedHashSet<string>();
+        HashSet<string> ending = new LinkedHashSet<string>();
+        HashSet<string> middle = new LinkedHashSet<string>();
         int num = ParseNum(reader, line);
         for (int i = 0; i < num; i++)
         {
@@ -733,7 +746,7 @@ public class Dictionary
             }
             else if (breakStr.EndsWith("$"))
             {
-                ending.Add(breakStr.Substring(0, breakStr.Length() - 1));
+                ending.Add(breakStr.Substring(0, breakStr.Length - 1));
             }
             else
             {
@@ -747,13 +760,13 @@ public class Dictionary
     private FST<IntsRef> AffixFST(TreeMap<string, IntArrayList> affixes)
     {
         IntSequenceOutputs outputs = IntSequenceOutputs.GetSingleton();
-        FSTCompiler<IntsRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE4, outputs).Build();
+        FSTCompiler<IntsRef> fstCompiler = new FSTCompiler.Builder<IntsRef>(FST.INPUT_TYPE.BYTE4, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         foreach (KeyValuePair<string, IntArrayList> entry in affixes.EntrySet())
         {
-            Util.ToUTF32(entry.GetKey(), scratch);
+            Lucene.Util.Fst.Util.ToUTF32(CharBuffer.Wrap(entry.GetKey()), scratch);
             IntArrayList entries = entry.GetValue();
-            IntsRef output = new IntsRef(entries.Count);
+            IntsRef output = new IntsRef(entries.Size());
             foreach (IntCursor c in entries)
             {
                 output.ints[output.length++] = c.value;
@@ -859,7 +872,7 @@ public class Dictionary
             string condition = ruleArgs.Length > 4 ? ruleArgs[4] : ".";
             string key = AffixCondition.UniqueKey(kind, strip, condition);
             // deduplicate patterns
-            int patternIndex = seenPatterns[key];
+            int? patternIndex = seenPatterns.GetValueOrDefault(key);
             if (patternIndex == null)
             {
                 patternIndex = patterns.Count;
@@ -868,16 +881,16 @@ public class Dictionary
                     throw new NotSupportedException("Too many patterns, please report this to dev@lucene.apache.org");
                 }
 
-                seenPatterns.Put(key, patternIndex);
+                seenPatterns.Put(key, patternIndex.Value);
                 patterns.Add(AffixCondition.Compile(kind, strip, condition, line));
             }
 
-            int stripOrd = seenStrips[strip];
+            int? stripOrd = seenStrips.GetValueOrDefault(strip);
             if (stripOrd == null)
             {
                 stripOrd = seenStrips.Count;
-                seenStrips.Put(strip, stripOrd);
-                if (stripOrd > Character.MAX_VALUE)
+                seenStrips.Put(strip, stripOrd.Value);
+                if (stripOrd > char.MaxValue)
                 {
                     throw new NotSupportedException("Too many unique strips, please report this to dev@lucene.apache.org");
                 }
@@ -904,12 +917,12 @@ public class Dictionary
             affixData[dataStart + AFFIX_FLAG] = flag;
             affixData[dataStart + AFFIX_STRIP_ORD] = (char)(stripOrd.IntValue());
             // encode crossProduct into patternIndex
-            int patternOrd = patternIndex << 1 | (crossProduct ? 1 : 0);
+            int patternOrd = patternIndex.Value << 1 | (crossProduct ? 1 : 0);
             affixData[dataStart + AFFIX_CONDITION] = (char)(patternOrd);
             affixData[dataStart + AFFIX_APPEND] = (char)(appendFlagsOrd);
-            if (NeedsInputCleaning(affixArg))
+            if (NeedsInputCleaning(CharBuffer.Wrap(affixArg)))
             {
-                affixArg = CleanInput(affixArg, sb).ToString();
+                affixArg = CleanInput(CharBuffer.Wrap(affixArg), sb).ToString();
             }
 
             if (kind == SUFFIX)
@@ -939,7 +952,7 @@ public class Dictionary
 
     private ConvTable ParseConversions(LineNumberReader reader, int num)
     {
-        TreeMap<string, string> mappings = new TreeMap();
+        TreeMap<string, string> mappings = new TreeMap<string, string>();
         for (int i = 0; i < num; i++)
         {
             string[] parts = SplitBySpace(reader, reader.ReadLine(), 3);
@@ -961,7 +974,7 @@ public class Dictionary
     /// <summary>
     /// Parses the encoding and flag format specified in the provided InputStream
     /// </summary>
-    private void ReadConfig(System.IO.Stream stream, Charset streamCharset)
+    private void ReadConfig(System.IO.Stream stream, Encoding streamCharset)
     {
         LineNumberReader reader = new LineNumberReader(new System.IO.StreamReader(stream, streamCharset));
         string line;
@@ -1007,7 +1020,7 @@ public class Dictionary
     /// intact.
     /// </summary>
     /// <returns>{@code true} if the sequence matched and has been consumed.</returns>
-    private static bool MaybeConsume(System.IO.BufferedStream stream, byte[] bytes)
+    private static bool MaybeConsume(DummyBufferedStream stream, byte[] bytes)
     {
         stream.Mark(bytes.Length);
         foreach (byte b in bytes)
@@ -1031,11 +1044,11 @@ public class Dictionary
     /// </summary>
     /// <param name = "encoding">Encoding to retrieve the CharsetDecoder for</param>
     /// <returns>CharSetDecoder for the given encoding</returns>
-    private CharsetDecoder GetDecoder(string encoding)
+    private Encoding GetDecoder(string encoding)
     {
         if ("ISO8859-14".Equals(encoding))
         {
-            return new ISO8859_14Decoder();
+            return Encoding.GetEncoding("ISO-8859-14");
         }
 
         string canon = CHARSET_ALIASES[encoding];
@@ -1044,12 +1057,13 @@ public class Dictionary
             encoding = canon;
         }
 
-        return ReplacingDecoder(Charset.ForName(encoding));
+        return ReplacingDecoder(Encoding.GetEncoding(encoding));
     }
 
-    private static CharsetDecoder ReplacingDecoder(Charset charset)
+    private static Encoding ReplacingDecoder(Encoding charset)
     {
-        return charset.NewDecoder().OnMalformedInput(CodingErrorAction.REPLACE);
+        return Encoding.GetEncoding(charset.CodePage, EncoderFallback.ReplacementFallback, DecoderFallback.ExceptionFallback);
+        //return charset.NewDecoder().OnMalformedInput(CodingErrorAction.REPLACE);
     }
 
     /// <summary>
@@ -1059,7 +1073,7 @@ public class Dictionary
     /// <param name = "flagLine">Line containing the flag information</param>
     /// <returns>FlagParsingStrategy that handles parsing flags in the way specified in the FLAG
     ///     definition</returns>
-    internal static FlagParsingStrategy GetFlagParsingStrategy(string flagLine, Charset charset)
+    internal static FlagParsingStrategy GetFlagParsingStrategy(string flagLine, Encoding charset)
     {
         string[] parts = flagLine.Split("\\s+");
         if (parts.Length != 2)
@@ -1090,8 +1104,8 @@ public class Dictionary
     }
 
     // flag separator after escaping
-    private static readonly char FLAG_SEPARATOR = 0x1f;
-    private static readonly char MORPH_SEPARATOR = 0x1e; // separator for boundary of entry (may be followed by morph data)
+    private static readonly char FLAG_SEPARATOR = (char)0x1f;
+    private static readonly char MORPH_SEPARATOR = (char)0x1e; // separator for boundary of entry (may be followed by morph data)
     private string UnescapeEntry(string entry)
     {
         StringBuilder sb = new StringBuilder();
@@ -1099,7 +1113,7 @@ public class Dictionary
         for (int i = 0; i < end; i++)
         {
             char ch = entry.CharAt(i);
-            if (ch == '\\' && i + 1 < entry.Length())
+            if (ch == '\\' && i + 1 < entry.Length)
             {
                 sb.Append(entry.CharAt(i + 1));
                 i++;
@@ -1115,9 +1129,9 @@ public class Dictionary
         }
 
         sb.Append(MORPH_SEPARATOR);
-        if (end < entry.Length())
+        if (end < entry.Length)
         {
-            for (int i = end; i < entry.Length(); i++)
+            for (int i = end; i < entry.Length; i++)
             {
                 char c = entry.CharAt(i);
                 if (!ShouldSkipEscapedChar(c))
@@ -1140,12 +1154,12 @@ public class Dictionary
         int end = IndexOfSpaceOrTab(line, 0);
         if (end == -1)
         {
-            return line.Length();
+            return line.Length;
         }
 
-        while (end >= 0 && end < line.Length())
+        while (end >= 0 && end < line.Length)
         {
-            if (line.CharAt(end) == '\t' || end > 0 && end + 3 < line.Length() && Character.IsLetter(line.CharAt(end + 1)) && Character.IsLetter(line.CharAt(end + 2)) && line.CharAt(end + 3) == ':')
+            if (line.CharAt(end) == '\t' || end > 0 && end + 3 < line.Length && Character.IsLetter(line.CharAt(end + 1)) && Character.IsLetter(line.CharAt(end + 2)) && line.CharAt(end + 3) == ':')
             {
                 break;
             }
@@ -1155,7 +1169,7 @@ public class Dictionary
 
         if (end == -1)
         {
-            return line.Length();
+            return line.Length;
         }
 
         return end;
@@ -1175,12 +1189,12 @@ public class Dictionary
         }
     }
 
-    private void MergeDictionaries(IList<System.IO.Stream> dictionaries, CharsetDecoder decoder, EntryAccumulator acc)
+    private void MergeDictionaries(IList<System.IO.Stream> dictionaries, Encoding decoder, EntryAccumulator acc)
     {
         StringBuilder sb = new StringBuilder();
         foreach (System.IO.Stream dictionary in dictionaries)
         {
-            System.IO.StreamReader lines = new System.IO.StreamReader(new System.IO.StreamReader(dictionary, decoder));
+            System.IO.StreamReader lines = new System.IO.StreamReader(dictionary, decoder);
             // first line is number of entries (approximately, sometimes)
             lines.ReadLine();
             string line;
@@ -1220,12 +1234,12 @@ public class Dictionary
         int sep = flagSep < 0 ? morphSep : flagSep;
         if (sep == 0)
             return;
-        ICharSequence toWrite;
+        object toWrite;
         string beforeSep = line.Substring(0, sep);
-        if (NeedsInputCleaning(beforeSep))
+        if (NeedsInputCleaning(CharBuffer.Wrap(beforeSep)))
         {
-            CleanInput(beforeSep, reuse);
-            reuse.Append(line, sep, line.Length());
+            CleanInput(CharBuffer.Wrap(beforeSep), reuse);
+            reuse.Append(line, sep, line.Length);
             toWrite = reuse;
         }
         else
@@ -1234,9 +1248,9 @@ public class Dictionary
         }
 
         string written = toWrite.ToString();
-        sep = written.Length() - (line.Length() - sep);
+        sep = written.Length - (line.Length - sep);
         acc.AddEntry(written);
-        WordCase wordCase = WordCase.CaseOf(written, sep);
+        WordCase wordCase = WordCaseUtils.CaseOf(CharBuffer.Wrap(written), sep);
         if (wordCase == WordCase.MIXED || wordCase == WordCase.UPPER && flagSep > 0)
         {
             AddHiddenCapitalizedWord(reuse, acc, written.Substring(0, sep), written.Substring(sep));
@@ -1246,22 +1260,22 @@ public class Dictionary
     private void AddHiddenCapitalizedWord(StringBuilder reuse, EntryAccumulator acc, string word, string afterSep)
     {
         reuse.SetLength(0);
-        reuse.Append(Character.ToUpperCase(word.CharAt(0)));
-        for (int i = 1; i < word.Length(); i++)
+        reuse.Append(Char.ToUpper(word.CharAt(0)));
+        for (int i = 1; i < word.Length; i++)
         {
             reuse.Append(CaseFold(word.CharAt(i)));
         }
 
         reuse.Append(FLAG_SEPARATOR);
         reuse.Append(HIDDEN_FLAG);
-        reuse.Append(afterSep, afterSep.CharAt(0) == FLAG_SEPARATOR ? 1 : 0, afterSep.Length());
+        reuse.Append(afterSep, afterSep.CharAt(0) == FLAG_SEPARATOR ? 1 : 0, afterSep.Length);
         acc.AddEntry(reuse.ToString());
     }
 
     internal virtual string ToLowerCase(string word)
     {
-        char[] chars = new char[word.Length()];
-        for (int i = 0; i < word.Length(); i++)
+        char[] chars = new char[word.Length];
+        for (int i = 0; i < word.Length; i++)
         {
             chars[i] = CaseFold(word.CharAt(i));
         }
@@ -1271,9 +1285,9 @@ public class Dictionary
 
     internal virtual string ToTitleCase(string word)
     {
-        char[] chars = new char[word.Length()];
-        chars[0] = Character.ToUpperCase(word.CharAt(0));
-        for (int i = 1; i < word.Length(); i++)
+        char[] chars = new char[word.Length];
+        chars[0] = Char.ToUpper(word.CharAt(0));
+        for (int i = 1; i < word.Length; i++)
         {
             chars[i] = CaseFold(word.CharAt(i));
         }
@@ -1283,7 +1297,7 @@ public class Dictionary
 
     private WordStorage ReadSortedDictionaries(FlagEnumerator flags, EntrySupplier sorted)
     {
-        Dictionary<string, int> morphIndices = new Dictionary();
+        Dictionary<string, int> morphIndices = new Dictionary<string, int>();
         WordStorage.Builder builder = new WordStorage.Builder(sorted.WordCount(), HashFactor(), hasCustomMorphData, flags, AllNonSuggestibleFlags());
         while (true)
         {
@@ -1323,12 +1337,12 @@ public class Dictionary
             if (entry.IsEmpty())
                 continue;
             int morphDataID = 0;
-            if (end + 1 < line.Length())
+            if (end + 1 < line.Length)
             {
                 IList<string> morphFields = ReadMorphFields(entry, line.Substring(end + 1));
                 if (!morphFields.IsEmpty())
                 {
-                    morphFields.Sort(Comparator.NaturalOrder());
+                    morphFields.Sort(Comparator.NaturalOrder<string>());
                     morphDataID = AddMorphFields(morphIndices, String.Join(" ", morphFields));
                 }
             }
@@ -1341,6 +1355,11 @@ public class Dictionary
 
     private sealed class AnonymousWordStorage : WordStorage
     {
+
+        public AnonymousWordStorage(Builder builder):base(builder)
+        {
+        }
+
         internal override char CaseFold(char c)
         {
             return this.CaseFold(c);
@@ -1420,12 +1439,12 @@ public class Dictionary
             else
             {
                 if (morphFields == null)
-                    morphFields = new List(1);
+                    morphFields = new List<string>(1);
                 morphFields.Add(datum);
             }
         }
 
-        return morphFields == null ? Collections.EmptyList() : morphFields;
+        return morphFields == null ? Collections.EmptyList<string>() : morphFields;
     }
 
     private int AddMorphFields(Dictionary<string, int> indices, string morphFields)
@@ -1462,16 +1481,16 @@ public class Dictionary
         // when the ph: field ends with *, strip last character of pattern and replacement
         // e.g., "pretty ph:prity*" results in "prit->prett" replacement instead of "prity->pretty",
         // to get both prity->pretty and pritiest->prettiest suggestions.
-        if (pattern.EndsWith("*") && pattern.Length() > 2 && replacement.Length() > 1)
+        if (pattern.EndsWith("*") && pattern.Length > 2 && replacement.Length > 1)
         {
-            pattern = pattern.Substring(0, pattern.Length() - 2);
-            replacement = replacement.Substring(0, replacement.Length() - 1);
+            pattern = pattern.Substring(0, pattern.Length - 2);
+            replacement = replacement.Substring(0, replacement.Length - 1);
         }
 
         // capitalize lowercase pattern for capitalized words to support
         // good suggestions also for capitalized misspellings,
         // e.g. Wednesday ph:wendsay results in wendsay -> Wednesday and Wendsay -> Wednesday.
-        if (WordCase.CaseOf(word) == WordCase.TITLE && WordCase.CaseOf(pattern) == WordCase.LOWER)
+        if (WordCaseUtils.CaseOf(word) == WordCase.TITLE && WordCaseUtils.CaseOf(pattern) == WordCase.LOWER)
         {
             // add also lowercase word in the case of German or
             // Hungarian to support lowercase suggestions lowercased by
@@ -1519,7 +1538,7 @@ public class Dictionary
         {
             return aliases[id - 1];
         }
-        catch (IndexOutOfBoundsException ex)
+        catch (IndexOutOfRangeException ex)
         {
             throw new ArgumentException("Bad flag alias number:" + id, ex);
         }
@@ -1558,19 +1577,19 @@ public class Dictionary
 
         if (morphData.IsBlank())
         {
-            return Collections.EmptyList();
+            return Collections.EmptyList<string>();
         }
 
         IList<string> result = null;
         int start = 0;
-        for (int i = 0; i <= morphData.Length(); i++)
+        for (int i = 0; i <= morphData.Length; i++)
         {
-            if (i == morphData.Length() || Character.IsWhitespace(morphData.CharAt(i)))
+            if (i == morphData.Length || Char.IsWhiteSpace(morphData.CharAt(i)))
             {
                 if (i - start > 3 && Character.IsLetter(morphData.CharAt(start)) && Character.IsLetter(morphData.CharAt(start + 1)) && morphData.CharAt(start + 2) == ':')
                 {
                     if (result == null)
-                        result = new List();
+                        result = new List<string>();
                     result.Add(morphData.Substring(start, i));
                 }
 
@@ -1578,7 +1597,7 @@ public class Dictionary
             }
         }
 
-        return result == null ? List.Of() : result;
+        return result == null ? new List<string>() : result;
     }
 
     internal virtual bool HasFlag(IntsRef forms, char flag)
@@ -1642,7 +1661,7 @@ public class Dictionary
         /// <returns>a presentable sorted concatenation of {@link #printFlag} results</returns>
         internal virtual string PrintFlags(char[] encodedFlags)
         {
-            IList<string> printed = new List();
+            IList<string> printed = new List<string>();
             foreach (char c in encodedFlags)
             {
                 if (c >= DEFAULT_FLAGS)
@@ -1676,7 +1695,7 @@ public class Dictionary
 
         internal override string PrintFlag(char flag)
         {
-            return String.ValueOf(flag);
+            return Convert.ToString(flag);
         }
     }
 
@@ -1687,12 +1706,12 @@ public class Dictionary
     {
         internal override char[] ParseFlags(string rawFlags)
         {
-            return new string (rawFlags.GetBytes(DEFAULT_CHARSET), StandardCharsets.UTF_8).ToCharArray();
+            return Encoding.UTF8.GetString(DEFAULT_CHARSET.GetBytes(rawFlags)).ToArray();
         }
 
         internal override string PrintFlag(char flag)
         {
-            return String.ValueOf(flag);
+            return Convert.ToString(flag);
         }
 
         internal override char[] ParseUtfFlags(string flagsInUtf)
@@ -1711,14 +1730,14 @@ public class Dictionary
         {
             StringBuilder result = new StringBuilder();
             StringBuilder group = new StringBuilder();
-            for (int i = 0; i <= rawFlags.Length(); i++)
+            for (int i = 0; i <= rawFlags.Length; i++)
             {
-                if (i == rawFlags.Length() || rawFlags.CharAt(i) == ',')
+                if (i == rawFlags.Length || rawFlags.CharAt(i) == ',')
                 {
-                    if (group.Length() > 0)
+                    if (group.Length > 0)
                     {
                         // ignoring empty flags (this happens in danish, for example)
-                        int flag = int.Parse(group, 0, group.Length(), 10);
+                        int flag =  Convert.ToInt32(group.ToString(), 10);
                         if (flag >= DEFAULT_FLAGS)
                         {
                             // accept 0 due to https://github.com/hunspell/hunspell/issues/708
@@ -1740,7 +1759,7 @@ public class Dictionary
 
         internal override string PrintFlag(char flag)
         {
-            return String.ValueOf((int)(flag));
+            return Convert.ToString((int)(flag));
         }
     }
 
@@ -1752,12 +1771,12 @@ public class Dictionary
     {
         internal override char[] ParseFlags(string rawFlags)
         {
-            if (checkFlags && rawFlags.Length() % 2 == 1)
+            if (checkFlags && rawFlags.Length % 2 == 1)
             {
                 throw new ArgumentException("Invalid flags (should be even number of characters): " + rawFlags);
             }
 
-            char[] flags = new char[rawFlags.Length() / 2];
+            char[] flags = new char[rawFlags.Length / 2];
             for (int i = 0; i < flags.Length; i++)
             {
                 char f1 = rawFlags.CharAt(i * 2);
@@ -1793,7 +1812,7 @@ public class Dictionary
     {
         if (MayNeedInputCleaning())
         {
-            for (int i = 0; i < input.length(); i++)
+            for (int i = 0; i < input.Length; i++)
             {
                 char ch = input.CharAt(i);
                 if (ignore != null && DummyArrays.BinarySearch(ignore, ch) >= 0 || ignoreCase && CaseFold(ch) != ch || iconv != null && iconv.MightReplaceChar(ch))
@@ -1806,10 +1825,10 @@ public class Dictionary
         return false;
     }
 
-    internal virtual ICharSequence CleanInput(ICharSequence input, StringBuilder reuse)
+    internal virtual StringBuilder CleanInput(ICharSequence input, StringBuilder reuse)
     {
         reuse.SetLength(0);
-        for (int i = 0; i < input.length(); i++)
+        for (int i = 0; i < input.Length; i++)
         {
             char ch = input.CharAt(i);
             if (ignore != null && DummyArrays.BinarySearch(ignore, ch) >= 0)
@@ -1831,7 +1850,7 @@ public class Dictionary
             iconv.ApplyMappings(reuse);
             if (ignoreCase)
             {
-                for (int i = 0; i < reuse.Length(); i++)
+                for (int i = 0; i < reuse.Length; i++)
                 {
                     reuse.SetCharAt(i, CaseFold(reuse.CharAt(i)));
                 }
@@ -1875,12 +1894,12 @@ public class Dictionary
             }
             else
             {
-                return Character.ToLowerCase(c);
+                return Char.ToLower(c);
             }
         }
         else
         {
-            return Character.ToLowerCase(c);
+            return Char.ToLower(c);
         }
     }
 
@@ -1898,13 +1917,13 @@ public class Dictionary
     /// </summary>
     internal static System.IO.DirectoryInfo GetDefaultTempDir()
     {
-        string tmpDir = System.GetProperty("java.io.tmpdir");
+        string tmpDir = DummySystem.GetProperty("java.io.tmpdir");
         if (tmpDir == null)
         {
             throw new System.IO.IOException("No temporary path (java.io.tmpdir)?");
         }
 
-        System.IO.DirectoryInfo tmpPath = Paths[tmpDir];
+        System.IO.DirectoryInfo tmpPath = new DirectoryInfo(tmpDir);
         if (!Files.IsWritable(tmpPath))
         {
             throw new System.IO.IOException("Temporary path not present or writable?: " + tmpPath.ToAbsolutePath());
@@ -1918,10 +1937,10 @@ public class Dictionary
     /// </summary>
     internal class Breaks
     {
-        private static readonly HashSet<string> MINUS = Collections.Singleton("-");
+        private static readonly ISet<string> MINUS = Collections.Singleton("-");
         internal static readonly Breaks DEFAULT = new Breaks(MINUS, MINUS, MINUS);
         internal readonly string[] starting, ending, middle;
-        internal Breaks(Collection<string> starting, Collection<string> ending, Collection<string> middle)
+        internal Breaks(ICollection<string> starting, ICollection<string> ending, ICollection<string> middle)
         {
             this.starting = starting.ToArray<String[]>();
             this.ending = ending.ToArray<String[]>();

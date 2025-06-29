@@ -42,12 +42,16 @@ public class NGramTokenizer : Tokenizer
     private int lastNonTokenChar;
     // leading edges n-grams only
     private bool edgesOnly;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncAtt ;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly OffsetAttribute offsetAtt;
     internal NGramTokenizer(int minGram, int maxGram, bool edgesOnly)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         Init(minGram, maxGram, edgesOnly);
     }
 

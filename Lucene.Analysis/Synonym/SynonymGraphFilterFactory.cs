@@ -35,7 +35,7 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
     private readonly string format;
     private readonly bool expand;
     private readonly string analyzerName;
-    private readonly Dictionary<string, string> tokArgs = new Dictionary();
+    private readonly Dictionary<string, string> tokArgs = new Dictionary<string, string>();
     private SynonymMap map;
     public SynonymGraphFilterFactory(Dictionary<string, string> args) : base(args)
     {
@@ -53,12 +53,13 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
         if (tokenizerFactory != null)
         {
             tokArgs.Put("luceneMatchVersion", GetLuceneMatchVersion().ToString());
-            for (IEnumerator<string> itr = args.KeySet().GetEnumerator(); itr.HasNext();)
+            for (IEnumerator<string> itr = args.KeySet().GetEnumerator(); itr.MoveNext();)
             {
-                string key = itr.Next();
+                string key = itr.Current;
                 tokArgs.Put(key.ReplaceAll("^tokenizerFactory\\.", ""), args[key]);
-                itr.Remove();
+                //itr.Remove();
             }
+            args.Clear();
         }
 
         if (!args.IsEmpty())
@@ -142,22 +143,22 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
     /// </summary>
     protected virtual SynonymMap LoadSynonyms(ResourceLoader loader, string cname, bool dedup, Analyzer analyzer)
     {
-        CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
+        var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         SynonymMap.Parser parser;
-        Type clazz = loader.FindClass(cname, typeof(SynonymMap.Parser));
+        Type clazz = loader.FindClass<SynonymMap.Parser>(cname, typeof(SynonymMap.Parser));
         try
         {
-            parser = clazz.GetConstructor(typeof(bool), typeof(bool), typeof(Analyzer)).NewInstance(dedup, expand, analyzer);
+            parser = clazz.GetConstructor(typeof(bool), typeof(bool), typeof(Analyzer)).NewInstance<SynonymMap.Parser>(dedup, expand, analyzer);
         }
         catch (Exception e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(Exception), e);
         }
 
         IList<string> files = SplitFileNames(synonyms);
         foreach (string file in files)
         {
-            decoder.Reset();
+            //decoder.Reset();
             parser.Parse(new System.IO.StreamReader(loader.OpenResource(file), decoder));
         }
 
@@ -167,7 +168,7 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
     // (there are no tests for this functionality)
     private TokenizerFactory LoadTokenizerFactory(ResourceLoader loader, string cname)
     {
-        Type clazz = loader.FindClass(cname, typeof(TokenizerFactory));
+        Type clazz = loader.FindClass<TokenizerFactory>(cname, typeof(TokenizerFactory));
         try
         {
             TokenizerFactory tokFactory = clazz.GetConstructor(typeof(Dictionary)).NewInstance(tokArgs);
@@ -180,13 +181,13 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
         }
         catch (Exception e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(Exception), e);
         }
     }
 
     private Analyzer LoadAnalyzer(ResourceLoader loader, string cname)
     {
-        Type clazz = loader.FindClass(cname, typeof(Analyzer));
+        Type clazz = loader.FindClass<Analyzer>(cname, typeof(Analyzer));
         try
         {
             Analyzer analyzer = clazz.GetConstructor().NewInstance();
@@ -199,7 +200,7 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
         }
         catch (Exception e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(Exception), e);
         }
     }
 }

@@ -78,6 +78,7 @@ internal class SpanishLightStemmer
 
                 if (s[len - 2] == 'o' || s[len - 2] == 'a' || s[len - 2] == 'e')
                     return len - 2;
+                break;
         }
 
         return len;

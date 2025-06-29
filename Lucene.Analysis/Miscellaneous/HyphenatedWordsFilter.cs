@@ -26,8 +26,8 @@ namespace Lucene.Analysis.Miscellaneous;
 [IgnoreRandomChains(reason: "TODO: doesn't handle graph inputs (or even look at positionIncrement)")]
 public sealed class HyphenatedWordsFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAttribute = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly OffsetAttribute offsetAttribute;
     private readonly StringBuilder hyphenated = new StringBuilder();
     private State savedState;
     private bool exhausted = false;
@@ -38,6 +38,8 @@ public sealed class HyphenatedWordsFilter : TokenFilter
     /// <param name = "in">TokenStream that will be filtered</param>
     public HyphenatedWordsFilter(TokenStream @in) : base(@in)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     public override bool IncrementToken()
@@ -45,7 +47,7 @@ public sealed class HyphenatedWordsFilter : TokenFilter
         while (!exhausted && input.IncrementToken())
         {
             char[] term = termAttribute.Buffer();
-            int termLength = termAttribute.length();
+            int termLength = termAttribute.Length;
             lastEndOffset = offsetAttribute.EndOffset();
             if (termLength > 0 && term[termLength - 1] == '-')
             {
@@ -102,8 +104,8 @@ public sealed class HyphenatedWordsFilter : TokenFilter
         RestoreState(savedState);
         savedState = null;
         char[] term = termAttribute.Buffer();
-        int length = hyphenated.Length();
-        if (length > termAttribute.length())
+        int length = hyphenated.Length;
+        if (length > termAttribute.Length)
         {
             term = termAttribute.ResizeBuffer(length);
         }

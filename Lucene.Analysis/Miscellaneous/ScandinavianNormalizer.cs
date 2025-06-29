@@ -28,7 +28,7 @@ public sealed class ScandinavianNormalizer
     /// Danish and Swedish.
     /// </summary>
     /// <param name = "foldings">a Set of Foldings to apply (i.e. AE, OE, AA, AO, OO)</param>
-    public ScandinavianNormalizer(HashSet<Foldings> foldings)
+    public ScandinavianNormalizer(ISet<Foldings> foldings)
     {
         this.foldings = foldings;
     }
@@ -45,8 +45,8 @@ public sealed class ScandinavianNormalizer
         OO
     }
 
-    private readonly HashSet<Foldings> foldings;
-    public static readonly HashSet<Foldings> ALL_FOLDINGS = Collections.UnmodifiableSet(EnumSet.AllOf(typeof(Foldings)));
+    private readonly ISet<Foldings> foldings;
+    public static readonly ISet<Foldings> ALL_FOLDINGS = Collections.UnmodifiableSet(EnumSet<Foldings>.AllOf(typeof(Foldings)));
     // Å
     internal static readonly char AA = 'Å';
     // å

@@ -1,27 +1,28 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -29,11 +30,11 @@ namespace Lucene.Analysis.Synonym;
 public sealed class SynonymGraphFilter : TokenFilter
 {
     public static readonly string TYPE_SYNONYM = "SYNONYM";
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly TypeAttribute typeAtt;
+    private readonly OffsetAttribute offsetAtt;
     private readonly SynonymMap synonyms;
     private readonly bool ignoreCase;
     private readonly FST<BytesRef> fst;
@@ -42,7 +43,7 @@ public sealed class SynonymGraphFilter : TokenFilter
     private readonly ByteArrayDataInput bytesReader = new ByteArrayDataInput();
     private readonly BytesRef scratchBytes = new BytesRef();
     private readonly CharsRefBuilder scratchChars = new CharsRefBuilder();
-    private readonly LinkedList<BufferedOutputToken> outputBuffer = new LinkedList();
+    private readonly LinkedList<BufferedOutputToken> outputBuffer = new LinkedList<BufferedOutputToken>();
     private int nextNodeOut;
     private int lastNodeOut;
     private int maxLookaheadUsed;
@@ -98,6 +99,11 @@ public sealed class SynonymGraphFilter : TokenFilter
     ///     create the {@link SynonymMap}</param>
     public SynonymGraphFilter(TokenStream input, SynonymMap synonyms, bool ignoreCase) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         this.synonyms = synonyms;
         this.fst = synonyms.fst;
         if (fst == null)
@@ -106,7 +112,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         }
 
         this.fstReader = fst.GetBytesReader();
-        scratchArc = new FST.Arc();
+        scratchArc = new FST.Arc<BytesRef>();
         this.ignoreCase = ignoreCase;
     }
 
@@ -259,7 +265,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                         // System.out.println("    input.incrToken");
                         liveToken = true;
                         buffer = termAtt.Buffer();
-                        bufferLen = termAtt.length();
+                        bufferLen = termAtt.Length;
                         if (matchStartOffset == -1)
                         {
                             matchStartOffset = offsetAtt.StartOffset();
@@ -284,7 +290,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                 while (bufUpto < bufferLen)
                 {
                     int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
-                    if (fst.FindTargetArc(ignoreCase ? Character.ToLowerCase(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
+                    if (fst.FindTargetArc(ignoreCase ? Character.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
                     {
                         break;
                     }
@@ -388,14 +394,14 @@ public sealed class SynonymGraphFilter : TokenFilter
         int count = code >>> 1;
         // TODO: we could encode this instead into the FST:
         // 1st pass: count how many new nodes we need
-        IList<IList<string>> paths = new List();
+        IList<IList<string>> paths = new List<IList<string>>();
         for (int outputIDX = 0; outputIDX < count; outputIDX++)
         {
             int wordID = bytesReader.ReadVInt();
             synonyms.words.Get(wordID, scratchBytes);
             scratchChars.CopyUTF8Bytes(scratchBytes);
             int lastStart = 0;
-            IList<string> path = new List();
+            IList<string> path = new List<string>();
             paths.Add(path);
             int chEnd = scratchChars.Length();
             for (int chUpto = 0; chUpto <= chEnd; chUpto++)
@@ -460,7 +466,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             IList<string> path = paths[pathID];
             if (path.Count > 1)
             {
-                int lastNode = outputBuffer[pathID].endNode;
+                int lastNode = outputBuffer.ElementAt(pathID).endNode;
                 for (int i = 1; i < path.Count - 1; i++)
                 {
                     outputBuffer.Add(new BufferedOutputToken(null, path[i], lastNode, lastNode + 1));
@@ -474,11 +480,11 @@ public sealed class SynonymGraphFilter : TokenFilter
         if (keepOrig && matchInputLength > 1)
         {
             // Do full "side path" with the original tokens:
-            int lastNode = outputBuffer[paths.Count].endNode;
+            int lastNode = outputBuffer.ElementAt(paths.Count).endNode;
             for (int i = 1; i < matchInputLength - 1; i++)
             {
-                BufferedInputToken token = lookahead[lookaheadNextRead + i];
-                outputBuffer.Add(new BufferedOutputToken(token.state, token.term.ToString(), lastNode, lastNode + 1));
+                BufferedInputToken subtoken = lookahead[lookaheadNextRead + i];
+                outputBuffer.Add(new BufferedOutputToken(subtoken.state, subtoken.term.ToString(), lastNode, lastNode + 1));
                 lastNode++;
             }
 

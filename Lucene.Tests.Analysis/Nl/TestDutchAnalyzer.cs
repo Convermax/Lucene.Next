@@ -148,7 +148,7 @@ public class TestDutchAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestEmptyStemDictionary()
     {
-        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EMPTY_SET, CharArraySet.EMPTY_SET, CharArrayMap.EmptyMap());
+        DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EMPTY_SET, CharArraySet.EMPTY_SET, CharArrayMap<string>.EmptyMap<string>());
         CheckOneTerm(a, "fiets", "fiet");
         a.Dispose();
     }

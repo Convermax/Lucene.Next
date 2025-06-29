@@ -22,19 +22,20 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Diagnostics.SymbolStore;
 
 namespace Lucene.Analysis.Hunspell;
 public class Suggester
 {
     private readonly Dictionary dictionary;
     private readonly SuggestibleEntryCache suggestibleCache;
-    private readonly FragmentChecker fragmentChecker;
+    private readonly FragmentChecker.FragmentChecker fragmentChecker;
     private readonly bool proceedPastRep;
     public Suggester(Dictionary dictionary) : this(dictionary, null, FragmentChecker.EVERYTHING_POSSIBLE, false)
     {
     }
 
-    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, FragmentChecker checker, bool proceedPastRep)
+    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, FragmentChecker.FragmentChecker checker, bool proceedPastRep)
     {
         this.dictionary = dictionary;
         this.suggestibleCache = suggestibleCache;
@@ -57,7 +58,7 @@ public class Suggester
     /// Returns a copy of this suggester instance with {@link FragmentChecker} hint that can improve
     /// the performance of the "Modification" phase performance.
     /// </summary>
-    public virtual Suggester WithFragmentChecker(FragmentChecker checker)
+    public virtual Suggester WithFragmentChecker(FragmentChecker.FragmentChecker checker)
     {
         return new Suggester(dictionary, suggestibleCache, checker, proceedPastRep);
     }
@@ -81,7 +82,7 @@ public class Suggester
     ///     generation by throwing an exception</param>
     public virtual IList<string> SuggestNoTimeout(string word, Runnable checkCanceled)
     {
-        LinkedHashSet<Suggestion> suggestions = new LinkedHashSet();
+        LinkedHashSet<Suggestion> suggestions = new LinkedHashSet<Suggestion>();
         return Suggest(word, suggestions, HandleCustomTimeoutException(checkCanceled, suggestions));
     }
 
@@ -91,7 +92,7 @@ public class Suggester
         {
             try
             {
-                checkCanceled.Run();
+                checkCanceled();
             }
             catch (SuggestionTimeoutException e)
             {
@@ -117,23 +118,23 @@ public class Suggester
     ///     point</exception>
     public virtual IList<string> SuggestWithTimeout(string word, long timeLimitMs, Runnable checkCanceled)
     {
-        LinkedHashSet<Suggestion> suggestions = new LinkedHashSet();
+        LinkedHashSet<Suggestion> suggestions = new LinkedHashSet<Suggestion>();
         Runnable checkTime = CheckTimeLimit(word, suggestions, timeLimitMs, checkCanceled);
         return Suggest(word, suggestions, HandleCustomTimeoutException(checkTime, suggestions));
     }
 
     private IList<string> Suggest(string word, LinkedHashSet<Suggestion> suggestions, Runnable checkCanceled)
     {
-        checkCanceled.Run();
-        if (word.Length() >= 100)
-            return Collections.EmptyList();
-        if (dictionary.NeedsInputCleaning(word))
+        checkCanceled();
+        if (word.Length >= 100)
+            return Collections.EmptyList<string>();
+        if (dictionary.NeedsInputCleaning(CharBuffer.Wrap(word)))
         {
-            word = dictionary.CleanInput(word, new StringBuilder()).ToString();
+            word = dictionary.CleanInput(CharBuffer.Wrap(word), new StringBuilder()).ToString();
         }
 
         Hunspell suggestionSpeller = new AnonymousHunspell(dictionary, NO_TIMEOUT, checkCanceled);
-        WordCase wordCase = WordCase.CaseOf(word);
+        WordCase wordCase = WordCaseUtils.CaseOf(word);
         if (dictionary.forceUCase != FLAG_UNSET && wordCase == WordCase.LOWER)
         {
             string title = dictionary.ToTitleCase(word);
@@ -169,13 +170,18 @@ public class Suggester
         // Cache for expensive "findStem" requests issued when trying to split a compound word.
         // The suggestion algorithm issues many of them, often with the same text.
         // The cache can be large, but will be GC-ed after the "suggest" call.
-        internal readonly Dictionary<string, Optional<Root<CharsRef>>> compoundCache = new Dictionary();
+        internal readonly Dictionary<string, Optional<Root<CharsRef>>> compoundCache = new Dictionary<string, Optional<Root<CharsRef>>>();
+
+        public AnonymousHunspell(Dictionary dictionary, TimeoutPolicy policy, Runnable checkCanceled) : base(dictionary, policy, checkCanceled)
+        {
+        }
+
         internal override bool AcceptsStem(int formID)
         {
             return !dictionary.HasFlag(formID, dictionary.noSuggest) && !dictionary.HasFlag(formID, dictionary.subStandard);
         }
 
-        internal override Root<CharsRef> FindStem(char[] chars, int offset, int length, WordCase originalCase, WordContext context)
+        internal override Root<CharsRef> FindStem(char[] chars, int offset, int length, WordCase? originalCase, WordContext context)
         {
             if (context == COMPOUND_BEGIN && originalCase == null)
             {
@@ -188,16 +194,16 @@ public class Suggester
 
     private Runnable CheckTimeLimit(string word, HashSet<Suggestion> suggestions, long timeLimitMs, Runnable checkCanceled)
     {
-        return new AnonymousRunnable(timeLimitMs, checkCanceled, word, suggestions);
+        return new AnonymousRunnable(this, timeLimitMs, checkCanceled, word, suggestions).Run;
     }
 
     private sealed class AnonymousRunnable/* : Runnable*/
     {
-        internal readonly long deadline = DummySystem.NanoTime() + TimeUnit.MILLISECONDS.ToNanos(timeLimitMs);
+        internal readonly long deadline;
         internal int invocationCounter = 100;
         public void Run()
         {
-            checkCanceled.Run();
+            checkCanceled();
             if (--invocationCounter <= 0)
             {
                 if (DummySystem.NanoTime() - deadline > 0)
@@ -212,15 +218,18 @@ public class Suggester
         private void Stop()
         {
             string message = "Time limit of " + timeLimitMs + "ms exceeded for " + word;
-            throw new SuggestionTimeoutException(message, Postprocess(suggestions));
+            throw new SuggestionTimeoutException(message, this.pclass.Postprocess(suggestions));
         }
 
+        private readonly Suggester pclass;
         private readonly long timeLimitMs;
         private readonly Runnable checkCanceled;
         private readonly string word;
         private readonly HashSet<Suggestion> suggestions;
-        public AnonymousRunnable(long timeLimitMs, Runnable checkCanceled, string word, HashSet<Suggestion> suggestions)
+        public AnonymousRunnable(Suggester pclass, long timeLimitMs, Runnable checkCanceled, string word, HashSet<Suggestion> suggestions)
         {
+            deadline = DummySystem.NanoTime() + TimeUnit.MILLISECONDS.ToNanos(timeLimitMs);
+            this.pclass = pclass;
             this.timeLimitMs = timeLimitMs;
             this.checkCanceled = checkCanceled;
             this.word = word;
@@ -228,21 +237,21 @@ public class Suggester
         }
     }
 
-    private IList<string> Postprocess(Collection<Suggestion> suggestions)
+    private IList<string> Postprocess(ICollection<Suggestion> suggestions)
     {
         return suggestions.Stream().FlatMap(((s) => DummyArrays.Stream(s.result))).Distinct().ToList();
     }
 
     private IList<string> ModifyChunksBetweenDashes(string word, Hunspell speller, Runnable checkCanceled)
     {
-        IList<string> result = new List();
+        IList<string> result = new List<string>();
         int chunkStart = 0;
-        while (chunkStart < word.Length())
+        while (chunkStart < word.Length)
         {
             int chunkEnd = word.IndexOf('-', chunkStart);
             if (chunkEnd < 0)
             {
-                chunkEnd = word.Length();
+                chunkEnd = word.Length;
             }
 
             if (chunkEnd > chunkStart)

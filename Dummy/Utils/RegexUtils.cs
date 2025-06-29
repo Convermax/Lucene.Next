@@ -14,6 +14,14 @@ public static class RegexUtils
     {
         return new Matcher(regex, val);
     }
+    public static Matcher Matcher(this Regex regex, StringBuilder val)
+    {
+        return new Matcher(regex, val.ToString());
+    }
+    public static Matcher Matcher(this Regex regex, ICharSequence val)
+    {
+        return new Matcher(regex, val.ToString());
+    }
     public static bool Matches(this string val, string regex)
     {
         return new Regex(regex).IsMatch(val);

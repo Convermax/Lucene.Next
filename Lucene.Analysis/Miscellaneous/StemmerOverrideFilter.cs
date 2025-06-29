@@ -27,10 +27,10 @@ namespace Lucene.Analysis.Miscellaneous;
 public sealed class StemmerOverrideFilter : TokenFilter
 {
     private readonly StemmerOverrideMap stemmerOverrideMap;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAtt = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAtt;
     private readonly FST.BytesReader fstReader;
-    private readonly FST.Arc<BytesRef> scratchArc = new FST.Arc();
+    private readonly FST.Arc<BytesRef> scratchArc = new FST.Arc<BytesRef>();
     private char[] spare = new char[0];
     /// <summary>
     /// Create a new StemmerOverrideFilter, performing dictionary-based stemming with the provided
@@ -41,6 +41,8 @@ public sealed class StemmerOverrideFilter : TokenFilter
     /// </summary>
     public StemmerOverrideFilter(TokenStream input, StemmerOverrideMap stemmerOverrideMap) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         this.stemmerOverrideMap = stemmerOverrideMap;
         fstReader = stemmerOverrideMap.GetBytesReader();
     }
@@ -58,7 +60,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
             if (!keywordAtt.IsKeyword())
             {
                 // don't muck with already-keyworded terms
-                BytesRef stem = stemmerOverrideMap.Get(termAtt.Buffer(), termAtt.length(), scratchArc, fstReader);
+                BytesRef stem = stemmerOverrideMap.Get(termAtt.Buffer(), termAtt.Length, scratchArc, fstReader);
                 if (stem != null)
                 {
                     spare = ArrayUtil.Grow(termAtt.Buffer(), stem.length);
@@ -133,7 +135,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
             while (bufUpto < bufferLen)
             {
                 int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
-                if (fst.FindTargetArc(ignoreCase ? Character.ToLowerCase(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
+                if (fst.FindTargetArc(ignoreCase ? Character.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
                 {
                     return null;
                 }
@@ -158,7 +160,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
     {
         private readonly BytesRefHash hash = new BytesRefHash();
         private readonly BytesRefBuilder spare = new BytesRefBuilder();
-        private readonly List<ICharSequence> outputValues = new List();
+        private readonly List<ICharSequence> outputValues = new List<ICharSequence>();
         private readonly bool ignoreCase;
         private readonly CharsRefBuilder charsSpare = new CharsRefBuilder();
         /// <summary>
@@ -186,7 +188,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         ///     <code>true</code>.</returns>
         public virtual bool Add(ICharSequence input, ICharSequence output)
         {
-            int length = input.length();
+            int length = input.Length;
             if (ignoreCase)
             {
                 // convert on the fly to lowercase
@@ -194,7 +196,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
                 char[] buffer = charsSpare.Chars();
                 for (int i = 0; i < length;)
                 {
-                    i += Character.ToChars(Character.ToLowerCase(Character.CodePointAt(input, i)), buffer, i);
+                    i += Character.ToChars(Character.ToLower(Character.CodePointAt(input, i)), buffer, i);
                 }
 
                 spare.CopyChars(buffer, 0, length);
@@ -212,7 +214,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
 
             return false;
         }
-
+        
         /// <summary>
         /// Returns an {@link StemmerOverrideMap} to be used with the {@link StemmerOverrideFilter}
         /// </summary>
@@ -221,10 +223,10 @@ public sealed class StemmerOverrideFilter : TokenFilter
         public virtual StemmerOverrideMap Build()
         {
             ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE4, outputs).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE4, outputs).Build();
             int[] sort = hash.Sort();
             IntsRefBuilder intsSpare = new IntsRefBuilder();
-            int size = hash.Count();
+            int size = hash.Size();
             BytesRef spare = new BytesRef();
             for (int i = 0; i < size; i++)
             {

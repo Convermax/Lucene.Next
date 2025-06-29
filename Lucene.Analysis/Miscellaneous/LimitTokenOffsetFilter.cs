@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class LimitTokenOffsetFilter : TokenFilter
 {
-    private readonly OffsetAttribute offsetAttrib = AddAttribute(typeof(OffsetAttribute));
+    private readonly OffsetAttribute offsetAttrib;
     private int maxStartOffset;
     private readonly bool consumeAllTokens;
     // some day we may limit by end offset too but no need right now
@@ -36,6 +36,7 @@ public sealed class LimitTokenOffsetFilter : TokenFilter
     /// <param name = "maxStartOffset">the maximum start offset allowed</param>
     public LimitTokenOffsetFilter(TokenStream input, int maxStartOffset) : this(input, maxStartOffset, false)
     {
+        offsetAttrib = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     public LimitTokenOffsetFilter(TokenStream input, int maxStartOffset, bool consumeAllTokens) : base(input)

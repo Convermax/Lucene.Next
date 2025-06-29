@@ -26,19 +26,19 @@ public class TestMappingCharFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestParseString()
     {
         MappingCharFilterFactory f = (MappingCharFilterFactory)(CharFilterFactory("Mapping"));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             f.ParseString("\\");
         }));
         AssertEquals("unexpected escaped characters", "\\\"\n\t\r\b\f", f.ParseString("\\\\\\\"\\n\\t\\r\\b\\f"));
         AssertEquals("unexpected escaped characters", "A", f.ParseString("\\u0041"));
         AssertEquals("unexpected escaped characters", "AB", f.ParseString("\\u0041\\u0042"));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             f.ParseString("\\u000");
         }));
         // invalid hex number
-        ExpectThrows(typeof(NumberFormatException), (() =>
+        ExpectThrows<NumberFormatException>(typeof(NumberFormatException), (() =>
         {
             f.ParseString("\\u123x");
         }));
@@ -49,7 +49,7 @@ public class TestMappingCharFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             CharFilterFactory("Mapping", "bogusArg", "bogusValue");
         }));

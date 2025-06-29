@@ -37,7 +37,7 @@ public class TestPatternTypingFilter : BaseTokenStreamTestCase
         Token tokenB2 = new Token("401k", 21, 24);
         TokenStream ts = new CannedTokenStream(tokenA1, tokenA2, tokenA3, tokenB1, tokenB2);
         // 2 ^(\d+)\(?([a-z])\)?$ ::: legal2_$1_$2
-        ts = new PatternTypingFilter(ts, new PatternTypingRule(Pattern.Compile("^(\\d+)\\(?([a-z])\\)?$"), 2, "legal2_$1_$2"));
+        ts = new PatternTypingFilter(ts, new PatternTypingRule(new Regex("^(\\d+)\\(?([a-z])\\)?$", RegexOptions.Compiled), 2, "legal2_$1_$2"));
         AssertTokenStreamContents(ts, new string[] { "One", "401(k)", "two", "three", "401k" }, null, null, new string[] { "word", "legal2_401_k", "word", "word", "legal2_401_k" }, null, null, null, null, null, false, null, new int[] { 0, 2, 0, 0, 2 });
     }
 
@@ -48,8 +48,8 @@ public class TestPatternTypingFilter : BaseTokenStreamTestCase
         Token tokenB1 = new Token("4-2", 15, 19);
         TokenStream ts = new CannedTokenStream(tokenA1, tokenA3, tokenB1);
         // 2 ^(\d+)\(?([a-z])\)?$ ::: legal2_$1_$2
-        PatternTypingRule p1 = new PatternTypingRule(Pattern.Compile("^(\\d+)-(\\d+)$"), 6, "$1_hnum_$2");
-        PatternTypingRule p2 = new PatternTypingRule(Pattern.Compile("^(\\w+)-(\\w+)$"), 2, "$1_hword_$2");
+        PatternTypingRule p1 = new PatternTypingRule(new Regex("^(\\d+)-(\\d+)$", RegexOptions.Compiled), 6, "$1_hnum_$2");
+        PatternTypingRule p2 = new PatternTypingRule(new Regex("^(\\w+)-(\\w+)$", RegexOptions.Compiled), 2, "$1_hword_$2");
         // 101
         ts = new PatternTypingFilter(ts, p1, p2);
         AssertTokenStreamContents(ts, new string[] { "One", "forty-two", "4-2" }, null, null, new string[] { "word", "forty_hword_two", "4_hnum_2" }, null, null, null, null, null, false, null, new int[] { 0, 2, 6 });

@@ -1,7 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Util;
-using Org.Tartarus.Snowball;
+using Snowball;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -67,7 +67,7 @@ public class SnowballPorterFilterFactory : TokenFilterFactory, ResourceLoaderAwa
     public virtual void Inform(ResourceLoader loader)
     {
         string className = "org.tartarus.snowball.ext." + language + "Stemmer";
-        stemClass = loader.NewInstance(className, typeof(SnowballStemmer)).GetType();
+        stemClass = loader.NewInstance<global::Snowball.Stemmer>(className, typeof(global::Snowball.Stemmer)).GetType();
         if (wordFiles != null)
         {
             protectedWords = GetWordSet(loader, wordFiles, false);
@@ -76,10 +76,10 @@ public class SnowballPorterFilterFactory : TokenFilterFactory, ResourceLoaderAwa
 
     public override TokenFilter Create(TokenStream input)
     {
-        SnowballStemmer program;
+        global::Snowball.Stemmer program;
         try
         {
-            program = stemClass.GetConstructor().NewInstance();
+            program = stemClass.GetConstructor().NewInstance<global::Snowball.Stemmer>();
         }
         catch (Exception e)
         {

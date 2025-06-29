@@ -30,11 +30,11 @@ public sealed class CommonGramsFilter : TokenFilter
     private static readonly char SEPARATOR = '_';
     private readonly CharArraySet commonWords;
     private readonly StringBuilder buffer = new StringBuilder();
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAttribute = AddAttribute(typeof(OffsetAttribute));
-    private readonly TypeAttribute typeAttribute = AddAttribute(typeof(TypeAttribute));
-    private readonly PositionIncrementAttribute posIncAttribute = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAttribute = AddAttribute(typeof(PositionLengthAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly OffsetAttribute offsetAttribute;
+    private readonly TypeAttribute typeAttribute;
+    private readonly PositionIncrementAttribute posIncAttribute;
+    private readonly PositionLengthAttribute posLenAttribute;
     private int lastStartOffset;
     private bool lastWasCommon;
     private State savedState;
@@ -48,6 +48,11 @@ public sealed class CommonGramsFilter : TokenFilter
     public CommonGramsFilter(TokenStream input, CharArraySet commonWords) : base(input)
     {
         this.commonWords = commonWords;
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
     }
 
     /// <summary>
@@ -82,7 +87,7 @@ public sealed class CommonGramsFilter : TokenFilter
          * When valid, the buffer always contains at least the separator.
          * If it's empty, there is nothing before this stopword.
          */
-        if (lastWasCommon || (IsCommon() && buffer.Length() > 0))
+        if (lastWasCommon || (IsCommon() && buffer.Length > 0))
         {
             savedState = CaptureState();
             GramToken();
@@ -107,7 +112,7 @@ public sealed class CommonGramsFilter : TokenFilter
     /// <returns>{@code true} if the current token is a common term, {@code false} otherwise</returns>
     private bool IsCommon()
     {
-        return commonWords != null && commonWords.Contains(termAttribute.Buffer(), 0, termAttribute.length());
+        return commonWords != null && commonWords.Contains(termAttribute.Buffer(), 0, termAttribute.Length);
     }
 
     /// <summary>
@@ -116,7 +121,7 @@ public sealed class CommonGramsFilter : TokenFilter
     private void SaveTermBuffer()
     {
         buffer.SetLength(0);
-        buffer.Append(termAttribute.Buffer(), 0, termAttribute.length());
+        buffer.Append(termAttribute.Buffer(), 0, termAttribute.Length);
         buffer.Append(SEPARATOR);
         lastStartOffset = offsetAttribute.StartOffset();
         lastWasCommon = IsCommon();
@@ -127,10 +132,10 @@ public sealed class CommonGramsFilter : TokenFilter
     /// </summary>
     private void GramToken()
     {
-        buffer.Append(termAttribute.Buffer(), 0, termAttribute.length());
+        buffer.Append(termAttribute.Buffer(), 0, termAttribute.Length);
         int endOffset = offsetAttribute.EndOffset();
         ClearAttributes();
-        int length = buffer.Length();
+        int length = buffer.Length;
         char[] termText = termAttribute.Buffer();
         if (length > termText.Length)
         {

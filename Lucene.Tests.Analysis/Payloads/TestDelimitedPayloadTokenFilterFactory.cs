@@ -34,7 +34,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute(typeof(PayloadAttribute));
+            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
             AssertNotNull(payAttr);
             byte[] payData = payAttr.GetPayload().bytes;
             AssertNotNull(payData);
@@ -55,7 +55,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute(typeof(PayloadAttribute));
+            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
             AssertNotNull(payAttr);
             byte[] payData = payAttr.GetPayload().bytes;
             AssertNotNull(payData);
@@ -72,7 +72,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("DelimitedPayload", "encoder", "float", "bogusArg", "bogusValue");
         }));

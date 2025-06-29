@@ -35,55 +35,55 @@ public class TestWord2VecSynonymFilterFactory : BaseTokenStreamFactoryTestCase
         AssertNotEquals(null, synonymProvider);
     }
 
-    [Test]
+    [Fact]
     public virtual void MissingRequiredArgument_shouldThrowException()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory(FACTORY_NAME, "format", "dl4j", "minAcceptedSimilarity", "0.7", "maxSynonymsPerTerm", "10");
         }));
         AssertTrue(expected.GetMessage().Contains("Configuration Error: missing parameter 'model'"));
     }
 
-    [Test]
+    [Fact]
     public virtual void UnsupportedModelFormat_shouldThrowException()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory(FACTORY_NAME, "model", WORD2VEC_MODEL_FILE, "format", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Model format 'BOGUSVALUE' not supported"));
     }
 
-    [Test]
+    [Fact]
     public virtual void BogusArgument_shouldThrowException()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory(FACTORY_NAME, "model", WORD2VEC_MODEL_FILE, "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 
-    [Test]
+    [Fact]
     public virtual void IllegalArguments_shouldThrowException()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory(FACTORY_NAME, "model", WORD2VEC_MODEL_FILE, "minAcceptedSimilarity", "2", "maxSynonymsPerTerm", "10");
         }));
         AssertTrue(expected.GetMessage().Contains("minAcceptedSimilarity must be in the range (0, 1]. Found: 2"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory(FACTORY_NAME, "model", WORD2VEC_MODEL_FILE, "minAcceptedSimilarity", "0", "maxSynonymsPerTerm", "10");
         }));
         AssertTrue(expected.GetMessage().Contains("minAcceptedSimilarity must be in the range (0, 1]. Found: 0"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory(FACTORY_NAME, "model", WORD2VEC_MODEL_FILE, "minAcceptedSimilarity", "0.7", "maxSynonymsPerTerm", "-1");
         }));
         AssertTrue(expected.GetMessage().Contains("maxSynonymsPerTerm must be a positive integer greater than 0. Found: -1"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory(FACTORY_NAME, "model", WORD2VEC_MODEL_FILE, "minAcceptedSimilarity", "0.7", "maxSynonymsPerTerm", "0");
         }));

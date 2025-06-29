@@ -55,13 +55,13 @@ public class TestSpellChecking : LuceneTestCase
     {
         DoTest("rep");
         //noinspection DataFlowIssue
-        System.IO.DirectoryInfo aff = Path.Of(GetType().GetResource("rep.aff").ToURI());
+        System.IO.DirectoryInfo aff = new DirectoryInfo(GetType().GetResource("rep.aff").ToString());
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
         Suggester suggester = new Suggester(dictionary);
-        AssertEquals(List.Of("auto's"), suggester.SuggestNoTimeout("autos", (() =>
+        AssertEquals(new List<string> { "auto's" }, suggester.SuggestNoTimeout("autos", (() =>
         {
         })));
-        AssertEquals(List.Of("auto's", "auto"), suggester.ProceedPastRep().SuggestNoTimeout("autos", (() =>
+        AssertEquals(new List<string> { "auto's", "auto" }, suggester.ProceedPastRep().SuggestNoTimeout("autos", (() =>
         {
         })));
     }
@@ -304,26 +304,26 @@ public class TestSpellChecking : LuceneTestCase
     protected virtual void DoTest(string name)
     {
         //noinspection ConstantConditions
-        CheckSpellCheckerExpectations(Path.Of(GetType().GetResource(name + ".aff").ToURI()).GetParent().Resolve(name));
+        CheckSpellCheckerExpectations(new DirectoryInfo(GetType().GetResource(name + ".aff").ToString()).GetParent().Resolve(name));
     }
 
-    internal static void CheckSpellCheckerExpectations(System.IO.DirectoryInfo basePath)
+    internal static void CheckSpellCheckerExpectations(System.IO.FileSystemInfo basePath)
     {
         CheckSpellCheckerExpectations(basePath, SortingStrategy.Offline(new ByteBuffersDirectory(), "dictionary"));
         CheckSpellCheckerExpectations(basePath, SortingStrategy.InMemory());
     }
 
-    private static void CheckSpellCheckerExpectations(System.IO.DirectoryInfo basePath, SortingStrategy strategy)
+    private static void CheckSpellCheckerExpectations(System.IO.FileSystemInfo basePath, SortingStrategy strategy)
     {
-        System.IO.DirectoryInfo affFile = Path.Of(basePath + ".aff");
-        System.IO.DirectoryInfo dicFile = Path.Of(basePath + ".dic");
+        System.IO.DirectoryInfo affFile = new DirectoryInfo(basePath + ".aff");
+        System.IO.DirectoryInfo dicFile = new DirectoryInfo(basePath + ".dic");
         System.IO.Stream affixStream = Files.NewInputStream(affFile);
         System.IO.Stream dictStream = Files.NewInputStream(dicFile);
         Hunspell speller;
-        Dictionary<string, Suggester> suggesters = new LinkedHashMap();
+        Dictionary<string, Suggester> suggesters = new LinkedHashMap<string, Suggester>();
         try
         {
-            Dictionary dictionary = new Dictionary(affixStream, List.Of(dictStream), false, strategy);
+            Dictionary dictionary = new Dictionary(affixStream, new List<Stream> { dictStream }, false, strategy);
             speller = new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, (() =>
             {
             }));
@@ -337,7 +337,7 @@ public class TestSpellChecking : LuceneTestCase
                     var checker = NGramFragmentChecker.FromAllSimpleWords(n, dictionary, (() =>
                     {
                     }));
-                    suggesters.Put("ngram" + n, suggester.WithFragmentChecker(checker));
+                    suggesters.Put("ngram" + n, suggester.WithFragmentChecker(checker.HasImpossibleFragmentAround));
                 }
             }
         }
@@ -347,7 +347,7 @@ public class TestSpellChecking : LuceneTestCase
             IOUtils.CloseWhileHandlingException(dictStream);
         }
 
-        System.IO.DirectoryInfo good = Path.Of(basePath + ".good");
+        System.IO.DirectoryInfo good = new DirectoryInfo(basePath + ".good");
         if (Files.Exists(good))
         {
             foreach (string word in Files.ReadAllLines(good))
@@ -356,8 +356,8 @@ public class TestSpellChecking : LuceneTestCase
             }
         }
 
-        System.IO.DirectoryInfo wrong = Path.Of(basePath + ".wrong");
-        System.IO.DirectoryInfo sug = Path.Of(basePath + ".sug");
+        System.IO.DirectoryInfo wrong = new DirectoryInfo(basePath + ".wrong");
+        System.IO.DirectoryInfo sug = new DirectoryInfo(basePath + ".sug");
         if (Files.Exists(wrong))
         {
             IList<string> wrongWords = Files.ReadAllLines(wrong);
@@ -396,13 +396,13 @@ public class TestSpellChecking : LuceneTestCase
 
     private static HashSet<string> ExpandWholeDictionary(System.IO.DirectoryInfo dic, Hunspell speller)
     {
-        HashSet<string> everythingGenerated = new HashSet();
+        HashSet<string> everythingGenerated = new HashSet<string>();
         bool generatedEverything = true;
         using (Stream<string> lines = Files.Lines(dic, speller.dictionary.decoder.Charset()))
         {
             foreach (string line in lines.Skip(1).ToList())
             {
-                int len = (int)(line.Chars().TakeWhile(((c) => !Character.IsWhitespace(c) && c != '/')).Count());
+                int len = (int)(line.TakeWhile(((c) => !char.IsWhiteSpace(c) && c != '/')).Count());
                 string word = line.Substring(0, len).Trim();
                 if (word.IsEmpty() || word.Contains("\\"))
                 {
@@ -420,15 +420,15 @@ public class TestSpellChecking : LuceneTestCase
 
     private static void CheckGoodSugWordsAreGenerated(Hunspell speller, System.IO.DirectoryInfo good, System.IO.DirectoryInfo sug, HashSet<string> everythingGenerated)
     {
-        HashSet<string> goodWords = new HashSet();
+        HashSet<string> goodWords = new HashSet<string>();
         if (Files.Exists(good))
         {
-            Files.ReadAllLines(good).Stream().Map(@string.Trim()).ForEach(goodWords.Add());
+            Files.ReadAllLines(good).Stream().Map(v=>v.Trim()).ForEach((v) =>goodWords.Add(v));
         }
 
         if (Files.Exists(sug))
         {
-            Files.ReadAllLines(sug).Stream().FlatMap(((line) => Stream.Of(line.Split(", ")))).Map(@string.Trim()).Filter(((s) => !s.Contains(" "))).ForEach(goodWords.Add());
+            Files.ReadAllLines(sug).Stream().FlatMap(((line) => Stream<string>.Of(line.Split(", ")))).Map(v=>v.Trim()).Filter(((s) => !s.Contains(" "))).ForEach((v) => goodWords.Add(v));
         }
 
         goodWords.RemoveAll(everythingGenerated);
@@ -440,7 +440,7 @@ public class TestSpellChecking : LuceneTestCase
     internal static IList<AffixedWord> CheckExpansionGeneratesCorrectWords(Hunspell hunspell, string stem, string baseName)
     {
         IList<AffixedWord> expanded = hunspell.GetAllWordForms(stem);
-        HashSet<AffixedWord> misspelled = new HashSet();
+        HashSet<AffixedWord> misspelled = new HashSet<AffixedWord>();
         foreach (AffixedWord word in expanded)
         {
             if (!hunspell.Spell(word.GetWord()) || hunspell.AnalyzeSimpleWord(word.GetWord()).IsEmpty())
@@ -456,7 +456,7 @@ public class TestSpellChecking : LuceneTestCase
 
         if (expanded.Stream().AnyMatch(((e) => e.GetWord().Equals(stem))))
         {
-            EntrySuggestion suggestion = hunspell.Compress(expanded.Stream().Map(AffixedWord.GetWord()).ToList());
+            EntrySuggestion suggestion = hunspell.Compress(expanded.Stream().Map(v=>v.GetWord()).ToList());
             if (suggestion != null)
             {
                 string message = ("Compression suggests a different stem from the original " + stem) + (" in " + baseName + ":" + suggestion);

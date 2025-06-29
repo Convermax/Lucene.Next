@@ -30,19 +30,19 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|JJ red|JJ fox|NN jumped|VB over the lazy|JJ brown|JJ dogs|NN";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DEFAULT_DELIMITER, new IdentityEncoder());
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
-        PayloadAttribute payAtt = filter.GetAttribute(typeof(PayloadAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PayloadAttribute payAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
-        AssertTermEquals("quick", filter, termAtt, payAtt, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("red", filter, termAtt, payAtt, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("fox", filter, termAtt, payAtt, "NN".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("jumped", filter, termAtt, payAtt, "VB".GetBytes(StandardCharsets.UTF_8));
+        AssertTermEquals("quick", filter, termAtt, payAtt, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("red", filter, termAtt, payAtt, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("fox", filter, termAtt, payAtt, "NN".GetBytes(Encoding.UTF8));
+        AssertTermEquals("jumped", filter, termAtt, payAtt, "VB".GetBytes(Encoding.UTF8));
         AssertTermEquals("over", filter, termAtt, payAtt, null);
         AssertTermEquals("the", filter, termAtt, payAtt, null);
-        AssertTermEquals("lazy", filter, termAtt, payAtt, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("brown", filter, termAtt, payAtt, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("dogs", filter, termAtt, payAtt, "NN".GetBytes(StandardCharsets.UTF_8));
+        AssertTermEquals("lazy", filter, termAtt, payAtt, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("brown", filter, termAtt, payAtt, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("dogs", filter, termAtt, payAtt, "NN".GetBytes(Encoding.UTF8));
         AssertFalse(filter.IncrementToken());
         filter.End();
         filter.Dispose();
@@ -54,15 +54,15 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DEFAULT_DELIMITER, new IdentityEncoder());
         filter.Reset();
         AssertTermEquals("The", filter, null);
-        AssertTermEquals("quick", filter, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("red", filter, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("fox", filter, "NN".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("jumped", filter, "VB".GetBytes(StandardCharsets.UTF_8));
+        AssertTermEquals("quick", filter, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("red", filter, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("fox", filter, "NN".GetBytes(Encoding.UTF8));
+        AssertTermEquals("jumped", filter, "VB".GetBytes(Encoding.UTF8));
         AssertTermEquals("over", filter, null);
         AssertTermEquals("the", filter, null);
-        AssertTermEquals("lazy", filter, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("brown", filter, "JJ".GetBytes(StandardCharsets.UTF_8));
-        AssertTermEquals("dogs", filter, "NN".GetBytes(StandardCharsets.UTF_8));
+        AssertTermEquals("lazy", filter, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("brown", filter, "JJ".GetBytes(Encoding.UTF8));
+        AssertTermEquals("dogs", filter, "NN".GetBytes(Encoding.UTF8));
         AssertFalse(filter.IncrementToken());
         filter.End();
         filter.Dispose();
@@ -72,8 +72,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|1.0 red|2.0 fox|3.5 jumped|0.5 over the lazy|5 brown|99.3 dogs|83.7";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), '|', new FloatEncoder());
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
-        PayloadAttribute payAtt = filter.GetAttribute(typeof(PayloadAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PayloadAttribute payAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, PayloadHelper.EncodeFloat(1.0F));
@@ -94,8 +94,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|1 red|2 fox|3 jumped over the lazy|5 brown|99 dogs|83";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), '|', new IntegerEncoder());
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
-        PayloadAttribute payAtt = filter.GetAttribute(typeof(PayloadAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PayloadAttribute payAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, PayloadHelper.EncodeInt(1));
@@ -114,8 +114,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
 
     internal virtual void AssertTermEquals(string expected, TokenStream stream, byte[] expectPay)
     {
-        CharTermAttribute termAtt = stream.GetAttribute(typeof(CharTermAttribute));
-        PayloadAttribute payloadAtt = stream.GetAttribute(typeof(PayloadAttribute));
+        CharTermAttribute termAtt = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PayloadAttribute payloadAtt = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
         BytesRef payload = payloadAtt.GetPayload();

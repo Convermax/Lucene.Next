@@ -91,7 +91,7 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
         };
         foreach (string[] test in tests)
         {
-            Tokenizer stream = new PatternTokenizer(NewAttributeFactory(), Pattern.Compile(test[1]), int.Parse(test[0]));
+            Tokenizer stream = new PatternTokenizer(NewAttributeFactory(), new Regex(test[1], RegexOptions.Compiled), int.Parse(test[0]));
             stream.SetReader(new System.IO.StringReader(test[2]));
             string @out = TsToString(stream);
             AssertEquals("pattern: " + test[1] + " with input: " + test[2], test[3], @out); // Make sure it is the same as if we called 'split'
@@ -117,13 +117,13 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
         NormalizeCharMap normMap = builder.Build();
         CharFilter charStream = new MappingCharFilter(normMap, new System.IO.StringReader(INPUT));
         // create PatternTokenizer
-        Tokenizer stream = new PatternTokenizer(NewAttributeFactory(), Pattern.Compile("[,;/\\s]+"), -1);
+        Tokenizer stream = new PatternTokenizer(NewAttributeFactory(), new Regex("[,;/\\s]+", RegexOptions.Compiled), -1);
         stream.SetReader(charStream);
-        AssertTokenStreamContents(stream, new string[] { "Günther", "Günther", "is", "here" }, new int[] { 0, 13, 26, 29 }, new int[] { 12, 25, 28, 33 }, INPUT.Length());
+        AssertTokenStreamContents(stream, new string[] { "Günther", "Günther", "is", "here" }, new int[] { 0, 13, 26, 29 }, new int[] { 12, 25, 28, 33 }, INPUT.Length);
         charStream = new MappingCharFilter(normMap, new System.IO.StringReader(INPUT));
-        stream = new PatternTokenizer(NewAttributeFactory(), Pattern.Compile("Günther"), 0);
+        stream = new PatternTokenizer(NewAttributeFactory(), new Regex("Günther", RegexOptions.Compiled), 0);
         stream.SetReader(charStream);
-        AssertTokenStreamContents(stream, new string[] { "Günther", "Günther" }, new int[] { 0, 13 }, new int[] { 12, 25 }, INPUT.Length());
+        AssertTokenStreamContents(stream, new string[] { "Günther", "Günther" }, new int[] { 0, 13 }, new int[] { 12, 25 }, INPUT.Length);
     }
 
     /// <summary>
@@ -132,7 +132,7 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
     private static string TsToString(TokenStream @in)
     {
         StringBuilder @out = new StringBuilder();
-        CharTermAttribute termAtt = @in.AddAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = @in.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         // extra safety to enforce, that the state is not preserved and also
         // assign bogus values
         @in.ClearAttributes();
@@ -140,7 +140,7 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
         @in.Reset();
         while (@in.IncrementToken())
         {
-            if (@out.Length() > 0)
+            if (@out.Length > 0)
                 @out.Append(' ');
             @out.Append(termAtt);
             @in.ClearAttributes();
@@ -166,18 +166,18 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new PatternTokenizer(NewAttributeFactory(), Pattern.Compile("a"), -1);
+            Tokenizer tokenizer = new PatternTokenizer(NewAttributeFactory(), new Regex("a", RegexOptions.Compiled), -1);
             return new TokenStreamComponents(tokenizer);
         }
     }
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new PatternTokenizer(NewAttributeFactory(), Pattern.Compile("a"), 0);
+            Tokenizer tokenizer = new PatternTokenizer(NewAttributeFactory(), new Regex("a", RegexOptions.Compiled), 0);
             return new TokenStreamComponents(tokenizer);
         }
     }
@@ -201,8 +201,8 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
         }
 
         string big = b.ToString();
-        Regex x = Pattern.Compile("x");
-        IList<Tokenizer> tokenizers = new List();
+        Regex x = new Regex("x", RegexOptions.Compiled);
+        IList<Tokenizer> tokenizers = new List<Tokenizer>();
         for (int i = 0; i < 512; i++)
         {
             Tokenizer stream = new PatternTokenizer(x, -1);

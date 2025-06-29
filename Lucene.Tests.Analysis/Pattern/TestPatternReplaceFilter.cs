@@ -28,35 +28,35 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
     public virtual void TestReplaceAll()
     {
         string input = "aabfooaabfooabfoob ab caaaaaaaaab";
-        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), Pattern.Compile("a*b"), "-", true);
+        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), new Regex("a*b", RegexOptions.Compiled), "-", true);
         AssertTokenStreamContents(ts, new string[] { "-foo-foo-foo-", "-", "c-" });
     }
 
     public virtual void TestReplaceFirst()
     {
         string input = "aabfooaabfooabfoob ab caaaaaaaaab";
-        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), Pattern.Compile("a*b"), "-", false);
+        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), new Regex("a*b", RegexOptions.Compiled), "-", false);
         AssertTokenStreamContents(ts, new string[] { "-fooaabfooabfoob", "-", "c-" });
     }
 
     public virtual void TestStripFirst()
     {
         string input = "aabfooaabfooabfoob ab caaaaaaaaab";
-        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), Pattern.Compile("a*b"), null, false);
+        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), new Regex("a*b", RegexOptions.Compiled), null, false);
         AssertTokenStreamContents(ts, new string[] { "fooaabfooabfoob", "", "c" });
     }
 
     public virtual void TestStripAll()
     {
         string input = "aabfooaabfooabfoob ab caaaaaaaaab";
-        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), Pattern.Compile("a*b"), null, true);
+        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), new Regex("a*b", RegexOptions.Compiled), null, true);
         AssertTokenStreamContents(ts, new string[] { "foofoofoo", "", "c" });
     }
 
     public virtual void TestReplaceAllWithBackRef()
     {
         string input = "aabfooaabfooabfoob ab caaaaaaaaab";
-        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), Pattern.Compile("(a*)b"), "$1\\$", true);
+        TokenStream ts = new PatternReplaceFilter(WhitespaceMockTokenizer(input), new Regex("(a*)b", RegexOptions.Compiled), "$1\\$", true);
         AssertTokenStreamContents(ts, new string[] { "aa$fooaa$fooa$foo$", "a$", "caaaaaaaaa$" });
     }
 
@@ -75,20 +75,20 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            TokenStream filter = new PatternReplaceFilter(tokenizer, Pattern.Compile("a"), "b", false);
+            TokenStream filter = new PatternReplaceFilter(tokenizer, new Regex("a", RegexOptions.Compiled), "b", false);
             return new TokenStreamComponents(tokenizer, filter);
         }
     }
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            TokenStream filter = new PatternReplaceFilter(tokenizer, Pattern.Compile("a"), "b", true);
+            TokenStream filter = new PatternReplaceFilter(tokenizer, new Regex("a", RegexOptions.Compiled), "b", true);
             return new TokenStreamComponents(tokenizer, filter);
         }
     }
@@ -102,10 +102,10 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
-            return new TokenStreamComponents(tokenizer, new PatternReplaceFilter(tokenizer, Pattern.Compile("a"), "b", true));
+            return new TokenStreamComponents(tokenizer, new PatternReplaceFilter(tokenizer, new Regex("a", RegexOptions.Compiled), "b", true));
         }
     }
 }

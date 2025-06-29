@@ -40,7 +40,7 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
 
     private class DefaultSetHolder
     {
-        private static readonly CharArraySet DEFAULT_SET;
+        internal static readonly CharArraySet DEFAULT_SET;
         static DefaultSetHolder()
         {
             try

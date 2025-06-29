@@ -22,11 +22,12 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Synonym;
 public class TestMultiWordSynonyms : BaseTokenStreamFactoryTestCase
 {
-    public virtual void TestMultiWordSynonyms()
+    public virtual void DoTestMultiWordSynonyms()
     {
         System.IO.TextReader reader = new System.IO.StringReader("a e");
         TokenStream stream = WhitespaceMockTokenizer(reader);

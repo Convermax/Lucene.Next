@@ -72,7 +72,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public virtual IAppendable Append(ICharSequence csq)
     {
-        return Append(csq, 0, csq.length());
+        return Append(csq, 0, csq.Length);
     }
 
     public virtual IAppendable Append(ICharSequence csq, int start, int end)
@@ -170,9 +170,9 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public virtual void Write(string s)
     {
-        Reserve(s.Length());
-        s.GetChars(0, s.Length(), buf, len);
-        len += s.Length();
+        Reserve(s.Length);
+        s.GetChars(0, s.Length, buf, len);
+        len += s.Length;
     }
 
     public virtual void Flush()

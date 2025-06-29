@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestBaseUtf : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestBaseUtf()
     {
         Init("base_utf.aff", "base_utf.dic");
     }
@@ -36,7 +35,7 @@ public class TestBaseUtf : StemmerTestBase
         AssertStemsTo("İZMİR", "İzmir");
     }
 
-    [Test]
+    [Fact]
     public virtual void No_dottedI_decapitalization()
     {
         AssertStemsTo("İmply");

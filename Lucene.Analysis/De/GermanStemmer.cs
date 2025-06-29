@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.De;
 public class GermanStemmer
@@ -30,20 +31,20 @@ public class GermanStemmer
     /// Amount of characters that are removed with <code>substitute()</code> while stemming.
     /// </summary>
     private int substCount = 0;
-    private static readonly Locale locale = new Locale.Builder().SetLanguageTag("de-DE").Build();
+    private static readonly CultureInfo locale = new CultureInfo("de-DE");
     /// <summary>
     /// Stemms the given term to an unique <code>discriminator</code>.
     /// </summary>
     /// <param name = "term">The term that should be stemmed.</param>
     /// <returns>Discriminator for <code>term</code></returns>
-    protected virtual string Stem(string term)
+    public virtual string Stem(string term)
     {
         // Use lowercase for medium stemming.
         term = term.ToLowerCase(locale);
         if (!IsStemmable(term))
             return term;
         // Reset the StringBuilder.
-        sb.Delete(0, sb.Length());
+        sb.Delete(0, sb.Length);
         sb.Insert(0, term);
         // Stemming starts here...
         Substitute(sb);
@@ -60,7 +61,7 @@ public class GermanStemmer
     /// <returns>true if, and only if, the given term consists in letters.</returns>
     private bool IsStemmable(string term)
     {
-        for (int c = 0; c < term.Length(); c++)
+        for (int c = 0; c < term.Length; c++)
         {
             if (!Character.IsLetter(term.CharAt(c)))
                 return false;
@@ -79,36 +80,36 @@ public class GermanStemmer
     private void Strip(StringBuilder buffer)
     {
         bool doMore = true;
-        while (doMore && buffer.Length() > 3)
+        while (doMore && buffer.Length > 3)
         {
-            if ((buffer.Length() + substCount > 5) && buffer.Substring(buffer.Length() - 2, buffer.Length()).Equals("nd"))
+            if ((buffer.Length + substCount > 5) && buffer.Substring(buffer.Length - 2, buffer.Length).Equals("nd"))
             {
-                buffer.Delete(buffer.Length() - 2, buffer.Length());
+                buffer.Delete(buffer.Length - 2, buffer.Length);
             }
-            else if ((buffer.Length() + substCount > 4) && buffer.Substring(buffer.Length() - 2, buffer.Length()).Equals("em"))
+            else if ((buffer.Length + substCount > 4) && buffer.Substring(buffer.Length - 2, buffer.Length).Equals("em"))
             {
-                buffer.Delete(buffer.Length() - 2, buffer.Length());
+                buffer.Delete(buffer.Length - 2, buffer.Length);
             }
-            else if ((buffer.Length() + substCount > 4) && buffer.Substring(buffer.Length() - 2, buffer.Length()).Equals("er"))
+            else if ((buffer.Length + substCount > 4) && buffer.Substring(buffer.Length - 2, buffer.Length).Equals("er"))
             {
-                buffer.Delete(buffer.Length() - 2, buffer.Length());
+                buffer.Delete(buffer.Length - 2, buffer.Length);
             }
-            else if (buffer.CharAt(buffer.Length() - 1) == 'e')
+            else if (buffer.CharAt(buffer.Length - 1) == 'e')
             {
-                buffer.DeleteCharAt(buffer.Length() - 1);
+                buffer.DeleteCharAt(buffer.Length - 1);
             }
-            else if (buffer.CharAt(buffer.Length() - 1) == 's')
+            else if (buffer.CharAt(buffer.Length - 1) == 's')
             {
-                buffer.DeleteCharAt(buffer.Length() - 1);
+                buffer.DeleteCharAt(buffer.Length - 1);
             }
-            else if (buffer.CharAt(buffer.Length() - 1) == 'n')
+            else if (buffer.CharAt(buffer.Length - 1) == 'n')
             {
-                buffer.DeleteCharAt(buffer.Length() - 1);
+                buffer.DeleteCharAt(buffer.Length - 1);
             }
             else // "t" occurs only as suffix of verbs.
-            if (buffer.CharAt(buffer.Length() - 1) == 't')
+            if (buffer.CharAt(buffer.Length - 1) == 't')
             {
-                buffer.DeleteCharAt(buffer.Length() - 1);
+                buffer.DeleteCharAt(buffer.Length - 1);
             }
             else
             {
@@ -123,18 +124,18 @@ public class GermanStemmer
     private void Optimize(StringBuilder buffer)
     {
         // Additional step for female plurals of professions and inhabitants.
-        if (buffer.Length() > 5 && buffer.Substring(buffer.Length() - 5, buffer.Length()).Equals("erin*"))
+        if (buffer.Length > 5 && buffer.Substring(buffer.Length - 5, buffer.Length).Equals("erin*"))
         {
-            buffer.DeleteCharAt(buffer.Length() - 1);
+            buffer.DeleteCharAt(buffer.Length - 1);
             Strip(buffer);
         }
 
         // Additional step for irregular plural nouns like "Matrizen -> Matrix".
         // NOTE: this length constraint is probably not a great value, it's just to prevent AIOOBE on
         // empty terms
-        if (buffer.Length() > 0 && buffer.CharAt(buffer.Length() - 1) == ('z'))
+        if (buffer.Length > 0 && buffer.CharAt(buffer.Length - 1) == ('z'))
         {
-            buffer.SetCharAt(buffer.Length() - 1, 'x');
+            buffer.SetCharAt(buffer.Length - 1, 'x');
         }
     }
 
@@ -143,9 +144,9 @@ public class GermanStemmer
     /// </summary>
     private void RemoveParticleDenotion(StringBuilder buffer)
     {
-        if (buffer.Length() > 4)
+        if (buffer.Length > 4)
         {
-            for (int c = 0; c < buffer.Length() - 3; c++)
+            for (int c = 0; c < buffer.Length - 3; c++)
             {
                 if (buffer.Substring(c, c + 4).Equals("gege"))
                 {
@@ -167,7 +168,7 @@ public class GermanStemmer
     private void Substitute(StringBuilder buffer)
     {
         substCount = 0;
-        for (int c = 0; c < buffer.Length(); c++)
+        for (int c = 0; c < buffer.Length; c++)
         {
             // Replace the second char of a pair of the equal characters with an asterisk
             if (c > 0 && buffer.CharAt(c) == buffer.CharAt(c - 1))
@@ -196,10 +197,10 @@ public class GermanStemmer
             }
 
             // Take care that at least one character is left left side from the current one
-            if (c < buffer.Length() - 1)
+            if (c < buffer.Length - 1)
             {
                 // Masking several common character combinations with an token
-                if ((c < buffer.Length() - 2) && buffer.CharAt(c) == 's' && buffer.CharAt(c + 1) == 'c' && buffer.CharAt(c + 2) == 'h')
+                if ((c < buffer.Length - 2) && buffer.CharAt(c) == 's' && buffer.CharAt(c + 1) == 'c' && buffer.CharAt(c + 2) == 'h')
                 {
                     buffer.SetCharAt(c, '$');
                     buffer.Delete(c + 1, c + 3);
@@ -245,7 +246,7 @@ public class GermanStemmer
     /// </summary>
     private void Resubstitute(StringBuilder buffer)
     {
-        for (int c = 0; c < buffer.Length(); c++)
+        for (int c = 0; c < buffer.Length; c++)
         {
             if (buffer.CharAt(c) == '*')
             {

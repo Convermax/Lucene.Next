@@ -1,24 +1,25 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -43,11 +44,11 @@ public class MinHashFilter : TokenFilter
     private readonly bool withRotation;
     private int endOffset;
     private bool exhausted = false;
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAttribute = AddAttribute(typeof(OffsetAttribute));
-    private readonly TypeAttribute typeAttribute = AddAttribute(typeof(TypeAttribute));
-    private readonly PositionIncrementAttribute posIncAttribute = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAttribute = AddAttribute(typeof(PositionLengthAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly OffsetAttribute offsetAttribute ;
+    private readonly TypeAttribute typeAttribute;
+    private readonly PositionIncrementAttribute posIncAttribute;
+    private readonly PositionLengthAttribute posLenAttribute;
     static MinHashFilter()
     {
         for (int i = 0; i < HASH_CACHE_SIZE; i++)
@@ -74,6 +75,11 @@ public class MinHashFilter : TokenFilter
     /// <param name = "withRotation">whether rotate or not hashes while incrementing tokens</param>
     public MinHashFilter(TokenStream input, int hashCount, int bucketCount, int hashSetSize, bool withRotation) : base(input)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         if (hashCount <= 0)
         {
             throw new ArgumentException("hashCount must be greater than zero");
@@ -99,14 +105,14 @@ public class MinHashFilter : TokenFilter
             bucketSize++;
         }
 
-        minHashSets = new List(this.hashCount);
+        minHashSets = new List<IList<FixedSizeTreeSet<LongPair>>>(this.hashCount);
         for (int i = 0; i < this.hashCount; i++)
         {
-            List<FixedSizeTreeSet<LongPair>> buckets = new List(this.bucketCount);
+            List<FixedSizeTreeSet<LongPair>> buckets = new List<FixedSizeTreeSet<LongPair>>(this.bucketCount);
             minHashSets.Add(buckets);
             for (int j = 0; j < this.bucketCount; j++)
             {
-                FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet(this.hashSetSize);
+                FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(this.hashSetSize);
                 buckets.Add(minSet);
             }
         }
@@ -125,7 +131,7 @@ public class MinHashFilter : TokenFilter
             while (input.IncrementToken())
             {
                 found = true;
-                string current = new string (termAttribute.Buffer(), 0, termAttribute.length());
+                string current = new string (termAttribute.Buffer(), 0, termAttribute.Length);
                 for (int i = 0; i < hashCount; i++)
                 {
                     byte[] bytes = current.GetBytes(StandardCharsets.UTF_16LE);
@@ -318,6 +324,7 @@ public class MinHashFilter : TokenFilter
     }
 
     internal class FixedSizeTreeSet<E> : TreeSet<E>
+        where E: IComparable<E>
     {
         /// <summary>
         /// </summary>
@@ -329,12 +336,13 @@ public class MinHashFilter : TokenFilter
 
         internal FixedSizeTreeSet(int capacity) : base()
         {
+            throw new NotImplementedException("TreeSet.Add is not virtual, FIXME");
             this.capacity = capacity;
         }
 
         public virtual bool Add(E toAdd)
         {
-            if (capacity <= Size())
+            if (capacity <= Count)
             {
                 E lastElm = Last();
                 if (toAdd.CompareTo(lastElm) >= 0)
@@ -437,26 +445,26 @@ public class MinHashFilter : TokenFilter
         // We have to mask to match the behavior of the unsigned types and prevent sign extension.
         long h1 = seed & 0x00000000FFFFFFFFL;
         long h2 = seed & 0x00000000FFFFFFFFL;
-        long c1 = 0x87c37b91114253d5L;
+        long c1 = unchecked((long)0x87c37b91114253d5L);
         long c2 = 0x4cf5ad432745937fL;
         // round down to 16 byte block
-        int roundedEnd = offset + (len & 0xFFFFFFF0);
+        int roundedEnd = unchecked((int)(offset + (len & 0xFFFFFFF0)));
         for (int i = offset; i < roundedEnd; i += 16)
         {
-            long k1 = GetLongLittleEndian(key, i);
-            long k2 = GetLongLittleEndian(key, i + 8);
-            k1 *= c1;
-            k1 = Long.RotateLeft(k1, 31);
-            k1 *= c2;
-            h1 ^= k1;
-            h1 = Long.RotateLeft(h1, 27);
+            long subk1 = GetLongLittleEndian(key, i);
+            long subk2 = GetLongLittleEndian(key, i + 8);
+            subk1 *= c1;
+            subk1 = LongUtils.RotateLeft(subk1, 31);
+            subk1 *= c2;
+            h1 ^= subk1;
+            h1 = LongUtils.RotateLeft(h1, 27);
             h1 += h2;
             h1 = h1 * 5 + 0x52dce729;
-            k2 *= c2;
-            k2 = Long.RotateLeft(k2, 33);
-            k2 *= c1;
-            h2 ^= k2;
-            h2 = Long.RotateLeft(h2, 31);
+            subk2 *= c2;
+            subk2 = LongUtils.RotateLeft(subk2, 33);
+            subk2 *= c1;
+            h2 ^= subk2;
+            h2 = LongUtils.RotateLeft(h2, 31);
             h2 += h1;
             h2 = h2 * 5 + 0x38495ab5;
         }
@@ -467,42 +475,57 @@ public class MinHashFilter : TokenFilter
         {
             case 15:
                 k2 = (key[roundedEnd + 14] & 0xffL) << 48;
+                goto case 14;
             case 14:
                 k2 |= (key[roundedEnd + 13] & 0xffL) << 40;
+                goto case 13;
             case 13:
                 k2 |= (key[roundedEnd + 12] & 0xffL) << 32;
+                goto case 12;
             case 12:
                 k2 |= (key[roundedEnd + 11] & 0xffL) << 24;
+                goto case 11;
             case 11:
                 k2 |= (key[roundedEnd + 10] & 0xffL) << 16;
+                goto case 10;
             case 10:
                 k2 |= (key[roundedEnd + 9] & 0xffL) << 8;
+                goto case 9;
             case 9:
                 k2 |= (key[roundedEnd + 8] & 0xffL);
                 k2 *= c2;
-                k2 = Long.RotateLeft(k2, 33);
+                k2 = LongUtils.RotateLeft(k2, 33);
                 k2 *= c1;
                 h2 ^= k2;
+                goto case 8;
             case 8:
                 k1 = ((long)(key[roundedEnd + 7])) << 56;
+                goto case 7;
             case 7:
                 k1 |= (key[roundedEnd + 6] & 0xffL) << 48;
+                goto case 6;
             case 6:
                 k1 |= (key[roundedEnd + 5] & 0xffL) << 40;
+                goto case 5;
             case 5:
                 k1 |= (key[roundedEnd + 4] & 0xffL) << 32;
+                goto case 4;
             case 4:
                 k1 |= (key[roundedEnd + 3] & 0xffL) << 24;
+                goto case 3;
             case 3:
                 k1 |= (key[roundedEnd + 2] & 0xffL) << 16;
+                goto case 2;
             case 2:
                 k1 |= (key[roundedEnd + 1] & 0xffL) << 8;
+                goto case 1;
             case 1:
                 k1 |= (key[roundedEnd] & 0xffL);
                 k1 *= c1;
-                k1 = Long.RotateLeft(k1, 31);
+                k1 = LongUtils.RotateLeft(k1, 31);
                 k1 *= c2;
                 h1 ^= k1;
+                break;
         }
 
         h1 ^= len;
@@ -520,9 +543,9 @@ public class MinHashFilter : TokenFilter
     private static long Fmix64(long k)
     {
         k ^= k >>> 33;
-        k *= 0xff51afd7ed558ccdL;
+        k *= unchecked((long)0xff51afd7ed558ccdL);
         k ^= k >>> 33;
-        k *= 0xc4ceb9fe1a85ec53L;
+        k *= unchecked((long)0xc4ceb9fe1a85ec53L);
         k ^= k >>> 33;
         return k;
     }

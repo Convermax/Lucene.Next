@@ -371,12 +371,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         ts.Dispose();
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, int finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads, int[] flags)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, int? finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads, int[] flags)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, finalPosInc, keywordAtts, graphOffsetsAreCorrect, payloads, flags, null);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, bool[] keywordAtts, bool graphOffsetsAreCorrect)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, bool[] keywordAtts, bool graphOffsetsAreCorrect)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, keywordAtts, graphOffsetsAreCorrect, null);
     }
@@ -386,12 +386,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, null, keywordAtts, graphOffsetsAreCorrect, null, null, boost);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, int? finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, int? finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, finalPosInc, keywordAtts, graphOffsetsAreCorrect, payloads, null, null);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, bool graphOffsetsAreCorrect, float[] boost)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, bool graphOffsetsAreCorrect, float[] boost)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, null, graphOffsetsAreCorrect, boost);
     }
@@ -406,7 +406,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, true);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, float[] boost)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, float[] boost)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, true, boost);
     }
@@ -446,7 +446,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, null, null, null, null);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, int finalOffset)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, int? finalOffset)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, null, null, null, finalOffset);
     }

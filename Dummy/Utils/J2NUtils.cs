@@ -1,5 +1,6 @@
 ﻿using J2N.IO;
 using J2N.Numerics;
+using J2N.Text;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,6 +34,10 @@ public static class J2NUtils
         throw new NotImplementedException();
     }
     public static ByteBuffer PutFloat(this ByteBuffer buffer, float arg1, float arg2)
+    {
+        throw new NotImplementedException();
+    }
+    public static ByteBuffer PutShort(this ByteBuffer buffer, int offset, short val)
     {
         throw new NotImplementedException();
     }
@@ -96,5 +101,10 @@ public static class J2NUtils
             var res = buf.Get(j);
             dst[i] = res;
         }
+    }
+
+    public static int CompareTo(this ICharSequence left, string right)
+    {
+        throw new NotImplementedException();
     }
 }

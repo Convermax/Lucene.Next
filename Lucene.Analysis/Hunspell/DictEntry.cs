@@ -85,11 +85,11 @@ public abstract class DictEntry
     ///     associated with the homonym at the given entry index</returns>
     public virtual IList<string> GetMorphologicalValues(string key)
     {
-        if (!(key.Length() == 3 && key.CharAt(2) == ':'))
+        if (!(key.Length == 3 && key.CharAt(2) == ':'))
             Debug.Fail("A morphological data key should consist of two letters followed by a semicolon, found: " + key);
         string data = GetMorphologicalData();
         if (data.IsEmpty() || !data.Contains(key))
-            return Collections.EmptyList();
+            return Collections.EmptyList<string>();
         return DummyArrays.Stream(data.Split(" ")).Filter(((s) => s.StartsWith(key))).Map(((s) => s.Substring(3))).ToList();
     }
 

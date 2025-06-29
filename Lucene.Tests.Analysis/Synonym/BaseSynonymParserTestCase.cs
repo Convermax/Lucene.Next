@@ -38,7 +38,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
     public static void AssertEntryEquals(SynonymMap synonymMap, string word, bool includeOrig, string[] synonyms)
     {
         word = word.Replace(' ', SynonymMap.WORD_SEPARATOR);
-        BytesRef value = Util.Get(synonymMap.fst, Util.ToUTF32(new CharsRef(word), new IntsRefBuilder()));
+        BytesRef value = Lucene.Util.Fst.Util.Get(synonymMap.fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef(word), new IntsRefBuilder()));
         AssertNotNull("No synonyms found for: " + word, value);
         ByteArrayDataInput bytesReader = new ByteArrayDataInput(value.bytes, value.offset, value.length);
         int code = bytesReader.ReadVInt();
@@ -46,7 +46,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
         AssertEquals("Include original different than expected. Expected " + includeOrig + " was " + keepOrig, includeOrig, keepOrig);
         int count = code >>> 1;
         AssertEquals("Invalid synonym count. Expected " + synonyms.Length + " was " + count, synonyms.Length, count);
-        HashSet<string> synonymSet = new HashSet(DummyArrays.AsList(synonyms));
+        HashSet<string> synonymSet = new HashSet<string>(DummyArrays.AsList(synonyms));
         BytesRef scratchBytes = new BytesRef();
         for (int i = 0; i < count; i++)
         {
@@ -65,7 +65,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
     public static void AssertEntryAbsent(SynonymMap synonymMap, string word)
     {
         word = word.Replace(' ', SynonymMap.WORD_SEPARATOR);
-        BytesRef value = Util.Get(synonymMap.fst, Util.ToUTF32(new CharsRef(word), new IntsRefBuilder()));
+        BytesRef value = Lucene.Util.Fst.Util.Get(synonymMap.fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef(word), new IntsRefBuilder()));
         AssertNull("There should be no synonyms for: " + word, value);
     }
 

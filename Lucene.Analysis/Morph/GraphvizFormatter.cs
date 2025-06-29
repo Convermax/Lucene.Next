@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Morph;
 public class GraphvizFormatter<T>
+    where T : MorphData
 {
     private static readonly string BOS_LABEL = "BOS";
     private static readonly string EOS_LABEL = "EOS";
@@ -31,7 +32,7 @@ public class GraphvizFormatter<T>
     public GraphvizFormatter(ConnectionCosts costs)
     {
         this.costs = costs;
-        this.bestPathMap = new Dictionary();
+        this.bestPathMap = new Dictionary<string, string>();
         sb.Append(FormatHeader());
         sb.Append("  init [style=invis]\n");
         sb.Append("  init -> 0.0 [label=\"" + BOS_LABEL + "\"]\n");
@@ -165,7 +166,9 @@ public class GraphvizFormatter<T>
     /// {@link Dictionary} provider
     /// </summary>
     public interface DictionaryProvider<T>
+        where T : MorphData
     {
         Dictionary<T> Get(TokenType type);
+        Dictionary<T> this[TokenType type] { get;}
     }
 }

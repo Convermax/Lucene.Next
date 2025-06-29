@@ -28,7 +28,7 @@ public class TestTurkishLowerCaseFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Test composed forms
     /// </summary>
-    public virtual void TestTurkishLowerCaseFilter()
+    public virtual void DoTestTurkishLowerCaseFilter()
     {
         TokenStream stream = WhitespaceMockTokenizer("İSTANBUL İZMİR ISPARTA");
         TurkishLowerCaseFilter filter = new TurkishLowerCaseFilter(stream);
@@ -72,7 +72,7 @@ public class TestTurkishLowerCaseFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new TurkishLowerCaseFilter(tokenizer));

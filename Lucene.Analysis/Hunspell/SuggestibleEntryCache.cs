@@ -41,13 +41,13 @@ internal class SuggestibleEntryCache
     internal static SuggestibleEntryCache BuildCache(WordStorage storage)
     {
         var consumer = new AnonymousAction();
-        storage.ProcessSuggestibleWords(1, int.MaxValue, consumer);
+        storage.ProcessSuggestibleWords(1, int.MaxValue, consumer.Accept);
         return new SuggestibleEntryCache(consumer.builders, consumer.maxLength);
     }
 
     private sealed class AnonymousAction /*: Action<FlyweightEntry>*/
     {
-        internal readonly IntObjectHashMap<SectionBuilder> builders = new IntObjectHashMap();
+        internal readonly IntObjectHashMap<SectionBuilder> builders = new IntObjectHashMap<SectionBuilder>();
         internal int maxLength;
         public void Accept(FlyweightEntry entry)
         {
@@ -92,7 +92,7 @@ internal class SuggestibleEntryCache
             }
 
             IntsRef forms = entry.Forms();
-            short rootCase = (short)(WordCase.CaseOf(root).Ordinal());
+            short rootCase = (short)(WordCaseUtils.CaseOf(root).Ordinal());
             meta = ArrayUtil.Grow(meta, metaOffset + 2);
             meta[metaOffset] = (short)(forms.length);
             meta[metaOffset + 1] = rootCase;

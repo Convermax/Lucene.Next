@@ -32,14 +32,15 @@ public sealed class KeywordTokenizer : Tokenizer
     public static readonly int DEFAULT_BUFFER_SIZE = 256;
     private bool done = false;
     private int finalOffset;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private CharTermAttribute termAtt;
+    private OffsetAttribute offsetAtt;
     public KeywordTokenizer() : this(DEFAULT_BUFFER_SIZE)
     {
     }
 
     public KeywordTokenizer(int bufferSize)
     {
+        Init();
         if (bufferSize > MAX_TOKEN_LENGTH_LIMIT || bufferSize <= 0)
         {
             throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + bufferSize);
@@ -50,12 +51,18 @@ public sealed class KeywordTokenizer : Tokenizer
 
     public KeywordTokenizer(AttributeFactory factory, int bufferSize) : base(factory)
     {
+        Init();
         if (bufferSize > MAX_TOKEN_LENGTH_LIMIT || bufferSize <= 0)
         {
             throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + bufferSize);
         }
 
         termAtt.ResizeBuffer(bufferSize);
+    }
+    private void Init()
+    {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     public override bool IncrementToken()

@@ -54,7 +54,7 @@ public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
             "LuceneFox",
             "jumps"
         };
-        AssertTokenStreamContents(new LowerCaseFilterMock(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("The quIck browN LuceneFox Jumps"), Pattern.Compile("[a-zA-Z]+[fF]ox"))), output);
+        AssertTokenStreamContents(new LowerCaseFilterMock(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("The quIck browN LuceneFox Jumps"), new Regex("[a-zA-Z]+[fF]ox", RegexOptions.Compiled))), output);
         output = new string[]
         {
             "the",
@@ -63,7 +63,7 @@ public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
             "lucenefox",
             "jumps"
         };
-        AssertTokenStreamContents(new LowerCaseFilterMock(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("The quIck browN LuceneFox Jumps"), Pattern.Compile("[a-zA-Z]+[f]ox"))), output);
+        AssertTokenStreamContents(new LowerCaseFilterMock(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("The quIck browN LuceneFox Jumps"), new Regex("[a-zA-Z]+[f]ox", RegexOptions.Compiled))), output);
     }
 
     // LUCENE-2901
@@ -71,18 +71,20 @@ public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
     {
         TokenStream ts = new LowerCaseFilterMock(new SetKeywordMarkerFilter(new SetKeywordMarkerFilter(WhitespaceMockTokenizer("Dogs Trees Birds Houses"), new CharArraySet(AsSet("Birds", "Houses"), false)), new CharArraySet(AsSet("Dogs", "Trees"), false)));
         AssertTokenStreamContents(ts, new string[] { "Dogs", "Trees", "Birds", "Houses" });
-        ts = new LowerCaseFilterMock(new PatternKeywordMarkerFilter(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("Dogs Trees Birds Houses"), Pattern.Compile("Birds|Houses")), Pattern.Compile("Dogs|Trees")));
+        ts = new LowerCaseFilterMock(new PatternKeywordMarkerFilter(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("Dogs Trees Birds Houses"), new Regex("Birds|Houses", RegexOptions.Compiled)), new Regex("Dogs|Trees", RegexOptions.Compiled)));
         AssertTokenStreamContents(ts, new string[] { "Dogs", "Trees", "Birds", "Houses" });
-        ts = new LowerCaseFilterMock(new SetKeywordMarkerFilter(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("Dogs Trees Birds Houses"), Pattern.Compile("Birds|Houses")), new CharArraySet(AsSet("Dogs", "Trees"), false)));
+        ts = new LowerCaseFilterMock(new SetKeywordMarkerFilter(new PatternKeywordMarkerFilter(WhitespaceMockTokenizer("Dogs Trees Birds Houses"), new Regex("Birds|Houses", RegexOptions.Compiled)), new CharArraySet(AsSet("Dogs", "Trees"), false)));
         AssertTokenStreamContents(ts, new string[] { "Dogs", "Trees", "Birds", "Houses" });
     }
 
     public sealed class LowerCaseFilterMock : TokenFilter
     {
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+        private readonly CharTermAttribute termAtt;
+        private readonly KeywordAttribute keywordAttr;
         public LowerCaseFilterMock(TokenStream @in) : base(@in)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         }
 
         public override bool IncrementToken()

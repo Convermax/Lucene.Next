@@ -72,9 +72,9 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
 
     private void TestPositions(TypeTokenFilter stpf)
     {
-        TypeAttribute typeAtt = stpf.GetAttribute(typeof(TypeAttribute));
-        CharTermAttribute termAttribute = stpf.GetAttribute(typeof(CharTermAttribute));
-        PositionIncrementAttribute posIncrAtt = stpf.GetAttribute(typeof(PositionIncrementAttribute));
+        TypeAttribute typeAtt = stpf.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
+        CharTermAttribute termAttribute = stpf.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PositionIncrementAttribute posIncrAtt = stpf.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         stpf.Reset();
         while (stpf.IncrementToken())
         {
@@ -89,7 +89,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
     public virtual void TestTypeFilterWhitelist()
     {
         System.IO.StringReader reader = new System.IO.StringReader("121 is palindrome, while 123 is not");
-        HashSet<string> stopTypes = Collections.Singleton("<NUM>");
+        ISet<string> stopTypes = Collections.Singleton("<NUM>");
         StandardTokenizer input = new StandardTokenizer(NewAttributeFactory());
         input.SetReader(reader);
         TokenStream stream = new TypeTokenFilter(input, stopTypes, true);
@@ -101,7 +101,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            System.@out.Println(s);
+            DummySystem.@out.Println(s);
         }
     }
 }

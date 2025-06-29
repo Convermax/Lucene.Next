@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public class TestLimitTokenCountAnalyzer : BaseTokenStreamTestCase
 {
-    public virtual void TestLimitTokenCountAnalyzer()
+    public virtual void DoTestLimitTokenCountAnalyzer()
     {
         foreach (bool consumeAll in new bool[]
         {

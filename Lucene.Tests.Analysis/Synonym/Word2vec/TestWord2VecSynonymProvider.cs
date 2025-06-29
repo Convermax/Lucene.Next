@@ -35,13 +35,13 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         unit = new Word2VecSynonymProvider(model);
     }
 
-    [Test]
+    [Fact]
     public virtual void GetSynonyms_nullToken_shouldThrowException()
     {
-        ExpectThrows(typeof(ArgumentException), (() => unit.GetSynonyms(null, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => unit.GetSynonyms(null, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY)));
     }
 
-    [Test]
+    [Fact]
     public virtual void GetSynonyms_shouldReturnSynonymsBasedOnMinAcceptedSimilarity()
     {
         Word2VecModel model = new Word2VecModel(6, 2);
@@ -70,7 +70,7 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void GetSynonyms_shouldReturnSynonymsBoost()
     {
         Word2VecModel model = new Word2VecModel(3, 2);
@@ -87,7 +87,7 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         AssertEquals(expectedFirstSynonymBoost, first.Boost(), 0.001F);
     }
 
-    [Test]
+    [Fact]
     public virtual void NoSynonymsWithinAcceptedSimilarity_shouldReturnNoSynonyms()
     {
         Word2VecModel model = new Word2VecModel(4, 2);
@@ -114,12 +114,12 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         AssertArrayEquals(new float[] { -0.0995F, 0.99503F }, vectorIdF, 0.001F);
     }
 
-    [Test]
+    [Fact]
     public virtual void NormalizedVector_shouldReturnModule1()
     {
         TermAndVector synonymTerm = new TermAndVector(new BytesRef("a"), new float[] { 10, 10 });
         synonymTerm = synonymTerm.NormalizeVector();
-        float[] vector = synonymTerm.Vector();
+        float[] vector = synonymTerm.vector;
         float len = 0;
         for (int i = 0; i < vector.Length; i++)
         {

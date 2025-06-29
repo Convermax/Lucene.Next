@@ -29,13 +29,13 @@ public abstract class DictionaryEntryWriter
     protected DictionaryEntryWriter(int size)
     {
         this.buffer = ByteBuffer.Allocate(size);
-        this.posDict = new List();
+        this.posDict = new List<string>();
     }
 
     /// <summary>
     /// Writes an entry.
     /// </summary>
-    protected abstract int PutEntry(string[] entry);
+    public abstract int PutEntry(string[] entry);
     /// <summary>
     /// Flush POS dictionary data.
     /// </summary>
@@ -60,13 +60,13 @@ public abstract class DictionaryEntryWriter
         {
             Lucene.Store.DataOutput @out = new OutputStreamDataOutput(bos);
             CodecUtil.WriteHeader(@out, dictCodecHeader, dictCodecVersion);
-            @out.WriteVInt(buffer.Position());
-            WritableByteChannel channel = Channels.NewChannel(bos);
+            @out.WriteVInt(buffer.Position);
+            WritableByteChannel channel = Channels.NewChannel<WritableByteChannel>(bos);
             // Write Buffer
             // set position to 0, set limit to current position
             buffer.Flip();
             channel.Write(buffer);
-            if (!(buffer.Remaining() == 0L))
+            if (!(buffer.Remaining == 0L))
                 Debug.Fail("buffer.Remaining()==0L");
         }
     }
@@ -76,6 +76,6 @@ public abstract class DictionaryEntryWriter
     /// </summary>
     public virtual int CurrentPosition()
     {
-        return buffer.Position();
+        return buffer.Position;
     }
 }

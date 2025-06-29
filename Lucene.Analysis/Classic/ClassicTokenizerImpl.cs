@@ -64,7 +64,7 @@ internal class ClassicTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -95,7 +95,7 @@ internal class ClassicTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -126,7 +126,7 @@ internal class ClassicTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -186,7 +186,7 @@ internal class ClassicTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -240,7 +240,7 @@ internal class ClassicTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -417,13 +417,13 @@ internal class ClassicTokenizerImpl
         /* not supposed to occur according to specification of java.io.Reader */
         if (numRead == 0)
         {
-            throw new java.io.IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+            throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
         }
 
         if (numRead > 0)
         {
             zzEndRead += numRead;
-            if (Character.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
+            if (Char.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
             {
                 if (numRead == requested)
                 {
@@ -588,7 +588,7 @@ internal class ClassicTokenizerImpl
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }

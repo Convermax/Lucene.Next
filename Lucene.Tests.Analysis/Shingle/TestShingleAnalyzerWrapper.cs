@@ -58,12 +58,12 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         searcher = NewSearcher(reader);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
         analyzer.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     protected virtual void CompareRanks(ScoreDoc[] hits, int[] ranks)
@@ -84,8 +84,8 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         using (TokenStream ts = analyzer.TokenStream("content", "this sentence"))
         {
             int j = -1;
-            PositionIncrementAttribute posIncrAtt = ts.AddAttribute(typeof(PositionIncrementAttribute));
-            CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
+            PositionIncrementAttribute posIncrAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             ts.Reset();
             while (ts.IncrementToken())
             {
@@ -116,7 +116,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         using (TokenStream ts = analyzer.TokenStream("content", "test sentence"))
         {
-            CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
+            CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             ts.Reset();
             while (ts.IncrementToken())
             {
@@ -213,7 +213,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             CharArraySet stopSet = StopFilter.MakeStopSet("into");
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -224,7 +224,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             CharArraySet stopSet = StopFilter.MakeStopSet("into");
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -235,7 +235,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             CharArraySet stopSet = StopFilter.MakeStopSet("into");
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);

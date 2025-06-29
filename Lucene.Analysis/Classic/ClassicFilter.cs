@@ -29,13 +29,15 @@ public class ClassicFilter : TokenFilter
     /// </summary>
     public ClassicFilter(TokenStream @in) : base(@in)
     {
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     private static readonly string APOSTROPHE_TYPE = ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.APOSTROPHE];
     private static readonly string ACRONYM_TYPE = ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.ACRONYM];
     // this filters uses attribute type
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly TypeAttribute typeAtt;
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Returns the next token in the stream, or null at EOS.
     /// 
@@ -51,7 +53,7 @@ public class ClassicFilter : TokenFilter
         }
 
         char[] buffer = termAtt.Buffer();
-        int bufferLength = termAtt.length();
+        int bufferLength = termAtt.Length;
         string type = typeAtt.Type();
         // remove 's
         if (type == APOSTROPHE_TYPE && bufferLength >= 2 && buffer[bufferLength - 2] == '\'' && (buffer[bufferLength - 1] == 's' || buffer[bufferLength - 1] == 'S'))

@@ -24,9 +24,10 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.En;
 public sealed class EnglishPossessiveFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     public EnglishPossessiveFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -37,7 +38,7 @@ public sealed class EnglishPossessiveFilter : TokenFilter
         }
 
         char[] buffer = termAtt.Buffer();
-        int bufferLength = termAtt.length();
+        int bufferLength = termAtt.Length;
         if (bufferLength >= 2 && (buffer[bufferLength - 2] == '\'' || buffer[bufferLength - 2] == '’' || buffer[bufferLength - 2] == '＇') && (buffer[bufferLength - 1] == 's' || buffer[bufferLength - 1] == 'S'))
         {
             // Strip last 2 characters off

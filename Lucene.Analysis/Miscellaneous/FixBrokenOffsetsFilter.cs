@@ -26,9 +26,10 @@ namespace Lucene.Analysis.Miscellaneous;
 public sealed class FixBrokenOffsetsFilter : TokenFilter
 {
     private int lastStartOffset;
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly OffsetAttribute offsetAtt;
     public FixBrokenOffsetsFilter(TokenStream @in) : base(@in)
     {
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     public override bool IncrementToken()

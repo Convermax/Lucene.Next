@@ -1,5 +1,10 @@
-using static Lucene.Analysis.Miscellaneous.WordDelimiterGraphFilter;
-using static Lucene.Analysis.Miscellaneous.WordDelimiterIterator;
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.En;
@@ -7,26 +12,22 @@ using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
+using System.Xml.Linq;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Miscellaneous.WordDelimiterGraphFilter;
+using static Lucene.Analysis.Miscellaneous.WordDelimiterIterator;
 
 namespace Lucene.Analysis.Miscellaneous;
 public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
@@ -139,11 +140,13 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
      */
     private sealed class LargePosIncTokenFilter : TokenFilter
     {
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        protected LargePosIncTokenFilter(TokenStream input) : base(input)
+        private CharTermAttribute termAtt;
+        private PositionIncrementAttribute posIncAtt;
+        public LargePosIncTokenFilter(TokenStream input) : base(input)
         {
-        }
+			termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+			posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+		}
 
         public override bool IncrementToken()
         {
@@ -165,7 +168,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         Analyzer a4 = new AnonymousAnalyzer();
         AssertAnalyzesTo(a4, "SAL_S8371 - SAL", new string[] { "SAL_S8371", "SAL", "S", "8371", "-", "SAL" }, new int[] { 1, 0, 1, 1, 1, 1 });
         int flags = GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_ALL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE;
-        CharArraySet protWords = new CharArraySet(new HashSet(DummyArrays.AsList("NUTCH")), false);
+        CharArraySet protWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("NUTCH")), false);
         /* analyzer that uses whitespace + wdf */
         Analyzer a = new AnonymousAnalyzer1(flags, protWords);
         /* in this case, works as expected. */
@@ -191,7 +194,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             int flags = SPLIT_ON_NUMERICS | GENERATE_WORD_PARTS | PRESERVE_ORIGINAL | GENERATE_NUMBER_PARTS | SPLIT_ON_CASE_CHANGE;
@@ -264,8 +267,14 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousKeywordMarkerFilter : KeywordMarkerFilter
     {
-        private readonly CharTermAttribute term = AddAttribute(typeof(CharTermAttribute));
-        public override bool IsKeyword()
+        private readonly CharTermAttribute term;
+
+        public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
+        {
+			term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+		}
+
+        protected override bool IsKeyword()
         {
             // Marks terms starting with the letter 'k' as keywords
             return term.ToString().CharAt(0) == 'k';
@@ -458,7 +467,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -474,7 +483,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer9 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new WordDelimiterGraphFilter(tokenizer, flags, protectedWords));
@@ -501,7 +510,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (Random().NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -517,7 +526,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer10 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream wdgf = new WordDelimiterGraphFilter(tokenizer, flags, protectedWords);
@@ -542,7 +551,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             CharArraySet protectedWords;
             if (random.NextBoolean())
             {
-                protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("a", "b", "cd")), false);
+                protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("a", "b", "cd")), false);
             }
             else
             {
@@ -558,7 +567,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer11 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new WordDelimiterGraphFilter(tokenizer, flags, protectedWords));
@@ -585,7 +594,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer12 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new WordDelimiterGraphFilter(tokenizer, flags, protectedWords));
@@ -654,11 +663,11 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
     private HashSet<string> SlowWDF(string text, int flags)
     {
         // first make word parts:
-        IList<WordPart> wordParts = new List();
+        IList<WordPart> wordParts = new List<WordPart>();
         int lastCH = -1;
         int wordPartStart = 0;
         bool inToken = false;
-        for (int i = 0; i < text.Length(); i++)
+        for (int i = 0; i < text.Length; i++)
         {
             char ch = text.CharAt(i);
             if (ToType(ch) == DELIM)
@@ -672,7 +681,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
                 }
 
                 // strip english possessive at the end of this token?:
-                if (Has(flags, STEM_ENGLISH_POSSESSIVE) && ch == '\'' && i > 0 && i < text.Length() - 1 && (text.CharAt(i + 1) == 's' || text.CharAt(i + 1) == 'S') && ToType(text.CharAt(i - 1)) == LETTER && (i + 2 == text.Length() || ToType(text.CharAt(i + 2)) == DELIM))
+                if (Has(flags, STEM_ENGLISH_POSSESSIVE) && ch == '\'' && i > 0 && i < text.Length - 1 && (text.CharAt(i + 1) == 's' || text.CharAt(i + 1) == 'S') && ToType(text.CharAt(i - 1)) == LETTER && (i + 2 == text.Length || ToType(text.CharAt(i + 2)) == DELIM))
                 {
                     i += 2;
                 }
@@ -690,7 +699,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
                 {
                     if (Character.IsLetter(ch))
                     {
-                        if (Has(flags, SPLIT_ON_CASE_CHANGE) && Character.IsLowerCase(lastCH) && Character.IsLowerCase(ch) == false)
+                        if (Has(flags, SPLIT_ON_CASE_CHANGE) && Character.IsLower(lastCH) && char.IsLower(ch) == false)
                         {
                             // start new token on lower -> UPPER case change (but not vice versa!)
                             newToken = true;
@@ -726,10 +735,10 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         if (inToken)
         {
             // add last token
-            wordParts.Add(new WordPart(text, wordPartStart, text.Length()));
+            wordParts.Add(new WordPart(text, wordPartStart, text.Length));
         }
 
-        HashSet<string> paths = new HashSet();
+        HashSet<string> paths = new HashSet<string>();
         if (wordParts.IsEmpty() == false)
         {
             Enumerate(flags, 0, text, wordParts, paths, new StringBuilder());
@@ -756,7 +765,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private void Add(StringBuilder path, string part)
     {
-        if (path.Length() != 0)
+        if (path.Length != 0)
         {
             path.Append(' ');
         }
@@ -766,7 +775,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private void Add(StringBuilder path, IList<WordPart> wordParts, int from, int to)
     {
-        if (path.Length() != 0)
+        if (path.Length != 0)
         {
             path.Append(' ');
         }
@@ -807,14 +816,14 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
     {
         if (upto == wordParts.Count)
         {
-            if (path.Length() > 0)
+            if (path.Length > 0)
             {
                 paths.Add(path.ToString());
             }
         }
         else
         {
-            int savLength = path.Length();
+            int savLength = path.Length;
             int end = EndOfRun(wordParts, upto);
             if (wordParts[upto].type == NUMBER)
             {
@@ -935,7 +944,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     public virtual void TestInvalidFlag()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new WordDelimiterGraphFilter(new CannedTokenStream(), 1 << 31, null);
         }));
@@ -949,7 +958,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             string text = RandomWDFText();
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST: text=" + text + " len=" + text.Length());
+                DummySystem.@out.Println("\nTEST: text=" + text + " len=" + text.Length);
             }
 
             int flags = 0;
@@ -1012,7 +1021,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         {
             foreach (string path in expected)
             {
-                System.@out.Println("  " + path);
+                DummySystem.@out.Println("  " + path);
             }
         }
 
@@ -1103,7 +1112,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
     public virtual void TestProtectedWords()
     {
         TokenStream tokens = new CannedTokenStream(new Token("foo17-bar", 0, 9), new Token("foo-bar", 0, 7));
-        CharArraySet protectedWords = new CharArraySet(new HashSet(DummyArrays.AsList("foo17-BAR")), true);
+        CharArraySet protectedWords = new CharArraySet(new HashSet<string>(DummyArrays.AsList("foo17-BAR")), true);
         WordDelimiterGraphFilter wdf = new WordDelimiterGraphFilter(tokens, GENERATE_WORD_PARTS | PRESERVE_ORIGINAL | CATENATE_ALL, protectedWords);
         AssertGraphStrings(wdf, "foo17-bar foo bar", "foo17-bar foo-bar", "foo17-bar foobar");
     }

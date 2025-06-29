@@ -57,10 +57,10 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
         AttributeFactory factory = NewAttributeFactory();
         MockTokenizer first = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
         first.SetReader(new System.IO.StringReader("first words "));
-        first.AddAttribute(typeof(PayloadAttribute));
+        first.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         MockTokenizer second = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
         second.SetReader(new System.IO.StringReader("second words"));
-        second.AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        second.AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         TokenStream ts = new ConcatenatingTokenStream(first, second);
         AssertTrue(ts.HasAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)));
         AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
@@ -71,6 +71,6 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
     {
         MockTokenizer first = new MockTokenizer(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, true);
         MockTokenizer second = new MockTokenizer(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, true);
-        ExpectThrows(typeof(ArgumentException), (() => new ConcatenatingTokenStream(first, second)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new ConcatenatingTokenStream(first, second)));
     }
 }

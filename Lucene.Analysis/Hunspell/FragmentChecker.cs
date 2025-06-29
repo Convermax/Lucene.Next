@@ -35,5 +35,5 @@ public interface FragmentChecker
     /// <param name = "word">the whole word being checked for impossible substrings</param>
     /// <param name = "start">the start of the range in question, inclusive</param>
     /// <param name = "end">the end of the range in question, inclusive, not smaller than {@code start}</param>
-    bool HasImpossibleFragmentAround(ICharSequence word, int start, int end);
+    public delegate bool FragmentChecker(ICharSequence word, int start, int end);
 }

@@ -30,9 +30,9 @@ public class WhitespaceTokenizerFactory : TokenizerFactory
     /// SPI name
     /// </summary>
     public static readonly string NAME = "whitespace";
-    public static readonly string RULE_JAVA = "java";
-    public static readonly string RULE_UNICODE = "unicode";
-    private static readonly Collection<string> RULE_NAMES = DummyArrays.AsList(RULE_JAVA, RULE_UNICODE);
+    public const string RULE_JAVA = "java";
+    public const string RULE_UNICODE = "unicode";
+    private static readonly ICollection<string> RULE_NAMES = DummyArrays.AsList(RULE_JAVA, RULE_UNICODE);
     private readonly string rule;
     private readonly int maxTokenLen;
     /// <summary>

@@ -26,10 +26,12 @@ namespace Lucene.Analysis.Pt;
 public sealed class PortugueseLightStemFilter : TokenFilter
 {
     private readonly PortugueseLightStemmer stemmer = new PortugueseLightStemmer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
     public PortugueseLightStemFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()
@@ -38,7 +40,7 @@ public sealed class PortugueseLightStemFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.length());
+                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length);
                 termAtt.SetLength(newlen);
             }
 

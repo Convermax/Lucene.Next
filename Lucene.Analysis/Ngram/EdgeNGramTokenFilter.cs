@@ -34,8 +34,8 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
     private int curGramSize;
     private int curPosIncr;
     private State state;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
     /// <summary>
     /// Creates an EdgeNGramTokenFilter that, for a given input term, produces all edge n-grams with
     /// lengths &gt;= minGram and &lt;= maxGram. Will optionally preserve the original term when its
@@ -48,6 +48,8 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
     ///     size range.</param>
     public EdgeNGramTokenFilter(TokenStream input, int minGram, int maxGram, bool preserveOriginal) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         if (minGram < 1)
         {
             throw new ArgumentException("minGram must be greater than zero");
@@ -84,7 +86,7 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
                 }
 
                 state = CaptureState();
-                curTermLength = termAtt.length();
+                curTermLength = termAtt.Length;
                 curTermCodePointCount = Character.CodePointCount(termAtt, 0, curTermLength);
                 curPosIncr += posIncrAtt.GetPositionIncrement();
                 if (preserveOriginal && curTermCodePointCount < minGram)
@@ -95,7 +97,7 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
                     return true;
                 }
 
-                curTermBuffer = termAtt.Buffer().Clone();
+                curTermBuffer = (char[])termAtt.Buffer().Clone();
                 curGramSize = minGram;
             }
 

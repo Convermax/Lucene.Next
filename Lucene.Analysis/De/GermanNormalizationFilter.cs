@@ -31,9 +31,10 @@ public sealed class GermanNormalizationFilter : TokenFilter
     private static readonly int V = 1;
     /* stops 'u' from entering umlaut state */
     private static readonly int U = 2;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     public GermanNormalizationFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -42,7 +43,7 @@ public sealed class GermanNormalizationFilter : TokenFilter
         {
             int state = N;
             char[] buffer = termAtt.Buffer();
-            int length = termAtt.length();
+            int length = termAtt.Length;
             for (int i = 0; i < length; i++)
             {
                 char c = buffer[i];

@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestFullStrip : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFullStrip()
     {
         Init("fullstrip.aff", "fullstrip.dic");
     }

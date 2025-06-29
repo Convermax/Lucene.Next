@@ -24,17 +24,18 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Tr;
 public sealed class TurkishLowerCaseFilter : TokenFilter
 {
-    private static readonly int LATIN_CAPITAL_LETTER_I = 'I';
-    private static readonly int LATIN_SMALL_LETTER_I = 'i';
-    private static readonly int LATIN_SMALL_LETTER_DOTLESS_I = 'ı';
-    private static readonly int COMBINING_DOT_ABOVE = '̇';
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private const int LATIN_CAPITAL_LETTER_I = 'I';
+    private const int LATIN_SMALL_LETTER_I = 'i';
+    private const int LATIN_SMALL_LETTER_DOTLESS_I = 'ı';
+    private const int COMBINING_DOT_ABOVE = '̇';
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Create a new TurkishLowerCaseFilter, that normalizes Turkish token text to lower case.
     /// </summary>
     /// <param name = "in">TokenStream to filter</param>
     public TurkishLowerCaseFilter(TokenStream @in) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -43,11 +44,11 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] buffer = termAtt.Buffer();
-            int length = termAtt.length();
+            int length = termAtt.Length;
             for (int i = 0; i < length;)
             {
                 int ch = Character.CodePointAt(buffer, i, length);
-                iOrAfter = (ch == LATIN_CAPITAL_LETTER_I || (iOrAfter && Character.GetType(ch) == Character.NON_SPACING_MARK));
+                iOrAfter = (ch == LATIN_CAPITAL_LETTER_I || (iOrAfter && Character.GetType(ch) == System.Globalization.UnicodeCategory.NonSpacingMark));
                 if (iOrAfter)
                 {
                     // all the special I turkish handling happens here.
@@ -59,11 +60,11 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
                         case LATIN_CAPITAL_LETTER_I:
                             if (IsBeforeDot(buffer, i + 1, length))
                             {
-                                buffer[i] = LATIN_SMALL_LETTER_I;
+                                buffer[i] = (char)LATIN_SMALL_LETTER_I;
                             }
                             else
                             {
-                                buffer[i] = LATIN_SMALL_LETTER_DOTLESS_I;
+                                buffer[i] = (char)LATIN_SMALL_LETTER_DOTLESS_I;
                                 // below is an optimization. no COMBINING_DOT_ABOVE follows,
                                 // so don't waste time calculating Character.getType(), etc
                                 iOrAfter = false;
@@ -74,7 +75,7 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
                     }
                 }
 
-                i += Character.ToChars(Character.ToLowerCase(ch), buffer, i);
+                i += Character.ToChars(Character.ToLower(ch), buffer, i);
             }
 
             termAtt.SetLength(length);
@@ -92,7 +93,7 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
         for (int i = pos; i < len;)
         {
             int ch = Character.CodePointAt(s, i, len);
-            if (Character.GetType(ch) != Character.NON_SPACING_MARK)
+            if (Character.GetType(ch) != System.Globalization.UnicodeCategory.NonSpacingMark)
                 return false;
             if (ch == COMBINING_DOT_ABOVE)
                 return true;

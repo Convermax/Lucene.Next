@@ -56,7 +56,7 @@ public abstract class SortingStrategy
     {
         public int WordCount()
         {
-            return wordCount;
+            return aclass.wordCount;
         }
 
         public string Next()
@@ -76,12 +76,17 @@ public abstract class SortingStrategy
             tempDir.DeleteFile(sortedFile);
         }
 
+        private readonly AnonymousEntryAccumulator aclass;
         private readonly Lucene.Util.OfflineSorter.ByteSequencesReader reader;
         private readonly string sortedFile;
-        public AnonymousEntrySupplier(Lucene.Util.OfflineSorter.ByteSequencesReader reader, string sortedFile)
+        private readonly Store.Directory tempDir;
+
+        public AnonymousEntrySupplier(AnonymousEntryAccumulator aclass, Lucene.Util.OfflineSorter.ByteSequencesReader reader, string sortedFile, Store.Directory tempDir)
         {
+            this.aclass = aclass;
             this.reader = reader;
             this.sortedFile = sortedFile;
+            this.tempDir = tempDir;
         }
     }
 
@@ -91,7 +96,7 @@ public abstract class SortingStrategy
         public void AddEntry(string entry)
         {
             wordCount++;
-            writer.Write(entry.GetBytes(StandardCharsets.UTF_8));
+            writer.Write(entry.GetBytes(Encoding.UTF8));
         }
 
         public EntrySupplier FinishAndSort()
@@ -100,7 +105,7 @@ public abstract class SortingStrategy
             writer.Dispose();
             string sortedFile = SortWordsOffline();
             Lucene.Util.OfflineSorter.ByteSequencesReader reader = new Lucene.Util.OfflineSorter.ByteSequencesReader(tempDir.OpenChecksumInput(sortedFile), sortedFile);
-            return new AnonymousEntrySupplier(reader, sortedFile);
+            return new AnonymousEntrySupplier(this, reader, sortedFile, tempDir);
         }
 
         private string SortWordsOffline()
@@ -123,10 +128,15 @@ public abstract class SortingStrategy
 
         private readonly ByteSequencesWriter writer;
         private readonly Lucene.Store.IndexOutput output;
-        public AnonymousEntryAccumulator(ByteSequencesWriter writer, Lucene.Store.IndexOutput output)
+        private readonly Store.Directory tempDir;
+        private readonly string tempFileNamePrefix;
+
+        public AnonymousEntryAccumulator(ByteSequencesWriter writer, Lucene.Store.IndexOutput output, Store.Directory tempDir, string tempFileNamePrefix)
         {
             this.writer = writer;
             this.output = output;
+            this.tempDir = tempDir;
+            this.tempFileNamePrefix = tempFileNamePrefix;
         }
     }
 
@@ -136,7 +146,7 @@ public abstract class SortingStrategy
         {
             Lucene.Store.IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", this.pclass.IOContext.DEFAULT);
             ByteSequencesWriter writer = new ByteSequencesWriter(output);
-            return new AnonymousEntryAccumulator(writer, output);
+            return new AnonymousEntryAccumulator(writer, output, tempDir, tempFileNamePrefix);
         }
 
         private readonly SortingStrategy pclass;
@@ -163,6 +173,13 @@ public abstract class SortingStrategy
     private sealed class AnonymousEntrySupplier1 : EntrySupplier
     {
         internal int i = 0;
+        private IList<string> entries;
+
+        public AnonymousEntrySupplier1(IList<string> entries)
+        {
+            this.entries = entries;
+        }
+
         public int WordCount()
         {
             return entries.Count;
@@ -187,8 +204,8 @@ public abstract class SortingStrategy
 
         public EntrySupplier FinishAndSort()
         {
-            entries.Sort(Comparator.NaturalOrder());
-            return new AnonymousEntrySupplier1();
+            entries.Sort(Comparator.NaturalOrder<string>());
+            return new AnonymousEntrySupplier1(entries);
         }
 
         private readonly IList<string> entries;
@@ -202,7 +219,7 @@ public abstract class SortingStrategy
     {
         internal override EntryAccumulator Start()
         {
-            IList<string> entries = new List();
+            IList<string> entries = new List<string>();
             return new AnonymousEntryAccumulator1(entries);
         }
     }

@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestZeroAffix : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestZeroAffix()
     {
         Init("zeroaffix.aff", "zeroaffix.dic");
     }

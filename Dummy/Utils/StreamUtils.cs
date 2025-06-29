@@ -56,6 +56,9 @@ public static class StreamUtils
     public static void Printf(this TextWriter stream, CultureInfo loc, string val, params object[] args)
     {
     }
+    public static void Printf(this TextWriter stream, string val, params object[] args)
+    {
+    }
     public static void Print(this Stream stream, string val)
     {
         throw new NotImplementedException();
@@ -83,6 +86,10 @@ public static class StreamUtils
     public static void Print(this TextWriter stream, int val)
     {
         stream.Print(val.ToString());
+    }
+    public static void Format(this TextWriter stream, CultureInfo info, string val, params object[] args)
+    {
+        throw new NotImplementedException();
     }
     public static long ReadVLong(this TextReader stream)
     {
@@ -120,6 +127,10 @@ public static class StreamUtils
         return stream;
     }
     public static long ReadLong(this DataInputStream stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static long TransferTo(this TextReader src, TextWriter dst)
     {
         throw new NotImplementedException();
     }

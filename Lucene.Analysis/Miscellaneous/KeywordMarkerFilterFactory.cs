@@ -66,7 +66,7 @@ public class KeywordMarkerFilterFactory : TokenFilterFactory, ResourceLoaderAwar
 
         if (stringPattern != null)
         {
-            pattern = ignoreCase ? Pattern.Compile(stringPattern, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE) : Pattern.Compile(stringPattern);
+            pattern = ignoreCase ? new Regex(stringPattern, RegexOptions.IgnoreCase | RegexOptions.Compiled) : new Regex(stringPattern, RegexOptions.Compiled);
         }
     }
 

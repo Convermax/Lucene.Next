@@ -1,26 +1,27 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.Tracing;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -36,7 +37,7 @@ public class TestSnowball : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer();
             return new TokenStreamComponents(tokenizer, new SnowballFilter(tokenizer, "English"));
@@ -46,12 +47,12 @@ public class TestSnowball : BaseTokenStreamTestCase
     public virtual void TestFilterTokens()
     {
         SnowballFilter filter = new SnowballFilter(new TestTokenStream(), "English");
-        CharTermAttribute termAtt = filter.GetAttribute(typeof(CharTermAttribute));
-        OffsetAttribute offsetAtt = filter.GetAttribute(typeof(OffsetAttribute));
-        TypeAttribute typeAtt = filter.GetAttribute(typeof(TypeAttribute));
-        PayloadAttribute payloadAtt = filter.GetAttribute(typeof(PayloadAttribute));
-        PositionIncrementAttribute posIncAtt = filter.GetAttribute(typeof(PositionIncrementAttribute));
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = filter.GetAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        OffsetAttribute offsetAtt = filter.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        TypeAttribute typeAtt = filter.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
+        PayloadAttribute payloadAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        PositionIncrementAttribute posIncAtt = filter.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = filter.GetAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         filter.IncrementToken();
         AssertEquals("accent", termAtt.ToString());
         AssertEquals(2, offsetAtt.StartOffset());
@@ -64,14 +65,20 @@ public class TestSnowball : BaseTokenStreamTestCase
 
     private sealed class TestTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-        private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
-        private readonly PayloadAttribute payloadAtt = AddAttribute(typeof(PayloadAttribute));
-        private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        private readonly CharTermAttribute termAtt;
+        private readonly OffsetAttribute offsetAtt;
+        private readonly TypeAttribute typeAtt;
+        private readonly PayloadAttribute payloadAtt;
+        private readonly PositionIncrementAttribute posIncAtt;
+        private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt;
         internal TestTokenStream() : base()
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            flagsAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         }
 
         public override bool IncrementToken()
@@ -97,12 +104,12 @@ public class TestSnowball : BaseTokenStreamTestCase
         {
             using (System.IO.Stream @in = typeof(TestSnowball).GetResourceAsStream("languages.txt"))
             {
-                SNOWBALL_LANGS = WordlistLoader.GetLines(@in, StandardCharsets.UTF_8);
+                SNOWBALL_LANGS = WordlistLoader.GetLines(@in, Encoding.UTF8);
             }
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -110,7 +117,7 @@ public class TestSnowball : BaseTokenStreamTestCase
     {
         foreach (string lang in SNOWBALL_LANGS)
         {
-            Analyzer a = new AnonymousAnalyzer1();
+            Analyzer a = new AnonymousAnalyzer1(lang);
             CheckOneTerm(a, "", "");
             a.Dispose();
         }
@@ -118,7 +125,14 @@ public class TestSnowball : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        private string lang;
+
+        public AnonymousAnalyzer1(string lang)
+        {
+            this.lang = lang;
+        }
+
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new SnowballFilter(tokenizer, lang));
@@ -142,7 +156,7 @@ public class TestSnowball : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer();
             return new TokenStreamComponents(t, new SnowballFilter(t, snowballLanguage));

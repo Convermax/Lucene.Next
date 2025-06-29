@@ -42,7 +42,7 @@ public class TestCodepointCountFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new CodepointCountFilter(tokenizer, 0, 5));
@@ -56,7 +56,7 @@ public class TestCodepointCountFilter : BaseTokenStreamTestCase
             string text = TestUtil.RandomUnicodeString(Random(), 100);
             int min = TestUtil.NextInt(Random(), 0, 100);
             int max = TestUtil.NextInt(Random(), 0, 100);
-            int count = text.CodePointCount(0, text.Length());
+            int count = text.CodePointCount(0, text.Length);
             if (min > max)
             {
                 int temp = min;

@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestCompressed : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestCompressed()
     {
         Init("compressed.aff", "compressed.dic");
     }

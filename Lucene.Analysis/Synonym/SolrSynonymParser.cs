@@ -49,12 +49,12 @@ public class SolrSynonymParser : SynonymMap.Parser
         }
     }
 
-    private void AddInternal(System.IO.StreamReader @in)
+    private void AddInternal(System.IO.TextReader @in)
     {
         string line = null;
         while ((line = @in.ReadLine()) != null)
         {
-            if (line.Length() == 0 || line.CharAt(0) == '#')
+            if (line.Length == 0 || line.CharAt(0) == '#')
             {
                 // ignore empty lines and comments
                 continue;
@@ -133,20 +133,20 @@ public class SolrSynonymParser : SynonymMap.Parser
 
     private static string[] Split(string s, string separator)
     {
-        List<string> list = new List(2);
+        List<string> list = new List<string>(2);
         StringBuilder sb = new StringBuilder();
-        int pos = 0, end = s.Length();
+        int pos = 0, end = s.Length;
         while (pos < end)
         {
-            if (s.StartsWith(separator, pos))
+            if (s.AsSpan().Slice(pos).StartsWith(separator))
             {
-                if (sb.Length() > 0)
+                if (sb.Length > 0)
                 {
                     list.Add(sb.ToString());
                     sb = new StringBuilder();
                 }
 
-                pos += separator.Length();
+                pos += separator.Length;
                 continue;
             }
 
@@ -163,7 +163,7 @@ public class SolrSynonymParser : SynonymMap.Parser
             sb.Append(ch);
         }
 
-        if (sb.Length() > 0)
+        if (sb.Length > 0)
         {
             list.Add(sb.ToString());
         }
@@ -176,10 +176,10 @@ public class SolrSynonymParser : SynonymMap.Parser
         if (s.IndexOf('\\') >= 0)
         {
             StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < s.Length(); i++)
+            for (int i = 0; i < s.Length; i++)
             {
                 char ch = s.CharAt(i);
-                if (ch == '\\' && i < s.Length() - 1)
+                if (ch == '\\' && i < s.Length - 1)
                 {
                     sb.Append(s.CharAt(++i));
                 }

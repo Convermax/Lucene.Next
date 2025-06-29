@@ -36,7 +36,7 @@ public class TestScandinavianNormalizationFilterFactory : BaseTokenStreamFactory
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("ScandinavianNormalization", "bogusArg", "bogusValue");
         }));

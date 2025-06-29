@@ -2,7 +2,7 @@ using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 // javadoc @link
 using Lucene.Analysis.Tr;
-using Org.Tartarus.Snowball;
+using Snowball;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,16 +23,19 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Snowball;
 
 namespace Lucene.Analysis.Snowball;
 public sealed class SnowballFilter : TokenFilter
 {
-    private readonly SnowballStemmer stemmer;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
-    public SnowballFilter(TokenStream input, SnowballStemmer stemmer) : base(input)
+    private readonly Stemmer stemmer;
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
+    public SnowballFilter(TokenStream input, Stemmer stemmer) : base(input)
     {
         this.stemmer = Objects.RequireNonNull(stemmer, "stemmer");
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     /// <summary>
@@ -58,8 +61,8 @@ public sealed class SnowballFilter : TokenFilter
         // the factory will use the other constructor so that the program is already loaded.
         try
         {
-            Type stemClass = Class.ForName("org.tartarus.snowball.ext." + name + "Stemmer").AsSubclass(typeof(SnowballStemmer));
-            stemmer = stemClass.GetConstructor().NewInstance();
+            Type stemClass = Class.ForName("Snowball." + name + "Stemmer").AsSubclass(typeof(global::Snowball.Stemmer));
+            stemmer = stemClass.GetConstructor().NewInstance<global::Snowball.Stemmer>();
         }
         catch (ReflectiveOperationException e)
         {
@@ -77,11 +80,11 @@ public sealed class SnowballFilter : TokenFilter
             if (!keywordAttr.IsKeyword())
             {
                 char[] termBuffer = termAtt.Buffer();
-                int length = termAtt.length();
-                stemmer.SetCurrent(termBuffer, length);
+                int length = termAtt.Length;
+                stemmer.Current = new string(termBuffer);
                 stemmer.Stem();
-                char[] finalTerm = stemmer.GetCurrentBuffer();
-                int newLength = stemmer.GetCurrentBufferLength();
+                char[] finalTerm = stemmer.Current.ToCharArray();
+                int newLength = stemmer.Buffer.Length;
                 if (finalTerm != termBuffer)
                     termAtt.CopyBuffer(finalTerm, 0, newLength);
                 else

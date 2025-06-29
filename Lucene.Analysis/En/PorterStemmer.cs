@@ -176,7 +176,7 @@ internal class PorterStemmer
 
     private bool Ends(string s)
     {
-        int l = s.Length();
+        int l = s.Length;
         int o = k - l + 1;
         if (o < k0)
             return false;
@@ -189,7 +189,7 @@ internal class PorterStemmer
 
     internal virtual void Setto(string s)
     {
-        int l = s.Length();
+        int l = s.Length;
         int o = j + 1;
         for (int i = 0; i < l; i++)
             b[o + i] = s.CharAt(i);
@@ -396,6 +396,7 @@ internal class PorterStemmer
                     R("log");
                     break;
                 }
+                break;
         }
     }
 
@@ -555,7 +556,7 @@ internal class PorterStemmer
     /// </summary>
     public virtual string Stem(string s)
     {
-        if (Stem(s.ToCharArray(), s.Length()))
+        if (Stem(s.ToCharArray(), s.Length))
             return ToString();
         else
             return s;

@@ -6,6 +6,18 @@ using System.Threading.Tasks;
 
 namespace System;
 
-public class LineNumberReader
+public class LineNumberReader: TextReader, IDisposable
 {
+    private TextReader streamReader;
+
+    public LineNumberReader(TextReader streamReader)
+    {
+        this.streamReader = streamReader;
+    }
+
+    public int GetLineNumber()
+    {
+        throw new NotImplementedException();
+    }
+
 }

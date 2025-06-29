@@ -27,11 +27,11 @@ public class FingerprintFilter : TokenFilter
 {
     public static readonly int DEFAULT_MAX_OUTPUT_TOKEN_SIZE = 1024;
     public static readonly char DEFAULT_SEPARATOR = ' ';
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly OffsetAttribute offsetAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly TypeAttribute typeAtt;
     private CharArraySet uniqueTerms = null;
     private readonly int maxOutputTokenSize;
     private AttributeSource.State finalState;
@@ -53,6 +53,11 @@ public class FingerprintFilter : TokenFilter
     /// <param name = "separator">the character used to separate tokens combined into the single output token</param>
     public FingerprintFilter(TokenStream input, int maxOutputTokenSize, char separator) : base(input)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         this.maxOutputTokenSize = maxOutputTokenSize;
         this.separator = separator;
     }
@@ -87,7 +92,7 @@ public class FingerprintFilter : TokenFilter
             }
 
             char[] term = termAttribute.Buffer();
-            int length = termAttribute.length();
+            int length = termAttribute.Length;
             if (!uniqueTerms.Contains(term, 0, length))
             {
                 // clone the term, and add to the set of seen terms.
@@ -138,7 +143,7 @@ public class FingerprintFilter : TokenFilter
 
         // Sort the set of deduplicated tokens and combine
         object[] items = uniqueTerms.ToArray();
-        DummyArrays.Sort(items, ((o1, o2) =>
+        DummyArrays.Sort(items, WrapperUtils.Create<object>((o1, o2) =>
         {
             char[] v1 = (char[])(o1);
             char[] v2 = (char[])(o2);
@@ -164,7 +169,7 @@ public class FingerprintFilter : TokenFilter
         StringBuilder sb = new StringBuilder();
         foreach (object item in items)
         {
-            if (sb.Length() >= 1)
+            if (sb.Length >= 1)
             {
                 sb.Append(separator);
             }

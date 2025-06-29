@@ -48,10 +48,10 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         reader = DirectoryReader.Open(directory);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         IOUtils.Dispose(analyzer, reader, directory);
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestMultipleDocument()
@@ -80,7 +80,7 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         using (Analyzer analyzer = new KeywordAnalyzer())
         using (TokenStream stream = analyzer.TokenStream("field", new System.IO.StringReader("abcd")))
         {
-            OffsetAttribute offsetAtt = stream.AddAttribute(typeof(OffsetAttribute));
+            OffsetAttribute offsetAtt = stream.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             stream.Reset();
             AssertTrue(stream.IncrementToken());
             AssertEquals(0, offsetAtt.StartOffset());

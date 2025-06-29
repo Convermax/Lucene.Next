@@ -75,4 +75,9 @@ public class TreeSet<T1>: SortedSet<T1>
         this.Remove(value);
         return value;
     }
+
+    public T1 Last()
+    {
+        throw new NotImplementedException();
+    }
 }

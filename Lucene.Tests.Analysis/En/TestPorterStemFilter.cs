@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.En;
 public class TestPorterStemFilter : BaseTokenStreamTestCase
@@ -36,24 +37,24 @@ public class TestPorterStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.KEYWORD, false);
             return new TokenStreamComponents(t, new PorterStemFilter(t));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
     /// Run the stemmer against all strings in voc.txt The output should be the same as the string in
     /// output.txt
     /// </summary>
-    public virtual void TestPorterStemFilter()
+    public virtual void DoTestPorterStemFilter()
     {
         AssertVocabulary(a, GetDataPath("porterTestData.zip"), "voc.txt", "output.txt");
     }
@@ -85,7 +86,7 @@ public class TestPorterStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new PorterStemFilter(tokenizer));

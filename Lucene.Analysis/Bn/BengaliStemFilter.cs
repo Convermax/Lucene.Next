@@ -24,11 +24,13 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Bn;
 public sealed class BengaliStemFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttribute = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly KeywordAttribute keywordAttribute;
     private readonly BengaliStemmer bengaliStemmer = new BengaliStemmer();
     public BengaliStemFilter(TokenStream input) : base(input)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()

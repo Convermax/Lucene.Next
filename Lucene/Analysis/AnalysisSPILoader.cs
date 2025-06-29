@@ -203,3 +203,11 @@ public sealed class AnalysisSPILoader<S>
         }
     }
 }
+
+public sealed class AnalysisSPILoader
+{
+    public static T NewFactoryClassInstance<T>(Type clazz, Dictionary<string, string> args)
+    {
+        return AnalysisSPILoader<T>.NewFactoryClassInstance<T>(clazz, args);
+    }
+}

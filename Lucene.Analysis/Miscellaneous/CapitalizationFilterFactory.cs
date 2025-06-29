@@ -37,7 +37,7 @@ public class CapitalizationFilterFactory : TokenFilterFactory
     public static readonly string FORCE_FIRST_LETTER = "forceFirstLetter";
     internal CharArraySet keep;
     // for Example: McK
-    internal Collection<char[]> okPrefix = Collections.EmptyList();
+    internal ICollection<char[]> okPrefix = Collections.EmptyList<char[]>();
     // don't modify capitalization for words shorter then this
     internal readonly int minWordLength;
     internal readonly int maxWordCount;
@@ -61,7 +61,7 @@ public class CapitalizationFilterFactory : TokenFilterFactory
         k = GetSet(args, OK_PREFIX);
         if (k != null)
         {
-            okPrefix = new List();
+            okPrefix = new List<char[]>();
             foreach (string item in k)
             {
                 okPrefix.Add(item.ToCharArray());

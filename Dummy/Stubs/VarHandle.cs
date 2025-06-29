@@ -62,6 +62,10 @@ public class VarHandle
         }
         throw new NotImplementedException();
     }
+    public void Set(byte[] buffer, int limit, float i)
+    {
+        throw new NotImplementedException();
+    }
 
     public void Set(byte[] buffer, int limit, short i)
     {

@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestDutchIJ : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestDutchIJ()
     {
         Init("IJ.aff", "IJ.dic");
     }

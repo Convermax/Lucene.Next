@@ -95,12 +95,12 @@ public class TestFixedShingleFilter : BaseTokenStreamTestCase
 
     public virtual void TestParameterLimits()
     {
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FixedShingleFilter(new CannedTokenStream(), 1);
         }));
         AssertEquals("Shingle size must be between 2 and 4, got 1", e.GetMessage());
-        ArgumentException e2 = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException e2 = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FixedShingleFilter(new CannedTokenStream(), 5);
         }));

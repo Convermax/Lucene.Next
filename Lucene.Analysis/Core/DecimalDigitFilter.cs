@@ -25,12 +25,13 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Core;
 public sealed class DecimalDigitFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Creates a new DecimalDigitFilter over {@code input}
     /// </summary>
     public DecimalDigitFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -38,7 +39,7 @@ public sealed class DecimalDigitFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] buffer = termAtt.Buffer();
-            int length = termAtt.length();
+            int length = termAtt.Length;
             for (int i = 0; i < length; i++)
             {
                 int ch = Character.CodePointAt(buffer, i, length);

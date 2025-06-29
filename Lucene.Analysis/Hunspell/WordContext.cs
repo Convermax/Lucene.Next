@@ -43,30 +43,36 @@ internal enum WordContext
     /// is that this context doesn't require COMPOUNDFLAG/COMPOUNDEND flags, but allows ONLYINCOMPOUND.
     /// </summary>
     COMPOUND_RULE_END
-// --------------------
-// TODO enum body members
-// boolean isCompound() {
-//     return this != SIMPLE_WORD;
-// }
-// boolean isAffixAllowedWithoutSpecialPermit(boolean isPrefix) {
-//     if (isPrefix) {
-//         return this == WordContext.COMPOUND_BEGIN;
-//     }
-//     return this == WordContext.COMPOUND_END || this == WordContext.COMPOUND_RULE_END;
-// }
-// char requiredFlag(Dictionary dictionary) {
-//     switch(this) {
-//         case COMPOUND_BEGIN:
-//             return dictionary.compoundBegin;
-//         case COMPOUND_MIDDLE:
-//             return dictionary.compoundMiddle;
-//         case COMPOUND_END:
-//             return dictionary.compoundEnd;
-//         case COMPOUND_RULE_END:
-//         case SIMPLE_WORD:
-//         default:
-//             return Dictionary.FLAG_UNSET;
-//     }
-// }
-// --------------------
+}
+
+internal static class WordContextUtils
+{
+    public static bool IsCompound(this WordContext c)
+    {
+        return c != WordContext.SIMPLE_WORD;
+    }
+    public static bool IsAffixAllowedWithoutSpecialPermit(this WordContext c, bool isPrefix)
+    {
+        if (isPrefix)
+        {
+            return c == WordContext.COMPOUND_BEGIN;
+        }
+        return c == WordContext.COMPOUND_END || c == WordContext.COMPOUND_RULE_END;
+    }
+    public static char RequiredFlag(this WordContext c, Dictionary dictionary)
+    {
+        switch (c)
+        {
+            case WordContext.COMPOUND_BEGIN:
+                return dictionary.compoundBegin;
+            case WordContext.COMPOUND_MIDDLE:
+                return dictionary.compoundMiddle;
+            case WordContext.COMPOUND_END:
+                return dictionary.compoundEnd;
+            case WordContext.COMPOUND_RULE_END:
+            case WordContext.SIMPLE_WORD:
+            default:
+                return Dictionary.FLAG_UNSET;
+        }
+    }
 }

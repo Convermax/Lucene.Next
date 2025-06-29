@@ -26,10 +26,12 @@ namespace Lucene.Analysis.De;
 public sealed class GermanMinimalStemFilter : TokenFilter
 {
     private readonly GermanMinimalStemmer stemmer = new GermanMinimalStemmer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
     public GermanMinimalStemFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()
@@ -38,7 +40,7 @@ public sealed class GermanMinimalStemFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.length());
+                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length);
                 termAtt.SetLength(newlen);
             }
 

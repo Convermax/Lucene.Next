@@ -19,32 +19,33 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Analysis.Ckb;
 internal class SoraniNormalizer
 {
-    internal static readonly char YEH = 'ي';
-    internal static readonly char DOTLESS_YEH = 'ى';
-    internal static readonly char FARSI_YEH = 'ی';
-    internal static readonly char KAF = 'ك';
-    internal static readonly char KEHEH = 'ک';
-    internal static readonly char HEH = 'ه';
-    internal static readonly char AE = 'ە';
-    internal static readonly char ZWNJ = '‌';
-    internal static readonly char HEH_DOACHASHMEE = 'ھ';
-    internal static readonly char TEH_MARBUTA = 'ة';
-    internal static readonly char REH = 'ر';
-    internal static readonly char RREH = 'ڕ';
-    internal static readonly char RREH_ABOVE = 'ڒ';
-    internal static readonly char TATWEEL = 'ـ';
-    internal static readonly char FATHATAN = 'ً';
-    internal static readonly char DAMMATAN = 'ٌ';
-    internal static readonly char KASRATAN = 'ٍ';
-    internal static readonly char FATHA = 'َ';
-    internal static readonly char DAMMA = 'ُ';
-    internal static readonly char KASRA = 'ِ';
-    internal static readonly char SHADDA = 'ّ';
-    internal static readonly char SUKUN = 'ْ';
+    internal const char YEH = 'ي';
+    internal const char DOTLESS_YEH = 'ى';
+    internal const char FARSI_YEH = 'ی';
+    internal const char KAF = 'ك';
+    internal const char KEHEH = 'ک';
+    internal const char HEH = 'ه';
+    internal const char AE = 'ە';
+    internal const char ZWNJ = '‌';
+    internal const char HEH_DOACHASHMEE = 'ھ';
+    internal const char TEH_MARBUTA = 'ة';
+    internal const char REH = 'ر';
+    internal const char RREH = 'ڕ';
+    internal const char RREH_ABOVE = 'ڒ';
+    internal const char TATWEEL = 'ـ';
+    internal const char FATHATAN = 'ً';
+    internal const char DAMMATAN = 'ٌ';
+    internal const char KASRATAN = 'ٍ';
+    internal const char FATHA = 'َ';
+    internal const char DAMMA = 'ُ';
+    internal const char KASRA = 'ِ';
+    internal const char SHADDA = 'ّ';
+    internal const char SUKUN = 'ْ';
     /// <summary>
     /// Normalize an input buffer of Sorani text
     /// </summary>
@@ -109,7 +110,7 @@ internal class SoraniNormalizer
                     i--;
                     break;
                 default:
-                    if (Character.GetType(s[i]) == Character.FORMAT)
+                    if (Character.GetType(s[i]) == UnicodeCategory.Format)
                     {
                         len = Delete(s, i, len);
                         i--;

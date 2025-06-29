@@ -41,7 +41,7 @@ public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestBogusArguments()
     {
         AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenizerFactory("Thai", "bogusArg", "bogusValue");
         }));

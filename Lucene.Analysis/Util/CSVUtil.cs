@@ -24,7 +24,7 @@ public sealed class CSVUtil
 {
     private static readonly char QUOTE = '"';
     private static readonly char COMMA = ',';
-    private static readonly Regex QUOTE_REPLACE_PATTERN = Pattern.Compile("^\"([^\"]+)\"$");
+    private static readonly Regex QUOTE_REPLACE_PATTERN = new Regex("^\"([^\"]+)\"$", RegexOptions.Compiled);
     private static readonly string ESCAPED_QUOTE = "\"\"";
     // no instance!!!
     private CSVUtil()
@@ -39,10 +39,10 @@ public sealed class CSVUtil
     public static string[] Parse(string line)
     {
         bool insideQuote = false;
-        List<string> result = new List();
+        List<string> result = new List<string>();
         int quoteCount = 0;
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < line.Length(); i++)
+        for (int i = 0; i < line.Length; i++)
         {
             char c = line.CharAt(i);
             if (c == QUOTE)

@@ -31,7 +31,7 @@ public class WikipediaTokenizerFactory : TokenizerFactory
     public static readonly string TOKEN_OUTPUT = "tokenOutput";
     public static readonly string UNTOKENIZED_TYPES = "untokenizedTypes";
     protected readonly int tokenOutput;
-    protected HashSet<string> untokenizedTypes;
+    protected ISet<string> untokenizedTypes;
     /// <summary>
     /// Creates a new WikipediaTokenizerFactory
     /// </summary>
@@ -41,7 +41,7 @@ public class WikipediaTokenizerFactory : TokenizerFactory
         untokenizedTypes = GetSet(args, UNTOKENIZED_TYPES);
         if (untokenizedTypes == null)
         {
-            untokenizedTypes = Collections.EmptySet();
+            untokenizedTypes = Collections.EmptySet<string>();
         }
 
         if (!args.IsEmpty())

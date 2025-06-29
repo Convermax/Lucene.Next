@@ -43,7 +43,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, true);
             TokenStream ts = new FlattenGraphFilter(tokenizer);
@@ -355,7 +355,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
 
         Analyzer withFlattenGraph = new AnonymousAnalyzer1(synMap, stopWords);
         int tokenCount = random.NextInt(20) + 20;
-        IList<string> stringTokens = new List();
+        IList<string> stringTokens = new List<string>();
         while (stringTokens.Count < tokenCount)
         {
             stringTokens.Add(baseTokens[random.NextInt(baseTokens.Length)]);
@@ -390,7 +390,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer @in = new WhitespaceTokenizer();
             TokenStream result = new SynonymGraphFilter(@in, synMap, true);
@@ -430,7 +430,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
             acceptStrings.Add(@ref);
         }
 
-        acceptStrings.Sort(Comparator.NaturalOrder());
+        acceptStrings.Sort(Comparator.NaturalOrder<BytesRef>());
         acceptStrings = acceptStrings.Stream().Limit(wordCount).ToList();
         Lucene.Util.Automaton.Automaton nonFlattenedAutomaton = Automata.MakeStringUnion(acceptStrings);
         TokenStream ts = AutomatonToTokenStream.ToTokenStream(nonFlattenedAutomaton);
@@ -452,7 +452,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     /// <returns>List of ByteRefs where each byte is separated by a POS_SEP byte.</returns>
     private IList<BytesRef> CreateAcceptStringsWithPosSep(IList<BytesRef> acceptStrings)
     {
-        IList<BytesRef> acceptStringsWithPosSep = new List();
+        IList<BytesRef> acceptStringsWithPosSep = new List<BytesRef>();
         foreach (BytesRef acceptString in acceptStrings)
         {
             BytesRef withPosSep = new BytesRef(acceptString.length * 2 - 1);

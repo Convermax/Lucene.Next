@@ -6,6 +6,7 @@ public class Locale
 {
     public static CultureInfo? ROOT { get; set; } = CultureInfo.InvariantCulture;
     public static IFormatProvider? ENGLISH { get; set; }
+    public static CultureInfo US { get; set; } = CultureInfo.GetCultureInfo("US");
 
     public static Locale[] GetAvailableLocales()
     {

@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Miscellaneous;
 public class TestStemmerOverrideFilterFactory : BaseTokenStreamFactoryTestCase
@@ -50,7 +51,7 @@ public class TestStemmerOverrideFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("StemmerOverride", "bogusArg", "bogusValue");
         }));

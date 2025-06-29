@@ -105,10 +105,9 @@ public class Collections
         return new FrozenViewSet<T>(hashSet);
     }
 
-    public static List<T> UnmodifiableList<T>(List<T> fields)
+    public static FrozenViewList<T> UnmodifiableList<T>(IList<T> fields)
     {
-        //TODO: make unmodifiable
-        return fields;
+        return new FrozenViewList<T>(fields);
     }
 
     public static ICollection<T>? UnmodifiableCollection<T>(ICollection<T> collection)

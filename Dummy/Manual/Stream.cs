@@ -7,7 +7,7 @@ using Xunit.Internal;
 
 namespace System;
 
-public class Stream<T>
+public class Stream<T>:IDisposable
     where T: notnull
 {
     private IEnumerable<T> enumerable;
@@ -164,7 +164,10 @@ public class Stream<T>
     {
         return new Stream<T>(enumerable.Where(v=>evenPredicate(v)));
     }
-
+    public Stream<T> Skip(int num)
+    {
+        return new Stream<T>(enumerable.Skip(num));
+    }
     public int Count()
     {
         throw new NotImplementedException();
@@ -178,5 +181,23 @@ public class Stream<T>
     public RRes Reduce<RRes>(RRes initial, Func<RRes, T, RRes> value)
     {
         return enumerable.Aggregate(initial, value);
+    }
+
+    public bool NoneMatch(Func<T, bool> value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<T> Limit(int mAX_WORDS)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Dispose()
+    {
+        if(enumerable is IDisposable di)
+        {
+            di.Dispose();
+        }
     }
 }

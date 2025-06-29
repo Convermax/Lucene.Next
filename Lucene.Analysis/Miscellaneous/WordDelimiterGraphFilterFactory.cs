@@ -22,6 +22,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.Miscellaneous.WordDelimiterIterator;
+using static Lucene.Analysis.Miscellaneous.WordDelimiterGraphFilter;
 
 namespace Lucene.Analysis.Miscellaneous;
 public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
@@ -123,7 +125,7 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoade
         if (types != null)
         {
             IList<string> files = SplitFileNames(types);
-            IList<string> wlist = new List();
+            IList<string> wlist = new List<string>();
             foreach (string file in files)
             {
                 IList<string> lines = GetLines(loader, file.Trim());
@@ -144,31 +146,31 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoade
     // parses a list of MappingCharFilter style rules into a custom byte[] type table
     private byte[] ParseTypes(IList<string> rules)
     {
-        SortedDictionary<Character, byte> typeMap = new TreeMap();
+        SortedDictionary<char, byte> typeMap = new TreeMap<char, byte>();
         foreach (string rule in rules)
         {
             Matcher m = TYPE_PATTERN.Matcher(rule);
             if (!m.Find())
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]");
             string lhs = ParseString(m.Group(1).Trim());
-            byte rhs = ParseType(m.Group(2).Trim());
-            if (lhs.Length() != 1)
+            byte? rhs = ParseType(m.Group(2).Trim());
+            if (lhs.Length != 1)
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]. Only a single character is allowed.");
             if (rhs == null)
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]. Illegal type.");
-            typeMap.Put(lhs.CharAt(0), rhs);
+            typeMap.Put(lhs.CharAt(0), rhs.Value);
         }
 
         // ensure the table is always at least as big as DEFAULT_WORD_DELIM_TABLE for performance
         byte[] types = new byte[Math.Max(typeMap.LastKey() + 1, WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE.Length)];
         for (int i = 0; i < types.Length; i++)
             types[i] = WordDelimiterIterator.GetType(i);
-        foreach (KeyValuePair<Character, byte> mapping in typeMap.EntrySet())
+        foreach (KeyValuePair<char, byte> mapping in typeMap.EntrySet())
             types[mapping.GetKey()] = mapping.GetValue();
         return types;
     }
 
-    private byte ParseType(string s)
+    private byte? ParseType(string s)
     {
         if (s.Equals("LOWER"))
             return LOWER;
@@ -190,7 +192,7 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoade
     private string ParseString(string s)
     {
         int readPos = 0;
-        int len = s.Length();
+        int len = s.Length;
         int writePos = 0;
         while (readPos < len)
         {
@@ -223,7 +225,7 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoade
                     case 'u':
                         if (readPos + 3 >= len)
                             throw new ArgumentException("Invalid escaped char in [" + s + "]");
-                        c = (char)(int.Parse(s.Substring(readPos, readPos + 4), 16));
+                        c = (char)(Convert.ToInt16(s.Substring(readPos, readPos + 4), 16));
                         readPos += 4;
                         break;
                 }

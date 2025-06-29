@@ -32,7 +32,7 @@ public class TestWikipediaTokenizerFactory : BaseTokenStreamFactoryTestCase
         string text = "This is a [[Category:foo]]";
         Tokenizer tf = TokenizerFactory(WIKIPEDIA).Create(NewAttributeFactory());
         tf.SetReader(new System.IO.StringReader(text));
-        AssertTokenStreamContents(tf, new string[] { "This", "is", "a", "foo" }, new int[] { 0, 5, 8, 21 }, new int[] { 4, 7, 9, 24 }, new string[] { "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", WikipediaTokenizer.CATEGORY }, new int[] { 1, 1, 1, 1 }, text.Length());
+        AssertTokenStreamContents(tf, new string[] { "This", "is", "a", "foo" }, new int[] { 0, 5, 8, 21 }, new int[] { 4, 7, 9, 24 }, new string[] { "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", WikipediaTokenizer.CATEGORY }, new int[] { 1, 1, 1, 1 }, text.Length);
     }
 
     public virtual void TestTokenizerTokensOnly()
@@ -40,7 +40,7 @@ public class TestWikipediaTokenizerFactory : BaseTokenStreamFactoryTestCase
         string text = "This is a [[Category:foo]]";
         Tokenizer tf = TokenizerFactory(WIKIPEDIA, TOKEN_OUTPUT, Convert.ToString(WikipediaTokenizer.TOKENS_ONLY)).Create(NewAttributeFactory());
         tf.SetReader(new System.IO.StringReader(text));
-        AssertTokenStreamContents(tf, new string[] { "This", "is", "a", "foo" }, new int[] { 0, 5, 8, 21 }, new int[] { 4, 7, 9, 24 }, new string[] { "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", WikipediaTokenizer.CATEGORY }, new int[] { 1, 1, 1, 1 }, text.Length());
+        AssertTokenStreamContents(tf, new string[] { "This", "is", "a", "foo" }, new int[] { 0, 5, 8, 21 }, new int[] { 4, 7, 9, 24 }, new string[] { "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", WikipediaTokenizer.CATEGORY }, new int[] { 1, 1, 1, 1 }, text.Length);
     }
 
     public virtual void TestTokenizerUntokenizedOnly()
@@ -64,13 +64,13 @@ public class TestWikipediaTokenizerFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => TokenizerFactory(WIKIPEDIA, "bogusArg", "bogusValue").Create(NewAttributeFactory())));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenizerFactory(WIKIPEDIA, "bogusArg", "bogusValue").Create(NewAttributeFactory())));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 
     public virtual void TestIllegalArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => TokenizerFactory(WIKIPEDIA, TOKEN_OUTPUT, "-1").Create(NewAttributeFactory())));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenizerFactory(WIKIPEDIA, TOKEN_OUTPUT, "-1").Create(NewAttributeFactory())));
         AssertTrue(expected.GetMessage().Contains("tokenOutput must be TOKENS_ONLY, UNTOKENIZED_ONLY or BOTH"));
     }
 }

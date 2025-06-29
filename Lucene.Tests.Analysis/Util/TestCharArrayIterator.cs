@@ -62,7 +62,7 @@ public class TestCharArrayIterator : LuceneTestCase
     private void DoTests(CharArrayIterator ci)
     {
         // basics
-        ci.SetText("testing".ToCharArray(), 0, "testing".Length());
+        ci.SetText("testing".ToCharArray(), 0, "testing".Length);
         AssertEquals(0, ci.GetBeginIndex());
         AssertEquals(7, ci.GetEndIndex());
         AssertEquals(0, ci.GetIndex());
@@ -73,7 +73,7 @@ public class TestCharArrayIterator : LuceneTestCase
         AssertEquals('t', ci.First());
         AssertEquals(CharacterIterator.DONE, ci.Previous());
         // first()
-        ci.SetText("testing".ToCharArray(), 0, "testing".Length());
+        ci.SetText("testing".ToCharArray(), 0, "testing".Length);
         ci.Next();
         // Sets the position to getBeginIndex() and returns the character at that position.
         AssertEquals('t', ci.First());
@@ -82,7 +82,7 @@ public class TestCharArrayIterator : LuceneTestCase
         ci.SetText(new char[] { }, 0, 0);
         AssertEquals(CharacterIterator.DONE, ci.First());
         // last()
-        ci.SetText("testing".ToCharArray(), 0, "testing".Length());
+        ci.SetText("testing".ToCharArray(), 0, "testing".Length);
         // Sets the position to getEndIndex()-1 (getEndIndex() if the text is empty)
         // and returns the character at that position.
         AssertEquals('g', ci.Last());
@@ -93,7 +93,7 @@ public class TestCharArrayIterator : LuceneTestCase
         AssertEquals(ci.GetEndIndex(), ci.GetIndex());
         // current()
         // Gets the character at the current position (as returned by getIndex()).
-        ci.SetText("testing".ToCharArray(), 0, "testing".Length());
+        ci.SetText("testing".ToCharArray(), 0, "testing".Length);
         AssertEquals('t', ci.Current());
         ci.Last();
         ci.Next();
@@ -108,8 +108,8 @@ public class TestCharArrayIterator : LuceneTestCase
         AssertEquals(CharacterIterator.DONE, ci.Next());
         AssertEquals(ci.GetEndIndex(), ci.GetIndex());
         // setIndex()
-        ci.SetText("test".ToCharArray(), 0, "test".Length());
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ci.SetText("test".ToCharArray(), 0, "test".Length);
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             ci.SetIndex(5);
         }));

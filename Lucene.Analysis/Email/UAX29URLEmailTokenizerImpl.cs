@@ -30,12 +30,13 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <summary>
     /// Initial size of the lookahead buffer.
     /// </summary>
-    private int ZZ_BUFFERSIZE = 255;
+    private const int INIT_ZZ_BUFFERSIZE = 255;
+    private int ZZ_BUFFERSIZE = INIT_ZZ_BUFFERSIZE;
     /// <summary>
     /// Lexical States.
     /// </summary>
-    public static readonly int YYINITIAL = 0;
-    public static readonly int AVOID_BAD_URL = 2;
+    public const int YYINITIAL = 0;
+    public const int AVOID_BAD_URL = 2;
     /// <summary>
     /// ZZ_LEXSTATE[l] is the state in the DFA for the lexical state l
     /// ZZ_LEXSTATE[l+1] is the state in the DFA for the lexical state l
@@ -68,7 +69,7 @@ public sealed class UAX29URLEmailTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -99,7 +100,7 @@ public sealed class UAX29URLEmailTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -130,7 +131,7 @@ public sealed class UAX29URLEmailTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -210,7 +211,7 @@ public sealed class UAX29URLEmailTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -264,7 +265,7 @@ public sealed class UAX29URLEmailTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -292,7 +293,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// This buffer contains the current text to be matched and is the source of the {@link #yytext()}
     /// string.
     /// </summary>
-    private char[] zzBuffer = new char[ZZ_BUFFERSIZE];
+    private char[] zzBuffer = new char[INIT_ZZ_BUFFERSIZE];
     /// <summary>
     /// Text position at the last accepting state.
     /// </summary>
@@ -480,13 +481,13 @@ public sealed class UAX29URLEmailTokenizerImpl
         /* not supposed to occur according to specification of java.io.Reader */
         if (numRead == 0)
         {
-            throw new java.io.IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+            throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
         }
 
         if (numRead > 0)
         {
             zzEndRead += numRead;
-            if (Character.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
+            if (Char.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
             {
                 if (numRead == requested)
                 {
@@ -655,7 +656,7 @@ public sealed class UAX29URLEmailTokenizerImpl
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfBoundsException e)
+        catch (IndexOutOfRangeException e)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }
@@ -901,6 +902,7 @@ public sealed class UAX29URLEmailTokenizerImpl
                     {
                         Yybegin(AVOID_BAD_URL);
                         Yypushback(Yylength());
+                        break;
                     }
 
                     case 29:

@@ -27,7 +27,7 @@ internal class Suggestion
     internal Suggestion(string raw, string misspelled, WordCase originalCase, Hunspell speller)
     {
         this.raw = raw;
-        IList<string> result = new List();
+        IList<string> result = new List<string>();
         string adjusted = AdjustSuggestionCase(raw, misspelled, originalCase);
         result.Add(CleanOutput(speller, adjusted.Contains(" ") || speller.Spell(adjusted) ? adjusted : raw));
         if (originalCase == WordCase.UPPER && speller.dictionary.checkSharpS && raw.Contains("ß"))
@@ -45,9 +45,9 @@ internal class Suggestion
             return candidate.ToUpperCase(Locale.ROOT);
         }
 
-        if (Character.IsUpperCase(misspelled.CharAt(0)))
+        if (char.IsUpper(misspelled.CharAt(0)))
         {
-            return Character.ToUpperCase(candidate.CharAt(0)) + candidate.Substring(1);
+            return char.ToUpper(candidate.CharAt(0)) + candidate.Substring(1);
         }
 
         return candidate;

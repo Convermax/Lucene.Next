@@ -48,7 +48,7 @@ public class TestRemoveDuplicatesTokenFilterFactory : BaseTokenStreamFactoryTest
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("RemoveDuplicates", "bogusArg", "bogusValue");
         }));

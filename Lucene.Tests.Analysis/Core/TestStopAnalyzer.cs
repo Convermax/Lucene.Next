@@ -27,23 +27,23 @@ namespace Lucene.Analysis.Core;
 public class TestStopAnalyzer : BaseTokenStreamTestCase
 {
     private StopAnalyzer stop;
-    private HashSet<object> inValidTokens = new HashSet();
+    private HashSet<object> inValidTokens = new HashSet<object>();
     public override void SetUp()
     {
         base.SetUp();
         IEnumerator<object> it = EnglishAnalyzer.ENGLISH_STOP_WORDS_SET.GetEnumerator();
-        while (it.HasNext())
+        while (it.MoveNext())
         {
-            inValidTokens.Add(it.Next());
+            inValidTokens.Add(it.Current);
         }
 
         stop = new StopAnalyzer(EnglishAnalyzer.ENGLISH_STOP_WORDS_SET);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         stop.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestDefaults()
@@ -52,7 +52,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
         using (TokenStream stream = stop.TokenStream("test", "This is a test of the english stop analyzer"))
         {
             AssertTrue(stream != null);
-            CharTermAttribute termAtt = stream.GetAttribute(typeof(CharTermAttribute));
+            CharTermAttribute termAtt = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             stream.Reset();
             while (stream.IncrementToken())
             {
@@ -70,7 +70,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
         using (TokenStream stream = newStop.TokenStream("test", "This is a good test of the english stop analyzer"))
         {
             AssertNotNull(stream);
-            CharTermAttribute termAtt = stream.GetAttribute(typeof(CharTermAttribute));
+            CharTermAttribute termAtt = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             stream.Reset();
             while (stream.IncrementToken())
             {
@@ -105,8 +105,8 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
         {
             AssertNotNull(stream);
             int i = 0;
-            CharTermAttribute termAtt = stream.GetAttribute(typeof(CharTermAttribute));
-            PositionIncrementAttribute posIncrAtt = stream.AddAttribute(typeof(PositionIncrementAttribute));
+            CharTermAttribute termAtt = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            PositionIncrementAttribute posIncrAtt = stream.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
             stream.Reset();
             while (stream.IncrementToken())
             {

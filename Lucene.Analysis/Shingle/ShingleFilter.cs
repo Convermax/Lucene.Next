@@ -1,24 +1,25 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -114,11 +115,11 @@ public sealed class ShingleFilter : TokenFilter
     /// Holds the State after input.end() was called, so we can restore it in our end() impl.
     /// </summary>
     private State endState;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly TypeAttribute typeAtt;
     /// <summary>
     /// Constructs a ShingleFilter with the specified shingle size from the {@link TokenStream} <code>
     /// input</code>
@@ -128,6 +129,11 @@ public sealed class ShingleFilter : TokenFilter
     /// <param name = "maxShingleSize">maximum shingle size produced by the filter.</param>
     public ShingleFilter(TokenStream input, int minShingleSize, int maxShingleSize) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         SetMaxShingleSize(maxShingleSize);
         SetMinShingleSize(minShingleSize);
     }
@@ -274,9 +280,9 @@ public sealed class ShingleFilter : TokenFilter
             bool isAllFiller = true;
             InputWindowToken nextToken = null;
             IEnumerator<InputWindowToken> iter = inputWindow.GetEnumerator();
-            for (int gramNum = 1; iter.HasNext() && builtGramSize < gramSize.GetValue(); ++gramNum)
+            for (int gramNum = 1; iter.MoveNext() && builtGramSize < gramSize.GetValue(); ++gramNum)
             {
-                nextToken = iter.Next();
+                nextToken = iter.Current;
                 if (builtGramSize < gramNum)
                 {
                     if (builtGramSize > 0)
@@ -284,7 +290,7 @@ public sealed class ShingleFilter : TokenFilter
                         gramBuilder.Append(tokenSeparator);
                     }
 
-                    gramBuilder.Append(nextToken.termAtt.Buffer(), 0, nextToken.termAtt.length());
+                    gramBuilder.Append(nextToken.termAtt.Buffer(), 0, nextToken.termAtt.Length);
                     ++builtGramSize;
                 }
 
@@ -426,8 +432,8 @@ public sealed class ShingleFilter : TokenFilter
                 if (numFillerTokensToInsert > 0)
                 {
                     nextInputStreamToken = new AttributeSource(GetAttributeFactory());
-                    nextInputStreamToken.AddAttribute(typeof(CharTermAttribute));
-                    OffsetAttribute newOffsetAtt = nextInputStreamToken.AddAttribute(typeof(OffsetAttribute));
+                    nextInputStreamToken.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+                    OffsetAttribute newOffsetAtt = nextInputStreamToken.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
                     newOffsetAtt.SetOffset(offsetAtt.EndOffset(), offsetAtt.EndOffset());
                     // Recurse/loop just once:
                     return GetNextToken(target);
@@ -546,7 +552,7 @@ public sealed class ShingleFilter : TokenFilter
     {
         private int value;
         private int previousValue;
-        private int minValue;
+        internal int minValue;
         public CircularSequence()
         {
             minValue = this.pclass.outputUnigrams ? 1 : this.pclass.minShingleSize;
@@ -632,8 +638,8 @@ public sealed class ShingleFilter : TokenFilter
         public InputWindowToken(AttributeSource attSource)
         {
             this.attSource = attSource;
-            this.termAtt = attSource.GetAttribute(typeof(CharTermAttribute));
-            this.offsetAtt = attSource.GetAttribute(typeof(OffsetAttribute));
+            this.termAtt = attSource.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            this.offsetAtt = attSource.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
     }
 }

@@ -35,12 +35,12 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
     private static readonly int SPLIT_ON_CASE_CHANGE = WordDelimiterFilter.SPLIT_ON_CASE_CHANGE;
     private static readonly int SPLIT_ON_NUMERICS = WordDelimiterFilter.SPLIT_ON_NUMERICS;
     private static readonly int STEM_ENGLISH_POSSESSIVE = WordDelimiterFilter.STEM_ENGLISH_POSSESSIVE;
-    private static readonly int ALPHA = WordDelimiterFilter.ALPHA;
-    private static readonly int ALPHANUM = WordDelimiterFilter.ALPHANUM;
-    private static readonly int DIGIT = WordDelimiterFilter.DIGIT;
-    private static readonly int LOWER = WordDelimiterFilter.LOWER;
-    private static readonly int SUBWORD_DELIM = WordDelimiterFilter.SUBWORD_DELIM;
-    private static readonly int UPPER = WordDelimiterFilter.UPPER;
+    private const byte ALPHA = WordDelimiterFilter.ALPHA;
+    private const byte ALPHANUM = WordDelimiterFilter.ALPHANUM;
+    private const byte DIGIT = WordDelimiterFilter.DIGIT;
+    private const byte LOWER = WordDelimiterFilter.LOWER;
+    private const byte SUBWORD_DELIM = WordDelimiterFilter.SUBWORD_DELIM;
+    private const byte UPPER = WordDelimiterFilter.UPPER;
     /// <summary>
     /// SPI name
     /// </summary>
@@ -130,7 +130,7 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
         if (types != null)
         {
             IList<string> files = SplitFileNames(types);
-            IList<string> wlist = new List();
+            IList<string> wlist = new List<string>();
             foreach (string file in files)
             {
                 IList<string> lines = GetLines(loader, file.Trim());
@@ -151,31 +151,31 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
     // parses a list of MappingCharFilter style rules into a custom byte[] type table
     private byte[] ParseTypes(IList<string> rules)
     {
-        SortedDictionary<Character, byte> typeMap = new TreeMap();
+        SortedDictionary<char, byte> typeMap = new TreeMap<char, byte>();
         foreach (string rule in rules)
         {
             Matcher m = TYPE_PATTERN.Matcher(rule);
             if (!m.Find())
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]");
             string lhs = ParseString(m.Group(1).Trim());
-            byte rhs = ParseType(m.Group(2).Trim());
-            if (lhs.Length() != 1)
+            byte? rhs = ParseType(m.Group(2).Trim());
+            if (lhs.Length != 1)
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]. Only a single character is allowed.");
             if (rhs == null)
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]. Illegal type.");
-            typeMap.Put(lhs.CharAt(0), rhs);
+            typeMap.Put(lhs.CharAt(0), rhs.Value);
         }
 
         // ensure the table is always at least as big as DEFAULT_WORD_DELIM_TABLE for performance
         byte[] types = new byte[Math.Max(typeMap.LastKey() + 1, WordDelimiterIterator.DEFAULT_WORD_DELIM_TABLE.Length)];
         for (int i = 0; i < types.Length; i++)
             types[i] = WordDelimiterIterator.GetType(i);
-        foreach (KeyValuePair<Character, byte> mapping in typeMap.EntrySet())
+        foreach (KeyValuePair<char, byte> mapping in typeMap.EntrySet())
             types[mapping.GetKey()] = mapping.GetValue();
         return types;
     }
 
-    private byte ParseType(string s)
+    private byte? ParseType(string s)
     {
         if (s.Equals("LOWER"))
             return LOWER;
@@ -197,7 +197,7 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
     private string ParseString(string s)
     {
         int readPos = 0;
-        int len = s.Length();
+        int len = s.Length;
         int writePos = 0;
         while (readPos < len)
         {
@@ -230,7 +230,7 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
                     case 'u':
                         if (readPos + 3 >= len)
                             throw new ArgumentException("Invalid escaped char in [" + s + "]");
-                        c = (char)(int.Parse(s.Substring(readPos, readPos + 4), 16));
+                        c = (char)(Convert.ToInt16(s.Substring(readPos, readPos + 4), 16));
                         readPos += 4;
                         break;
                 }

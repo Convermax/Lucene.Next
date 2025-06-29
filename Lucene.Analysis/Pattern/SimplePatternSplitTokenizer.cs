@@ -26,8 +26,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Pattern;
 public sealed class SimplePatternSplitTokenizer : Tokenizer
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
     private readonly CharacterRunAutomaton runDFA;
     private char[] pendingChars = new char[8];
     private int tokenUpto;
@@ -64,6 +64,8 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     /// </summary>
     public SimplePatternSplitTokenizer(AttributeFactory factory, Lucene.Util.Automaton.Automaton dfa) : base(factory)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         // we require user to do this up front because it is a possibly very costly operation, and user
         // may be creating us frequently, not
         // realizing this ctor is otherwise trappy
@@ -289,7 +291,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
             return ch;
         }
 
-        if (Character.IsHighSurrogate((char)(ch)))
+        if (char.IsHighSurrogate((char)(ch)))
         {
             return Character.ToCodePoint((char)(ch), (char)(NextCodeUnit()));
         }

@@ -35,10 +35,10 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
         analyzer = new CJKAnalyzer();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         analyzer.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestJa1()
@@ -132,13 +132,13 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new StandardTokenizer();
             return new TokenStreamComponents(tokenizer, new CJKBigramFilter(tokenizer));
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new MappingCharFilter(norm, reader);
         }
@@ -152,9 +152,10 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
 
     private class FakeStandardTokenizer : TokenFilter
     {
-        internal readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+        internal readonly TypeAttribute typeAtt;
         public FakeStandardTokenizer(TokenStream input) : base(input)
         {
+            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         }
 
         public override bool IncrementToken()
@@ -180,7 +181,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenFilter filter = new FakeStandardTokenizer(tokenizer);
@@ -219,7 +220,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new CJKBigramFilter(tokenizer));

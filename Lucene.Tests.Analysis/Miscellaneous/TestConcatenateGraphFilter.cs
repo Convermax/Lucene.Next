@@ -157,7 +157,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         using (ConcatenateGraphFilter stream = new ConcatenateGraphFilter(filter))
         {
             stream.Reset();
-            ConcatenateGraphFilter.BytesRefBuilderTermAttribute attr = stream.AddAttribute(typeof(ConcatenateGraphFilter.BytesRefBuilderTermAttribute));
+            ConcatenateGraphFilter.BytesRefBuilderTermAttribute attr = stream.AddAttribute<ConcatenateGraphFilter.BytesRefBuilderTermAttribute>(typeof(ConcatenateGraphFilter.BytesRefBuilderTermAttribute));
             count = 0;
             while (stream.IncrementToken())
             {

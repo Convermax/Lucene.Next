@@ -25,8 +25,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Pattern;
 public sealed class PatternCaptureGroupTokenFilter : TokenFilter
 {
-    private readonly CharTermAttribute charTermAttr = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posAttr = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly CharTermAttribute charTermAttr;
+    private readonly PositionIncrementAttribute posAttr;
     private State state;
     private readonly Matcher[] matchers;
     private readonly CharsRefBuilder spare = new CharsRefBuilder();
@@ -42,6 +42,8 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
     /// <param name = "patterns">an array of {@link Pattern} objects to match against each token</param>
     public PatternCaptureGroupTokenFilter(TokenStream input, bool preserveOriginal, params Regex[] patterns) : base(input)
     {
+        charTermAttr = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posAttr = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         this.preserveOriginal = preserveOriginal;
         this.matchers = new Matcher[patterns.Length];
         this.groupCounts = new int[patterns.Length];
@@ -121,12 +123,12 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
         }
 
         char[] buffer = charTermAttr.Buffer();
-        int length = charTermAttr.length();
+        int length = charTermAttr.Length;
         spare.CopyChars(buffer, 0, length);
         state = CaptureState();
         for (int i = 0; i < matchers.Length; i++)
         {
-            matchers[i].Reset(spare.Get());
+            matchers[i].Reset(spare.Get().ToString());
             currentGroup[i] = -1;
         }
 

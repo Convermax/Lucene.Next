@@ -24,12 +24,13 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Ga;
 public sealed class IrishLowerCaseFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Create an IrishLowerCaseFilter that normalises Irish token text.
     /// </summary>
     public IrishLowerCaseFilter(TokenStream @in) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -37,7 +38,7 @@ public sealed class IrishLowerCaseFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] chArray = termAtt.Buffer();
-            int chLen = termAtt.length();
+            int chLen = termAtt.Length;
             int idx = 0;
             if (chLen > 1 && (chArray[0] == 'n' || chArray[0] == 't') && IsUpperVowel(chArray[1]))
             {
@@ -55,7 +56,7 @@ public sealed class IrishLowerCaseFilter : TokenFilter
 
             for (int i = idx; i < chLen;)
             {
-                i += Character.ToChars(Character.ToLowerCase(chArray[i]), chArray, i);
+                i += Character.ToChars(char.ToLower(chArray[i]), chArray, i);
             }
 
             return true;

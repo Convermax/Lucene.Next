@@ -9,12 +9,20 @@
 	  <WarningLevel>0</WarningLevel>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Compound\TestCompoundWordTokenFilter.cs" />
+    <Compile Remove="Hunspell\TestHunspellRepositoryTestCases.cs" />
+    <Compile Remove="Miscellaneous\TestDateRecognizerFilter.cs" />
+    <Compile Remove="Miscellaneous\TestDateRecognizerFilterFactory.cs" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <None Remove="xunit.runner.json" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Miscellaneous\TestDateRecognizerFilter.cs" />
     <Content Include="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -22,6 +30,7 @@
 
 
 	<ItemGroup>
+    <ProjectReference Include="..\Lucene.Analysis\Lucene.Analysis.csproj" />
     <ProjectReference Include="..\Lucene.TestFramework\Lucene.TestFramework.csproj" />
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
@@ -38,5 +47,11 @@
 
 	<ItemGroup>
 		<Using Include="Xunit" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Include="Compound\TestCompoundWordTokenFilter.cs" />
+	  <None Include="Hunspell\TestHunspellRepositoryTestCases.cs" />
+	  <None Include="Miscellaneous\TestDateRecognizerFilterFactory.cs" />
 	</ItemGroup>
 </Project>

@@ -22,13 +22,12 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestCircumfix : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestCircumfix()
     {
         Init("circumfix.aff", "circumfix.dic");
     }
 
-    public virtual void TestCircumfix()
+    public virtual void DoTestCircumfix()
     {
         AssertStemsTo("nagy", "nagy");
         AssertStemsTo("nagyobb", "nagy");

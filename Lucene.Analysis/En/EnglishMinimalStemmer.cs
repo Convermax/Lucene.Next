@@ -40,6 +40,7 @@ internal class EnglishMinimalStemmer
 
                 if (s[len - 3] == 'i' || s[len - 3] == 'a' || s[len - 3] == 'o' || s[len - 3] == 'e')
                     return len;
+                goto default;
             default:
                 return len - 1;
                 break;

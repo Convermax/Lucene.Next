@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Tests.Analysis.VocabularyAssert;
 
 namespace Lucene.Analysis.Pt;
 public class TestPortugueseMinimalStemFilter : BaseTokenStreamTestCase
@@ -36,17 +37,17 @@ public class TestPortugueseMinimalStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new MockTokenizer(MockTokenizer.SIMPLE, true);
             return new TokenStreamComponents(source, new PortugueseMinimalStemFilter(source));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         analyzer.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>
@@ -76,7 +77,7 @@ public class TestPortugueseMinimalStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream sink = new SetKeywordMarkerFilter(source, exclusionSet);
@@ -107,7 +108,7 @@ public class TestPortugueseMinimalStemFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new PortugueseMinimalStemFilter(tokenizer));

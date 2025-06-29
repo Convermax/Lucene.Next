@@ -28,11 +28,13 @@ namespace Lucene.Analysis.Boost;
 public sealed class DelimitedBoostTokenFilter : TokenFilter
 {
     private readonly char delimiter;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly BoostAttribute boostAtt = AddAttribute(typeof(BoostAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly BoostAttribute boostAtt;
     public DelimitedBoostTokenFilter(TokenStream input, char delimiter) : base(input)
     {
         this.delimiter = delimiter;
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        boostAtt = AddAttribute<BoostAttribute>(typeof(BoostAttribute));
     }
 
     public override bool IncrementToken()
@@ -45,7 +47,7 @@ public sealed class DelimitedBoostTokenFilter : TokenFilter
             {
                 if (buffer[i] == delimiter)
                 {
-                    float boost = Float.ParseFloat(new string (buffer, i + 1, (length - (i + 1))));
+                    float boost = float.Parse(new string (buffer, i + 1, (length - (i + 1))));
                     boostAtt.SetBoost(boost);
                     termAtt.SetLength(i);
                     return true;

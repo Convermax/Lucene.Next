@@ -27,10 +27,12 @@ namespace Lucene.Analysis.Es;
 public sealed class SpanishMinimalStemFilter : TokenFilter
 {
     private readonly SpanishMinimalStemmer stemmer = new SpanishMinimalStemmer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
     public SpanishMinimalStemFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()
@@ -39,7 +41,7 @@ public sealed class SpanishMinimalStemFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.length());
+                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length);
                 termAtt.SetLength(newlen);
             }
 

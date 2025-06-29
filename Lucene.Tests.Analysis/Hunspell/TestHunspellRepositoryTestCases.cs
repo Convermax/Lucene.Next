@@ -42,7 +42,7 @@ public class TestHunspellRepositoryTestCases
         }
 
         HashSet<string> names = new TreeSet();
-        System.IO.DirectoryInfo tests = Path.Of(hunspellRepo).Resolve("tests");
+        System.IO.DirectoryInfo tests = new DirectoryInfo(hunspellRepo).Resolve("tests");
         using (DirectoryStream<System.IO.DirectoryInfo> files = Files.NewDirectoryStream(tests))
         {
             foreach (System.IO.DirectoryInfo file in files)
@@ -50,7 +50,7 @@ public class TestHunspellRepositoryTestCases
                 string name = file.GetFileName().ToString();
                 if (name.EndsWith(".aff"))
                 {
-                    names.Add(name.Substring(0, name.Length() - 4));
+                    names.Add(name.Substring(0, name.Length - 4));
                 }
             }
         }
@@ -60,14 +60,14 @@ public class TestHunspellRepositoryTestCases
 
     public virtual void Test()
     {
-        ThrowingRunnable test = (() => TestSpellChecking.CheckSpellCheckerExpectations(pathPrefix));
+        Action test = (() => TestSpellChecking.CheckSpellCheckerExpectations(pathPrefix));
         if (EXPECTED_FAILURES.Contains(testName))
         {
             DummyAssert.AssertThrows(typeof(Exception), test);
         }
         else
         {
-            test.Run();
+            test();
         }
     }
 }

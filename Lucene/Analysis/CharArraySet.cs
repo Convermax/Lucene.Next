@@ -53,7 +53,10 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     {
         AddAll(c);
     }
-
+    public CharArraySet(CharArraySet c, bool ignoreCase) : this(c.Count, ignoreCase)
+    {
+        AddAll(c);
+    }
     /// <summary>
     /// Create set from the specified map (internal only), used also by {@link CharArrayMap#keySet()}
     /// </summary>

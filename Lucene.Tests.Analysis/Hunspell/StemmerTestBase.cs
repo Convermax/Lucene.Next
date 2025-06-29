@@ -26,9 +26,9 @@ namespace Lucene.Analysis.Hunspell;
 public abstract class StemmerTestBase : LuceneTestCase
 {
     private static Stemmer stemmer;
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         stemmer = null;
     }
 
@@ -68,7 +68,7 @@ public abstract class StemmerTestBase : LuceneTestCase
         return LoadDictionary(ignoreCase, affixStream, dictStreams);
     }
 
-    protected static Dictionary LoadDictionary(bool ignoreCase, System.IO.Stream affixStream, params System.IO.Stream[] dictStreams)
+    public static Dictionary LoadDictionary(bool ignoreCase, System.IO.Stream affixStream, params System.IO.Stream[] dictStreams)
     {
         try
         {

@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Hunspell;
 public class TestNeedAffix : StemmerTestBase
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestNeedAffix()
     {
         Init("needaffix.aff", "needaffix.dic");
     }

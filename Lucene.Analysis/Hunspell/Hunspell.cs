@@ -55,12 +55,12 @@ public class Hunspell
     /// <returns>whether the given word's spelling is considered correct according to Hunspell rules</returns>
     public virtual bool Spell(string word)
     {
-        checkCanceled.Run();
+        checkCanceled();
         if (word.IsEmpty())
             return true;
-        if (dictionary.NeedsInputCleaning(word))
+        if (dictionary.NeedsInputCleaning(CharBuffer.Wrap(word)))
         {
-            word = dictionary.CleanInput(word, new StringBuilder()).ToString();
+            word = dictionary.CleanInput(CharBuffer.Wrap(word), new StringBuilder()).ToString();
         }
 
         if (word.EndsWith("."))
@@ -79,10 +79,10 @@ public class Hunspell
         }
 
         char[] wordChars = word.ToCharArray();
-        bool simpleResult = CheckSimpleWord(wordChars, wordChars.Length, null);
+        bool? simpleResult = CheckSimpleWord(wordChars, wordChars.Length, null);
         if (simpleResult != null)
         {
-            return simpleResult;
+            return simpleResult.Value;
         }
 
         if (CheckCompounds(wordChars, wordChars.Length, null))
@@ -110,7 +110,7 @@ public class Hunspell
 
     private bool SpellWithTrailingDots(string word)
     {
-        int length = word.Length() - 1;
+        int length = word.Length - 1;
         while (length > 0 && word.CharAt(length - 1) == '.')
         {
             length--;
@@ -121,34 +121,34 @@ public class Hunspell
 
     internal virtual bool CheckWord(string word)
     {
-        return CheckWord(word.ToCharArray(), word.Length(), null);
+        return CheckWord(word.ToCharArray(), word.Length, null);
     }
 
-    internal virtual bool CheckSimpleWord(char[] wordChars, int length, WordCase originalCase)
+    internal virtual bool? CheckSimpleWord(char[] wordChars, int length, WordCase? originalCase)
     {
         Root<CharsRef> entry = FindStem(wordChars, 0, length, originalCase, SIMPLE_WORD);
         if (entry != null)
         {
-            return !dictionary.HasFlag(entry.EntryId(), dictionary.forbiddenword);
+            return !dictionary.HasFlag(entry.entryId, dictionary.forbiddenword);
         }
 
         return null;
     }
 
-    private bool CheckWord(char[] wordChars, int length, WordCase originalCase)
+    private bool CheckWord(char[] wordChars, int length, WordCase? originalCase)
     {
-        bool simpleResult = CheckSimpleWord(wordChars, length, originalCase);
+        bool? simpleResult = CheckSimpleWord(wordChars, length, originalCase);
         if (simpleResult != null)
         {
-            return simpleResult;
+            return simpleResult.Value;
         }
 
         return CheckCompounds(wordChars, length, originalCase);
     }
 
-    private bool CheckCompounds(char[] wordChars, int length, WordCase originalCase)
+    private bool CheckCompounds(char[] wordChars, int length, WordCase? originalCase)
     {
-        if (dictionary.compoundRules != null && CheckCompoundRules(wordChars, 0, length, new List()))
+        if (dictionary.compoundRules != null && CheckCompoundRules(wordChars, 0, length, new List<IntsRef>()))
         {
             return true;
         }
@@ -161,7 +161,7 @@ public class Hunspell
         return false;
     }
 
-    internal virtual Root<CharsRef> FindStem(char[] wordChars, int offset, int length, WordCase originalCase, WordContext context)
+    internal virtual Root<CharsRef> FindStem(char[] wordChars, int offset, int length, WordCase? originalCase, WordContext context)
     {
         checkCanceled.Run();
         WordCase toCheck = context != COMPOUND_MIDDLE && context != COMPOUND_END ? originalCase : null;
@@ -175,7 +175,7 @@ public class Hunspell
 
             if (AcceptsStem(formID))
             {
-                result[0] = new Root(stem, formID);
+                result[0] = new Root<CharsRef>(stem, formID);
             }
 
             return false;
@@ -183,7 +183,7 @@ public class Hunspell
         return result[0];
     }
 
-    private bool AcceptCase(WordCase originalCase, int entryId, CharsRef root)
+    private bool AcceptCase(WordCase? originalCase, int entryId, CharsRef root)
     {
         bool keepCase = dictionary.HasFlag(entryId, dictionary.keepcase);
         if (originalCase != null)
@@ -217,7 +217,7 @@ public class Hunspell
         return true;
     }
 
-    private bool CheckCompounds(CharsRef word, WordCase originalCase, CompoundPart prev)
+    private bool CheckCompounds(CharsRef word, WordCase? originalCase, CompoundPart prev)
     {
         if (prev != null && prev.index > dictionary.compoundMax - 2)
             return false;
@@ -240,7 +240,7 @@ public class Hunspell
                     stem = FindStem(word.chars, word.offset, breakPos + 1, originalCase, context);
                 }
 
-                if (stem != null && !dictionary.HasFlag(stem.EntryId(), dictionary.forbiddenword) && (prev == null || prev.MayCompound(stem, breakPos, originalCase)))
+                if (stem != null && !dictionary.HasFlag(stem.entryId, dictionary.forbiddenword) && (prev == null || prev.MayCompound(stem, breakPos, originalCase)))
                 {
                     CompoundPart part = new CompoundPart(prev, word, breakPos, stem, null);
                     if (CheckCompoundsAfter(originalCase, part))
@@ -259,7 +259,7 @@ public class Hunspell
         return false;
     }
 
-    private bool CheckCompoundPatternReplacements(CharsRef word, int pos, WordCase originalCase, CompoundPart prev)
+    private bool CheckCompoundPatternReplacements(CharsRef word, int pos, WordCase? originalCase, CompoundPart prev)
     {
         foreach (CheckCompoundPattern pattern in dictionary.checkCompoundPatterns)
         {
@@ -283,14 +283,14 @@ public class Hunspell
         return false;
     }
 
-    private bool CheckCompoundsAfter(WordCase originalCase, CompoundPart prev)
+    private bool CheckCompoundsAfter(WordCase? originalCase, CompoundPart prev)
     {
         CharsRef word = prev.tail;
         int breakPos = prev.length;
         int remainingLength = word.length - breakPos;
         int breakOffset = word.offset + breakPos;
         Root<CharsRef> lastRoot = FindStem(word.chars, breakOffset, remainingLength, originalCase, COMPOUND_END);
-        if (lastRoot != null && !dictionary.HasFlag(lastRoot.EntryId(), dictionary.forbiddenword) && !(dictionary.checkCompoundDup && prev.root.Equals(lastRoot)) && !HasForceUCaseProblem(lastRoot, originalCase, word.chars) && prev.MayCompound(lastRoot, remainingLength, originalCase))
+        if (lastRoot != null && !dictionary.HasFlag(lastRoot.entryId, dictionary.forbiddenword) && !(dictionary.checkCompoundDup && prev.root.Equals(lastRoot)) && !HasForceUCaseProblem(lastRoot, originalCase, word.chars) && prev.MayCompound(lastRoot, remainingLength, originalCase))
         {
             return true;
         }
@@ -299,13 +299,13 @@ public class Hunspell
         return CheckCompounds(tail, originalCase, prev);
     }
 
-    private bool HasForceUCaseProblem(Root<object> root, WordCase originalCase, char[] wordChars)
+    private bool HasForceUCaseProblem(Root<CharsRef> root, WordCase? originalCase, char[] wordChars)
     {
         if (originalCase == WordCase.TITLE || originalCase == WordCase.UPPER)
             return false;
-        if (originalCase == null && Character.IsUpperCase(wordChars[0]))
+        if (originalCase == null && Char.IsUpper(wordChars[0]))
             return false;
-        return dictionary.HasFlag(root.EntryId(), dictionary.forceUCase);
+        return dictionary.HasFlag(root.entryId, dictionary.forceUCase);
     }
 
     /// <summary>
@@ -321,7 +321,7 @@ public class Hunspell
     /// </summary>
     public virtual IList<string> GetRoots(string word)
     {
-        return stemmer.Stem(word).Stream().Map(CharsRef.ToString()).Distinct().ToList();
+        return stemmer.Stem(word).Stream().Map(v=>v.ToString()).Distinct().ToList();
     }
 
     /// <summary>
@@ -331,11 +331,11 @@ public class Hunspell
     ///     *.dic file order!</returns>
     public virtual IList<AffixedWord> AnalyzeSimpleWord(string word)
     {
-        IList<AffixedWord> result = new List();
-        stemmer.Analyze(word.ToCharArray(), word.Length(), ((stem, formID, morphDataId, outerPrefix, innerPrefix, outerSuffix, innerSuffix) =>
+        IList<AffixedWord> result = new List<AffixedWord>();
+        stemmer.Analyze(word.ToCharArray(), word.Length, ((stem, formID, morphDataId, outerPrefix, innerPrefix, outerSuffix, innerSuffix) =>
         {
-            IList<AffixedWord.Affix> prefixes = new List();
-            IList<AffixedWord.Affix> suffixes = new List();
+            IList<AffixedWord.Affix> prefixes = new List<AffixedWord.Affix>();
+            IList<AffixedWord.Affix> suffixes = new List<AffixedWord.Affix>();
             if (outerPrefix >= 0)
                 prefixes.Add(new AffixedWord.Affix(dictionary, outerPrefix));
             if (innerPrefix >= 0)
@@ -369,7 +369,7 @@ public class Hunspell
     /// <remarks>@seeWordFormGenerator#compress for more details and control</remarks>
     public virtual EntrySuggestion Compress(IList<string> words)
     {
-        return new WordFormGenerator(dictionary).Compress(words, Set.Of(), checkCanceled);
+        return new WordFormGenerator(dictionary).Compress(words, new HashSet<string>(), checkCanceled);
     }
 
     private class CompoundPart
@@ -394,7 +394,7 @@ public class Hunspell
             return (prev == null ? "" : prev + "+") + tail.SubSequence(0, length);
         }
 
-        internal virtual bool MayCompound(Root<CharsRef> nextRoot, int nextPartLength, WordCase originalCase)
+        internal virtual bool MayCompound(Root<CharsRef> nextRoot, int nextPartLength, WordCase? originalCase)
         {
             bool patternsOk = enablingPattern != null ? enablingPattern.ProhibitsCompounding(tail, length, root, nextRoot) : this.pclass.dictionary.checkCompoundPatterns.Stream().NoneMatch(((p) => p.ProhibitsCompounding(tail, length, root, nextRoot)));
             if (!patternsOk)
@@ -411,10 +411,10 @@ public class Hunspell
             Array.Copy(tail.chars, tail.offset, spaceSeparated, 0, length);
             Array.Copy(tail.chars, tail.offset + length, spaceSeparated, length + 1, nextPartLength);
             spaceSeparated[length] = ' ';
-            return !true.Equals(CheckSimpleWord(spaceSeparated, spaceSeparated.Length, null));
+            return !true.Equals(this.pclass.CheckSimpleWord(spaceSeparated, spaceSeparated.Length, null));
         }
 
-        private bool IsMisspelledSimpleWord(int length, WordCase originalCase)
+        private bool IsMisspelledSimpleWord(int length, WordCase? originalCase)
         {
             string word = new string (tail.chars, tail.offset, length);
             foreach (RepEntry entry in this.pclass.dictionary.repTable)
@@ -423,7 +423,7 @@ public class Hunspell
                 {
                     foreach (string sug in entry.Substitute(word))
                     {
-                        if (FindStem(sug.ToCharArray(), 0, sug.Length(), originalCase, SIMPLE_WORD) != null)
+                        if (this.pclass.FindStem(sug.ToCharArray(), 0, sug.Length, originalCase, SIMPLE_WORD) != null)
                         {
                             return true;
                         }
@@ -443,7 +443,7 @@ public class Hunspell
         {
             char a = chars[breakPos - 1];
             char b = chars[breakPos];
-            if ((Character.IsUpperCase(a) || Character.IsUpperCase(b)) && a != '-' && b != '-')
+            if ((char.IsUpper(a) || char.IsUpper(b)) && a != '-' && b != '-')
             {
                 return false;
             }
@@ -465,7 +465,7 @@ public class Hunspell
     {
         if (words.Count >= 100)
             return false;
-        checkCanceled.Run();
+        checkCanceled();
         int limit = length - dictionary.compoundMin + 1;
         for (int breakPos = dictionary.compoundMin; breakPos < limit; breakPos++)
         {
@@ -531,7 +531,7 @@ public class Hunspell
     private static bool IsNumber(string s)
     {
         int i = 0;
-        while (i < s.Length())
+        while (i < s.Length)
         {
             char c = s.CharAt(i);
             if (IsDigit(c))
@@ -540,7 +540,7 @@ public class Hunspell
             }
             else if (c == '.' || c == ',' || c == '-')
             {
-                if (i == 0 || i >= s.Length() - 1 || !IsDigit(s.CharAt(i + 1)))
+                if (i == 0 || i >= s.Length - 1 || !IsDigit(s.CharAt(i + 1)))
                 {
                     return false;
                 }
@@ -565,9 +565,9 @@ public class Hunspell
     {
         foreach (string br in dictionary.breaks.starting)
         {
-            if (word.Length() > br.Length() && word.StartsWith(br))
+            if (word.Length > br.Length && word.StartsWith(br))
             {
-                if (Spell(word.Substring(br.Length())))
+                if (Spell(word.Substring(br.Length)))
                 {
                     return true;
                 }
@@ -576,9 +576,9 @@ public class Hunspell
 
         foreach (string br in dictionary.breaks.ending)
         {
-            if (word.Length() > br.Length() && word.EndsWith(br))
+            if (word.Length > br.Length && word.EndsWith(br))
             {
-                if (Spell(word.Substring(0, word.Length() - br.Length())))
+                if (Spell(word.Substring(0, word.Length - br.Length)))
                 {
                     return true;
                 }
@@ -614,7 +614,7 @@ public class Hunspell
             {
                 if (++occurrences >= 10)
                     return true;
-                pos += br.Length();
+                pos += br.Length;
             }
         }
 
@@ -623,7 +623,7 @@ public class Hunspell
 
     private bool CanBeBrokenAt(string word, string breakStr, int breakPos)
     {
-        return breakPos > 0 && breakPos < word.Length() - breakStr.Length() && Spell(word.Substring(0, breakPos)) && Spell(word.Substring(breakPos + breakStr.Length()));
+        return breakPos > 0 && breakPos < word.Length - breakStr.Length && Spell(word.Substring(0, breakPos)) && Spell(word.Substring(breakPos + breakStr.Length));
     }
 
     /// <summary>

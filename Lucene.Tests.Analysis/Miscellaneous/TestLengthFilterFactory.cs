@@ -38,7 +38,7 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Length", LengthFilterFactory.MIN_KEY, "4", LengthFilterFactory.MAX_KEY, "5", "bogusArg", "bogusValue");
         }));
@@ -50,7 +50,7 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestInvalidArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             System.IO.TextReader reader = new System.IO.StringReader("foo foobar super-duper-trooper");
             TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);

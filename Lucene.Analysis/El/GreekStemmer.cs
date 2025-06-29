@@ -582,7 +582,7 @@ internal class GreekStemmer
     /// <returns>True if the word ends with the suffix given , false otherwise.</returns>
     private bool EndsWith(char[] s, int len, string suffix)
     {
-        int suffixLen = suffix.Length();
+        int suffixLen = suffix.Length;
         if (suffixLen > len)
             return false;
         for (int i = suffixLen - 1; i >= 0; i--)

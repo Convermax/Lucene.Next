@@ -1443,7 +1443,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     {
         Token token = new Token();
         token.SetOffset(start, offset);
-        token.CopyBuffer(term.ToCharArray(), 0, term.Length());
+        token.CopyBuffer(term.ToCharArray(), 0, term.Length);
         token.SetPositionIncrement(positionIncrement);
         return token;
     }
@@ -1460,7 +1460,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new ShingleFilter(tokenizer));
@@ -1480,7 +1480,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false, IndexWriter.MAX_TERM_LENGTH / 2);
             return new TokenStreamComponents(tokenizer, new ShingleFilter(tokenizer));
@@ -1496,7 +1496,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new ShingleFilter(tokenizer));
@@ -1592,7 +1592,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 4, 4);
@@ -1603,7 +1603,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer4 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 2, 4);
@@ -1614,7 +1614,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer5 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 3, 4);
@@ -1625,7 +1625,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer6 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             ShingleFilter filter = new ShingleFilter(tokenizer, 3, 5);

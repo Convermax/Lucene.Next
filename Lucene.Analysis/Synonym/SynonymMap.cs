@@ -31,7 +31,7 @@ public class SynonymMap
     /// <summary>
     /// for multiword support, you must separate words with this separator
     /// </summary>
-    public static readonly char WORD_SEPARATOR = 0;
+    public static readonly char WORD_SEPARATOR = (char)0;
     /// <summary>
     /// map&lt;input word, list&lt;ord&gt; &gt;
     /// </summary>
@@ -59,7 +59,7 @@ public class SynonymMap
     /// <remarks>@lucene.experimental</remarks>
     public class Builder
     {
-        private readonly Dictionary<CharsRef, MapEntry> workingSet = new Dictionary();
+        private readonly Dictionary<CharsRef, MapEntry> workingSet = new Dictionary<CharsRef, MapEntry>();
         private readonly BytesRefHash words = new BytesRefHash();
         private readonly BytesRefBuilder utf8Scratch = new BytesRefBuilder();
         private int maxHorizontalContext;
@@ -96,7 +96,7 @@ public class SynonymMap
             char[] buffer = reuse.Chars();
             foreach (string word in words)
             {
-                int wordLen = word.Length();
+                int wordLen = word.Length;
                 // Add 1 for WORD_SEPARATOR
                 int needed = (0 == upto ? wordLen : 1 + upto + wordLen);
                 if (needed > buffer.Length)
@@ -240,7 +240,7 @@ public class SynonymMap
         {
             ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
             // TODO: are we using the best sharing options?
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE4, outputs).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE4, outputs).Build();
             BytesRefBuilder scratch = new BytesRefBuilder();
             ByteArrayDataOutput scratchOutput = new ByteArrayDataOutput();
             IntHashSet dedupSet;
@@ -304,7 +304,7 @@ public class SynonymMap
                 scratch.SetLength(scratchOutput.GetPosition());
                 // System.out.println("  add input=" + input + " output=" + scratch + " offset=" +
                 // scratch.offset + " length=" + scratch.length + " count=" + count);
-                fstCompiler.Add(Util.ToUTF32(input, scratchIntsRef), scratch.ToBytesRef());
+                fstCompiler.Add(Lucene.Util.Fst.Util.ToUTF32(input, scratchIntsRef), scratch.ToBytesRef());
             }
 
             FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
@@ -316,7 +316,7 @@ public class SynonymMap
     /// Abstraction for parsing synonym files.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public abstract class Parser : Lucene.Search.BooleanQuery.Builder
+    public abstract class Parser : Builder
     {
         private readonly Analyzer analyzer;
         public Parser(bool dedup, Analyzer analyzer) : base(dedup)
@@ -337,13 +337,13 @@ public class SynonymMap
         {
             using (TokenStream ts = analyzer.TokenStream("", text))
             {
-                CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
-                PositionIncrementAttribute posIncAtt = ts.AddAttribute(typeof(PositionIncrementAttribute));
+                CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+                PositionIncrementAttribute posIncAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
                 ts.Reset();
                 reuse.Clear();
                 while (ts.IncrementToken())
                 {
-                    int length = termAtt.length();
+                    int length = termAtt.Length;
                     if (length == 0)
                     {
                         throw new ArgumentException("term: " + text + " analyzed to a zero-length token");

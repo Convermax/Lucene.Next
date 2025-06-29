@@ -37,7 +37,7 @@ public sealed class ConnectionCostsWriter<T>
         this.implClazz = implClazz;
         this.forwardSize = forwardSize;
         this.backwardSize = backwardSize;
-        this.costs = ByteBuffer.AllocateDirect(2 * backwardSize * forwardSize);
+        this.costs = ByteBuffer.Allocate(2 * backwardSize * forwardSize);
     }
 
     public void Add(int forwardId, int backwardId, int cost)
@@ -63,7 +63,7 @@ public sealed class ConnectionCostsWriter<T>
             @out.WriteVInt(forwardSize);
             @out.WriteVInt(backwardSize);
             int last = 0;
-            for (int i = 0; i < costs.Limit() / 2; i++)
+            for (int i = 0; i < costs.Limit / 2; i++)
             {
                 short cost = costs.GetShort(i * 2);
                 int delta = (int)(cost) - last;

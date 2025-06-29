@@ -29,7 +29,7 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     private readonly bool consumeAllTokens;
     private int tokenPosition = 0;
     private bool exhausted = false;
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly PositionIncrementAttribute posIncAtt;
     /// <summary>
     /// Build a filter that only accepts tokens up to and including the given maximum position. This
     /// filter will not consume any tokens with position greater than the maxTokenPosition limit.
@@ -39,6 +39,7 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     /// <remarks>@see#LimitTokenPositionFilter(TokenStream,int,boolean)</remarks>
     public LimitTokenPositionFilter(TokenStream @in, int maxTokenPosition) : this(@in, maxTokenPosition, false)
     {
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>

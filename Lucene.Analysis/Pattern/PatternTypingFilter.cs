@@ -25,12 +25,15 @@ namespace Lucene.Analysis.Pattern;
 public class PatternTypingFilter : TokenFilter
 {
     private readonly PatternTypingRule[] replacementAndFlagByPattern;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagAtt = AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagAtt;
+    private readonly TypeAttribute typeAtt;
     public PatternTypingFilter(TokenStream input, params PatternTypingRule[] replacementAndFlagByPattern) : base(input)
     {
-        if (replacementAndFlagByPattern == null || Stream.Of(replacementAndFlagByPattern).AnyMatch(Objects.IsNull()))
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        flagAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        if (replacementAndFlagByPattern == null || Stream< PatternTypingRule>.Of(replacementAndFlagByPattern).AnyMatch(Objects.IsNull()))
         {
             throw new NullReferenceException("replacementAndFlagByPattern");
         }
@@ -44,13 +47,13 @@ public class PatternTypingFilter : TokenFilter
         {
             foreach (PatternTypingRule rule in replacementAndFlagByPattern)
             {
-                Matcher matcher = rule.Pattern().Matcher(termAtt);
+                Matcher matcher = rule.pattern.Matcher(termAtt);
                 if (matcher.Find())
                 {
                     // allow 2nd reset() and find() that occurs inside replaceFirst to avoid excess string
                     // creation
-                    typeAtt.SetType(matcher.ReplaceFirst(rule.TypeTemplate()));
-                    flagAtt.SetFlags(rule.Flags());
+                    typeAtt.SetType(matcher.ReplaceFirst(rule.typeTemplate));
+                    flagAtt.SetFlags(rule.flags);
                     return true;
                 }
             }

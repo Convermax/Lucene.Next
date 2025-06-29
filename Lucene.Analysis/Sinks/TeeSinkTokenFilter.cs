@@ -80,19 +80,19 @@ public sealed class TeeSinkTokenFilter : TokenFilter
     {
         private readonly States cachedStates;
         private IEnumerator<AttributeSource.State> it = null;
-        private SinkTokenStream(AttributeSource source, States cachedStates) : base(source)
+        public SinkTokenStream(AttributeSource source, States cachedStates) : base(source)
         {
             this.cachedStates = cachedStates;
         }
 
         public override bool IncrementToken()
         {
-            if (!it.HasNext())
+            if (!it.MoveNext())
             {
                 return false;
             }
 
-            AttributeSource.State state = it.Next();
+            AttributeSource.State state = it.Current;
             RestoreState(state);
             return true;
         }
@@ -115,9 +115,9 @@ public sealed class TeeSinkTokenFilter : TokenFilter
     /// <summary>
     /// A convenience wrapper for storing the cached states as well the final state of the stream.
     /// </summary>
-    private sealed class States
+    public sealed class States
     {
-        private readonly IList<State> states = new List();
+        private readonly IList<State> states = new List<State>();
         private State finalState;
         public States()
         {

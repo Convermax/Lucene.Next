@@ -28,30 +28,30 @@ public class TestFilesystemResourceLoader : LuceneTestCase
     private void AssertNotFound(ResourceLoader rl)
     {
         // the resource does not exist, should fail!
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<IOException>(typeof(System.IO.IOException), (() =>
         {
             IOUtils.CloseWhileHandlingException(rl.OpenResource("this-directory-really-really-really-should-not-exist/foo/bar.txt"));
         }));
         // the class does not exist, should fail!
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
-            rl.NewInstance("org.apache.lucene.analysis.FooBarFilterFactory", typeof(TokenFilterFactory));
+            rl.NewInstance<TokenFilterFactory>("org.apache.lucene.analysis.FooBarFilterFactory", typeof(TokenFilterFactory));
         }));
     }
 
     private void AssertClasspathDelegation(ResourceLoader rl)
     {
         // try a stopwords file from classpath
-        CharArraySet set = WordlistLoader.GetSnowballWordSet(new System.IO.StreamReader(rl.OpenResource("org/apache/lucene/analysis/snowball/english_stop.txt"), StandardCharsets.UTF_8));
+        CharArraySet set = WordlistLoader.GetSnowballWordSet(new System.IO.StreamReader(rl.OpenResource("org/apache/lucene/analysis/snowball/english_stop.txt"), Encoding.UTF8));
         AssertTrue(set.Contains("you"));
         // try to load a class; we use string comparison because classloader may be different...
-        AssertEquals("org.apache.lucene.analysis.util.RollingCharBuffer", rl.NewInstance("org.apache.lucene.analysis.util.RollingCharBuffer", typeof(object)).GetType().GetName());
+        AssertEquals("org.apache.lucene.analysis.util.RollingCharBuffer", rl.NewInstance<object>("org.apache.lucene.analysis.util.RollingCharBuffer", typeof(object)).GetType().GetName());
     }
 
     public virtual void TestBaseDir()
     {
         System.IO.DirectoryInfo @base = CreateTempDir("fsResourceLoaderBase");
-        Writer os = Files.NewBufferedWriter(@base.Resolve("template.txt"), StandardCharsets.UTF_8);
+        TextWriter os = Files.NewBufferedWriter(@base.Resolve("template.txt"), Encoding.UTF8);
         try
         {
             os.Write("foobar\n");
@@ -62,10 +62,10 @@ public class TestFilesystemResourceLoader : LuceneTestCase
         }
 
         ResourceLoader rl = new FilesystemResourceLoader(@base, typeof(TestFilesystemResourceLoader).GetClassLoader());
-        AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource("template.txt"), StandardCharsets.UTF_8)[0]);
+        AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource("template.txt"), Encoding.UTF8)[0]);
         // Same with full path name:
         string fullPath = @base.Resolve("template.txt").ToAbsolutePath().ToString();
-        AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource(fullPath), StandardCharsets.UTF_8)[0]);
+        AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource(fullPath), Encoding.UTF8)[0]);
         AssertClasspathDelegation(rl);
         AssertNotFound(rl);
     }
@@ -73,6 +73,6 @@ public class TestFilesystemResourceLoader : LuceneTestCase
     public virtual void TestDelegation()
     {
         ResourceLoader rl = new FilesystemResourceLoader(CreateTempDir("empty"), new StringMockResourceLoader("foobar\n"));
-        AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource("template.txt"), StandardCharsets.UTF_8)[0]);
+        AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource("template.txt"), Encoding.UTF8)[0]);
     }
 }

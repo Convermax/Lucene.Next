@@ -73,7 +73,7 @@ public class PatternReplaceCharFilter : BaseCharFilter
     /// <summary>
     /// Replace pattern in input and mark correction offsets.
     /// </summary>
-    internal virtual ICharSequence ProcessPattern(ICharSequence input)
+    internal virtual ICharSequence ProcessPattern(StringBuilder input)
     {
         Matcher m = pattern.Matcher(input);
         StringBuffer cumulativeOutput = new StringBuffer();
@@ -84,12 +84,12 @@ public class PatternReplaceCharFilter : BaseCharFilter
             int groupSize = m.End() - m.Start();
             int skippedSize = m.Start() - lastMatchEnd;
             lastMatchEnd = m.End();
-            int lengthBeforeReplacement = cumulativeOutput.Length() + skippedSize;
+            int lengthBeforeReplacement = cumulativeOutput.Length + skippedSize;
             m.AppendReplacement(cumulativeOutput, replacement);
             // Matcher doesn't tell us how many characters have been appended before the replacement.
             // So we need to calculate it. Skipped characters have been added as part of
             // appendReplacement.
-            int replacementSize = cumulativeOutput.Length() - lengthBeforeReplacement;
+            int replacementSize = cumulativeOutput.Length - lengthBeforeReplacement;
             if (groupSize != replacementSize)
             {
                 if (replacementSize < groupSize)

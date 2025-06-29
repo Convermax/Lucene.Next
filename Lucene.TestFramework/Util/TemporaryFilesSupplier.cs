@@ -297,11 +297,11 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// </summary>
     /// <remarks>@seeLuceneTestCase#createTempDir()</remarks>
-    public System.IO.FileSystemInfo CreateTempDir(string prefix)
+    public System.IO.DirectoryInfo CreateTempDir(string prefix)
     {
         System.IO.FileSystemInfo @base = GetPerTestClassTempDir();
         int attempt = 0;
-        System.IO.FileSystemInfo f;
+        System.IO.DirectoryInfo f;
         bool success = false;
         do
         {
@@ -310,7 +310,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 throw new Exception("Failed to get a temporary name too many times, check your temp directory and consider manually cleaning it: " + @base.ToAbsolutePath());
             }
 
-            f = @base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "{0:###}", attempt));
+            f = (DirectoryInfo)@base.Resolve(prefix + "-" + String.Format(Locale.ENGLISH, "{0:###}", attempt));
             try
             {
                 Files.CreateDirectory(f);

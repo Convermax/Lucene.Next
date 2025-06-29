@@ -34,11 +34,11 @@ public sealed class SynonymFilter : TokenFilter
     private readonly bool ignoreCase;
     private readonly int rollBufferSize;
     private int captureCount;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly TypeAttribute typeAtt;
+    private readonly OffsetAttribute offsetAtt;
     // How many future input tokens have already been matched
     // to a synonym; because the matching is "greedy" we don't
     // try to do any more matching for such tokens:
@@ -181,6 +181,11 @@ public sealed class SynonymFilter : TokenFilter
     ///     create the {@link SynonymMap}</param>
     public SynonymFilter(TokenStream input, SynonymMap synonyms, bool ignoreCase) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         this.synonyms = synonyms;
         this.ignoreCase = ignoreCase;
         this.fst = synonyms.fst;
@@ -202,7 +207,7 @@ public sealed class SynonymFilter : TokenFilter
             futureOutputs[pos] = new PendingOutputs();
         }
 
-        scratchArc = new FST.Arc();
+        scratchArc = new FST.Arc<BytesRef>();
     }
 
     private void Capture()
@@ -212,7 +217,7 @@ public sealed class SynonymFilter : TokenFilter
         PendingInput input = futureInputs[nextWrite];
         input.state = CaptureState();
         input.consumed = false;
-        input.term.CopyChars(termAtt.Buffer(), 0, termAtt.length());
+        input.term.CopyChars(termAtt.Buffer(), 0, termAtt.Length);
         nextWrite = RollIncr(nextWrite);
         // Buffer head should never catch up to tail:
         if (!(nextWrite != nextRead))
@@ -269,7 +274,7 @@ public sealed class SynonymFilter : TokenFilter
                         if (input.IncrementToken())
                         {
                             buffer = termAtt.Buffer();
-                            bufferLen = termAtt.length();
+                            bufferLen = termAtt.Length;
                             PendingInput input = futureInputs[nextWrite];
                             lastStartOffset = input.startOffset = offsetAtt.StartOffset();
                             lastEndOffset = input.endOffset = offsetAtt.EndOffset();
@@ -307,7 +312,7 @@ public sealed class SynonymFilter : TokenFilter
                 while (bufUpto < bufferLen)
                 {
                     int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
-                    if (fst.FindTargetArc(ignoreCase ? Character.ToLowerCase(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
+                    if (fst.FindTargetArc(ignoreCase ? Character.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
                     {
                         // System.out.println("    stop");
                         break;

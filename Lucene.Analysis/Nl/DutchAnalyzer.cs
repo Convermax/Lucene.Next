@@ -58,7 +58,7 @@ public sealed class DutchAnalyzer : Analyzer
                 throw new System.IO.IOException("Unable to load default stopword set", ex);
             }
 
-            DEFAULT_STEM_DICT = new CharArrayMap(4, false);
+            DEFAULT_STEM_DICT = new CharArrayMap<string>(4, false);
             // otherwise fiet
             DEFAULT_STEM_DICT.Put("fiets", "fiets");
             // otherwise bromfiet
@@ -111,7 +111,7 @@ public sealed class DutchAnalyzer : Analyzer
             {
                 char[] nextKey = iter.NextKey();
                 spare.CopyChars(nextKey, 0, nextKey.Length);
-                builder.Add(spare.Get(), iter.CurrentValue());
+                builder.Add(spare.Get(), CharBuffer.Wrap(iter.CurrentValue()));
             }
 
             try
@@ -141,7 +141,7 @@ public sealed class DutchAnalyzer : Analyzer
             result = new SetKeywordMarkerFilter(result, excltable);
         if (stemdict != null)
             result = new StemmerOverrideFilter(result, stemdict);
-        result = new SnowballFilter(result, new org.tartarus.snowball.ext.DutchStemmer());
+        result = new SnowballFilter(result, new global::Snowball.DutchStemmer());
         return new TokenStreamComponents(source, result);
     }
 

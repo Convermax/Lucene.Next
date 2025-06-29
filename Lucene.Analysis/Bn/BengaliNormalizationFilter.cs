@@ -26,10 +26,12 @@ namespace Lucene.Analysis.Bn;
 public sealed class BengaliNormalizationFilter : TokenFilter
 {
     private readonly BengaliNormalizer normalizer = new BengaliNormalizer();
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAtt = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAtt;
     public BengaliNormalizationFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()

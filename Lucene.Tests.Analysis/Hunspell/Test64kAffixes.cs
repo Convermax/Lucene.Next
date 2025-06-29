@@ -27,10 +27,10 @@ public class Test64kAffixes : LuceneTestCase
 {
     public virtual void Test()
     {
-        System.IO.DirectoryInfo tempDir = CreateTempDir("64kaffixes");
-        System.IO.DirectoryInfo affix = tempDir.Resolve("64kaffixes.aff");
-        System.IO.DirectoryInfo dict = tempDir.Resolve("64kaffixes.dic");
-        BufferedWriter affixWriter = Files.NewBufferedWriter(affix, StandardCharsets.UTF_8);
+        System.IO.FileSystemInfo tempDir = CreateTempDir("64kaffixes");
+        System.IO.FileSystemInfo affix = tempDir.Resolve("64kaffixes.aff");
+        System.IO.FileSystemInfo dict = tempDir.Resolve("64kaffixes.dic");
+        TextWriter affixWriter = Files.NewBufferedWriter(affix, Encoding.UTF8);
         // 65k affixes with flag 1, then an affix with flag 2
         affixWriter.Write("SET UTF-8\nFLAG num\nSFX 1 Y 65536\n");
         for (int i = 0; i < 65536; i++)
@@ -40,7 +40,7 @@ public class Test64kAffixes : LuceneTestCase
 
         affixWriter.Write("SFX 2 Y 1\nSFX 2 0 s\n");
         affixWriter.Dispose();
-        BufferedWriter dictWriter = Files.NewBufferedWriter(dict, StandardCharsets.UTF_8);
+        TextWriter dictWriter = Files.NewBufferedWriter(dict, Encoding.UTF8);
         // drink signed with affix 2 (takes -s)
         dictWriter.Write("1\ndrink/2\n");
         dictWriter.Dispose();

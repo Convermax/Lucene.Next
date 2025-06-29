@@ -26,8 +26,8 @@ namespace Lucene.Analysis.No;
 public sealed class NorwegianMinimalStemFilter : TokenFilter
 {
     private readonly NorwegianMinimalStemmer stemmer;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAttr;
     /// <summary>
     /// Calls {@link #NorwegianMinimalStemFilter(TokenStream, int) NorwegianMinimalStemFilter(input,
     /// BOKMAAL)}
@@ -43,6 +43,8 @@ public sealed class NorwegianMinimalStemFilter : TokenFilter
     ///     NorwegianLightStemmer#NYNORSK}, or both.</param>
     public NorwegianMinimalStemFilter(TokenStream input, int flags) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         this.stemmer = new NorwegianMinimalStemmer(flags);
     }
 
@@ -52,7 +54,7 @@ public sealed class NorwegianMinimalStemFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.length());
+                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length);
                 termAtt.SetLength(newlen);
             }
 

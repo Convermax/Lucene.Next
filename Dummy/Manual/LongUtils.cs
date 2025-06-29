@@ -49,6 +49,11 @@ public class LongUtils
         return BitConverter.ToInt64(BitConverter.GetBytes(v).Reverse().ToArray());
     }
 
+    public static long RotateLeft(long k1, int v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static string ToHexString(long expectedChecksum)
     {
         return expectedChecksum.ToString("X8");

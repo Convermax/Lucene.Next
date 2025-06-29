@@ -32,10 +32,10 @@ public class TestGreekStemmer : BaseTokenStreamTestCase
         a = new GreekAnalyzer();
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestMasculineNouns()
@@ -476,7 +476,7 @@ public class TestGreekStemmer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new GreekStemFilter(tokenizer));

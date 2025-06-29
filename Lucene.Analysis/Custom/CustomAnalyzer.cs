@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Analysis.AnalysisSPILoader;
 
 namespace Lucene.Analysis.Custom;
 public sealed class CustomAnalyzer : Analyzer
@@ -31,7 +32,7 @@ public sealed class CustomAnalyzer : Analyzer
     /// Returns a builder for custom analyzers that loads all resources from Lucene's classloader. All
     /// path names given must be absolute with package prefixes.
     /// </summary>
-    public static Lucene.Search.BooleanQuery.Builder Builder()
+    public static BuilderClass Builder()
     {
         return Builder(new ClasspathResourceLoader(typeof(CustomAnalyzer).GetClassLoader()));
     }
@@ -41,7 +42,7 @@ public sealed class CustomAnalyzer : Analyzer
     /// directory. Place, e.g., stop word files there. Files that are not in the given directory are
     /// loaded from Lucene's classloader.
     /// </summary>
-    public static Lucene.Search.BooleanQuery.Builder Builder(System.IO.DirectoryInfo configDir)
+    public static BuilderClass Builder(System.IO.DirectoryInfo configDir)
     {
         return Builder(new FilesystemResourceLoader(configDir, typeof(CustomAnalyzer).GetClassLoader()));
     }
@@ -50,16 +51,16 @@ public sealed class CustomAnalyzer : Analyzer
     /// Returns a builder for custom analyzers that loads all resources using the given {@link
     /// ResourceLoader}.
     /// </summary>
-    public static Lucene.Search.BooleanQuery.Builder Builder(ResourceLoader loader)
+    public static BuilderClass Builder(ResourceLoader loader)
     {
-        return new Lucene.Search.BooleanQuery.Builder(loader);
+        return new BuilderClass(loader);
     }
 
     private readonly CharFilterFactory[] charFilters;
     private readonly TokenizerFactory tokenizer;
     private readonly TokenFilterFactory[] tokenFilters;
-    private readonly int posIncGap, offsetGap;
-    internal CustomAnalyzer(CharFilterFactory[] charFilters, TokenizerFactory tokenizer, TokenFilterFactory[] tokenFilters, int posIncGap, int offsetGap)
+    private readonly int? posIncGap, offsetGap;
+    internal CustomAnalyzer(CharFilterFactory[] charFilters, TokenizerFactory tokenizer, TokenFilterFactory[] tokenFilters, int? posIncGap, int? offsetGap)
     {
         this.charFilters = charFilters;
         this.tokenizer = tokenizer;
@@ -175,12 +176,12 @@ public sealed class CustomAnalyzer : Analyzer
     public sealed class BuilderClass
     {
         private readonly ResourceLoader loader;
-        private readonly SetOnce<Lucene.Util.Version> defaultMatchVersion = new SetOnce();
-        private readonly IList<CharFilterFactory> charFilters = new List();
-        private readonly SetOnce<TokenizerFactory> tokenizer = new SetOnce();
-        private readonly IList<TokenFilterFactory> tokenFilters = new List();
-        private readonly SetOnce<int> posIncGap = new SetOnce();
-        private readonly SetOnce<int> offsetGap = new SetOnce();
+        private readonly SetOnce<Lucene.Util.Version> defaultMatchVersion = new SetOnce<Lucene.Util.Version>();
+        private readonly IList<CharFilterFactory> charFilters = new List<CharFilterFactory>();
+        private readonly SetOnce<TokenizerFactory> tokenizer = new SetOnce<TokenizerFactory>();
+        private readonly IList<TokenFilterFactory> tokenFilters = new List<TokenFilterFactory>();
+        private readonly SetOnce<int> posIncGap = new SetOnce<int>();
+        private readonly SetOnce<int> offsetGap = new SetOnce<int>();
         private bool componentsAdded = false;
         internal BuilderClass(ResourceLoader loader)
         {
@@ -192,7 +193,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// pass the parameter {code luceneMatchVersion} explicitly. It defaults to undefined, so the
         /// underlying factory will (in most cases) use {@link Version#LATEST}.
         /// </summary>
-        public Lucene.Search.BooleanQuery.Builder WithDefaultMatchVersion(Lucene.Util.Version version)
+        public BuilderClass WithDefaultMatchVersion(Lucene.Util.Version version)
         {
             Objects.RequireNonNull(version, "version may not be null");
             if (componentsAdded)
@@ -209,7 +210,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// class.
         /// </summary>
         /// <remarks>@seeAnalyzer#getPositionIncrementGap(String)</remarks>
-        public Lucene.Search.BooleanQuery.Builder WithPositionIncrementGap(int posIncGap)
+        public BuilderClass WithPositionIncrementGap(int posIncGap)
         {
             if (posIncGap < 0)
             {
@@ -224,7 +225,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// Sets the offset gap of the analyzer. The default is defined in the analyzer base class.
         /// </summary>
         /// <remarks>@seeAnalyzer#getOffsetGap(String)</remarks>
-        public Lucene.Search.BooleanQuery.Builder WithOffsetGap(int offsetGap)
+        public BuilderClass WithOffsetGap(int offsetGap)
         {
             if (offsetGap < 0)
             {
@@ -241,7 +242,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "factory">class that is used to create the tokenizer.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public Lucene.Search.BooleanQuery.Builder WithTokenizer(Type factory, params string[] @params)
+        public BuilderClass WithTokenizer(Type factory, params string[] @params)
         {
             return WithTokenizer(factory, ParamsToMap(@params));
         }
@@ -251,10 +252,10 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         /// <param name = "factory">class that is used to create the tokenizer.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public Lucene.Search.BooleanQuery.Builder WithTokenizer(Type factory, Dictionary<string, string> @params)
+        public BuilderClass WithTokenizer(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "Tokenizer factory may not be null");
-            tokenizer.Set(ApplyResourceLoader(NewFactoryClassInstance(factory, ApplyDefaultParams(@params))));
+            tokenizer.Set(ApplyResourceLoader(NewFactoryClassInstance<TokenizerFactory>(factory, ApplyDefaultParams(@params))));
             componentsAdded = true;
             return this;
         }
@@ -267,7 +268,7 @@ public sealed class CustomAnalyzer : Analyzer
         ///     TokenizerFactory#availableTokenizers()}.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public Lucene.Search.BooleanQuery.Builder WithTokenizer(string name, params string[] @params)
+        public BuilderClass WithTokenizer(string name, params string[] @params)
         {
             return WithTokenizer(name, ParamsToMap(@params));
         }
@@ -279,7 +280,7 @@ public sealed class CustomAnalyzer : Analyzer
         ///     Map)}. The list of possible names can be looked up with {@link
         ///     TokenizerFactory#availableTokenizers()}.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public Lucene.Search.BooleanQuery.Builder WithTokenizer(string name, Dictionary<string, string> @params)
+        public BuilderClass WithTokenizer(string name, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(name, "Tokenizer name may not be null");
             tokenizer.Set(ApplyResourceLoader(TokenizerFactory.ForName(name, ApplyDefaultParams(@params))));
@@ -293,7 +294,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "factory">class that is used to create the token filter.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public Lucene.Search.BooleanQuery.Builder AddTokenFilter(Type factory, params string[] @params)
+        public BuilderClass AddTokenFilter(Type factory, params string[] @params)
         {
             return AddTokenFilter(factory, ParamsToMap(@params));
         }
@@ -303,10 +304,10 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         /// <param name = "factory">class that is used to create the token filter.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public Lucene.Search.BooleanQuery.Builder AddTokenFilter(Type factory, Dictionary<string, string> @params)
+        public BuilderClass AddTokenFilter(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "TokenFilter name may not be null");
-            tokenFilters.Add(ApplyResourceLoader(NewFactoryClassInstance(factory, ApplyDefaultParams(@params))));
+            tokenFilters.Add(ApplyResourceLoader(NewFactoryClassInstance<TokenFilterFactory>(factory, ApplyDefaultParams(@params))));
             componentsAdded = true;
             return this;
         }
@@ -319,7 +320,7 @@ public sealed class CustomAnalyzer : Analyzer
         ///     TokenFilterFactory#availableTokenFilters()}.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public Lucene.Search.BooleanQuery.Builder AddTokenFilter(string name, params string[] @params)
+        public BuilderClass AddTokenFilter(string name, params string[] @params)
         {
             return AddTokenFilter(name, ParamsToMap(@params));
         }
@@ -331,7 +332,7 @@ public sealed class CustomAnalyzer : Analyzer
         ///     Map)}. The list of possible names can be looked up with {@link
         ///     TokenFilterFactory#availableTokenFilters()}.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public Lucene.Search.BooleanQuery.Builder AddTokenFilter(string name, Dictionary<string, string> @params)
+        public BuilderClass AddTokenFilter(string name, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(name, "TokenFilter name may not be null");
             tokenFilters.Add(ApplyResourceLoader(TokenFilterFactory.ForName(name, ApplyDefaultParams(@params))));
@@ -339,7 +340,7 @@ public sealed class CustomAnalyzer : Analyzer
             return this;
         }
 
-        private Lucene.Search.BooleanQuery.Builder AddTokenFilter(TokenFilterFactory factory)
+        internal BuilderClass AddTokenFilter(TokenFilterFactory factory)
         {
             Objects.RequireNonNull(factory, "TokenFilterFactory may not be null");
             tokenFilters.Add(factory);
@@ -353,7 +354,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "factory">class that is used to create the char filter.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public Lucene.Search.BooleanQuery.Builder AddCharFilter(Type factory, params string[] @params)
+        public BuilderClass AddCharFilter(Type factory, params string[] @params)
         {
             return AddCharFilter(factory, ParamsToMap(@params));
         }
@@ -363,10 +364,10 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         /// <param name = "factory">class that is used to create the char filter.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public Lucene.Search.BooleanQuery.Builder AddCharFilter(Type factory, Dictionary<string, string> @params)
+        public BuilderClass AddCharFilter(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "CharFilter name may not be null");
-            charFilters.Add(ApplyResourceLoader(NewFactoryClassInstance(factory, ApplyDefaultParams(@params))));
+            charFilters.Add(ApplyResourceLoader(NewFactoryClassInstance<CharFilterFactory>(factory, ApplyDefaultParams(@params))));
             componentsAdded = true;
             return this;
         }
@@ -379,7 +380,7 @@ public sealed class CustomAnalyzer : Analyzer
         ///     CharFilterFactory#availableCharFilters()}.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public Lucene.Search.BooleanQuery.Builder AddCharFilter(string name, params string[] @params)
+        public BuilderClass AddCharFilter(string name, params string[] @params)
         {
             return AddCharFilter(name, ParamsToMap(@params));
         }
@@ -391,7 +392,7 @@ public sealed class CustomAnalyzer : Analyzer
         ///     Map)}. The list of possible names can be looked up with {@link
         ///     CharFilterFactory#availableCharFilters()}.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public Lucene.Search.BooleanQuery.Builder AddCharFilter(string name, Dictionary<string, string> @params)
+        public BuilderClass AddCharFilter(string name, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(name, "CharFilter name may not be null");
             charFilters.Add(ApplyResourceLoader(CharFilterFactory.ForName(name, ApplyDefaultParams(@params))));
@@ -464,7 +465,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "params">the parameters to be passed to the factory. The map must be modifiable</param>
         public ConditionBuilder When(Type factory, Dictionary<string, string> @params)
         {
-            return When(NewFactoryClassInstance(factory, ApplyDefaultParams(@params)));
+            return When(NewFactoryClassInstance<ConditionalTokenFilterFactory>(factory, ApplyDefaultParams(@params)));
         }
 
         /// <summary>
@@ -502,12 +503,20 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         public ConditionBuilder WhenTerm(Predicate<ICharSequence> predicate)
         {
-            return new ConditionBuilder(new AnonymousConditionalTokenFilterFactory(Collections.EmptyMap()), this);
+            return new ConditionBuilder(new AnonymousConditionalTokenFilterFactory(Collections.EmptyMap<string, string>(), predicate), this);
         }
 
         private sealed class AnonymousConditionalTokenFilter : ConditionalTokenFilter
         {
-            internal CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+            private readonly Predicate<ICharSequence> predicate;
+            internal CharTermAttribute termAtt;
+
+            public AnonymousConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, Predicate<ICharSequence> predicate) : base(input, inputFactory)
+            {
+                termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+                this.predicate = predicate;
+            }
+
             protected override bool ShouldFilter()
             {
                 return predicate.Test(termAtt);
@@ -516,9 +525,16 @@ public sealed class CustomAnalyzer : Analyzer
 
         private sealed class AnonymousConditionalTokenFilterFactory : ConditionalTokenFilterFactory
         {
+            private readonly Predicate<ICharSequence> predicate;
+
+            public AnonymousConditionalTokenFilterFactory(IDictionary<string, string> dictionary, Predicate<ICharSequence> predicate) :base(dictionary)
+            {
+                this.predicate = predicate;
+            }
+
             protected override ConditionalTokenFilter Create(TokenStream input, Func<TokenStream, TokenStream> inner)
             {
-                return new AnonymousConditionalTokenFilter(input, inner);
+                return new AnonymousConditionalTokenFilter(input, inner, predicate);
             }
         }
 
@@ -527,7 +543,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         public CustomAnalyzer Build()
         {
-            if (tokenizer.Get() == null)
+            if (tokenizer.TryGet(out TokenizerFactory? check) == null)
             {
                 throw new InvalidOperationException("You have to set at least a tokenizer.");
             }
@@ -535,9 +551,9 @@ public sealed class CustomAnalyzer : Analyzer
             return new CustomAnalyzer(charFilters.ToArray<CharFilterFactory[]>(), tokenizer.Get(), tokenFilters.ToArray<TokenFilterFactory[]>(), posIncGap.Get(), offsetGap.Get());
         }
 
-        private Dictionary<string, string> ApplyDefaultParams(Dictionary<string, string> map)
+        internal Dictionary<string, string> ApplyDefaultParams(Dictionary<string, string> map)
         {
-            Lucene.Util.Version v = defaultMatchVersion.Get();
+            Lucene.Util.Version v = defaultMatchVersion.TryGet(out Lucene.Util.Version dummy);
             if (v != null)
             {
                 map.PutIfAbsent(AbstractAnalysisFactory.LUCENE_MATCH_VERSION_PARAM, v.ToString());
@@ -546,7 +562,7 @@ public sealed class CustomAnalyzer : Analyzer
             return map;
         }
 
-        private Dictionary<string, string> ParamsToMap(params string[] @params)
+        internal Dictionary<string, string> ParamsToMap(params string[] @params)
         {
             if (@params.Length % 2 != 0)
             {
@@ -580,10 +596,10 @@ public sealed class CustomAnalyzer : Analyzer
     /// </summary>
     public class ConditionBuilder
     {
-        private readonly IList<TokenFilterFactory> innerFilters = new List();
+        private readonly IList<TokenFilterFactory> innerFilters = new List<TokenFilterFactory>();
         private readonly ConditionalTokenFilterFactory factory;
-        private readonly Lucene.Search.BooleanQuery.Builder parent;
-        private ConditionBuilder(ConditionalTokenFilterFactory factory, Lucene.Search.BooleanQuery.Builder parent)
+        private readonly BuilderClass parent;
+        internal ConditionBuilder(ConditionalTokenFilterFactory factory, BuilderClass parent)
         {
             this.factory = factory;
             this.parent = parent;
@@ -621,7 +637,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public virtual ConditionBuilder AddTokenFilter(Type factory, Dictionary<string, string> @params)
         {
-            innerFilters.Add(NewFactoryClassInstance(factory, parent.ApplyDefaultParams(@params)));
+            innerFilters.Add(NewFactoryClassInstance<TokenFilterFactory>(factory, parent.ApplyDefaultParams(@params)));
             return this;
         }
 
@@ -638,7 +654,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Close the branch and return to the main analysis chain
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Endwhen()
+        public virtual BuilderClass Endwhen()
         {
             factory.SetInnerFilters(innerFilters);
             parent.ApplyResourceLoader(factory);

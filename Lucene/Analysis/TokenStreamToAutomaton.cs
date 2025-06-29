@@ -93,7 +93,7 @@ public class TokenStreamToAutomaton
     /// <summary>
     /// We create transition between two adjacent tokens.
     /// </summary>
-    public static readonly int POS_SEP = 0x001f;
+    public static readonly byte POS_SEP = 0x001f;
     /// <summary>
     /// We add this arc to represent a hole.
     /// </summary>

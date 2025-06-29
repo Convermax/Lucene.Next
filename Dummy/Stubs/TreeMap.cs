@@ -12,4 +12,9 @@ public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
         }
         return item[0];
     }
+
+    public T2 ComputeIfAbsent(T1 key, Func<T1, T2> cb)
+    {
+        throw new NotImplementedException();
+    }
 }

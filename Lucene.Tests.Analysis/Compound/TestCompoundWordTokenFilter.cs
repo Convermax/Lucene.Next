@@ -115,7 +115,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         wsTokenizer.SetEnableChecks(false);
         wsTokenizer.SetReader(new System.IO.StringReader("Rindfleischüberwachungsgesetz"));
         DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(wsTokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
-        CharTermAttribute termAtt = tf.GetAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = tf.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         tf.Reset();
         AssertTrue(tf.IncrementToken());
         AssertEquals("Rindfleischüberwachungsgesetz", termAtt.ToString());
@@ -136,7 +136,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         tokenizer.SetReader(new System.IO.StringReader("abcdefg"));
         TokenStream stream = new MockRetainAttributeFilter(tokenizer);
         stream = new DictionaryCompoundWordTokenFilter(stream, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
-        MockRetainAttribute retAtt = stream.AddAttribute(typeof(MockRetainAttribute));
+        MockRetainAttribute retAtt = stream.AddAttribute<MockRetainAttribute>(typeof(MockRetainAttribute));
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -247,7 +247,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
     private class MockRetainAttributeFilter : TokenFilter
     {
-        internal MockRetainAttribute retainAtt = AddAttribute(typeof(MockRetainAttribute));
+        internal MockRetainAttribute retainAtt = AddAttribute<MockRetainAttribute>(typeof(MockRetainAttribute));
         internal MockRetainAttributeFilter(TokenStream input) : base(input)
         {
         }
@@ -284,14 +284,14 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenFilter filter = new DictionaryCompoundWordTokenFilter(tokenizer, dict);
             return new TokenStreamComponents(tokenizer, filter);
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             return new MappingCharFilter(normMap, reader);
         }
@@ -323,7 +323,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new DictionaryCompoundWordTokenFilter(tokenizer, dict));
@@ -338,7 +338,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenFilter filter = new HyphenationCompoundWordTokenFilter(tokenizer, hyphenator);
@@ -367,7 +367,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             return new TokenStreamComponents(tokenizer, new DictionaryCompoundWordTokenFilter(tokenizer, dict));
@@ -382,7 +382,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer4 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new KeywordTokenizer();
             TokenFilter filter = new HyphenationCompoundWordTokenFilter(tokenizer, hyphenator);

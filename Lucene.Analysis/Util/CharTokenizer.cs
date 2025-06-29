@@ -54,6 +54,9 @@ public abstract class CharTokenizer : Tokenizer
     /// <exception cref = "IllegalArgumentException">if maxTokenLen is invalid.</exception>
     public CharTokenizer(AttributeFactory factory, int maxTokenLen) : base(factory)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        ioBuffer = CharacterUtils.NewCharacterBuffer(IO_BUFFER_SIZE);
         if (maxTokenLen > MAX_TOKEN_LENGTH_LIMIT || maxTokenLen <= 0)
         {
             throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + maxTokenLen);
@@ -100,7 +103,7 @@ public abstract class CharTokenizer : Tokenizer
     {
         protected override bool IsTokenChar(int c)
         {
-            return tokenCharPredicate.Test(c);
+            return tokenCharPredicate(c);
         }
 
         private readonly Lucene.Util.AttributeFactory factory;
@@ -144,15 +147,15 @@ public abstract class CharTokenizer : Tokenizer
     /// </summary>
     public static CharTokenizer FromSeparatorCharPredicate(AttributeFactory factory, Func<int, bool> separatorCharPredicate)
     {
-        return FromTokenCharPredicate(factory, separatorCharPredicate.Negate());
+        return FromTokenCharPredicate(factory, separatorCharPredicate);
     }
 
     private int offset = 0, bufferIndex = 0, dataLen = 0, finalOffset = 0;
     public static readonly int DEFAULT_MAX_WORD_LEN = 255;
     private static readonly int IO_BUFFER_SIZE = 4096;
     private readonly int maxTokenLen;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
     private readonly CharacterBuffer ioBuffer = CharacterUtils.NewCharacterBuffer(IO_BUFFER_SIZE);
     /// <summary>
     /// Returns true iff a codepoint should be included in a token. This tokenizer generates as tokens

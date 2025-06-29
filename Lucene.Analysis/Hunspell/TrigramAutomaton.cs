@@ -31,17 +31,17 @@ internal class TrigramAutomaton
     private readonly char minChar, maxChar;
     internal TrigramAutomaton(string s1)
     {
-        Dictionary<string, int> substringCounts = new Dictionary();
-        Automaton.Builder builder = new Automaton.Builder(s1.Length() * N, s1.Length() * N);
+        Dictionary<string, int> substringCounts = new Dictionary<string, int>();
+        Automaton.Builder builder = new Automaton.Builder(s1.Length * N, s1.Length * N);
         int initialState = builder.CreateState();
-        minChar = (char)(s1.Chars().Min().OrElseThrow());
-        maxChar = (char)(s1.Chars().Max().OrElseThrow());
-        for (int start = 0; start < s1.Length(); start++)
+        minChar = (char)(s1.Min());
+        maxChar = (char)(s1.Max());
+        for (int start = 0; start < s1.Length; start++)
         {
-            int limit = Math.Min(s1.Length(), start + N);
+            int limit = Math.Min(s1.Length, start + N);
             for (int end = start + 1; end <= limit; end++)
             {
-                substringCounts.Merge(s1.Substring(start, end), 1, @int.Sum());
+                substringCounts.Merge(s1.Substring(start, end), 1, (x, y) => x+y);
             }
 
             int state = initialState;
@@ -69,7 +69,7 @@ internal class TrigramAutomaton
     private int RunAutomatonOnStringChars(string s)
     {
         int state = 0;
-        for (int i = 0; i < s.Length(); i++)
+        for (int i = 0; i < s.Length; i++)
         {
             state = automaton.Step(state, s.CharAt(i) - minChar);
         }
@@ -83,7 +83,7 @@ internal class TrigramAutomaton
         int score = 0;
         // states of running the automaton on substrings [i-1, i) and [i-2, i)
         int state1 = -1, state2 = -1;
-        int limit = s2.length();
+        int limit = s2.Length;
         for (int i = 0; i < limit; i++)
         {
             char c = s2.CharAt(i);

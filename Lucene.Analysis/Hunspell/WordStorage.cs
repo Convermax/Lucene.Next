@@ -65,9 +65,9 @@ internal abstract class WordStorage
     /// </ul>
     /// </summary>
     private readonly byte[] wordData;
-    internal WordStorage(Lucene.Search.BooleanQuery.Builder builder)
+    internal WordStorage(Builder builder)
     {
-        if (builder.hashTable.length > 0)
+        if (builder.hashTable.Length > 0)
         {
             if (!(!builder.group.IsEmpty()))
                 Debug.Fail("WordStorage builder should be only used once");
@@ -76,7 +76,7 @@ internal abstract class WordStorage
 
         this.maxEntryLength = builder.maxEntryLength;
         this.hasCustomMorphData = builder.hasCustomMorphData;
-        this.hashTable = builder.hashTable.length == 0 ? new int[1] : builder.hashTable;
+        this.hashTable = builder.hashTable.Length == 0 ? new int[1] : builder.hashTable;
         this.wordData = ArrayUtil.CopyOfSubArray(builder.wordData, 0, builder.dataWriter.GetPosition());
     }
 
@@ -251,22 +251,22 @@ internal abstract class WordStorage
 
     internal class Builder
     {
-        private readonly bool hasCustomMorphData;
-        private readonly int[] hashTable;
-        private byte[] wordData;
+        internal readonly bool hasCustomMorphData;
+        internal readonly int[] hashTable;
+        internal byte[] wordData;
         private readonly char[] noSuggestFlags;
         private readonly int[] chainLengths;
         private readonly IntsRefBuilder currentOrds = new IntsRefBuilder();
-        private readonly IList<char[]> group = new List();
+        internal readonly IList<char[]> group = new List<char[]>();
         private readonly IntArrayList morphDataIDs = new IntArrayList();
         private string currentEntry = null;
         private readonly int wordCount;
         private readonly double hashFactor;
         private readonly FlagEnumerator flagEnumerator;
-        private readonly ByteArrayDataOutput dataWriter;
+        internal readonly ByteArrayDataOutput dataWriter;
         private int commonPrefixLength, commonPrefixPos;
         private int actualWords;
-        private int maxEntryLength;
+        internal int maxEntryLength;
         /// <summary>
         /// </summary>
         /// <param name = "wordCount">an approximate number of the words in the resulting dictionary, used to
@@ -292,10 +292,10 @@ internal abstract class WordStorage
             public override void WriteByte(byte b)
             {
                 int pos = GetPosition();
-                if (pos == this.pclass.wordData.length)
+                if (pos == this.pclass.wordData.Length)
                 {
                     this.pclass.wordData = ArrayUtil.Grow(this.pclass.wordData);
-                    Reset(this.pclass.wordData, pos, this.pclass.wordData.length - pos);
+                    Reset(this.pclass.wordData, pos, this.pclass.wordData.Length - pos);
                 }
 
                 base.WriteByte(b);
@@ -316,7 +316,7 @@ internal abstract class WordStorage
         /// </summary>
         internal virtual void Add(string entry, char[] flags, int morphDataID)
         {
-            maxEntryLength = Math.Max(maxEntryLength, entry.Length());
+            maxEntryLength = Math.Max(maxEntryLength, entry.Length);
             if (!entry.Equals(currentEntry))
             {
                 if (currentEntry != null)
@@ -327,10 +327,10 @@ internal abstract class WordStorage
                     }
 
                     int pos = FlushGroup();
-                    commonPrefixLength = GeneratingSuggester.CommonPrefix(currentEntry, entry);
+                    commonPrefixLength = GeneratingSuggester.CommonPrefix(CharBuffer.Wrap(currentEntry),CharBuffer.Wrap(entry));
                     ByteArrayDataInput @in = new ByteArrayDataInput(wordData);
                     @in.SetPosition(pos);
-                    for (int i = currentEntry.Length() - 1; i >= commonPrefixLength; i--)
+                    for (int i = currentEntry.Length - 1; i >= commonPrefixLength; i--)
                     {
                         char c = (char)(@in.ReadVInt());
                         if (!(c == currentEntry.CharAt(i)))
@@ -352,7 +352,7 @@ internal abstract class WordStorage
             }
         }
 
-        private int FlushGroup()
+        internal int FlushGroup()
         {
             if (++actualWords > wordCount)
             {
@@ -392,12 +392,12 @@ internal abstract class WordStorage
 
             // write the non-leaf entries for chars after the shared prefix, except the last one
             int lastPos = commonPrefixPos;
-            for (int i = commonPrefixLength; i < currentEntry.Length() - 1; i++)
+            for (int i = commonPrefixLength; i < currentEntry.Length - 1; i++)
             {
-                int pos = dataWriter.GetPosition();
+                int subpos = dataWriter.GetPosition();
                 dataWriter.WriteVInt(currentEntry.CharAt(i));
-                dataWriter.WriteVInt(pos - lastPos);
-                lastPos = pos;
+                dataWriter.WriteVInt(subpos - lastPos);
+                lastPos = subpos;
             }
 
             int pos = dataWriter.GetPosition();
@@ -408,7 +408,7 @@ internal abstract class WordStorage
 
             int hash = Math.Abs(currentEntry.GetHashCode() % hashTable.Length);
             int prevCode = hashTable[hash];
-            int mask = (prevCode == 0 ? 0 : COLLISION_MASK) | (isSuggestible ? SUGGESTIBLE_MASK : 0) | Math.Min(currentEntry.Length(), MAX_STORED_LENGTH);
+            int mask = (prevCode == 0 ? 0 : COLLISION_MASK) | (isSuggestible ? SUGGESTIBLE_MASK : 0) | Math.Min(currentEntry.Length, MAX_STORED_LENGTH);
             hashTable[hash] = (mask << OFFSET_BITS) | pos;
             if (++chainLengths[hash] > 20)
             {
@@ -416,7 +416,7 @@ internal abstract class WordStorage
             }
 
             // write the leaf entry for the last character
-            dataWriter.WriteVInt(currentEntry.CharAt(currentEntry.Length() - 1));
+            dataWriter.WriteVInt(currentEntry.CharAt(currentEntry.Length - 1));
             dataWriter.WriteVInt(pos - lastPos);
             if (prevCode != 0)
             {
@@ -513,7 +513,7 @@ internal abstract class WordStorage
 
         internal override bool HasTitleCase()
         {
-            return Character.IsUpperCase(chars.CharAt(0)) && WordCase.CaseOf(chars) == WordCase.TITLE;
+            return Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars) == WordCase.TITLE;
         }
 
         internal override CharsRef Root()

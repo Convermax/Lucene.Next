@@ -169,6 +169,34 @@ public static class CollectionUtils
         }
 
     }
+    public static TK? PollFirst<TK>(this LinkedList<TK> list)
+        where TK : class
+    {
+        var first = list.First;
+        if (first is null)
+        {
+            return null;
+        }
+        list.Remove(first);
+        return first.Value;
+    }
+
+    public static TK? PollFirst<TK>(this LinkedList<TK> list, TK? dummy = null)
+        where TK: struct
+    {
+        var first = list.First;
+        if(first is null)
+        {
+            return null;
+        }
+        list.Remove(first);
+        return first.Value;
+    }
+    public static TK? GetFirst<TK>(this LinkedList<TK> list)
+        where TK : class
+    {
+        return list.First?.Value;
+    }
     public static bool IsEmpty<TK>(this LinkedList<TK> list)
     {
         return !list.Any();
@@ -309,6 +337,10 @@ public static class CollectionUtils
     public static bool ContainsAll<TK>(this ISet<TK> list, IEnumerable<TK> other)
     {
         return list.IsSupersetOf(other);
+    }
+    public static bool RemoveIf<TK>(this ISet<TK> list, Func<TK, bool> cb)
+    {
+        throw new NotImplementedException();
     }
     public static bool ContainsAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {

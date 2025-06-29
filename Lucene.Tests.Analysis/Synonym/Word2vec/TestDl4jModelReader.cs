@@ -28,16 +28,20 @@ public class TestDl4jModelReader : LuceneTestCase
     private static readonly string MODEL_EMPTY_FILE = "word2vec-empty-model.zip";
     private static readonly string CORRUPTED_VECTOR_DIMENSION_MODEL_FILE = "word2vec-corrupted-vector-dimension-model.zip";
     internal System.IO.Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(MODEL_FILE);
-    internal Dl4jModelReader unit = new Dl4jModelReader(stream);
-    [Test]
+    internal Dl4jModelReader unit;
+    public TestDl4jModelReader()
+    {
+        unit = new Dl4jModelReader(stream);
+    }
+    [Fact]
     public virtual void Read_zipFileWithMetadata_shouldReturnDictionarySize()
     {
         Word2VecModel model = unit.Read();
         long expectedDictionarySize = 235;
-        AssertEquals(expectedDictionarySize, model.Count);
+        AssertEquals(expectedDictionarySize, model.Size());
     }
 
-    [Test]
+    [Fact]
     public virtual void Read_zipFileWithMetadata_shouldReturnVectorLength()
     {
         Word2VecModel model = unit.Read();
@@ -45,7 +49,7 @@ public class TestDl4jModelReader : LuceneTestCase
         AssertEquals(expectedVectorDimension, model.Dimension());
     }
 
-    [Test]
+    [Fact]
     public virtual void Read_zipFile_shouldReturnDecodedTerm()
     {
         Word2VecModel model = unit.Read();
@@ -53,32 +57,32 @@ public class TestDl4jModelReader : LuceneTestCase
         AssertEquals(expectedDecodedFirstTerm, model.TermValue(0));
     }
 
-    [Test]
+    [Fact]
     public virtual void DecodeTerm_encodedTerm_shouldReturnDecodedTerm()
     {
-        byte[] originalInput = "lucene".GetBytes(StandardCharsets.UTF_8);
-        string B64encodedLuceneTerm = Base64.GetEncoder().EncodeToString(originalInput);
+        byte[] originalInput = "lucene".GetBytes(Encoding.UTF8);
+        string B64encodedLuceneTerm = Convert.ToBase64String(originalInput);
         string word2vecEncodedLuceneTerm = "B64:" + B64encodedLuceneTerm;
         AssertEquals(new BytesRef("lucene"), Dl4jModelReader.DecodeB64Term(word2vecEncodedLuceneTerm));
     }
 
-    [Test]
+    [Fact]
     public virtual void Read_EmptyZipFile_shouldThrowException()
     {
         using (System.IO.Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(MODEL_EMPTY_FILE))
         {
             Dl4jModelReader unit = new Dl4jModelReader(stream);
-            ExpectThrows(typeof(ArgumentException), unit.Read());
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () => unit.Read());
         }
     }
 
-    [Test]
+    [Fact]
     public virtual void Read_corruptedVectorDimensionModelFile_shouldThrowException()
     {
         using (System.IO.Stream stream = typeof(TestDl4jModelReader).GetResourceAsStream(CORRUPTED_VECTOR_DIMENSION_MODEL_FILE))
         {
             Dl4jModelReader unit = new Dl4jModelReader(stream);
-            ExpectThrows(typeof(Exception), unit.Read());
+            ExpectThrows<Exception>(typeof(Exception), () => unit.Read());
         }
     }
 }

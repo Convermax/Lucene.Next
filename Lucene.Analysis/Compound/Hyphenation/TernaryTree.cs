@@ -71,8 +71,8 @@ public class TernaryTree : ICloneable
 
     protected virtual void Init()
     {
-        root = 0;
-        freenode = 1;
+        root = (char)0;
+        freenode = (char)1;
         length = 0;
         lo = new char[BLOCK_SIZE];
         hi = new char[BLOCK_SIZE];
@@ -90,7 +90,7 @@ public class TernaryTree : ICloneable
     {
         // make sure we have enough room in the arrays
         // maximum number of nodes that may be generated
-        int len = key.Length() + 1;
+        int len = key.Length + 1;
         if (freenode + len > eq.Length)
         {
             RedimNodeArrays(eq.Length + BLOCK_SIZE);
@@ -98,7 +98,7 @@ public class TernaryTree : ICloneable
 
         char[] strkey = new char[len--];
         key.GetChars(0, len, strkey, 0);
-        strkey[len] = 0;
+        strkey[len] = (char)0;
         root = Insert(root, strkey, 0, val);
     }
 
@@ -128,19 +128,19 @@ public class TernaryTree : ICloneable
             // holds data
             eq[p] = val;
             length++;
-            hi[p] = 0;
+            hi[p] = (char)0;
             if (len > 0)
             {
                 // indicates branch is compressed
-                sc[p] = 0xFFFF;
+                sc[p] = (char)0xFFFF;
                 // use 'lo' to hold pointer to key
                 lo[p] = (char)(kv.Alloc(len + 1));
                 Strcpy(kv.GetArray(), lo[p], key, start);
             }
             else
             {
-                sc[p] = 0;
-                lo[p] = 0;
+                sc[p] = (char)0;
+                lo[p] = (char)0;
             }
 
             return p;
@@ -156,7 +156,7 @@ public class TernaryTree : ICloneable
             lo[pp] = lo[p];
             // previous pointer to data
             eq[pp] = eq[p];
-            lo[p] = 0;
+            lo[p] = (char)0;
             if (len > 0)
             {
                 sc[p] = kv[lo[pp]];
@@ -172,16 +172,16 @@ public class TernaryTree : ICloneable
                 else
                 {
                     // we only got first char of key, rest is still there
-                    sc[pp] = 0xFFFF;
+                    sc[pp] = (char)0xFFFF;
                 }
             }
             else
             {
                 // In this case we can save a node by swapping the new node
                 // with the compressed node
-                sc[pp] = 0xFFFF;
+                sc[pp] = (char)0xFFFF;
                 hi[p] = pp;
-                sc[p] = 0;
+                sc[p] = (char)0;
                 eq[p] = val;
                 length++;
                 return p;
@@ -234,7 +234,7 @@ public class TernaryTree : ICloneable
     /// </summary>
     public static int Strcmp(string str, char[] a, int start)
     {
-        int i, d, len = str.Length();
+        int i, d, len = str.Length;
         for (i = 0; i < len; i++)
         {
             d = (int)(str.CharAt(i)) - a[start + i];
@@ -264,7 +264,7 @@ public class TernaryTree : ICloneable
             dst[di++] = src[si++];
         }
 
-        dst[di] = 0;
+        dst[di] = (char)0;
     }
 
     public static int Strlen(char[] a, int start)
@@ -285,10 +285,10 @@ public class TernaryTree : ICloneable
 
     public virtual int Find(string key)
     {
-        int len = key.Length();
+        int len = key.Length;
         char[] strkey = new char[len + 1];
         key.GetChars(0, len, strkey, 0);
-        strkey[len] = 0;
+        strkey[len] = (char)0;
         return Find(strkey, 0);
     }
 
@@ -368,11 +368,11 @@ public class TernaryTree : ICloneable
     public virtual TernaryTree Clone()
     {
         TernaryTree t = new TernaryTree();
-        t.lo = this.lo.Clone();
-        t.hi = this.hi.Clone();
-        t.eq = this.eq.Clone();
-        t.sc = this.sc.Clone();
-        t.kv = this.kv.Clone();
+        t.lo = (char[])this.lo.Clone();
+        t.hi = (char[])this.hi.Clone();
+        t.eq = (char[])this.eq.Clone();
+        t.sc = (char[])this.sc.Clone();
+        t.kv = (CharVector)this.kv.Clone();
         t.root = this.root;
         t.freenode = this.freenode;
         t.length = this.length;
@@ -406,7 +406,7 @@ public class TernaryTree : ICloneable
         int i = 0, n = length;
         string[] k = new string[n];
         char[] v = new char[n];
-        IEnumerator iter = new IEnumerator();
+        Iterator iter = new Iterator();
         while (iter.HasMoreElements())
         {
             v[i] = iter.GetValue();
@@ -476,7 +476,7 @@ public class TernaryTree : ICloneable
 
     public virtual Enumeration<string> Keys()
     {
-        return new IEnumerator();
+        return new Iterator();
     }
 
     /// <summary>
@@ -499,8 +499,8 @@ public class TernaryTree : ICloneable
             internal char child;
             public Item()
             {
-                parent = 0;
-                child = 0;
+                parent = (char)0;
+                child = (char)0;
             }
 
             public Item(char p, char c)
@@ -531,7 +531,7 @@ public class TernaryTree : ICloneable
         public Iterator()
         {
             cur = -1;
-            ns = new ArrayDeque();
+            ns = new Deque<Item>();
             ks = new StringBuilder();
             Rewind();
         }
@@ -559,7 +559,7 @@ public class TernaryTree : ICloneable
                 return this.pclass.eq[cur];
             }
 
-            return 0;
+            return (char)0;
         }
 
         public virtual bool HasMoreElements()
@@ -591,7 +591,7 @@ public class TernaryTree : ICloneable
                 i.child++;
                 switch (i.child)
                 {
-                    case 1:
+                    case (char)1:
                         if (this.pclass.sc[i.parent] != 0)
                         {
                             res = this.pclass.eq[i.parent];
@@ -607,13 +607,13 @@ public class TernaryTree : ICloneable
 
                         climb = false;
                         break;
-                    case 2:
+                    case (char)2:
                         res = this.pclass.hi[i.parent];
                         ns.Push(i.Clone());
-                        if (ks.Length() > 0)
+                        if (ks.Length > 0)
                         {
                             // pop
-                            ks.SetLength(ks.Length() - 1);
+                            ks.SetLength(ks.Length - 1);
                         }
 
                         climb = false;

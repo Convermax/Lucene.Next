@@ -30,7 +30,7 @@ internal class CompoundRule
         this.dictionary = dictionary;
         StringBuilder parsedFlags = new StringBuilder();
         int pos = 0;
-        while (pos < rule.Length())
+        while (pos < rule.Length)
         {
             int lParen = rule.IndexOf('(', pos);
             if (lParen < 0)
@@ -48,7 +48,7 @@ internal class CompoundRule
 
             parsedFlags.Append(dictionary.flagParsingStrategy.ParseFlags(rule.Substring(lParen + 1, rParen)));
             pos = rParen + 1;
-            if (pos < rule.Length() && (rule.CharAt(pos) == '?' || rule.CharAt(pos) == '*'))
+            if (pos < rule.Length && (rule.CharAt(pos) == '?' || rule.CharAt(pos) == '*'))
             {
                 parsedFlags.Append(rule.CharAt(pos++));
             }

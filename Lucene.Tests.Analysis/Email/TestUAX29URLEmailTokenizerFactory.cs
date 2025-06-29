@@ -108,7 +108,7 @@ public class TestUAX29URLEmailTokenizerFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenizerFactory("UAX29URLEmail", "bogusArg", "bogusValue");
         }));
@@ -117,7 +117,7 @@ public class TestUAX29URLEmailTokenizerFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestIllegalArguments()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenizerFactory("UAX29URLEmail", "maxTokenLength", "-1").Create();
         }));

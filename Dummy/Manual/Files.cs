@@ -48,11 +48,15 @@ public static class Files
         return lockFile;
     }
 
-    public static FileSystemInfo CreateTempDirectory(string v)
+    public static FileSystemInfo CreateTempDirectory(string path)
     {
-        return Directory.CreateTempSubdirectory(v);
+        return Directory.CreateTempSubdirectory(path);
     }
 
+    public static DirectoryInfo CreateTempDirectory(DirectoryInfo di, string path)
+    {
+        return Directory.CreateTempSubdirectory(Path.Combine(di.ToAbsolutePath().ToString(), path));
+    }
     public static FileSystemInfo CreateTempFile(FileSystemInfo dir, object value1, object value2)
     {
         throw new NotImplementedException();
@@ -222,6 +226,11 @@ public static class Files
     {
         throw new NotImplementedException();
     }
+    public static IList<string> ReadAllLines(FileSystemInfo forkArgsPath)
+    {
+        throw new NotImplementedException();
+    }
+
 
     public static BasicFileAttributes ReadAttributes(FileSystemInfo realPath, Type type)
     {
@@ -248,5 +257,30 @@ public static class Files
         }
         if (location is DirectoryInfo postDir)
             visitor.PostVisitDirectory(postDir, null);
+    }
+
+    public static bool IsWritable(DirectoryInfo tmpPath)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream<DirectoryInfo> Walk(DirectoryInfo dicPath)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool IsReadable(FileSystemInfo dataPath)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream<string> Lines(DirectoryInfo dic, Encoding encoding)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string ReadString(DirectoryInfo sug)
+    {
+        throw new NotImplementedException();
     }
 }

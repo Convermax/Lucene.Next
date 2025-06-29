@@ -32,7 +32,7 @@ public sealed class FlattenGraphFilter : TokenFilter
     /// </summary>
     private sealed class InputNode : RollingBuffer.Resettable
     {
-        private readonly IList<AttributeSource.State> tokens = new List();
+        internal readonly IList<AttributeSource.State> tokens = new List<AttributeSource.State>();
         /// <summary>
         /// Our input node, or -1 if we haven't been assigned yet
         /// </summary>
@@ -71,7 +71,7 @@ public sealed class FlattenGraphFilter : TokenFilter
     /// </summary>
     private sealed class OutputNode : RollingBuffer.Resettable
     {
-        private readonly IntArrayList inputNodes = new IntArrayList();
+        internal readonly IntArrayList inputNodes = new IntArrayList();
         /// <summary>
         /// Node ID for this output, or -1 if we haven't been assigned yet.
         /// </summary>
@@ -99,26 +99,34 @@ public sealed class FlattenGraphFilter : TokenFilter
     }
 
     private readonly RollingBuffer<InputNode> inputNodes = new AnonymousRollingBuffer();
-    private sealed class AnonymousRollingBuffer : RollingBuffer
+    private sealed class AnonymousRollingBuffer : RollingBuffer<InputNode>
     {
-        protected InputNode NewInstance()
+        public AnonymousRollingBuffer(): base(NewInstance)
+        {
+
+        }
+        protected static new InputNode NewInstance()
         {
             return new InputNode();
         }
     }
 
     private readonly RollingBuffer<OutputNode> outputNodes = new AnonymousRollingBuffer1();
-    private sealed class AnonymousRollingBuffer1 : RollingBuffer
+    private sealed class AnonymousRollingBuffer1 : RollingBuffer<OutputNode>
     {
-        protected OutputNode NewInstance()
+        public AnonymousRollingBuffer1() : base(NewInstance)
+        {
+
+        }
+        protected static new OutputNode NewInstance()
         {
             return new OutputNode();
         }
     }
 
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly OffsetAttribute offsetAtt;
     /// <summary>
     /// Which input node the last seen token leaves from
     /// </summary>
@@ -135,6 +143,9 @@ public sealed class FlattenGraphFilter : TokenFilter
     private int lastStartOffset;
     public FlattenGraphFilter(TokenStream @in) : base(@in)
     {
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     private bool ReleaseBufferedToken()
@@ -169,8 +180,8 @@ public sealed class FlattenGraphFilter : TokenFilter
             {
                 // System.out.println("  output node merged these inputs: " + output.inputNodes);
                 // These tokens are now frozen
-                if (!(output.nextOut < output.inputNodes.Count))
-                    Debug.Fail("output.nextOut=" + output.nextOut + " vs output.inputNodes.size()=" + output.inputNodes.Count);
+                if (!(output.nextOut < output.inputNodes.Size()))
+                    Debug.Fail("output.nextOut=" + output.nextOut + " vs output.inputNodes.size()=" + output.inputNodes.Size());
                 InputNode inputNode = inputNodes[output.inputNodes[output.nextOut]];
                 if (done && inputNode.tokens.IsEmpty() && outputFrom >= outputNodes.GetMaxPos())
                 {
@@ -187,10 +198,10 @@ public sealed class FlattenGraphFilter : TokenFilter
                     // input until all are checked.
                     // Related tests testAltPathLastStepLongHole, testAltPathLastStepHoleFollowedByHole,
                     // testAltPathLastStepHoleWithoutEndToken
-                    if (output.inputNodes.Count > 1)
+                    if (output.inputNodes.Size() > 1)
                     {
                         output.nextOut++;
-                        if (output.nextOut < output.inputNodes.Count)
+                        if (output.nextOut < output.inputNodes.Size())
                         {
                             continue;
                         }
@@ -230,7 +241,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                 if (inputNode.nextOut == inputNode.tokens.Count)
                 {
                     output.nextOut++;
-                    if (output.nextOut == output.inputNodes.Count)
+                    if (output.nextOut == output.inputNodes.Size())
                     {
                         FreeBefore(output);
                     }

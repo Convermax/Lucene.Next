@@ -41,7 +41,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         // the override filter will convert "booked" to "books",
         // but also mark it with KeywordAttribute so Porter will not change it.
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder();
-        builder.Add("booked", "books");
+        builder.Add(CharBuffer.Wrap("booked"), CharBuffer.Wrap("books"));
         Tokenizer tokenizer = KeywordTokenizer("booked");
         TokenStream stream = new PorterStemFilter(new StemmerOverrideFilter(tokenizer, builder.Build()));
         AssertTokenStreamContents(stream, new string[] { "books" });
@@ -53,7 +53,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         // the override filter will convert "booked" to "books",
         // but also mark it with KeywordAttribute so Porter will not change it.
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder(true);
-        builder.Add("boOkEd", "books");
+        builder.Add(CharBuffer.Wrap("boOkEd"), CharBuffer.Wrap("books"));
         Tokenizer tokenizer = KeywordTokenizer("BooKeD");
         TokenStream stream = new PorterStemFilter(new StemmerOverrideFilter(tokenizer, builder.Build()));
         AssertTokenStreamContents(stream, new string[] { "books" });
@@ -69,29 +69,29 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
 
     public virtual void TestRandomRealisticWhiteSpace()
     {
-        Dictionary<string, string> map = new Dictionary();
-        HashSet<string> seen = new HashSet();
+        Dictionary<string, string> map = new Dictionary<string, string>();
+        HashSet<string> seen = new HashSet<string>();
         int numTerms = AtLeast(50);
         bool ignoreCase = Random().NextBoolean();
         for (int i = 0; i < numTerms; i++)
         {
             string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(Random());
             char[] charArray = randomRealisticUnicodeString.ToCharArray();
-            StringBuilder builder = new StringBuilder();
+            StringBuilder subbuilder = new StringBuilder();
             for (int j = 0; j < charArray.Length;)
             {
                 int cp = Character.CodePointAt(charArray, j, charArray.Length);
-                if (!Character.IsWhitespace(cp))
+                if (!Character.IsWhiteSpace(cp))
                 {
-                    builder.AppendCodePoint(cp);
+                    subbuilder.AppendCodePoint(cp);
                 }
 
                 j += Character.CharCount(cp);
             }
 
-            if (builder.Length() > 0)
+            if (subbuilder.Length > 0)
             {
-                string inputValue = builder.ToString();
+                string inputValue = subbuilder.ToString();
                 // Make sure we don't try to add two inputs that vary only by case:
                 string seenInputValue;
                 if (ignoreCase)
@@ -121,12 +121,12 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         }
 
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder(ignoreCase);
-        HashSet<Entry<string, string>> entrySet = map.EntrySet();
+        IEnumerable<KeyValuePair<string, string>> entrySet = map.EntrySet();
         StringBuilder input = new StringBuilder();
-        IList<string> output = new List();
-        foreach (Entry<string, string> entry in entrySet)
+        IList<string> output = new List<string>();
+        foreach (KeyValuePair<string, string> entry in entrySet)
         {
-            builder.Add(entry.GetKey(), entry.GetValue());
+            builder.Add(CharBuffer.Wrap(entry.GetKey()), CharBuffer.Wrap(entry.GetValue()));
             if (Random().NextBoolean() || output.IsEmpty())
             {
                 input.Append(entry.GetKey()).Append(" ");
@@ -142,12 +142,12 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
 
     public virtual void TestRandomRealisticKeyword()
     {
-        Dictionary<string, string> map = new Dictionary();
+        Dictionary<string, string> map = new Dictionary<string, string>();
         int numTerms = AtLeast(50);
         for (int i = 0; i < numTerms; i++)
         {
             string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(Random());
-            if (randomRealisticUnicodeString.Length() > 0)
+            if (randomRealisticUnicodeString.Length > 0)
             {
                 string value = TestUtil.RandomSimpleString(Random());
                 map.Put(randomRealisticUnicodeString, value.IsEmpty() ? "a" : value);
@@ -162,14 +162,14 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         // This test might fail if ignoreCase is true since the map might have twice the same key, once
         // lowercased and once uppercased
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder(false);
-        HashSet<Entry<string, string>> entrySet = map.EntrySet();
-        foreach (Entry<string, string> entry in entrySet)
+        IEnumerable<KeyValuePair<string, string>> entrySet = map.EntrySet();
+        foreach (KeyValuePair<string, string> entry in entrySet)
         {
-            builder.Add(entry.GetKey(), entry.GetValue());
+            builder.Add(CharBuffer.Wrap(entry.GetKey()), CharBuffer.Wrap(entry.GetValue()));
         }
 
         StemmerOverrideMap build = builder.Build();
-        foreach (Entry<string, string> entry in entrySet)
+        foreach (KeyValuePair<string, string> entry in entrySet)
         {
             if (Random().NextBoolean())
             {

@@ -24,8 +24,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Id;
 public sealed class IndonesianStemFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAtt = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly KeywordAttribute keywordAtt;
     private readonly IndonesianStemmer stemmer = new IndonesianStemmer();
     private readonly bool stemDerivational;
     /// <summary>
@@ -33,6 +33,7 @@ public sealed class IndonesianStemFilter : TokenFilter
     /// </summary>
     public IndonesianStemFilter(TokenStream input) : this(input, true)
     {
+
     }
 
     /// <summary>
@@ -44,6 +45,8 @@ public sealed class IndonesianStemFilter : TokenFilter
     public IndonesianStemFilter(TokenStream input, bool stemDerivational) : base(input)
     {
         this.stemDerivational = stemDerivational;
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
     }
 
     public override bool IncrementToken()
@@ -52,7 +55,7 @@ public sealed class IndonesianStemFilter : TokenFilter
         {
             if (!keywordAtt.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.length(), stemDerivational);
+                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length, stemDerivational);
                 termAtt.SetLength(newlen);
             }
 

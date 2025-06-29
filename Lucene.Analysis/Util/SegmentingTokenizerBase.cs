@@ -41,7 +41,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     protected int offset = 0;
     private readonly BreakIterator iterator;
     private readonly CharArrayIterator wrapper = CharArrayIterator.NewSentenceInstance();
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly OffsetAttribute offsetAtt;
     /// <summary>
     /// Construct a new SegmenterBase, using the provided BreakIterator for sentence segmentation.
     /// 
@@ -57,6 +57,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     /// </summary>
     public SegmentingTokenizerBase(AttributeFactory factory, BreakIterator iterator) : base(factory)
     {
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         this.iterator = iterator;
     }
 
@@ -108,11 +109,11 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     {
         switch (ch)
         {
-            case 0x000D:
-            case 0x000A:
-            case 0x0085:
-            case 0x2028:
-            case 0x2029:
+            case (char)0x000D:
+            case (char)0x000A:
+            case (char)0x0085:
+            case (char)0x2028:
+            case (char)0x2029:
                 return true;
             default:
                 return false;

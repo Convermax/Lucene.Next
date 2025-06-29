@@ -1,7 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Snowball;
 using Lucene.Tests.Analysis;
-using Org.Tartarus.Snowball.Ext;
+using Snowball;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -35,17 +35,17 @@ public class TestLithuanianStemming : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, new SnowballFilter(tokenizer, new LithuanianStemmer()));
         }
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         a.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestNounsI()

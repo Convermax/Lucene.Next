@@ -70,7 +70,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
 
     internal virtual void VerifyPayload(TokenStream ts)
     {
-        PayloadAttribute payloadAtt = ts.GetAttribute(typeof(PayloadAttribute));
+        PayloadAttribute payloadAtt = ts.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         ts.Reset();
         for (byte b = 1;; b++)
         {
@@ -185,8 +185,8 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         tokenizer.SetReader(new System.IO.StringReader(highSurEndingUpper));
         AssertTokenStreamContents(filter, new string[] { highSurEndingLower });
         AssertTrue(filter.HasAttribute(typeof(CharTermAttribute)));
-        char[] termBuffer = filter.GetAttribute(typeof(CharTermAttribute)).Buffer();
-        int length = highSurEndingLower.Length();
+        char[] termBuffer = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute)).Buffer();
+        int length = highSurEndingLower.Length;
         AssertEquals('\ud801', termBuffer[length - 1]);
     }
 
@@ -244,11 +244,12 @@ internal sealed class PayloadSetter : TokenFilter
     internal PayloadAttribute payloadAtt;
     public PayloadSetter(TokenStream input) : base(input)
     {
-        payloadAtt = AddAttribute(typeof(PayloadAttribute));
+        payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        p = new BytesRef(data, 0, 1);
     }
 
     internal byte[] data = new byte[1];
-    internal BytesRef p = new BytesRef(data, 0, 1);
+    internal BytesRef p;
     public override bool IncrementToken()
     {
         bool hasNext = input.IncrementToken();

@@ -24,8 +24,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class RemoveDuplicatesTokenFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncAttribute = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly PositionIncrementAttribute posIncAttribute;
     private readonly CharArraySet previous = new CharArraySet(8, false);
     /// <summary>
     /// Creates a new RemoveDuplicatesTokenFilter
@@ -33,6 +33,8 @@ public sealed class RemoveDuplicatesTokenFilter : TokenFilter
     /// <param name = "in">TokenStream that will be filtered</param>
     public RemoveDuplicatesTokenFilter(TokenStream @in) : base(@in)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     public override bool IncrementToken()
@@ -40,7 +42,7 @@ public sealed class RemoveDuplicatesTokenFilter : TokenFilter
         while (input.IncrementToken())
         {
             char[] term = termAttribute.Buffer();
-            int length = termAttribute.length();
+            int length = termAttribute.Length;
             int posIncrement = posIncAttribute.GetPositionIncrement();
             if (posIncrement > 0)
             {
