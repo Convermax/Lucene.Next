@@ -53,10 +53,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         termLength = length;
     }
 
-    public virtual char[] Buffer()
-    {
-        return termBuffer;
-    }
+    public virtual char[] Buffer => termBuffer;
 
     public virtual char[] ResizeBuffer(int newSize)
     {
@@ -149,7 +146,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
             }
             else*/ if (csq is CharTermAttribute)
             {
-                Array.Copy(((CharTermAttribute)(csq)).Buffer(), start, termBuffer, termLength, len);
+                Array.Copy(((CharTermAttribute)(csq)).Buffer, start, termBuffer, termLength, len);
             }
             else if (csq is CharBuffer && ((CharBuffer)(csq)).HasArray)
             {
@@ -210,7 +207,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         if (ta == null)
             return AppendNull();
         int len = ta.Length;
-        Array.Copy(ta.Buffer(), 0, ResizeBuffer(termLength + len), termLength, len);
+        Array.Copy(ta.Buffer, 0, ResizeBuffer(termLength + len), termLength, len);
         termLength += len;
         return this;
     }

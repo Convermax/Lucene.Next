@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-namespace System;
+namespace J2N;
 public class IdentityHashMap<T1, T2> : Dictionary<T1, T2>
 {
     class IdentityHashMapComparer : IEqualityComparer<T1>

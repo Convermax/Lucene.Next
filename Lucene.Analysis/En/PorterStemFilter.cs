@@ -37,7 +37,7 @@ public sealed class PorterStemFilter : TokenFilter
     {
         if (!input.IncrementToken())
             return false;
-        if ((!keywordAttr.IsKeyword()) && stemmer.Stem(termAtt.Buffer(), 0, termAtt.Length))
+        if ((!keywordAttr.IsKeyword()) && stemmer.Stem(termAtt.Buffer, 0, termAtt.Length))
             termAtt.CopyBuffer(stemmer.GetResultBuffer(), 0, stemmer.GetResultLength());
         return true;
     }

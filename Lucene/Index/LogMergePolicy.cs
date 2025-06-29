@@ -190,7 +190,7 @@ public abstract class LogMergePolicy : MergePolicy
         for (int i = 0; i < numSegments && numToMerge <= maxNumSegments; i++)
         {
             SegmentCommitInfo info = infos.Info(i);
-            bool? isOriginal = segmentsToMerge.GetValueOrDefault(info);
+            bool? isOriginal = segmentsToMerge.GetValueOrDefaultNullable(info);
             if (isOriginal != null)
             {
                 segmentIsOriginal = isOriginal.Value;
@@ -362,7 +362,7 @@ public abstract class LogMergePolicy : MergePolicy
         while (last > 0)
         {
             SegmentCommitInfo info = infos.Info(--last);
-            if (segmentsToMerge.GetValueOrDefault(info, null) != null)
+            if (segmentsToMerge.GetValueOrDefaultNullable(info, null) != null)
             {
                 last++;
                 break;

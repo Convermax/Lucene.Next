@@ -103,7 +103,7 @@ public sealed class CJKWidthFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            char[] text = termAtt.Buffer();
+            char[] text = termAtt.Buffer;
             int length = termAtt.Length;
             for (int i = 0; i < length; i++)
             {

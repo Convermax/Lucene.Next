@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal sealed class ByteSlicePool
+public sealed class ByteSlicePool
 {
     /// <summary>
     /// The underlying structure consists of fixed-size blocks. We overlay variable-length slices on

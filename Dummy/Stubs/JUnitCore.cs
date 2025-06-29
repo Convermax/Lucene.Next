@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class JUnitCore
 {
     public static Special.Result RunClasses(Type type)

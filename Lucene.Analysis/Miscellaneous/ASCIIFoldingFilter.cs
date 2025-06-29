@@ -70,7 +70,7 @@ public sealed class ASCIIFoldingFilter : TokenFilter
 
         if (input.IncrementToken())
         {
-            char[] buffer = termAtt.Buffer();
+            char[] buffer = termAtt.Buffer;
             int length = termAtt.Length;
             // If no characters actually require rewriting then we
             // just return token as-is:

@@ -217,7 +217,7 @@ public sealed class SynonymFilter : TokenFilter
         PendingInput input = futureInputs[nextWrite];
         input.state = CaptureState();
         input.consumed = false;
-        input.term.CopyChars(termAtt.Buffer(), 0, termAtt.Length);
+        input.term.CopyChars(termAtt.Buffer, 0, termAtt.Length);
         nextWrite = RollIncr(nextWrite);
         // Buffer head should never catch up to tail:
         if (!(nextWrite != nextRead))
@@ -273,7 +273,7 @@ public sealed class SynonymFilter : TokenFilter
                         // assert !futureInputs[nextWrite].keepOrig;
                         if (input.IncrementToken())
                         {
-                            buffer = termAtt.Buffer();
+                            buffer = termAtt.Buffer;
                             bufferLen = termAtt.Length;
                             PendingInput input = futureInputs[nextWrite];
                             lastStartOffset = input.startOffset = offsetAtt.StartOffset();

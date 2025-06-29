@@ -872,7 +872,7 @@ public class Dictionary
             string condition = ruleArgs.Length > 4 ? ruleArgs[4] : ".";
             string key = AffixCondition.UniqueKey(kind, strip, condition);
             // deduplicate patterns
-            int? patternIndex = seenPatterns.GetValueOrDefault(key);
+            int? patternIndex = seenPatterns.GetValueOrDefaultNullable(key);
             if (patternIndex == null)
             {
                 patternIndex = patterns.Count;
@@ -885,7 +885,7 @@ public class Dictionary
                 patterns.Add(AffixCondition.Compile(kind, strip, condition, line));
             }
 
-            int? stripOrd = seenStrips.GetValueOrDefault(strip);
+            int? stripOrd = seenStrips.GetValueOrDefaultNullable(strip);
             if (stripOrd == null)
             {
                 stripOrd = seenStrips.Count;

@@ -35,7 +35,7 @@ public sealed class IndicNormalizationFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            termAtt.SetLength(normalizer.Normalize(termAtt.Buffer(), termAtt.Length));
+            termAtt.SetLength(normalizer.Normalize(termAtt.Buffer, termAtt.Length));
             return true;
         }
         else

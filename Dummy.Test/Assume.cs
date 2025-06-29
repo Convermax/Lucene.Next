@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace System;
+namespace J2N;
 
 public class Assume
 {

@@ -246,7 +246,7 @@ public sealed class CJKBigramFilter : TokenFilter
             index -= last;
         }
 
-        char[] termBuffer = termAtt.Buffer();
+        char[] termBuffer = termAtt.Buffer;
         int len = termAtt.Length;
         int start = offsetAtt.StartOffset();
         int end = offsetAtt.EndOffset();

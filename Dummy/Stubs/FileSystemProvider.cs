@@ -2,7 +2,7 @@
 
 using System.IO;
 
-namespace System;
+namespace J2N;
 public class FileSystemProvider
 {
     public virtual void CheckAccess(FileSystemInfo directoryInfo, AccessMode[] modes)

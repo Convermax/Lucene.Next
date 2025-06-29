@@ -3,9 +3,8 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Xunit;
-using Xunit.v3;
 
-namespace System;
+namespace J2N;
 public class ThreadWrapper:IComparable<Thread>, IDisposable
 {
     private Action? action;
@@ -27,7 +26,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     public ThreadWrapper()
     {
         if (this.GetType().GetMethod("Run") == typeof(ThreadWrapper).GetMethod("Run"))
-            Assert.Fail();
+            throw new NotImplementedException();
         this.thread = new Thread(RunWrapper);
         threads.Add(this.thread, this);
         Abort();

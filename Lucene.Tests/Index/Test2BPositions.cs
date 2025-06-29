@@ -91,7 +91,7 @@ public class Test2BPositions : LuceneTestCase
             {
                 ClearAttributes();
                 termAtt.SetLength(1);
-                termAtt.Buffer()[0] = 'a';
+                termAtt.                Buffer[0] = 'a';
                 posIncAtt.SetPositionIncrement(1 + index);
                 index++;
                 return true;

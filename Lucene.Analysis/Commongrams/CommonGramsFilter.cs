@@ -112,7 +112,7 @@ public sealed class CommonGramsFilter : TokenFilter
     /// <returns>{@code true} if the current token is a common term, {@code false} otherwise</returns>
     private bool IsCommon()
     {
-        return commonWords != null && commonWords.Contains(termAttribute.Buffer(), 0, termAttribute.Length);
+        return commonWords != null && commonWords.Contains(termAttribute.Buffer, 0, termAttribute.Length);
     }
 
     /// <summary>
@@ -121,7 +121,7 @@ public sealed class CommonGramsFilter : TokenFilter
     private void SaveTermBuffer()
     {
         buffer.SetLength(0);
-        buffer.Append(termAttribute.Buffer(), 0, termAttribute.Length);
+        buffer.Append(termAttribute.Buffer, 0, termAttribute.Length);
         buffer.Append(SEPARATOR);
         lastStartOffset = offsetAttribute.StartOffset();
         lastWasCommon = IsCommon();
@@ -132,11 +132,11 @@ public sealed class CommonGramsFilter : TokenFilter
     /// </summary>
     private void GramToken()
     {
-        buffer.Append(termAttribute.Buffer(), 0, termAttribute.Length);
+        buffer.Append(termAttribute.Buffer, 0, termAttribute.Length);
         int endOffset = offsetAttribute.EndOffset();
         ClearAttributes();
         int length = buffer.Length;
-        char[] termText = termAttribute.Buffer();
+        char[] termText = termAttribute.Buffer;
         if (length > termText.Length)
         {
             termText = termAttribute.ResizeBuffer(length);

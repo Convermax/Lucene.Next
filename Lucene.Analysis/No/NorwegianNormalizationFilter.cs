@@ -41,7 +41,7 @@ public sealed class NorwegianNormalizationFilter : TokenFilter
             return false;
         }
 
-        charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer(), charTermAttribute.Length));
+        charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer, charTermAttribute.Length));
         return true;
     }
 }

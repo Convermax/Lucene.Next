@@ -39,7 +39,7 @@ public sealed class TeluguStemFilter : TokenFilter
         {
             if (!keywordAttribute.IsKeyword())
             {
-                termAttribute.SetLength(teluguStemmer.Stem(termAttribute.Buffer(), termAttribute.Length));
+                termAttribute.SetLength(teluguStemmer.Stem(termAttribute.Buffer, termAttribute.Length));
             }
 
             return true;

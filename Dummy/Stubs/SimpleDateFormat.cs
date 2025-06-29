@@ -1,28 +1,43 @@
 
-namespace System;
+using J2N;
+using System.Globalization;
+
+namespace J2N;
 public class SimpleDateFormat:ICloneable
 {
-    public SimpleDateFormat(string v, IFormatProvider? rOOT)
+    private readonly string format;
+    private readonly IFormatProvider? provider;
+    private TimeZoneInfo tz;
+    internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
+
+    public SimpleDateFormat(string format, IFormatProvider? provider)
     {
+        this.format = format;
+        this.provider = provider;
     }
 
     public object Clone()
     {
-        throw new NotImplementedException();
+        var res = new SimpleDateFormat(format, provider);
+        res.tz = this.tz;
+        return res;
     }
 
-    public string Format(Date date)
+    public string Format(DateTime date)
     {
-        throw new NotImplementedException();
+        return date.ToString(format, provider);
     }
 
-    public Date Parse(string dateString)
+    public DateTime Parse(string dateString)
     {
-        throw new NotImplementedException();
+        if (tz != GMT)
+            throw new NotImplementedException();
+        var dt = DateTime.ParseExact(dateString, format, provider, DateTimeStyles.AssumeUniversal);
+        return dt.ToUniversalTime();
     }
 
-    public void SetTimeZone(TimeZoneInfo gMT)
+    public void SetTimeZone(TimeZoneInfo tz)
     {
-        throw new NotImplementedException();
+        this.tz = tz;
     }
 }

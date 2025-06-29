@@ -2,7 +2,7 @@
 
 using System.Reflection;
 
-namespace System;
+namespace J2N;
 public class ClassLoader
 {
     private Assembly assembly;

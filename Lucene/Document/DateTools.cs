@@ -28,7 +28,11 @@ public class DateTools
     private static readonly ThreadLocal<Calendar> TL_CAL = new AnonymousThreadLocal();
     private sealed class AnonymousThreadLocal : ThreadLocal
     {
-        protected Calendar InitialValue()
+        public AnonymousThreadLocal() : base(InitialValue)
+        {
+
+        }
+        protected static Calendar InitialValue()
         {
             return Calendar.GetInstance(GMT, Locale.ROOT);
         }
@@ -38,7 +42,11 @@ public class DateTools
     private static readonly ThreadLocal<SimpleDateFormat[]> TL_FORMATS = new AnonymousThreadLocal1();
     private sealed class AnonymousThreadLocal1 : ThreadLocal
     {
-        protected SimpleDateFormat[] InitialValue()
+        public AnonymousThreadLocal1() : base(InitialValue)
+        {
+
+        }
+        protected static SimpleDateFormat[] InitialValue()
         {
             SimpleDateFormat[] arr = new SimpleDateFormat[((int)Resolution.MILLISECOND) + 1];
             foreach (Resolution resolution in Enum.GetValues<Resolution>())
@@ -62,7 +70,7 @@ public class DateTools
     /// <param name = "resolution">the desired resolution, see {@link #round(Date, DateTools.Resolution)}</param>
     /// <returns>a string in format <code>yyyyMMddHHmmssSSS</code> or shorter, depending on <code>
     ///     resolution</code>; using GMT as timezone</returns>
-    public static string DateToString(Date date, Resolution resolution)
+    public static string DateToString(DateTime date, Resolution resolution)
     {
         return TimeToString(date.GetTime(), resolution);
     }
@@ -76,7 +84,7 @@ public class DateTools
     ///     resolution</code>; using GMT as timezone</returns>
     public static string TimeToString(long time, Resolution resolution)
     {
-        Date date = new Date(Round(time, resolution));
+        DateTime date = Round(time, resolution).AsMsDateTime();
         return TL_FORMATS.Value[(int)resolution].Format(date);
     }
 
@@ -99,7 +107,7 @@ public class DateTools
     /// <param name = "dateString">the date string to be converted</param>
     /// <returns>the parsed time as a Date object</returns>
     /// <exception cref = "ParseException">if <code>dateString</code> is not in the expected format</exception>
-    public static Date StringToDate(string dateString)
+    public static DateTime StringToDate(string dateString)
     {
         try
         {
@@ -118,9 +126,9 @@ public class DateTools
     /// </summary>
     /// <param name = "resolution">The desired resolution of the date to be returned</param>
     /// <returns>the date with all values more precise than <code>resolution</code> set to 0 or 1</returns>
-    public static Date Round(Date date, Resolution resolution)
+    public static DateTime Round(DateTime date, Resolution resolution)
     {
-        return new Date(Round(date.GetTime(), resolution));
+        return Round(date.GetTime(), resolution).AsMsDateTime();
     }
 
     /// <summary>
@@ -256,7 +264,7 @@ public static class ResolutionUtils
 
     private static SimpleDateFormat ToFormat(DateTools.Resolution v)
     {
-        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmssSSS".SubstringFromTo(0, (int)v), Locale.ROOT);
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmssfff".SubstringFromTo(0, (int)v), Locale.ROOT);
         format.SetTimeZone(DateTools.GMT);
         return format;
     }

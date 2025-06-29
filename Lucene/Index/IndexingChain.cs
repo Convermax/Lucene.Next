@@ -1598,9 +1598,9 @@ internal sealed class IndexingChain : Accountable
     // update schema for field as seen in a particular document
     private static void UpdateDocFieldSchema(string fieldName, FieldSchema schema, IndexableFieldType fieldType)
     {
-        if (fieldType.IndexOptions() != IndexOptions.NONE)
+        if (fieldType.IndexOptions != IndexOptions.NONE)
         {
-            schema.SetIndexOptions(fieldType.IndexOptions(), fieldType.OmitNorms(), fieldType.StoreTermVectors());
+            schema.SetIndexOptions(fieldType.IndexOptions, fieldType.OmitNorms, fieldType.StoreTermVectors);
         }
         else
         {
@@ -1635,12 +1635,12 @@ internal sealed class IndexingChain : Accountable
 
     private static void VerifyUnIndexedFieldType(string name, IndexableFieldType ft)
     {
-        if (ft.StoreTermVectors())
+        if (ft.StoreTermVectors)
         {
             throw new ArgumentException("cannot store term vectors " + "for a field that is not indexed (field=\"" + name + "\")");
         }
 
-        if (ft.StoreTermVectorPositions())
+        if (ft.StoreTermVectorPositions)
         {
             throw new ArgumentException("cannot store term vector positions " + "for a field that is not indexed (field=\"" + name + "\")");
         }
@@ -1998,7 +1998,7 @@ internal sealed class IndexingChain : Accountable
 
         private void InvertTokenStream(int docID, IndexableField field, bool first)
         {
-            bool analyzed = field.FieldType().Tokenized() && analyzer != null;
+            bool analyzed = field.FieldType().IsTokenized && analyzer != null;
             /*
              * To assist people in tracking down problems in analysis components, we wish to write the field name to the
              * infostream

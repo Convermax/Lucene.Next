@@ -264,7 +264,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                     {
                         // System.out.println("    input.incrToken");
                         liveToken = true;
-                        buffer = termAtt.Buffer();
+                        buffer = termAtt.Buffer;
                         bufferLen = termAtt.Length;
                         if (matchStartOffset == -1)
                         {

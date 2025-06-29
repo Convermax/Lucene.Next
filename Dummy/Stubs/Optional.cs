@@ -1,7 +1,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-namespace System;
+namespace J2N;
 public class Optional<T>
     where T: notnull
 {

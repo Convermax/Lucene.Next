@@ -185,7 +185,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         tokenizer.SetReader(new System.IO.StringReader(highSurEndingUpper));
         AssertTokenStreamContents(filter, new string[] { highSurEndingLower });
         AssertTrue(filter.HasAttribute(typeof(CharTermAttribute)));
-        char[] termBuffer = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute)).Buffer();
+        char[] termBuffer = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute)).Buffer;
         int length = highSurEndingLower.Length;
         AssertEquals('\ud801', termBuffer[length - 1]);
     }

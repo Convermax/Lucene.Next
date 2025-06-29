@@ -114,7 +114,7 @@ public sealed class MockAnalyzer : Analyzer
     {
         lock (this)
         {
-            int? val = previousMappings.GetValueOrDefault(fieldName);
+            int? val = previousMappings.GetValueOrDefaultNullable(fieldName);
             if (val == null)
             {
                 // no payloads

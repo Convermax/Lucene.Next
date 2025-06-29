@@ -122,7 +122,7 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
             return false;
         }
 
-        char[] buffer = charTermAttr.Buffer();
+        char[] buffer = charTermAttr.Buffer;
         int length = charTermAttr.Length;
         spare.CopyChars(buffer, 0, length);
         state = CaptureState();

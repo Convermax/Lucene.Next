@@ -94,6 +94,6 @@ public class StopFilter : FilteringTokenFilter
     /// </summary>
     protected override bool Accept()
     {
-        return !stopWords.Contains(termAtt.Buffer(), 0, termAtt.Length);
+        return !stopWords.Contains(termAtt.Buffer, 0, termAtt.Length);
     }
 }

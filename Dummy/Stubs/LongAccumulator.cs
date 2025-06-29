@@ -1,7 +1,7 @@
 
 using J2N.Threading.Atomic;
 
-namespace System;
+namespace J2N;
 public class LongAccumulator
 {
     private Func<long, long, long> maxEncode;

@@ -58,7 +58,7 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
             return false;
         }
 
-        char[] buffer = charTermAttribute.Buffer();
+        char[] buffer = charTermAttribute.Buffer;
         int length = charTermAttribute.Length;
         int i;
         for (i = 0; i < length; i++)

@@ -132,7 +132,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
                 return false;
             }
 
-            charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer(), charTermAttribute.Length));
+            charTermAttribute.SetLength(normalizer.ProcessToken(charTermAttribute.Buffer, charTermAttribute.Length));
             return true;
         }
     }

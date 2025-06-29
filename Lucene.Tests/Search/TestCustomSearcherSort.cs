@@ -230,7 +230,7 @@ public class TestCustomSearcherSort : LuceneTestCase
 
         private Random random;
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        private System.Calendar @base = new System.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.GetDefault());
+        private J2N.Calendar @base = new J2N.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.GetDefault());
         // Just to generate some different Lucene Date strings
         public string GetLuceneDate()
         {

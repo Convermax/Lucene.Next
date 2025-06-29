@@ -38,7 +38,7 @@ public sealed class TrimFilter : TokenFilter
     {
         if (!input.IncrementToken())
             return false;
-        char[] termBuffer = termAtt.Buffer();
+        char[] termBuffer = termAtt.Buffer;
         int len = termAtt.Length;
         // TODO: Is this the right behavior or should we return false?  Currently, "  ", returns true,
         // so I think this should

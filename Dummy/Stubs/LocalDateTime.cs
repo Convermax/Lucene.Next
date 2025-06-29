@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class LocalDateTime: IEquatable<LocalDateTime>
 {
     private DateTime dateTime;

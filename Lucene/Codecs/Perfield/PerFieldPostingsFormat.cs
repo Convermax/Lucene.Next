@@ -195,7 +195,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 {
                     // First time we are seeing this format; create a new instance
                     // bump the suffix
-                    int? suffix = suffixes.GetValueOrDefault(formatName);
+                    int? suffix = suffixes.GetValueOrDefaultNullable(formatName);
                     if (suffix == null)
                     {
                         suffix = 0;

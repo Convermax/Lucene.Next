@@ -1,7 +1,7 @@
 
 using System.Numerics;
 
-namespace System;
+namespace J2N;
 public class IntVector
 {
     public static VectorSpecies<int> SPECIES_256 { get; set; }

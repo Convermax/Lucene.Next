@@ -47,14 +47,14 @@ public class FieldType : IndexableFieldType
     /// </summary>
     public FieldType(IndexableFieldType @ref)
     {
-        this.stored = @ref.Stored();
-        this.tokenized = @ref.Tokenized();
-        this.storeTermVectors = @ref.StoreTermVectors();
+        this.stored = @ref.IsStored;
+        this.tokenized = @ref.IsTokenized;
+        this.storeTermVectors = @ref.StoreTermVectors;
         this.storeTermVectorOffsets = @ref.StoreTermVectorOffsets();
-        this.storeTermVectorPositions = @ref.StoreTermVectorPositions();
+        this.storeTermVectorPositions = @ref.StoreTermVectorPositions;
         this.storeTermVectorPayloads = @ref.StoreTermVectorPayloads();
-        this.omitNorms = @ref.OmitNorms();
-        this.indexOptions = @ref.IndexOptions();
+        this.omitNorms = @ref.OmitNorms;
+        this.indexOptions = @ref.IndexOptions;
         this.docValuesType = @ref.DocValuesType();
         this.docValuesSkipIndex = @ref.DocValuesSkipIndexType();
         this.dimensionCount = @ref.PointDimensionCount();
@@ -112,9 +112,16 @@ public class FieldType : IndexableFieldType
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStored(boolean)</remarks>
-    public virtual bool Stored()
+    public virtual bool IsStored
     {
-        return this.stored;
+        get
+        {
+            return this.stored;
+        }
+        set
+        {
+            SetStored(value);
+        }
     }
 
     /// <summary>
@@ -135,9 +142,16 @@ public class FieldType : IndexableFieldType
     /// <p>The default is <code>true</code>.
     /// </summary>
     /// <remarks>@see#setTokenized(boolean)</remarks>
-    public virtual bool Tokenized()
+    public virtual bool IsTokenized 
     {
-        return this.tokenized;
+        get 
+        {
+            return this.tokenized;
+        }
+        set
+        {
+            SetTokenized(value);
+        }
     }
 
     /// <summary>
@@ -158,9 +172,16 @@ public class FieldType : IndexableFieldType
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStoreTermVectors(boolean)</remarks>
-    public virtual bool StoreTermVectors()
+    public virtual bool StoreTermVectors
     {
-        return this.storeTermVectors;
+        get
+        {
+            return this.storeTermVectors;
+        }
+        set
+        {
+            SetStoreTermVectors(value);
+        }
     }
 
     /// <summary>
@@ -205,9 +226,16 @@ public class FieldType : IndexableFieldType
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setStoreTermVectorPositions(boolean)</remarks>
-    public virtual bool StoreTermVectorPositions()
+    public virtual bool StoreTermVectorPositions
     {
-        return this.storeTermVectorPositions;
+        get
+        {
+            return this.storeTermVectorPositions;
+        }
+        set
+        {
+            SetStoreTermVectorPositions(value);
+        }
     }
 
     /// <summary>
@@ -251,9 +279,16 @@ public class FieldType : IndexableFieldType
     /// <p>The default is <code>false</code>.
     /// </summary>
     /// <remarks>@see#setOmitNorms(boolean)</remarks>
-    public virtual bool OmitNorms()
+    public virtual bool OmitNorms
     {
-        return this.omitNorms;
+        get 
+        {
+            return this.omitNorms;
+        }
+        set
+        {
+            SetOmitNorms(value);
+        }
     }
 
     /// <summary>
@@ -274,9 +309,16 @@ public class FieldType : IndexableFieldType
     /// <p>The default is {@link IndexOptions#DOCS_AND_FREQS_AND_POSITIONS}.
     /// </summary>
     /// <remarks>@see#setIndexOptions(IndexOptions)</remarks>
-    public virtual IndexOptions IndexOptions()
+    public virtual IndexOptions IndexOptions
     {
-        return this.indexOptions;
+        get
+        {
+            return this.indexOptions;
+        }
+        set
+        {
+            SetIndexOptions(value);
+        }
     }
 
     /// <summary>
@@ -450,7 +492,7 @@ public class FieldType : IndexableFieldType
     public override string ToString()
     {
         StringBuilder result = new StringBuilder();
-        if (Stored())
+        if (IsStored)
         {
             result.Append("stored");
         }
@@ -460,12 +502,12 @@ public class FieldType : IndexableFieldType
             if (result.Length > 0)
                 result.Append(",");
             result.Append("indexed");
-            if (Tokenized())
+            if (IsTokenized)
             {
                 result.Append(",tokenized");
             }
 
-            if (StoreTermVectors())
+            if (StoreTermVectors)
             {
                 result.Append(",termVector");
             }
@@ -475,7 +517,7 @@ public class FieldType : IndexableFieldType
                 result.Append(",termVectorOffsets");
             }
 
-            if (StoreTermVectorPositions())
+            if (StoreTermVectorPositions)
             {
                 result.Append(",termVectorPosition");
             }
@@ -485,7 +527,7 @@ public class FieldType : IndexableFieldType
                 result.Append(",termVectorPayloads");
             }
 
-            if (OmitNorms())
+            if (OmitNorms)
             {
                 result.Append(",omitNorms");
             }
@@ -628,4 +670,5 @@ public class FieldType : IndexableFieldType
             return false;
         return true;
     }
+
 }

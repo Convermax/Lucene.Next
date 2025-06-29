@@ -42,6 +42,6 @@ public sealed class KeepWordFilter : FilteringTokenFilter
 
     protected override bool Accept()
     {
-        return words.Contains(termAtt.Buffer(), 0, termAtt.Length);
+        return words.Contains(termAtt.Buffer, 0, termAtt.Length);
     }
 }

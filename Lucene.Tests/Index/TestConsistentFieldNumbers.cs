@@ -232,8 +232,8 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             foreach (FieldInfo fi in fis)
             {
                 Lucene.Document.Field expected = GetField(int.Parse(fi.name));
-                AssertEquals(expected.FieldType().IndexOptions(), fi.GetIndexOptions());
-                AssertEquals(expected.FieldType().StoreTermVectors(), fi.HasTermVectors());
+                AssertEquals(expected.FieldType().IndexOptions, fi.GetIndexOptions());
+                AssertEquals(expected.FieldType().StoreTermVectors, fi.HasTermVectors());
             }
         }
 

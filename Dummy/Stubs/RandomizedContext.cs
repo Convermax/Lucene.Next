@@ -1,8 +1,7 @@
 
 using System.Diagnostics;
-using Xunit.v3;
 
-namespace System;
+namespace J2N;
 public class RandomizedContext
 {
     static RandomizedContext? current = null;

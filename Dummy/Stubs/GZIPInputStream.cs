@@ -1,7 +1,7 @@
 
 using System.IO.Compression;
 
-namespace System;
+namespace J2N;
 public class GZIPInputStream: GZipStream
 {
 

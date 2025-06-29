@@ -26,15 +26,17 @@ public interface IndexableFieldType
     /// <summary>
     /// True if the field's value should be stored
     /// </summary>
-    bool Stored();
+    bool IsStored { get; }
+
     /// <summary>
     /// True if this field's value should be analyzed by the {@link Analyzer}.
     /// 
     /// <p>This has no effect if {@link #indexOptions()} returns IndexOptions.NONE.
     /// </summary>
-     // TODO: shouldn't we remove this?  Whether/how a field is
+    // TODO: shouldn't we remove this?  Whether/how a field is
     // tokenized is an impl detail under Field?
-    bool Tokenized();
+    bool IsTokenized { get; }
+
     /// <summary>
     /// True if this field's indexed form should be also stored into term vectors.
     /// 
@@ -43,7 +45,8 @@ public interface IndexableFieldType
     /// 
     /// <p>This option is illegal if {@link #indexOptions()} returns IndexOptions.NONE.
     /// </summary>
-    bool StoreTermVectors();
+    bool StoreTermVectors { get; }
+
     /// <summary>
     /// True if this field's token character offsets should also be stored into term vectors.
     /// 
@@ -57,7 +60,8 @@ public interface IndexableFieldType
     /// <p>This option is illegal if term vectors are not enabled for the field ({@link
     /// #storeTermVectors()} is false).
     /// </summary>
-    bool StoreTermVectorPositions();
+    bool StoreTermVectorPositions { get; }
+
     /// <summary>
     /// True if this field's token payloads should also be stored into the term vectors.
     /// 
@@ -71,11 +75,13 @@ public interface IndexableFieldType
     /// <p>This saves memory, but at the expense of scoring quality (length normalization will be
     /// disabled), and if you omit norms, you cannot use index-time boosts.
     /// </summary>
-    bool OmitNorms();
+    bool OmitNorms { get; }
+
     /// <summary>
     /// {@link IndexOptions}, describing what should be recorded into the inverted index
     /// </summary>
-    IndexOptions IndexOptions();
+    IndexOptions IndexOptions { get; }
+
     /// <summary>
     /// DocValues {@link DocValuesType}: how the field's value will be indexed into docValues.
     /// </summary>

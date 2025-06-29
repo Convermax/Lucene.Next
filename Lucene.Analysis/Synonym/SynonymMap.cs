@@ -363,7 +363,7 @@ public class SynonymMap
                         reuse.SetLength(reuse.Length() + 1);
                     }
 
-                    Array.Copy(termAtt.Buffer(), 0, reuse.Chars(), end, length);
+                    Array.Copy(termAtt.Buffer, 0, reuse.Chars(), end, length);
                     reuse.SetLength(reuse.Length() + length);
                 }
 

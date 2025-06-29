@@ -711,7 +711,7 @@ public class TieredMergePolicy : MergePolicy
         while (iter.MoveNext())
         {
             SegmentSizeAndDocs segSizeDocs = iter.Current;
-            bool? isOriginal = segmentsToMerge.GetValueOrDefault(segSizeDocs.segInfo);
+            bool? isOriginal = segmentsToMerge.GetValueOrDefaultNullable(segSizeDocs.segInfo);
             if (isOriginal == null)
             {
                 toRemove.Add(segSizeDocs);

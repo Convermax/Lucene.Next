@@ -76,10 +76,10 @@ public sealed class ReverseStringFilter : TokenFilter
             {
                 len++;
                 termAtt.ResizeBuffer(len);
-                termAtt.Buffer()[len - 1] = marker;
+                termAtt.                Buffer[len - 1] = marker;
             }
 
-            Reverse(termAtt.Buffer(), 0, len);
+            Reverse(termAtt.Buffer, 0, len);
             termAtt.SetLength(len);
             return true;
         }

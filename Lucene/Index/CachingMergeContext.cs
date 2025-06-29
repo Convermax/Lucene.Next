@@ -32,7 +32,7 @@ internal class CachingMergeContext : MergePolicy.MergeContext
 
     public int NumDeletesToMerge(SegmentCommitInfo info)
     {
-        int? numDeletesToMerge = cachedNumDeletesToMerge.GetValueOrDefault(info, null);
+        int? numDeletesToMerge = cachedNumDeletesToMerge.GetValueOrDefaultNullable(info, null);
         if (numDeletesToMerge != null)
         {
             return numDeletesToMerge.Value;

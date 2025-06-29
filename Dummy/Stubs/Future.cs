@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public interface Future<T1>
 {
     bool Cancel(bool v);

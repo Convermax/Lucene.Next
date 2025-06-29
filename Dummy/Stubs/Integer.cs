@@ -1,7 +1,7 @@
 
 using System.Numerics;
 
-namespace System;
+namespace J2N;
 public class Integer
 {
     public static int BitCount(int n)

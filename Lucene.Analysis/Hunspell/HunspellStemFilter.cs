@@ -90,7 +90,7 @@ public sealed class HunspellStemFilter : TokenFilter
             return true;
         }
 
-        buffer = dedup ? stemmer.UniqueStems(termAtt.Buffer(), termAtt.Length) : stemmer.Stem(termAtt.Buffer(), termAtt.Length);
+        buffer = dedup ? stemmer.UniqueStems(termAtt.Buffer, termAtt.Length) : stemmer.Stem(termAtt.Buffer, termAtt.Length);
         if (buffer.IsEmpty())
         {
             // we do not know this word, return it unchanged

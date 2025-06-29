@@ -4256,11 +4256,11 @@ public sealed class CheckIndex : IDisposable
     /// <p>This tool exits with exit code 1 if the index cannot be opened or has any corruption, else
     /// 0.
     /// </summary>
-    public static void Main(string[] args)
-    {
-        int exitCode = DoMain(args);
-        DummySystem.Exit(exitCode);
-    }
+    //public static void Main(string[] args)
+    //{
+    //    int exitCode = DoMain(args);
+    //    DummySystem.Exit(exitCode);
+    //}
 
     /// <summary>
     /// Run-time configuration options for CheckIndex commands.
@@ -4308,53 +4308,53 @@ public sealed class CheckIndex : IDisposable
     }
 
     // actual main: returns exit code instead of terminating JVM (for easy testing)
-    [SuppressForbidden(reason: "System.out required: command line tool")]
-    private static int DoMain(string[] args)
-    {
-        Options opts;
-        try
-        {
-            opts = ParseOptions(args);
-        }
-        catch (ArgumentException e)
-        {
-            DummySystem.@out.Println(e.GetMessage());
-            return 1;
-        }
+    //[SuppressForbidden(reason: "System.out required: command line tool")]
+    //private static int Main(string[] args)
+    //{
+    //    Options opts;
+    //    try
+    //    {
+    //        opts = ParseOptions(args);
+    //    }
+    //    catch (ArgumentException e)
+    //    {
+    //        DummySystem.@out.Println(e.GetMessage());
+    //        return 1;
+    //    }
 
-        if (AssertsOn() == false)
-        {
-            DummySystem.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
-        }
+    //    if (AssertsOn() == false)
+    //    {
+    //        DummySystem.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
+    //    }
 
-        DummySystem.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
-        Lucene.Store.Directory directory;
-        System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
-        try
-        {
-            if (opts.dirImpl == null)
-            {
-                directory = FSDirectory.Open(path);
-            }
-            else
-            {
-                directory = CommandLineUtil.NewFSDirectory(opts.dirImpl, path);
-            }
-        }
-        catch (Exception t)
-        {
-            DummySystem.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
-            t.PrintStackTrace(DummySystem.@out);
-            return 1;
-        }
+    //    DummySystem.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
+    //    Lucene.Store.Directory directory;
+    //    System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
+    //    try
+    //    {
+    //        if (opts.dirImpl == null)
+    //        {
+    //            directory = FSDirectory.Open(path);
+    //        }
+    //        else
+    //        {
+    //            directory = CommandLineUtil.NewFSDirectory(opts.dirImpl, path);
+    //        }
+    //    }
+    //    catch (Exception t)
+    //    {
+    //        DummySystem.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
+    //        t.PrintStackTrace(DummySystem.@out);
+    //        return 1;
+    //    }
 
-        using (Lucene.Store.Directory dir = directory)
-        using (CheckIndex checker = new CheckIndex(dir))
-        {
-            opts.@out = DummySystem.@out;
-            return checker.DoCheck(opts);
-        }
-    }
+    //    using (Lucene.Store.Directory dir = directory)
+    //    using (CheckIndex checker = new CheckIndex(dir))
+    //    {
+    //        opts.@out = DummySystem.@out;
+    //        return checker.DoCheck(opts);
+    //    }
+    //}
 
     /// <summary>
     /// Class with static variables with information about CheckIndex's -level parameter.

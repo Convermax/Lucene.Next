@@ -1,7 +1,7 @@
 
 using System.Numerics;
 
-namespace System;
+namespace J2N;
 public class ByteVector
 {
     public static VectorSpecies<byte> SPECIES_64 { get; set; }

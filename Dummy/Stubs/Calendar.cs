@@ -1,13 +1,18 @@
 
-namespace System;
+using J2N;
+using System.Globalization;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
+namespace J2N;
 public class Calendar
 {
-    public static int DAY_OF_MONTH { get; set; }
-    public static int MONTH { get; set; }
-    public static int HOUR_OF_DAY { get; set; }
-    public static int MINUTE { get; set; }
-    public static int SECOND { get; set; }
-    public static int MILLISECOND { get; set; }
+    private DateTime? dt;
+    public const int DAY_OF_MONTH = 1;
+    public const int MONTH = 2;
+    public const int HOUR_OF_DAY = 3;
+    public const int MINUTE = 4;
+    public const int SECOND = 5;
+    public const int MILLISECOND = 6;
 
     public int this[int kind]
     {
@@ -17,13 +22,36 @@ public class Calendar
         }
         set
         {
-            throw new NotImplementedException();
+            var old = dt.Value;
+            switch (kind)
+            {
+                case MINUTE:
+                    dt = new DateTime(old.Year, old.Month, old.Day, old.Hour, value, old.Second, old.Millisecond, DateTimeKind.Utc);
+                    break;
+                case SECOND:
+                    dt = new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, value, old.Millisecond, DateTimeKind.Utc);
+                    break;
+                case MILLISECOND:
+                    dt = new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, old.Second, value, DateTimeKind.Utc);
+                    break;
+                case HOUR_OF_DAY:
+                    dt = new DateTime(old.Year, old.Month, old.Day, value, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
+                    break;
+                case MONTH:
+                    dt = new DateTime(old.Year, value+1, old.Day, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
+                    break;
+                case DAY_OF_MONTH:
+                    dt = new DateTime(old.Year, old.Month, value, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
+                    break;
+
+
+            }
         }
     }
 
     public void SetTimeInMillis(long time)
     {
-        throw new NotImplementedException();
+        dt = DateTimeOffset.FromUnixTimeMilliseconds(time).UtcDateTime;
     }
 
     public static Calendar GetInstance(TimeZone gMT, IFormatProvider? rOOT)
@@ -33,31 +61,31 @@ public class Calendar
 
     public long GetTimeInMillis()
     {
-        throw new NotImplementedException();
+        return dt.Value.ToUniversalTime().GetMillisecondsSinceUnixEpoch();
     }
 
     public static Calendar GetInstance(TimeZoneInfo gMT, IFormatProvider? rOOT)
     {
-        throw new NotImplementedException();
+        return new Calendar();
     }
 
-    public Date GetTime()
+    public DateTime GetTime()
     {
-        throw new NotImplementedException();
+        return dt.Value;
     }
 
     public void Set(int v1, int v2, int v3, int v4, int v5, int v6)
     {
-        throw new NotImplementedException();
+        dt = new DateTime(v1, v2+1, v3, v4, v5, v6, DateTimeKind.Utc);
     }
 
     public void Clear()
     {
-        throw new NotImplementedException();
+        dt = null;
     }
 
     public void Set(int v1, int v2, int v3)
     {
-        throw new NotImplementedException();
+        dt = new DateTime(v1, v2+1, v3,0,0,0, DateTimeKind.Utc);
     }
 }

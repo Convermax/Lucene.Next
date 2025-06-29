@@ -123,7 +123,7 @@ public class PathHierarchyTokenizer : Tokenizer
                     if (added)
                     {
                         resultToken.SetLength(0);
-                        resultToken.Append(termAtt.Buffer(), 0, length);
+                        resultToken.Append(termAtt.Buffer, 0, length);
                     }
 
                     return added;
@@ -188,7 +188,7 @@ public class PathHierarchyTokenizer : Tokenizer
         termAtt.SetLength(length);
         offsetAtt.SetOffset(CorrectOffset(startPosition), CorrectOffset(startPosition + length));
         resultToken.SetLength(0);
-        resultToken.Append(termAtt.Buffer(), 0, length);
+        resultToken.Append(termAtt.Buffer, 0, length);
         return true;
     }
 

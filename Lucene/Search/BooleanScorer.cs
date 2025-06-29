@@ -20,7 +20,6 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Microsoft.Testing.Platform.Extensions.TestHostControllers;
 
 namespace Lucene.Search;
 internal sealed class BooleanScorer : BulkScorer

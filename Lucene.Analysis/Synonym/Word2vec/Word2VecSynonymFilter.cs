@@ -78,7 +78,7 @@ public sealed class Word2VecSynonymFilter : TokenFilter
         if (input.IncrementToken())
         {
             BytesRefBuilder bytesRefBuilder = new BytesRefBuilder();
-            bytesRefBuilder.CopyChars(termAtt.Buffer(), 0, termAtt.Length);
+            bytesRefBuilder.CopyChars(termAtt.Buffer, 0, termAtt.Length);
             BytesRef term = bytesRefBuilder.Get();
             Collection<TermAndBoost> synonyms = this.synonymProvider.GetSynonyms(term, maxSynonymsPerTerm, minAcceptedSimilarity);
             if (!synonyms.IsEmpty())

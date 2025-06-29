@@ -400,7 +400,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 // TODO: make this sync finer, i.e. just the segment + schemaGen
                 lock (this)
                 {
-                    LeafReader? parReader = parallelReaders.GetValueOrDefault(segIDGen);
+                    LeafReader? parReader = parallelReaders.GetValueOrDefaultNullable(segIDGen);
                     if (!(doCache || parReader == null))
                         Trace.Fail("doCache||parReader==null");
                     if (parReader == null)
@@ -691,7 +691,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
         internal static long GetSchemaGen(Lucene.Index.SegmentInfo info)
         {
-            string? s = info.GetDiagnostics().GetValueOrDefault(SCHEMA_GEN_KEY);
+            string? s = info.GetDiagnostics().GetValueOrDefaultNullable(SCHEMA_GEN_KEY);
             if (s == null)
             {
                 return -1;

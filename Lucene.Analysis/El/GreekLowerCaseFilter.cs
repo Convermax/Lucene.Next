@@ -38,7 +38,7 @@ public sealed class GreekLowerCaseFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            char[] chArray = termAtt.Buffer();
+            char[] chArray = termAtt.Buffer;
             int chLen = termAtt.Length;
             for (int i = 0; i < chLen;)
             {

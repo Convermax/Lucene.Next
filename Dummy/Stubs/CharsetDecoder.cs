@@ -2,7 +2,7 @@
 using J2N.IO;
 using System.Text;
 
-namespace System;
+namespace J2N;
 public class CharsetDecoder
 {
     public object Decode(ByteBuffer byteBuffer)

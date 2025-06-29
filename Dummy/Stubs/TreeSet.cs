@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class TreeSet<T1>: SortedSet<T1>
 {
     public TreeSet()

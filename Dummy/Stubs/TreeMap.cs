@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
 {
     static Comparer<T1> comparer = Comparer<T1>.Default;

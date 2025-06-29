@@ -41,7 +41,7 @@ public sealed class RemoveDuplicatesTokenFilter : TokenFilter
     {
         while (input.IncrementToken())
         {
-            char[] term = termAttribute.Buffer();
+            char[] term = termAttribute.Buffer;
             int length = termAttribute.Length;
             int posIncrement = posIncAttribute.GetPositionIncrement();
             if (posIncrement > 0)

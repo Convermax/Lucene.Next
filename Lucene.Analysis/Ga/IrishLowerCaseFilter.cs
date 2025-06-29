@@ -37,7 +37,7 @@ public sealed class IrishLowerCaseFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            char[] chArray = termAtt.Buffer();
+            char[] chArray = termAtt.Buffer;
             int chLen = termAtt.Length;
             int idx = 0;
             if (chLen > 1 && (chArray[0] == 'n' || chArray[0] == 't') && IsUpperVowel(chArray[1]))

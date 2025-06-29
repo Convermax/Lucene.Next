@@ -456,7 +456,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         int termCount = new HashSet<string>(DummyArrays.AsList(tk.terms)).Count;
         AssertEquals(termCount, terms.Size());
         AssertEquals(termCount, terms.GetSumDocFreq());
-        AssertEquals(ft.StoreTermVectorPositions(), terms.HasPositions());
+        AssertEquals(ft.StoreTermVectorPositions, terms.HasPositions());
         AssertEquals(ft.StoreTermVectorOffsets(), terms.HasOffsets());
         AssertEquals(ft.StoreTermVectorPayloads() && tk.HasPayloads(), terms.HasPayloads());
         HashSet<BytesRef> uniqueTerms = new HashSet<BytesRef>();

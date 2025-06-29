@@ -2,7 +2,7 @@ using System.Collections;
 using System.Drawing;
 using System.Reflection;
 
-namespace System;
+namespace J2N;
 public class Objects
 {
     public static int CheckFromIndexSize(int fromIndex, int size, int length)

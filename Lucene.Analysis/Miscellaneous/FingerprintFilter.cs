@@ -91,7 +91,7 @@ public class FingerprintFilter : TokenFilter
                 continue;
             }
 
-            char[] term = termAttribute.Buffer();
+            char[] term = termAttribute.Buffer;
             int length = termAttribute.Length;
             if (!uniqueTerms.Contains(term, 0, length))
             {

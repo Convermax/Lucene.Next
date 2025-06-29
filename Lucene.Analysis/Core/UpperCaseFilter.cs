@@ -38,7 +38,7 @@ public sealed class UpperCaseFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            CharacterUtils.ToUpperCase(termAtt.Buffer(), 0, termAtt.Length);
+            CharacterUtils.ToUpperCase(termAtt.Buffer, 0, termAtt.Length);
             return true;
         }
         else

@@ -79,7 +79,7 @@ public sealed class SnowballFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                char[] termBuffer = termAtt.Buffer();
+                char[] termBuffer = termAtt.Buffer;
                 int length = termAtt.Length;
                 stemmer.Current = new string(termBuffer);
                 stemmer.Stem();

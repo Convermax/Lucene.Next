@@ -18,7 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using StandardOpenOption = System.OpenOption;
+using StandardOpenOption = J2N.OpenOption;
 
 namespace Lucene.Tests.Mockfile;
 public class TestDisableFsyncFS : MockFileSystemTestCase

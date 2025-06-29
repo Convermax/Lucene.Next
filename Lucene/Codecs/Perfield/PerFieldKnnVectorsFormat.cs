@@ -129,7 +129,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             WriterAndSuffix writerAndSuffix = formats[format];
             if (writerAndSuffix == null)
             {
-                suffix = suffixes.GetValueOrDefault(formatName);
+                suffix = suffixes.GetValueOrDefaultNullable(formatName);
                 if (suffix == null)
                 {
                     suffix = 0;

@@ -262,7 +262,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
             bool storeTermVectors = false;
             bool storePayloads = false;
             bool omitNorms = false;
-            if (fieldType.IndexOptions() != IndexOptions.NONE)
+            if (fieldType.IndexOptions != IndexOptions.NONE)
             {
                 storeTermVectors = fieldType.StoreTermVectors();
                 omitNorms = fieldType.OmitNorms();
@@ -278,7 +278,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
                 docValuesSkipIndexType = fieldType.DocValuesSkipIndexType();
             }
 
-            FieldInfo fi = new FieldInfo(field, -1, storeTermVectors, omitNorms, storePayloads, fieldType.IndexOptions(), fieldType.DocValuesType(), docValuesSkipIndexType, -1, new Dictionary<string, string>(), fieldType.PointDimensionCount(), fieldType.PointIndexDimensionCount(), fieldType.PointNumBytes(), fieldType.VectorDimension(), fieldType.VectorEncoding(), fieldType.VectorSimilarityFunction(), field.Equals(softDeletesField), field.Equals(parentField));
+            FieldInfo fi = new FieldInfo(field, -1, storeTermVectors, omitNorms, storePayloads, fieldType.IndexOptions, fieldType.DocValuesType(), docValuesSkipIndexType, -1, new Dictionary<string, string>(), fieldType.PointDimensionCount(), fieldType.PointIndexDimensionCount(), fieldType.PointNumBytes(), fieldType.VectorDimension(), fieldType.VectorEncoding(), fieldType.VectorSimilarityFunction(), field.Equals(softDeletesField), field.Equals(parentField));
             AddAttributes(fi);
             builder.Add(fi);
         }
@@ -310,7 +310,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     type.SetStoreTermVectorPositions(r.NextBoolean());
                     type.SetStoreTermVectorOffsets(r.NextBoolean());
-                    if (type.StoreTermVectorPositions())
+                    if (type.StoreTermVectorPositions)
                     {
                         type.SetStoreTermVectorPayloads(r.NextBoolean());
                     }
@@ -402,6 +402,6 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
     private FieldInfo CreateFieldInfo()
     {
-        return new FieldInfo("field", -1, false, false, false, TextField.TYPE_STORED.IndexOptions(), DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+        return new FieldInfo("field", -1, false, false, false, TextField.TYPE_STORED.IndexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
     }
 }

@@ -1,7 +1,7 @@
 
 using J2N.IO;
 
-namespace System;
+namespace J2N;
 public class LongBuffer: IComparable<LongBuffer>
 {
     private Int64Buffer int64Buffer;

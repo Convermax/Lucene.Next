@@ -1395,7 +1395,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                         try
                         {
                             w.AddDocument(doc);
-                            AssertFalse(field.FieldType().StoreTermVectors());
+                            AssertFalse(field.FieldType().StoreTermVectors);
                         }
                         catch (Exception e)
                         {
@@ -1426,7 +1426,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                         try
                         {
                             w.AddDocument(doc);
-                            AssertFalse(field.FieldType().StoreTermVectors());
+                            AssertFalse(field.FieldType().StoreTermVectors);
                         }
                         catch (Exception e)
                         {

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace System;
+namespace J2N;
 
 public interface Collector<TIn,TEl,TOut>
 {

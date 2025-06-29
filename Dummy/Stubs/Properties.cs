@@ -1,7 +1,7 @@
 
 using System.Collections;
 
-namespace System;
+namespace J2N;
 public class Properties
 {
     private IDictionary dictionary;

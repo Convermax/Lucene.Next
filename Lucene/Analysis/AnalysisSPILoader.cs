@@ -137,7 +137,7 @@ public sealed class AnalysisSPILoader<S>
 
     public Type LookupClass(string name)
     {
-        Type? service = services.GetValueOrDefault(name.ToLowerCase(Locale.ROOT));
+        Type? service = services.GetValueOrDefaultNullable(name.ToLowerCase(Locale.ROOT));
         if (service != null)
         {
             return service;

@@ -123,11 +123,11 @@ public partial class FST
     public sealed class Arc<T>
         where T : class
     {
-        internal int label;
-        internal T output;
-        internal long target;
+        public int label;
+        public T output;
+        public long target;
         internal byte flags;
-        internal T nextFinalOutput;
+        public T nextFinalOutput;
         internal long nextArc;
         internal byte nodeFlags;
         internal int bytesPerArc;

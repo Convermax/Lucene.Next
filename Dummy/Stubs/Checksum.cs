@@ -1,7 +1,7 @@
 
 using J2N.IO;
 
-namespace System;
+namespace J2N;
 public abstract class Checksum
 {
     public abstract long GetValue();

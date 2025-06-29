@@ -95,7 +95,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override Terms Terms(string field)
         {
-            return fields.GetValueOrDefault(field);
+            return fields.GetValueOrDefaultNullable(field);
         }
 
         public override int Size()

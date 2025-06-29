@@ -1,7 +1,7 @@
 using System.Numerics;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace System;
+namespace J2N;
 public class BigDecimal
 {
     private int exponent;

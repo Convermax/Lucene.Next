@@ -42,7 +42,7 @@ public sealed class KStemFilter : TokenFilter
     {
         if (!input.IncrementToken())
             return false;
-        char[] term = termAttribute.Buffer();
+        char[] term = termAttribute.Buffer;
         int len = termAttribute.Length;
         if ((!keywordAtt.IsKeyword()) && stemmer.Stem(term, len))
         {

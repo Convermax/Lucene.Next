@@ -1,9 +1,9 @@
-﻿using System;
+﻿using J2N;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Xunit.Internal;
 
 namespace System;
 
@@ -42,7 +42,10 @@ public class Stream<T>:IDisposable
 
     public void ForEachOrdered(Action<T> value)
     {
-        enumerable.Order().ForEach(value);
+        foreach (var item in enumerable.Order())
+        {
+            value(item);
+        }
     }
 
     public Stream<TOut> Map<TOut>(Func<T,TOut> value)
@@ -152,7 +155,10 @@ public class Stream<T>:IDisposable
 
     public void ForEach(Action<T> action)
     {
-        enumerable.ForEach(action);
+        foreach(var item in enumerable)
+        {
+            action(item);
+        }
     }
 
     public Stream<T> Sorted(IComparer<T> comparer)

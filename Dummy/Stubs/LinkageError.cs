@@ -1,4 +1,4 @@
-namespace System;
+namespace J2N;
 public class LinkageError : Exception
 {
     public LinkageError(string? message) : base(message)

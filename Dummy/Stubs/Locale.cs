@@ -1,9 +1,16 @@
 
 using System.Globalization;
 
-namespace System;
+namespace J2N;
 public class Locale
 {
+    private CultureInfo currentCulture;
+
+    public Locale(CultureInfo currentCulture)
+    {
+        this.currentCulture = currentCulture;
+    }
+
     public static CultureInfo? ROOT { get; set; } = CultureInfo.InvariantCulture;
     public static IFormatProvider? ENGLISH { get; set; }
     public static CultureInfo US { get; set; } = CultureInfo.GetCultureInfo("US");
@@ -15,7 +22,7 @@ public class Locale
 
     public static Locale GetDefault()
     {
-        throw new NotImplementedException();
+        return new Locale(CultureInfo.CurrentCulture);
     }
 
     public static void SetDefault(Locale savedLocale)

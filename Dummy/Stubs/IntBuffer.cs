@@ -1,7 +1,7 @@
 
 using J2N.IO;
 
-namespace System;
+namespace J2N;
 public class IntBuffer
 {
     private Int32Buffer int32Buffer;

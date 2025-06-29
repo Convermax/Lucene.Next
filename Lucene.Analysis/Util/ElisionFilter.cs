@@ -44,7 +44,7 @@ public sealed class ElisionFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            char[] termBuffer = termAtt.Buffer();
+            char[] termBuffer = termAtt.Buffer;
             int termLength = termAtt.Length;
             int index = -1;
             for (int i = 0; i < termLength; i++)

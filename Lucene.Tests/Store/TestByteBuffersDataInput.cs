@@ -20,7 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static System.RandomBytes;
+using static J2N.RandomBytes;
 
 namespace Lucene.Store;
 public sealed class TestByteBuffersDataInput : LuceneTestCase

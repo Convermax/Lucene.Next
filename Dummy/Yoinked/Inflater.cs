@@ -5,7 +5,7 @@ using ICSharpCode.SharpZipLib.Zip.Compression;
 using ICSharpCode.SharpZipLib.Zip.Compression.Streams;
 using System.Reflection.Emit;
 
-namespace System;
+namespace J2N;
 //TODO: same thing as with Deflator
 public class Inflater
 {

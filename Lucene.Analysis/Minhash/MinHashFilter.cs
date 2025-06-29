@@ -131,7 +131,7 @@ public class MinHashFilter : TokenFilter
             while (input.IncrementToken())
             {
                 found = true;
-                string current = new string (termAttribute.Buffer(), 0, termAttribute.Length);
+                string current = new string (termAttribute.Buffer, 0, termAttribute.Length);
                 for (int i = 0; i < hashCount; i++)
                 {
                     byte[] bytes = current.GetBytes(StandardCharsets.UTF_16LE);

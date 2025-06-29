@@ -97,7 +97,7 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
                     return true;
                 }
 
-                curTermBuffer = (char[])termAtt.Buffer().Clone();
+                curTermBuffer = (char[])termAtt.Buffer.Clone();
                 curGramSize = minGram;
             }
 

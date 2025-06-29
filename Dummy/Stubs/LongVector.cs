@@ -1,6 +1,6 @@
 using J2N.IO;
 
-namespace System;
+namespace J2N;
 public class LongVector
 {
     public static LongVector FromMemorySegment(VectorSpecies<long> lONG_SPECIES, MemorySegment memorySegment, long offset, ByteOrder littleEndian)

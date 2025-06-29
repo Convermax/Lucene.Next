@@ -46,8 +46,8 @@ public class TestCharArrayMap : LuceneTestCase
             // add it again with the string method
             AssertEquals(val, map.Put(keyStr, val));
             AssertEquals(val, map.TryGetValue(key, 0, key.Length, out int ival) ? ival : (int?)null);
-            AssertEquals(val, map.GetValueOrDefault(key, null));
-            AssertEquals(val, map.GetValueOrDefault(keyStr, null));
+            AssertEquals(val, map.GetValueOrDefaultNullable(key, null));
+            AssertEquals(val, map.GetValueOrDefaultNullable(keyStr, null));
             AssertEquals(hmap.Count, map.Count);
         }
     }
@@ -105,9 +105,9 @@ public class TestCharArrayMap : LuceneTestCase
             var entry = iter1.Current;
             object key = entry.GetKey();
             int val = entry.GetValue();
-            AssertEquals(cm.GetValueOrDefault(key, null), val);
+            AssertEquals(cm.GetValueOrDefaultNullable(key, null), val);
             entry.SetValue(val * 100);
-            AssertEquals(val * 100, (int)(cm.GetValueOrDefault(key, null)));
+            AssertEquals(val * 100, (int)(cm.GetValueOrDefaultNullable(key, null)));
             n++;
         }
 
@@ -123,7 +123,7 @@ public class TestCharArrayMap : LuceneTestCase
             int val = iter2.CurrentValue();
             AssertEquals(hm[new string (keyc)], val);
             iter2.SetValue(val * 100);
-            AssertEquals(val * 100, (int)(cm.GetValueOrDefault(keyc, null)));
+            AssertEquals(val * 100, (int)(cm.GetValueOrDefaultNullable(keyc, null)));
             n++;
         }
 
@@ -143,25 +143,25 @@ public class TestCharArrayMap : LuceneTestCase
         int size = map.Count();
         AssertEquals(2, size);
         AssertTrue(map.ContainsKey("foo"));
-        AssertEquals(1, map.GetValueOrDefault("foo", null));
+        AssertEquals(1, map.GetValueOrDefaultNullable("foo", null));
         AssertTrue(map.ContainsKey("bar"));
-        AssertEquals(2, map.GetValueOrDefault("bar", null));
+        AssertEquals(2, map.GetValueOrDefaultNullable("bar", null));
         CharArrayMap<int> unmodifiableMap = CharArrayMap<int>.UnmodifiableMap(map);
         AssertEquals("Map size changed due to unmodifiableMap call", size, unmodifiableMap.Count);
         string NOT_IN_MAP = "SirGallahad";
         AssertFalse("Test String already exists in map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
-        AssertNull("Test String already exists in map", unmodifiableMap.GetValueOrDefault(NOT_IN_MAP, null));
+        AssertNull("Test String already exists in map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP.ToCharArray(), 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
-        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefault(NOT_IN_MAP, null));
+        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP, 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
-        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefault(NOT_IN_MAP, null));
+        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(new StringBuilder(NOT_IN_MAP), 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
-        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefault(NOT_IN_MAP, null));
+        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableMap.Clear);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
@@ -171,16 +171,16 @@ public class TestCharArrayMap : LuceneTestCase
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put((object)(NOT_IN_MAP), 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
-        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefault(NOT_IN_MAP, null));
+        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.PutAll(Collections.SingletonMap(NOT_IN_MAP, 3))));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
-        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefault(NOT_IN_MAP, null));
+        AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         AssertTrue(unmodifiableMap.ContainsKey("foo"));
-        AssertEquals(1, unmodifiableMap.GetValueOrDefault("foo", null));
+        AssertEquals(1, unmodifiableMap.GetValueOrDefaultNullable("foo", null));
         AssertTrue(unmodifiableMap.ContainsKey("bar"));
-        AssertEquals(2, unmodifiableMap.GetValueOrDefault("bar", null));
+        AssertEquals(2, unmodifiableMap.GetValueOrDefaultNullable("bar", null));
     }
 
     public virtual void TestToString()

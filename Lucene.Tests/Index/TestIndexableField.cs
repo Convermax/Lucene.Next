@@ -36,45 +36,27 @@ public class TestIndexableField : LuceneTestCase
         private readonly IndexableFieldType fieldType;
         private sealed class AnonymousIndexableFieldType : IndexableFieldType
         {
-            public bool Stored()
-            {
-                return (this.pclass.counter & 1) == 0 || (this.pclass.counter % 10) == 3;
-            }
+            public bool IsStored => (this.pclass.counter & 1) == 0 || (this.pclass.counter % 10) == 3;
 
-            public bool Tokenized()
-            {
-                return true;
-            }
+            public bool IsTokenized => true;
 
-            public bool StoreTermVectors()
-            {
-                return IndexOptions() != Index.IndexOptions.NONE && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
-            }
+            public bool StoreTermVectors => IndexOptions != Index.IndexOptions.NONE && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
 
             public bool StoreTermVectorOffsets()
             {
-                return StoreTermVectors() && this.pclass.counter % 10 != 9;
+                return StoreTermVectors && this.pclass.counter % 10 != 9;
             }
 
-            public bool StoreTermVectorPositions()
-            {
-                return StoreTermVectors() && this.pclass.counter % 10 != 9;
-            }
+            public bool StoreTermVectorPositions => StoreTermVectors && this.pclass.counter % 10 != 9;
 
             public bool StoreTermVectorPayloads()
             {
-                return StoreTermVectors() && this.pclass.counter % 10 != 9;
+                return StoreTermVectors && this.pclass.counter % 10 != 9;
             }
 
-            public bool OmitNorms()
-            {
-                return false;
-            }
+            public bool OmitNorms => false;
 
-            public IndexOptions IndexOptions()
-            {
-                return this.pclass.counter % 10 == 3 ? Index.IndexOptions.NONE : Index.IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
-            }
+            public IndexOptions IndexOptions => this.pclass.counter % 10 == 3 ? Index.IndexOptions.NONE : Index.IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
 
             public DocValuesType DocValuesType()
             {

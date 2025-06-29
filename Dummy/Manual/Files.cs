@@ -7,9 +7,8 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Threading.Tasks;
-using Xunit.Internal;
 
-namespace System;
+namespace J2N;
 
 public static class Files
 {

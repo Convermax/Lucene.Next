@@ -87,7 +87,7 @@ public class Test2BPostings : LuceneTestCase
             {
                 ClearAttributes();
                 termAtt.SetLength(1);
-                termAtt.Buffer()[0] = (char)(index++);
+                termAtt.                Buffer[0] = (char)(index++);
                 return true;
             }
 

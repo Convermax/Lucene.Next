@@ -71,7 +71,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
                     break;
                 }
 
-                if (dictionary.Contains(termAtt.Buffer(), i, j))
+                if (dictionary.Contains(termAtt.Buffer, i, j))
                 {
                     if (onlyLongestMatch)
                     {

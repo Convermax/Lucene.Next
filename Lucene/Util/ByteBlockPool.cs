@@ -109,7 +109,7 @@ public sealed class ByteBlockPool : Accountable
     /// <summary>
     /// Array of buffers currently used in the pool. Buffers are allocated if needed.
     /// </summary>
-    private byte[][] buffers = new byte[10][];
+    public byte[][] buffers = new byte[10][];
     /// <summary>
     /// index into the buffers array pointing to the current buffer used as the head
     /// </summary>

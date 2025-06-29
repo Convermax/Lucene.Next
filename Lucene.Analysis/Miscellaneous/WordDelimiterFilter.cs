@@ -174,7 +174,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                 }
 
                 int termLength = termAttribute.Length;
-                char[] termBuffer = termAttribute.Buffer();
+                char[] termBuffer = termAttribute.Buffer;
                 accumPosInc += posIncAttribute.GetPositionIncrement();
                 iterator.SetText(termBuffer, termLength);
                 iterator.Next();
@@ -395,7 +395,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             savedBuffer = new char[ArrayUtil.Oversize(termAttribute.Length, sizeof(char))];
         }
 
-        Array.Copy(termAttribute.Buffer(), 0, savedBuffer, 0, termAttribute.Length);
+        Array.Copy(termAttribute.Buffer, 0, savedBuffer, 0, termAttribute.Length);
         iterator.text = savedBuffer;
         hasSavedState = true;
     }
@@ -598,7 +598,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                 this.pclass.termAttribute.ResizeBuffer(buffer.Length);
             }
 
-            char[] termbuffer = this.pclass.termAttribute.Buffer();
+            char[] termbuffer = this.pclass.termAttribute.Buffer;
             buffer.GetChars(0, buffer.Length, termbuffer, 0);
             this.pclass.termAttribute.SetLength(buffer.Length);
             if (this.pclass.hasIllegalOffsets)

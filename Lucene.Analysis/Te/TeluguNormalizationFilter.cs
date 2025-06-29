@@ -39,7 +39,7 @@ public sealed class TeluguNormalizationFilter : TokenFilter
         if (input.IncrementToken())
         {
             if (!keywordAtt.IsKeyword())
-                termAtt.SetLength(normalizer.Normalize(termAtt.Buffer(), termAtt.Length));
+                termAtt.SetLength(normalizer.Normalize(termAtt.Buffer, termAtt.Length));
             return true;
         }
 

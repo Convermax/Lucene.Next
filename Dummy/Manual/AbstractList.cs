@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace System;
+namespace J2N;
 public abstract class AbstractList<T1> : IReadOnlyList<T1>
 {
     public int Count => Size();

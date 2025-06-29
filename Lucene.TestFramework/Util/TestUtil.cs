@@ -2033,11 +2033,11 @@ public sealed class TestUtil
             int dimCount = field1.FieldType().PointDimensionCount();
             if (f is KeywordField)
             {
-                field2 = new KeywordField(f.Name(), f.StringValue(), f.FieldType().Stored() ? Field.Store.YES : Field.Store.NO);
+                field2 = new KeywordField(f.Name(), f.StringValue(), f.FieldType().IsStored ? Field.Store.YES : Field.Store.NO);
             }
             else if (f is IntField)
             {
-                field2 = new IntField(f.Name(), f.NumericValue().IntValue(), f.FieldType().Stored() ? Field.Store.YES : Field.Store.NO);
+                field2 = new IntField(f.Name(), f.NumericValue().IntValue(), f.FieldType().IsStored ? Field.Store.YES : Field.Store.NO);
             }
             else if (dvType != DocValuesType.NONE)
             {

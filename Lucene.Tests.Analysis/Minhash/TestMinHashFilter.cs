@@ -225,7 +225,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         while (ts.IncrementToken())
         {
             CharTermAttribute termAttribute = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            string token = new string (termAttribute.Buffer(), 0, termAttribute.Length);
+            string token = new string (termAttribute.Buffer, 0, termAttribute.Length);
             tokens.Add(token);
         }
 

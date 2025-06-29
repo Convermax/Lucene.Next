@@ -90,7 +90,7 @@ public sealed class CapitalizationFilter : TokenFilter
     {
         if (!input.IncrementToken())
             return false;
-        char[] termBuffer = termAtt.Buffer();
+        char[] termBuffer = termAtt.Buffer;
         int termBufferLength = termAtt.Length;
         char[] backup = null;
         if (maxWordCount < DEFAULT_MAX_WORD_COUNT)

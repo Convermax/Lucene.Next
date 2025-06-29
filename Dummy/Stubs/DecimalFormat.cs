@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Numerics;
 
-namespace System;
+namespace J2N;
 public class DecimalFormat:NumberFormat
 {
     private string format;

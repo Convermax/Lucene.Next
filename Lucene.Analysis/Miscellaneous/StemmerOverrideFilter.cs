@@ -60,12 +60,12 @@ public sealed class StemmerOverrideFilter : TokenFilter
             if (!keywordAtt.IsKeyword())
             {
                 // don't muck with already-keyworded terms
-                BytesRef stem = stemmerOverrideMap.Get(termAtt.Buffer(), termAtt.Length, scratchArc, fstReader);
+                BytesRef stem = stemmerOverrideMap.Get(termAtt.Buffer, termAtt.Length, scratchArc, fstReader);
                 if (stem != null)
                 {
-                    spare = ArrayUtil.Grow(termAtt.Buffer(), stem.length);
+                    spare = ArrayUtil.Grow(termAtt.Buffer, stem.length);
                     int length = UnicodeUtil.UTF8toUTF16(stem, spare);
-                    if (spare != termAtt.Buffer())
+                    if (spare != termAtt.Buffer)
                     {
                         termAtt.CopyBuffer(spare, 0, length);
                     }

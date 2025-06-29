@@ -32,10 +32,10 @@ public class TestPackedTokenAttributeImpl : LuceneTestCase
         t.SetOffset(0, 5);
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
-        char[] buf = t.Buffer();
+        char[] buf = t.Buffer;
         PackedTokenAttributeImpl copy = TestCharTermAttributeImpl.AssertCloneIsEqual(t);
         AssertEquals(t.ToString(), copy.ToString());
-        AssertNotSame(buf, copy.Buffer());
+        AssertNotSame(buf, copy.Buffer);
     }
 
     public virtual void TestCopyTo()
@@ -48,10 +48,10 @@ public class TestPackedTokenAttributeImpl : LuceneTestCase
         t.SetOffset(0, 5);
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
-        char[] buf = t.Buffer();
+        char[] buf = t.Buffer;
         copy = TestCharTermAttributeImpl.AssertCopyIsEqual(t);
         AssertEquals(t.ToString(), copy.ToString());
-        AssertNotSame(buf, copy.Buffer());
+        AssertNotSame(buf, copy.Buffer);
     }
 
     public virtual void TestPackedTokenAttributeFactory()

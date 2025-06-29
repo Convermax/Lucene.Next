@@ -83,7 +83,7 @@ public sealed class MockTokenFilter : TokenFilter
         skippedPositions = 0;
         while (input.IncrementToken())
         {
-            if (!filter.Run(termAtt.Buffer(), 0, termAtt.Length))
+            if (!filter.Run(termAtt.Buffer, 0, termAtt.Length))
             {
                 if (termFreqAtt != null)
                 {

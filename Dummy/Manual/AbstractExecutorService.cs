@@ -1,4 +1,4 @@
-namespace System;
+namespace J2N;
 public abstract class AbstractExecutorService:ExecutorService
 {
     public override void Dispose()

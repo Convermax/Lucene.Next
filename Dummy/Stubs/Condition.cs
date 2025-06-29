@@ -2,7 +2,7 @@
 
 using System.Diagnostics;
 
-namespace System;
+namespace J2N;
 //TODO: figure out if this right implementation
 public class Condition: IDisposable
 {

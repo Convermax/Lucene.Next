@@ -104,7 +104,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             throw new InvalidOperationException("this instance is not being used by IndexWriter; be sure to use the instance returned from writer.getConfig().getIndexDeletionPolicy()");
         }
 
-        int? refCount = refCounts.GetValueOrDefault(gen);
+        int? refCount = refCounts.GetValueOrDefaultNullable(gen);
         if (refCount == null)
         {
             throw new ArgumentException("commit gen=" + gen + " is not currently snapshotted");
@@ -133,7 +133,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
         lock (this)
         {
             long gen = ic.GetGeneration();
-            int? refCount = refCounts.GetValueOrDefault(gen);
+            int? refCount = refCounts.GetValueOrDefaultNullable(gen);
             int refCountInt;
             if (refCount == null)
             {

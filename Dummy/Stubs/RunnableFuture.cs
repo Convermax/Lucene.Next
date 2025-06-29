@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class RunnableFuture<T1>: Future<T1>
 {
     private Func<T1> callback;

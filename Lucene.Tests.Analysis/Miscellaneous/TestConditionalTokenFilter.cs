@@ -48,7 +48,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         {
             if (input.IncrementToken())
             {
-                CharacterUtils.ToLowerCase(termAtt.Buffer(), 0, termAtt.Length);
+                CharacterUtils.ToLowerCase(termAtt.Buffer, 0, termAtt.Length);
                 return true;
             }
             else

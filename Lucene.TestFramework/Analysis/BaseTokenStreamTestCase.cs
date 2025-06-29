@@ -779,7 +779,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 ft.SetStoreTermVectors(true);
                 ft.SetStoreTermVectorOffsets(random.NextBoolean());
                 ft.SetStoreTermVectorPositions(random.NextBoolean());
-                if (ft.StoreTermVectorPositions())
+                if (ft.StoreTermVectorPositions)
                 {
                     ft.SetStoreTermVectorPayloads(random.NextBoolean());
                 }

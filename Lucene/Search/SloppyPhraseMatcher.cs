@@ -795,7 +795,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             int? ord;
             foreach (Term t in pp.terms)
             {
-                if ((ord = tord.GetValueOrDefault(t)) != null)
+                if ((ord = tord.GetValueOrDefaultNullable(t)) != null)
                 {
                     b.Set(ord.Value);
                 }

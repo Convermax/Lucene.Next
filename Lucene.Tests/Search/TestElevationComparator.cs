@@ -164,7 +164,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
             if (idIndex.Advance(doc) == doc)
             {
                 BytesRef term = idIndex.LookupOrd(idIndex.OrdValue());
-                int? prio = this.pclass.priority.GetValueOrDefault(term);
+                int? prio = this.pclass.priority.GetValueOrDefaultNullable(term);
                 return prio == null ? 0 : prio.Value;
             }
             else

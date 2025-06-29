@@ -25,25 +25,25 @@ public class LockStressTest
 {
     internal static readonly string LOCK_FILE_NAME = "test.lock";
     [SuppressForbidden(reason: "System.out required: command line tool")]
-    public static void Main(string[] args)
-    {
-        if (args.Length != 7)
-        {
-            System.@out.Println("Usage: java org.apache.lucene.store.LockStressTest myID verifierHost verifierPort lockFactoryClassName lockDirName sleepTimeMS count\n" + "\n" + "  myID = int from 0 .. 255 (should be unique for test process)\n" + "  verifierHost = hostname that LockVerifyServer is listening on\n" + "  verifierPort = port that LockVerifyServer is listening on\n" + "  lockFactoryClassName = primary FSLockFactory class that we will use\n" + "  lockDirName = path to the lock directory\n" + "  sleepTimeMS = milliseconds to pause between each lock obtain/release\n" + "  count = number of locking tries\n" + "\n" + "You should run multiple instances of this process, each with its own\n" + "unique ID, and each pointing to the same lock directory, to verify\n" + "that locking is working correctly.\n" + "\n" + "Make sure you are first running LockVerifyServer.");
-            System.Exit(1);
-        }
+    //public static void DoMain(string[] args)
+    //{
+    //    if (args.Length != 7)
+    //    {
+    //        DummySystem.@out.Println("Usage: java lucene.store.LockStressTest myID verifierHost verifierPort lockFactoryClassName lockDirName sleepTimeMS count\n" + "\n" + "  myID = int from 0 .. 255 (should be unique for test process)\n" + "  verifierHost = hostname that LockVerifyServer is listening on\n" + "  verifierPort = port that LockVerifyServer is listening on\n" + "  lockFactoryClassName = primary FSLockFactory class that we will use\n" + "  lockDirName = path to the lock directory\n" + "  sleepTimeMS = milliseconds to pause betweeen each lock obtain/release\n" + "  count = number of locking tries\n" + "\n" + "You should run multiple instances of this process, each with its own\n" + "unique ID, and each pointing to the same lock directory, to verify\n" + "that locking is working correctly.\n" + "\n" + "Make sure you are first running LockVerifyServer.");
+    //        System.Exit(1);
+    //    }
 
-        int arg = 0;
-        int myID = int.Parse(args[arg++]);
-        string verifierHost = args[arg++];
-        int verifierPort = int.Parse(args[arg++]);
-        string lockFactoryClassName = args[arg++];
-        System.IO.FileSystemInfo lockDirPath = Paths[args[arg++]];
-        int sleepTimeMS = int.Parse(args[arg++]);
-        int count = int.Parse(args[arg++]);
-        int exitCode = Run(myID, verifierHost, verifierPort, lockFactoryClassName, lockDirPath, sleepTimeMS, count);
-        DummySystem.Exit(exitCode);
-    }
+    //    int arg = 0;
+    //    int myID = int.Parse(args[arg++]);
+    //    string verifierHost = args[arg++];
+    //    int verifierPort = int.Parse(args[arg++]);
+    //    string lockFactoryClassName = args[arg++];
+    //    System.IO.FileSystemInfo lockDirPath = Paths[args[arg++]];
+    //    int sleepTimeMS = int.Parse(args[arg++]);
+    //    int count = int.Parse(args[arg++]);
+    //    int exitCode = Run(myID, verifierHost, verifierPort, lockFactoryClassName, lockDirPath, sleepTimeMS, count);
+    //    DummySystem.Exit(exitCode);
+    //}
 
     [SuppressForbidden(reason: "System.out required: command line tool")]
     private static int Run(int myID, string verifierHost, int verifierPort, string lockFactoryClassName, System.IO.FileSystemInfo lockDirPath, int sleepTimeMS, int count)

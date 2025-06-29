@@ -1,7 +1,7 @@
 
 using System.Globalization;
 
-namespace System;
+namespace J2N;
 public class DateTimeFormatter
 {
     private IFormatProvider? rOOT;

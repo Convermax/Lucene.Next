@@ -46,7 +46,7 @@ public sealed class HyphenatedWordsFilter : TokenFilter
     {
         while (!exhausted && input.IncrementToken())
         {
-            char[] term = termAttribute.Buffer();
+            char[] term = termAttribute.Buffer;
             int termLength = termAttribute.Length;
             lastEndOffset = offsetAttribute.EndOffset();
             if (termLength > 0 && term[termLength - 1] == '-')
@@ -103,7 +103,7 @@ public sealed class HyphenatedWordsFilter : TokenFilter
     {
         RestoreState(savedState);
         savedState = null;
-        char[] term = termAttribute.Buffer();
+        char[] term = termAttribute.Buffer;
         int length = hyphenated.Length;
         if (length > termAttribute.Length)
         {

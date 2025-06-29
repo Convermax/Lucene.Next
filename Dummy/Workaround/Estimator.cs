@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace System;
+namespace J2N;
 public static class JavaLikeExceptionFilter
 {
     public static bool IsBad(this Exception ex)

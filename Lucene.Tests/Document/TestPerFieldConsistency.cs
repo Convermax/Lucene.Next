@@ -38,10 +38,10 @@ public class TestPerFieldConsistency : LuceneTestCase
 
         fieldType.SetIndexOptions(indexOptions);
         fieldType.SetStoreTermVectors(random.NextBoolean());
-        if (fieldType.StoreTermVectors())
+        if (fieldType.StoreTermVectors)
         {
             fieldType.SetStoreTermVectorPositions(random.NextBoolean());
-            if (fieldType.StoreTermVectorPositions())
+            if (fieldType.StoreTermVectorPositions)
             {
                 fieldType.SetStoreTermVectorPayloads(random.NextBoolean());
                 fieldType.SetStoreTermVectorOffsets(random.NextBoolean());

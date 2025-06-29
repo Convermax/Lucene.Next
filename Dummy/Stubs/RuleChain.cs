@@ -2,7 +2,7 @@
 using System.Data;
 using System.Diagnostics;
 
-namespace System;
+namespace J2N;
 public class RuleChain:TestRule
 {
     private Queue<object> chain = new Queue<object>();

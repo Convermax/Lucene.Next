@@ -247,7 +247,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 }
 
                 maxSegmentName = Math.Max(maxSegmentName, LongUtils.ToInt64(segmentName.Substring(1), Character.MaxRadix));
-                long? curGen = maxPerSegmentGen.GetValueOrDefault(segmentName, null);
+                long? curGen = maxPerSegmentGen.GetValueOrDefaultNullable(segmentName, null);
                 if (curGen == null)
                 {
                     curGen = 0L;

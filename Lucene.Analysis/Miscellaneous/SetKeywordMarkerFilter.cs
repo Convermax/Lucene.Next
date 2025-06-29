@@ -40,6 +40,6 @@ public sealed class SetKeywordMarkerFilter : KeywordMarkerFilter
 
     protected override bool IsKeyword()
     {
-        return keywordSet.Contains(termAtt.Buffer(), 0, termAtt.Length);
+        return keywordSet.Contains(termAtt.Buffer, 0, termAtt.Length);
     }
 }

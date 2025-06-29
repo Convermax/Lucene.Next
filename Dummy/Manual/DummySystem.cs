@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
-namespace System;
+namespace J2N;
 
 public class DummySystem
 {

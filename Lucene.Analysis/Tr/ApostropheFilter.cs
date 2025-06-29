@@ -34,7 +34,7 @@ public sealed class ApostropheFilter : TokenFilter
     {
         if (!input.IncrementToken())
             return false;
-        char[] buffer = termAtt.Buffer();
+        char[] buffer = termAtt.Buffer;
         int length = termAtt.Length;
         for (int i = 0; i < length; i++)
             if (buffer[i] == '\'' || buffer[i] == '’')

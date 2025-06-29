@@ -1,6 +1,6 @@
 
 
-namespace System;
+namespace J2N;
 public class Manifest
 {
     public Manifest(Stream @is)

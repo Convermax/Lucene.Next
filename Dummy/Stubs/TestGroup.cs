@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class TestGroup:Attribute
 {
     public TestGroup(bool enabled, string? sysProperty = null)

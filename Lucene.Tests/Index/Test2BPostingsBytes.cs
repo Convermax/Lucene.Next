@@ -137,7 +137,7 @@ public class Test2BPostingsBytes : LuceneTestCase
             if (index < n)
             {
                 ClearAttributes();
-                termAtt.Buffer()[0] = 'a';
+                termAtt.                Buffer[0] = 'a';
                 termAtt.SetLength(1);
                 index++;
                 return true;

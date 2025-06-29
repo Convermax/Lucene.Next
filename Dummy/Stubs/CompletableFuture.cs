@@ -1,4 +1,4 @@
-namespace System;
+namespace J2N;
 public class CompletableFuture<T1>:Future<T1>
 {
     TaskCompletionSource<T1> tcs = new TaskCompletionSource<T1>();

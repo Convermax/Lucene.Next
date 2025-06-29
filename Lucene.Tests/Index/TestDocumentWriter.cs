@@ -67,11 +67,11 @@ public class TestDocumentWriter : LuceneTestCase
         IndexableField[] fields = doc.GetFields("textField2");
         AssertTrue(fields != null && fields.Length == 1);
         AssertTrue(fields[0].StringValue().Equals(DocHelper.FIELD_2_TEXT));
-        AssertTrue(fields[0].FieldType().StoreTermVectors());
+        AssertTrue(fields[0].FieldType().StoreTermVectors);
         fields = doc.GetFields("textField1");
         AssertTrue(fields != null && fields.Length == 1);
         AssertTrue(fields[0].StringValue().Equals(DocHelper.FIELD_1_TEXT));
-        AssertFalse(fields[0].FieldType().StoreTermVectors());
+        AssertFalse(fields[0].FieldType().StoreTermVectors);
         fields = doc.GetFields("keyField");
         AssertTrue(fields != null && fields.Length == 1);
         AssertTrue(fields[0].StringValue().Equals(DocHelper.KEYWORD_TEXT));
@@ -171,9 +171,9 @@ public class TestDocumentWriter : LuceneTestCase
             bool hasNext = input.IncrementToken();
             if (!hasNext)
                 return false;
-            if (Character.IsDigit(termAtt.Buffer()[0]))
+            if (Character.IsDigit(termAtt.Buffer[0]))
             {
-                posIncrAtt.SetPositionIncrement(termAtt.Buffer()[0] - '0');
+                posIncrAtt.SetPositionIncrement(termAtt.Buffer[0] - '0');
             }
 
             if (first)
@@ -592,7 +592,7 @@ public class TestDocumentWriter : LuceneTestCase
                     AssertEquals(DocIdSetIterator.NO_MORE_DOCS, pe.NextDoc());
                 }
 
-                if (ft.StoreTermVectors())
+                if (ft.StoreTermVectors)
                 {
                     Terms tvTerms = leafReader.TermVectors()[0].Terms("field");
                     AssertEquals(1, tvTerms.GetSumDocFreq());

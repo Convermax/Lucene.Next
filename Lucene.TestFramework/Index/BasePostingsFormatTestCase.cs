@@ -547,7 +547,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                 {
                     if (addOnSecondPass == false)
                     {
-                        TermFreqs? tf = termFreqs.GetValueOrDefault(termString);
+                        TermFreqs? tf = termFreqs.GetValueOrDefaultNullable(termString);
                         if (tf == null)
                         {
                             tf = new TermFreqs();
@@ -1626,7 +1626,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                     IndexableField body = doc.GetField("body");
                     AssertNotNull(body);
                     AssertNotNull(body.StringValue());
-                    AssertNotEquals(IndexOptions.NONE, body.FieldType().IndexOptions());
+                    AssertNotEquals(IndexOptions.NONE, body.FieldType().IndexOptions);
                     body = new TextField("body", body.StringValue(),Field.Store.NO);
                     w.AddDocument(Collections.SingletonList(body));
                 }

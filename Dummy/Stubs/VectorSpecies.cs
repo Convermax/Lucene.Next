@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class VectorSpecies<T1>: VectorSpecies
 {
     public int Length { get; set; }

@@ -1,3 +1,3 @@
 
-namespace System;
+namespace J2N;
 public delegate void Runnable();

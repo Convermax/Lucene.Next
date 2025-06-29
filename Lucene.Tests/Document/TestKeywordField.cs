@@ -37,7 +37,7 @@ public class TestKeywordField : LuceneTestCase
         {
             AssertEquals(NewBytesRef("value"), field.BinaryValue());
             AssertNull(field.StringValue());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals(NewBytesRef("value"), field.StoredValue().GetBinaryValue());
             }
@@ -49,7 +49,7 @@ public class TestKeywordField : LuceneTestCase
             field.SetBytesValue(NewBytesRef("value2"));
             AssertEquals(NewBytesRef("value2"), field.BinaryValue());
             AssertNull(field.StringValue());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals(NewBytesRef("value2"), field.StoredValue().GetBinaryValue());
             }
@@ -71,7 +71,7 @@ public class TestKeywordField : LuceneTestCase
         {
             AssertEquals("value", field.StringValue());
             AssertEquals(NewBytesRef("value"), field.BinaryValue());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals("value", field.StoredValue().GetStringValue());
             }
@@ -83,7 +83,7 @@ public class TestKeywordField : LuceneTestCase
             field.SetStringValue("value2");
             AssertEquals("value2", field.StringValue());
             AssertEquals(NewBytesRef("value2"), field.BinaryValue());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals("value2", field.StoredValue().GetStringValue());
             }

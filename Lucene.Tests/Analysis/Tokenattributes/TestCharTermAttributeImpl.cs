@@ -32,7 +32,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         for (int i = 0; i < 2000; i++)
         {
             t.ResizeBuffer(i);
-            AssertTrue(i <= t.Buffer().Length);
+            AssertTrue(i <= t.Buffer.Length);
             AssertEquals("hello", t.ToString());
         }
     }
@@ -110,10 +110,10 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         CharTermAttributeImpl t = new CharTermAttributeImpl();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
-        char[] buf = t.Buffer();
+        char[] buf = t.Buffer;
         CharTermAttributeImpl copy = AssertCloneIsEqual(t);
         AssertEquals(t.ToString(), copy.ToString());
-        AssertNotSame(buf, copy.Buffer());
+        AssertNotSame(buf, copy.Buffer);
     }
 
     public virtual void TestEquals()
@@ -141,10 +141,10 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         t = new CharTermAttributeImpl();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
-        char[] buf = t.Buffer();
+        char[] buf = t.Buffer;
         copy = AssertCopyIsEqual(t);
         AssertEquals(t.ToString(), copy.ToString());
-        AssertNotSame(buf, copy.Buffer());
+        AssertNotSame(buf, copy.Buffer);
     }
 
     public virtual void TestAttributeReflection()

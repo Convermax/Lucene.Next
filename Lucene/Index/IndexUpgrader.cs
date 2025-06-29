@@ -43,10 +43,10 @@ public sealed class IndexUpgrader
     /// <summary>
     /// Main method to run {code IndexUpgrader} from the command-line.
     /// </summary>
-    public static void Main(string[] args)
-    {
-        ParseArgs(args).Upgrade();
-    }
+    //public static void DoMain(string[] args)
+    //{
+    //    ParseArgs(args).Upgrade();
+    //}
 
     /// <summary>
     /// Parse arguments.

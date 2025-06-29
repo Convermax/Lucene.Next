@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 
-namespace System;
+namespace J2N;
 public class ProcessBuilder
 {
     public ProcessBuilder(IList<string> args)

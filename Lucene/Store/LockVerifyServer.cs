@@ -162,16 +162,16 @@ public class LockVerifyServer
         }
     }
 
-    public static void Main(string[] args)
-    {
-        if (args.Length != 2)
-        {
-            DummySystem.@out.Println("Usage: java lucene.store.LockVerifyServer bindToIp clients\n");
-            System.Exit(1);
-        }
+    //public static void DoMain(string[] args)
+    //{
+    //    if (args.Length != 2)
+    //    {
+    //        DummySystem.@out.Println("Usage: java lucene.store.LockVerifyServer bindToIp clients\n");
+    //        System.Exit(1);
+    //    }
 
-        Run(args[0], int.Parse(args[1]), ((_) =>
-        {
-        }));
-    }
+    //    Run(args[0], int.Parse(args[1]), ((addr) =>
+    //    {
+    //    }));
+    //}
 }

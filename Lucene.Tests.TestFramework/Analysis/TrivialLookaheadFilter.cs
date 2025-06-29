@@ -97,7 +97,7 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
         {
             if (PeekToken())
             {
-                string term = new string (termAtt.Buffer(), 0, termAtt.Length);
+                string term = new string (termAtt.Buffer, 0, termAtt.Length);
                 facts.Add(term + "-huh?");
                 if (".".Equals(term))
                 {

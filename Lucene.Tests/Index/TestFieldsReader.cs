@@ -39,7 +39,7 @@ public class TestFieldsReader : LuceneTestCase
         foreach (IndexableField field in testDoc.GetFields())
         {
             IndexableFieldType ift = field.FieldType();
-            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms(), false, ift.IndexOptions(), ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms, false, ift.IndexOptions, ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
         }
 
         dir = NewDirectory();
@@ -69,19 +69,19 @@ public class TestFieldsReader : LuceneTestCase
         AssertTrue(doc.GetField(DocHelper.TEXT_FIELD_1_KEY) != null);
         Lucene.Document.Field field = (Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
         AssertTrue(field != null);
-        AssertTrue(field.FieldType().StoreTermVectors());
-        AssertFalse(field.FieldType().OmitNorms());
-        AssertTrue(field.FieldType().IndexOptions() == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        AssertTrue(field.FieldType().StoreTermVectors);
+        AssertFalse(field.FieldType().OmitNorms);
+        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         field = (Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
         AssertTrue(field != null);
-        AssertFalse(field.FieldType().StoreTermVectors());
-        AssertTrue(field.FieldType().OmitNorms());
-        AssertTrue(field.FieldType().IndexOptions() == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        AssertFalse(field.FieldType().StoreTermVectors);
+        AssertTrue(field.FieldType().OmitNorms);
+        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         field = (Lucene.Document.Field)(doc.GetField(DocHelper.NO_TF_KEY));
         AssertTrue(field != null);
-        AssertFalse(field.FieldType().StoreTermVectors());
-        AssertFalse(field.FieldType().OmitNorms());
-        AssertTrue(field.FieldType().IndexOptions() == IndexOptions.DOCS);
+        AssertFalse(field.FieldType().StoreTermVectors);
+        AssertFalse(field.FieldType().OmitNorms);
+        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS);
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(DocHelper.TEXT_FIELD_3_KEY);
         reader.StoredFields().Document(0, visitor);
         IList<IndexableField> fields = visitor.GetDocument().GetFields();

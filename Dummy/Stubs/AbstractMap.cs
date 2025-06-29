@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 
-namespace System;
+namespace J2N;
 public abstract class AbstractMap<T1, T2> : IReadOnlyDictionary<T1, T2>
 {
     public abstract IEnumerable<T1> Keys { get; }

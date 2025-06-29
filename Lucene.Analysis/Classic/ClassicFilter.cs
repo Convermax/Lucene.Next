@@ -52,7 +52,7 @@ public class ClassicFilter : TokenFilter
             return false;
         }
 
-        char[] buffer = termAtt.Buffer();
+        char[] buffer = termAtt.Buffer;
         int bufferLength = termAtt.Length;
         string type = typeAtt.Type();
         // remove 's

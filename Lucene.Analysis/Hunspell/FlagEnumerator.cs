@@ -40,7 +40,7 @@ internal class FlagEnumerator
             throw new ArgumentException("Too many flags: " + key);
         }
 
-        int? existing = indices.GetValueOrDefault(key);
+        int? existing = indices.GetValueOrDefaultNullable(key);
         if (existing != null)
         {
             return existing.Value;

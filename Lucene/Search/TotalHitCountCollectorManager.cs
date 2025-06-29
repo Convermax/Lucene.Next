@@ -105,7 +105,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
 
         public override LeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            Future<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefault(context.Id());
+            Future<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefaultNullable(context.Id());
             if (earlyTerminated == null)
             {
                 CompletableFuture<bool> firstEarlyTerminated = new CompletableFuture<bool>();

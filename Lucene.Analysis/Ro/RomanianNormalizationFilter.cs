@@ -35,7 +35,7 @@ public sealed class RomanianNormalizationFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            int newlen = normalizer.Normalize(termAtt.Buffer(), termAtt.Length);
+            int newlen = normalizer.Normalize(termAtt.Buffer, termAtt.Length);
             termAtt.SetLength(newlen);
             return true;
         }

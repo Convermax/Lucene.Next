@@ -1,8 +1,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
-using Xunit.Internal;
 
-namespace System;
+namespace J2N;
 public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
 {
     public int Count => Size();

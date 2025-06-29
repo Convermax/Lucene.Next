@@ -160,9 +160,9 @@ public class TestSegmentReader : LuceneTestCase
         for (int i = 0; i < DocHelper.fields.Length; i++)
         {
             IndexableField f = DocHelper.fields[i];
-            if (f.FieldType().IndexOptions() != IndexOptions.NONE)
+            if (f.FieldType().IndexOptions != IndexOptions.NONE)
             {
-                AssertEquals(reader.GetNormValues(f.Name()) != null, !f.FieldType().OmitNorms());
+                AssertEquals(reader.GetNormValues(f.Name()) != null, !f.FieldType().OmitNorms);
                 AssertEquals(reader.GetNormValues(f.Name()) != null, !DocHelper.noNorms.ContainsKey(f.Name()));
                 if (reader.GetNormValues(f.Name()) == null)
                 {

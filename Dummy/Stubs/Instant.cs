@@ -1,7 +1,7 @@
 
 using J2N;
 
-namespace System;
+namespace J2N;
 public class Instant
 {
     private DateTime now;

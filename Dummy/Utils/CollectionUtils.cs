@@ -1,4 +1,5 @@
-﻿using J2N.Collections.Generic;
+﻿using J2N;
+using J2N.Collections.Generic;
 using J2N.IO;
 using J2N.Text;
 using Nito.Collections;
@@ -9,7 +10,6 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using Xunit.Internal;
 
 namespace System.Collections.Generic;
 
@@ -74,7 +74,7 @@ public static class CollectionUtils
     public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK,TV,TV> remap)
         where TV: class
     {
-        var existingValue = dic.GetValueOrDefault(key);
+        var existingValue = dic.GetValueOrDefaultNullable(key);
         var val = remap(key, existingValue);
         if(val is null)
         {
@@ -89,7 +89,7 @@ public static class CollectionUtils
     public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV> remap, TV dummy = default)
         where TV : struct
     {
-        var existingValue = dic.GetValueOrDefault(key, null);
+        var existingValue = dic.GetValueOrDefaultNullable(key, null);
         var val = remap(key, existingValue);
         dic[key] = val;
         return val;
@@ -97,7 +97,7 @@ public static class CollectionUtils
     public static TV? Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV?> remap)
         where TV : struct
     {
-        var existingValue = dic.GetValueOrDefault(key, null);
+        var existingValue = dic.GetValueOrDefaultNullable(key, null);
         var val = remap(key, existingValue);
         if (val is null)
         {
@@ -134,7 +134,13 @@ public static class CollectionUtils
     }
     public static TV ComputeIfAbsent<TK, TV>(this Dictionary<TK, TV> dic,TK key, Func<TK, TV> func)
     {
-        return dic.AddOrGet(key,()=> func(key));
+        if(dic.TryGetValue(key, out var val))
+        {
+            return val;
+        }
+        var res = func(key);
+        dic[key] = res;
+        return res;
     }
     public static TV ComputeIfAbsent<TK, TV>(this ConcurrentDictionary<TK, TV> dic, TK key, Func<TK, TV> func)
     {
@@ -464,7 +470,7 @@ public static class CollectionUtils
         dic.AddAll(kvs);
         return dic;
     }
-    public static TV GetValueOrDefault<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV def = default)
+    public static TV GetValueOrDefaultNullable<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV def = default)
         where TV : class
     {
         if (dic.TryGetValue(key, out var value))
@@ -473,7 +479,7 @@ public static class CollectionUtils
         }
         return def;
     }
-    public static Nullable<TV> GetValueOrDefault<TK, TV>(this IReadOnlyDictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
+    public static Nullable<TV> GetValueOrDefaultNullable<TK, TV>(this IReadOnlyDictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
         where TV: struct
     {
         if(dic.TryGetValue(key, out var value))
@@ -482,7 +488,7 @@ public static class CollectionUtils
         }
         return def;
     }
-    public static Nullable<TV> GetValueOrDefault<TK, TV>(this IDictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
+    public static Nullable<TV> GetValueOrDefaultNullable<TK, TV>(this IDictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
         where TV : struct
     {
         if (dic.TryGetValue(key, out var value))
@@ -491,7 +497,7 @@ public static class CollectionUtils
         }
         return def;
     }
-    public static Nullable<TV> GetValueOrDefault<TK, TV>(this Dictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
+    public static Nullable<TV> GetValueOrDefaultNullable<TK, TV>(this Dictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
         where TV : struct
     {
         if (dic.TryGetValue(key, out var value))

@@ -280,7 +280,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
                 }
 
                 int termLength = termAttribute.Length;
-                char[] termBuffer = termAttribute.Buffer();
+                char[] termBuffer = termAttribute.Buffer;
                 accumPosInc += posIncAttribute.GetPositionIncrement();
                 // iterate & cache all word parts up front:
                 iterator.SetText(termBuffer, termLength);
@@ -470,7 +470,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
             savedTermBuffer = new char[ArrayUtil.Oversize(savedTermLength, sizeof(char))];
         }
 
-        Array.Copy(termAttribute.Buffer(), 0, savedTermBuffer, 0, savedTermLength);
+        Array.Copy(termAttribute.Buffer, 0, savedTermBuffer, 0, savedTermLength);
     }
 
     /// <summary>

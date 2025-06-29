@@ -180,7 +180,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
                     pendingChars = ArrayUtil.Grow(pendingChars, count);
                 }
 
-                Array.Copy(termAtt.Buffer(), tokenUpto - count, pendingChars, 0, count);
+                Array.Copy(termAtt.Buffer, tokenUpto - count, pendingChars, 0, count);
                 pendingLimit = count;
             }
         }
@@ -197,7 +197,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
 
     private void AppendToToken(char ch)
     {
-        char[] buffer = termAtt.Buffer();
+        char[] buffer = termAtt.Buffer;
         if (tokenUpto == buffer.Length)
         {
             buffer = termAtt.ResizeBuffer(tokenUpto + 1);

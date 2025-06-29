@@ -2,7 +2,7 @@
 using J2N.IO;
 using System.Buffers.Binary;
 
-namespace System;
+namespace J2N;
 public class VarHandle
 {
     private Type type;

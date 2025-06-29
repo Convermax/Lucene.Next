@@ -1,4 +1,4 @@
-namespace System;
+namespace J2N;
 public class ServiceConfigurationError : Exception
 {
     public ServiceConfigurationError(string? message) : base(message)

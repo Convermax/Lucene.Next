@@ -45,10 +45,10 @@ public class TestToken : LuceneTestCase
         t.SetOffset(0, 5);
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
-        char[] buf = t.Buffer();
+        char[] buf = t.Buffer;
         Token copy = AssertCloneIsEqual(t);
         AssertEquals(t.ToString(), copy.ToString());
-        AssertNotSame(buf, copy.Buffer());
+        AssertNotSame(buf, copy.Buffer);
         BytesRef pl = new BytesRef(new byte[] { 1, 2, 3, 4 });
         t.SetPayload(pl);
         copy = AssertCloneIsEqual(t);
@@ -66,10 +66,10 @@ public class TestToken : LuceneTestCase
         t.SetOffset(0, 5);
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
-        char[] buf = t.Buffer();
+        char[] buf = t.Buffer;
         copy = AssertCopyIsEqual(t);
         AssertEquals(t.ToString(), copy.ToString());
-        AssertNotSame(buf, copy.Buffer());
+        AssertNotSame(buf, copy.Buffer);
         BytesRef pl = new BytesRef(new byte[] { 1, 2, 3, 4 });
         t.SetPayload(pl);
         copy = AssertCopyIsEqual(t);

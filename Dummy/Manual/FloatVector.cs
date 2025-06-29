@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class FloatVector
 {
     public static VectorSpecies<float> SPECIES_PREFERRED { get; set; }

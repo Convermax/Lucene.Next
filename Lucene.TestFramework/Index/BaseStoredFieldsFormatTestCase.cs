@@ -315,8 +315,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         IndexReader r = MaybeWrapWithMergingReader(w.GetReader());
         StoredFields storedFields = r.StoredFields();
         w.Dispose();
-        AssertEquals(IndexOptions.NONE, storedFields.Document(0).GetField("field").FieldType().IndexOptions());
-        AssertNotNull(storedFields.Document(0).GetField("field2").FieldType().IndexOptions());
+        AssertEquals(IndexOptions.NONE, storedFields.Document(0).GetField("field").FieldType().IndexOptions);
+        AssertNotNull(storedFields.Document(0).GetField("field2").FieldType().IndexOptions);
         r.Dispose();
         dir.Dispose();
     }
@@ -1024,7 +1024,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);
                         AssertEquals(1, hits.totalHits.value);
-                        IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter(((f) => f.FieldType().Stored())).ToList();
+                        IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter(((f) => f.FieldType().IsStored)).ToList();
                         Lucene.Document.Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
                         AssertEquals(expectedFields.Count, actualDoc.GetFields().Count);
                         foreach (IndexableField expectedField in expectedFields)
@@ -1122,7 +1122,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     Lucene.Document.Document storedDoc = new Lucene.Document.Document();
                     foreach (IndexableField field in doc.GetFields())
                     {
-                        if (field.FieldType().Stored())
+                        if (field.FieldType().IsStored)
                         {
                             IndexableField storedField = field;
                             if (field.StringValue() != null)

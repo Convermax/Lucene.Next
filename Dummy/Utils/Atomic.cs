@@ -4,9 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Xunit.Runner.InProc.SystemConsole.TestingPlatform;
 
-namespace System;
+namespace J2N;
 
 public static class AtomicUtils
 {

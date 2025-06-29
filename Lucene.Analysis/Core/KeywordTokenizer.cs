@@ -72,7 +72,7 @@ public sealed class KeywordTokenizer : Tokenizer
             ClearAttributes();
             done = true;
             int upto = 0;
-            char[] buffer = termAtt.Buffer();
+            char[] buffer = termAtt.Buffer;
             while (true)
             {
                 int length = input.Read(buffer, upto, buffer.Length - upto);

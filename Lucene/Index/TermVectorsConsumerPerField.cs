@@ -114,7 +114,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     {
         base.Start(field, first);
         termFreqAtt = fieldState.termFreqAttribute;
-        if (!(field.FieldType().IndexOptions() != IndexOptions.NONE))
+        if (!(field.FieldType().IndexOptions != IndexOptions.NONE))
             Trace.Fail("field.FieldType().IndexOptions()!=IndexOptions.NONE");
         if (first)
         {
@@ -128,10 +128,10 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
 
             ReinitHash();
             hasPayloads = false;
-            doVectors = field.FieldType().StoreTermVectors();
+            doVectors = field.FieldType().StoreTermVectors;
             if (doVectors)
             {
-                doVectorPositions = field.FieldType().StoreTermVectorPositions();
+                doVectorPositions = field.FieldType().StoreTermVectorPositions;
                 // Somewhat confusingly, unlike postings, you are
                 // allowed to index TV offsets without TV positions:
                 doVectorOffsets = field.FieldType().StoreTermVectorOffsets();
@@ -156,7 +156,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
                     throw new ArgumentException("cannot index term vector offsets when term vectors are not indexed (field=\"" + field.Name() + "\")");
                 }
 
-                if (field.FieldType().StoreTermVectorPositions())
+                if (field.FieldType().StoreTermVectorPositions)
                 {
                     throw new ArgumentException("cannot index term vector positions when term vectors are not indexed (field=\"" + field.Name() + "\")");
                 }
@@ -169,12 +169,12 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         }
         else
         {
-            if (doVectors != field.FieldType().StoreTermVectors())
+            if (doVectors != field.FieldType().StoreTermVectors)
             {
                 throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectors changed for field=\"" + field.Name() + "\")");
             }
 
-            if (doVectorPositions != field.FieldType().StoreTermVectorPositions())
+            if (doVectorPositions != field.FieldType().StoreTermVectorPositions)
             {
                 throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectorPositions changed for field=\"" + field.Name() + "\")");
             }

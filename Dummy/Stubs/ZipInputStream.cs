@@ -1,5 +1,5 @@
 
-namespace System;
+namespace J2N;
 public class ZipInputStream : Stream, IDisposable
 {
     public ZipInputStream(Stream @in)

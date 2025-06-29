@@ -100,23 +100,23 @@ public class DocHelper
         {
             IndexableField f = fields[i];
             Add(all, f);
-            if (f.FieldType().IndexOptions() != IndexOptions.NONE)
+            if (f.FieldType().IndexOptions != IndexOptions.NONE)
                 Add(indexed, f);
             else
                 Add(unindexed, f);
-            if (f.FieldType().StoreTermVectors())
+            if (f.FieldType().StoreTermVectors)
                 Add(termvector, f);
-            if (f.FieldType().IndexOptions() != IndexOptions.NONE && !f.FieldType().StoreTermVectors())
+            if (f.FieldType().IndexOptions != IndexOptions.NONE && !f.FieldType().StoreTermVectors)
                 Add(notermvector, f);
-            if (f.FieldType().Stored())
+            if (f.FieldType().IsStored)
                 Add(stored, f);
             else
                 Add(unstored, f);
-            if (f.FieldType().IndexOptions() == IndexOptions.DOCS)
+            if (f.FieldType().IndexOptions == IndexOptions.DOCS)
                 Add(noTf, f);
-            if (f.FieldType().OmitNorms())
+            if (f.FieldType().OmitNorms)
                 Add(noNorms, f);
-            if (f.FieldType().IndexOptions() == IndexOptions.DOCS)
+            if (f.FieldType().IndexOptions == IndexOptions.DOCS)
                 Add(noTf, f);
         }
         nameValues = new Dictionary<string, object>();

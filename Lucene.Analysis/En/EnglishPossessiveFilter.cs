@@ -37,7 +37,7 @@ public sealed class EnglishPossessiveFilter : TokenFilter
             return false;
         }
 
-        char[] buffer = termAtt.Buffer();
+        char[] buffer = termAtt.Buffer;
         int bufferLength = termAtt.Length;
         if (bufferLength >= 2 && (buffer[bufferLength - 2] == '\'' || buffer[bufferLength - 2] == '’' || buffer[bufferLength - 2] == '＇') && (buffer[bufferLength - 1] == 's' || buffer[bufferLength - 1] == 'S'))
         {

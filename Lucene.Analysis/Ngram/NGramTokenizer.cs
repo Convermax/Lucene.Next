@@ -154,7 +154,7 @@ public class NGramTokenizer : Tokenizer
                 continue;
             }
 
-            int length = CharacterUtils.ToChars(buffer, bufferStart, gramSize, termAtt.Buffer(), 0);
+            int length = CharacterUtils.ToChars(buffer, bufferStart, gramSize, termAtt.Buffer, 0);
             termAtt.SetLength(length);
             posIncAtt.SetPositionIncrement(1);
             posLenAtt.SetPositionLength(1);

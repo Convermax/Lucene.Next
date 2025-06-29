@@ -862,7 +862,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            int? v = openFiles.GetValueOrDefault(name);
+            int? v = openFiles.GetValueOrDefaultNullable(name);
             if (v != null)
             {
                 v = v.IntValue() + 1;

@@ -89,12 +89,12 @@ public class Field : IndexableField
             throw new NullReferenceException("reader must not be null");
         }
 
-        if (type.Stored())
+        if (type.IsStored)
         {
             throw new ArgumentException("fields with a Reader value cannot be stored");
         }
 
-        if (type.IndexOptions() != IndexOptions.NONE && !type.Tokenized())
+        if (type.IndexOptions != IndexOptions.NONE && !type.IsTokenized)
         {
             throw new ArgumentException("non-tokenized fields must use String values");
         }
@@ -125,12 +125,12 @@ public class Field : IndexableField
             throw new NullReferenceException("tokenStream must not be null");
         }
 
-        if (type.IndexOptions() == IndexOptions.NONE || !type.Tokenized())
+        if (type.IndexOptions == IndexOptions.NONE || !type.IsTokenized)
         {
             throw new ArgumentException("TokenStream fields must be indexed and tokenized");
         }
 
-        if (type.Stored())
+        if (type.IsStored)
         {
             throw new ArgumentException("TokenStream fields cannot be stored");
         }
@@ -205,12 +205,12 @@ public class Field : IndexableField
             throw new ArgumentException("It doesn't make sense to index offsets on binary fields");
         }
 
-        if (type.IndexOptions() != IndexOptions.NONE && type.Tokenized())
+        if (type.IndexOptions != IndexOptions.NONE && type.IsTokenized)
         {
             throw new ArgumentException("cannot set a BytesRef value on a tokenized field");
         }
 
-        if (type.IndexOptions() == IndexOptions.NONE && type.PointDimensionCount() == 0 && type.DocValuesType() == DocValuesType.NONE && type.Stored() == false)
+        if (type.IndexOptions == IndexOptions.NONE && type.PointDimensionCount() == 0 && type.DocValuesType() == DocValuesType.NONE && type.IsStored == false)
         {
             throw new ArgumentException("it doesn't make sense to have a field that is neither indexed, nor doc-valued, nor stored");
         }
@@ -247,7 +247,7 @@ public class Field : IndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.Stored() == false && type.IndexOptions() == IndexOptions.NONE)
+        if (type.IsStored == false && type.IndexOptions == IndexOptions.NONE)
         {
             throw new ArgumentException("it doesn't make sense to have a field that is neither indexed nor stored");
         }
@@ -274,7 +274,7 @@ public class Field : IndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.Stored() == false && type.IndexOptions() == IndexOptions.NONE)
+        if (type.IsStored == false && type.IndexOptions == IndexOptions.NONE)
         {
             throw new ArgumentException("it doesn't make sense to have a field that is neither indexed nor stored");
         }
@@ -580,13 +580,13 @@ public class Field : IndexableField
 
     public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
     {
-        if (FieldType().IndexOptions() == IndexOptions.NONE)
+        if (FieldType().IndexOptions == IndexOptions.NONE)
         {
             // Not indexed
             return null;
         }
 
-        if (!FieldType().Tokenized())
+        if (!FieldType().IsTokenized)
         {
             if (StringValue() != null)
             {
@@ -756,7 +756,7 @@ public class Field : IndexableField
 
     public virtual StoredValue StoredValue()
     {
-        if (FieldType().Stored() == false)
+        if (FieldType().IsStored == false)
         {
             return null;
         }

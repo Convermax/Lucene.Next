@@ -1,6 +1,6 @@
 
 
-namespace System;
+namespace J2N;
 public abstract class FileSystem : IDisposable
 {
     public abstract void Dispose();

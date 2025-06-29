@@ -33,6 +33,7 @@ public abstract class CharTokenizer : Tokenizer
     /// </summary>
     public CharTokenizer()
     {
+        Init();
         this.maxTokenLen = DEFAULT_MAX_WORD_LEN;
     }
 
@@ -54,15 +55,19 @@ public abstract class CharTokenizer : Tokenizer
     /// <exception cref = "IllegalArgumentException">if maxTokenLen is invalid.</exception>
     public CharTokenizer(AttributeFactory factory, int maxTokenLen) : base(factory)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        ioBuffer = CharacterUtils.NewCharacterBuffer(IO_BUFFER_SIZE);
+        Init();
         if (maxTokenLen > MAX_TOKEN_LENGTH_LIMIT || maxTokenLen <= 0)
         {
             throw new ArgumentException("maxTokenLen must be greater than 0 and less than " + MAX_TOKEN_LENGTH_LIMIT + " passed: " + maxTokenLen);
         }
 
         this.maxTokenLen = maxTokenLen;
+    }
+
+    private void Init()
+    {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     /// <summary>
@@ -154,8 +159,8 @@ public abstract class CharTokenizer : Tokenizer
     public static readonly int DEFAULT_MAX_WORD_LEN = 255;
     private static readonly int IO_BUFFER_SIZE = 4096;
     private readonly int maxTokenLen;
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private CharTermAttribute termAtt;
+    private OffsetAttribute offsetAtt;
     private readonly CharacterBuffer ioBuffer = CharacterUtils.NewCharacterBuffer(IO_BUFFER_SIZE);
     /// <summary>
     /// Returns true iff a codepoint should be included in a token. This tokenizer generates as tokens
@@ -170,7 +175,7 @@ public abstract class CharTokenizer : Tokenizer
         // this variable is always initialized
         int start = -1;
         int end = -1;
-        char[] buffer = termAtt.Buffer();
+        char[] buffer = termAtt.Buffer;
         while (true)
         {
             if (bufferIndex >= dataLen)

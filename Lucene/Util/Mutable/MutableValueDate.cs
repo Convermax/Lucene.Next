@@ -24,7 +24,7 @@ public class MutableValueDate : MutableValueLong
 {
     public override object ToObject()
     {
-        return exists ? new Date(value) : null;
+        return exists ? value.AsMsDateTime() : null;
     }
 
     public override MutableValue Duplicate()

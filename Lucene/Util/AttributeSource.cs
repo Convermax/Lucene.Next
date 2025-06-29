@@ -254,6 +254,13 @@ public class AttributeSource
         return attClass.Cast<T>(attImpl);
     }
 
+
+    public T AddAttribute<T>()
+        where T : Lucene.Util.Attribute
+    {
+        return AddAttribute<T>(typeof(T));
+    }
+
     /// <summary>
     /// Returns true, iff this AttributeSource has any attributes
     /// </summary>

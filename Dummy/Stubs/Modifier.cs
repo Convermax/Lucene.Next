@@ -1,7 +1,7 @@
 
 using System.Reflection;
 
-namespace System;
+namespace J2N;
 public class Modifier
 {
     public static bool IsFinal(FieldInfo field)

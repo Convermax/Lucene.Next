@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace System;
+namespace J2N;
 
 //public struct SpecialNullable<T>: IEquatable<SpecialNullable<T>>
 //{

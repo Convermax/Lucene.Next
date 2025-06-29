@@ -1,4 +1,4 @@
-namespace System;
+namespace J2N;
 public class NumberFormatException : Exception
 {
     public NumberFormatException()

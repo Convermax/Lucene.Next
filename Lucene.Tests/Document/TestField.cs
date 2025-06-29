@@ -220,7 +220,7 @@ public class TestField : LuceneTestCase
             AssertEquals(6, field.NumericValue().IntValue());
             AssertEquals(6, NumericUtils.SortableBytesToInt(field.BinaryValue().bytes, 0));
             AssertEquals("IntField <foo:6>", field.ToString());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals(6, field.StoredValue().GetIntValue());
             }
@@ -254,7 +254,7 @@ public class TestField : LuceneTestCase
             AssertEquals(6L, field.NumericValue().LongValue());
             AssertEquals(6L, NumericUtils.SortableBytesToLong(field.BinaryValue().bytes, 0));
             AssertEquals("LongField <foo:6>", field.ToString());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals(6, field.StoredValue().GetLongValue());
             }
@@ -291,7 +291,7 @@ public class TestField : LuceneTestCase
             AssertEquals(-28.8F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0.0F);
             AssertEquals(-28.8F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
             AssertEquals("FloatField <foo:-28.8>", field.ToString());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals(-28.8F, field.StoredValue().GetFloatValue(), 0F);
             }
@@ -328,7 +328,7 @@ public class TestField : LuceneTestCase
             AssertEquals(-28.8, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0.0F);
             AssertEquals(-28.8, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
             AssertEquals("DoubleField <foo:-28.8>", field.ToString());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals(-28.8, field.StoredValue().GetDoubleValue(), 0D);
             }
@@ -455,7 +455,7 @@ public class TestField : LuceneTestCase
             field.SetStringValue("baz");
             TrySetTokenStreamValue(field);
             AssertEquals("baz", field.StringValue());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals("baz", field.StoredValue().GetStringValue());
             }
@@ -488,7 +488,7 @@ public class TestField : LuceneTestCase
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
             AssertEquals(new BytesRef("baz"), field.BinaryValue());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals(new BytesRef("baz"), field.StoredValue().GetBinaryValue());
             }
@@ -520,7 +520,7 @@ public class TestField : LuceneTestCase
             field.SetStringValue("baz");
             TrySetTokenStreamValue(field);
             AssertEquals("baz", field.StringValue());
-            if (field.FieldType().Stored())
+            if (field.FieldType().IsStored)
             {
                 AssertEquals("baz", field.StoredValue().GetStringValue());
             }

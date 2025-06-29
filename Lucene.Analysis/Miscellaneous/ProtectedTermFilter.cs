@@ -40,7 +40,7 @@ public class ProtectedTermFilter : ConditionalTokenFilter
 
     protected override bool ShouldFilter()
     {
-        bool b = protectedTerms.Contains(termAtt.Buffer(), 0, termAtt.Length);
+        bool b = protectedTerms.Contains(termAtt.Buffer, 0, termAtt.Length);
         return b == false;
     }
 }

@@ -47,7 +47,7 @@ public sealed class DelimitedTermFrequencyTokenFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            char[] buffer = termAtt.Buffer();
+            char[] buffer = termAtt.Buffer;
             int length = termAtt.Length;
             for (int i = 0; i < length; i++)
             {

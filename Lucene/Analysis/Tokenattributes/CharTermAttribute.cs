@@ -39,7 +39,8 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     /// 
     /// <p><b>NOTE</b>: The returned buffer may be larger than the valid {@link #length()}.
     /// </summary>
-    char[] Buffer();
+    char[] Buffer { get; }
+
     /// <summary>
     /// Grows the termBuffer to at least size newSize, preserving the existing content.
     /// </summary>
