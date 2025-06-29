@@ -37,7 +37,7 @@ public sealed class NepaliAnalyzer : StopwordAnalyzerBase
     /// <p>Default stopword list is from the Apache2 python project NLTK:
     /// https://github.com/nltk/nltk_data
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ne.stopwords.txt";
     private static readonly string STOPWORDS_COMMENT = "#";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.

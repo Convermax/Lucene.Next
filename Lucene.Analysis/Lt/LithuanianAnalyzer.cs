@@ -32,7 +32,7 @@ public sealed class LithuanianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Lithuanian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Lt.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>

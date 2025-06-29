@@ -30,7 +30,7 @@ public sealed class LatvianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Latvian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Lv.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>

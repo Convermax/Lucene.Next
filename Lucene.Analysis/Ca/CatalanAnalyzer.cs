@@ -33,7 +33,7 @@ public sealed class CatalanAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Catalan stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ca.stopwords.txt";
     private static readonly CharArraySet DEFAULT_ARTICLES = CharArraySet.UnmodifiableSet(new CharArraySet(DummyArrays.AsList("d", "l", "m", "n", "s", "t"), true));
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.

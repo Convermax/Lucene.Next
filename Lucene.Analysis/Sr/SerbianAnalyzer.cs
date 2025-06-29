@@ -32,7 +32,7 @@ public class SerbianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Serbian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Sr.stopwords.txt";
     /// <summary>
     /// The comment character in the stopwords file. All lines prefixed with this will be ignored.
     /// </summary>

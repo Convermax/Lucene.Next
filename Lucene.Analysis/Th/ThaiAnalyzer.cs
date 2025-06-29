@@ -28,7 +28,7 @@ public sealed class ThaiAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Thai stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Th.stopwords.txt";
     /// <summary>
     /// The comment character in the stopwords file. All lines prefixed with this will be ignored.
     /// </summary>

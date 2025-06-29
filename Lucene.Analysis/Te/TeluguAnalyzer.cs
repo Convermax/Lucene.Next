@@ -32,7 +32,7 @@ public sealed class TeluguAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Telugu stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Te.stopwords.txt";
     private static readonly string STOPWORDS_COMMENT = "#";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.

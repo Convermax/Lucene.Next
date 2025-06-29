@@ -32,7 +32,7 @@ public sealed class EstonianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Estonian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Et.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>

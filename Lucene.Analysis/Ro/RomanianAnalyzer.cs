@@ -32,7 +32,7 @@ public sealed class RomanianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Romanian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Ro.stopwords.txt";
     /// <summary>
     /// The comment character in the stopwords file. All lines prefixed with this will be ignored.
     /// </summary>

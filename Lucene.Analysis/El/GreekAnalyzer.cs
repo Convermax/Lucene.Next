@@ -28,7 +28,7 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Greek stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.El.stopwords.txt";
     /// <summary>
     /// Returns a set of default Greek-stopwords
     /// </summary>

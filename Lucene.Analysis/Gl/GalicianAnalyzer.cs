@@ -30,7 +30,7 @@ public sealed class GalicianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Galician stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Gl.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>

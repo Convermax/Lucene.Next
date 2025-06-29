@@ -18,6 +18,59 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Ar\stopwords.txt" />
+    <None Remove="Bg\stopwords.txt" />
+    <None Remove="Bn\stopwords.txt" />
+    <None Remove="Br\stopwords.txt" />
+    <None Remove="Ca\stopwords.txt" />
+    <None Remove="Cjk\stopwords.txt" />
+    <None Remove="Ckb\stopwords.txt" />
+    <None Remove="Cz\stopwords.txt" />
+    <None Remove="Et\stopwords.txt" />
+    <None Remove="Eu\stopwords.txt" />
+    <None Remove="Fa\stopwords.txt" />
+    <None Remove="Gl\stopwords.txt" />
+    <None Remove="Hi\stopwords.txt" />
+    <None Remove="Hy\stopwords.txt" />
+    <None Remove="Id\stopwords.txt" />
+    <None Remove="Lt\stopwords.txt" />
+    <None Remove="Lv\stopwords.txt" />
+    <None Remove="Ne\stopwords.txt" />
+    <None Remove="Ro\stopwords.txt" />
+    <None Remove="Sr\stopwords.txt" />
+    <None Remove="Ta\stopwords.txt" />
+    <None Remove="Te\stopwords.txt" />
+    <None Remove="Th\stopwords.txt" />
+    <None Remove="Tr\stopwords.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Ar\stopwords.txt" />
+    <EmbeddedResource Include="Bg\stopwords.txt" />
+    <EmbeddedResource Include="Br\stopwords.txt" />
+    <EmbeddedResource Include="Ca\stopwords.txt" />
+    <EmbeddedResource Include="Cjk\stopwords.txt" />
+    <EmbeddedResource Include="Ckb\stopwords.txt" />
+    <EmbeddedResource Include="Cz\stopwords.txt" />
+    <EmbeddedResource Include="Et\stopwords.txt" />
+    <EmbeddedResource Include="Eu\stopwords.txt" />
+    <EmbeddedResource Include="Fa\stopwords.txt" />
+    <EmbeddedResource Include="Gl\stopwords.txt" />
+    <EmbeddedResource Include="Hi\stopwords.txt" />
+    <EmbeddedResource Include="Hy\stopwords.txt" />
+    <EmbeddedResource Include="Id\stopwords.txt" />
+    <EmbeddedResource Include="Lt\stopwords.txt" />
+    <EmbeddedResource Include="Lv\stopwords.txt" />
+    <EmbeddedResource Include="Ne\stopwords.txt" />
+    <EmbeddedResource Include="Ro\stopwords.txt" />
+    <EmbeddedResource Include="Sr\stopwords.txt" />
+    <EmbeddedResource Include="Ta\stopwords.txt" />
+    <EmbeddedResource Include="Te\stopwords.txt" />
+    <EmbeddedResource Include="Th\stopwords.txt" />
+    <EmbeddedResource Include="Tr\stopwords.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="Compound\HyphenationCompoundWordTokenFilter.cs" />
     <None Include="Compound\HyphenationCompoundWordTokenFilterFactory.cs" />
     <None Include="Compound\Hyphenation\HyphenationTree.cs" />
@@ -34,5 +87,9 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="Lucene.Tests.Analysis" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="Bn\stopwords.txt" />
 	</ItemGroup>
 </Project>

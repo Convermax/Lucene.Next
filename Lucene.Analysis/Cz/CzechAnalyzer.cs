@@ -29,7 +29,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Czech stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Cz.stopwords.txt";
     /// <summary>
     /// Returns a set of default Czech-stopwords
     /// </summary>

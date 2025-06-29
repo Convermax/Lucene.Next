@@ -29,7 +29,7 @@ public sealed class IndonesianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// File containing default Indonesian stopwords.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Id.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>

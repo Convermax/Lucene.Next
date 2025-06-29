@@ -35,7 +35,7 @@ public sealed class BengaliAnalyzer : StopwordAnalyzerBase
     /// <p>Default stopword list is from http://members.unine.ch/jacques.savoy/clef/bengaliST.txt The
     /// stopword list is BSD-Licensed.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Bn.stopwords.txt";
     private static readonly string STOPWORDS_COMMENT = "#";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.

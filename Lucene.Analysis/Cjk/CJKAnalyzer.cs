@@ -31,7 +31,7 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
     /// <p>Currently it contains some common English words that are not usually useful for searching
     /// and some double-byte interpunctions.
     /// </summary>
-    public static readonly string DEFAULT_STOPWORD_FILE = "stopwords.txt";
+    public static readonly string DEFAULT_STOPWORD_FILE = "Lucene.Analysis.Cjk.stopwords.txt";
     /// <summary>
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
