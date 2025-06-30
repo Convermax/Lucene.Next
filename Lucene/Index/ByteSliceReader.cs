@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal sealed class ByteSliceReader : Lucene.Store.DataInput
+public sealed class ByteSliceReader : Lucene.Store.DataInput
 {
     internal ByteBlockPool pool;
     internal int bufferUpto;

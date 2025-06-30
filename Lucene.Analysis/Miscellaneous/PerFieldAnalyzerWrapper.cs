@@ -48,7 +48,7 @@ public sealed class PerFieldAnalyzerWrapper : DelegatingAnalyzerWrapper
 
     protected override Analyzer GetWrappedAnalyzer(string fieldName)
     {
-        Analyzer analyzer = fieldAnalyzers[fieldName];
+        Analyzer? analyzer = fieldAnalyzers.GetValueOrDefaultNullable(fieldName);
         return (analyzer != null) ? analyzer : defaultAnalyzer;
     }
 
