@@ -1,0 +1,482 @@
+using Lucene.Index;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Misc.Search;
+public abstract class DocValuesStats<T>
+{
+    private int missing = 0;
+    private int count = 0;
+    protected readonly string field;
+    protected T min;
+    protected T max;
+    protected DocValuesStats(string field, T initialMin, T initialMax)
+    {
+        this.field = field;
+        this.min = initialMin;
+        this.max = initialMax;
+    }
+
+    /// <summary>
+    /// Called after {@link #accumulate(int)} was processed and verified that the document has a value
+    /// for the field. Implementations should update the statistics based on the value of the current
+    /// document.
+    /// </summary>
+    /// <param name = "count">the updated number of documents with value for this field.</param>
+    protected abstract void DoAccumulate(int count);
+    /// <summary>
+    /// Initializes this object with the given reader context. Returns whether stats can be computed
+    /// for this segment (i.e. it does have the requested DocValues field).
+    /// </summary>
+    protected abstract bool Init(LeafReaderContext context);
+    /// <summary>
+    /// Returns whether the given document has a value for the requested DocValues field.
+    /// </summary>
+    protected abstract bool HasValue(int doc);
+    internal void Accumulate(int doc)
+    {
+        if (HasValue(doc))
+        {
+            ++count;
+            DoAccumulate(count);
+        }
+        else
+        {
+            ++missing;
+        }
+    }
+
+    internal void AddMissing()
+    {
+        ++missing;
+    }
+
+    /// <summary>
+    /// The field for which these stats were computed.
+    /// </summary>
+    public string Field()
+    {
+        return field;
+    }
+
+    /// <summary>
+    /// The number of documents which have a value of the field.
+    /// </summary>
+    public int Count()
+    {
+        return count;
+    }
+
+    /// <summary>
+    /// The number of documents which do not have a value of the field.
+    /// </summary>
+    public int Missing()
+    {
+        return missing;
+    }
+
+    /// <summary>
+    /// The minimum value of the field. Undefined when {@link #count()} is zero.
+    /// </summary>
+    public T Min()
+    {
+        return min;
+    }
+
+    /// <summary>
+    /// The maximum value of the field. Undefined when {@link #count()} is zero.
+    /// </summary>
+    public T Max()
+    {
+        return max;
+    }
+
+    /// <summary>
+    /// Holds statistics for a numeric DocValues field.
+    /// </summary>
+    public abstract class NumericDocValuesStats<T> : DocValuesStats<T>
+    {
+        protected double mean = 0.0;
+        protected double variance = 0.0;
+        protected NumericDocValues ndv;
+        protected NumericDocValuesStats(string field, T initialMin, T initialMax) : base(field, initialMin, initialMax)
+        {
+        }
+
+        protected override bool Init(LeafReaderContext context)
+        {
+            ndv = context.Reader().GetNumericDocValues(field);
+            return ndv != null;
+        }
+
+        protected override bool HasValue(int doc)
+        {
+            return ndv.AdvanceExact(doc);
+        }
+
+        /// <summary>
+        /// The mean of all values of the field.
+        /// </summary>
+        public double Mean()
+        {
+            return mean;
+        }
+
+        /// <summary>
+        /// Returns the variance of all values of the field.
+        /// </summary>
+        public double Variance()
+        {
+            int count = Count();
+            return count > 0 ? variance / count : 0;
+        }
+
+        /// <summary>
+        /// Returns the stdev of all values of the field.
+        /// </summary>
+        public double Stdev()
+        {
+            return Math.Sqrt(Variance());
+        }
+
+        /// <summary>
+        /// Returns the sum of values of the field. Note that if the values are large, the {@code sum}
+        /// might overflow.
+        /// </summary>
+        public abstract T Sum();
+    }
+
+    /// <summary>
+    /// Holds DocValues statistics for a numeric field storing {@code long} values.
+    /// </summary>
+    public sealed class LongDocValuesStats : NumericDocValuesStats<long>
+    {
+        // To avoid boxing 'long' to 'Long' while the sum is computed, declare it as private variable.
+        private long sum = 0;
+        public LongDocValuesStats(string field) : base(field, long.MaxValue, long.MinValue)
+        {
+        }
+
+        protected override void DoAccumulate(int count)
+        {
+            long val = ndv.LongValue();
+            if (val > max)
+            {
+                max = val;
+            }
+
+            if (val < min)
+            {
+                min = val;
+            }
+
+            sum += val;
+            double oldMean = mean;
+            mean += (val - mean) / count;
+            variance += (val - mean) * (val - oldMean);
+        }
+
+        public override long Sum()
+        {
+            return sum;
+        }
+    }
+
+    /// <summary>
+    /// Holds DocValues statistics for a numeric field storing {@code double} values.
+    /// </summary>
+    public sealed class DoubleDocValuesStats : NumericDocValuesStats<double>
+    {
+        // To avoid boxing 'double' to 'Double' while the sum is computed, declare it as private
+        // variable.
+        private double sum = 0;
+        public DoubleDocValuesStats(string field) : base(field, double.MaxValue, double.MinValue)
+        {
+        }
+
+        protected override void DoAccumulate(int count)
+        {
+            double val = BitConverter.Int64BitsToDouble(ndv.LongValue());
+            if (Double.Compare(val, max) > 0)
+            {
+                max = val;
+            }
+
+            if (Double.Compare(val, min) < 0)
+            {
+                min = val;
+            }
+
+            sum += val;
+            double oldMean = mean;
+            mean += (val - mean) / count;
+            variance += (val - mean) * (val - oldMean);
+        }
+
+        public override double Sum()
+        {
+            return sum;
+        }
+    }
+
+    /// <summary>
+    /// Holds statistics for a sorted-numeric DocValues field.
+    /// </summary>
+    public abstract class SortedNumericDocValuesStats<T> : DocValuesStats<T>
+    {
+        protected long valuesCount = 0;
+        protected double mean = 0.0;
+        protected double variance = 0.0;
+        protected SortedNumericDocValues sndv;
+        protected SortedNumericDocValuesStats(string field, T initialMin, T initialMax) : base(field, initialMin, initialMax)
+        {
+        }
+
+        protected override bool Init(LeafReaderContext context)
+        {
+            sndv = context.Reader().GetSortedNumericDocValues(field);
+            return sndv != null;
+        }
+
+        protected override bool HasValue(int doc)
+        {
+            return sndv.AdvanceExact(doc);
+        }
+
+        /// <summary>
+        /// The mean of all values of the field.
+        /// </summary>
+        public double Mean()
+        {
+            return mean;
+        }
+
+        /// <summary>
+        /// Returns the variance of all values of the field.
+        /// </summary>
+        public double Variance()
+        {
+            int count = Count();
+            return count > 0 ? variance / count : 0;
+        }
+
+        /// <summary>
+        /// Returns the stdev of all values of the field.
+        /// </summary>
+        public double Stdev()
+        {
+            return Math.Sqrt(Variance());
+        }
+
+        /// <summary>
+        /// Returns the total number of values for this field.
+        /// </summary>
+        public long ValuesCount()
+        {
+            return valuesCount;
+        }
+
+        /// <summary>
+        /// Returns the sum of values of the field. Note that if the values are large, the {@code sum}
+        /// might overflow.
+        /// </summary>
+        public abstract T Sum();
+    }
+
+    /// <summary>
+    /// Holds DocValues statistics for a sorted-numeric field storing {@code long} values.
+    /// </summary>
+    public sealed class SortedLongDocValuesStats : SortedNumericDocValuesStats<long>
+    {
+        // To avoid boxing 'long' to 'Long' while the sum is computed, declare it as private variable.
+        private long sum = 0;
+        public SortedLongDocValuesStats(string field) : base(field, long.MaxValue, long.MinValue)
+        {
+        }
+
+        protected override void DoAccumulate(int count)
+        {
+            int numValues = sndv.DocValueCount();
+            while (numValues-- > 0)
+            {
+                long val = sndv.NextValue();
+                if (val > max)
+                {
+                    max = val;
+                }
+
+                if (val < min)
+                {
+                    min = val;
+                }
+
+                sum += val;
+                double oldMean = mean;
+                // for correct "running average computation", increase valuesCount with each value, rather
+                // than once before the
+                // loop stats.
+                ++valuesCount;
+                mean += (val - mean) / valuesCount;
+                variance += (val - mean) * (val - oldMean);
+            }
+        }
+
+        public override long Sum()
+        {
+            return sum;
+        }
+    }
+
+    /// <summary>
+    /// Holds DocValues statistics for a sorted-numeric field storing {@code double} values.
+    /// </summary>
+    public sealed class SortedDoubleDocValuesStats : SortedNumericDocValuesStats<double>
+    {
+        // To avoid boxing 'double' to 'Double' while the sum is computed, declare it as private
+        // variable.
+        private double sum = 0;
+        public SortedDoubleDocValuesStats(string field) : base(field, double.MaxValue, double.MinValue)
+        {
+        }
+
+        protected override void DoAccumulate(int count)
+        {
+            int numValues = sndv.DocValueCount();
+            while (numValues-- > 0)
+            {
+                double val = BitConverter.Int64BitsToDouble(sndv.NextValue());
+                if (Double.Compare(val, max) > 0)
+                {
+                    max = val;
+                }
+
+                if (Double.Compare(val, min) < 0)
+                {
+                    min = val;
+                }
+
+                sum += val;
+                double oldMean = mean;
+                // for correct "running average computation", increase valuesCount with each value, rather
+                // than once before the
+                // loop stats.
+                ++valuesCount;
+                mean += (val - mean) / valuesCount;
+                variance += (val - mean) * (val - oldMean);
+            }
+        }
+
+        public override double Sum()
+        {
+            return sum;
+        }
+    }
+
+    private static BytesRef CopyFrom(BytesRef src, BytesRef dest)
+    {
+        if (dest == null)
+        {
+            return BytesRef.DeepCopyOf(src);
+        }
+
+        dest.bytes = ArrayUtil.Grow(dest.bytes, src.length);
+        Array.Copy(src.bytes, src.offset, dest.bytes, 0, src.length);
+        dest.offset = 0;
+        dest.length = src.length;
+        return dest;
+    }
+
+    /// <summary>
+    /// Holds statistics for a sorted DocValues field.
+    /// </summary>
+    public class SortedDocValuesStats : DocValuesStats<BytesRef>
+    {
+        protected SortedDocValues sdv;
+        protected SortedDocValuesStats(string field) : base(field, null, null)
+        {
+        }
+
+        protected override bool Init(LeafReaderContext context)
+        {
+            sdv = context.Reader().GetSortedDocValues(field);
+            return sdv != null;
+        }
+
+        protected override bool HasValue(int doc)
+        {
+            return sdv.AdvanceExact(doc);
+        }
+
+        protected override void DoAccumulate(int count)
+        {
+            BytesRef val = sdv.LookupOrd(sdv.OrdValue());
+            if (max == null || val.CompareTo(max) > 0)
+            {
+                max = CopyFrom(val, max);
+            }
+
+            if (min == null || val.CompareTo(min) < 0)
+            {
+                min = CopyFrom(val, min);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Holds statistics for a sorted-set DocValues field.
+    /// </summary>
+    public class SortedSetDocValuesStats : DocValuesStats<BytesRef>
+    {
+        protected SortedSetDocValues ssdv;
+        protected SortedSetDocValuesStats(string field) : base(field, null, null)
+        {
+        }
+
+        protected override bool Init(LeafReaderContext context)
+        {
+            ssdv = context.Reader().GetSortedSetDocValues(field);
+            return ssdv != null;
+        }
+
+        protected override bool HasValue(int doc)
+        {
+            return ssdv.AdvanceExact(doc);
+        }
+
+        protected override void DoAccumulate(int count)
+        {
+            for (int i = 0; i < ssdv.DocValueCount(); i++)
+            {
+                BytesRef val = ssdv.LookupOrd(ssdv.NextOrd());
+                if (max == null || val.CompareTo(max) > 0)
+                {
+                    max = CopyFrom(val, max);
+                }
+
+                if (min == null || val.CompareTo(min) < 0)
+                {
+                    min = CopyFrom(val, min);
+                }
+            }
+        }
+    }
+}

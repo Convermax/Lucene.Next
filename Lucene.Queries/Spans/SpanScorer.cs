@@ -1,0 +1,160 @@
+using Lucene.Search;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Queries.Spans;
+public class SpanScorer : Scorer
+{
+    protected readonly Spans spans;
+    protected readonly LeafSimScorer docScorer;
+    /// <summary>
+    /// accumulated sloppy freq (computed in setFreqCurrentDoc)
+    /// </summary>
+    private float freq;
+    // last doc we called setFreqCurrentDoc() for
+    private int lastScoredDoc = -1;
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    public SpanScorer(Spans spans, LeafSimScorer docScorer)
+    {
+        this.spans = Objects.RequireNonNull(spans);
+        this.docScorer = docScorer;
+    }
+
+    /// <summary>
+    /// return the Spans for this Scorer *
+    /// </summary>
+    public virtual Spans GetSpans()
+    {
+        return spans;
+    }
+
+    public override int DocID()
+    {
+        return spans.DocID();
+    }
+
+    public override DocIdSetIterator GetEnumerator()
+    {
+        return spans;
+    }
+
+    public override TwoPhaseIterator TwoPhaseIterator()
+    {
+        return spans.AsTwoPhaseIterator();
+    }
+
+    /// <summary>
+    /// Score the current doc. The default implementation scores the doc with the similarity using the
+    /// slop-adjusted {@link #freq}.
+    /// </summary>
+    protected virtual float ScoreCurrentDoc()
+    {
+        if (!(docScorer != null))
+            Debug.Fail(GetType() + " has a null docScorer!");
+        return docScorer.Score(DocID(), freq);
+    }
+
+    /// <summary>
+    /// Sets {@link #freq} for the current document.
+    /// 
+    /// <p>This will be called at most once per document.
+    /// </summary>
+    protected void SetFreqCurrentDoc()
+    {
+        freq = 0.0F;
+        spans.DoStartCurrentDoc();
+        if (!(spans.StartPosition() == -1))
+            Debug.Fail("incorrect initial start position, " + spans);
+        if (!(spans.EndPosition() == -1))
+            Debug.Fail("incorrect initial end position, " + spans);
+        int prevStartPos = -1;
+        int prevEndPos = -1;
+        int startPos = spans.NextStartPosition();
+        if (!(startPos != Spans.NO_MORE_POSITIONS))
+            Debug.Fail("initial startPos NO_MORE_POSITIONS, " + spans);
+        do
+        {
+            if (!(startPos >= prevStartPos))
+                Debug.Fail("startPos>=prevStartPos");
+            int endPos = spans.EndPosition();
+            if (!(endPos != Spans.NO_MORE_POSITIONS))
+                Debug.Fail("endPos!=Spans.NO_MORE_POSITIONS");
+            // This assertion can fail for Or spans on the same term:
+            // assert (startPos != prevStartPos) || (endPos > prevEndPos) : "non increased
+            // endPos="+endPos;
+            if (!((startPos != prevStartPos) || (endPos >= prevEndPos)))
+                Debug.Fail("decreased endPos=" + endPos);
+            if (docScorer == null)
+            {
+                // scores not required, break out here
+                freq = 1;
+                return;
+            }
+
+            freq += (1.0 / (1.0 + spans.Width()));
+            spans.DoCurrentSpans();
+            prevStartPos = startPos;
+            prevEndPos = endPos;
+            startPos = spans.NextStartPosition();
+        }
+        while (startPos != Spans.NO_MORE_POSITIONS);
+        if (!(spans.StartPosition() == Spans.NO_MORE_POSITIONS))
+            Debug.Fail("incorrect final start position, " + spans);
+        if (!(spans.EndPosition() == Spans.NO_MORE_POSITIONS))
+            Debug.Fail("incorrect final end position, " + spans);
+    }
+
+    /// <summary>
+    /// Ensure setFreqCurrentDoc is called, if not already called for the current doc.
+    /// </summary>
+    private void EnsureFreq()
+    {
+        int currentDoc = DocID();
+        if (lastScoredDoc != currentDoc)
+        {
+            SetFreqCurrentDoc();
+            lastScoredDoc = currentDoc;
+        }
+    }
+
+    public override float Score()
+    {
+        EnsureFreq();
+        return ScoreCurrentDoc();
+    }
+
+    public override float GetMaxScore(int upTo)
+    {
+        return Float.POSITIVE_INFINITY;
+    }
+
+    /// <summary>
+    /// Returns the intermediate "sloppy freq" adjusted for edit distance
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    internal float SloppyFreq()
+    {
+        EnsureFreq();
+        return freq;
+    }
+}

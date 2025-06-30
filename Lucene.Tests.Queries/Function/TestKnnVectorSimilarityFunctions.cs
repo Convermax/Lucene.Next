@@ -1,0 +1,209 @@
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Queries.Function.Valuesource;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Tests.Util;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Queries.Function;
+public class TestKnnVectorSimilarityFunctions : LuceneTestCase
+{
+    internal static Lucene.Store.Directory dir;
+    internal static Analyzer analyzer;
+    internal static IndexReader reader;
+    internal static IndexSearcher searcher;
+    internal static readonly IList<string> documents = List.Of("1", "2");
+    [BeforeClass]
+    public static void BeforeClass()
+    {
+        dir = NewDirectory();
+        analyzer = new MockAnalyzer(Random());
+        Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
+        iwConfig.SetMergePolicy(NewLogMergePolicy());
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
+        Lucene.Document.Document document = new Lucene.Document.Document();
+        document.Add(new StringField("id", "1", Field.Store.NO));
+        document.Add(new SortedDocValuesField("id", new BytesRef("1")));
+        document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.F, 2.F, 3.F }));
+        document.Add(new KnnFloatVectorField("knnFloatField2", new float[] { 5.2F, 3.2F, 3.1F }));
+        // add only to the first document
+        document.Add(new KnnFloatVectorField("knnFloatField3", new float[] { 1.0F, 1.0F, 1.0F }));
+        document.Add(new KnnByteVectorField("knnByteField3", new byte[] { 1, 1, 1 }));
+        document.Add(new KnnByteVectorField("knnByteField1", new byte[] { 1, 2, 3 }));
+        document.Add(new KnnByteVectorField("knnByteField2", new byte[] { 4, 2, 3 }));
+        iw.AddDocument(document);
+        if (Usually(Random()))
+        {
+            iw.Commit();
+        }
+
+        Lucene.Document.Document document2 = new Lucene.Document.Document();
+        document2.Add(new StringField("id", "2", Field.Store.NO));
+        document2.Add(new SortedDocValuesField("id", new BytesRef("2")));
+        document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.F, 2.F, 3.F }));
+        document2.Add(new KnnFloatVectorField("knnFloatField2", new float[] { 5.2F, 3.2F, 3.1F }));
+        document2.Add(new KnnByteVectorField("knnByteField1", new byte[] { 1, 2, 3 }));
+        document2.Add(new KnnByteVectorField("knnByteField2", new byte[] { 4, 2, 3 }));
+        iw.AddDocument(document2);
+        reader = iw.GetReader();
+        searcher = NewSearcher(reader);
+        iw.Dispose();
+    }
+
+    [AfterClass]
+    public static void AfterClass()
+    {
+        searcher = null;
+        reader.Dispose();
+        reader = null;
+        dir.Dispose();
+        dir = null;
+        analyzer.Dispose();
+        analyzer = null;
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_floatConstantVectors_shouldReturnFloatSimilarity()
+    {
+        var v1 = new ConstKnnFloatValueSource(new float[] { 1, 2, 3 });
+        var v2 = new ConstKnnFloatValueSource(new float[] { 5, 4, 1 });
+        AssertHits(new FunctionQuery(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.04F, 0.04F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_byteConstantVectors_shouldReturnFloatSimilarity()
+    {
+        var v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3 });
+        var v2 = new ConstKnnByteVectorValueSource(new byte[] { 2, 5, 6 });
+        AssertHits(new FunctionQuery(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.05F, 0.05F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_floatFieldVectors_shouldReturnFloatSimilarity()
+    {
+        var v1 = new FloatKnnVectorFieldSource("knnFloatField1");
+        var v2 = new FloatKnnVectorFieldSource("knnFloatField2");
+        AssertHits(new FunctionQuery(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.049776014F, 0.049776014F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_byteFieldVectors_shouldReturnFloatSimilarity()
+    {
+        var v1 = new ByteKnnVectorFieldSource("knnByteField1");
+        var v2 = new ByteKnnVectorFieldSource("knnByteField2");
+        AssertHits(new FunctionQuery(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.1F, 0.1F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_FloatConstAndFloatFieldVectors_shouldReturnFloatSimilarity()
+    {
+        var v1 = new ConstKnnFloatValueSource(new float[] { 1, 2, 4 });
+        var v2 = new FloatKnnVectorFieldSource("knnFloatField1");
+        AssertHits(new FunctionQuery(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.5F, 0.5F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_ByteConstAndByteFieldVectors_shouldReturnFloatSimilarity()
+    {
+        var v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 4 });
+        var v2 = new ByteKnnVectorFieldSource("knnByteField1");
+        AssertHits(new FunctionQuery(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.5F, 0.5F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_missingFloatVectorField_shouldReturnZero()
+    {
+        var v1 = new ConstKnnFloatValueSource(new float[] { 2.F, 1.F, 1.F });
+        var v2 = new FloatKnnVectorFieldSource("knnFloatField3");
+        AssertHits(new FunctionQuery(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.5F, 0.F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_missingByteVectorField_shouldReturnZero()
+    {
+        var v1 = new ConstKnnByteVectorValueSource(new byte[] { 2, 1, 1 });
+        var v2 = new ByteKnnVectorFieldSource("knnByteField3");
+        AssertHits(new FunctionQuery(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2)), new float[] { 0.5F, 0.F });
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_twoVectorsWithDifferentDimensions_shouldRaiseException()
+    {
+        ValueSource v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3, 4 });
+        ValueSource v2 = new ByteKnnVectorFieldSource("knnByteField1");
+        ByteVectorSimilarityFunction byteDenseVectorSimilarityFunction = new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
+        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
+        v1 = new ConstKnnFloatValueSource(new float[] { 1.F, 2.F });
+        v2 = new FloatKnnVectorFieldSource("knnFloatField1");
+        FloatVectorSimilarityFunction floatDenseVectorSimilarityFunction = new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
+        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(floatDenseVectorSimilarityFunction), 10)));
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_byteAndFloatVectors_shouldRaiseException()
+    {
+        var v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3 });
+        ValueSource v2 = new ByteKnnVectorFieldSource("knnByteField1");
+        FloatVectorSimilarityFunction floatDenseVectorSimilarityFunction = new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
+        AssertThrows(typeof(NotSupportedException), (() => searcher.Search(new FunctionQuery(floatDenseVectorSimilarityFunction), 10)));
+        v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3 });
+        v2 = new FloatKnnVectorFieldSource("knnFloatField1");
+        ByteVectorSimilarityFunction byteDenseVectorSimilarityFunction = new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
+        AssertThrows(typeof(NotSupportedException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
+    }
+
+    [Test]
+    public virtual void VectorSimilarity_wrongFieldType_shouldRaiseException()
+    {
+        ValueSource v1 = new ByteKnnVectorFieldSource("knnByteField1");
+        ValueSource v2 = new ByteKnnVectorFieldSource("knnFloatField2");
+        ByteVectorSimilarityFunction byteDenseVectorSimilarityFunction = new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
+        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
+        v1 = new FloatKnnVectorFieldSource("knnByteField1");
+        v2 = new FloatKnnVectorFieldSource("knnFloatField2");
+        FloatVectorSimilarityFunction floatVectorSimilarityFunction = new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
+        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(floatVectorSimilarityFunction), 10)));
+        v1 = new FloatKnnVectorFieldSource("id");
+        FloatVectorSimilarityFunction idVectorSimilarityFunction = new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
+        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(idVectorSimilarityFunction), 10)));
+    }
+
+    private static void AssertHits(Query q, float[] scores)
+    {
+        ScoreDoc[] expected = new ScoreDoc[scores.Length];
+        int[] expectedDocs = new int[scores.Length];
+        for (int i = 0; i < expected.Length; i++)
+        {
+            expectedDocs[i] = i;
+            expected[i] = new ScoreDoc(i, scores[i]);
+        }
+
+        TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortField.Type.STRING)), true);
+        CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
+    }
+}

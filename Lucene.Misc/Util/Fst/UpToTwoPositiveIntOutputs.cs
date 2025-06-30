@@ -1,0 +1,271 @@
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Fst;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Misc.Util.Fst;
+public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
+{
+    /// <summary>
+    /// Holds two long outputs.
+    /// </summary>
+    public record TwoLongs(long first, long second)
+    {
+        public TwoLongs()
+        {
+            if (!(first >= 0))
+                Debug.Fail("first>=0");
+            if (!(second >= 0))
+                Debug.Fail("second>=0");
+        }
+    }
+
+    private static readonly long NO_OUTPUT = 0L;
+    private readonly bool doShare;
+    private static readonly UpToTwoPositiveIntOutputs singletonShare = new UpToTwoPositiveIntOutputs(true);
+    private static readonly UpToTwoPositiveIntOutputs singletonNoShare = new UpToTwoPositiveIntOutputs(false);
+    private UpToTwoPositiveIntOutputs(bool doShare)
+    {
+        this.doShare = doShare;
+    }
+
+    public static UpToTwoPositiveIntOutputs GetSingleton(bool doShare)
+    {
+        return doShare ? singletonShare : singletonNoShare;
+    }
+
+    public long Get(long v)
+    {
+        if (v == 0)
+        {
+            return NO_OUTPUT;
+        }
+        else
+        {
+            return Long.ValueOf(v);
+        }
+    }
+
+    public TwoLongs Get(long first, long second)
+    {
+        return new TwoLongs(first, second);
+    }
+
+    public override long Common(object _output1, object _output2)
+    {
+        if (!(Valid(_output1, false)))
+            Debug.Fail("Valid(_output1,false)");
+        if (!(Valid(_output2, false)))
+            Debug.Fail("Valid(_output2,false)");
+        long output1 = (long)(_output1);
+        long output2 = (long)(_output2);
+        if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
+        {
+            return NO_OUTPUT;
+        }
+        else if (doShare)
+        {
+            if (!(output1 > 0))
+                Debug.Fail("output1>0");
+            if (!(output2 > 0))
+                Debug.Fail("output2>0");
+            return Math.Min(output1, output2);
+        }
+        else if (output1.Equals(output2))
+        {
+            return output1;
+        }
+        else
+        {
+            return NO_OUTPUT;
+        }
+    }
+
+    public override long Subtract(object _output, object _inc)
+    {
+        if (!(Valid(_output, false)))
+            Debug.Fail("Valid(_output,false)");
+        if (!(Valid(_inc, false)))
+            Debug.Fail("Valid(_inc,false)");
+        long output = (long)(_output);
+        long inc = (long)(_inc);
+        if (!(output >= inc))
+            Debug.Fail("output>=inc");
+        if (inc == NO_OUTPUT)
+        {
+            return output;
+        }
+        else if (output.Equals(inc))
+        {
+            return NO_OUTPUT;
+        }
+        else
+        {
+            return output - inc;
+        }
+    }
+
+    public override object Add(object _prefix, object _output)
+    {
+        if (!(Valid(_prefix, false)))
+            Debug.Fail("Valid(_prefix,false)");
+        if (!(Valid(_output, true)))
+            Debug.Fail("Valid(_output,true)");
+        long prefix = (long)(_prefix);
+        if (_output is long)
+        {
+            long output = (long)(_output);
+            if (prefix == NO_OUTPUT)
+            {
+                return output;
+            }
+            else if (output == NO_OUTPUT)
+            {
+                return prefix;
+            }
+            else
+            {
+                return prefix + output;
+            }
+        }
+        else
+        {
+            TwoLongs output = (TwoLongs)(_output);
+            long v = prefix;
+            return new TwoLongs(output.first + v, output.second + v);
+        }
+    }
+
+    public override void Write(object _output, Lucene.Store.DataOutput @out)
+    {
+        if (!(Valid(_output, true)))
+            Debug.Fail("Valid(_output,true)");
+        if (_output is long)
+        {
+            long output = (long)(_output);
+            @out.WriteVLong(output << 1);
+        }
+        else
+        {
+            TwoLongs output = (TwoLongs)(_output);
+            @out.WriteVLong((output.first << 1) | 1);
+            @out.WriteVLong(output.second);
+        }
+    }
+
+    public override object Read(Lucene.Store.DataInput @in)
+    {
+        long code = @in.ReadVLong();
+        if ((code & 1) == 0)
+        {
+            // single long
+            long v = code >>> 1;
+            if (v == 0)
+            {
+                return NO_OUTPUT;
+            }
+            else
+            {
+                return Long.ValueOf(v);
+            }
+        }
+        else
+        {
+            // two longs
+            long first = code >>> 1;
+            long second = @in.ReadVLong();
+            return new TwoLongs(first, second);
+        }
+    }
+
+    private bool Valid(long o)
+    {
+        if (!(o != null))
+            Debug.Fail("o!=null");
+        if (!(o is long))
+            Debug.Fail("oislong");
+        if (!(o == NO_OUTPUT || o > 0))
+            Debug.Fail("o==NO_OUTPUT||o>0");
+        return true;
+    }
+
+    // Used only by assert
+    private bool Valid(object _o, bool allowDouble)
+    {
+        if (!allowDouble)
+        {
+            if (!(_o is long))
+                Debug.Fail("_oislong");
+            return Valid((long)(_o));
+        }
+        else if (_o is TwoLongs)
+        {
+            return true;
+        }
+        else
+        {
+            return Valid((long)(_o));
+        }
+    }
+
+    public override object GetNoOutput()
+    {
+        return NO_OUTPUT;
+    }
+
+    public override string OutputToString(object output)
+    {
+        return output.ToString();
+    }
+
+    public override object Merge(object first, object second)
+    {
+        if (!(Valid(first, false)))
+            Debug.Fail("Valid(first,false)");
+        if (!(Valid(second, false)))
+            Debug.Fail("Valid(second,false)");
+        return new TwoLongs((long)(first), (long)(second));
+    }
+
+    private static readonly long TWO_LONGS_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new TwoLongs(0, 0));
+    public override long RamBytesUsed(object o)
+    {
+        if (o is long)
+        {
+            return RamUsageEstimator.SizeOf((long)(o));
+        }
+        else
+        {
+            if (!(o is TwoLongs))
+                Debug.Fail("oisTwoLongs");
+            return TWO_LONGS_NUM_BYTES;
+        }
+    }
+
+    public long this[long v]
+    {
+        get
+        {
+            return Get(v);
+        }
+    }
+}
