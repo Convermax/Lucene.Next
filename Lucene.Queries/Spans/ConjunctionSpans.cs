@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queries.Spans;
-internal abstract class ConjunctionSpans : Spans
+public abstract class ConjunctionSpans : Spans
 {
     // in query order
     internal readonly Spans[] subSpans;
@@ -148,8 +148,8 @@ internal abstract class ConjunctionSpans : Spans
             throw new ArgumentException("Cannot make a ConjunctionDISI of less than 2 iterators");
         }
 
-        IList<DocIdSetIterator> allIterators = new List();
-        IList<TwoPhaseIterator> twoPhaseIterators = new List();
+        IList<DocIdSetIterator> allIterators = new List<DocIdSetIterator>();
+        IList<TwoPhaseIterator> twoPhaseIterators = new List<TwoPhaseIterator>();
         foreach (Spans spans in spanList)
         {
             AddSpans(spans, allIterators, twoPhaseIterators);

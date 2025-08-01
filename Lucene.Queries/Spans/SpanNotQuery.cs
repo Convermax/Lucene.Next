@@ -257,7 +257,7 @@ public sealed class SpanNotQuery : SpanQuery
     /// </summary>
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<SpanNotQuery>(other));
     }
 
     private bool EqualsTo(SpanNotQuery other)

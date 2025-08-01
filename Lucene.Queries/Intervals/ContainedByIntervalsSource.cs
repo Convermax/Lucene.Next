@@ -24,7 +24,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource small, IntervalsSource big)
     {
-        return Intervals.Or(Disjunctions.PullUp(big, ((s) => new ContainedByIntervalsSource(small, s))));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(big, ((s) => new ContainedByIntervalsSource(small, s))));
     }
 
     private readonly IntervalsSource small;
@@ -35,7 +35,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         this.big = big;
     }
 
-    protected override IntervalIterator Combine(IList<IntervalIterator> iterators)
+    protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators)
     {
         if (!(iterators.Count == 2))
             Debug.Fail("iterators.Count==2");
@@ -46,6 +46,10 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
 
     private sealed class AnonymousFilteringIntervalIterator : FilteringIntervalIterator
     {
+        public AnonymousFilteringIntervalIterator(IntervalIterator a, IntervalIterator b) : base(a, b)
+        {
+        }
+
         public override int NextInterval()
         {
             if (bpos == false)
@@ -75,12 +79,12 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         }
     }
 
-    protected override IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IList<IntervalMatchesIterator> subs)
+    protected override IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IntervalMatchesIterator> subs)
     {
         if (!(subs.Count == 2))
             Debug.Fail("subs.Count==2");
         // the only sub source we care is the "small" source
-        return new ConjunctionMatchesIterator(it, List.Of(subs[0]));
+        return new ConjunctionMatchesIterator(it, new List<IntervalMatchesIterator> { (subs[0]) });
     }
 
     public override int MinExtent()
@@ -88,7 +92,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         return small.MinExtent();
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Disjunctions.PullUp(big, ((s) => new ContainedByIntervalsSource(small, s)));
     }

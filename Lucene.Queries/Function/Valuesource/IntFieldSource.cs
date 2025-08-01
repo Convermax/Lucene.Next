@@ -38,7 +38,7 @@ public class IntFieldSource : FieldCacheSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortField(field, Type.INT, reverse);
+        return new SortField(field, SortField.Type.INT, reverse);
     }
 
     public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)

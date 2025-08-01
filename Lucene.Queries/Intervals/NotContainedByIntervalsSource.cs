@@ -24,7 +24,7 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource minuend, IntervalsSource subtrahend)
     {
-        return Intervals.Or(Disjunctions.PullUp(subtrahend, ((s) => new NotContainedByIntervalsSource(minuend, s))));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(subtrahend, ((s) => new NotContainedByIntervalsSource(minuend, s))));
     }
 
     private NotContainedByIntervalsSource(IntervalsSource minuend, IntervalsSource subtrahend) : base(minuend, subtrahend)
@@ -36,9 +36,9 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
         return new NotContainedByIterator(minuend, subtrahend);
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.SingletonList(this);
+        return Collections.Singleton<IntervalsSource>(this);
     }
 
     public override int GetHashCode()

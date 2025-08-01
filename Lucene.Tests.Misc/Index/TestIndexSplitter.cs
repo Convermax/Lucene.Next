@@ -85,7 +85,7 @@ public class TestIndexSplitter : LuceneTestCase
         IndexSplitter.Main(new string[] { dir.ToAbsolutePath().ToString(), destDir2.ToAbsolutePath().ToString(), splitSegName });
         Lucene.Store.Directory fsDirDest2 = NewFSDirectory(destDir2);
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(fsDirDest2);
-        AssertEquals(1, sis.Count);
+        AssertEquals(1, sis.Size());
         r = DirectoryReader.Open(fsDirDest2);
         AssertEquals(50, r.MaxDoc());
         r.Dispose();

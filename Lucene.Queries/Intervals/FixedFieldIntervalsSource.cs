@@ -52,15 +52,15 @@ internal class FixedFieldIntervalsSource : IntervalsSource
         return source.MinExtent();
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        Collection<IntervalsSource> inner = source.PullUpDisjunctions();
+        ICollection<IntervalsSource> inner = source.PullUpDisjunctions();
         if (inner.Count == 1)
         {
-            return Collections.Singleton(this);
+            return Collections.Singleton<IntervalsSource>(this);
         }
 
-        return inner.Stream().Map(((s) => new FixedFieldIntervalsSource(field, s))).Collect(Collectors.ToSet());
+        return inner.Stream().Map(((s) =>(IntervalsSource) new FixedFieldIntervalsSource(field, s))).Collect(Collectors.ToSet<IntervalsSource>());
     }
 
     public override bool Equals(object o)

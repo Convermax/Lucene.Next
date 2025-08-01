@@ -9,6 +9,11 @@
     <WarningLevel>0</WarningLevel>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Store\TestDirectIODirectory.cs" />
+    <Compile Remove="Store\TestRAFDirectory.cs" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <None Remove="xunit.runner.json" />
@@ -18,6 +23,11 @@
     <Content Include="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Store\TestDirectIODirectory.cs" />
+    <None Include="Store\TestRAFDirectory.cs" />
   </ItemGroup>
 
 

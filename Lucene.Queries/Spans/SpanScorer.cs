@@ -121,7 +121,7 @@ public class SpanScorer : Scorer
                 return;
             }
 
-            freq += (1.0 / (1.0 + spans.Width()));
+            freq += (1.0f / (1.0f + spans.Width()));
             spans.DoCurrentSpans();
             prevStartPos = startPos;
             prevEndPos = endPos;
@@ -155,7 +155,7 @@ public class SpanScorer : Scorer
 
     public override float GetMaxScore(int upTo)
     {
-        return Float.POSITIVE_INFINITY;
+        return float.PositiveInfinity;
     }
 
     /// <summary>

@@ -57,13 +57,13 @@ public class IndexMergeTool
                     case "-merge-policy":
                         string clazzName = args[++index];
                         Type clazz = Class.ForName(clazzName).AsSubclass(typeof(MergePolicy));
-                        options.config.SetMergePolicy(clazz.GetConstructor().NewInstance());
+                        options.config.SetMergePolicy(clazz.GetConstructor().NewInstance<MergePolicy>());
                         break;
                     case "-max-segments":
                         options.maxSegments = int.Parse(args[++index]);
                         break;
                     case "-verbose":
-                        options.config.SetInfoStream(System.err);
+                        options.config.SetInfoStream(DummySystem.err);
                         break;
                     default:
                         throw new ArgumentException("unrecognized option: '" + args[index] + "'\n" + USAGE);
@@ -96,28 +96,28 @@ public class IndexMergeTool
         }
         catch (ArgumentException e)
         {
-            System.err.Println(e.GetMessage());
-            System.Exit(2);
+            DummySystem.err.Println(e.GetMessage());
+            DummySystem.Exit(2);
         }
 
         // Try to use hardlinks to source segments, if possible.
-        Lucene.Store.Directory mergedIndex = new HardlinkCopyDirectoryWrapper(FSDirectory.Open(Paths[options.mergedIndexPath]));
+        Lucene.Store.Directory mergedIndex = new HardlinkCopyDirectoryWrapper(FSDirectory.Open(new DirectoryInfo(options.mergedIndexPath)));
         Lucene.Store.Directory[] indexes = new Lucene.Store.Directory[options.indexPaths.Length];
         for (int i = 0; i < indexes.Length; i++)
         {
-            indexes[i] = FSDirectory.Open(Paths[options.indexPaths[i]]);
+            indexes[i] = FSDirectory.Open(new DirectoryInfo(options.indexPaths[i]));
         }
 
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mergedIndex, options.config);
-        System.@out.Println("Merging...");
+        DummySystem.@out.Println("Merging...");
         writer.AddIndexes(indexes);
         if (options.maxSegments > 0)
         {
-            System.@out.Println("Force-merging to " + options.maxSegments + "...");
+            DummySystem.@out.Println("Force-merging to " + options.maxSegments + "...");
             writer.ForceMerge(options.maxSegments);
         }
 
         writer.Dispose();
-        System.@out.Println("Done.");
+        DummySystem.@out.Println("Done.");
     }
 }

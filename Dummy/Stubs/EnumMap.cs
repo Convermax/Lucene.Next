@@ -8,6 +8,11 @@ public class EnumMap<T1, T2>:Dictionary<T1,T2>
     {
         this.type = type;
     }
+
+    public EnumMap(Dictionary<T1, T2> dictionary)
+    {
+    }
+
     public new T2 this[T1 index]
     {
         get

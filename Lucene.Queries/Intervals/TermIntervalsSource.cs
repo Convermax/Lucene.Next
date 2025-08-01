@@ -195,7 +195,7 @@ internal class TermIntervalsSource : IntervalsSource
             return 1;
         }
 
-        internal int upto = pe.Freq();
+        internal int upto;
         internal int pos = -1;
         public bool Next()
         {
@@ -246,6 +246,7 @@ internal class TermIntervalsSource : IntervalsSource
         {
             this.pe = pe;
             this.query = query;
+            upto = pe.Freq();
         }
     }
 
@@ -254,9 +255,9 @@ internal class TermIntervalsSource : IntervalsSource
         return 1;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.Singleton<IntervalsSource>(this);
     }
 
     public override int GetHashCode()

@@ -32,7 +32,7 @@ public abstract class ConstantScoreWeight : Weight
     /// <summary>
     /// Return the score produced by this {@link Weight}.
     /// </summary>
-    internal float Score()
+    public float Score()
     {
         return score;
     }

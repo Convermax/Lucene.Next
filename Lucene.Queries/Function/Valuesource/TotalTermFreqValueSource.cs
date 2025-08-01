@@ -71,6 +71,10 @@ public class TotalTermFreqValueSource : ValueSource
 
     private sealed class AnonymousLongDocValues : LongDocValues
     {
+        public AnonymousLongDocValues(ValueSource vs) : base(vs)
+        {
+        }
+
         public override long LongVal(int doc)
         {
             return ttf;

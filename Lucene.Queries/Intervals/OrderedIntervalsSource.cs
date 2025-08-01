@@ -40,8 +40,8 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     private static IList<IntervalsSource> Deduplicate(IList<IntervalsSource> sources)
     {
-        IList<IntervalsSource> deduplicated = new List();
-        IList<IntervalsSource> current = new List();
+        IList<IntervalsSource> deduplicated = new List<IntervalsSource>();
+        IList<IntervalsSource> current = new List<IntervalsSource>();
         foreach (IntervalsSource source in sources)
         {
             if (current.Count == 0 || current[0].Equals(source))
@@ -69,7 +69,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
     {
     }
 
-    protected override IntervalIterator Combine(IList<IntervalIterator> iterators, MatchCallback onMatch)
+    protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators, MatchCallback onMatch)
     {
         return new OrderedIntervalIterator(iterators, onMatch);
     }
@@ -85,9 +85,9 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return minExtent;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Disjunctions.PullUp(subSources, OrderedIntervalsSource.New());
+        return Disjunctions.PullUp(subSources, v=> new OrderedIntervalsSource(v));
     }
 
     public override int GetHashCode()
@@ -107,7 +107,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     public override string ToString()
     {
-        return "ORDERED(" + subSources.Stream().Map(IntervalsSource.ToString()).Collect(Collectors.Joining(",")) + ")";
+        return "ORDERED(" + subSources.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + ")";
     }
 
     private class OrderedIntervalIterator : ConjunctionIntervalIterator
@@ -115,7 +115,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         internal int start = -1, end = -1, i = 1;
         internal int slop;
         internal readonly MatchCallback onMatch;
-        private OrderedIntervalIterator(IList<IntervalIterator> subIntervals, MatchCallback onMatch) : base(subIntervals)
+        public OrderedIntervalIterator(IReadOnlyList<IntervalIterator> subIntervals, MatchCallback onMatch) : base(subIntervals)
         {
             this.onMatch = onMatch;
         }

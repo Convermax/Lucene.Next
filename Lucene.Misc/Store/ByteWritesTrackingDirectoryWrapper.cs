@@ -43,24 +43,24 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
     public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext ioContext)
     {
         Lucene.Store.IndexOutput output = @in.CreateOutput(name, ioContext);
-        return CreateByteTrackingOutput(output, ioContext.Context());
+        return CreateByteTrackingOutput(output, ioContext.context);
     }
 
     public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext ioContext)
     {
         Lucene.Store.IndexOutput output = @in.CreateTempOutput(prefix, suffix, ioContext);
-        return trackTempOutput ? CreateByteTrackingOutput(output, ioContext.Context()) : output;
+        return trackTempOutput ? CreateByteTrackingOutput(output, ioContext.context) : output;
     }
 
     private Lucene.Store.IndexOutput CreateByteTrackingOutput(Lucene.Store.IndexOutput output, IOContext.Context context)
     {
         switch (context)
         {
-            case FLUSH:
+            case IOContext.Context.FLUSH:
                 return new ByteTrackingIndexOutput(output, flushedBytes);
-            case MERGE:
+            case IOContext.Context.MERGE:
                 return new ByteTrackingIndexOutput(output, mergedBytes);
-            case DEFAULT:
+            case IOContext.Context.DEFAULT:
             default:
                 return output;
                 break;

@@ -183,6 +183,5 @@ public sealed class IntervalQuery : Query
         }
 
         private readonly IntervalQuery pclass;
-        private readonly IntervalQuery pclass;
     }
 }

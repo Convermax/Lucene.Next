@@ -310,7 +310,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         "1969\tBOBBIE GENTRY\tI'LL NEVER FALL IN LOVE AGAIN\t1",
         "1969\tARCHIES\tSUGAR, SUGAR\t4"
     };
-    private static readonly Dictionary<string, Record> parsedRecords = new Dictionary();
+    private static readonly Dictionary<string, Record> parsedRecords = new Dictionary<string, Record>();
     private Lucene.Store.Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
@@ -412,7 +412,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         for (int i = 0; i < hitsOfThe60s.Length; i++)
         {
             string[] cols = hitsOfThe60s[i].Split("\t");
-            Record record = new Record(String.ValueOf(i), cols[0], cols[1], cols[2], Float.ParseFloat(cols[3]));
+            Record record = new Record(Convert.ToString(i), cols[0], cols[1], cols[2], float.Parse(cols[3]));
             parsedRecords.Put(record.id, record);
             idField.SetStringValue(record.id);
             yearField.SetStringValue(record.year);
@@ -434,23 +434,24 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         searcher = NewSearcher(reader);
     }
 
-    public override void TearDown()
+
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
         dir = null;
-        base.TearDown();
+        base.Dispose();
     }
 
     private int GetMaxNumRecordsPerArtist(ScoreDoc[] sd)
     {
         int result = 0;
-        Dictionary<string, int> artistCounts = new Dictionary();
+        Dictionary<string, int> artistCounts = new Dictionary<string, int>();
         for (int i = 0; i < sd.Length; i++)
         {
             Lucene.Document.Document doc = reader.StoredFields().Document(sd[i].doc);
             Record record = parsedRecords[doc["id"]];
-            int count = artistCounts[record.artist];
+            int? count = artistCounts.GetValueOrDefaultNullable(record.artist);
             int newCount = 1;
             if (count != null)
             {
@@ -530,7 +531,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
             {
                 if (scoreFactors.AdvanceExact(DocID()))
                 {
-                    return Float.IntBitsToFloat((int)(scoreFactors.LongValue()));
+                    return FloatUtils.IntBitsToFloat((int)(scoreFactors.LongValue()));
                 }
 
                 return 0;
@@ -538,7 +539,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
 
             public override float GetMaxScore(int upTo)
             {
-                return Float.POSITIVE_INFINITY;
+                return float.PositiveInfinity;
             }
 
             public override DocIdSetIterator GetEnumerator()
@@ -552,8 +553,8 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
             }
 
             private readonly NumericDocValues scoreFactors;
-            private readonly var innerScorer;
-            public AnonymousScorer(NumericDocValues scoreFactors, var innerScorer)
+            private readonly Lucene.Search.Scorer innerScorer;
+            public AnonymousScorer(NumericDocValues scoreFactors, Lucene.Search.Scorer innerScorer)
             {
                 this.scoreFactors = scoreFactors;
                 this.innerScorer = innerScorer;

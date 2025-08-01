@@ -121,7 +121,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
             }
             catch (CloneNotSupportedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(CloneNotSupportedException), e);
             }
         }
 

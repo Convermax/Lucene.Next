@@ -183,7 +183,7 @@ public class OneTimeIntervalSource : IntervalsSource
         return 0;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Collections.Singleton(this);
     }

@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Misc.Document;
 public class LazyDocument
@@ -31,8 +32,8 @@ public class LazyDocument
     private readonly int docID;
     // null until first field is loaded
     private Lucene.Document.Document doc;
-    private IntObjectHashMap<IList<LazyField>> fields = new IntObjectHashMap();
-    private HashSet<string> fieldNames = new HashSet();
+    private IntObjectHashMap<IList<LazyField>> fields = new IntObjectHashMap<IList<LazyField>>();
+    private HashSet<string> fieldNames = new HashSet<string>();
     public LazyDocument(IndexReader reader, int docID)
     {
         this.reader = reader;
@@ -55,7 +56,7 @@ public class LazyDocument
         IList<LazyField> values = fields[fieldInfo.number];
         if (null == values)
         {
-            values = new List();
+            values = new List<LazyField>();
             fields.Put(fieldInfo.number, values);
         }
 
@@ -124,7 +125,7 @@ public class LazyDocument
         private string name;
         private int fieldNum;
         internal volatile IndexableField realValue = null;
-        private LazyField(string name, int fieldNum)
+        public LazyField(string name, int fieldNum)
         {
             this.name = name;
             this.fieldNum = fieldNum;

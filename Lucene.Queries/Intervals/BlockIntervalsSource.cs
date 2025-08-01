@@ -29,12 +29,12 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
             return subSources[0];
         }
 
-        return Intervals.Or(Disjunctions.PullUp(subSources, BlockIntervalsSource.New()));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(subSources, (s) => new BlockIntervalsSource(s)));
     }
 
     private static IList<IntervalsSource> Flatten(IList<IntervalsSource> sources)
     {
-        IList<IntervalsSource> flattened = new List();
+        IList<IntervalsSource> flattened = new List<IntervalsSource>();
         foreach (IntervalsSource s in sources)
         {
             if (s is BlockIntervalsSource bis)
@@ -55,7 +55,7 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
     {
     }
 
-    protected override IntervalIterator Combine(IList<IntervalIterator> iterators)
+    protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators)
     {
         return new BlockIntervalIterator(iterators);
     }
@@ -71,10 +71,10 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
         return minExtent;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         // Disjunctions already pulled up in build()
-        return Collections.SingletonList(this);
+        return Collections.SingletonList<IntervalsSource>(this);
     }
 
     public override int GetHashCode()
@@ -94,13 +94,13 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
 
     public override string ToString()
     {
-        return "BLOCK(" + subSources.Stream().Map(IntervalsSource.ToString()).Collect(Collectors.Joining(",")) + ")";
+        return "BLOCK(" + subSources.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + ")";
     }
 
     private class BlockIntervalIterator : ConjunctionIntervalIterator
     {
         internal int start = -1, end = -1;
-        internal BlockIntervalIterator(IList<IntervalIterator> subIterators) : base(subIterators)
+        internal BlockIntervalIterator(IReadOnlyList<IntervalIterator> subIterators) : base(subIterators)
         {
         }
 

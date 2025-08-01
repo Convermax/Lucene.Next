@@ -76,7 +76,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
     private static void CreateIndex(int docNum, int segNum, Lucene.Store.Directory dir)
     {
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, GetIndexWriterConfig());
-        int docPerSeg = (int)(Math.Ceil((double)(docNum) / segNum));
+        int docPerSeg = (int)(Math.Ceiling((double)(docNum) / segNum));
         for (int i = 0; i < docNum; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();

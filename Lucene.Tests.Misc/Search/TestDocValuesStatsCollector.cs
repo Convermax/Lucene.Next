@@ -1,7 +1,6 @@
 using Lucene.Document;
 using static Lucene.Document.Field;
 using Lucene.Index;
-using Lucene.Misc.Search.DocValuesStats;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Index;
@@ -60,7 +59,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             string field = "numeric";
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField(field, 1));
-            doc.Add(new StringField("id", "doc1", Store.NO));
+            doc.Add(new StringField("id", "doc1", Field.Store.NO));
             indexWriter.AddDocument(doc);
             using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
@@ -68,9 +67,9 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new LongDocValuesStats(field))));
                 AssertEquals(1, stats.Count());
                 AssertEquals(0, stats.Missing());
-                AssertEquals(1, stats.Max().LongValue());
-                AssertEquals(1, stats.Min().LongValue());
-                AssertEquals(1, stats.Sum().LongValue());
+                AssertEquals(1, stats.Max());
+                AssertEquals(1, stats.Min());
+                AssertEquals(1, stats.Sum());
                 AssertEquals(1, stats.Mean(), 0.0001);
                 AssertEquals(0, stats.Variance(), 0.0001);
                 AssertEquals(0, stats.Stdev(), 0.0001);
@@ -350,7 +349,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     // not all documents have a value
                     BytesRef val = TestUtil.RandomBinaryTerm(Random());
                     doc.Add(new SortedDocValuesField(field, val));
-                    doc.Add(new StringField("id", "doc" + i, Store.NO));
+                    doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
                     docValues[i] = val;
                 }
 
@@ -380,8 +379,8 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                 if (stats.Count() > 0)
                 {
-                    AssertEquals(NonNull(docValues).Min(BytesRef.CompareTo()).Get(), stats.Min());
-                    AssertEquals(NonNull(docValues).Max(BytesRef.CompareTo()).Get(), stats.Max());
+                    AssertEquals(NonNull(docValues).Min(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Min());
+                    AssertEquals(NonNull(docValues).Max(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Max());
                 }
             }
         }
@@ -410,7 +409,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                         docValues[i][j] = val;
                     }
 
-                    doc.Add(new StringField("id", "doc" + i, Store.NO));
+                    doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
                 }
 
                 indexWriter.AddDocument(doc);
@@ -439,8 +438,8 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                 if (stats.Count() > 0)
                 {
-                    AssertEquals(NonNull(docValues).FlatMap(Arrays.Stream()).Min(BytesRef.CompareTo()).Get(), stats.Min());
-                    AssertEquals(NonNull(docValues).FlatMap(Arrays.Stream()).Max(BytesRef.CompareTo()).Get(), stats.Max());
+                    AssertEquals(NonNull(docValues).FlatMap(v=>v.Stream()).Min(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Min());
+                    AssertEquals(NonNull(docValues).FlatMap(v=>v.Stream()).Max(WrapperUtils.Create<BytesRef>((l, r) => l.CompareTo(r))).Get(), stats.Max());
                 }
             }
         }
@@ -478,12 +477,12 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     private static LongStream FilterAndFlatValues(long[][] values, Predicate<long[]> p)
     {
-        return NonNull(values).FlatMapToLong(Arrays.Stream());
+        return NonNull(values).FlatMapToLong(v=>v.Stream());
     }
 
     private static DoubleStream FilterAndFlatValues(double[][] values, Predicate<double[]> p)
     {
-        return NonNull(values).FlatMapToDouble(Arrays.Stream());
+        return NonNull(values).FlatMapToDouble(v => v.Stream());
     }
 
     private static double ComputeVariance(LongStream values, double mean, int count)
@@ -498,12 +497,12 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     private static Stream<T> NonNull<T>(T[] values)
     {
-        return FilterValues(values, Objects.NonNull());
+        return FilterValues(values, Objects.NonNull);
     }
 
     private static Stream<T> IsNull<T>(T[] values)
     {
-        return FilterValues(values, Objects.IsNull());
+        return FilterValues(values, Objects.IsNull);
     }
 
     private static Stream<T> FilterValues<T>(T[] values, Predicate<T> p)

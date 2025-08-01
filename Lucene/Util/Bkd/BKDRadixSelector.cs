@@ -373,12 +373,12 @@ public sealed class BKDRadixSelector
 
     private sealed class AnonymousIntroSelector : IntroSelector
     {
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             this.aclass.points.Swap(i, j);
         }
 
-        protected override void SetPivot(int i)
+        public override void SetPivot(int i)
         {
             if (skypedBytes < this.pclass.config.bytesPerDim)
             {
@@ -402,7 +402,7 @@ public sealed class BKDRadixSelector
             return this.aclass.points.CompareDataDimsAndDoc(i, j);
         }
 
-        protected override int ComparePivot(int j)
+        public override int ComparePivot(int j)
         {
             if (skypedBytes < this.pclass.config.bytesPerDim)
             {
@@ -434,7 +434,7 @@ public sealed class BKDRadixSelector
 
     private sealed class AnonymousRadixSelector : RadixSelector
     {
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             points.Swap(i, j);
         }

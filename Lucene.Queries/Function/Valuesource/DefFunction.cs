@@ -41,7 +41,13 @@ public class DefFunction : MultiFunction
 
     private sealed class AnonymousValues : Values
     {
-        internal readonly int upto = valsArr.length - 1;
+        internal readonly int upto;
+
+        public AnonymousValues(FunctionValues[] valsArr) : base(valsArr)
+        {
+            upto = valsArr.Length - 1;
+        }
+
         private FunctionValues Get(int doc)
         {
             for (int i = 0; i < upto; i++)

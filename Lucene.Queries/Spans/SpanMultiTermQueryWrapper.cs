@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Queries.Spans;
 public class SpanMultiTermQueryWrapper<Q> : SpanQuery
+    where Q: MultiTermQuery
 {
     protected readonly Q query;
     private SpanRewriteMethod rewriteMethod;
@@ -40,7 +41,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     private static SpanRewriteMethod SelectRewriteMethod(MultiTermQuery query)
     {
         MultiTermQuery.RewriteMethod method = query.GetRewriteMethod();
-        if (method is TopTermsRewrite)
+        if (method is TopTermsRewrite<object>)
         {
             int pqsize = ((TopTermsRewrite<object>)(method)).GetSize();
             return new TopTermsSpanBooleanQueryRewrite(pqsize);
@@ -118,7 +119,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && query.Equals(((SpanMultiTermQueryWrapper<object>)(other)).query);
+        return SameClassAs(other) && query.Equals(((SpanMultiTermQueryWrapper<Q>)(other)).query);
     }
 
     /// <summary>

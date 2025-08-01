@@ -25,9 +25,9 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Intervals;
 internal class DisjunctionIntervalsSource : IntervalsSource
 {
-    internal readonly Collection<IntervalsSource> subSources;
+    internal readonly ICollection<IntervalsSource> subSources;
     internal readonly bool pullUpDisjunctions;
-    internal static IntervalsSource Create(Collection<IntervalsSource> subSources, bool pullUpDisjunctions)
+    internal static IntervalsSource Create(ICollection<IntervalsSource> subSources, bool pullUpDisjunctions)
     {
         subSources = Simplify(subSources);
         if (subSources.Count == 1)
@@ -38,15 +38,15 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         return new DisjunctionIntervalsSource(subSources, pullUpDisjunctions);
     }
 
-    private DisjunctionIntervalsSource(Collection<IntervalsSource> subSources, bool pullUpDisjunctions)
+    private DisjunctionIntervalsSource(ICollection<IntervalsSource> subSources, bool pullUpDisjunctions)
     {
         this.subSources = Simplify(subSources);
         this.pullUpDisjunctions = pullUpDisjunctions;
     }
 
-    private static Collection<IntervalsSource> Simplify(Collection<IntervalsSource> sources)
+    private static ICollection<IntervalsSource> Simplify(ICollection<IntervalsSource> sources)
     {
-        HashSet<IntervalsSource> simplified = new HashSet();
+        HashSet<IntervalsSource> simplified = new HashSet<IntervalsSource>();
         foreach (IntervalsSource source in sources)
         {
             if (source is DisjunctionIntervalsSource)
@@ -64,7 +64,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
     public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
     {
-        IList<IntervalIterator> subIterators = new List();
+        IList<IntervalIterator> subIterators = new List<IntervalIterator>();
         foreach (IntervalsSource subSource in subSources)
         {
             IntervalIterator it = subSource.Intervals(field, ctx);
@@ -84,7 +84,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
     public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IList<IntervalMatchesIterator> subMatches = new List();
+        IList<IntervalMatchesIterator> subMatches = new List<IntervalMatchesIterator>();
         foreach (IntervalsSource subSource in subSources)
         {
             IntervalMatchesIterator mi = subSource.Matches(field, ctx, doc);
@@ -125,7 +125,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
     public override string ToString()
     {
-        return subSources.Stream().Map(@object.ToString()).Sorted().Collect(Collectors.Joining(",", "or(", ")"));
+        return subSources.Stream().Map(v=>v.ToString()).Sorted().Collect(Collectors.Joining(",", "or(", ")"));
     }
 
     public override void Visit(string field, QueryVisitor visitor)
@@ -149,14 +149,14 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         return minExtent;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         if (pullUpDisjunctions)
         {
             return subSources;
         }
 
-        return Collections.SingletonList(this);
+        return Collections.SingletonList<IntervalsSource>(this);
     }
 
     internal class DisjunctionIntervalIterator : IntervalIterator

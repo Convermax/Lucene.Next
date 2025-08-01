@@ -52,12 +52,11 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         w.Dispose();
         input = DirectoryReader.Open(dir);
     }
-
-    public override void TearDown()
+    public override void Dispose()
     {
         input.Dispose();
         dir.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     /// <summary>

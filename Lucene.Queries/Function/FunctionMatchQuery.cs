@@ -26,7 +26,7 @@ public sealed class FunctionMatchQuery : Query
 {
     internal static readonly float DEFAULT_MATCH_COST = 100;
     private readonly DoubleValuesSource source;
-    private readonly DoublePredicate filter;
+    private readonly Func<double, bool> filter;
     // not used in equals/hashCode
     private readonly float matchCost;
     /// <summary>
@@ -35,7 +35,7 @@ public sealed class FunctionMatchQuery : Query
     /// </summary>
     /// <param name = "source">a {@link DoubleValuesSource} to use for values</param>
     /// <param name = "filter">the predicate to match against</param>
-    public FunctionMatchQuery(DoubleValuesSource source, DoublePredicate filter) : this(source, filter, DEFAULT_MATCH_COST)
+    public FunctionMatchQuery(DoubleValuesSource source, Func<double, bool> filter) : this(source, filter, DEFAULT_MATCH_COST)
     {
     }
 
@@ -45,7 +45,7 @@ public sealed class FunctionMatchQuery : Query
     /// <param name = "source">a {@link DoubleValuesSource} to use for values</param>
     /// <param name = "filter">the predicate to match against</param>
     /// <param name = "matchCost">to be returned by {@link TwoPhaseIterator#matchCost()}</param>
-    public FunctionMatchQuery(DoubleValuesSource source, DoublePredicate filter, float matchCost)
+    public FunctionMatchQuery(DoubleValuesSource source, Func<double, bool> filter, float matchCost)
     {
         this.source = source;
         this.filter = filter;
@@ -72,7 +72,7 @@ public sealed class FunctionMatchQuery : Query
     {
         public override bool Matches()
         {
-            return values.AdvanceExact(approximation.DocID()) && this.pclass.filter.Test(values.DoubleValue());
+            return values.AdvanceExact(approximation.DocID()) && this.pclass.filter(values.DoubleValue());
         }
 
         public override float MatchCost()
@@ -82,14 +82,15 @@ public sealed class FunctionMatchQuery : Query
         }
 
         private readonly Lucene.Search.DocIdSetIterator approximation;
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly FunctionMatchQuery pclass;
         private readonly DoubleValues values;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, AnonymousConstantScoreWeight pclass, DoubleValues values) : base(approximation)
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, FunctionMatchQuery pclass, DoubleValues values) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;
             this.values = values;
         }
+
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
@@ -98,7 +99,7 @@ public sealed class FunctionMatchQuery : Query
         {
             DoubleValues values = vs.GetValues(context, null);
             DocIdSetIterator approximation = DocIdSetIterator.All(context.Reader().MaxDoc());
-            TwoPhaseIterator twoPhase = new AnonymousTwoPhaseIterator(approximation, this, values);
+            TwoPhaseIterator twoPhase = new AnonymousTwoPhaseIterator(approximation, pclass, values);
             var scorer = new ConstantScoreScorer(Score(), scoreMode, twoPhase);
             return new DefaultScorerSupplier(scorer);
         }

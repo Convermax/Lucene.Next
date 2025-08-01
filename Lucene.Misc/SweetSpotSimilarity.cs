@@ -156,7 +156,7 @@ public class SweetSpotSimilarity : ClassicSimilarity
         float xoffset = tf_hyper_xoffset;
         double x = (double)((freq - xoffset));
         float result = min + (float)(((max - min) / 2.0F * (((Math.Pow(@base, x) - Math.Pow(@base, -x)) / (Math.Pow(@base, x) + Math.Pow(@base, -x))) + 1.0D)));
-        return Float.IsNaN(result) ? max : result;
+        return float.IsNaN(result) ? max : result;
     }
 
     public override string ToString()

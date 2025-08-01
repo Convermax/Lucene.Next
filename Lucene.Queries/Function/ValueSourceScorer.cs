@@ -34,11 +34,15 @@ public abstract class ValueSourceScorer : Scorer
         this.values = values;
         DocIdSetIterator approximation = DocIdSetIterator.All(readerContext.Reader().MaxDoc()); // no approximation!
         this.twoPhaseIterator = new AnonymousTwoPhaseIterator(approximation);
-        this.disi = TwoPhaseIterator.AsDocIdSetIterator(twoPhaseIterator);
+        this.disi = Search.TwoPhaseIterator.AsDocIdSetIterator(twoPhaseIterator);
     }
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
     {
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation) : base(approximation)
+        {
+        }
+
         public override bool Matches()
         {
             return this.Matches(approximation.DocID());
@@ -76,12 +80,12 @@ public abstract class ValueSourceScorer : Scorer
         // Current Lucene priority queues can't handle NaN and -Infinity, so
         // map to -float.MaxValue. This conditional handles both -infinity
         // and NaN since comparisons with NaN are always false.
-        return score > Float.NEGATIVE_INFINITY ? score : -float.MaxValue;
+        return score > float.NegativeInfinity ? score : -float.MaxValue;
     }
 
     public override float GetMaxScore(int upTo)
     {
-        return Float.POSITIVE_INFINITY;
+        return float.PositiveInfinity;
     }
 
     /// <summary>

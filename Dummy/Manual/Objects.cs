@@ -44,6 +44,15 @@ public class Objects
         return objList.Aggregate(0, (total, next) => HashCode.Combine(total, GetBetterHashCode(next)));
     }
 
+    public static bool Equals(object l, object r)
+    {
+        throw new NotImplementedException();
+    }
+    public static int GetHashCode(object l)
+    {
+        throw new NotImplementedException();
+    }
+
     private static int GetBetterHashCode(object next)
     {
         if(next is IDictionary dic)
@@ -61,9 +70,9 @@ public class Objects
         return next.GetHashCode();
     }
 
-    public static Func<object, bool> IsNull()
+    public static bool IsNull<T>(T val)
     {
-        return (x) => x is null;
+        return val is null;
     }
 
     public static bool NonNull<T>(T val)

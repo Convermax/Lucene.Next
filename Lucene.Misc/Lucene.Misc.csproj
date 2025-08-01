@@ -8,11 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Store\DirectIODirectory.cs" />
+    <Compile Remove="Store\RAFDirectory.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Lucene.Tests.Misc" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Store\DirectIODirectory.cs" />
+    <None Include="Store\RAFDirectory.cs" />
   </ItemGroup>
 
 </Project>

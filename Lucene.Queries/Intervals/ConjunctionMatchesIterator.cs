@@ -24,9 +24,9 @@ namespace Lucene.Queries.Intervals;
 internal class ConjunctionMatchesIterator : IntervalMatchesIterator
 {
     internal readonly IntervalIterator iterator;
-    internal readonly IList<IntervalMatchesIterator> subs;
+    internal readonly IReadOnlyCollection<IntervalMatchesIterator> subs;
     internal bool cached = true;
-    internal ConjunctionMatchesIterator(IntervalIterator iterator, IList<IntervalMatchesIterator> subs)
+    internal ConjunctionMatchesIterator(IntervalIterator iterator, IReadOnlyCollection<IntervalMatchesIterator> subs)
     {
         this.iterator = iterator;
         this.subs = subs;
@@ -89,7 +89,7 @@ internal class ConjunctionMatchesIterator : IntervalMatchesIterator
 
     public virtual MatchesIterator GetSubMatches()
     {
-        IList<MatchesIterator> subMatches = new List();
+        IList<MatchesIterator> subMatches = new List<MatchesIterator>();
         foreach (MatchesIterator mi in subs)
         {
             MatchesIterator sub = mi.GetSubMatches();

@@ -56,7 +56,7 @@ public abstract class IntervalsSource
     /// 
     /// <p>Most implementations can return {@code Collections.singleton(this)}
     /// </summary>
-    public abstract Collection<IntervalsSource> PullUpDisjunctions();
+    public abstract ICollection<IntervalsSource> PullUpDisjunctions();
     public abstract override int GetHashCode();
     public abstract override bool Equals(object other);
     public abstract override string ToString();

@@ -192,6 +192,11 @@ public class DummyArrays
         return new System.IntStream(enumerable);
     }
 
+    public static DoubleStream Stream(IEnumerable<double> enumerable)
+    {
+        return new DoubleStream(enumerable);
+    }
+
     public static IntStream Stream(int[] buffer, int v1, int v2)
     {
         throw new NotImplementedException();
@@ -207,6 +212,11 @@ public class DummyArrays
         return $"[{string.Join(',', max.Select(v=>Convert.ToString(v)))}]";
     }
     public static string? ToString(Array arr)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void Sort<T>(T[] innerTerms, int v, int innerTermCount, IComparer<T> comparer)
     {
         throw new NotImplementedException();
     }

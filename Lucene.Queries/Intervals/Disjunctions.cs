@@ -25,8 +25,8 @@ internal sealed class Disjunctions
 {
     public static IList<IntervalsSource> PullUp(IList<IntervalsSource> sources, Func<IList<IntervalsSource>, IntervalsSource> function)
     {
-        IList<IList<IntervalsSource>> rewritten = new List();
-        rewritten.Add(new List());
+        IList<IList<IntervalsSource>> rewritten = new List<IList<IntervalsSource>>();
+        rewritten.Add(new List<IntervalsSource>());
         foreach (IntervalsSource source in sources)
         {
             IList<IntervalsSource> disjuncts = SplitDisjunctions(source);
@@ -41,13 +41,13 @@ internal sealed class Disjunctions
                     throw new ArgumentException("Too many disjunctions to expand");
                 }
 
-                IList<IList<IntervalsSource>> toAdd = new List();
+                IList<IList<IntervalsSource>> toAdd = new List<IList<IntervalsSource>>();
                 foreach (IntervalsSource disj in disjuncts)
                 {
                     // clone the rewritten list, then append the disjunct
                     foreach (IList<IntervalsSource> subList in rewritten)
                     {
-                        IList<IntervalsSource> l = new List(subList);
+                        IList<IntervalsSource> l = new List<IntervalsSource>(subList);
                         l.Add(disj);
                         toAdd.Add(l);
                     }
@@ -84,8 +84,8 @@ internal sealed class Disjunctions
     // and we know that all combinatorial sources have a minExtent > 1
     private static IList<IntervalsSource> SplitDisjunctions(IntervalsSource source)
     {
-        IList<IntervalsSource> singletons = new List();
-        IList<IntervalsSource> nonSingletons = new List();
+        IList<IntervalsSource> singletons = new List<IntervalsSource>();
+        IList<IntervalsSource> nonSingletons = new List<IntervalsSource>();
         foreach (IntervalsSource disj in source.PullUpDisjunctions())
         {
             if (disj.MinExtent() == 1)
@@ -98,7 +98,7 @@ internal sealed class Disjunctions
             }
         }
 
-        IList<IntervalsSource> split = new List();
+        IList<IntervalsSource> split = new List<IntervalsSource>();
         if (singletons.Count > 0)
         {
             split.Add(Intervals.Or(singletons.ToArray<IntervalsSource[]>()));

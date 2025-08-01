@@ -24,11 +24,11 @@ using Xunit.Abstractions;
 namespace Lucene.Misc.Search;
 public class DocValuesStatsCollector : Collector
 {
-    private readonly DocValuesStats<object> stats;
+    private readonly IDocValuesStats stats;
     /// <summary>
     /// Creates a collector to compute statistics for a DocValues field using the given {@code stats}.
     /// </summary>
-    public DocValuesStatsCollector(DocValuesStats<object> stats)
+    public DocValuesStatsCollector(IDocValuesStats stats)
     {
         this.stats = stats;
     }
@@ -85,7 +85,7 @@ public class DocValuesStatsCollector : Collector
 
     public virtual ScoreMode ScoreMode()
     {
-        return ScoreMode.COMPLETE_NO_SCORES;
+        return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
     }
 
     /// <summary>

@@ -56,7 +56,7 @@ public abstract class DualFloatFunction : ValueSource
     {
         public override float FloatVal(int doc)
         {
-            return Func(doc, aVals, bVals);
+            return this.pclass.Func(doc, aVals, bVals);
         }
 
         /// <summary>

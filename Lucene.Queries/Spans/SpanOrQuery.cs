@@ -32,7 +32,7 @@ public sealed class SpanOrQuery : SpanQuery
     /// </summary>
     public SpanOrQuery(params SpanQuery[] clauses)
     {
-        this.clauses = new List(clauses.Length);
+        this.clauses = new List<SpanQuery>(clauses.Length);
         foreach (SpanQuery seq in clauses)
         {
             AddClause(seq);
@@ -107,7 +107,7 @@ public sealed class SpanOrQuery : SpanQuery
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append("spanOr([");
-        IEnumerator<SpanQuery> i = clauses.GetEnumerator();
+        IPeekableEnumerator<SpanQuery> i = clauses.GetEnumerator().AsPeekable();
         while (i.HasNext())
         {
             SpanQuery clause = i.Next();
@@ -134,7 +134,7 @@ public sealed class SpanOrQuery : SpanQuery
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        IList<SpanWeight> subWeights = new List(clauses.Count);
+        List<SpanWeight> subWeights = new List<SpanWeight>(clauses.Count);
         foreach (SpanQuery q in clauses)
         {
             subWeights.Add(q.CreateWeight(searcher, scoreMode, boost));
@@ -176,7 +176,7 @@ public sealed class SpanOrQuery : SpanQuery
 
         public override Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {
-            List<Spans> subSpans = new List(this.pclass.clauses.Count);
+            List<Spans> subSpans = new List<Spans>(this.pclass.clauses.Count);
             foreach (SpanWeight w in subWeights)
             {
                 Spans spans = w.GetSpans(context, requiredPostings);

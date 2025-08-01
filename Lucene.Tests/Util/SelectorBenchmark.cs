@@ -155,17 +155,17 @@ internal static class SelectorBenchmarkSelectorFactoryUtils
             this.s = s;
         }
 
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             ArrayUtil.Swap(arr, i, j);
         }
 
-        protected override void SetPivot(int i)
+        public override void SetPivot(int i)
         {
             pivot = arr[i];
         }
 
-        protected override int ComparePivot(int j)
+        public override int ComparePivot(int j)
         {
             return pivot.CompareTo(arr[j]);
         }

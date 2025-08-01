@@ -30,7 +30,7 @@ public class CommonTermsQuery : Query
      * rewrite to dismax rather than boolean. Yet, this can already be subclassed
      * to do so.
      */
-    protected readonly IList<Term> terms = new List();
+    protected readonly IList<Term> terms = new List<Term>();
     protected readonly float maxTermFrequency;
     protected readonly Lucene.Search.BooleanClause.Occur lowFreqOccur;
     protected readonly Lucene.Search.BooleanClause.Occur highFreqOccur;
@@ -100,7 +100,7 @@ public class CommonTermsQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] selectedTerms = terms.Stream().Filter(((t) => visitor.AcceptField(t.Field()))).ToArray<Term[]>();
+        Term[] selectedTerms = terms.Stream().Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
         if (selectedTerms.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
@@ -125,13 +125,13 @@ public class CommonTermsQuery : Query
             return (int)(minNrShouldMatch);
         }
 
-        return Math.Round(minNrShouldMatch * numOptional);
+        return (int)Math.Round(minNrShouldMatch * numOptional);
     }
 
     protected virtual Query BuildQuery(int maxDoc, TermStates[] contextArray, Term[] queryTerms)
     {
-        IList<Query> lowFreqQueries = new List();
-        IList<Query> highFreqQueries = new List();
+        IList<Query> lowFreqQueries = new List<Query>();
+        IList<Query> highFreqQueries = new List<Query>();
         for (int i = 0; i < queryTerms.Length; i++)
         {
             TermStates termStates = contextArray[i];
@@ -141,7 +141,7 @@ public class CommonTermsQuery : Query
             }
             else
             {
-                if ((maxTermFrequency >= 1F && termStates.DocFreq() > maxTermFrequency) || (termStates.DocFreq() > (int)(Math.Ceil(maxTermFrequency * (float)(maxDoc)))))
+                if ((maxTermFrequency >= 1F && termStates.DocFreq() > maxTermFrequency) || (termStates.DocFreq() > (int)(Math.Ceiling(maxTermFrequency * (float)(maxDoc)))))
                 {
                     highFreqQueries.Add(NewTermQuery(queryTerms[i], termStates));
                 }
@@ -378,25 +378,25 @@ public class CommonTermsQuery : Query
     {
         int prime = 31;
         int result = ClassHash();
-        result = prime * result + Float.FloatToIntBits(highFreqBoost);
-        result = prime * result + Objects.GetHashCode(highFreqOccur);
-        result = prime * result + Objects.GetHashCode(lowFreqOccur);
-        result = prime * result + Float.FloatToIntBits(lowFreqBoost);
-        result = prime * result + Float.FloatToIntBits(maxTermFrequency);
-        result = prime * result + Float.FloatToIntBits(lowFreqMinNrShouldMatch);
-        result = prime * result + Float.FloatToIntBits(highFreqMinNrShouldMatch);
-        result = prime * result + Objects.GetHashCode(terms);
+        result = prime * result + FloatUtils.FloatToIntBits(highFreqBoost);
+        result = prime * result + highFreqOccur.GetHashCode();
+        result = prime * result + lowFreqOccur.GetHashCode();
+        result = prime * result + FloatUtils.FloatToIntBits(lowFreqBoost);
+        result = prime * result + FloatUtils.FloatToIntBits(maxTermFrequency);
+        result = prime * result + FloatUtils.FloatToIntBits(lowFreqMinNrShouldMatch);
+        result = prime * result + FloatUtils.FloatToIntBits(highFreqMinNrShouldMatch);
+        result = prime * result + Objects.Hash(terms);
         return result;
     }
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<CommonTermsQuery>(other));
     }
 
     private bool EqualsTo(CommonTermsQuery other)
     {
-        return Float.FloatToIntBits(highFreqBoost) == Float.FloatToIntBits(other.highFreqBoost) && highFreqOccur == other.highFreqOccur && lowFreqOccur == other.lowFreqOccur && Float.FloatToIntBits(lowFreqBoost) == Float.FloatToIntBits(other.lowFreqBoost) && Float.FloatToIntBits(maxTermFrequency) == Float.FloatToIntBits(other.maxTermFrequency) && lowFreqMinNrShouldMatch == other.lowFreqMinNrShouldMatch && highFreqMinNrShouldMatch == other.highFreqMinNrShouldMatch && terms.Equals(other.terms);
+        return FloatUtils.FloatToIntBits(highFreqBoost) == FloatUtils.FloatToIntBits(other.highFreqBoost) && highFreqOccur == other.highFreqOccur && lowFreqOccur == other.lowFreqOccur && FloatUtils.FloatToIntBits(lowFreqBoost) == FloatUtils.FloatToIntBits(other.lowFreqBoost) && FloatUtils.FloatToIntBits(maxTermFrequency) == FloatUtils.FloatToIntBits(other.maxTermFrequency) && lowFreqMinNrShouldMatch == other.lowFreqMinNrShouldMatch && highFreqMinNrShouldMatch == other.highFreqMinNrShouldMatch && terms.Equals(other.terms);
     }
 
     /// <summary>

@@ -146,25 +146,20 @@ public class SpanPayloadCheckQuery : SpanQuery
             matchWeight.ExtractTermStates(contexts);
         }
 
-        public override Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
+        public override Lucene.Queries.Spans.Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {
             PayloadChecker collector = new PayloadChecker();
-            Spans matchSpans = matchWeight.GetSpans(context, requiredPostings.AtLeast(Postings.PAYLOADS));
+            Spans.Spans matchSpans = matchWeight.GetSpans(context, requiredPostings.AtLeast(Postings.PAYLOADS));
             return (matchSpans == null) ? null : new AnonymousFilterSpans(matchSpans, collector);
         }
 
         private sealed class AnonymousFilterSpans : FilterSpans
         {
-            protected AcceptStatus Accept(Spans candidate)
+            protected override AcceptStatus Accept(Lucene.Queries.Spans.Spans candidate)
             {
                 collector.Reset();
                 candidate.Collect(collector);
                 return collector.Match();
-            }
-
-            public override Lucene.Queries.Spans.FilterSpans.AcceptStatus Accept(Lucene.Queries.Spans.Spans candidate)
-            {
-                throw new NotImplementedException();
             }
 
             private readonly Lucene.Queries.Spans.Spans matchSpans;
@@ -189,7 +184,7 @@ public class SpanPayloadCheckQuery : SpanQuery
                 throw new InvalidOperationException("field \"" + field + "\" was indexed without position data; cannot run SpanQuery (query=" + parentQuery + ")");
             }
 
-            Spans spans = GetSpans(context, Postings.PAYLOADS);
+            Spans.Spans spans = GetSpans(context, Postings.PAYLOADS);
             if (spans == null)
             {
                 return null;

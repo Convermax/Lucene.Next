@@ -47,15 +47,15 @@ public class BytesRefFieldSource : FieldCacheSource
         }
     }
 
-    private sealed class AnonymousValueFiller : ValueFiller
+    private sealed class AnonymousValueFiller : FunctionValues.ValueFiller
     {
         private readonly MutableValueStr mval = new MutableValueStr();
-        public MutableValue GetValue()
+        public override MutableValue GetValue()
         {
             return mval;
         }
 
-        public void FillValue(int doc)
+        public override void FillValue(int doc)
         {
             mval.exists = Exists(doc);
             mval.value.Clear();

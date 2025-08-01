@@ -30,8 +30,7 @@ public class TestHighFreqTerms : LuceneTestCase
     private static Lucene.Index.IndexWriter writer = null;
     private static Lucene.Store.Directory dir = null;
     private static IndexReader reader = null;
-    [BeforeClass]
-    public static void SetUpClass()
+    public TestHighFreqTerms()
     {
         dir = NewDirectory();
         writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(Random(), new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetMaxBufferedDocs(2));
@@ -40,8 +39,7 @@ public class TestHighFreqTerms : LuceneTestCase
         TestUtil.CheckIndex(dir);
     }
 
-    [AfterClass]
-    public static void TearDownClass()
+    public override void Dispose()
     {
         reader.Dispose();
         dir.Dispose();
@@ -189,12 +187,12 @@ public class TestHighFreqTerms : LuceneTestCase
          */
         for (int i = 1; i <= 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            string content = GetContent(i);
-            doc.Add(NewTextField(rnd, "FIELD_1", content, Field.Store.YES));
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            string subcontent = GetContent(i);
+            subdoc.Add(NewTextField(rnd, "FIELD_1", subcontent, Field.Store.YES));
             // add a different field
-            doc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.YES));
-            writer.AddDocument(doc);
+            subdoc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.YES));
+            writer.AddDocument(subdoc);
         }
 
         // add 10 more docs with the term "diff" this will make it have the highest docFreq if we don't
@@ -202,9 +200,9 @@ public class TestHighFreqTerms : LuceneTestCase
         // highest freq terms for a specific field.
         for (int i = 1; i <= 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.YES));
-            writer.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.YES));
+            writer.AddDocument(subdoc);
         }
 
         // add some docs where tf < df so we can see if sorting works
@@ -261,7 +259,7 @@ public class TestHighFreqTerms : LuceneTestCase
             for (int k = 0; k < j; k++)
             {
                 // if j is 3 we return "3 3 3"
-                s += String.ValueOf(j) + " ";
+                s += Convert.ToString(j) + " ";
             }
         }
 

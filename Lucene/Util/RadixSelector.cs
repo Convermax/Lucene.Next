@@ -63,7 +63,7 @@ public abstract class RadixSelector : Selector
 
     private sealed class AnonymousIntroSelector : IntroSelector
     {
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             this.pclass.Swap(i, j);
         }
@@ -87,7 +87,7 @@ public abstract class RadixSelector : Selector
             return 0;
         }
 
-        protected override void SetPivot(int i)
+        public override void SetPivot(int i)
         {
             pivot.SetLength(0);
             for (int o = d; o < this.pclass.maxLength; ++o)
@@ -102,7 +102,7 @@ public abstract class RadixSelector : Selector
             }
         }
 
-        protected override int ComparePivot(int j)
+        public override int ComparePivot(int j)
         {
             for (int o = 0; o < pivot.Length(); ++o)
             {

@@ -87,12 +87,12 @@ public abstract class MultiFloatFunction : ValueSource
     {
         public override float FloatVal(int doc)
         {
-            return Func(doc, valsArr);
+            return this.pclass.Func(doc, valsArr);
         }
 
         public override bool Exists(int doc)
         {
-            return this.Exists(doc, valsArr);
+            return this.pclass.Exists(doc, valsArr);
         }
 
         public override string ToString(int doc)

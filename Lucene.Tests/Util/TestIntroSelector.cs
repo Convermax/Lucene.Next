@@ -78,17 +78,17 @@ public class TestIntroSelector : LuceneTestCase
     private sealed class AnonymousIntroSelector : IntroSelector
     {
         internal int pivot;
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             ArrayUtil.Swap(actual, i, j);
         }
 
-        protected override void SetPivot(int i)
+        public override void SetPivot(int i)
         {
             pivot = actual[i];
         }
 
-        protected override int ComparePivot(int j)
+        public override int ComparePivot(int j)
         {
             return pivot.CompareTo(actual[j]);
         }

@@ -32,9 +32,9 @@ internal sealed class IntervalBuilder
     {
         if (!(stream != null))
             Debug.Fail("stream!=null");
-        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posIncAtt = stream.AddAttribute(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLenAtt = stream.AddAttribute(typeof(PositionLengthAttribute));
+        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posIncAtt = stream.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionLengthAttribute posLenAtt = stream.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         if (termAtt == null)
         {
             return NO_INTERVALS;
@@ -92,7 +92,7 @@ internal sealed class IntervalBuilder
 
     private static IntervalsSource AnalyzeTerm(TokenStream ts)
     {
-        TermToBytesRefAttribute bytesAtt = ts.AddAttribute(typeof(TermToBytesRefAttribute));
+        TermToBytesRefAttribute bytesAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
         ts.Reset();
         ts.IncrementToken();
         return Intervals.Term(BytesRef.DeepCopyOf(bytesAtt.GetBytesRef()));
@@ -127,9 +127,9 @@ internal sealed class IntervalBuilder
 
     private static IList<IntervalsSource> AnalyzeTerms(TokenStream ts)
     {
-        IList<IntervalsSource> terms = new List();
-        TermToBytesRefAttribute bytesAtt = ts.AddAttribute(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posAtt = ts.AddAttribute(typeof(PositionIncrementAttribute));
+        IList<IntervalsSource> terms = new List<IntervalsSource>();
+        TermToBytesRefAttribute bytesAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -154,10 +154,10 @@ internal sealed class IntervalBuilder
 
     private static IntervalsSource AnalyzeSynonyms(TokenStream ts, int maxGaps, bool ordered)
     {
-        IList<IntervalsSource> terms = new List();
-        IList<IntervalsSource> synonyms = new List();
-        TermToBytesRefAttribute bytesAtt = ts.AddAttribute(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posAtt = ts.AddAttribute(typeof(PositionIncrementAttribute));
+        IList<IntervalsSource> terms = new List<IntervalsSource>();
+        IList<IntervalsSource> synonyms = new List<IntervalsSource>();
+        TermToBytesRefAttribute bytesAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         ts.Reset();
         int spaces = 0;
         while (ts.IncrementToken())
@@ -197,7 +197,7 @@ internal sealed class IntervalBuilder
     {
         source.Reset();
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);
-        IList<IntervalsSource> clauses = new List();
+        IList<IntervalsSource> clauses = new List<IntervalsSource>();
         int[] articulationPoints = graph.ArticulationPoints();
         int lastState = 0;
         int maxClauseCount = IndexSearcher.GetMaxClauseCount();
@@ -213,11 +213,11 @@ internal sealed class IntervalBuilder
             lastState = end;
             if (graph.HasSidePath(start))
             {
-                IList<IntervalsSource> paths = new List();
+                IList<IntervalsSource> paths = new List<IntervalsSource>();
                 IEnumerator<TokenStream> it = graph.GetFiniteStrings(start, end);
-                while (it.HasNext())
+                while (it.MoveNext())
                 {
-                    TokenStream ts = it.Next();
+                    TokenStream ts = it.Current;
                     IntervalsSource phrase = CombineSources(AnalyzeTerms(ts), 0, true);
                     if (paths.Count >= maxClauseCount)
                     {
@@ -234,7 +234,7 @@ internal sealed class IntervalBuilder
             }
             else
             {
-                IEnumerator<TokenStream> it = graph.GetFiniteStrings(start, end);
+                IPeekableEnumerator<TokenStream> it = graph.GetFiniteStrings(start, end);
                 TokenStream ts = it.Next();
                 clauses.AddAll(AnalyzeTerms(ts));
                 if (!(it.HasNext() == false))

@@ -78,7 +78,7 @@ public sealed class FieldMaskingSpanQuery : SpanQuery
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<FieldMaskingSpanQuery>(other));
     }
 
     private bool EqualsTo(FieldMaskingSpanQuery other)

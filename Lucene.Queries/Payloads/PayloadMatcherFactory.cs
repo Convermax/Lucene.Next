@@ -24,17 +24,17 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Payloads;
 public class PayloadMatcherFactory
 {
-    private static readonly Dictionary<PayloadType, Dictionary<MatchOperation, PayloadMatcher>> payloadCheckerOpTypeMap;
+    private static readonly IDictionary<PayloadType, IDictionary<MatchOperation, PayloadMatcher>> payloadCheckerOpTypeMap;
     static PayloadMatcherFactory()
     {
         // ints
-        Dictionary<MatchOperation, PayloadMatcher> intCheckers = Collections.UnmodifiableMap(new EnumMap(Map.Of(MatchOperation.LT, new LTIntPayloadMatcher(), MatchOperation.LTE, new LTEIntPayloadMatcher(), MatchOperation.GT, new GTIntPayloadMatcher(), MatchOperation.GTE, new GTEIntPayloadMatcher())));
+        IDictionary<MatchOperation, PayloadMatcher> intCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, PayloadMatcher>(Map.Of<MatchOperation, PayloadMatcher>(MatchOperation.LT, new LTIntPayloadMatcher(), MatchOperation.LTE, new LTEIntPayloadMatcher(), MatchOperation.GT, new GTIntPayloadMatcher(), MatchOperation.GTE, new GTEIntPayloadMatcher())));
         // floats
-        Dictionary<MatchOperation, PayloadMatcher> floatCheckers = Collections.UnmodifiableMap(new EnumMap(Map.Of(MatchOperation.LT, new LTFloatPayloadMatcher(), MatchOperation.LTE, new LTEFloatPayloadMatcher(), MatchOperation.GT, new GTFloatPayloadMatcher(), MatchOperation.GTE, new GTEFloatPayloadMatcher())));
+        IDictionary<MatchOperation, PayloadMatcher> floatCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, PayloadMatcher>(Map.Of<MatchOperation, PayloadMatcher>(MatchOperation.LT, new LTFloatPayloadMatcher(), MatchOperation.LTE, new LTEFloatPayloadMatcher(), MatchOperation.GT, new GTFloatPayloadMatcher(), MatchOperation.GTE, new GTEFloatPayloadMatcher())));
         // strings
-        Dictionary<MatchOperation, PayloadMatcher> stringCheckers = Collections.UnmodifiableMap(new EnumMap(Map.Of(MatchOperation.LT, new LTStringPayloadMatcher(), MatchOperation.LTE, new LTEStringPayloadMatcher(), MatchOperation.GT, new GTStringPayloadMatcher(), MatchOperation.GTE, new GTEStringPayloadMatcher())));
+        IDictionary<MatchOperation, PayloadMatcher> stringCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, PayloadMatcher>(Map.Of<MatchOperation, PayloadMatcher>(MatchOperation.LT, new LTStringPayloadMatcher(), MatchOperation.LTE, new LTEStringPayloadMatcher(), MatchOperation.GT, new GTStringPayloadMatcher(), MatchOperation.GTE, new GTEStringPayloadMatcher())));
         // load the matcher maps per payload type
-        payloadCheckerOpTypeMap = Collections.UnmodifiableMap(new EnumMap(Map.Of(PayloadType.INT, intCheckers, PayloadType.FLOAT, floatCheckers, PayloadType.STRING, stringCheckers)));
+        payloadCheckerOpTypeMap = Collections.UnmodifiableMap(new EnumMap<PayloadType, IDictionary<MatchOperation, PayloadMatcher>>(Map.Of<PayloadType, IDictionary<MatchOperation, PayloadMatcher>>(PayloadType.INT, intCheckers, PayloadType.FLOAT, floatCheckers, PayloadType.STRING, stringCheckers)));
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ public class PayloadMatcherFactory
         }
 
         // otherwise, we need to pay attention to the payload type and operation
-        Dictionary<MatchOperation, PayloadMatcher> opMap = payloadCheckerOpTypeMap[payloadType];
+        IDictionary<MatchOperation, PayloadMatcher> opMap = payloadCheckerOpTypeMap[payloadType];
         if (opMap != null)
         {
             return opMap[op];
@@ -84,7 +84,7 @@ public class PayloadMatcherFactory
 
         private string DecodeString(byte[] bytes, int offset, int length)
         {
-            return new string (ArrayUtil.CopyOfSubArray(bytes, offset, offset + length), StandardCharsets.UTF_8);
+            return Encoding.UTF8.GetString(ArrayUtil.CopyOfSubArray(bytes, offset, offset + length));
         }
 
         protected abstract bool StringCompare(string val, string threshold);
@@ -143,7 +143,7 @@ public class PayloadMatcherFactory
 
     private class LTIntPayloadMatcher : IntPayloadMatcher
     {
-        public override bool IntCompare(int val, int thresh)
+        protected override bool IntCompare(int val, int thresh)
         {
             return (val < thresh);
         }
@@ -151,7 +151,7 @@ public class PayloadMatcherFactory
 
     private class LTEIntPayloadMatcher : IntPayloadMatcher
     {
-        public override bool IntCompare(int val, int thresh)
+        protected override bool IntCompare(int val, int thresh)
         {
             return (val <= thresh);
         }
@@ -159,7 +159,7 @@ public class PayloadMatcherFactory
 
     private class GTIntPayloadMatcher : IntPayloadMatcher
     {
-        public override bool IntCompare(int val, int thresh)
+        protected override bool IntCompare(int val, int thresh)
         {
             return (val > thresh);
         }

@@ -215,7 +215,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             return 1;
         }
 
-        internal int upto = pe.Freq();
+        internal int upto;
         internal int pos = -1;
         public bool Next()
         {
@@ -270,6 +270,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
         {
             this.pclass = pclass;
             this.pe = pe;
+            upto = pe.Freq();
         }
     }
 
@@ -278,9 +279,9 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
         return 1;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.SingletonList<IntervalsSource>(this);
     }
 
     public override int GetHashCode()

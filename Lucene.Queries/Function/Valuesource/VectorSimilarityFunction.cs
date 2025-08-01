@@ -24,10 +24,10 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Function.Valuesource;
 public abstract class VectorSimilarityFunction : ValueSource
 {
-    protected readonly org.apache.lucene.index.VectorSimilarityFunction similarityFunction;
+    protected readonly Lucene.Index.VectorSimilarityFunction similarityFunction;
     protected readonly ValueSource vector1;
     protected readonly ValueSource vector2;
-    public VectorSimilarityFunction(org.apache.lucene.index.VectorSimilarityFunction similarityFunction, ValueSource vector1, ValueSource vector2)
+    public VectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction similarityFunction, ValueSource vector1, ValueSource vector2)
     {
         this.similarityFunction = similarityFunction;
         this.vector1 = vector1;
@@ -45,7 +45,7 @@ public abstract class VectorSimilarityFunction : ValueSource
     {
         public override float FloatVal(int doc)
         {
-            return Func(doc, vector1Vals, vector2Vals);
+            return this.pclass.Func(doc, vector1Vals, vector2Vals);
         }
 
         public override double DoubleVal(int doc)
@@ -55,7 +55,7 @@ public abstract class VectorSimilarityFunction : ValueSource
 
         public override string StrVal(int doc)
         {
-            return Float.ToString(FloatVal(doc));
+            return Convert.ToString(FloatVal(doc));
         }
 
         public override bool Exists(int doc)

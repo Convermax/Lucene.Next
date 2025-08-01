@@ -54,6 +54,13 @@ public abstract class StrDocValues : FunctionValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueStr mval = new MutableValueStr();
+        private readonly StrDocValues pclass;
+
+        public AnonymousValueFiller(StrDocValues pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public override MutableValue GetValue()
         {
             return mval;

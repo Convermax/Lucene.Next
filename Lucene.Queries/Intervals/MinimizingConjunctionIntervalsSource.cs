@@ -32,10 +32,10 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
         this.subSources = subSources;
     }
 
-    protected abstract IntervalIterator Combine(IList<IntervalIterator> iterators, MatchCallback onMatch);
+    protected abstract IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators, MatchCallback onMatch);
     public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
     {
-        IList<IntervalIterator> subIntervals = new List();
+        List<IntervalIterator> subIntervals = new List<IntervalIterator>();
         foreach (IntervalsSource source in subSources)
         {
             IntervalIterator it = source.Intervals(field, ctx);
@@ -47,12 +47,12 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
             subIntervals.Add(it);
         }
 
-        return Combine(subIntervals, MatchCallback.NO_OP);
+        return Combine(subIntervals, NO_OP);
     }
 
     public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IList<CachingMatchesIterator> subs = new List();
+        List<CachingMatchesIterator> subs = new List<CachingMatchesIterator>();
         foreach (IntervalsSource source in subSources)
         {
             IntervalMatchesIterator mi = source.Matches(field, ctx, doc);
@@ -88,18 +88,15 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
         }
     }
 
-    public interface MatchCallback
+    /// <summary>
+    /// Called when the parent iterator has found a match
+    /// </summary>
+    public delegate void MatchCallback();
+    internal static readonly MatchCallback NO_OP = (() =>
     {
-        /// <summary>
-        /// Called when the parent iterator has found a match
-        /// </summary>
-        void OnMatch();
-        internal MatchCallback NO_OP = (() =>
-        {
-        });
-    }
+    });
 
-    internal static MatchCallback CacheIterators(Collection<CachingMatchesIterator> its)
+    internal static MatchCallback CacheIterators(IReadOnlyCollection<CachingMatchesIterator> its)
     {
         return (() =>
         {

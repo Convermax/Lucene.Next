@@ -110,7 +110,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         Lucene.Index.MergePolicy.MergeSpecification newSpec = new Lucene.Index.MergePolicy.MergeSpecification();
         foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
         {
-            newSpec.Add(new AnonymousLuceneIndexMergePolicyOneMerge(oneMerge));
+            newSpec.Add(new AnonymousLuceneIndexMergePolicyOneMerge(oneMerge, minNumDocs));
         }
 
         return newSpec;
@@ -118,7 +118,14 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
 
     private sealed class AnonymousLuceneIndexMergePolicyOneMerge : Lucene.Index.MergePolicy.OneMerge
     {
-        private readonly SetOnce<bool> reordered = new SetOnce();
+        private readonly SetOnce<bool> reordered = new SetOnce<bool>();
+
+        public AnonymousLuceneIndexMergePolicyOneMerge(OneMerge oneMerge, int minNumDocs) : base(oneMerge)
+        {
+            this.oneMerge = oneMerge;
+            this.minNumDocs = minNumDocs;
+        }
+
         public override CodecReader WrapForMerge(CodecReader reader)
         {
             return oneMerge.WrapForMerge(reader);
@@ -144,7 +151,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
 
         public override void SetMergeInfo(SegmentCommitInfo info)
         {
-            bool reordered = this.reordered.Get();
+            bool? reordered = this.reordered.TryGet(out bool? dummy);
             if (reordered == null)
             {
                 // reordering was not called, likely because an index sort is configured
@@ -154,14 +161,17 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             info.info.AddDiagnostics(Collections.SingletonMap(REORDERED, Convert.ToString(reordered)));
             base.SetMergeInfo(info);
         }
+        private readonly BPReorderingMergePolicy pclass;
+        private readonly OneMerge oneMerge;
+        private readonly int minNumDocs;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return MaybeReorder(base.FindMerges(mergeTrigger, segmentInfos, mergeContext), false, segmentInfos);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         return MaybeReorder(base.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext), true, segmentInfos);
     }

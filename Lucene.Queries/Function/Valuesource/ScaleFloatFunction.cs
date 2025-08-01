@@ -50,8 +50,8 @@ public class ScaleFloatFunction : ValueSource
     private ScaleInfo CreateScaleInfo(Dictionary<object, object> context, LeafReaderContext readerContext)
     {
         IList<LeafReaderContext> leaves = ReaderUtil.GetTopLevelContext(readerContext).Leaves();
-        float minVal = Float.POSITIVE_INFINITY;
-        float maxVal = Float.NEGATIVE_INFINITY;
+        float minVal = float.PositiveInfinity;
+        float maxVal = float.NegativeInfinity;
         foreach (LeafReaderContext leaf in leaves)
         {
             int maxDoc = leaf.Reader().MaxDoc();
@@ -64,7 +64,7 @@ public class ScaleFloatFunction : ValueSource
                 }
 
                 float val = vals.FloatVal(i);
-                if ((Float.FloatToRawIntBits(val) & (0xff << 23)) == 0xff << 23)
+                if ((FloatUtils.FloatToRawIntBits(val) & (0xff << 23)) == 0xff << 23)
                 {
                     // if the exponent in the float is all ones, then this is +Inf, -Inf or NaN
                     // which don't make sense to factor into the scale function
@@ -83,7 +83,7 @@ public class ScaleFloatFunction : ValueSource
             }
         }
 
-        if (minVal == Float.POSITIVE_INFINITY)
+        if (minVal == float.PositiveInfinity)
         {
             // must have been an empty index
             minVal = maxVal = 0;
@@ -151,9 +151,9 @@ public class ScaleFloatFunction : ValueSource
 
     public override int GetHashCode()
     {
-        int h = Float.FloatToIntBits(min);
+        int h = FloatUtils.FloatToIntBits(min);
         h = h * 29;
-        h += Float.FloatToIntBits(max);
+        h += FloatUtils.FloatToIntBits(max);
         h = h * 29;
         h += source.GetHashCode();
         return h;

@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Queries.Function.Valuesource;
 public class DoubleConstValueSource : ConstNumberSource

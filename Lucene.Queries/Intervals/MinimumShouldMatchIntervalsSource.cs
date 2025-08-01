@@ -37,7 +37,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 
     public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
     {
-        IList<IntervalIterator> iterators = new List();
+        IList<IntervalIterator> iterators = new List<IntervalIterator>();
         foreach (IntervalsSource source in sources)
         {
             IntervalIterator it = source.Intervals(field, ctx);
@@ -59,7 +59,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 
     public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        Dictionary<IntervalIterator, CachingMatchesIterator> lookup = new IdentityHashMap();
+        Dictionary<IntervalIterator, CachingMatchesIterator> lookup = new IdentityHashMap<IntervalIterator, CachingMatchesIterator>();
         foreach (IntervalsSource source in sources)
         {
             IntervalMatchesIterator mi = source.Matches(field, ctx, doc);
@@ -117,14 +117,14 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         return minExtent;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.SingletonList<IntervalsSource>(this);
     }
 
     public override string ToString()
     {
-        return "AtLeast(" + DummyArrays.Stream(sources).Map(IntervalsSource.ToString()).Collect(Collectors.Joining(",")) + "~" + minShouldMatch + ")";
+        return "AtLeast(" + DummyArrays.Stream(sources).Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + "~" + minShouldMatch + ")";
     }
 
     public override bool Equals(object o)
@@ -163,11 +163,11 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         private readonly PriorityQueue<IntervalIterator> backgroundQueue;
         private readonly float matchCost;
         private readonly int minShouldMatch;
-        private readonly Collection<IntervalIterator> currentIterators = new List();
+        private readonly ICollection<IntervalIterator> currentIterators = new List<IntervalIterator>();
         private readonly MinimizingConjunctionIntervalsSource.MatchCallback onMatch;
         private int start, end, queueEnd, slop;
         private IntervalIterator lead;
-        internal MinimumShouldMatchIntervalIterator(Collection<IntervalIterator> subs, int minShouldMatch, MinimizingConjunctionIntervalsSource.MatchCallback onMatch)
+        internal MinimumShouldMatchIntervalIterator(ICollection<IntervalIterator> subs, int minShouldMatch, MinimizingConjunctionIntervalsSource.MatchCallback onMatch)
         {
             this.disiQueue = new DisiPriorityQueue(subs.Count);
             float mc = 0;
@@ -224,7 +224,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             // then, minimize it
             do
             {
-                onMatch.OnMatch();
+                onMatch();
                 start = proximityQueue.Top().Start();
                 end = queueEnd;
                 slop = Width();
@@ -258,7 +258,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return start;
         }
 
-        internal virtual Collection<IntervalIterator> GetCurrentIterators()
+        internal virtual ICollection<IntervalIterator> GetCurrentIterators()
         {
             currentIterators.Clear();
             if (lead != null)
@@ -416,7 +416,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 
         public virtual MatchesIterator GetSubMatches()
         {
-            IList<MatchesIterator> mis = new List();
+            IList<MatchesIterator> mis = new List<MatchesIterator>();
             foreach (IntervalIterator it in iterator.GetCurrentIterators())
             {
                 CachingMatchesIterator cms = lookup[it];

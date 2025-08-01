@@ -103,8 +103,11 @@ public class TFValueSource : TermFreqValueSource
         internal PostingsEnum docs;
         internal int atDoc;
         internal int lastDocRequested = -1;
-        AnonymousFloatDocValues()
+        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, TFValueSource pclass, Terms terms, TFIDFSimilarity similarity) : base(vs)
         {
+            this.pclass = pclass;
+            this.terms = terms;
+            this.similarity = similarity;
             Reset();
         }
 
@@ -164,11 +167,5 @@ public class TFValueSource : TermFreqValueSource
         private readonly TFValueSource pclass;
         private readonly Terms terms;
         private readonly TFIDFSimilarity similarity;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, TFValueSource pclass, Terms terms, TFIDFSimilarity similarity) : base(vs)
-        {
-            this.pclass = pclass;
-            this.terms = terms;
-            this.similarity = similarity;
-        }
     }
 }

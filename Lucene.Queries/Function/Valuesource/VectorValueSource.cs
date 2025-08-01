@@ -130,7 +130,7 @@ public class VectorValueSource : MultiValueSource
     {
         public override void ByteVal(int doc, byte[] vals)
         {
-            for (int i = 0; i < valsArr.length; i++)
+            for (int i = 0; i < valsArr.Length; i++)
             {
                 vals[i] = valsArr[i].ByteVal(doc);
             }
@@ -138,7 +138,7 @@ public class VectorValueSource : MultiValueSource
 
         public override void ShortVal(int doc, short[] vals)
         {
-            for (int i = 0; i < valsArr.length; i++)
+            for (int i = 0; i < valsArr.Length; i++)
             {
                 vals[i] = valsArr[i].ShortVal(doc);
             }
@@ -146,7 +146,7 @@ public class VectorValueSource : MultiValueSource
 
         public override void FloatVal(int doc, float[] vals)
         {
-            for (int i = 0; i < valsArr.length; i++)
+            for (int i = 0; i < valsArr.Length; i++)
             {
                 vals[i] = valsArr[i].FloatVal(doc);
             }
@@ -154,7 +154,7 @@ public class VectorValueSource : MultiValueSource
 
         public override void IntVal(int doc, int[] vals)
         {
-            for (int i = 0; i < valsArr.length; i++)
+            for (int i = 0; i < valsArr.Length; i++)
             {
                 vals[i] = valsArr[i].IntVal(doc);
             }
@@ -162,7 +162,7 @@ public class VectorValueSource : MultiValueSource
 
         public override void LongVal(int doc, long[] vals)
         {
-            for (int i = 0; i < valsArr.length; i++)
+            for (int i = 0; i < valsArr.Length; i++)
             {
                 vals[i] = valsArr[i].LongVal(doc);
             }
@@ -170,7 +170,7 @@ public class VectorValueSource : MultiValueSource
 
         public override void DoubleVal(int doc, double[] vals)
         {
-            for (int i = 0; i < valsArr.length; i++)
+            for (int i = 0; i < valsArr.Length; i++)
             {
                 vals[i] = valsArr[i].DoubleVal(doc);
             }
@@ -178,7 +178,7 @@ public class VectorValueSource : MultiValueSource
 
         public override void StrVal(int doc, string[] vals)
         {
-            for (int i = 0; i < valsArr.length; i++)
+            for (int i = 0; i < valsArr.Length; i++)
             {
                 vals[i] = valsArr[i].StrVal(doc);
             }

@@ -95,4 +95,8 @@ public class FilterFileStore : FileStore
     {
         return @delegate.GetAttribute(attribute);
     }
+    public override int GetBlockSize()
+    {
+        return @delegate.GetBlockSize();
+    }
 }

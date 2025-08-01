@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Misc.Index;
-public class BinaryDocValueSelector : IndexRearranger.DocumentSelector, Serializable
+public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serializable*/
 {
     private readonly string field;
     private readonly HashSet<BytesRef> keySet;
@@ -56,7 +56,7 @@ public class BinaryDocValueSelector : IndexRearranger.DocumentSelector, Serializ
     /// <returns>a deletes selector to be passed to {@link IndexRearranger}</returns>
     public static IndexRearranger.DocumentSelector CreateDeleteSelectorFromIndex(string field, Lucene.Store.Directory directory)
     {
-        HashSet<BytesRef> keySet = new HashSet();
+        HashSet<BytesRef> keySet = new HashSet<BytesRef>();
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             foreach (LeafReaderContext context in reader.Leaves())
@@ -99,12 +99,12 @@ public class BinaryDocValueSelector : IndexRearranger.DocumentSelector, Serializ
     /// <returns>a list of selectors to be passed to {@link IndexRearranger}</returns>
     public static IList<IndexRearranger.DocumentSelector> CreateLiveSelectorsFromIndex(string field, Lucene.Store.Directory directory)
     {
-        IList<IndexRearranger.DocumentSelector> selectors = new List();
+        IList<IndexRearranger.DocumentSelector> selectors = new List<IndexRearranger.DocumentSelector>();
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             foreach (LeafReaderContext context in reader.Leaves())
             {
-                HashSet<BytesRef> keySet = new HashSet();
+                HashSet<BytesRef> keySet = new HashSet<BytesRef>();
                 BinaryDocValues binaryDocValues = context.Reader().GetBinaryDocValues(field);
                 for (int docid = 0; docid < context.Reader().MaxDoc(); docid++)
                 {

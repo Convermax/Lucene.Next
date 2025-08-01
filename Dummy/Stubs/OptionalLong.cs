@@ -10,6 +10,16 @@ public class OptionalLong
         this.v = v;
     }
 
+    public static OptionalLong Empty()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static OptionalLong Of(long v)
+    {
+        throw new NotImplementedException();
+    }
+
     public long GetAsLong()
     {
         if (v is null)

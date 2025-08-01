@@ -60,7 +60,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
 
     private sealed class AnonymousIntervalMatchesIterator : IntervalMatchesIterator
     {
-        internal IntervalMatchesIterator @delegate = @in;
+        internal IntervalMatchesIterator @delegate;
         public int Gaps()
         {
             return @delegate.Gaps();
@@ -112,10 +112,9 @@ internal class ExtendedIntervalsSource : IntervalsSource
             return @delegate.GetQuery();
         }
 
-        private readonly IntervalMatchesIterator @in;
         public AnonymousIntervalMatchesIterator(IntervalMatchesIterator @in)
         {
-            this.@in = @in;
+            @delegate = @in;
         }
     }
 
@@ -135,15 +134,15 @@ internal class ExtendedIntervalsSource : IntervalsSource
         return minExtent;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        Collection<IntervalsSource> inner = source.PullUpDisjunctions();
+        ICollection<IntervalsSource> inner = source.PullUpDisjunctions();
         if (inner.Count == 0)
         {
-            return Collections.Singleton(this);
+            return Collections.SingletonList<IntervalsSource>(this);
         }
 
-        return inner.Stream().Map(((s) => new ExtendedIntervalsSource(s, before, after))).Collect(Collectors.ToSet());
+        return inner.Stream().Map(((s) =>(IntervalsSource) new ExtendedIntervalsSource(s, before, after))).Collect(Collectors.ToSet<IntervalsSource>());
     }
 
     public override bool Equals(object o)

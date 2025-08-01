@@ -30,7 +30,7 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
         this.reference = reference;
     }
 
-    protected override IntervalIterator Combine(IList<IntervalIterator> iterators)
+    protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators)
     {
         if (!(iterators.Count == 2))
             Debug.Fail("iterators.Count==2");
@@ -41,6 +41,10 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
 
     private sealed class AnonymousFilteringIntervalIterator : FilteringIntervalIterator
     {
+        public AnonymousFilteringIntervalIterator(IntervalIterator a, IntervalIterator b) : base(a, b)
+        {
+        }
+
         public override int NextInterval()
         {
             if (bpos == false)
@@ -70,12 +74,12 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
         }
     }
 
-    protected override IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IList<IntervalMatchesIterator> subs)
+    protected override IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IntervalMatchesIterator> subs)
     {
         if (!(subs.Count == 2))
             Debug.Fail("subs.Count==2");
         // the only sub source we care is the "real" source
-        return new ConjunctionMatchesIterator(it, List.Of(subs[0]));
+        return new ConjunctionMatchesIterator(it, new List<IntervalMatchesIterator> { (subs[0]) });
     }
 
     public override int MinExtent()
@@ -83,7 +87,7 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
         return source.MinExtent();
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Disjunctions.PullUp(DummyArrays.AsList(source, reference), ((ss) => new OverlappingIntervalsSource(ss[0], ss[1])));
     }

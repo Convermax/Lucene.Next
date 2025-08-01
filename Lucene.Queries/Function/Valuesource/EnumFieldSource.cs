@@ -34,9 +34,9 @@ public class EnumFieldSource : FieldCacheSource
         this.enumStringToIntMap = enumStringToIntMap;
     }
 
-    private static int TryParseInt(string valueStr)
+    private static int? TryParseInt(string valueStr)
     {
-        int intValue = null;
+        int? intValue = null;
         try
         {
             intValue = int.Parse(valueStr);
@@ -48,14 +48,14 @@ public class EnumFieldSource : FieldCacheSource
         return intValue;
     }
 
-    private string IntValueToStringValue(int intVal)
+    private string IntValueToStringValue(int? intVal)
     {
         if (intVal == null)
         {
             return null;
         }
 
-        string enumString = enumIntToStringMap[intVal];
+        string enumString = enumIntToStringMap[intVal.Value];
         if (enumString != null)
         {
             return enumString;
@@ -65,24 +65,24 @@ public class EnumFieldSource : FieldCacheSource
         return DEFAULT_VALUE.ToString();
     }
 
-    private int StringValueToIntValue(string stringVal)
+    private int? StringValueToIntValue(string stringVal)
     {
         if (stringVal == null)
         {
             return null;
         }
 
-        int intValue;
-        int enumInt = enumStringToIntMap[stringVal];
+        int? intValue;
+        int? enumInt = enumStringToIntMap.GetValueOrDefaultNullable(stringVal);
         if (enumInt != null)
-            return enumInt;
+            return enumInt.Value;
         // enum int not found for string
         intValue = TryParseInt(stringVal);
         if (intValue == null)
             intValue = DEFAULT_VALUE;
-        string enumString = enumIntToStringMap[intValue];
+        string enumString = enumIntToStringMap[intValue.Value];
         if (enumString != null)
-            return intValue;
+            return intValue.Value;
         return DEFAULT_VALUE;
     }
 
@@ -159,8 +159,8 @@ public class EnumFieldSource : FieldCacheSource
 
         public override ValueSourceScorer GetRangeScorer(LeafReaderContext readerContext, string lowerVal, string upperVal, bool includeLower, bool includeUpper)
         {
-            int lower = this.pclass.StringValueToIntValue(lowerVal);
-            int upper = this.pclass.StringValueToIntValue(upperVal);
+            int? lower = this.pclass.StringValueToIntValue(lowerVal);
+            int? upper = this.pclass.StringValueToIntValue(upperVal);
             if (lower == null)
             {
                 lower = int.MinValue;
@@ -181,8 +181,8 @@ public class EnumFieldSource : FieldCacheSource
                     upper--;
             }
 
-            int ll = lower;
-            int uu = upper;
+            int ll = lower.Value;
+            int uu = upper.Value;
             return new AnonymousValueSourceScorer(readerContext, this, ll, uu);
         }
 

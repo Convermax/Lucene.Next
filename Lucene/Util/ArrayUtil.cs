@@ -747,17 +747,17 @@ public sealed class ArrayUtil
     private sealed class AnonymousIntroSelector<T> : IntroSelector
     {
         internal T pivot;
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             ArrayUtil.Swap(arr, i, j);
         }
 
-        protected override void SetPivot(int i)
+        public override void SetPivot(int i)
         {
             pivot = arr[i];
         }
 
-        protected override int ComparePivot(int j)
+        public override int ComparePivot(int j)
         {
             return comparator.Compare(pivot, arr[j]);
         }

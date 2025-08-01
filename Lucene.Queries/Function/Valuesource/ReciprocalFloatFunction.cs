@@ -61,7 +61,7 @@ public class ReciprocalFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return Float.ToString(this.pclass.a) + "/(" + this.pclass.m + "*float(" + vals.ToString(doc) + ')' + '+' + this.pclass.b + ')';
+            return Convert.ToString(this.pclass.a) + "/(" + this.pclass.m + "*float(" + vals.ToString(doc) + ')' + '+' + this.pclass.b + ')';
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;
@@ -81,14 +81,14 @@ public class ReciprocalFloatFunction : ValueSource
 
     public override string Description()
     {
-        return Float.ToString(a) + "/(" + m + "*float(" + source.Description() + ")" + "+" + b + ')';
+        return Convert.ToString(a) + "/(" + m + "*float(" + source.Description() + ")" + "+" + b + ')';
     }
 
     public override int GetHashCode()
     {
-        int h = Float.FloatToIntBits(a) + Float.FloatToIntBits(m);
+        int h = FloatUtils.FloatToIntBits(a) + FloatUtils.FloatToIntBits(m);
         h ^= (h << 13) | (h >>> 20);
-        return h + (Float.FloatToIntBits(b)) + source.GetHashCode();
+        return h + (FloatUtils.FloatToIntBits(b)) + source.GetHashCode();
     }
 
     public override bool Equals(object o)

@@ -258,7 +258,7 @@ public static class Files
             visitor.PostVisitDirectory(postDir, null);
     }
 
-    public static bool IsWritable(DirectoryInfo tmpPath)
+    public static bool IsWritable(FileSystemInfo tmpPath)
     {
         throw new NotImplementedException();
     }
@@ -279,6 +279,16 @@ public static class Files
     }
 
     public static string ReadString(DirectoryInfo sug)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void CreateLink(FileSystemInfo fileSystemInfo1, FileSystemInfo fileSystemInfo2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static FileStore GetFileStore(FileSystemInfo fileSystemInfo)
     {
         throw new NotImplementedException();
     }

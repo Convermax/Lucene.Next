@@ -35,7 +35,7 @@ public class MinFloatFunction : MultiFloatFunction
     protected override float Func(int doc, FunctionValues[] valsArr)
     {
         bool noneFound = true;
-        float val = Float.POSITIVE_INFINITY;
+        float val = float.PositiveInfinity;
         foreach (FunctionValues vals in valsArr)
         {
             if (vals.Exists(doc))

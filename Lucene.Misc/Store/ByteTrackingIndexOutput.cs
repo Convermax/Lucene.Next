@@ -25,7 +25,7 @@ public class ByteTrackingIndexOutput : FilterIndexOutput
 {
     private readonly AtomicInt64 byteTracker;
     private bool closed = false;
-    protected ByteTrackingIndexOutput(Lucene.Store.IndexOutput @out, AtomicInt64 byteTracker) : base("Byte tracking wrapper for: " + @out.GetName(), "ByteTrackingIndexOutput{" + @out.GetName() + "}", @out)
+    public ByteTrackingIndexOutput(Lucene.Store.IndexOutput @out, AtomicInt64 byteTracker) : base("Byte tracking wrapper for: " + @out.GetName(), "ByteTrackingIndexOutput{" + @out.GetName() + "}", @out)
     {
         this.byteTracker = byteTracker;
     }

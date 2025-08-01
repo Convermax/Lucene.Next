@@ -50,7 +50,7 @@ public abstract class MultiBoolFunction : BoolFunction
     {
         public override bool BoolVal(int doc)
         {
-            return Func(doc, vals);
+            return this.pclass.Func(doc, vals);
         }
 
         public override string ToString(int doc)

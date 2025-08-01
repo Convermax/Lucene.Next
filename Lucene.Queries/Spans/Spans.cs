@@ -89,14 +89,14 @@ public abstract class Spans : DocIdSetIterator
     /// <summary>
     /// Called before the current doc's frequency is calculated
     /// </summary>
-    protected virtual void DoStartCurrentDoc()
+    public virtual void DoStartCurrentDoc()
     {
     }
 
     /// <summary>
     /// Called each time the scorer's SpanScorer is advanced during frequency calculation
     /// </summary>
-    protected virtual void DoCurrentSpans()
+    public virtual void DoCurrentSpans()
     {
     }
 }

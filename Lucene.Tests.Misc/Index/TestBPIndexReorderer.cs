@@ -59,7 +59,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Store.NO);
+        StringField bodyField = new StringField("body", "", Field.Store.NO);
         doc.Add(bodyField);
         idField.SetStringValue("1");
         bodyField.SetStringValue("lucene");
@@ -202,19 +202,19 @@ public class TestBPIndexReorderer : LuceneTestCase
 
     private IList<Lucene.Document.Document> CreateBlock(string parentID, params string[] values)
     {
-        IList<Lucene.Document.Document> docs = new List();
+        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
         for (int i = 0; i < values.Length - 1; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StoredField("parent_id", parentID));
             doc.Add(new StoredField("child_id", Convert.ToString(i)));
-            doc.Add(new StringField("body", values[i], Store.NO));
+            doc.Add(new StringField("body", values[i], Field.Store.NO));
             docs.Add(doc);
         }
 
         Lucene.Document.Document parentDoc = new Lucene.Document.Document();
         parentDoc.Add(new StoredField("id", parentID));
-        parentDoc.Add(new StringField("body", values[values.Length - 1], Store.NO));
+        parentDoc.Add(new StringField("body", values[values.Length - 1], Field.Store.NO));
         docs.Add(parentDoc);
         return docs;
     }
@@ -227,7 +227,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
-        TextField bodyField = new TextField("body", "", Store.NO);
+        TextField bodyField = new TextField("body", "", Field.Store.NO);
         doc.Add(bodyField);
         idField.SetStringValue("1");
         bodyField.SetStringValue("apache lucene");
@@ -346,7 +346,7 @@ public class TestBPIndexReorderer : LuceneTestCase
             {
                 int maxDoc = (1 << bits) - 1;
                 int termNum = AtLeast(100);
-                IList<Entry> entryList = new List();
+                IList<Entry> entryList = new List<Entry>();
                 string fileName;
                 using (Lucene.Store.IndexOutput @out = directory.CreateTempOutput("testForwardIndexSorter", "sort", IOContext.DEFAULT))
                 {
@@ -360,7 +360,7 @@ public class TestBPIndexReorderer : LuceneTestCase
                             AssertTrue(doc >= 0);
                             docNum++;
                             entryList.Add(new Entry(doc, termId));
-                            @out.WriteLong((Integer.ToUnsignedLong(termId) << 32) | Integer.ToUnsignedLong(doc));
+                            @out.WriteLong((((long)(ulong)(uint)(termId)) << 32) | (long)(ulong)(uint)(doc));
                         }
                     }
 
@@ -369,7 +369,7 @@ public class TestBPIndexReorderer : LuceneTestCase
                 }
 
                 Collections.Sort(entryList);
-                new BPIndexReorderer.ForwardIndexSorter(directory).SortAndConsume(fileName, maxDoc, new AnonymousLongConsumer());
+                new BPIndexReorderer.ForwardIndexSorter(directory).SortAndConsume(fileName, maxDoc, new AnonymousLongConsumer(entryList));
             }
         }
     }
@@ -388,11 +388,11 @@ public class TestBPIndexReorderer : LuceneTestCase
         {
             if (docId == o.docId)
             {
-                return Integer.Compare(termId, o.termId);
+                return termId.CompareTo(o.termId);
             }
             else
             {
-                return Integer.Compare(docId, o.docId);
+                return docId.CompareTo(o.docId);
             }
         }
     }
@@ -400,6 +400,13 @@ public class TestBPIndexReorderer : LuceneTestCase
     private sealed class AnonymousLongConsumer : BPIndexReorderer.LongConsumer
     {
         internal int total = 0;
+        private IList<Entry> entryList;
+
+        public AnonymousLongConsumer(IList<Entry> entryList)
+        {
+            this.entryList = entryList;
+        }
+
         public void Accept(long value)
         {
             int doc = (int)(value);

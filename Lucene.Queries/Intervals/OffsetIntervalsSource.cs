@@ -57,6 +57,10 @@ internal class OffsetIntervalsSource : IntervalsSource
 
     private sealed class AnonymousOffsetIntervalIterator : OffsetIntervalIterator
     {
+        public AnonymousOffsetIntervalIterator(IntervalIterator @in) : base(@in)
+        {
+        }
+
         public override int Start()
         {
             int pos = @in.Start();
@@ -76,6 +80,10 @@ internal class OffsetIntervalsSource : IntervalsSource
 
     private sealed class AnonymousOffsetIntervalIterator1 : OffsetIntervalIterator
     {
+        public AnonymousOffsetIntervalIterator1(IntervalIterator @in) : base(@in)
+        {
+        }
+
         public override int Start()
         {
             int pos = @in.End() + 1;
@@ -170,9 +178,9 @@ internal class OffsetIntervalsSource : IntervalsSource
         return 1;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.Singleton<IntervalsSource>(this);
     }
 
     public override bool Equals(object o)

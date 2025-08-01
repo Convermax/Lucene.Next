@@ -76,7 +76,7 @@ public class FunctionRangeQuery : Query
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<FunctionRangeQuery>(other));
     }
 
     private bool EqualsTo(FunctionRangeQuery other)
@@ -96,14 +96,15 @@ public class FunctionRangeQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new FunctionRangeWeight(searcher);
+        return new FunctionRangeWeight(this, searcher);
     }
 
     private class FunctionRangeWeight : Weight
     {
         private readonly Dictionary<object, object> vsContext;
-        public FunctionRangeWeight(IndexSearcher searcher) : base(this)
+        public FunctionRangeWeight(FunctionRangeQuery pclass, IndexSearcher searcher) : base(pclass)
         {
+            this.pclass = pclass;
             vsContext = ValueSource.NewContext(searcher);
             this.pclass.// callback on valueSource tree
             valueSource.CreateWeight(vsContext, searcher);

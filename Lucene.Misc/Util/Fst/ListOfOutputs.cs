@@ -46,16 +46,16 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public override object Add(object prefix, object output)
     {
-        if (!(!(prefix is IList)))
+        if (!(!(prefix is IList<T>)))
             Debug.Fail("!(prefixisIList)");
-        if (!(output is IList))
+        if (!(output is IList<T>))
         {
             return outputs.Add((T)(prefix), (T)(output));
         }
         else
         {
             IList<T> outputList = (IList<T>)(output);
-            IList<T> addedList = new List(outputList.Count);
+            IList<T> addedList = new List<T>(outputList.Count);
             foreach (T _output in outputList)
             {
                 addedList.Add(outputs.Add((T)(prefix), _output));
@@ -67,14 +67,14 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public override void Write(object output, Lucene.Store.DataOutput @out)
     {
-        if (!(!(output is IList)))
+        if (!(!(output is IList<T>)))
             Debug.Fail("!(outputisIList)");
         outputs.Write((T)(output), @out);
     }
 
     public override void WriteFinalOutput(object output, Lucene.Store.DataOutput @out)
     {
-        if (!(output is IList))
+        if (!(output is IList<T>))
         {
             @out.WriteVInt(1);
             outputs.Write((T)(output), @out);
@@ -109,7 +109,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            IList<T> outputList = new List(count);
+            IList<T> outputList = new List<T>(count);
             for (int i = 0; i < count; i++)
             {
                 outputList.Add(outputs.Read(@in));
@@ -135,7 +135,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public override string OutputToString(object output)
     {
-        if (!(output is IList))
+        if (!(output is IList<T>))
         {
             return outputs.OutputToString((T)(output));
         }
@@ -161,8 +161,8 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public override object Merge(object first, object second)
     {
-        IList<T> outputList = new List();
-        if (!(first is IList))
+        IList<T> outputList = new List<T>();
+        if (!(first is IList<T>))
         {
             outputList.Add((T)(first));
         }
@@ -171,7 +171,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
             outputList.AddAll((IList<T>)(first));
         }
 
-        if (!(second is IList))
+        if (!(second is IList<T>))
         {
             outputList.Add((T)(second));
         }
@@ -193,9 +193,9 @@ public sealed class ListOfOutputs<T> : Outputs<object>
 
     public IList<T> AsList(object output)
     {
-        if (!(output is IList))
+        if (!(output is IList<T>))
         {
-            IList<T> result = new List(1);
+            IList<T> result = new List<T>(1);
             result.Add((T)(output));
             return result;
         }
@@ -209,7 +209,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     public override long RamBytesUsed(object output)
     {
         long bytes = 0;
-        if (output is IList)
+        if (output is IList<T>)
         {
             bytes += BASE_LIST_NUM_BYTES;
             IList<T> outputList = (IList<T>)(output);

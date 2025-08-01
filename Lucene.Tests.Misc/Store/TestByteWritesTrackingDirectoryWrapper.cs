@@ -95,7 +95,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         AssertEquals(expectedMergeBytes, dir.GetMergedBytes());
     }
 
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
     {
         return new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());
     }

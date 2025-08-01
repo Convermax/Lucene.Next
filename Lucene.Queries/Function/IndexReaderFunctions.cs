@@ -44,7 +44,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#maxDoc()</remarks>
     public static DoubleValuesSource MaxDoc()
     {
-        return new IndexReaderDoubleValuesSource(IndexReader.MaxDoc(), "maxDoc()");
+        return new IndexReaderDoubleValuesSource(v=>v.MaxDoc(), "maxDoc()");
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#numDocs()</remarks>
     public static DoubleValuesSource NumDocs()
     {
-        return new IndexReaderDoubleValuesSource(IndexReader.NumDocs(), "numDocs()");
+        return new IndexReaderDoubleValuesSource(v => v.NumDocs(), "numDocs()");
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#numDeletedDocs()</remarks>
     public static DoubleValuesSource NumDeletedDocs()
     {
-        return new IndexReaderDoubleValuesSource(IndexReader.NumDeletedDocs(), "numDeletedDocs()");
+        return new IndexReaderDoubleValuesSource(v => v.NumDeletedDocs(), "numDeletedDocs()");
     }
 
     /// <summary>
@@ -77,12 +77,12 @@ public sealed class IndexReaderFunctions
     private class SumTotalTermFreqValuesSource : LongValuesSource
     {
         private readonly string field;
-        private SumTotalTermFreqValuesSource(string field)
+        public SumTotalTermFreqValuesSource(string field)
         {
             this.field = field;
         }
 
-        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             throw new NotSupportedException("IndexReaderFunction must be rewritten before use");
         }
@@ -127,33 +127,29 @@ public sealed class IndexReaderFunctions
     {
         internal readonly long value;
         internal readonly LongValuesSource parent;
-        private NoCacheConstantLongValuesSource(long value, LongValuesSource parent)
+        public NoCacheConstantLongValuesSource(long value, LongValuesSource parent)
         {
             this.value = value;
             this.parent = parent;
         }
 
-        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             return new AnonymousLuceneUtilLongValues(this);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+        private sealed class AnonymousLuceneUtilLongValues : Lucene.Search.LongValues
         {
-            public long LongValue()
+            public override long LongValue()
             {
                 return this.pclass.value;
             }
 
-            public bool AdvanceExact(int doc)
+            public override bool AdvanceExact(int doc)
             {
                 return true;
             }
 
-            public override long Get(long index)
-            {
-                throw new NotImplementedException();
-            }
 
             private readonly NoCacheConstantLongValuesSource pclass;
             public AnonymousLuceneUtilLongValues(NoCacheConstantLongValuesSource pclass)
@@ -209,7 +205,7 @@ public sealed class IndexReaderFunctions
     private class TermFreqDoubleValuesSource : DoubleValuesSource
     {
         private readonly Term term;
-        private TermFreqDoubleValuesSource(Term term)
+        public TermFreqDoubleValuesSource(Term term)
         {
             this.term = term;
         }
@@ -316,16 +312,13 @@ public sealed class IndexReaderFunctions
         return new IndexReaderDoubleValuesSource(((r) => r.GetDocCount(field)), "docCount(" + field + ")");
     }
 
-    private interface ReaderFunction
-    {
-        double Apply(IndexReader reader);
-    }
+    public delegate double ReaderFunction(IndexReader reader);
 
     private class IndexReaderDoubleValuesSource : DoubleValuesSource
     {
         private readonly ReaderFunction func;
         private readonly string description;
-        private IndexReaderDoubleValuesSource(ReaderFunction func, string description)
+        public IndexReaderDoubleValuesSource(ReaderFunction func, string description)
         {
             this.func = func;
             this.description = description;
@@ -343,7 +336,7 @@ public sealed class IndexReaderFunctions
 
         public override DoubleValuesSource Rewrite(IndexSearcher searcher)
         {
-            return new NoCacheConstantDoubleValuesSource(func.Apply(searcher.GetIndexReader()), this);
+            return new NoCacheConstantDoubleValuesSource(func(searcher.GetIndexReader()), this);
         }
 
         public override string ToString()
@@ -376,7 +369,7 @@ public sealed class IndexReaderFunctions
     {
         internal readonly double value;
         internal readonly DoubleValuesSource parent;
-        private NoCacheConstantDoubleValuesSource(double value, DoubleValuesSource parent)
+        public NoCacheConstantDoubleValuesSource(double value, DoubleValuesSource parent)
         {
             this.value = value;
             this.parent = parent;

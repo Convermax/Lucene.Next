@@ -55,7 +55,7 @@ public abstract class ValueSource
     /// </summary>
     public static Dictionary<object, object> NewContext(IndexSearcher searcher)
     {
-        Dictionary<object, object> context = new IdentityHashMap();
+        Dictionary<object, object> context = new IdentityHashMap<object, object>();
         context.Put("searcher", searcher);
         return context;
     }
@@ -109,13 +109,13 @@ public abstract class ValueSource
     {
         private readonly ValueSource @in;
         private readonly IndexSearcher searcher;
-        private WrappedLongValuesSource(ValueSource @in, IndexSearcher searcher)
+        public WrappedLongValuesSource(ValueSource @in, IndexSearcher searcher)
         {
             this.@in = @in;
             this.searcher = searcher;
         }
 
-        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             Dictionary<object, object> context = NewContext(searcher);
             var scorer = new ScorableView(scores);
@@ -124,27 +124,22 @@ public abstract class ValueSource
             return new AnonymousLuceneUtilLongValues(fv, scorer);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+        private sealed class AnonymousLuceneUtilLongValues : Lucene.Search.LongValues
         {
-            public long LongValue()
+            public override long LongValue()
             {
                 return fv.LongVal(scorer.docId);
             }
 
-            public bool AdvanceExact(int doc)
+            public override bool AdvanceExact(int doc)
             {
                 scorer.docId = doc;
                 return fv.Exists(doc);
             }
 
-            public override long Get(long index)
-            {
-                throw new NotImplementedException();
-            }
-
             private readonly FunctionValues fv;
-            private readonly var scorer;
-            public AnonymousLuceneUtilLongValues(FunctionValues fv, var scorer)
+            private readonly ScorableView scorer;
+            public AnonymousLuceneUtilLongValues(FunctionValues fv, ScorableView scorer)
             {
                 this.fv = fv;
                 this.scorer = scorer;
@@ -199,7 +194,7 @@ public abstract class ValueSource
     {
         internal readonly ValueSource @in;
         internal readonly IndexSearcher searcher;
-        private WrappedDoubleValuesSource(ValueSource @in, IndexSearcher searcher)
+        public WrappedDoubleValuesSource(ValueSource @in, IndexSearcher searcher)
         {
             this.@in = @in;
             this.searcher = searcher;
@@ -231,8 +226,8 @@ public abstract class ValueSource
             }
 
             private readonly FunctionValues fv;
-            private readonly var scorer;
-            public AnonymousDoubleValues(FunctionValues fv, var scorer)
+            private readonly ScorableView scorer;
+            public AnonymousDoubleValues(FunctionValues fv, ScorableView scorer)
             {
                 this.fv = fv;
                 this.scorer = scorer;
@@ -292,10 +287,10 @@ public abstract class ValueSource
             _ => new FromDoubleValuesSource(@in)};
     }
 
-    private class FromDoubleValuesSource : ValueSource
+    private class FromDoubleValuesSourceClass : ValueSource
     {
         internal readonly DoubleValuesSource @in;
-        private FromDoubleValuesSource(DoubleValuesSource @in)
+        public FromDoubleValuesSourceClass(DoubleValuesSource @in)
         {
             this.@in = @in;
         }
@@ -358,9 +353,9 @@ public abstract class ValueSource
                 return inner.AdvanceExact(doc);
             }
 
-            private readonly FromDoubleValuesSource pclass;
+            private readonly FromDoubleValuesSourceClass pclass;
             private readonly DoubleValues inner;
-            public AnonymousFunctionValues(FromDoubleValuesSource pclass, DoubleValues inner)
+            public AnonymousFunctionValues(FromDoubleValuesSourceClass pclass, DoubleValues inner)
             {
                 this.pclass = pclass;
                 this.inner = inner;
@@ -379,7 +374,7 @@ public abstract class ValueSource
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            FromDoubleValuesSource that = (FromDoubleValuesSource)(o);
+            FromDoubleValuesSourceClass that = (FromDoubleValuesSourceClass)(o);
             return Objects.Equals(@in, that.@in);
         }
 
@@ -407,13 +402,14 @@ public abstract class ValueSource
     /// <returns>The {@link org.apache.lucene.search.SortField} for the ValueSource</returns>
     public virtual SortField GetSortField(bool reverse)
     {
-        return new ValueSourceSortField(reverse);
+        return new ValueSourceSortField(this, reverse);
     }
 
     internal class ValueSourceSortField : SortField
     {
-        public ValueSourceSortField(bool reverse) : base(this.pclass.Description(), SortField.Type.REWRITEABLE, reverse)
+        public ValueSourceSortField(ValueSource pclass, bool reverse) : base(pclass.Description(), SortField.Type.REWRITEABLE, reverse)
         {
+            this.pclass = pclass;
         }
 
         public override SortField Rewrite(IndexSearcher searcher)
@@ -434,7 +430,7 @@ public abstract class ValueSource
             this.context = context;
         }
 
-        public override FieldComparator<double> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
+        public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
             return new ValueSourceComparator(context, numHits);
         }
@@ -460,12 +456,12 @@ public abstract class ValueSource
 
         public override int Compare(int slot1, int slot2)
         {
-            return Double.Compare(values[slot1], values[slot2]);
+            return values[slot1].CompareTo(values[slot2]);
         }
 
         public override int CompareBottom(int doc)
         {
-            return Double.Compare(bottom, docVals.DoubleVal(doc));
+            return bottom.CompareTo(docVals.DoubleVal(doc));
         }
 
         public override void Copy(int slot, int doc)
@@ -473,7 +469,7 @@ public abstract class ValueSource
             values[slot] = docVals.DoubleVal(doc);
         }
 
-        public override void DoSetNextReader(LeafReaderContext context)
+        protected override void DoSetNextReader(LeafReaderContext context)
         {
             docVals = this.pclass.GetValues(fcontext, context);
         }
@@ -496,7 +492,7 @@ public abstract class ValueSource
         public override int CompareTop(int doc)
         {
             double docValue = docVals.DoubleVal(doc);
-            return Double.Compare(topValue, docValue);
+            return topValue.CompareTo(docValue);
         }
 
         private readonly ValueSource pclass;

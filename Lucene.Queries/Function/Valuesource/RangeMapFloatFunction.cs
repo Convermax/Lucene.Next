@@ -93,9 +93,9 @@ public class RangeMapFloatFunction : ValueSource
     {
         int h = source.GetHashCode();
         h ^= (h << 10) | (h >>> 23);
-        h += Float.FloatToIntBits(min);
+        h += FloatUtils.FloatToIntBits(min);
         h ^= (h << 14) | (h >>> 19);
-        h += Float.FloatToIntBits(max);
+        h += FloatUtils.FloatToIntBits(max);
         h += target.GetHashCode();
         if (defaultVal != null)
         {

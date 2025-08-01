@@ -324,7 +324,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         return this.starts[readerIndex];
     }
 
-    internal override IReadOnlyList<R> GetSequentialSubReaders()
+    public override IReadOnlyList<R> GetSequentialSubReaders()
     {
         return subReadersList;
     }

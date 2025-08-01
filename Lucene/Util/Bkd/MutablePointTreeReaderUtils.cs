@@ -182,18 +182,18 @@ public sealed class MutablePointTreeReaderUtils
     {
         internal readonly BytesRef pivot;
         internal int pivotDoc;
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             reader.Swap(i, j);
         }
 
-        protected override void SetPivot(int i)
+        public override void SetPivot(int i)
         {
             reader.GetValue(i, pivot);
             pivotDoc = reader.GetDocID(i);
         }
 
-        protected override int ComparePivot(int j)
+        public override int ComparePivot(int j)
         {
             if (k < dimCmpBytes)
             {
@@ -256,7 +256,7 @@ public sealed class MutablePointTreeReaderUtils
             return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd, reader,scratch2, scratch1, dimCmpBytes, dataCmpBytes);
         }
 
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             reader.Swap(i, j);
         }

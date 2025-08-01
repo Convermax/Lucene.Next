@@ -49,7 +49,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
             return null;
         }
 
-        IList<IntervalIterator> subSources = new List();
+        IList<IntervalIterator> subSources = new List<IntervalIterator>();
         Lucene.Index.TermsEnum te = automaton.GetTermsEnum(terms);
         BytesRef term;
         int count = 0;
@@ -78,16 +78,16 @@ internal class MultiTermIntervalsSource : IntervalsSource
             return null;
         }
 
-        IList<MatchesIterator> subMatches = new List();
+        IList<MatchesIterator> subMatches = new List<MatchesIterator>();
         Lucene.Index.TermsEnum te = automaton.GetTermsEnum(terms);
         BytesRef term;
         int count = 0;
         while ((term = te.Next()) != null)
         {
-            MatchesIterator mi = TermIntervalsSource.Matches(te, doc, field);
-            if (mi != null)
+            MatchesIterator submi = TermIntervalsSource.Matches(te, doc, field);
+            if (submi != null)
             {
-                subMatches.Add(mi);
+                subMatches.Add(submi);
                 if (count++ > maxExpansions)
                 {
                     throw new InvalidOperationException("Automaton " + term + " expanded to too many terms (limit " + maxExpansions + ")");
@@ -168,9 +168,9 @@ internal class MultiTermIntervalsSource : IntervalsSource
         return 1;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.SingletonList<IntervalsSource>(this);
     }
 
     public override bool Equals(object o)

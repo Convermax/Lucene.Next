@@ -13,4 +13,5 @@ public abstract class FileStore
     public abstract string Type();
     public abstract string Name();
     public abstract object GetAttribute(string attribute);
+    public abstract int GetBlockSize();
 }

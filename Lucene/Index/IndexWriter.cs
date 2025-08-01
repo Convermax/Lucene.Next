@@ -3653,7 +3653,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // Don't reorder if an explicit sort is configured.
         bool hasIndexSort = config.GetIndexSort() != null;
         // Don't reorder if blocks can't be identified using the parent field.
-        bool hasBlocksButNoParentField = readers.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && readers.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull());
+        bool hasBlocksButNoParentField = readers.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && readers.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull);
         Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
         if (hasIndexSort == false && hasBlocksButNoParentField == false && readers.IsEmpty() == false)
         {
@@ -5613,7 +5613,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // Don't reorder if an explicit sort is configured.
             bool hasIndexSort = config.GetIndexSort() != null;
             // Don't reorder if blocks can't be identified using the parent field.
-            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && mergeReaders.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull());
+            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && mergeReaders.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull);
             if (hasIndexSort == false && hasBlocksButNoParentField == false)
             {
                 // Create a merged view of the input segments. This effectively does the merge.

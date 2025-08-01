@@ -108,7 +108,7 @@ public class TestRadixSelector : LuceneTestCase
 
     private sealed class AnonymousRadixSelector : RadixSelector
     {
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             ArrayUtil.Swap(actual, i, j);
         }

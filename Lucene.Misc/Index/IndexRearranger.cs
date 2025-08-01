@@ -90,7 +90,7 @@ public class IndexRearranger
     /// </summary>
     private static void FinalizeRearrange(Lucene.Store.Directory output, IList<DocumentSelector> segmentSelectors)
     {
-        IList<SegmentCommitInfo> ordered = new List();
+        IList<SegmentCommitInfo> ordered = new List<SegmentCommitInfo>();
         using (IndexReader reader = DirectoryReader.Open(output))
         {
             foreach (DocumentSelector ds in segmentSelectors)
@@ -130,13 +130,12 @@ public class IndexRearranger
     /// </summary>
     private static void CreateRearrangedIndex(Lucene.Index.IndexWriter writer, IndexReader reader, IList<DocumentSelector> selectors, ExecutorService executor)
     {
-        List<Future<DummyVoid>> futures = new List();
+        List<Future<DummyVoid>> futures = new List<Future<DummyVoid>>();
         foreach (DocumentSelector selector in selectors)
         {
-            Callable<DummyVoid> addSegment = (() =>
+            Action addSegment = (() =>
             {
                 AddOneSegment(writer, reader, selector);
-                return null;
             });
             futures.Add(executor.Submit(addSegment));
         }
@@ -166,13 +165,12 @@ public class IndexRearranger
             return;
         }
 
-        List<Future<DummyVoid>> futures = new List();
+        List<Future<DummyVoid>> futures = new List<Future<DummyVoid>>();
         foreach (LeafReaderContext context in reader.Leaves())
         {
-            Callable<DummyVoid> applyDeletesToSegment = (() =>
+            Action applyDeletesToSegment = (() =>
             {
                 ApplyDeletesToOneSegment(writer, (CodecReader)(context.Reader()), selector);
-                return null;
             });
             futures.Add(executor.Submit(applyDeletesToSegment));
         }

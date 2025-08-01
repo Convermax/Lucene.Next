@@ -64,7 +64,7 @@ internal class IntervalScorer : Scorer
             do
             {
                 int length = (intervals.End() - intervals.Start() + 1);
-                freq += 1.0 / Math.Max(length - minExtent + 1, 1);
+                freq += 1.0f / Math.Max(length - minExtent + 1, 1);
             }
             while (intervals.NextInterval() != IntervalIterator.NO_MORE_INTERVALS);
         }
@@ -72,7 +72,7 @@ internal class IntervalScorer : Scorer
 
     public override DocIdSetIterator GetEnumerator()
     {
-        return TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Lucene.Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
     }
 
     public override TwoPhaseIterator TwoPhaseIterator()

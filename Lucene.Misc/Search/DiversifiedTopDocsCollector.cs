@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Nito.Collections;
 
 namespace Lucene.Misc.Search;
 public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey>
@@ -87,7 +88,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     protected abstract NumericDocValues GetKeys(LeafReaderContext context);
     public override ScoreMode ScoreMode()
     {
-        return ScoreMode.COMPLETE;
+        return Lucene.Search.ScoreMode.COMPLETE;
     }
 
     protected override TopDocs NewTopDocs(ScoreDoc[] results, int start)
@@ -210,7 +211,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         {
             float score = scorer.Score();
             // This collector cannot handle NaN
-            if (!(!Float.IsNaN(score)))
+            if (!(!float.IsNaN(score)))
                 Debug.Fail("!Float.IsNaN(score)");
             this.pclass.totalHits++;
             doc += @base;
@@ -224,7 +225,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
                 this.pclass.spare.score = score;
             }
 
-            this.pclass.spare = Insert(this.pclass.spare, @base, keySource);
+            this.pclass.spare = this.pclass.Insert(this.pclass.spare, @base, keySource);
         }
 
         private readonly DiversifiedTopDocsCollector pclass;
@@ -246,7 +247,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     public class ScoreDocKey : ScoreDoc
     {
         internal long key;
-        protected ScoreDocKey(int doc, float score) : base(doc, score)
+        public ScoreDocKey(int doc, float score) : base(doc, score)
         {
         }
 

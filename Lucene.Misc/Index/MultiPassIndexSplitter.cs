@@ -92,15 +92,15 @@ public class MultiPassIndexSplitter
             }
 
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(outputs[i], new Lucene.Index.IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE));
-            System.err.Println("Writing part " + (i + 1) + " ...");
+            DummySystem.err.Println("Writing part " + (i + 1) + " ...");
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
-            IList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
+            IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
             // TODO: maybe take List<IR> here?
             w.AddIndexes(sr.ToArray<CodecReader[]>());
             w.Dispose();
         }
 
-        System.err.Println("Done.");
+        DummySystem.err.Println("Done.");
     }
 
     public static void Main(string[] args)
@@ -115,7 +115,7 @@ public class MultiPassIndexSplitter
             System.Exit(-1);
         }
 
-        List<IndexReader> indexes = new List();
+        List<IndexReader> indexes = new List<IndexReader>();
         string outDir = null;
         int numParts = -1;
         bool seq = false;
@@ -135,10 +135,10 @@ public class MultiPassIndexSplitter
             }
             else
             {
-                System.IO.DirectoryInfo file = Paths[args[i]];
+                System.IO.DirectoryInfo file = new DirectoryInfo(args[i]);
                 if (!Files.IsDirectory(file))
                 {
-                    System.err.Println("Invalid input path - skipping: " + file);
+                    DummySystem.err.Println("Invalid input path - skipping: " + file);
                     continue;
                 }
 
@@ -147,13 +147,13 @@ public class MultiPassIndexSplitter
                 {
                     if (!DirectoryReader.IndexExists(dir))
                     {
-                        System.err.Println("Invalid input index - skipping: " + file);
+                        DummySystem.err.Println("Invalid input index - skipping: " + file);
                         continue;
                     }
                 }
                 catch (Exception _)
                 {
-                    System.err.Println("Invalid input index - skipping: " + file);
+                    DummySystem.err.Println("Invalid input index - skipping: " + file);
                     continue;
                 }
 
@@ -176,7 +176,7 @@ public class MultiPassIndexSplitter
             throw new Exception("No input indexes to process");
         }
 
-        System.IO.DirectoryInfo @out = Paths[outDir];
+        System.IO.DirectoryInfo @out = new DirectoryInfo(outDir);
         Files.CreateDirectories(@out);
         Lucene.Store.Directory[] dirs = new Lucene.Store.Directory[numParts];
         for (int i = 0; i < numParts; i++)
@@ -234,7 +234,7 @@ public class MultiPassIndexSplitter
             }
         }
 
-        protected override void DoClose()
+        public override void DoClose()
         {
         }
 
@@ -243,7 +243,7 @@ public class MultiPassIndexSplitter
             return null;
         }
 
-        internal IList<FakeDeleteLeafIndexReader> GetSequentialSubReadersWrapper()
+        internal IReadOnlyList<FakeDeleteLeafIndexReader> GetSequentialSubReadersWrapper()
         {
             return GetSequentialSubReaders();
         } // no need to override numDocs/hasDeletions,
@@ -283,7 +283,7 @@ public class MultiPassIndexSplitter
             else
             {
                 // mark all docs as valid
-                liveDocs[0] = maxDoc;
+                liveDocs.Set(0, maxDoc);
             }
         }
 

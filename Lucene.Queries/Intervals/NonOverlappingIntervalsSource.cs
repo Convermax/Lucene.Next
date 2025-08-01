@@ -31,9 +31,9 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
         return new NonOverlappingIterator(minuend, subtrahend);
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.SingletonList(this);
+        return Collections.Singleton<IntervalsSource>(this);
     }
 
     public override int GetHashCode()
@@ -58,7 +58,7 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
 
     private class NonOverlappingIterator : RelativeIterator
     {
-        private NonOverlappingIterator(IntervalIterator minuend, IntervalIterator subtrahend) : base(minuend, subtrahend)
+        public NonOverlappingIterator(IntervalIterator minuend, IntervalIterator subtrahend) : base(minuend, subtrahend)
         {
         }
 

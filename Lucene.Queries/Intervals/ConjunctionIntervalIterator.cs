@@ -24,9 +24,9 @@ namespace Lucene.Queries.Intervals;
 internal abstract class ConjunctionIntervalIterator : IntervalIterator
 {
     internal readonly DocIdSetIterator approximation;
-    internal readonly IList<IntervalIterator> subIterators;
+    internal readonly IReadOnlyList<IntervalIterator> subIterators;
     internal readonly float cost;
-    internal ConjunctionIntervalIterator(IList<IntervalIterator> subIterators)
+    internal ConjunctionIntervalIterator(IReadOnlyList<IntervalIterator> subIterators)
     {
         this.approximation = ConjunctionUtils.IntersectIterators(subIterators);
         this.subIterators = subIterators;

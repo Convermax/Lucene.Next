@@ -95,8 +95,10 @@ public class TermFreqValueSource : DocFreqValueSource
         internal PostingsEnum docs;
         internal int atDoc;
         internal int lastDocRequested = -1;
-        AnonymousIntDocValues()
+        public AnonymousIntDocValues(Lucene.Queries.Function.ValueSource vs, TermFreqValueSource pclass, Terms terms) : base(vs)
         {
+            this.pclass = pclass;
+            this.terms = terms;
             Reset();
         }
 
@@ -155,10 +157,5 @@ public class TermFreqValueSource : DocFreqValueSource
         private readonly Lucene.Queries.Function.ValueSource vs;
         private readonly TermFreqValueSource pclass;
         private readonly Terms terms;
-        public AnonymousIntDocValues(Lucene.Queries.Function.ValueSource vs, TermFreqValueSource pclass, Terms terms) : base(vs)
-        {
-            this.pclass = pclass;
-            this.terms = terms;
-        }
     }
 }

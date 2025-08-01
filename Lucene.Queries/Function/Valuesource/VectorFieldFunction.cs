@@ -69,7 +69,7 @@ public abstract class VectorFieldFunction : FunctionValues
         FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
         if (fi != null)
         {
-            VectorEncoding actual = fi.HasVectorValues() ? fi.GetVectorEncoding() : null;
+            VectorEncoding? actual = fi.HasVectorValues() ? fi.GetVectorEncoding() : null;
             if (expectedEncoding != actual)
             {
                 throw new InvalidOperationException("Unexpected vector encoding (" + actual + ") for field " + field + "(expected=" + expectedEncoding + ")");

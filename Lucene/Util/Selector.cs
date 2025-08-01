@@ -45,5 +45,5 @@ public abstract class Selector
     /// <summary>
     /// Swap values at slots <code>i</code> and <code>j</code>.
     /// </summary>
-    protected abstract void Swap(int i, int j);
+    public abstract void Swap(int i, int j);
 }

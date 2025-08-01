@@ -86,4 +86,47 @@ public class LongStream
     {
         return enumerable.ToArray();
     }
+
+    public LongSummaryStatistics SummaryStatistics()
+    {
+        throw new NotImplementedException();
+    }
+
+    public int Count()
+    {
+        throw new NotImplementedException();
+    }
+
+    public DoubleStream MapToDouble(Func<long, double> value)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+public class LongSummaryStatistics
+{
+    public IComparable<double> GetAverage()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<object> GetCount()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<long> GetMax()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<long> GetMin()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<long> GetSum()
+    {
+        throw new NotImplementedException();
+    }
 }

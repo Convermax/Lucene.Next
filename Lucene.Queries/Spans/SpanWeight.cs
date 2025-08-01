@@ -82,14 +82,14 @@ public abstract class SpanWeight : Weight
     /// <param name = "termStates">a map of terms to {@link TermStates} for use in building the similarity. May
     ///     be null if scores are not required</param>
     /// <exception cref = "IOException">on error</exception>
-    public SpanWeight(SpanQuery query, IndexSearcher searcher, Dictionary<Term, TermStates> termStates, float boost) : base(query)
+    public SpanWeight(SpanQuery query, IndexSearcher searcher, IDictionary<Term, TermStates> termStates, float boost) : base(query)
     {
         this.field = query.GetField();
         this.similarity = searcher.GetSimilarity();
         this.simScorer = BuildSimWeight(query, searcher, termStates, boost);
     }
 
-    private Similarity.SimScorer BuildSimWeight(SpanQuery query, IndexSearcher searcher, Dictionary<Term, TermStates> termStates, float boost)
+    private Similarity.SimScorer BuildSimWeight(SpanQuery query, IndexSearcher searcher, IDictionary<Term, TermStates> termStates, float boost)
     {
         if (termStates == null || termStates.Count == 0 || query.GetField() == null)
             return null;
@@ -153,8 +153,8 @@ public abstract class SpanWeight : Weight
             return scorer.GetEnumerator().Cost();
         }
 
-        private readonly var scorer;
-        public AnonymousScorerSupplier(var scorer)
+        private readonly SpanScorer scorer;
+        public AnonymousScorerSupplier(SpanScorer scorer)
         {
             this.scorer = scorer;
         }
@@ -225,56 +225,70 @@ public abstract class SpanWeight : Weight
 
     private sealed class AnonymousSpanCollector : SpanCollector
     {
+        private readonly AnonymousMatchesIterator pclass;
+
+        public AnonymousSpanCollector(AnonymousMatchesIterator pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public void CollectLeaf(PostingsEnum postings, int position, Term term)
         {
-            innerTermCount++;
-            if (innerTermCount > innerTerms.length)
+            this.pclass.innerTermCount++;
+            if (this.pclass.innerTermCount > this.pclass.innerTerms.Length)
             {
-                TermMatch[] temp = new TermMatch[innerTermCount];
-                Array.Copy(innerTerms, 0, temp, 0, innerTermCount - 1);
-                innerTerms = temp;
-                innerTerms[innerTermCount - 1] = new TermMatch();
+                TermMatch[] temp = new TermMatch[this.pclass.innerTermCount];
+                Array.Copy(this.pclass.innerTerms, 0, temp, 0, this.pclass.innerTermCount - 1);
+                this.pclass.innerTerms = temp;
+                this.pclass.innerTerms[this.pclass.innerTermCount - 1] = new TermMatch();
             }
 
-            innerTerms[innerTermCount - 1].term = term;
-            innerTerms[innerTermCount - 1].position = position;
-            innerTerms[innerTermCount - 1].startOffset = postings.StartOffset();
-            innerTerms[innerTermCount - 1].endOffset = postings.EndOffset();
+            this.pclass.innerTerms[this.pclass.innerTermCount - 1].term = term;
+            this.pclass.innerTerms[this.pclass.innerTermCount - 1].position = position;
+            this.pclass.innerTerms[this.pclass.innerTermCount - 1].startOffset = postings.StartOffset();
+            this.pclass.innerTerms[this.pclass.innerTermCount - 1].endOffset = postings.EndOffset();
         }
 
         public void Reset()
         {
-            innerTermCount = 0;
+            this.pclass.innerTermCount = 0;
         }
     }
 
     private sealed class AnonymousMatchesIterator1 : MatchesIterator
     {
         internal int upto = -1;
+        private AnonymousMatchesIterator aclass;
+
+        public AnonymousMatchesIterator1(AnonymousMatchesIterator aclass)
+        {
+            this.aclass = aclass;
+        }
+
         public bool Next()
         {
             upto++;
-            return upto < innerTermCount;
+            return upto < this.aclass.innerTermCount;
         }
 
         public int StartPosition()
         {
-            return innerTerms[upto].position;
+            return this.aclass.innerTerms[upto].position;
         }
 
         public int EndPosition()
         {
-            return innerTerms[upto].position;
+            return this.aclass.innerTerms[upto].position;
         }
 
         public int StartOffset()
         {
-            return innerTerms[upto].startOffset;
+            return this.aclass.innerTerms[upto].startOffset;
         }
 
         public int EndOffset()
         {
-            return innerTerms[upto].endOffset;
+            return this.aclass.innerTerms[upto].endOffset;
         }
 
         public MatchesIterator GetSubMatches()
@@ -284,7 +298,7 @@ public abstract class SpanWeight : Weight
 
         public Query GetQuery()
         {
-            return new TermQuery(innerTerms[upto].term);
+            return new TermQuery(this.aclass.innerTerms[upto].term);
         }
     }
 
@@ -292,7 +306,7 @@ public abstract class SpanWeight : Weight
     {
         internal int innerTermCount = 0;
         internal TermMatch[] innerTerms = new TermMatch[0];
-        internal SpanCollector termCollector = new AnonymousSpanCollector();
+        internal SpanCollector termCollector;
         public bool Next()
         {
             innerTermCount = 0;
@@ -336,7 +350,7 @@ public abstract class SpanWeight : Weight
                 CollectInnerTerms();
             }
 
-            return new AnonymousMatchesIterator1();
+            return new AnonymousMatchesIterator1(this);
         }
 
         public Query GetQuery()
@@ -348,13 +362,14 @@ public abstract class SpanWeight : Weight
         {
             termCollector.Reset();
             spans.Collect(termCollector);
-            DummyArrays.Sort(innerTerms, 0, innerTermCount, Comparator.Comparing(((a) => a.position)));
+            DummyArrays.Sort(innerTerms, 0, innerTermCount, Comparator.Comparing<TermMatch>(((a) => a.position)));
         }
 
         private readonly Spans spans;
         public AnonymousMatchesIterator(Spans spans)
         {
             this.spans = spans;
+            termCollector = new AnonymousSpanCollector(this);
         }
     }
 }

@@ -35,7 +35,7 @@ public class MaxFloatFunction : MultiFloatFunction
     protected override float Func(int doc, FunctionValues[] valsArr)
     {
         bool noneFound = true;
-        float val = Float.NEGATIVE_INFINITY;
+        float val = float.NegativeInfinity;
         foreach (FunctionValues vals in valsArr)
         {
             if (vals.Exists(doc))

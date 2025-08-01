@@ -44,7 +44,7 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
 
     public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
     {
-        IList<IntervalIterator> subIntervals = new List();
+        List<IntervalIterator> subIntervals = new List<IntervalIterator>();
         foreach (IntervalsSource source in subSources)
         {
             IntervalIterator it = source.Intervals(field, ctx);
@@ -59,19 +59,19 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
         return Combine(subIntervals);
     }
 
-    protected abstract IntervalIterator Combine(IList<IntervalIterator> iterators);
+    protected abstract IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators);
     /// <summary>
     /// Create matches iterator from an advanced and validated interval iterator and a list of matches
     /// iterator of all the sub-sources
     /// </summary>
-    protected virtual IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IList<IntervalMatchesIterator> subs)
+    protected virtual IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IntervalMatchesIterator> subs)
     {
         return new ConjunctionMatchesIterator(it, subs);
     }
 
     public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IList<IntervalMatchesIterator> subs = new List();
+        List<IntervalMatchesIterator> subs = new List<IntervalMatchesIterator>();
         foreach (IntervalsSource source in subSources)
         {
             IntervalMatchesIterator mi = source.Matches(field, ctx, doc);

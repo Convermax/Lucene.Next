@@ -50,6 +50,10 @@ public class SortedSetFieldSource : FieldCacheSource
 
     private sealed class AnonymousDocTermsIndexDocValues : DocTermsIndexDocValues
     {
+        public AnonymousDocTermsIndexDocValues(ValueSource vs, SortedDocValues termsIndex) : base(vs, termsIndex)
+        {
+        }
+
         protected override string ToTerm(string readableValue)
         {
             return readableValue;

@@ -48,11 +48,12 @@ public class FunctionQuery : Query
     protected class FunctionWeight : Weight
     {
         protected readonly IndexSearcher searcher;
-        protected readonly float boost;
-        protected readonly Dictionary<object, object> context;
-        public FunctionWeight(IndexSearcher searcher, float boost) : base(this)
+        public readonly float boost;
+        public readonly Dictionary<object, object> context;
+        public FunctionWeight(FunctionQuery pclass, IndexSearcher searcher, float boost) : base(pclass)
         {
             this.searcher = searcher;
+            this.pclass = pclass;
             this.context = ValueSource.NewContext(searcher);
             this.pclass.func.CreateWeight(context, searcher);
             this.boost = boost;
@@ -130,7 +131,7 @@ public class FunctionQuery : Query
 
         public override float GetMaxScore(int upTo)
         {
-            return Float.POSITIVE_INFINITY;
+            return float.PositiveInfinity;
         }
 
         public virtual Explanation Explain(int doc)
@@ -140,7 +141,7 @@ public class FunctionQuery : Query
             {
                 expl = Explanation.Match(0, "truncated score, max of:", Explanation.Match(0F, "minimum score"), expl);
             }
-            else if (Float.IsNaN(expl.GetValue().FloatValue()))
+            else if (float.IsNaN(expl.GetValue().FloatValue()))
             {
                 expl = Explanation.Match(0, "score, computed as (score == NaN ? 0 : score) since NaN is an illegal score from:", expl);
             }
@@ -153,7 +154,7 @@ public class FunctionQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new FunctionQuery.FunctionWeight(searcher, boost);
+        return new FunctionQuery.FunctionWeight(this, searcher, boost);
     }
 
     /// <summary>

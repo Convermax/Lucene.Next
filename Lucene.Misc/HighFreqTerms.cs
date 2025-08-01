@@ -35,10 +35,10 @@ public class HighFreqTerms
         if (args.Length == 0 || args.Length > 4)
         {
             Usage();
-            System.Exit(1);
+            DummySystem.Exit(1);
         }
 
-        Lucene.Store.Directory dir = FSDirectory.Open(Paths[args[0]]);
+        Lucene.Store.Directory dir = FSDirectory.Open(new DirectoryInfo(args[0]));
         IComparer<TermStats> comparator = new DocFreqComparator();
         for (int i = 1; i < args.Length; i++)
         {
@@ -63,7 +63,7 @@ public class HighFreqTerms
         TermStats[] terms = GetHighFreqTerms(reader, numTerms, field, comparator);
         for (int i = 0; i < terms.Length; i++)
         {
-            System.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
+            DummySystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
         }
 
         reader.Dispose();
@@ -72,7 +72,7 @@ public class HighFreqTerms
     [SuppressForbidden(reason: "System.out required: command line tool")]
     private static void Usage()
     {
-        System.@out.Println("\n\n" + "java org.apache.lucene.misc.HighFreqTerms <index dir> [-t] [number_terms] [field]\n\t -t: order by totalTermFreq\n\n");
+        DummySystem.@out.Println("\n\n" + "java org.apache.lucene.misc.HighFreqTerms <index dir> [-t] [number_terms] [field]\n\t -t: order by totalTermFreq\n\n");
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public class HighFreqTerms
     {
         public int Compare(TermStats a, TermStats b)
         {
-            int res = Long.Compare(a.docFreq, b.docFreq);
+            int res = a.docFreq.CompareTo(b.docFreq);
             if (res == 0)
             {
                 res = a.field.CompareTo(b.field);
@@ -143,7 +143,7 @@ public class HighFreqTerms
     {
         public int Compare(TermStats a, TermStats b)
         {
-            int res = Long.Compare(a.totalTermFreq, b.totalTermFreq);
+            int res = a.totalTermFreq.CompareTo(b.totalTermFreq);
             if (res == 0)
             {
                 res = a.field.CompareTo(b.field);

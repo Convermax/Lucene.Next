@@ -303,7 +303,7 @@ public sealed class MoreLikeThis
     ///     be still considered relevant.</param>
     public void SetMaxDocFreqPct(int maxPercentage)
     {
-        SetMaxDocFreq(Math.ToIntExact((long)(maxPercentage) * ir.MaxDoc() / 100));
+        SetMaxDocFreq(checked((int)((long)(maxPercentage) * ir.MaxDoc() / 100)));
     }
 
     /// <summary>
@@ -468,7 +468,7 @@ public sealed class MoreLikeThis
     /// </summary>
     /// <param name = "filteredDocument">Document with field values extracted for selected fields.</param>
     /// <returns>More Like This query for the passed document.</returns>
-    public Query Like(Dictionary<string, Collection<object>> filteredDocument)
+    public Query Like(Dictionary<string, ICollection<object>> filteredDocument)
     {
         if (fieldNames == null)
         {
@@ -487,7 +487,7 @@ public sealed class MoreLikeThis
     /// <returns>a query that will return docs like the passed Readers.</returns>
     public Query Like(string fieldName, params System.IO.TextReader[] readers)
     {
-        Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies = new Dictionary();
+        Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies = new Dictionary<string, Dictionary<string, Int>>();
         foreach (System.IO.TextReader r in readers)
         {
             AddTermFrequencies(r, perFieldTermFrequencies, fieldName);
@@ -608,7 +608,7 @@ public sealed class MoreLikeThis
     private int GetTermsCount(Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies)
     {
         int totalTermsCount = 0;
-        Collection<Dictionary<string, Int>> values = perFieldTermFrequencies.Values();
+        ICollection<Dictionary<string, Int>> values = perFieldTermFrequencies.Values();
         foreach (Dictionary<string, Int> perWordTermFrequencies in values)
         {
             totalTermsCount += perWordTermFrequencies.Count;
@@ -647,7 +647,7 @@ public sealed class MoreLikeThis
     /// <param name = "docNum">the id of the lucene document from which to find terms</param>
     private PriorityQueue<ScoreTerm> RetrieveTerms(int docNum)
     {
-        Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary();
+        Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
         TermVectors termVectors = ir.TermVectors();
         foreach (string fieldName in fieldNames)
         {
@@ -685,12 +685,12 @@ public sealed class MoreLikeThis
         return CreateQueue(field2termFreqMap);
     }
 
-    private PriorityQueue<ScoreTerm> RetrieveTerms(Dictionary<string, Collection<object>> field2fieldValues)
+    private PriorityQueue<ScoreTerm> RetrieveTerms(Dictionary<string, ICollection<object>> field2fieldValues)
     {
-        Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary();
+        Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
         foreach (string fieldName in fieldNames)
         {
-            Collection<object> fieldValues = field2fieldValues[fieldName];
+            ICollection<object> fieldValues = field2fieldValues[fieldName];
             if (fieldValues == null)
             {
                 continue;
@@ -700,7 +700,7 @@ public sealed class MoreLikeThis
             {
                 if (fieldValue != null)
                 {
-                    AddTermFrequencies(new System.IO.StringReader(String.ValueOf(fieldValue)), field2termFreqMap, fieldName);
+                    AddTermFrequencies(new System.IO.StringReader(Convert.ToString(fieldValue)), field2termFreqMap, fieldName);
                 }
             }
         }
@@ -762,8 +762,8 @@ public sealed class MoreLikeThis
         {
             int tokenCount = 0;
             // for every token
-            CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
-            TermFrequencyAttribute tfAtt = ts.AddAttribute(typeof(TermFrequencyAttribute));
+            CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            TermFrequencyAttribute tfAtt = ts.AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
             ts.Reset();
             while (ts.IncrementToken())
             {
@@ -802,7 +802,7 @@ public sealed class MoreLikeThis
     /// <returns>true if should be ignored, false if should be used in further analysis</returns>
     private bool IsNoiseWord(string term)
     {
-        int len = term.Length();
+        int len = term.Length;
         if (minWordLen > 0 && len < minWordLen)
         {
             return true;
@@ -841,7 +841,7 @@ public sealed class MoreLikeThis
     /// <remarks>@see#retrieveInterestingTerms</remarks>
     private PriorityQueue<ScoreTerm> RetrieveTerms(System.IO.TextReader r, string fieldName)
     {
-        Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary();
+        Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
         AddTermFrequencies(r, field2termFreqMap, fieldName);
         return CreateQueue(field2termFreqMap);
     }
@@ -851,7 +851,7 @@ public sealed class MoreLikeThis
     /// <remarks>@see#retrieveInterestingTerms(java.io.Reader, String)</remarks>
     public string[] RetrieveInterestingTerms(int docNum)
     {
-        List<string> al = new List(maxQueryTerms);
+        List<string> al = new List<string>(maxQueryTerms);
         PriorityQueue<ScoreTerm> pq = RetrieveTerms(docNum);
         ScoreTerm scoreTerm;
         // have to be careful, retrieveTerms returns all words but that's probably not useful to our
@@ -865,7 +865,7 @@ public sealed class MoreLikeThis
         }
 
         string[] res = new string[al.Count];
-        return al.ToArray(res);
+        return al.ToArray();
     }
 
     /// <summary>
@@ -881,7 +881,7 @@ public sealed class MoreLikeThis
     /// </remarks>
     public string[] RetrieveInterestingTerms(System.IO.TextReader r, string fieldName)
     {
-        List<string> al = new List(maxQueryTerms);
+        List<string> al = new List<string>(maxQueryTerms);
         PriorityQueue<ScoreTerm> pq = RetrieveTerms(r, fieldName);
         ScoreTerm scoreTerm;
         // have to be careful, retrieveTerms returns all words but that's probably not useful to our
@@ -895,7 +895,7 @@ public sealed class MoreLikeThis
         }
 
         string[] res = new string[al.Count];
-        return al.ToArray(res);
+        return al.ToArray();
     }
 
     private class ScoreTerm

@@ -60,7 +60,7 @@ public abstract class ComparisonBoolFunction : BoolFunction
     {
         public override bool BoolVal(int doc)
         {
-            return Compare(doc, lhsVal, rhsVal);
+            return this.pclass.Compare(doc, lhsVal, rhsVal);
         }
 
         public override string ToString(int doc)
@@ -73,15 +73,16 @@ public abstract class ComparisonBoolFunction : BoolFunction
             return lhsVal.Exists(doc) && rhsVal.Exists(doc);
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
         private readonly FunctionValues lhsVal;
         private readonly FunctionValues rhsVal;
         private readonly string compLabel;
-        public AnonymousBoolDocValues(Lucene.Queries.Function.ValueSource vs, FunctionValues lhsVal, FunctionValues rhsVal, string compLabel) : base(vs)
+        private readonly ComparisonBoolFunction pclass;
+        public AnonymousBoolDocValues(ComparisonBoolFunction pclass, FunctionValues lhsVal, FunctionValues rhsVal, string compLabel) : base(pclass)
         {
             this.lhsVal = lhsVal;
             this.rhsVal = rhsVal;
             this.compLabel = compLabel;
+            this.pclass = pclass;
         }
     }
 

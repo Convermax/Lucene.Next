@@ -47,6 +47,11 @@ public class FloatKnnVectorFieldSource : ValueSource
     private sealed class AnonymousVectorFieldFunction : VectorFieldFunction
     {
         private readonly DocIdSetIterator empty = DocIdSetIterator.Empty();
+
+        public AnonymousVectorFieldFunction(ValueSource valueSource) : base(valueSource)
+        {
+        }
+
         public override float[] FloatVectorVal(int doc)
         {
             return null;
@@ -60,7 +65,7 @@ public class FloatKnnVectorFieldSource : ValueSource
 
     private sealed class AnonymousVectorFieldFunction1 : VectorFieldFunction
     {
-        internal KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+        internal KnnVectorValues.DocIndexIterator iterator;
         public override float[] FloatVectorVal(int doc)
         {
             if (Exists(doc))
@@ -83,6 +88,7 @@ public class FloatKnnVectorFieldSource : ValueSource
         public AnonymousVectorFieldFunction1(Lucene.Queries.Function.ValueSource valueSource, FloatVectorValues vectorValues) : base(valueSource)
         {
             this.vectorValues = vectorValues;
+            iterator = vectorValues.GetEnumerator();
         }
     }
 

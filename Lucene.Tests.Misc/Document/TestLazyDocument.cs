@@ -6,23 +6,30 @@ using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using J2N;
-using J2N.IO;
 using J2N.Collections;
+using J2N.IO;
 using J2N.Numerics;
 using J2N.Text;
-using J2N.Threading.Atomic;
 using J2N.Threading;
+using J2N.Threading.Atomic;
+using Lucene;
+using Lucene.Analysis;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -46,8 +53,7 @@ public class TestLazyDocument : LuceneTestCase
     };
     public readonly int NUM_VALUES = AtLeast(100);
     public Lucene.Store.Directory dir;
-    [After]
-    public virtual void RemoveIndex()
+    public override void Dispose()
     {
         if (null != dir)
         {
@@ -62,8 +68,7 @@ public class TestLazyDocument : LuceneTestCase
         }
     }
 
-    [Before]
-    public virtual void CreateIndex()
+    public TestLazyDocument()
     {
         dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
@@ -107,7 +112,7 @@ public class TestLazyDocument : LuceneTestCase
             reader.StoredFields().Document(hits[0].doc, visitor);
             Lucene.Document.Document d = visitor.doc;
             int numFieldValues = 0;
-            Dictionary<string, int> fieldValueCounts = new Dictionary();
+            Dictionary<string, int> fieldValueCounts = new Dictionary<string, int>();
             // at this point, all FIELDS should be Lazy and unrealized
             foreach (IndexableField f in d)
             {
@@ -138,11 +143,11 @@ public class TestLazyDocument : LuceneTestCase
             }
 
             if (VERBOSE)
-                System.@out.Println("numFieldValues == " + numFieldValues);
+                DummySystem.@out.Println("numFieldValues == " + numFieldValues);
             AssertEquals("numFieldValues", 1 + (NUM_VALUES * FIELDS.Length), numFieldValues);
-            foreach (string fieldName in fieldValueCounts.KeySet())
+            foreach (string subfieldName in fieldValueCounts.KeySet())
             {
-                AssertEquals("fieldName count: " + fieldName, NUM_VALUES, (int)(fieldValueCounts[fieldName]));
+                AssertEquals("fieldName count: " + subfieldName, NUM_VALUES, (int)(fieldValueCounts[subfieldName]));
             }
 
             // pick a single field name to load a single value
@@ -219,7 +224,7 @@ public class TestLazyDocument : LuceneTestCase
         internal LazyTestingStoredFieldVisitor(LazyDocument l, params string[] fields)
         {
             lazyDoc = l;
-            lazyFieldNames = new HashSet(DummyArrays.AsList(fields));
+            lazyFieldNames = new HashSet<string>(DummyArrays.AsList(fields));
         }
 
         public override Status NeedsField(FieldInfo fieldInfo)

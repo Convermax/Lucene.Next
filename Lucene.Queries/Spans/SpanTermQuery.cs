@@ -99,7 +99,7 @@ public class SpanTermQuery : SpanQuery
     public class SpanTermWeight : SpanWeight
     {
         internal readonly TermStates termStates;
-        public SpanTermWeight(TermStates termStates, IndexSearcher searcher, Dictionary<Term, TermStates> terms, float boost) : base(this, searcher, terms, boost)
+        public SpanTermWeight(TermStates termStates, IndexSearcher searcher, IDictionary<Term, TermStates> terms, float boost) : base(this, searcher, terms, boost)
         {
             this.termStates = termStates;
             if (!(termStates != null))
@@ -121,7 +121,7 @@ public class SpanTermQuery : SpanQuery
             if (!(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
                 Debug.Fail("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> supplier = termStates[context];
-            TermState state = supplier == null ? null : supplier.Get();
+            TermState state = supplier == null ? null : supplier();
             if (state == null)
             {
                 // term is not present in that reader

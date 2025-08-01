@@ -40,7 +40,7 @@ public abstract class SimpleFloatFunction : SingleFunction
     {
         public override float FloatVal(int doc)
         {
-            return Func(doc, vals);
+            return this.pclass.Func(doc, vals);
         }
 
         public override string ToString(int doc)

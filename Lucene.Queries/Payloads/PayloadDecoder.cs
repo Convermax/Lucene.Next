@@ -26,9 +26,9 @@ public interface PayloadDecoder
     /// <summary>
     /// Compute a float value for the given payload
     /// </summary>
-    float ComputePayloadFactor(BytesRef payload);
+    public delegate float ComputePayloadFactor(BytesRef payload);
     /// <summary>
     /// A {@link PayloadDecoder} that interprets the bytes of a payload as a float
     /// </summary>
-    internal PayloadDecoder FLOAT_DECODER = ((bytes) => bytes == null ? 1 : bytes.bytes[bytes.offset]);
+    internal static PayloadDecoder.ComputePayloadFactor FLOAT_DECODER = ((bytes) => bytes == null ? 1 : bytes.bytes[bytes.offset]);
 }

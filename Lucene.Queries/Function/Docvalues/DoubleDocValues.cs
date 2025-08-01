@@ -86,7 +86,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            lower = Double.ParseDouble(lowerVal);
+            lower = double.Parse(lowerVal);
         }
 
         if (upperVal == null)
@@ -95,7 +95,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            upper = Double.ParseDouble(upperVal);
+            upper = double.Parse(upperVal);
         }
 
         double l = lower;

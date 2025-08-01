@@ -97,12 +97,12 @@ public class PayloadScoreQuery : SpanQuery
             return innerWeight;
         }
 
-        return new PayloadSpanWeight(searcher, innerWeight, boost);
+        return new PayloadSpanWeight(this, searcher, innerWeight, boost);
     }
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<PayloadScoreQuery>(other));
     }
 
     private bool EqualsTo(PayloadScoreQuery other)
@@ -118,8 +118,9 @@ public class PayloadScoreQuery : SpanQuery
     private class PayloadSpanWeight : SpanWeight
     {
         private readonly SpanWeight innerWeight;
-        public PayloadSpanWeight(IndexSearcher searcher, SpanWeight innerWeight, float boost) : base(this, searcher, null, boost)
+        public PayloadSpanWeight(PayloadScoreQuery pclass, IndexSearcher searcher, SpanWeight innerWeight, float boost) : base(pclass, searcher, null, boost)
         {
+            this.pclass = pclass;
             this.innerWeight = innerWeight;
         }
 
@@ -128,7 +129,7 @@ public class PayloadScoreQuery : SpanQuery
             innerWeight.ExtractTermStates(contexts);
         }
 
-        public override Spans GetSpans(LeafReaderContext ctx, Postings requiredPostings)
+        public override Lucene.Queries.Spans.Spans GetSpans(LeafReaderContext ctx, Postings requiredPostings)
         {
             return innerWeight.GetSpans(ctx, requiredPostings.AtLeast(Postings.PAYLOADS));
         }
@@ -158,7 +159,7 @@ public class PayloadScoreQuery : SpanQuery
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            Spans spans = GetSpans(context, Postings.PAYLOADS);
+            Spans.Spans spans = GetSpans(context, Postings.PAYLOADS);
             if (spans == null)
             {
                 return null;
@@ -178,17 +179,17 @@ public class PayloadScoreQuery : SpanQuery
         private readonly PayloadDecoder decoder;
         public int payloadsSeen;
         public float payloadScore;
-        private PayloadSpans(Spans @in, PayloadDecoder decoder) : base(@in)
+        public PayloadSpans(Lucene.Queries.Spans.Spans @in, PayloadDecoder decoder) : base(@in)
         {
             this.decoder = decoder;
         }
 
-        protected override AcceptStatus Accept(Spans candidate)
+        protected override AcceptStatus Accept(Lucene.Queries.Spans.Spans candidate)
         {
             return AcceptStatus.YES;
         }
 
-        protected override void DoStartCurrentDoc()
+        public override void DoStartCurrentDoc()
         {
             payloadScore = 0;
             payloadsSeen = 0;
@@ -206,14 +207,9 @@ public class PayloadScoreQuery : SpanQuery
         {
         }
 
-        protected override void DoCurrentSpans()
+        public override void DoCurrentSpans()
         {
             @in.Collect(this);
-        }
-
-        public override Lucene.Queries.Spans.FilterSpans.AcceptStatus Accept(Lucene.Queries.Spans.Spans candidate)
-        {
-            throw new NotImplementedException();
         }
 
         private readonly PayloadScoreQuery pclass;
@@ -240,14 +236,14 @@ public class PayloadScoreQuery : SpanQuery
             }
         }
 
-        protected virtual Explanation GetPayloadExplanation()
+        public virtual Explanation GetPayloadExplanation()
         {
             Explanation expl = this.pclass.function.Explain(DocID(), this.pclass.GetField(), spans.payloadsSeen, spans.payloadScore);
             if (expl.GetValue().FloatValue() < 0)
             {
                 expl = Explanation.Match(0, "truncated score, max of:", Explanation.Match(0F, "minimum score"), expl);
             }
-            else if (Float.IsNaN(expl.GetValue().FloatValue()))
+            else if (float.IsNaN(expl.GetValue().FloatValue()))
             {
                 expl = Explanation.Match(0, "payload score, computed as (score == NaN ? 0 : score) since NaN is an illegal score from:", expl);
             }

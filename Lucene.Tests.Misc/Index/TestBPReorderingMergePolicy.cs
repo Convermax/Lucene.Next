@@ -60,9 +60,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        StringField idField = new StringField("id", "", Store.YES);
+        StringField idField = new StringField("id", "", Field.Store.YES);
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Store.YES);
+        StringField bodyField = new StringField("body", "", Field.Store.YES);
         doc.Add(bodyField);
         KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
         doc.Add(vectorField);
@@ -141,9 +141,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        StringField idField = new StringField("id", "", Store.YES);
+        StringField idField = new StringField("id", "", Field.Store.YES);
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Store.YES);
+        StringField bodyField = new StringField("body", "", Field.Store.YES);
         doc.Add(bodyField);
         KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
         doc.Add(vectorField);
@@ -170,7 +170,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
         IndexReader reader1 = DirectoryReader.Open(w1);
-        CodecReader[] codecReaders = reader1.Leaves().Stream().Map(LeafReaderContext.Reader()).Map(((t) =>
+        CodecReader[] codecReaders = reader1.Leaves().Stream().Map(v=>v.Reader()).Map(((t) =>
         {
             try
             {
@@ -178,9 +178,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
-        })).ToArray<CodecReader[]>();
+        })).ToArray();
         w2.AddIndexes(codecReaders);
         w1.ForceMerge(1);
         reader1.Dispose();
@@ -240,9 +240,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(mp));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        StringField idField = new StringField("id", "", Store.YES);
+        StringField idField = new StringField("id", "", Field.Store.YES);
         doc.Add(idField);
-        StringField bodyField = new StringField("body", "", Store.YES);
+        StringField bodyField = new StringField("body", "", Field.Store.YES);
         doc.Add(bodyField);
         KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
         doc.Add(vectorField);

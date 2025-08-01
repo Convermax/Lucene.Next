@@ -38,7 +38,7 @@ public class FloatFieldSource : FieldCacheSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortField(field, Type.FLOAT, reverse);
+        return new SortField(field, SortField.Type.FLOAT, reverse);
     }
 
     public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
@@ -54,7 +54,7 @@ public class FloatFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return Float.IntBitsToFloat((int)(arr.LongValue()));
+                return FloatUtils.IntBitsToFloat((int)(arr.LongValue()));
             }
             else
             {

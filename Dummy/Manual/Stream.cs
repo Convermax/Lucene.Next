@@ -52,6 +52,19 @@ public class Stream<T>:IDisposable
     {
         return new Stream<TOut>(enumerable.Select(value));
     }
+    public Optional<T> Min(IComparer<T> comparer)
+    {
+        var en = enumerable.GetEnumerator();
+        if (!en.MoveNext())
+            return Optional<T>.Empty();
+
+        var max = en.Current;
+        while (en.MoveNext())
+        {
+            max = comparer.Compare(en.Current, max) < 0 ? en.Current : max;
+        }
+        return new Optional<T>(max);
+    }
 
     public List<T> ToList()
     {
@@ -205,5 +218,15 @@ public class Stream<T>:IDisposable
         {
             di.Dispose();
         }
+    }
+
+    public LongStream FlatMapToLong(Func<T, Stream<long>> value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public DoubleStream FlatMapToDouble(Func<T, Stream<double>> value)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -28,9 +28,9 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     /// <summary>
     /// Holds two long outputs.
     /// </summary>
-    public record TwoLongs(long first, long second)
+    public record TwoLongs(long first, long second): ValidatedRecord
     {
-        public TwoLongs()
+        protected override void Validate()
         {
             if (!(first >= 0))
                 Debug.Fail("first>=0");
@@ -61,7 +61,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
         else
         {
-            return Long.ValueOf(v);
+            return v;
         }
     }
 
@@ -70,7 +70,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         return new TwoLongs(first, second);
     }
 
-    public override long Common(object _output1, object _output2)
+    public override object Common(object _output1, object _output2)
     {
         if (!(Valid(_output1, false)))
             Debug.Fail("Valid(_output1,false)");
@@ -100,7 +100,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
     }
 
-    public override long Subtract(object _output, object _inc)
+    public override object Subtract(object _output, object _inc)
     {
         if (!(Valid(_output, false)))
             Debug.Fail("Valid(_output,false)");
@@ -183,7 +183,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
             }
             else
             {
-                return Long.ValueOf(v);
+                return v;
             }
         }
         else

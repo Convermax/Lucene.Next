@@ -26,13 +26,13 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 {
     public static IntervalsSource MaxGaps(IntervalsSource @in, int maxGaps)
     {
-        return Intervals.Or(@in.PullUpDisjunctions().Stream().Map(((s) => new MaxGaps(s, maxGaps))).Collect(Collectors.ToList()));
+        return Intervals.Or(@in.PullUpDisjunctions().Stream().Map(((s) => new MaxGapsClass(s, maxGaps))).Collect(Collectors.ToList()));
     }
 
-    private class MaxGaps : FilteredIntervalsSource
+    private class MaxGapsClass : FilteredIntervalsSource
     {
         private readonly int maxGaps;
-        internal MaxGaps(IntervalsSource @in, int maxGaps) : base("MAXGAPS/" + maxGaps, @in)
+        internal MaxGapsClass(IntervalsSource @in, int maxGaps) : base("MAXGAPS/" + maxGaps, @in)
         {
             this.maxGaps = maxGaps;
         }
@@ -45,13 +45,13 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
     public static IntervalsSource MaxWidth(IntervalsSource @in, int maxWidth)
     {
-        return new MaxWidth(@in, maxWidth);
+        return new MaxWidthClass(@in, maxWidth);
     }
 
-    private class MaxWidth : FilteredIntervalsSource
+    private class MaxWidthClass : FilteredIntervalsSource
     {
         private readonly int maxWidth;
-        internal MaxWidth(IntervalsSource @in, int maxWidth) : base("MAXWIDTH/" + maxWidth, @in)
+        internal MaxWidthClass(IntervalsSource @in, int maxWidth) : base("MAXWIDTH/" + maxWidth, @in)
         {
             this.maxWidth = maxWidth;
         }
@@ -61,9 +61,9 @@ public abstract class FilteredIntervalsSource : IntervalsSource
             return (it.End() - it.Start()) + 1 <= maxWidth;
         }
 
-        public override Collection<IntervalsSource> PullUpDisjunctions()
+        public override ICollection<IntervalsSource> PullUpDisjunctions()
         {
-            return Disjunctions.PullUp(@in, ((s) => new MaxWidth(s, maxWidth)));
+            return Disjunctions.PullUp(@in, ((s) => new MaxWidthClass(s, maxWidth)));
         }
     }
 
@@ -97,6 +97,10 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
     private sealed class AnonymousIntervalFilter : IntervalFilter
     {
+        public AnonymousIntervalFilter(IntervalIterator @in) : base(@in)
+        {
+        }
+
         protected override bool Accept()
         {
             return this.Accept(@in);
@@ -117,6 +121,10 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
     private sealed class AnonymousIntervalFilter1 : IntervalFilter
     {
+        public AnonymousIntervalFilter1(IntervalIterator @in) : base(@in)
+        {
+        }
+
         protected override bool Accept()
         {
             return this.Accept(@in);
@@ -128,9 +136,9 @@ public abstract class FilteredIntervalsSource : IntervalsSource
         return @in.MinExtent();
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.SingletonList(this);
+        return Collections.SingletonList<IntervalsSource>(this);
     }
 
     public override void Visit(string field, QueryVisitor visitor)

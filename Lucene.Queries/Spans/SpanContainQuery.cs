@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queries.Spans;
-internal abstract class SpanContainQuery : SpanQuery, ICloneable
+public abstract class SpanContainQuery : SpanQuery, ICloneable
 {
     internal SpanQuery big;
     internal SpanQuery little;
@@ -77,7 +77,7 @@ internal abstract class SpanContainQuery : SpanQuery, ICloneable
                 return null;
             }
 
-            List<Spans> bigAndLittle = new List();
+            List<Spans> bigAndLittle = new List<Spans>();
             bigAndLittle.Add(bigSpans);
             bigAndLittle.Add(littleSpans);
             return bigAndLittle;
@@ -117,7 +117,7 @@ internal abstract class SpanContainQuery : SpanQuery, ICloneable
             }
             catch (CloneNotSupportedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(CloneNotSupportedException), e);
             }
         }
 
@@ -136,7 +136,7 @@ internal abstract class SpanContainQuery : SpanQuery, ICloneable
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<SpanContainQuery>(other));
     }
 
     private bool EqualsTo(SpanContainQuery other)

@@ -105,7 +105,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    private abstract class BaseRecursiveAction : Callable<DummyVoid>
+    private abstract class BaseRecursiveAction/* : Callable<DummyVoid>*/
     {
         protected readonly TaskExecutor executor;
         protected readonly int depth;
@@ -139,11 +139,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 Debug.Fail("Only call invokeAll if shouldFork returned true");
             try
             {
-                executor.InvokeAll(DummyArrays.AsList(actions));
+                executor.InvokeAll(DummyArrays.AsList(actions.Select(a=> (Callable<DummyVoid>)(() => { a.Call(); return default; })).ToArray()));
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
         }
     }
@@ -183,7 +183,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
         }
 
@@ -224,7 +224,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
 
                 if (moved == false)
@@ -336,13 +336,13 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
             }
 
-            float maxLeftBias = Float.NEGATIVE_INFINITY;
+            float maxLeftBias = float.NegativeInfinity;
             for (int i = docIDs.offset; i < midPoint; ++i)
             {
                 maxLeftBias = Math.Max(maxLeftBias, biases[i]);
             }
 
-            float minRightBias = Float.POSITIVE_INFINITY;
+            float minRightBias = float.PositiveInfinity;
             for (int i = midPoint, end = docIDs.offset + docIDs.length; i < end; ++i)
             {
                 minRightBias = Math.Min(minRightBias, biases[i]);
@@ -358,7 +358,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 return false;
             }
 
-            Selector selector = new Selector();
+            Selector selector = new Selector(this, midPoint, forwardIndex, leftDocFreqs, rightDocFreqs);
             if (parents == null)
             {
                 selector.Select(docIDs.offset, docIDs.offset + docIDs.length, midPoint);
@@ -377,6 +377,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             internal int pivotDoc;
             internal float pivotBias;
+            private int midPoint;
+            private ForwardIndex forwardIndex;
+            private int[] leftDocFreqs;
+            private int[] rightDocFreqs;
+
             public override void SetPivot(int i)
             {
                 pivotDoc = this.pclass.docIDs.ints[i];
@@ -385,7 +390,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
             public override int ComparePivot(int j)
             {
-                int cmp = Float.Compare(pivotBias, this.pclass.biases[j]);
+                int cmp = pivotBias.CompareTo(this.pclass.biases[j]);
                 if (cmp == 0)
                 {
                     // Tie break on the doc ID to preserve doc ID ordering as much as possible
@@ -418,7 +423,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new System.IO.IOException(e);
+                        throw new System.IO.IOException(nameof(IOException), e);
                     }
                 }
             }
@@ -436,7 +441,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 return selector.ComparePivot(j);
             }
 
-            protected void Swap(int i, int j)
+            protected override void Swap(int i, int j)
             {
                 selector.Swap(i, j);
             }
@@ -525,7 +530,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
             }
 
@@ -570,9 +575,10 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private readonly int maxTerm;
         private long endOffset = -1;
         private readonly int[] buffer = new int[TERM_IDS_BLOCK_SIZE];
-        private readonly IntsRef bufferRef = new IntsRef(buffer, 0, 0);
+        private readonly IntsRef bufferRef;
         internal ForwardIndex(IndexInput startOffsetsInput, IndexInput terms, int maxTerm)
         {
+            bufferRef = new IntsRef(buffer, 0, 0);
             this.startOffsetsInput = startOffsetsInput;
             try
             {
@@ -580,7 +586,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
 
             this.terms = terms;
@@ -626,7 +632,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    private int WritePostings(CodecReader reader, HashSet<string> fields, Lucene.Store.Directory tempDir, Lucene.Store.DataOutput postingsOut, int parallelism)
+    private int WritePostings(CodecReader reader, ISet<string> fields, Lucene.Store.Directory tempDir, Lucene.Store.DataOutput postingsOut, int parallelism)
     {
         int maxNumTerms = (int)(((ramBudgetMB * 1024 * 1024 - DocRAMRequirements(reader.MaxDoc())) / parallelism / TermRAMRequirementsPerThreadPerTerm()));
         int maxDocFreq = (int)(((double)(this.maxDocFreq) * reader.MaxDoc()));
@@ -639,10 +645,10 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 continue;
             }
 
-            if (terms.Count() != -1)
+            if (terms.Size() != -1)
             {
                 // Skip ID-like fields that have many terms where none is of interest
-                long maxPossibleDocFreq = 1 + terms.GetSumDocFreq() - terms.Count();
+                long maxPossibleDocFreq = 1 + terms.GetSumDocFreq() - terms.Size();
                 if (maxPossibleDocFreq < minDocFreq)
                 {
                     continue;
@@ -672,7 +678,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 postings = iterator.Postings(postings, PostingsEnum.NONE);
                 for (int doc = postings.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = postings.NextDoc())
                 {
-                    postingsOut.WriteLong(Integer.ToUnsignedLong(termID) << 32 | Integer.ToUnsignedLong(doc));
+                    postingsOut.WriteLong(((long)(ulong)(uint)(termID)) << 32 | (long)(ulong)(uint)(doc));
                 }
             }
         }
@@ -685,12 +691,12 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         string termIDsFileName;
         string startOffsetsFileName;
         using (Lucene.Store.IndexOutput termIDs = tempDir.CreateTempOutput("term-ids", "", IOContext.DEFAULT))
-        using (Lucene.Store.IndexOutput startOffsets = tempDir.CreateTempOutput("start-offsets", "", IOContext.DEFAULT))
+        using (Lucene.Store.IndexOutput innerstartOffsets = tempDir.CreateTempOutput("start-offsets", "", IOContext.DEFAULT))
         {
             termIDsFileName = termIDs.GetName();
-            startOffsetsFileName = startOffsets.GetName();
+            startOffsetsFileName = innerstartOffsets.GetName();
             int[] buffer = new int[TERM_IDS_BLOCK_SIZE];
-            new ForwardIndexSorter(tempDir).SortAndConsume(postingsFileName, maxDoc, new AnonymousLongConsumer());
+            new ForwardIndexSorter(tempDir).SortAndConsume(postingsFileName, maxDoc, new AnonymousLongConsumer(buffer, termIDs, innerstartOffsets, maxTerm, maxDoc));
         }
 
         IndexInput termIDsInput = tempDir.OpenInput(termIDsFileName, IOContext.DEFAULT);
@@ -702,6 +708,21 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     {
         internal int prevDoc = -1;
         internal int bufferLen = 0;
+        private int[] buffer;
+        private IndexOutput termIDs;
+        private IndexOutput startOffsets;
+        private int maxTerm;
+        private readonly int maxDoc;
+
+        public AnonymousLongConsumer(int[] buffer, IndexOutput termIDs, IndexOutput startOffsets, int maxTerm, int maxDoc)
+        {
+            this.buffer = buffer;
+            this.termIDs = termIDs;
+            this.startOffsets = startOffsets;
+            this.maxTerm = maxTerm;
+            this.maxDoc = maxDoc;
+        }
+
         public void Accept(long value)
         {
             int doc = (int)(value);
@@ -726,7 +747,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
             if (!(termID < maxTerm))
                 Debug.Fail(termID + " " + maxTerm);
-            if (bufferLen == buffer.length)
+            if (bufferLen == buffer.Length)
             {
                 WriteMonotonicInts(buffer, bufferLen, termIDs);
                 bufferLen = 0;
@@ -761,13 +782,13 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     {
         if (DocRAMRequirements(reader.MaxDoc()) >= ramBudgetMB * 1024 * 1024)
         {
-            throw new NotEnoughRAMException("At least " + Math.Ceil(DocRAMRequirements(reader.MaxDoc()) / 1024. / 1024.) + "MB of RAM are required to hold metadata about documents in RAM, but current RAM budget is " + ramBudgetMB + "MB");
+            throw new NotEnoughRAMException("At least " + Math.Ceiling(DocRAMRequirements(reader.MaxDoc()) / 1024.0 / 1024.0) + "MB of RAM are required to hold metadata about documents in RAM, but current RAM budget is " + ramBudgetMB + "MB");
         }
 
-        HashSet<string> fields = this.fields;
+        ISet<string> fields = this.fields;
         if (fields == null)
         {
-            fields = new HashSet();
+            fields = new HashSet<string>();
             foreach (FieldInfo fi in reader.GetFieldInfos())
             {
                 if (fi.GetIndexOptions() != IndexOptions.NONE)
@@ -792,7 +813,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     {
         public override int Size()
         {
-            return newToOld.length;
+            return newToOld.Length;
         }
 
         public override int OldToNew(int docID)
@@ -835,7 +856,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// <summary>
     /// Compute a permutation of the doc ID space that reduces log gaps between consecutive postings.
     /// </summary>
-    private int[] ComputePermutation(CodecReader reader, HashSet<string> fields, Lucene.Store.Directory dir, TaskExecutor executor)
+    private int[] ComputePermutation(CodecReader reader, ISet<string> fields, Lucene.Store.Directory dir, TaskExecutor executor)
     {
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
         int parallelism;
@@ -890,7 +911,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal
+    private sealed class AnonymousCloseableThreadLocal<T> : CloseableThreadLocal<T>
+        where T : class
     {
         protected PerThreadState InitialValue()
         {
@@ -939,10 +961,10 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     {
         LOG2_TABLE[0] = 1F;
         // float that has the biased exponent of 1f and zeros for sign and mantissa bits
-        int one = Float.FloatToIntBits(1F);
+        int one = FloatUtils.FloatToIntBits(1F);
         for (int i = 0; i < 256; ++i)
         {
-            float f = Float.IntBitsToFloat(one | (i << (23 - 8)));
+            float f = FloatUtils.IntBitsToFloat(one | (i << (23 - 8)));
             LOG2_TABLE[i] = (float)((Math.Log(f) / Math.Log(2)));
         }
     }
@@ -1058,14 +1080,14 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private readonly Bucket[] buckets = new Bucket[HISTOGRAM_SIZE];
         private class Bucket
         {
-            private readonly ByteBuffersDataOutput fps = new ByteBuffersDataOutput();
+            internal readonly ByteBuffersDataOutput fps = new ByteBuffersDataOutput();
             private readonly long[] buffer = new long[BUFFER_SIZE];
             private Lucene.Store.IndexOutput output;
             private int bufferUsed;
-            private int blockNum;
+            internal int blockNum;
             private long lastFp;
-            private int finalBlockSize;
-            private void AddEntry(long l)
+            internal int finalBlockSize;
+            internal void AddEntry(long l)
             {
                 buffer[bufferUsed++] = l;
                 if (bufferUsed == BUFFER_SIZE)
@@ -1074,7 +1096,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
             }
 
-            private void Flush(bool isFinal)
+            internal void Flush(bool isFinal)
             {
                 if (isFinal)
                 {
@@ -1094,7 +1116,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 bufferUsed = 0;
             }
 
-            private void Reset(Lucene.Store.IndexOutput resetOutput)
+            public void Reset(Lucene.Store.IndexOutput resetOutput)
             {
                 output = resetOutput;
                 finalBlockSize = 0;

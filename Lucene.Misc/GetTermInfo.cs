@@ -33,27 +33,27 @@ public class GetTermInfo
         string field = null;
         if (args.Length == 3)
         {
-            dir = FSDirectory.Open(Paths[args[0]]);
+            dir = FSDirectory.Open(new DirectoryInfo(args[0]));
             field = args[1];
             inputStr = args[2];
         }
         else
         {
             Usage();
-            System.Exit(1);
+            DummySystem.Exit(1);
         }
 
-        GetTermInfo(dir, new Term(field, inputStr));
+        DoGetTermInfo(dir, new Term(field, inputStr));
     }
 
-    public static void GetTermInfo(Lucene.Store.Directory dir, Term term)
+    public static void DoGetTermInfo(Lucene.Store.Directory dir, Term term)
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        System.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
+        DummySystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
     }
 
     private static void Usage()
     {
-        System.@out.Println("\n\nusage:\n\t" + "java " + typeof(GetTermInfo).GetName() + " <index dir> field term \n\n");
+        DummySystem.@out.Println("\n\nusage:\n\t" + "java " + typeof(GetTermInfo).GetName() + " <index dir> field term \n\n");
     }
 }

@@ -91,7 +91,7 @@ internal class QueryDocValues : FloatDocValues
     internal Scorer scorer;
     internal DocIdSetIterator disi;
     internal TwoPhaseIterator tpi;
-    internal bool thisDocMatches;
+    internal bool? thisDocMatches;
     // the last document requested
     internal int lastDocRequested = -1;
     public QueryDocValues(QueryValueSource vs, LeafReaderContext readerContext, Dictionary<object, object> fcontext) : base(vs)
@@ -175,7 +175,7 @@ internal class QueryDocValues : FloatDocValues
                     thisDocMatches = tpi == null || tpi.Matches();
                 }
 
-                return thisDocMatches;
+                return thisDocMatches.Value;
             }
             else
             {

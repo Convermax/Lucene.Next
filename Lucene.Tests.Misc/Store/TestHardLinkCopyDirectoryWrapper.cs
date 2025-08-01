@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 namespace Lucene.Misc.Store;
 public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo file)
+    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo file)
     {
         Lucene.Store.Directory open;
         if (Random().NextBoolean())
@@ -47,9 +47,9 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
     /// </summary>
     public virtual void TestCopyHardLinks()
     {
-        System.IO.DirectoryInfo tempDir = CreateTempDir();
-        System.IO.DirectoryInfo dir_1 = tempDir.Resolve("dir_1");
-        System.IO.DirectoryInfo dir_2 = tempDir.Resolve("dir_2");
+        System.IO.FileSystemInfo tempDir = CreateTempDir();
+        System.IO.FileSystemInfo dir_1 = tempDir.Resolve("dir_1");
+        System.IO.FileSystemInfo dir_2 = tempDir.Resolve("dir_2");
         Files.CreateDirectories(dir_1);
         Files.CreateDirectories(dir_2);
         Lucene.Store.Directory luceneDir_1 = NewFSDirectory(dir_1);
@@ -68,9 +68,9 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
             try
             {
                 Files.CreateLink(tempDir.Resolve("test"), dir_1.Resolve("foo.bar"));
-                BasicFileAttributes destAttr = Files.ReadAttributes(tempDir.Resolve("test"), typeof(BasicFileAttributes));
-                BasicFileAttributes sourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
-                AssumeTrue("hardlinks are not supported", destAttr.FileKey() != null && destAttr.FileKey().Equals(sourceAttr.FileKey()));
+                BasicFileAttributes trydestAttr = Files.ReadAttributes(tempDir.Resolve("test"), typeof(BasicFileAttributes));
+                BasicFileAttributes trysourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
+                AssumeTrue("hardlinks are not supported", trydestAttr.FileKey() != null && trydestAttr.FileKey().Equals(trysourceAttr.FileKey()));
             }
             catch (NotSupportedException _)
             {

@@ -49,9 +49,9 @@ internal class NoMatchIntervalsSource : IntervalsSource
         return 0;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.Singleton<IntervalsSource>(this);
     }
 
     public override bool Equals(object o)

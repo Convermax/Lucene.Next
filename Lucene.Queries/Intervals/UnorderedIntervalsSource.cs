@@ -42,13 +42,13 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
     private static IList<IntervalsSource> Deduplicate(IList<IntervalsSource> sources)
     {
         // preserve order for testing
-        Dictionary<IntervalsSource, int> counts = new LinkedHashMap();
+        Dictionary<IntervalsSource, int> counts = new LinkedHashMap<IntervalsSource, int>();
         foreach (IntervalsSource source in sources)
         {
             counts.Compute(source, ((_, v) => v == null ? 1 : v + 1));
         }
 
-        IList<IntervalsSource> deduplicated = new List();
+        IList<IntervalsSource> deduplicated = new List<IntervalsSource>();
         foreach (IntervalsSource source in counts.KeySet())
         {
             deduplicated.Add(RepeatingIntervalsSource.Build(source, counts[source]));
@@ -66,7 +66,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
     {
     }
 
-    protected override IntervalIterator Combine(IList<IntervalIterator> iterators, MatchCallback onMatch)
+    protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators, MatchCallback onMatch)
     {
         return new UnorderedIntervalIterator(iterators, onMatch);
     }
@@ -82,9 +82,9 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return minExtent;
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Disjunctions.PullUp(subSources, UnorderedIntervalsSource.New());
+        return Disjunctions.PullUp(subSources, v=> new UnorderedIntervalsSource(v));
     }
 
     public override int GetHashCode()
@@ -104,7 +104,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     public override string ToString()
     {
-        return "UNORDERED(" + subSources.Stream().Map(IntervalsSource.ToString()).Collect(Collectors.Joining(",")) + ")";
+        return "UNORDERED(" + subSources.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(",")) + ")";
     }
 
     private class UnorderedIntervalIterator : ConjunctionIntervalIterator
@@ -113,7 +113,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         private readonly IntervalIterator[] subIterators;
         private readonly MatchCallback onMatch;
         internal int start = -1, end = -1, slop, queueEnd;
-        internal UnorderedIntervalIterator(IList<IntervalIterator> subIterators, MatchCallback onMatch) : base(subIterators)
+        internal UnorderedIntervalIterator(IReadOnlyList<IntervalIterator> subIterators, MatchCallback onMatch) : base(subIterators)
         {
             this.queue = PriorityQueue.UsingComparator(subIterators.Count, Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.End()).Reversed()));
             this.subIterators = new IntervalIterator[subIterators.Count];
@@ -164,12 +164,12 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 start = queue.Top().Start();
                 end = queueEnd;
                 slop = Width();
-                foreach (IntervalIterator it in subIterators)
+                foreach (IntervalIterator subit in subIterators)
                 {
-                    slop -= it.Width();
+                    slop -= subit.Width();
                 }
 
-                onMatch.OnMatch();
+                onMatch();
                 if (queue.Top().End() == end)
                 {
                     return start;

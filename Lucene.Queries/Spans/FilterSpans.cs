@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Queries.Spans.FilterSpans.AcceptStatus;
 
 namespace Lucene.Queries.Spans;
 public abstract class FilterSpans : Spans
@@ -240,11 +241,11 @@ public abstract class FilterSpans : Spans
                     {
                         break;
                     }
-
+                    goto case NO_MORE_IN_CURRENT_DOC;
                 case NO_MORE_IN_CURRENT_DOC:
-                    startPos = -1;
-                    return false;
-            }
+                        startPos = -1;
+                        return false;
+                    }
         }
     }
 

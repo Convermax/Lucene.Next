@@ -571,17 +571,17 @@ public class ScalarQuantizer
             this.arr = arr;
         }
 
-        protected override void SetPivot(int i)
+        public override void SetPivot(int i)
         {
             pivot = arr[i];
         }
 
-        protected override int ComparePivot(int j)
+        public override int ComparePivot(int j)
         {
             return pivot.CompareTo(arr[j]);
         }
 
-        protected override void Swap(int i, int j)
+        public override void Swap(int i, int j)
         {
             float tmp = arr[i];
             arr[i] = arr[j];

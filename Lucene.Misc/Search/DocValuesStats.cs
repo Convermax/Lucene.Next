@@ -1,28 +1,36 @@
-using Lucene.Index;
-using Lucene.Util;
 using J2N;
-using J2N.IO;
 using J2N.Collections;
+using J2N.IO;
 using J2N.Numerics;
 using J2N.Text;
-using J2N.Threading.Atomic;
 using J2N.Threading;
+using J2N.Threading.Atomic;
+using Lucene.Index;
+using Lucene.Util;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Misc.Search;
-public abstract class DocValuesStats<T>
+
+
+public partial interface IDocValuesStats
+{
+    void Accumulate(int doc);
+    void AddMissing();
+    bool Init(LeafReaderContext context);
+}
+public abstract partial class DocValuesStats<T> : IDocValuesStats
 {
     protected int missing = 0;
     protected int count = 0;
@@ -47,12 +55,12 @@ public abstract class DocValuesStats<T>
     /// Initializes this object with the given reader context. Returns whether stats can be computed
     /// for this segment (i.e. it does have the requested DocValues field).
     /// </summary>
-    protected abstract bool Init(LeafReaderContext context);
+    public abstract bool Init(LeafReaderContext context);
     /// <summary>
     /// Returns whether the given document has a value for the requested DocValues field.
     /// </summary>
     protected abstract bool HasValue(int doc);
-    internal void Accumulate(int doc)
+    public void Accumulate(int doc)
     {
         if (HasValue(doc))
         {
@@ -65,7 +73,7 @@ public abstract class DocValuesStats<T>
         }
     }
 
-    internal void AddMissing()
+    public void AddMissing()
     {
         ++missing;
     }
@@ -137,14 +145,14 @@ public abstract class DocValuesStats<T>
     /// </summary>
     public abstract class NumericDocValuesStats<T> : DocValuesStats<T>
     {
-        protected double mean = 0.0;
+        public double mean = 0.0;
         protected double variance = 0.0;
         protected NumericDocValues ndv;
         protected NumericDocValuesStats(string field, T initialMin, T initialMax) : base(field, initialMin, initialMax)
         {
         }
 
-        protected override bool Init(LeafReaderContext context)
+        public override bool Init(LeafReaderContext context)
         {
             ndv = context.Reader().GetNumericDocValues(field);
             return ndv != null;
@@ -222,11 +230,13 @@ public abstract class DocValuesStats<T>
             }
         }
     }
-
+}
+public partial interface IDocValuesStats
+{
     /// <summary>
     /// Holds DocValues statistics for a numeric field storing {@code long} values.
     /// </summary>
-    public sealed class LongDocValuesStats : NumericDocValuesStats<long>
+    public sealed class LongDocValuesStats : DocValuesStats<long>.NumericDocValuesStats<long>
     {
         // To avoid boxing 'long' to 'Long' while the sum is computed, declare it as private variable.
         private long sum = 0;
@@ -268,7 +278,7 @@ public abstract class DocValuesStats<T>
     /// <summary>
     /// Holds DocValues statistics for a numeric field storing {@code double} values.
     /// </summary>
-    public sealed class DoubleDocValuesStats : NumericDocValuesStats<double>
+    public sealed class DoubleDocValuesStats : DocValuesStats<double>.NumericDocValuesStats<double>
     {
         // To avoid boxing 'double' to 'Double' while the sum is computed, declare it as private
         // variable.
@@ -280,12 +290,12 @@ public abstract class DocValuesStats<T>
         protected override void DoAccumulate(int count)
         {
             double val = BitConverter.Int64BitsToDouble(ndv.LongValue());
-            if (Double.Compare(val, max) > 0)
+            if (val.CompareTo(max) > 0)
             {
                 max = val;
             }
 
-            if (Double.Compare(val, min) < 0)
+            if (val.CompareTo(min) < 0)
             {
                 min = val;
             }
@@ -307,21 +317,23 @@ public abstract class DocValuesStats<T>
             this.sum += ((NumericDocValuesStats<double>)(other)).Sum();
         }
     }
-
+}
+public abstract partial class DocValuesStats<T> : IDocValuesStats
+{
     /// <summary>
     /// Holds statistics for a sorted-numeric DocValues field.
     /// </summary>
     public abstract class SortedNumericDocValuesStats<T> : DocValuesStats<T>
     {
         protected long valuesCount = 0;
-        protected double mean = 0.0;
+        public double mean = 0.0;
         protected double variance = 0.0;
         protected SortedNumericDocValues sndv;
         protected SortedNumericDocValuesStats(string field, T initialMin, T initialMax) : base(field, initialMin, initialMax)
         {
         }
 
-        protected override bool Init(LeafReaderContext context)
+        public override bool Init(LeafReaderContext context)
         {
             sndv = context.Reader().GetSortedNumericDocValues(field);
             return sndv != null;
@@ -410,10 +422,13 @@ public abstract class DocValuesStats<T>
         }
     }
 
+}
+public partial interface IDocValuesStats
+{
     /// <summary>
     /// Holds DocValues statistics for a sorted-numeric field storing {@code long} values.
     /// </summary>
-    public sealed class SortedLongDocValuesStats : SortedNumericDocValuesStats<long>
+    public sealed class SortedLongDocValuesStats : DocValuesStats<long>.SortedNumericDocValuesStats<long>
     {
         // To avoid boxing 'long' to 'Long' while the sum is computed, declare it as private variable.
         private long sum = 0;
@@ -463,7 +478,7 @@ public abstract class DocValuesStats<T>
     /// <summary>
     /// Holds DocValues statistics for a sorted-numeric field storing {@code double} values.
     /// </summary>
-    public sealed class SortedDoubleDocValuesStats : SortedNumericDocValuesStats<double>
+    public sealed class SortedDoubleDocValuesStats : DocValuesStats<double>.SortedNumericDocValuesStats<double>
     {
         // To avoid boxing 'double' to 'Double' while the sum is computed, declare it as private
         // variable.
@@ -478,12 +493,12 @@ public abstract class DocValuesStats<T>
             while (numValues-- > 0)
             {
                 double val = BitConverter.Int64BitsToDouble(sndv.NextValue());
-                if (Double.Compare(val, max) > 0)
+                if (val.CompareTo(max) > 0)
                 {
                     max = val;
                 }
 
-                if (Double.Compare(val, min) < 0)
+                if (val.CompareTo(min) < 0)
                 {
                     min = val;
                 }
@@ -510,7 +525,6 @@ public abstract class DocValuesStats<T>
             this.sum += ((SortedNumericDocValuesStats<double>)(other)).Sum();
         }
     }
-
     private static BytesRef CopyFrom(BytesRef src, BytesRef dest)
     {
         if (dest == null)
@@ -531,11 +545,11 @@ public abstract class DocValuesStats<T>
     public class SortedDocValuesStats : DocValuesStats<BytesRef>
     {
         protected SortedDocValues sdv;
-        protected SortedDocValuesStats(string field) : base(field, null, null)
+        public SortedDocValuesStats(string field) : base(field, null, null)
         {
         }
 
-        protected override bool Init(LeafReaderContext context)
+        public override bool Init(LeafReaderContext context)
         {
             sdv = context.Reader().GetSortedDocValues(field);
             return sdv != null;
@@ -567,11 +581,11 @@ public abstract class DocValuesStats<T>
     public class SortedSetDocValuesStats : DocValuesStats<BytesRef>
     {
         protected SortedSetDocValues ssdv;
-        protected SortedSetDocValuesStats(string field) : base(field, null, null)
+        public SortedSetDocValuesStats(string field) : base(field, null, null)
         {
         }
 
-        protected override bool Init(LeafReaderContext context)
+        public override bool Init(LeafReaderContext context)
         {
             ssdv = context.Reader().GetSortedSetDocValues(field);
             return ssdv != null;

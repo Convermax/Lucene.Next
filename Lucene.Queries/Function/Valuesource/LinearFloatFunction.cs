@@ -81,9 +81,9 @@ public class LinearFloatFunction : ValueSource
 
     public override int GetHashCode()
     {
-        int h = Float.FloatToIntBits(slope);
+        int h = FloatUtils.FloatToIntBits(slope);
         h = (h >>> 2) | (h << 30);
-        h += Float.FloatToIntBits(intercept);
+        h += FloatUtils.FloatToIntBits(intercept);
         h ^= (h << 14) | (h >>> 19);
         return h + source.GetHashCode();
     }

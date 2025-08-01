@@ -26,27 +26,27 @@ internal abstract class IntervalScoreFunction
 {
     internal static IntervalScoreFunction SaturationFunction(float pivot)
     {
-        if (pivot <= 0 || Float.IsFinite(pivot) == false)
+        if (pivot <= 0 || float.IsFinite(pivot) == false)
         {
             throw new ArgumentException("pivot must be > 0, got: " + pivot);
         }
 
-        return new SaturationFunction(pivot);
+        return new SaturationFunctionClass(pivot);
     }
 
     internal static IntervalScoreFunction SigmoidFunction(float pivot, float exp)
     {
-        if (pivot <= 0 || Float.IsFinite(pivot) == false)
+        if (pivot <= 0 || float.IsFinite(pivot) == false)
         {
             throw new ArgumentException("pivot must be > 0, got: " + pivot);
         }
 
-        if (exp <= 0 || Float.IsFinite(exp) == false)
+        if (exp <= 0 || float.IsFinite(exp) == false)
         {
             throw new ArgumentException("exp must be > 0, got: " + exp);
         }
 
-        return new SigmoidFunction(pivot, exp);
+        return new SigmoidFunctionClass(pivot, exp);
     }
 
     public abstract Similarity.SimScorer Scorer(float weight);
@@ -54,10 +54,10 @@ internal abstract class IntervalScoreFunction
     public abstract override bool Equals(object other);
     public abstract override int GetHashCode();
     public abstract override string ToString();
-    private class SaturationFunction : IntervalScoreFunction
+    private class SaturationFunctionClass : IntervalScoreFunction
     {
         internal readonly float pivot;
-        private SaturationFunction(float pivot)
+        public SaturationFunctionClass(float pivot)
         {
             this.pivot = pivot;
         }
@@ -77,9 +77,9 @@ internal abstract class IntervalScoreFunction
                 return weight * (1.0F - this.pclass.pivot / (this.pclass.pivot + freq));
             }
 
-            private readonly SaturationFunction pclass;
+            private readonly SaturationFunctionClass pclass;
             private readonly float weight;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(SaturationFunction pclass, float weight)
+            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(SaturationFunctionClass pclass, float weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;
@@ -98,8 +98,8 @@ internal abstract class IntervalScoreFunction
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            SaturationFunction that = (SaturationFunction)(o);
-            return Float.Compare(that.pivot, pivot) == 0;
+            SaturationFunctionClass that = (SaturationFunctionClass)(o);
+            return that.pivot.CompareTo(pivot) == 0;
         }
 
         public override int GetHashCode()
@@ -113,11 +113,11 @@ internal abstract class IntervalScoreFunction
         }
     }
 
-    private class SigmoidFunction : IntervalScoreFunction
+    private class SigmoidFunctionClass : IntervalScoreFunction
     {
         private readonly float pivot, a;
         private readonly double pivotPa;
-        private SigmoidFunction(float pivot, float a)
+        public SigmoidFunctionClass(float pivot, float a)
         {
             this.pivot = pivot;
             this.a = a;
@@ -139,9 +139,9 @@ internal abstract class IntervalScoreFunction
                 return (float)((weight * (1.0F - this.pclass.pivotPa / (Math.Pow(freq, this.pclass.a) + this.pclass.pivotPa))));
             }
 
-            private readonly SigmoidFunction pclass;
+            private readonly SigmoidFunctionClass pclass;
             private readonly float weight;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(SigmoidFunction pclass, float weight)
+            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(SigmoidFunctionClass pclass, float weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;
@@ -160,8 +160,8 @@ internal abstract class IntervalScoreFunction
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            SigmoidFunction that = (SigmoidFunction)(o);
-            return Float.Compare(that.pivot, pivot) == 0 && Float.Compare(that.a, a) == 0;
+            SigmoidFunctionClass that = (SigmoidFunctionClass)(o);
+            return that.pivot.CompareTo(pivot) == 0 && that.a.CompareTo(a) == 0;
         }
 
         public override int GetHashCode()

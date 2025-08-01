@@ -74,6 +74,10 @@ public sealed class SpanWithinQuery : SpanContainQuery
 
         private sealed class AnonymousContainSpans : ContainSpans
         {
+            public AnonymousContainSpans(Spans bigSpans, Spans littleSpans, Spans sourceSpans) : base(bigSpans, littleSpans, sourceSpans)
+            {
+            }
+
             internal override bool TwoPhaseCurrentDocMatches()
             {
                 oneExhaustedInCurrentDoc = false;

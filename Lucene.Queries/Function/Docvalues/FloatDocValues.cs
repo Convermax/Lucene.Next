@@ -63,7 +63,7 @@ public abstract class FloatDocValues : FunctionValues
 
     public override string StrVal(int doc)
     {
-        return Float.ToString(FloatVal(doc));
+        return Convert.ToString(FloatVal(doc));
     }
 
     public override object ObjectVal(int doc)

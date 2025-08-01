@@ -166,18 +166,18 @@ public class MoreLikeThisQuery : Query
         result = prime * result + minDocFreq;
         result = prime * result + minTermFrequency;
         result = prime * result + DummyArrays.GetHashCode(moreLikeFields);
-        result = prime * result + Float.FloatToIntBits(percentTermsToMatch);
+        result = prime * result + FloatUtils.FloatToIntBits(percentTermsToMatch);
         return result;
     }
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<MoreLikeThisQuery>(other));
     }
 
     private bool EqualsTo(MoreLikeThisQuery other)
     {
-        return maxQueryTerms == other.maxQueryTerms && minDocFreq == other.minDocFreq && minTermFrequency == other.minTermFrequency && Float.FloatToIntBits(percentTermsToMatch) == Float.FloatToIntBits(other.percentTermsToMatch) && analyzer.Equals(other.analyzer) && fieldName.Equals(other.fieldName) && likeText.Equals(other.likeText) && DummyArrays.Equals(moreLikeFields, other.moreLikeFields) && Objects.Equals(stopWords, other.stopWords);
+        return maxQueryTerms == other.maxQueryTerms && minDocFreq == other.minDocFreq && minTermFrequency == other.minTermFrequency && FloatUtils.FloatToIntBits(percentTermsToMatch) == FloatUtils.FloatToIntBits(other.percentTermsToMatch) && analyzer.Equals(other.analyzer) && fieldName.Equals(other.fieldName) && likeText.Equals(other.likeText) && DummyArrays.Equals(moreLikeFields, other.moreLikeFields) && Objects.Equals(stopWords, other.stopWords);
     }
 
     public override void Visit(QueryVisitor visitor)

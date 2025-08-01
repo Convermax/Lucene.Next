@@ -90,7 +90,7 @@ public abstract class FunctionValues
             return false;
         }
 
-        target.CopyChars(s);
+        target.CopyChars(CharBuffer.Wrap(s));
         return true;
     }
 
@@ -240,12 +240,16 @@ public abstract class FunctionValues
 
     private sealed class AnonymousValueSourceScorer : ValueSourceScorer
     {
+        public AnonymousValueSourceScorer(LeafReaderContext readerContext, FunctionValues values) : base(readerContext, values)
+        {
+        }
+
         public override bool Matches(int doc)
         {
             return true;
         }
 
-        public override float MatchCost()
+        protected override float MatchCost()
         {
             return 0F;
         }
@@ -265,20 +269,20 @@ public abstract class FunctionValues
         float upper;
         if (lowerVal == null)
         {
-            lower = Float.NEGATIVE_INFINITY;
+            lower = float.NegativeInfinity;
         }
         else
         {
-            lower = Float.ParseFloat(lowerVal);
+            lower = float.Parse(lowerVal);
         }
 
         if (upperVal == null)
         {
-            upper = Float.POSITIVE_INFINITY;
+            upper = float.PositiveInfinity;
         }
         else
         {
-            upper = Float.ParseFloat(upperVal);
+            upper = float.Parse(upperVal);
         }
 
         float l = lower;

@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Store;
 
 namespace Lucene.Misc.Store;
 public class DirectIODirectory : FilterDirectory
@@ -54,10 +55,10 @@ public class DirectIODirectory : FilterDirectory
     /// <p>This reference is {@code null}, if the JDK does not support direct I/O.
     /// </summary>
      // visible for test
-    internal static readonly OpenOption ExtendedOpenOption_DIRECT;
+    internal static readonly OpenOption? ExtendedOpenOption_DIRECT;
     static DirectIODirectory()
     {
-        OpenOption option;
+        OpenOption? option;
         try
         {
             Type clazz = Class.ForName("com.sun.nio.file.ExtendedOpenOption").AsSubclass(typeof(OpenOption));
@@ -81,7 +82,7 @@ public class DirectIODirectory : FilterDirectory
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
     public DirectIODirectory(FSDirectory @delegate, int mergeBufferSize, long minBytesDirect) : base(@delegate)
     {
-        this.blockSize = Math.ToIntExact(Files.GetFileStore(@delegate.GetDirectory()).GetBlockSize());
+        this.blockSize = checked((int)(Files.GetFileStore(@delegate.GetDirectory()).GetBlockSize()));
         this.mergeBufferSize = mergeBufferSize;
         this.minBytesDirect = minBytesDirect;
     }
@@ -98,12 +99,12 @@ public class DirectIODirectory : FilterDirectory
     /// <summary>
     /// </summary>
     /// <returns>the underlying file system directory</returns>
-    public virtual System.IO.DirectoryInfo GetDirectory()
+    public virtual System.IO.FileSystemInfo GetDirectory()
     {
         return ((FSDirectory)(@in)).GetDirectory();
     }
 
-    protected override void EnsureOpen()
+    public override void EnsureOpen()
     {
         if (!isOpen)
         {
@@ -125,7 +126,7 @@ public class DirectIODirectory : FilterDirectory
     ///     requested from delegate directory.</returns>
     protected virtual bool UseDirectIO(string name, Lucene.Store.IOContext context, OptionalLong fileLength)
     {
-        return context.Context() == Context.MERGE && context.MergeInfo().EstimatedMergeBytes() >= minBytesDirect && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
+        return context.context == Context.MERGE && context.mergeInfo.estimatedMergeBytes >= minBytesDirect && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
     }
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
@@ -167,7 +168,7 @@ public class DirectIODirectory : FilterDirectory
             throw new NotSupportedException("com.sun.nio.file.ExtendedOpenOption.DIRECT is not available in the current JDK version.");
         }
 
-        return ExtendedOpenOption_DIRECT;
+        return ExtendedOpenOption_DIRECT.Value;
     }
 
     private sealed class DirectIOIndexOutput : Lucene.Store.IndexOutput
@@ -186,8 +187,8 @@ public class DirectIODirectory : FilterDirectory
         ///     sufficient equivalent.</exception>
         public DirectIOIndexOutput(System.IO.DirectoryInfo path, string name, int blockSize, int bufferSize) : base("DirectIOIndexOutput(path=\"" + path.ToString() + "\")", name)
         {
-            channel = FileChannel.Open(path, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW, GetDirectOpenOption());
-            buffer = ByteBuffer.AllocateDirect(bufferSize + blockSize - 1).AlignedSlice(blockSize);
+            channel = FileChannel.Open(path, OpenOption.WRITE, OpenOption.CREATE_NEW, GetDirectOpenOption());
+            buffer = ByteBuffer.Allocate(bufferSize + blockSize - 1).AlignedSlice(blockSize);
             digest = new BufferedChecksum(new CRC32());
             isOpen = true;
         }
@@ -196,7 +197,7 @@ public class DirectIODirectory : FilterDirectory
         {
             buffer.Put(b);
             digest.Update(b);
-            if (!buffer.HasRemaining())
+            if (!buffer.HasRemaining)
             {
                 Dump();
             }
@@ -207,7 +208,7 @@ public class DirectIODirectory : FilterDirectory
             int toWrite = len;
             while (true)
             {
-                int left = buffer.Remaining();
+                int left = buffer.Remaining;
                 if (left <= toWrite)
                 {
                     buffer.Put(src, offset, left);
@@ -227,7 +228,7 @@ public class DirectIODirectory : FilterDirectory
 
         private void Dump()
         {
-            int size = buffer.Position();
+            int size = buffer.Position;
             // we need to rewind, as we have to write full blocks (we truncate file later):
             buffer.Rewind();
             channel.Write(buffer, filePos);
@@ -237,7 +238,7 @@ public class DirectIODirectory : FilterDirectory
 
         public override long GetFilePointer()
         {
-            return filePos + buffer.Position();
+            return filePos + buffer.Position;
         }
 
         public override long GetChecksum()
@@ -283,7 +284,7 @@ public class DirectIODirectory : FilterDirectory
         /// <exception cref = "UnsupportedOperationException">if the JDK does not support Direct I/O</exception>
         /// <exception cref = "IOException">if the operating system or filesystem does not support support Direct I/O
         ///     or a sufficient equivalent.</exception>
-        public DirectIOIndexInput(System.IO.DirectoryInfo path, int blockSize, int bufferSize) : base("DirectIOIndexInput(path=\"" + path + "\")")
+        public DirectIOIndexInput(System.IO.FileSystemInfo path, int blockSize, int bufferSize) : base("DirectIOIndexInput(path=\"" + path + "\")")
         {
             this.channel = FileChannel.Open(path, StandardOpenOption.READ, GetDirectOpenOption());
             this.blockSize = blockSize;
@@ -376,7 +377,7 @@ public class DirectIODirectory : FilterDirectory
 
         public override byte ReadByte()
         {
-            if (!buffer.HasRemaining())
+            if (!buffer.HasRemaining)
             {
                 Refill(1);
             }
@@ -422,7 +423,7 @@ public class DirectIODirectory : FilterDirectory
 
         private void Refill(int bytesToRead)
         {
-            filePos += buffer.Capacity();
+            filePos += buffer.Capacity;
             // BaseDirectoryTestCase#testSeekPastEOF test for consecutive read past EOF,
             // hence throwing EOFException early to maintain buffer state (position in particular)
             if (filePos > offset + length || ((offset + length) - filePos < bytesToRead))
@@ -451,7 +452,7 @@ public class DirectIODirectory : FilterDirectory
             int toRead = len;
             while (true)
             {
-                int left = buffer.Remaining();
+                int left = buffer.Remaining;
                 if (left < toRead)
                 {
                     buffer.Get(dst, offset, left);
@@ -549,7 +550,7 @@ public class DirectIODirectory : FilterDirectory
             }
             catch (System.IO.IOException ioe)
             {
-                throw new System.IO.IOException(ioe);
+                throw new System.IO.IOException(nameof(IOException), ioe);
             }
         }
 

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Queries.Intervals.IntervalMatches.State;
 
 namespace Lucene.Queries.Intervals;
 internal sealed class IntervalMatches
@@ -185,9 +186,10 @@ internal sealed class IntervalMatches
                 case UNPOSITIONED:
                     return -1;
                 case ITERATING:
-                case NO_MORE_INTERVALS:
+                case State.NO_MORE_INTERVALS:
                     return doc;
                 case EXHAUSTED:
+                    break;
             }
 
             return NO_MORE_DOCS;
@@ -201,10 +203,11 @@ internal sealed class IntervalMatches
                     state = State.ITERATING;
                     return doc;
                 case ITERATING:
-                case NO_MORE_INTERVALS:
+                case State.NO_MORE_INTERVALS:
                     state = State.EXHAUSTED;
                     break;
                 case EXHAUSTED:
+                    break;
             }
 
             return NO_MORE_DOCS;

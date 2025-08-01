@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Function.Valuesource;
 public class ByteVectorSimilarityFunction : VectorSimilarityFunction
 {
-    public ByteVectorSimilarityFunction(org.apache.lucene.index.VectorSimilarityFunction similarityFunction, ValueSource vector1, ValueSource vector2) : base(similarityFunction, vector1, vector2)
+    public ByteVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction similarityFunction, ValueSource vector1, ValueSource vector2) : base(similarityFunction, vector1, vector2)
     {
     }
 
@@ -33,7 +33,7 @@ public class ByteVectorSimilarityFunction : VectorSimilarityFunction
         var v2 = f2.ByteVectorVal(doc);
         if (v1 == null || v2 == null)
         {
-            return 0.F;
+            return 0.0F;
         }
 
         if (!(v1.Length == v2.Length))

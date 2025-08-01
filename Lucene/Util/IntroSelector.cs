@@ -268,12 +268,12 @@ public abstract class IntroSelector : Selector
     /// Save the value at slot <code>i</code> so that it can later be used as a pivot, see {@link
     /// #comparePivot(int)}.
     /// </summary>
-    protected abstract void SetPivot(int i);
+    public abstract void SetPivot(int i);
     /// <summary>
     /// Compare the pivot with the slot at <code>j</code>, similarly to {@link #compare(int, int)
     /// compare(i, j)}.
     /// </summary>
-    protected abstract int ComparePivot(int j);
+    public abstract int ComparePivot(int j);
     /// <summary>
     /// Compare entries found in slots <code>i</code> and <code>j</code>. The contract for the returned
     /// value is the same as {@link Comparator#compare(Object, Object)}.

@@ -63,7 +63,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
 
     public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IList<IntervalMatchesIterator> subs = new List();
+        IList<IntervalMatchesIterator> subs = new List<IntervalMatchesIterator>();
         for (int i = 0; i < childCount; i++)
         {
             IntervalMatchesIterator mi = @in.Matches(field, ctx, doc);
@@ -88,9 +88,9 @@ internal class RepeatingIntervalsSource : IntervalsSource
         return @in.MinExtent();
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.Singleton<IntervalsSource>(this);
     }
 
     public override int GetHashCode()
@@ -133,7 +133,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
         internal int cacheBase;
         internal bool started = false;
         internal bool exhausted = false;
-        private DuplicateIntervalIterator(IntervalIterator primary, int copies)
+        public DuplicateIntervalIterator(IntervalIterator primary, int copies)
         {
             this.@in = primary;
             this.cacheLength = copies;
@@ -309,7 +309,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
 
         public virtual MatchesIterator GetSubMatches()
         {
-            IList<MatchesIterator> subMatches = new List();
+            IList<MatchesIterator> subMatches = new List<MatchesIterator>();
             foreach (MatchesIterator mi in subs)
             {
                 MatchesIterator sub = mi.GetSubMatches();

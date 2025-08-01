@@ -53,7 +53,7 @@ public class TestIndexRearranger : LuceneTestCase
         Lucene.Store.Directory inputDir = NewDirectory();
         CreateIndex(inputDir);
         Lucene.Store.Directory outputDir = NewDirectory();
-        IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), List.Of(new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector()), new TestIndexRearranger.DeleteSelector());
+        IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.DocumentSelector> { new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector() }, new TestIndexRearranger.DeleteSelector());
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
         AssertEquals(2, reader.Leaves().Count);
@@ -97,7 +97,7 @@ public class TestIndexRearranger : LuceneTestCase
         Lucene.Store.Directory inputDir = NewDirectory();
         CreateIndex(inputDir);
         Lucene.Store.Directory outputDir = NewDirectory();
-        IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), List.Of(new TestIndexRearranger.LiveToLiveSelector()), new TestIndexRearranger.LiveToLiveSelector());
+        IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.DocumentSelector> { new TestIndexRearranger.LiveToLiveSelector() }, new TestIndexRearranger.LiveToLiveSelector());
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
         AssertEquals(0, reader.Leaves().Count);
@@ -114,7 +114,7 @@ public class TestIndexRearranger : LuceneTestCase
         Lucene.Store.Directory inputDir = NewDirectory();
         CreateIndex(inputDir);
         Lucene.Store.Directory outputDir = NewDirectory();
-        IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), List.Of(new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector()));
+        IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.DocumentSelector> { new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector() });
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
         AssertEquals(2, reader.Leaves().Count);

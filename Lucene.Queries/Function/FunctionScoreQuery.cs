@@ -182,7 +182,7 @@ public sealed class FunctionScoreQuery : Query
                     value = 0;
                     expl = Explanation.Match(0, "truncated score, max of:", Explanation.Match(0F, "minimum score"), expl);
                 }
-                else if (Double.IsNaN(value))
+                else if (double.IsNaN(value))
                 {
                     value = 0;
                     expl = Explanation.Match(0, "score, computed as (score == NaN ? 0 : score) since NaN is an illegal score from:", expl);
@@ -242,7 +242,7 @@ public sealed class FunctionScoreQuery : Query
 
             public override float GetMaxScore(int upTo)
             {
-                return Float.POSITIVE_INFINITY;
+                return float.PositiveInfinity;
             }
 
             private readonly Lucene.Search.Scorer @in;
@@ -270,7 +270,7 @@ public sealed class FunctionScoreQuery : Query
     internal class MultiplicativeBoostValuesSource : DoubleValuesSource
     {
         internal readonly DoubleValuesSource boost;
-        private MultiplicativeBoostValuesSource(DoubleValuesSource boost)
+        internal MultiplicativeBoostValuesSource(DoubleValuesSource boost)
         {
             this.boost = boost;
         }
@@ -278,27 +278,28 @@ public sealed class FunctionScoreQuery : Query
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = DoubleValues.WithDefault(boost.GetValues(ctx, scores), 1);
-            return new AnonymousDoubleValues(this, scores);
+            return new AnonymousDoubleValues(this, scores, @in);
         }
 
         private sealed class AnonymousDoubleValues : DoubleValues
         {
             public override double DoubleValue()
             {
-                return scores.DoubleValue() * this.pclass.pclass.@in.DoubleValue();
+                return scores.DoubleValue() * this.@in.DoubleValue();
             }
 
             public override bool AdvanceExact(int doc)
             {
-                return this.pclass.pclass.@in.AdvanceExact(doc);
+                return this.@in.AdvanceExact(doc);
             }
 
-            private readonly MultiplicativeBoostValuesSource pclass;
             private readonly DoubleValues scores;
-            public AnonymousDoubleValues(MultiplicativeBoostValuesSource pclass, DoubleValues scores)
+            private readonly DoubleValues @in;
+
+            public AnonymousDoubleValues(MultiplicativeBoostValuesSource pclass, DoubleValues scores, DoubleValues @in)
             {
-                this.pclass = pclass;
                 this.scores = scores;
+                this.@in = @in;
             }
         }
 
@@ -352,6 +353,7 @@ public sealed class FunctionScoreQuery : Query
         {
             return boost.IsCacheable(ctx);
         }
+
     }
 
     private class QueryBoostValuesSource : DoubleValuesSource
@@ -367,11 +369,20 @@ public sealed class FunctionScoreQuery : Query
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = query.GetValues(ctx, null);
-            return DoubleValues.WithDefault(new AnonymousDoubleValues1(), 1);
+            return DoubleValues.WithDefault(new AnonymousDoubleValues1(this, @in), 1);
         }
 
         private sealed class AnonymousDoubleValues1 : DoubleValues
         {
+            private readonly QueryBoostValuesSource pclass;
+            private readonly DoubleValues @in;
+
+            public AnonymousDoubleValues1(QueryBoostValuesSource pclass, DoubleValues @in)
+            {
+                this.pclass = pclass;
+                this.@in = @in;
+            }
+
             public override double DoubleValue()
             {
                 return this.pclass.boost;
@@ -379,7 +390,7 @@ public sealed class FunctionScoreQuery : Query
 
             public override bool AdvanceExact(int doc)
             {
-                return this.pclass.pclass.@in.AdvanceExact(doc);
+                return @in.AdvanceExact(doc);
             }
         }
 
@@ -400,7 +411,7 @@ public sealed class FunctionScoreQuery : Query
             if (o == null || GetType() != o.GetType())
                 return false;
             QueryBoostValuesSource that = (QueryBoostValuesSource)(o);
-            return Float.Compare(that.boost, boost) == 0 && Objects.Equals(query, that.query);
+            return that.boost.CompareTo(boost) == 0 && Objects.Equals(query, that.query);
         }
 
         public override int GetHashCode()

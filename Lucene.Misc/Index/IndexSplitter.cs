@@ -33,13 +33,13 @@ public class IndexSplitter
     {
         if (args.Length < 2)
         {
-            System.err.Println("Usage: IndexSplitter <srcDir> -l (list the segments and their sizes)");
-            System.err.Println("IndexSplitter <srcDir> <destDir> <segments>+");
-            System.err.Println("IndexSplitter <srcDir> -d (delete the following segments)");
+            DummySystem.err.Println("Usage: IndexSplitter <srcDir> -l (list the segments and their sizes)");
+            DummySystem.err.Println("IndexSplitter <srcDir> <destDir> <segments>+");
+            DummySystem.err.Println("IndexSplitter <srcDir> -d (delete the following segments)");
             return;
         }
 
-        System.IO.DirectoryInfo srcDir = Paths[args[0]];
+        System.IO.DirectoryInfo srcDir = new DirectoryInfo(args[0]);
         IndexSplitter @is = new IndexSplitter(srcDir);
         if (!Files.Exists(srcDir))
         {
@@ -56,7 +56,7 @@ public class IndexSplitter
         }
         else
         {
-            System.IO.DirectoryInfo targetDir = Paths[args[1]];
+            System.IO.DirectoryInfo targetDir = new DirectoryInfo(args[1]);
             @is.Split(targetDir, ArrayUtil.CopyOfSubArray(args, 2, args.Length));
         }
     }
@@ -76,7 +76,7 @@ public class IndexSplitter
         {
             SegmentCommitInfo info = infos.Info(x);
             string sizeStr = formatter.Format(info.SizeInBytes());
-            System.@out.Println(info.info.name + " " + sizeStr);
+            DummySystem.@out.Println(info.info.name + " " + sizeStr);
         }
     }
 
@@ -114,14 +114,14 @@ public class IndexSplitter
             SegmentCommitInfo infoPerCommit = GetInfo(n);
             Lucene.Index.SegmentInfo info = infoPerCommit.info;
             // Same info just changing the dir:
-            Lucene.Index.SegmentInfo newInfo = new Lucene.Index.SegmentInfo(destFSDir, info.GetVersion(), info.GetMinVersion(), info.name, info.MaxDoc(), info.GetUseCompoundFile(), info.GetHasBlocks(), info.GetCodec(), info.GetDiagnostics(), info.GetId(), Collections.EmptyMap(), null);
+            Lucene.Index.SegmentInfo newInfo = new Lucene.Index.SegmentInfo(destFSDir, info.GetVersion(), info.GetMinVersion(), info.name, info.MaxDoc(), info.GetUseCompoundFile(), info.GetHasBlocks(), info.GetCodec(), info.GetDiagnostics(), info.GetId(), Collections.EmptyMap<string, string>(), null);
             destInfos.Add(new SegmentCommitInfo(newInfo, infoPerCommit.GetDelCount(), infoPerCommit.GetSoftDelCount(), infoPerCommit.GetDelGen(), infoPerCommit.GetFieldInfosGen(), infoPerCommit.GetDocValuesGen(), infoPerCommit.GetId()));
             // now copy files over
-            Collection<string> files = infoPerCommit.Files();
+            ICollection<string> files = infoPerCommit.Files();
             foreach (string srcName in files)
             {
-                System.IO.DirectoryInfo srcFile = dir.Resolve(srcName);
-                System.IO.DirectoryInfo destFile = destDir.Resolve(srcName);
+                System.IO.FileSystemInfo srcFile = dir.Resolve(srcName);
+                System.IO.FileSystemInfo destFile = destDir.Resolve(srcName);
                 Files.Copy(srcFile, destFile);
             }
         }

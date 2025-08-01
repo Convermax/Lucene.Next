@@ -47,7 +47,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// <summary>
         /// Add a new clause
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder AddClause(SpanQuery clause)
+        public virtual Builder AddClause(SpanQuery clause)
         {
             if (!Objects.Equals(clause.GetField(), field))
                 throw new ArgumentException("Cannot add clause " + clause + " to SpanNearQuery for field " + field);
@@ -58,7 +58,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// <summary>
         /// Add a gap after the previous clause of a defined width
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder AddGap(int width)
+        public virtual Builder AddGap(int width)
         {
             if (!ordered)
                 throw new ArgumentException("Gaps can only be added to ordered near queries");
@@ -69,7 +69,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// <summary>
         /// Set the slop for this query
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder SetSlop(int slop)
+        public virtual Builder SetSlop(int slop)
         {
             this.slop = slop;
             return this;
@@ -87,17 +87,17 @@ public class SpanNearQuery : SpanQuery, ICloneable
     /// <summary>
     /// Returns a {@link Builder} for an ordered query on a particular field
     /// </summary>
-    public static Lucene.Search.BooleanQuery.Builder NewOrderedNearQuery(string field)
+    public static Builder NewOrderedNearQuery(string field)
     {
-        return new Lucene.Search.BooleanQuery.Builder(field, true);
+        return new Builder(field, true);
     }
 
     /// <summary>
     /// Returns a {@link Builder} for an unordered query on a particular field
     /// </summary>
-    public static Lucene.Search.BooleanQuery.Builder NewUnorderedNearQuery(string field)
+    public static Builder NewUnorderedNearQuery(string field)
     {
-        return new Lucene.Search.BooleanQuery.Builder(field, false);
+        return new Builder(field, false);
     }
 
     protected IList<SpanQuery> clauses;
@@ -117,7 +117,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     /// <param name = "inOrder">true if order is important</param>
     public SpanNearQuery(SpanQuery[] clausesIn, int slop, bool inOrder)
     {
-        this.clauses = new List(clausesIn.Length);
+        this.clauses = new List<SpanQuery>(clausesIn.Length);
         foreach (SpanQuery clause in clausesIn)
         {
             if (this.field == null)
@@ -170,7 +170,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append("spanNear([");
-        IEnumerator<SpanQuery> i = clauses.GetEnumerator();
+        IPeekableEnumerator<SpanQuery> i = clauses.GetEnumerator().AsPeekable();
         while (i.HasNext())
         {
             SpanQuery clause = i.Next();
@@ -191,7 +191,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        IList<SpanWeight> subWeights = new List();
+        IList<SpanWeight> subWeights = new List<SpanWeight>();
         foreach (SpanQuery q in clauses)
         {
             subWeights.Add(q.CreateWeight(searcher, scoreMode, boost));
@@ -229,7 +229,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
                 return null;
             }
 
-            List<Spans> subSpans = new List(this.pclass.clauses.Count);
+            List<Spans> subSpans = new List<Spans>(this.pclass.clauses.Count);
             foreach (SpanWeight w in subWeights)
             {
                 Spans subSpan = w.GetSpans(context, requiredPostings);
@@ -277,7 +277,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
         bool actuallyRewritten = false;
-        IList<SpanQuery> rewrittenClauses = new List();
+        IList<SpanQuery> rewrittenClauses = new List<SpanQuery>();
         for (int i = 0; i < clauses.Count; i++)
         {
             SpanQuery c = clauses[i];
@@ -296,7 +296,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             }
             catch (CloneNotSupportedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(CloneNotSupportedException), e);
             }
         }
 
@@ -319,7 +319,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<SpanNearQuery>(other));
     }
 
     private bool EqualsTo(SpanNearQuery other)

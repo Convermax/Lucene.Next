@@ -34,8 +34,7 @@ public class TestHumanReadableQuery : LuceneTestCase
     private static IndexReader reader;
     private static Lucene.Store.Directory directory;
     private static readonly string field = "field";
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestHumanReadableQuery()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
@@ -52,8 +51,7 @@ public class TestHumanReadableQuery : LuceneTestCase
         writer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
@@ -65,10 +63,10 @@ public class TestHumanReadableQuery : LuceneTestCase
     public virtual void TestHitsEqualPhraseQuery()
     {
         PhraseQuery pQuery = new PhraseQuery(field, "seventy", "seven");
-        CheckHits.CheckHits(Random(), pQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 777, 877, 977 });
+        CheckHits.DoCheckHits(Random(), pQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 777, 877, 977 });
         string description = "TestPhraseQuery";
         HumanReadableQuery hQuery = new HumanReadableQuery(pQuery, description);
-        CheckHits.CheckHits(Random(), hQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 777, 877, 977 });
+        CheckHits.DoCheckHits(Random(), hQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 777, 877, 977 });
         AssertEquals(description + ":" + pQuery, hQuery.ToString());
     }
 
@@ -78,10 +76,10 @@ public class TestHumanReadableQuery : LuceneTestCase
         query.Add(new TermQuery(new Term(field, "seventy")), BooleanClause.Occur.MUST);
         query.Add(new TermQuery(new Term(field, "seven")), BooleanClause.Occur.MUST);
         BooleanQuery bQuery = query.Build();
-        CheckHits.CheckHits(Random(), bQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 877, 977 });
+        CheckHits.DoCheckHits(Random(), bQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 877, 977 });
         string description = "TestBooleanQuery";
         HumanReadableQuery hQuery = new HumanReadableQuery(bQuery, description);
-        CheckHits.CheckHits(Random(), hQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 877, 977 });
+        CheckHits.DoCheckHits(Random(), hQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 877, 977 });
         AssertEquals(description + ":" + bQuery, hQuery.ToString());
     }
 

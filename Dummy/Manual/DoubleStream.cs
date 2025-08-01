@@ -23,4 +23,50 @@ public class DoubleStream
     {
         return enumerable.Sum();
     }
+    public DoubleStream Filter(Func<double, bool> value)
+    {
+        return new DoubleStream(enumerable.Where(value));
+    }
+
+    public DoubleSummaryStatistics SummaryStatistics()
+    {
+        throw new NotImplementedException();
+    }
+
+    public int Count()
+    {
+        throw new NotImplementedException();
+    }
+
+    public DoubleStream Map(Func<double, double> value)
+    {
+        throw new NotImplementedException();
+    }
+}
+public class DoubleSummaryStatistics
+{
+    public IComparable<double> GetAverage()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<object> GetCount()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<double> GetMax()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<double> GetMin()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IComparable<double> GetSum()
+    {
+        throw new NotImplementedException();
+    }
 }

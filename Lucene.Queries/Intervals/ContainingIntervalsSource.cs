@@ -26,7 +26,7 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
     private readonly IntervalsSource small;
     internal static IntervalsSource Build(IntervalsSource big, IntervalsSource small)
     {
-        return Intervals.Or(Disjunctions.PullUp(big, ((s) => new ContainingIntervalsSource(s, small))));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(big, ((s) => new ContainingIntervalsSource(s, small))));
     }
 
     private ContainingIntervalsSource(IntervalsSource big, IntervalsSource small) : base(DummyArrays.AsList(big, small))
@@ -35,7 +35,7 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
         this.small = small;
     }
 
-    protected override IntervalIterator Combine(IList<IntervalIterator> iterators)
+    protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators)
     {
         if (!(iterators.Count == 2))
             Debug.Fail("iterators.Count==2");
@@ -46,6 +46,10 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
 
     private sealed class AnonymousFilteringIntervalIterator : FilteringIntervalIterator
     {
+        public AnonymousFilteringIntervalIterator(IntervalIterator a, IntervalIterator b) : base(a, b)
+        {
+        }
+
         public override int NextInterval()
         {
             if (bpos == false)
@@ -79,7 +83,7 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
         return big.MinExtent();
     }
 
-    public override Collection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
         return Disjunctions.PullUp(big, ((s) => new ContainingIntervalsSource(s, small)));
     }
