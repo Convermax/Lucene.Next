@@ -84,7 +84,7 @@ public class TestSpanSimilarity : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        sims = new List();
+        sims = new List<Similarity>();
         sims.Add(new ClassicSimilarity());
         sims.Add(new BM25Similarity());
         sims.Add(new BooleanSimilarity());
@@ -148,11 +148,11 @@ public class TestSpanSimilarity : LuceneTestCase
             SpanTermQuery s2 = new SpanTermQuery(new Term("foo", "baz"));
             Query query = new SpanOrQuery(s1, s2);
             TopDocs td = @is.Search(query, 10);
-            AssertEquals(1, td.totalHits.Value());
+            AssertEquals(1, td.totalHits.value);
             float score = td.scoreDocs[0].score;
             AssertFalse("negative score for " + sim, score < 0.0F);
-            AssertFalse("inf score for " + sim, Float.IsInfinite(score));
-            AssertFalse("nan score for " + sim, Float.IsNaN(score));
+            AssertFalse("inf score for " + sim, float.IsInfinity(score));
+            AssertFalse("nan score for " + sim, float.IsNaN(score));
         }
 
         ir.Dispose();

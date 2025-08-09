@@ -43,28 +43,28 @@ public class TestFunctionQuerySort : LuceneTestCase
         ValueSource vs;
         SortField sf, vssf;
         vs = new IntFieldSource("int_field");
-        sf = new SortField("int_field", Type.INT, reverse);
+        sf = new SortField("int_field", Lucene.Search.SortField.Type.INT, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new FloatFieldSource("float_field");
-        sf = new SortField("float_field", Type.FLOAT, reverse);
+        sf = new SortField("float_field", Lucene.Search.SortField.Type.FLOAT, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new DoubleFieldSource("double_field");
-        sf = new SortField("double_field", Type.DOUBLE, reverse);
+        sf = new SortField("double_field", Lucene.Search.SortField.Type.DOUBLE, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new LongFieldSource("long_field");
-        sf = new SortField("long_field", Type.LONG, reverse);
+        sf = new SortField("long_field", Lucene.Search.SortField.Type.LONG, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
@@ -123,7 +123,7 @@ public class TestFunctionQuerySort : LuceneTestCase
         // Expected # of hits: NUM_VALS - 2
         AssertEquals(NUM_VALS - (afterIdx + 1), hits.scoreDocs.Length);
         // Verify that hits are actually "after"
-        int afterValue = ((double)(afterHit.fields[0])).IntValue();
+        int afterValue = (int)((double)(afterHit.fields.GetValue(0)));
         foreach (ScoreDoc hit in hits.scoreDocs)
         {
             int val = int.Parse(reader.StoredFields().Document(hit.doc)["value"]);

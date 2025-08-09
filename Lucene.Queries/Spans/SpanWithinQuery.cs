@@ -42,7 +42,7 @@ public sealed class SpanWithinQuery : SpanContainQuery
     {
         SpanWeight bigWeight = big.CreateWeight(searcher, scoreMode, boost);
         SpanWeight littleWeight = little.CreateWeight(searcher, scoreMode, boost);
-        return new SpanWithinWeight(searcher, scoreMode.NeedsScores() ? GetTermStates(bigWeight, littleWeight) : null, bigWeight, littleWeight, boost);
+        return new SpanWithinWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(bigWeight, littleWeight) : null, bigWeight, littleWeight, boost);
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class SpanWithinQuery : SpanContainQuery
     /// <remarks>@lucene.internal</remarks>
     public class SpanWithinWeight : SpanContainWeight
     {
-        public SpanWithinWeight(IndexSearcher searcher, Dictionary<Term, TermStates> terms, SpanWeight bigWeight, SpanWeight littleWeight, float boost) : base(searcher, terms, bigWeight, littleWeight, boost)
+        public SpanWithinWeight(SpanWithinQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> terms, SpanWeight bigWeight, SpanWeight littleWeight, float boost) : base(pclass, searcher, terms, bigWeight, littleWeight, boost)
         {
         }
 

@@ -33,7 +33,7 @@ public class OneTimeIntervalSource : IntervalsSource
     {
         internal int doc = -1;
         internal bool flag;
-        internal readonly int maxDoc = ctx.Reader().MaxDoc();
+        internal readonly int maxDoc;
         public override int Start()
         {
             return 0;
@@ -111,6 +111,7 @@ public class OneTimeIntervalSource : IntervalsSource
         public AnonymousIntervalIterator(LeafReaderContext ctx)
         {
             this.ctx = ctx;
+            maxDoc = ctx.Reader().MaxDoc();
         }
     }
 
@@ -185,7 +186,7 @@ public class OneTimeIntervalSource : IntervalsSource
 
     public override ICollection<IntervalsSource> PullUpDisjunctions()
     {
-        return Collections.Singleton(this);
+        return Collections.Singleton<IntervalsSource>(this);
     }
 
     public override int GetHashCode()

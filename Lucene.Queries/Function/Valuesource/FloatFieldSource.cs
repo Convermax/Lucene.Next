@@ -41,7 +41,7 @@ public class FloatFieldSource : FieldCacheSource
         return new SortField(field, SortField.Type.FLOAT, reverse);
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         NumericDocValues arr = GetNumericDocValues(context, readerContext);
         return new AnonymousFloatDocValues(this, arr);
@@ -87,7 +87,7 @@ public class FloatFieldSource : FieldCacheSource
         }
     }
 
-    protected virtual NumericDocValues GetNumericDocValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    protected virtual NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         return DocValues.GetNumeric(readerContext.Reader(), field);
     }

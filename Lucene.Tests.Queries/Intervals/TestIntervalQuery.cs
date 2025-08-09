@@ -52,12 +52,11 @@ public class TestIntervalQuery : LuceneTestCase
         writer.Dispose();
         searcher = NewSearcher(reader);
     }
-
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     private readonly string[] docFields = new[]
@@ -78,7 +77,7 @@ public class TestIntervalQuery : LuceneTestCase
     };
     private void CheckHits(Query query, int[] results)
     {
-        CheckHits.CheckHits(Random(), query, field, searcher, results);
+		Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, field, searcher, results);
     }
 
     public virtual void TestPhraseQuery()
@@ -139,8 +138,8 @@ public class TestIntervalQuery : LuceneTestCase
 
     public virtual void TestNullConstructorArgs()
     {
-        ExpectThrows(typeof(NullReferenceException), (() => new IntervalQuery(null, Intervals.Term("z"))));
-        ExpectThrows(typeof(NullReferenceException), (() => new IntervalQuery("field", null)));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new IntervalQuery(null, Intervals.Term("z"))));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new IntervalQuery("field", null)));
     }
 
     public virtual void TestNotWithinQuery()
@@ -266,7 +265,7 @@ public class TestIntervalQuery : LuceneTestCase
         IntervalsSource source = Intervals.Ordered(Intervals.Or(Intervals.Term("w1"), Intervals.Term("w2")), Intervals.Term("w3"));
         Query q = new IntervalQuery(field, source);
         TopDocs td = searcher.Search(q, 10);
-        AssertEquals(5, td.totalHits.Value());
+        AssertEquals(5, td.totalHits.value);
         AssertEquals(1, td.scoreDocs[0].doc);
         AssertEquals(3, td.scoreDocs[1].doc);
         AssertEquals(0, td.scoreDocs[2].doc);
@@ -274,7 +273,7 @@ public class TestIntervalQuery : LuceneTestCase
         AssertEquals(2, td.scoreDocs[4].doc);
         Query boostQ = new BoostQuery(q, 2);
         TopDocs boostTD = searcher.Search(boostQ, 10);
-        AssertEquals(5, boostTD.totalHits.Value());
+        AssertEquals(5, boostTD.totalHits.value);
         for (int i = 0; i < 5; i++)
         {
             AssertEquals(td.scoreDocs[i].score * 2, boostTD.scoreDocs[i].score, 0);
@@ -283,7 +282,7 @@ public class TestIntervalQuery : LuceneTestCase
         // change the pivot - order should remain the same
         Query q1 = new IntervalQuery(field, source, 2);
         TopDocs td1 = searcher.Search(q1, 10);
-        AssertEquals(5, td1.totalHits.Value());
+        AssertEquals(5, td1.totalHits.value);
         // freq=pivot
         AssertEquals(0.5F, td1.scoreDocs[0].score, 0);
         for (int i = 0; i < 5; i++)
@@ -294,7 +293,7 @@ public class TestIntervalQuery : LuceneTestCase
         // increase the exp, docs higher than pivot should get a higher score, and vice versa
         Query q2 = new IntervalQuery(field, source, 1.2F, 2F);
         TopDocs td2 = searcher.Search(q2, 10);
-        AssertEquals(5, td2.totalHits.Value());
+        AssertEquals(5, td2.totalHits.value);
         for (int i = 0; i < 5; i++)
         {
             AssertEquals(td.scoreDocs[i].doc, td2.scoreDocs[i].doc);
@@ -309,8 +308,8 @@ public class TestIntervalQuery : LuceneTestCase
         }
 
         // check valid bounds
-        ExpectThrows(typeof(ArgumentException), (() => new IntervalQuery(field, source, -1)));
-        ExpectThrows(typeof(ArgumentException), (() => new IntervalQuery(field, source, 1, -1F)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new IntervalQuery(field, source, -1)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new IntervalQuery(field, source, 1, -1F)));
     }
 
     public virtual void TestAdvanceBehavior()

@@ -49,14 +49,14 @@ public class DocFreqValueSource : ValueSource
         return Name() + '(' + field + ',' + val + ')';
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
         int docfreq = searcher.GetIndexReader().DocFreq(new Term(indexedField, indexedBytes));
         return new ConstIntDocValues(docfreq, this);
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         context.Put("searcher", searcher);
     }

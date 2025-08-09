@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Intervals;
 internal abstract class ConjunctionIntervalsSource : IntervalsSource
 {
-    protected readonly IList<IntervalsSource> subSources;
+    internal readonly IList<IntervalsSource> subSources;
     protected ConjunctionIntervalsSource(IList<IntervalsSource> subSources)
     {
         if (!(subSources.Count > 1))

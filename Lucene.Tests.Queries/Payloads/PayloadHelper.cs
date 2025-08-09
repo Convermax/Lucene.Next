@@ -70,7 +70,7 @@ public class PayloadHelper
         public PayloadFilter(TokenStream input, string fieldName) : base(input)
         {
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute(typeof(PayloadAttribute));
+            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         }
 
         public override bool IncrementToken()

@@ -91,7 +91,7 @@ public class EnumFieldSource : FieldCacheSource
         return "enum(" + field + ')';
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         NumericDocValues arr = DocValues.GetNumeric(readerContext.Reader(), field);
         return new AnonymousIntDocValues(this, this, arr);
@@ -101,19 +101,18 @@ public class EnumFieldSource : FieldCacheSource
     {
         public override bool Matches(int doc)
         {
-            if (!Exists(doc))
+            if (!this.aclass.Exists(doc))
                 return false;
-            int val = IntVal(doc);
+            int val = this.aclass.IntVal(doc);
             return val >= ll && val <= uu;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
         private readonly int ll;
         private readonly int uu;
-        public AnonymousValueSourceScorer(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, int ll, int uu) : base(readerContext, values)
+        private readonly AnonymousIntDocValues aclass;
+        public AnonymousValueSourceScorer(Lucene.Index.LeafReaderContext readerContext, AnonymousIntDocValues aclass, int ll, int uu) : base(readerContext, aclass)
         {
-            this.readerContext = readerContext;
+            this.aclass = aclass;
             this.ll = ll;
             this.uu = uu;
         }

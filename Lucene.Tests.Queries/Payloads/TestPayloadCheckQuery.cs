@@ -37,8 +37,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
     private static IndexSearcher searcher;
     private static IndexReader reader;
     private static Lucene.Store.Directory directory;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestPayloadCheckQuery()
     {
         Analyzer simplePayloadAnalyzer = new AnonymousAnalyzer();
         directory = NewDirectory();
@@ -64,10 +63,9 @@ public class TestPayloadCheckQuery : LuceneTestCase
             return new TokenStreamComponents(tokenizer, new SimplePayloadFilter(tokenizer));
         }
     }
-
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         IOUtils.Dispose(reader, directory);
         searcher = null;
         reader = null;
@@ -76,7 +74,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
 
     private void CheckHits(Query query, int[] results)
     {
-        CheckHits.CheckHits(Random(), query, "field", searcher, results);
+        Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, "field", searcher, results);
     }
 
     public virtual void TestSpanPayloadCheck()
@@ -97,7 +95,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
         snq = new SpanNearQuery(clauses, 0, true);
         pay = new BytesRef("pos: " + 0);
         pay2 = new BytesRef("pos: " + 1);
-        list = new List();
+        list = new List<BytesRef>();
         list.Add(pay);
         list.Add(pay2);
         query = new SpanPayloadCheckQuery(snq, list);
@@ -110,7 +108,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
         pay = new BytesRef("pos: " + 0);
         pay2 = new BytesRef("pos: " + 1);
         BytesRef pay3 = new BytesRef("pos: " + 2);
-        list = new List();
+        list = new List<BytesRef>();
         list.Add(pay);
         list.Add(pay2);
         list.Add(pay3);
@@ -178,7 +176,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
     /// </summary>
     private static int[] AlignedIntArray(string ints)
     {
-        return DummyArrays.Stream(ints.Split(",")).Map(@string.Trim()).MapToInt(@int.ParseInt()).ToArray();
+        return DummyArrays.Stream(ints.Split(",")).Map(v=>v.Trim()).MapToInt(int.Parse).ToArray();
     }
 
     public virtual void TestUnorderedPayloadChecks()
@@ -187,7 +185,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
         SpanTermQuery term100 = new SpanTermQuery(new Term("field", "hundred"));
         SpanTermQuery term4 = new SpanTermQuery(new Term("field", "four"));
         SpanNearQuery nearQuery = new SpanNearQuery(new SpanQuery[] { term5, term100, term4 }, 0, false);
-        IList<BytesRef> payloads = new List();
+        IList<BytesRef> payloads = new List<BytesRef>();
         payloads.Add(new BytesRef("pos: " + 2));
         payloads.Add(new BytesRef("pos: " + 1));
         payloads.Add(new BytesRef("pos: " + 0));
@@ -218,11 +216,11 @@ public class TestPayloadCheckQuery : LuceneTestCase
         // this one's just right
         query = new SpanPositionRangeQuery(oneThousHunThree, 0, 6);
         CheckHits(query, new int[] { 1103, 1203, 1303, 1403, 1503, 1603, 1703, 1803, 1903 });
-        IList<BytesRef> payloads = new List();
-        BytesRef pay = new BytesRef(("pos: " + 0).GetBytes(StandardCharsets.UTF_8));
-        BytesRef pay2 = new BytesRef(("pos: " + 1).GetBytes(StandardCharsets.UTF_8));
-        BytesRef pay3 = new BytesRef(("pos: " + 3).GetBytes(StandardCharsets.UTF_8));
-        BytesRef pay4 = new BytesRef(("pos: " + 4).GetBytes(StandardCharsets.UTF_8));
+        IList<BytesRef> payloads = new List<BytesRef>();
+        BytesRef pay = new BytesRef(("pos: " + 0).GetBytes(Encoding.UTF8));
+        BytesRef pay2 = new BytesRef(("pos: " + 1).GetBytes(Encoding.UTF8));
+        BytesRef pay3 = new BytesRef(("pos: " + 3).GetBytes(Encoding.UTF8));
+        BytesRef pay4 = new BytesRef(("pos: " + 4).GetBytes(Encoding.UTF8));
         payloads.Add(pay);
         payloads.Add(pay2);
         payloads.Add(pay3);
@@ -251,9 +249,9 @@ public class TestPayloadCheckQuery : LuceneTestCase
         AssertFalse(query3.Equals(query4));
         // Create an integer and a float encoded payload
         int i = 451;
-        BytesRef intPayload = new BytesRef(ByteBuffer.Allocate(4).PutInt(i).Array());
+        BytesRef intPayload = new BytesRef(ByteBuffer.Allocate(4).PutInt(i).Array);
         float e = 2.71828F;
-        BytesRef floatPayload = new BytesRef(ByteBuffer.Allocate(4).PutFloat(e).Array());
+        BytesRef floatPayload = new BytesRef(ByteBuffer.Allocate(4).PutFloat(e).Array);
         SpanQuery floatLTQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.LT);
         SpanQuery floatLTEQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.LTE);
         SpanQuery floatGTQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.GT);
@@ -285,12 +283,12 @@ public class TestPayloadCheckQuery : LuceneTestCase
 
     public virtual void TestRewrite()
     {
-        SpanMultiTermQueryWrapper<WildcardQuery> fiv = new SpanMultiTermQueryWrapper(new WildcardQuery(new Term("field", "fiv*")));
-        SpanMultiTermQueryWrapper<WildcardQuery> hund = new SpanMultiTermQueryWrapper(new WildcardQuery(new Term("field", "hund*")));
-        SpanMultiTermQueryWrapper<WildcardQuery> twent = new SpanMultiTermQueryWrapper(new WildcardQuery(new Term("field", "twent*")));
-        SpanMultiTermQueryWrapper<WildcardQuery> nin = new SpanMultiTermQueryWrapper(new WildcardQuery(new Term("field", "nin*")));
+        SpanMultiTermQueryWrapper<WildcardQuery> fiv = new SpanMultiTermQueryWrapper<WildcardQuery>(new WildcardQuery(new Term("field", "fiv*")));
+        SpanMultiTermQueryWrapper<WildcardQuery> hund = new SpanMultiTermQueryWrapper<WildcardQuery>(new WildcardQuery(new Term("field", "hund*")));
+        SpanMultiTermQueryWrapper<WildcardQuery> twent = new SpanMultiTermQueryWrapper<WildcardQuery>(new WildcardQuery(new Term("field", "twent*")));
+        SpanMultiTermQueryWrapper<WildcardQuery> nin = new SpanMultiTermQueryWrapper<WildcardQuery>(new WildcardQuery(new Term("field", "nin*")));
         SpanNearQuery sq = new SpanNearQuery(new SpanQuery[] { fiv, hund, twent, nin }, 0, true);
-        IList<BytesRef> payloads = new List();
+        IList<BytesRef> payloads = new List<BytesRef>();
         payloads.Add(new BytesRef("pos: 0"));
         payloads.Add(new BytesRef("pos: 1"));
         payloads.Add(new BytesRef("pos: 2"));

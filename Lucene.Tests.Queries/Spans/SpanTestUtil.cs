@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queries.Spans;
-public class SpanTestUtil
+public class SpanTestUtil: DummyAssert
 {
     /// <summary>
     /// Adds additional asserts to a spanquery. Highly recommended if you want tests to actually be

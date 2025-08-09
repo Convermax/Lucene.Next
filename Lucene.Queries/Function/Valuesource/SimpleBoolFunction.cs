@@ -34,7 +34,7 @@ public abstract class SimpleBoolFunction : BoolFunction
 
     protected abstract string Name();
     protected abstract bool Func(int doc, FunctionValues vals);
-    public override BoolDocValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override BoolDocValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues vals = source.GetValues(context, readerContext);
         return new AnonymousBoolDocValues(this, this, vals);
@@ -80,7 +80,7 @@ public abstract class SimpleBoolFunction : BoolFunction
         return this.source.Equals(other.source);
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         source.CreateWeight(context, searcher);
     }

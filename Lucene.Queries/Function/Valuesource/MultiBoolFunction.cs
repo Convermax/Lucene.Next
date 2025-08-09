@@ -34,7 +34,7 @@ public abstract class MultiBoolFunction : BoolFunction
 
     protected abstract string Name();
     protected abstract bool Func(int doc, FunctionValues[] vals);
-    public override BoolDocValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override BoolDocValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues[] vals = new FunctionValues[sources.Count];
         int i = 0;
@@ -122,7 +122,7 @@ public abstract class MultiBoolFunction : BoolFunction
         return this.sources.Equals(other.sources);
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         foreach (ValueSource source in sources)
         {

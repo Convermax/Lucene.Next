@@ -45,7 +45,7 @@ public abstract class DualFloatFunction : ValueSource
         return Name() + "(" + a.Description() + "," + b.Description() + ")";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues aVals = a.GetValues(context, readerContext);
         FunctionValues bVals = b.GetValues(context, readerContext);
@@ -85,7 +85,7 @@ public abstract class DualFloatFunction : ValueSource
         }
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         a.CreateWeight(context, searcher);
         b.CreateWeight(context, searcher);

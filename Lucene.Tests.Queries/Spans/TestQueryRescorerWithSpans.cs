@@ -58,7 +58,7 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "oz")), BooleanClause.Occur.SHOULD);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.Value());
+        AssertEquals(2, hits.totalHits.value);
         AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
         AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         // Resort using SpanNearQuery:
@@ -67,7 +67,7 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         SpanNearQuery snq = new SpanNearQuery(new SpanQuery[] { t1, t2 }, 0, true);
         TopDocs hits3 = QueryRescorer.Rescore(searcher, hits, snq, 2.0, 10);
         // Resorting changed the order:
-        AssertEquals(2, hits3.totalHits.Value());
+        AssertEquals(2, hits3.totalHits.value);
         AssertEquals("1", searcher.StoredFields().Document(hits3.scoreDocs[0].doc)["id"]);
         AssertEquals("0", searcher.StoredFields().Document(hits3.scoreDocs[1].doc)["id"]);
         r.Dispose();
@@ -95,7 +95,7 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "oz")), BooleanClause.Occur.SHOULD);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.Value());
+        AssertEquals(2, hits.totalHits.value);
         AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
         AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         // Resort using SpanNearQuery:
@@ -104,7 +104,7 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         SpanNearQuery snq = new SpanNearQuery(new SpanQuery[] { t1, t2 }, 0, true);
         TopDocs hits3 = QueryRescorer.Rescore(searcher, hits, snq, 2.0, 10);
         // Resorting changed the order:
-        AssertEquals(2, hits3.totalHits.Value());
+        AssertEquals(2, hits3.totalHits.value);
         AssertEquals("1", searcher.StoredFields().Document(hits3.scoreDocs[0].doc)["id"]);
         AssertEquals("0", searcher.StoredFields().Document(hits3.scoreDocs[1].doc)["id"]);
         r.Dispose();

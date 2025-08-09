@@ -57,10 +57,13 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
     {
         internal readonly SpanWeight bigWeight;
         internal readonly SpanWeight littleWeight;
-        public SpanContainWeight(IndexSearcher searcher, Dictionary<Term, TermStates> terms, SpanWeight bigWeight, SpanWeight littleWeight, float boost) : base(this, searcher, terms, boost)
+        private readonly SpanContainQuery pclass;
+
+        public SpanContainWeight(SpanContainQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> terms, SpanWeight bigWeight, SpanWeight littleWeight, float boost) : base(pclass, searcher, terms, boost)
         {
             this.bigWeight = bigWeight;
             this.littleWeight = littleWeight;
+            this.pclass = pclass;
         }
 
         internal virtual List<Spans> PrepareConjunction(LeafReaderContext context, Postings postings)
@@ -83,7 +86,7 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
             return bigAndLittle;
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             bigWeight.ExtractTermStates(contexts);
             littleWeight.ExtractTermStates(contexts);
@@ -110,7 +113,7 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
         {
             try
             {
-                SpanContainQuery clone = (SpanContainQuery)(base.Clone());
+                SpanContainQuery clone = (SpanContainQuery)(base.MemberwiseClone());
                 clone.big = rewrittenBig;
                 clone.little = rewrittenLittle;
                 return clone;

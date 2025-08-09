@@ -39,7 +39,7 @@ public class ConstValueSource : ConstNumberSource
         return "const(" + constant + ")";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         return new AnonymousFloatDocValues(this, this);
     }

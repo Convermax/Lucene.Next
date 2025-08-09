@@ -41,7 +41,7 @@ public class SortedSetFieldSource : FieldCacheSource
         return new SortedSetSortField(this.field, reverse, this.selector);
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         SortedSetDocValues sortedSet = DocValues.GetSortedSet(readerContext.Reader(), field);
         SortedDocValues view = SortedSetSelector.Wrap(sortedSet, selector);

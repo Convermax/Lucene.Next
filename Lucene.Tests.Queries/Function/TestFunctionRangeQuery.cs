@@ -26,23 +26,21 @@ public class TestFunctionRangeQuery : FunctionTestSetup
 {
     internal IndexReader indexReader;
     internal IndexSearcher indexSearcher;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFunctionRangeQuery()
     {
         // doMultiSegment
         CreateIndex(true);
+        Before();
     }
 
-    [Before]
     protected virtual void Before()
     {
         indexReader = DirectoryReader.Open(dir);
         indexSearcher = NewSearcher(indexReader);
     }
-
-    [After]
-    public virtual void After()
+    public override void Dispose()
     {
+        base.Dispose();
         indexReader.Dispose();
     }
 

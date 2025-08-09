@@ -1,7 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
-using Lucene.Queries.Function.Valuesource;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -29,6 +28,12 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using ByteVectorSimilarityFunction = Lucene.Queries.Function.Valuesource.ByteVectorSimilarityFunction;
+using FloatVectorSimilarityFunction = Lucene.Queries.Function.Valuesource.FloatVectorSimilarityFunction;
+using ConstKnnByteVectorValueSource = Lucene.Queries.Function.Valuesource.ConstKnnByteVectorValueSource;
+using ConstKnnFloatValueSource = Lucene.Queries.Function.Valuesource.ConstKnnFloatValueSource;
+using FloatKnnVectorFieldSource = Lucene.Queries.Function.Valuesource.FloatKnnVectorFieldSource;
+using ByteKnnVectorFieldSource = Lucene.Queries.Function.Valuesource.ByteKnnVectorFieldSource;
 
 namespace Lucene.Queries.Function;
 public class TestKnnVectorSimilarityFunctions : LuceneTestCase
@@ -37,9 +42,8 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
     internal static Analyzer analyzer;
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
-    internal static readonly IList<string> documents = List.Of("1", "2");
-    [BeforeClass]
-    public static void BeforeClass()
+    internal static readonly IList<string> documents = new List<string> { "1", "2" };
+    public TestKnnVectorSimilarityFunctions()
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
@@ -49,7 +53,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         Lucene.Document.Document document = new Lucene.Document.Document();
         document.Add(new StringField("id", "1", Field.Store.NO));
         document.Add(new SortedDocValuesField("id", new BytesRef("1")));
-        document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.F, 2.F, 3.F }));
+        document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
         document.Add(new KnnFloatVectorField("knnFloatField2", new float[] { 5.2F, 3.2F, 3.1F }));
         // add only to the first document
         document.Add(new KnnFloatVectorField("knnFloatField3", new float[] { 1.0F, 1.0F, 1.0F }));
@@ -65,7 +69,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         Lucene.Document.Document document2 = new Lucene.Document.Document();
         document2.Add(new StringField("id", "2", Field.Store.NO));
         document2.Add(new SortedDocValuesField("id", new BytesRef("2")));
-        document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.F, 2.F, 3.F }));
+        document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
         document2.Add(new KnnFloatVectorField("knnFloatField2", new float[] { 5.2F, 3.2F, 3.1F }));
         document2.Add(new KnnByteVectorField("knnByteField1", new byte[] { 1, 2, 3 }));
         document2.Add(new KnnByteVectorField("knnByteField2", new byte[] { 4, 2, 3 }));
@@ -75,9 +79,9 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         iw.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         searcher = null;
         reader.Dispose();
         reader = null;
@@ -87,7 +91,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         analyzer = null;
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_floatConstantVectors_shouldReturnFloatSimilarity()
     {
         var v1 = new ConstKnnFloatValueSource(new float[] { 1, 2, 3 });
@@ -95,7 +99,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertHits(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.04F, 0.04F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_byteConstantVectors_shouldReturnFloatSimilarity()
     {
         var v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3 });
@@ -103,7 +107,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertHits(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.05F, 0.05F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_floatFieldVectors_shouldReturnFloatSimilarity()
     {
         var v1 = new FloatKnnVectorFieldSource("knnFloatField1");
@@ -111,7 +115,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertHits(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.049776014F, 0.049776014F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_byteFieldVectors_shouldReturnFloatSimilarity()
     {
         var v1 = new ByteKnnVectorFieldSource("knnByteField1");
@@ -119,7 +123,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertHits(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.1F, 0.1F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_FloatConstAndFloatFieldVectors_shouldReturnFloatSimilarity()
     {
         var v1 = new ConstKnnFloatValueSource(new float[] { 1, 2, 4 });
@@ -127,7 +131,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertHits(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.5F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_ByteConstAndByteFieldVectors_shouldReturnFloatSimilarity()
     {
         var v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 4 });
@@ -135,15 +139,15 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertHits(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.5F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_missingFloatVectorField_shouldReturnZero()
     {
-        var v1 = new ConstKnnFloatValueSource(new float[] { 2.F, 1.F, 1.F });
+        var v1 = new ConstKnnFloatValueSource(new float[] { 2.0F, 1.0F, 1.0F });
         var v2 = new FloatKnnVectorFieldSource("knnFloatField3");
         AssertHits(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_missingByteVectorField_shouldReturnZero()
     {
         var v1 = new ConstKnnByteVectorValueSource(new byte[] { 2, 1, 1 });
@@ -151,7 +155,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertHits(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.F });
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_twoVectorsWithDifferentDimensions_shouldRaiseException()
     {
         AssumeTrue("Test designed to work only with assertions enabled.", TEST_ASSERTS_ENABLED);
@@ -159,13 +163,13 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         ValueSource v2 = new ByteKnnVectorFieldSource("knnByteField1");
         ByteVectorSimilarityFunction byteDenseVectorSimilarityFunction = new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
         AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
-        v1 = new ConstKnnFloatValueSource(new float[] { 1.F, 2.F });
+        v1 = new ConstKnnFloatValueSource(new float[] { 1.0F, 2.0F });
         v2 = new FloatKnnVectorFieldSource("knnFloatField1");
         FloatVectorSimilarityFunction floatDenseVectorSimilarityFunction = new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2);
         AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(floatDenseVectorSimilarityFunction), 10)));
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_byteAndFloatVectors_shouldRaiseException()
     {
         var v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3 });
@@ -178,7 +182,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         AssertThrows(typeof(NotSupportedException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
     }
 
-    [Test]
+    [Fact]
     public virtual void VectorSimilarity_wrongFieldType_shouldRaiseException()
     {
         ValueSource v1 = new ByteKnnVectorFieldSource("knnByteField1");

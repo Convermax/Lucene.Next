@@ -35,12 +35,12 @@ public class MaxDocValueSource : ValueSource
         return Name() + "()";
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         context.Put("searcher", searcher);
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
         return new DocFreqValueSource.ConstIntDocValues(searcher.GetIndexReader().MaxDoc(), this);

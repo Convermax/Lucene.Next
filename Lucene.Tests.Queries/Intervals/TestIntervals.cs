@@ -67,8 +67,7 @@ public class TestIntervals : LuceneTestCase
         FIELD_TYPE.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
     }
 
-    [BeforeClass]
-    public static void SetupIndex()
+    public TestIntervals()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
@@ -85,10 +84,9 @@ public class TestIntervals : LuceneTestCase
         writer.Dispose();
         searcher = new IndexSearcher(DirectoryReader.Open(directory));
     }
-
-    [AfterClass]
-    public static void TeardownIndex()
+    public override void Dispose()
     {
+        base.Dispose();
         IOUtils.Dispose(searcher.GetIndexReader(), directory);
     }
 
@@ -168,10 +166,10 @@ public class TestIntervals : LuceneTestCase
 
     private void CheckVisits(IntervalsSource source, int expectedVisitCount, params string[] expectedTerms)
     {
-        HashSet<string> actualTerms = new HashSet();
+        HashSet<string> actualTerms = new HashSet<string>();
         int[] visitedSources = new int[1];
-        source.Visit("field", new AnonymousQueryVisitor());
-        HashSet<string> expectedSet = new HashSet(DummyArrays.AsList(expectedTerms));
+        source.Visit("field", new AnonymousQueryVisitor(visitedSources, actualTerms));
+        HashSet<string> expectedSet = new HashSet<string>(DummyArrays.AsList(expectedTerms));
         expectedSet.RemoveAll(actualTerms);
         actualTerms.RemoveAll(DummyArrays.AsList(expectedTerms));
         AssertEquals(expectedVisitCount, visitedSources[0]);
@@ -181,6 +179,15 @@ public class TestIntervals : LuceneTestCase
 
     private sealed class AnonymousQueryVisitor : QueryVisitor
     {
+        private int[] visitedSources;
+        private HashSet<string> actualTerms;
+
+        public AnonymousQueryVisitor(int[] visitedSources, HashSet<string> actualTerms)
+        {
+            this.visitedSources = visitedSources;
+            this.actualTerms = actualTerms;
+        }
+
         public override void ConsumeTerms(Query query, params Term[] terms)
         {
             visitedSources[0]++;
@@ -236,14 +243,14 @@ public class TestIntervals : LuceneTestCase
 
     public virtual void TestIntervalsOnFieldWithNoPositions()
     {
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => Intervals.Term("wibble").Intervals("id", searcher.GetIndexReader().Leaves()[0])));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Intervals.Term("wibble").Intervals("id", searcher.GetIndexReader().Leaves()[0])));
         AssertEquals("Cannot create an IntervalIterator over field id because it has no indexed positions", e.GetMessage());
     }
 
     public virtual void TestExtends()
     {
         IntervalsSource source = Intervals.Extend(Intervals.Term("fox"), 1, 2);
-        CheckIntervals(source, "field2", 1, new int[][] { new[] { }, new[] { }, new[] { }, new[] { }, new[] { }, new[] { }, new[] { 2, 5 } });
+        CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new[] { 2, 5 } });
         MatchesIterator mi = GetMatches(source, 6, "field2");
         // LUCENE-10229: we can't report offsets for the "extended" position range because this
         // information
@@ -254,7 +261,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestTermQueryIntervals()
     {
         IntervalsSource source = Intervals.Term("porridge");
-        CheckIntervals(source, "field1", 4, new int[][] { new[] { }, new[] { 1, 1, 4, 4, 7, 7 }, new[] { 1, 1, 4, 4, 7, 7 }, new[] { }, new[] { 1, 1, 4, 4, 7, 7 }, new[] { 0, 0 } });
+        CheckIntervals(source, "field1", 4, new int[][] { new int[] { }, new[] { 1, 1, 4, 4, 7, 7 }, new[] { 1, 1, 4, 4, 7, 7 }, new int[] { }, new[] { 1, 1, 4, 4, 7, 7 }, new[] { 0, 0 } });
         AssertNull(GetMatches(source, 0, "field1"));
         AssertNull(GetMatches(source, 2, "no_such_field"));
         MatchesIterator mi = GetMatches(source, 2, "field1");
@@ -273,7 +280,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestOrderedNearIntervals()
     {
         IntervalsSource source = Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("hot"));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 2, 6, 17 }, new[] { 3, 5, 6, 21 }, new[] { }, new[] { 0, 2, 6, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 2, 6, 17 }, new[] { 3, 5, 6, 21 }, new int[] { }, new[] { 0, 2, 6, 17 }, new int[] { } });
         AssertNull(GetMatches(source, 3, "field1"));
         MatchesIterator mi = GetMatches(source, 4, "field1");
         AssertMatch(mi, 0, 2, 0, 18);
@@ -294,7 +301,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestOrderedNearWithDuplicates()
     {
         IntervalsSource source = Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("pease"), Intervals.Term("porridge"));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 4, 3, 7 }, new[] { 0, 4, 3, 7 }, new[] { }, new[] { 0, 4, 3, 7 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 4, 3, 7 }, new[] { 0, 4, 3, 7 }, new int[] { }, new[] { 0, 4, 3, 7 }, new int[] { } });
         AssertGaps(source, 1, "field1", new int[] { 2, 2 });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 0, 4, 0, 34);
@@ -310,7 +317,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestPhraseIntervals()
     {
         IntervalsSource source = Intervals.Phrase("pease", "porridge");
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 1, 3, 4, 6, 7 }, new[] { 0, 1, 3, 4, 6, 7 }, new[] { }, new[] { 0, 1, 3, 4, 6, 7 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 1, 3, 4, 6, 7 }, new[] { 0, 1, 3, 4, 6, 7 }, new int[] { }, new[] { 0, 1, 3, 4, 6, 7 }, new int[] { } });
         AssertNull(GetMatches(source, 0, "field1"));
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 0, 1, 0, 14);
@@ -335,7 +342,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestUnorderedNearIntervals()
     {
         IntervalsSource source = Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("hot"));
-        CheckIntervals(source, "field1", 4, new int[][] { new[] { }, new[] { 0, 2, 2, 3, 6, 17 }, new[] { 3, 5, 5, 6, 6, 21 }, new[] { 3, 7 }, new[] { 0, 2, 2, 3, 6, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 4, new int[][] { new int[] { }, new[] { 0, 2, 2, 3, 6, 17 }, new[] { 3, 5, 5, 6, 6, 21 }, new[] { 3, 7 }, new[] { 0, 2, 2, 3, 6, 17 }, new int[] { } });
         AssertNull(GetMatches(source, 0, "field1"));
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 0, 2, 0, 18);
@@ -354,7 +361,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestUnorderedWithRepeats()
     {
         IntervalsSource source = Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("pease"), Intervals.Term("hot"));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 3, 2, 6, 3, 17 }, new[] { 0, 5, 3, 6 }, new[] { }, new[] { 0, 3, 2, 6, 3, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 3, 2, 6, 3, 17 }, new[] { 0, 5, 3, 6 }, new int[] { }, new[] { 0, 3, 2, 6, 3, 17 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 0, 3, 0, 25);
         MatchesIterator sub = mi.GetSubMatches();
@@ -367,7 +374,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestUnorderedWithRepeatsAndMaxGaps()
     {
         IntervalsSource source = Intervals.Maxgaps(2, Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("pease"), Intervals.Term("hot")));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 3, 2, 6 }, new[] { 3, 6 }, new[] { }, new[] { 0, 3, 2, 6 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 3, 2, 6 }, new[] { 3, 6 }, new int[] { }, new[] { 0, 3, 2, 6 }, new int[] { } });
     }
 
     public virtual void TestIntervalDisjunctionToStringStability()
@@ -381,7 +388,7 @@ public class TestIntervals : LuceneTestCase
         string[] terms = new string[size];
         for (int i = 0; i < size; i++)
         {
-            terms[i] = Character.ToString((char)(('a' + i)));
+            terms[i] = ((char)(('a' + i))).ToString();
         }
 
         string expected = DummyArrays.Stream(terms).Collect(Collectors.Joining(",", "or(", ")"));
@@ -391,14 +398,14 @@ public class TestIntervals : LuceneTestCase
          DisjunctionIntervalsSource changes.
          */
         Collections.Shuffle(DummyArrays.AsList(terms), Random());
-        IntervalsSource source = Intervals.Or(Arrays.Stream(terms).Map(Intervals.Term()).ToArray<IntervalsSource[]>());
+        IntervalsSource source = Intervals.Or(DummyArrays.Stream(terms).Map(Intervals.Term).ToArray());
         AssertEquals(expected, source.ToString());
     }
 
     public virtual void TestIntervalDisjunction()
     {
         IntervalsSource source = Intervals.Or(Intervals.Term("pease"), Intervals.Term("hot"), Intervals.Term("notMatching"));
-        CheckIntervals(source, "field1", 4, new int[][] { new[] { }, new[] { 0, 0, 2, 2, 3, 3, 6, 6, 17, 17 }, new[] { 0, 0, 3, 3, 5, 5, 6, 6, 21, 21 }, new[] { 3, 3, 7, 7 }, new[] { 0, 0, 2, 2, 3, 3, 6, 6, 17, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 4, new int[][] { new int[] { }, new[] { 0, 0, 2, 2, 3, 3, 6, 6, 17, 17 }, new[] { 0, 0, 3, 3, 5, 5, 6, 6, 21, 21 }, new[] { 3, 3, 7, 7 }, new[] { 0, 0, 2, 2, 3, 3, 6, 6, 17, 17 }, new int[] { } });
         AssertNull(GetMatches(source, 0, "field1"));
         MatchesIterator mi = GetMatches(source, 3, "field1");
         AssertMatch(mi, 3, 3, 15, 18);
@@ -415,7 +422,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestCombinationDisjunction()
     {
         IntervalsSource source = Intervals.Ordered(Intervals.Or(Intervals.Term("alph"), Intervals.Term("sacred")), Intervals.Term("measureless"));
-        CheckIntervals(source, "field2", 1, new int[][] { new[] { }, new[] { 3, 8 }, new[] { }, new[] { }, new[] { }, new[] { } });
+        CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new[] { 3, 8 }, new int[] { }, new int[] { }, new int[] { }, new int[] { } });
         AssertEquals(2, source.MinExtent());
         CheckVisits(source, 5, "alph", "sacred", "measureless");
     }
@@ -423,7 +430,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestNesting()
     {
         IntervalsSource source = Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge"), Intervals.Or(Intervals.Term("hot"), Intervals.Term("cold")));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new[] { }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new int[] { }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new int[] { } });
         AssertEquals(3, source.MinExtent());
         AssertNull(GetMatches(source, 0, "field1"));
         MatchesIterator mi = GetMatches(source, 1, "field1");
@@ -447,16 +454,16 @@ public class TestIntervals : LuceneTestCase
     {
         IntervalsSource source = Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge"), Intervals.Or(Intervals.Term("hot"), Intervals.Term("cold")));
         IntervalsSource before = new OffsetIntervalsSource(source, true);
-        CheckIntervals(before, "field1", 3, new int[][] { new[] { }, new[] { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 }, new[] { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 }, new[] { }, new[] { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 }, new[] { } });
+        CheckIntervals(before, "field1", 3, new int[][] { new int[] { }, new[] { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 }, new[] { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 }, new int[] { }, new[] { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 }, new int[] { } });
         IntervalsSource after = new OffsetIntervalsSource(source, false);
-        CheckIntervals(after, "field1", 3, new int[][] { new[] { }, new[] { 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 18, 18 }, new[] { 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 18, 18 }, new[] { }, new[] { 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 18, 18 }, new[] { } });
+        CheckIntervals(after, "field1", 3, new int[][] { new int[] { }, new[] { 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 18, 18 }, new[] { 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 18, 18 }, new int[] { }, new[] { 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 18, 18 }, new int[] { } });
         CheckVisits(before, 7, "pease", "porridge", "hot", "cold");
     }
 
     public virtual void TestNesting2()
     {
         IntervalsSource source = Intervals.Unordered(Intervals.Ordered(Intervals.Term("like"), Intervals.Term("it"), Intervals.Term("cold")), Intervals.Term("pease"));
-        CheckIntervals(source, "field1", 2, new int[][] { new[] { }, new[] { 6, 21 }, new[] { 6, 17 }, new[] { }, new[] { }, new[] { } });
+        CheckIntervals(source, "field1", 2, new int[][] { new int[] { }, new[] { 6, 21 }, new[] { 6, 17 }, new int[] { }, new int[] { }, new int[] { } });
         AssertNull(GetMatches(source, 0, "field1"));
         MatchesIterator it = GetMatches(source, 1, "field1");
         AssertMatch(it, 6, 21, 41, 118);
@@ -477,17 +484,17 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestInterleavedOrdered()
     {
         IntervalsSource source = Intervals.Ordered(Intervals.Term("a"), Intervals.Term("b"), Intervals.Term("c"));
-        CheckIntervals(source, "field2", 1, new int[][] { new[] { }, new[] { }, new[] { 0, 3, 5, 7 }, new[] { }, new[] { }, new[] { } });
+        CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new int[] { }, new[] { 0, 3, 5, 7 }, new int[] { }, new int[] { }, new int[] { } });
         AssertGaps(source, 2, "field2", new int[] { 1, 0 });
     }
 
     public virtual void TestUnorderedDistinct()
     {
-        CheckIntervals(Intervals.UnorderedNoOverlaps(Intervals.Term("pease"), Intervals.Term("pease")), "field1", 3, new int[][] { new[] { }, new[] { 0, 3, 3, 6 }, new[] { 0, 3, 3, 6 }, new[] { }, new[] { 0, 3, 3, 6 }, new[] { } });
-        CheckIntervals(Intervals.UnorderedNoOverlaps(Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge"), Intervals.Term("hot")), Intervals.Term("porridge")), "field1", 3, new int[][] { new[] { }, new[] { 1, 4, 2, 7, 4, 17 }, new[] { 1, 5, 4, 7 }, new[] { }, new[] { 1, 4, 2, 7, 4, 17 }, new[] { } });
-        CheckIntervals(Intervals.UnorderedNoOverlaps(Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge"), Intervals.Term("hot")), Intervals.Term("porridge")), "field2", 1, new int[][] { new[] { }, new[] { }, new[] { }, new[] { }, new[] { 0, 3 }, new[] { } });
+        CheckIntervals(Intervals.UnorderedNoOverlaps(Intervals.Term("pease"), Intervals.Term("pease")), "field1", 3, new int[][] { new int[] { }, new[] { 0, 3, 3, 6 }, new[] { 0, 3, 3, 6 }, new int[] { }, new[] { 0, 3, 3, 6 }, new int[] { } });
+        CheckIntervals(Intervals.UnorderedNoOverlaps(Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge"), Intervals.Term("hot")), Intervals.Term("porridge")), "field1", 3, new int[][] { new int[] { }, new[] { 1, 4, 2, 7, 4, 17 }, new[] { 1, 5, 4, 7 }, new int[] { }, new[] { 1, 4, 2, 7, 4, 17 }, new int[] { } });
+        CheckIntervals(Intervals.UnorderedNoOverlaps(Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge"), Intervals.Term("hot")), Intervals.Term("porridge")), "field2", 1, new int[][] { new int[] { }, new int[] { }, new int[] { }, new int[] { }, new[] { 0, 3 }, new int[] { } });
         IntervalsSource source = Intervals.UnorderedNoOverlaps(Intervals.Term("porridge"), Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge")));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 1, 4, 4, 7 }, new[] { 1, 4, 4, 7 }, new[] { }, new[] { 1, 4, 4, 7 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 1, 4, 4, 7 }, new[] { 1, 4, 4, 7 }, new int[] { }, new[] { 1, 4, 4, 7 }, new int[] { } });
         // automatic rewrites mean that we end up with 11 sources to visit
         CheckVisits(source, 11, "porridge", "pease");
     }
@@ -495,7 +502,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestContainedBy()
     {
         IntervalsSource source = Intervals.ContainedBy(Intervals.Term("porridge"), Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("cold")));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 4, 4, 7, 7 }, new[] { 1, 1, 7, 7 }, new[] { }, new[] { 4, 4 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 4, 4, 7, 7 }, new[] { 1, 1, 7, 7 }, new int[] { }, new[] { 4, 4 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 4, 4, 26, 34);
         MatchesIterator subs = mi.GetSubMatches();
@@ -513,7 +520,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestContaining()
     {
         IntervalsSource source = Intervals.Containing(Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("cold")), Intervals.Term("porridge"));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 3, 5, 6, 21 }, new[] { 0, 2, 6, 17 }, new[] { }, new[] { 3, 5 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 3, 5, 6, 21 }, new[] { 0, 2, 6, 17 }, new int[] { }, new[] { 3, 5 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 3, 5, 20, 39);
         MatchesIterator subs = mi.GetSubMatches();
@@ -534,7 +541,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestNotContaining()
     {
         IntervalsSource source = Intervals.NotContaining(Intervals.Ordered(Intervals.Term("porridge"), Intervals.Term("pease")), Intervals.Term("hot"));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 4, 6 }, new[] { 1, 3 }, new[] { }, new[] { 4, 6 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 4, 6 }, new[] { 1, 3 }, new int[] { }, new[] { 4, 6 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 4, 6, 26, 46);
         MatchesIterator subs = mi.GetSubMatches();
@@ -548,7 +555,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestMaxGaps()
     {
         IntervalsSource source = Intervals.Maxgaps(1, Intervals.Unordered(Intervals.Term("w1"), Intervals.Term("w3"), Intervals.Term("w4")));
-        CheckIntervals(source, "field2", 1, new int[][] { new[] { }, new[] { }, new[] { }, new[] { }, new[] { }, new[] { 0, 3, 2, 4, 3, 6 } });
+        CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new[] { 0, 3, 2, 4, 3, 6 } });
         MatchesIterator mi = GetMatches(source, 5, "field2");
         AssertMatch(mi, 0, 3, 0, 11);
         AssertEquals(3, source.MinExtent());
@@ -560,21 +567,21 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestMaxGapsWithRepeats()
     {
         IntervalsSource source = Intervals.Maxgaps(11, Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("pease"), Intervals.Term("hot")));
-        CheckIntervals(source, "field1", 1, new int[][] { new[] { }, new[] { }, new[] { 0, 5 }, new[] { }, new[] { }, new[] { } });
+        CheckIntervals(source, "field1", 1, new int[][] { new int[] { }, new int[] { }, new[] { 0, 5 }, new int[] { }, new int[] { }, new int[] { } });
         AssertGaps(source, 2, "field1", new int[] { 3 });
     }
 
     public virtual void TestMaxGapsWithOnlyRepeats()
     {
         IntervalsSource source = Intervals.Maxgaps(1, Intervals.Ordered(Intervals.Or(Intervals.Term("pease"), Intervals.Term("hot")), Intervals.Or(Intervals.Term("pease"), Intervals.Term("hot"))));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 2, 2, 3 }, new[] { 3, 5, 5, 6 }, new[] { }, new[] { 0, 2, 2, 3 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 2, 2, 3 }, new[] { 3, 5, 5, 6 }, new int[] { }, new[] { 0, 2, 2, 3 }, new int[] { } });
         AssertGaps(source, 1, "field1", new int[] { 1, 0 });
     }
 
     public virtual void TestNestedMaxGaps()
     {
         IntervalsSource source = Intervals.Maxgaps(1, Intervals.Unordered(Intervals.Ordered(Intervals.Term("w1"), Intervals.Term("w3")), Intervals.Term("w4")));
-        CheckIntervals(source, "field2", 1, new int[][] { new[] { }, new[] { }, new[] { }, new[] { }, new[] { }, new[] { 0, 3, 3, 6, 4, 8 } });
+        CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new[] { 0, 3, 3, 6, 4, 8 } });
         AssertGaps(source, 5, "field2", new int[] { 0, 0, 1 });
         MatchesIterator mi = GetMatches(source, 5, "field2");
         AssertMatch(mi, 0, 3, 0, 11);
@@ -586,7 +593,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestMinimumShouldMatch()
     {
         IntervalsSource source = Intervals.AtLeast(3, Intervals.Term("porridge"), Intervals.Term("hot"), Intervals.Term("twelve"), Intervals.Term("nine"), Intervals.Term("pease"));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 2, 1, 3, 2, 4, 6, 11, 7, 17 }, new[] { 3, 5, 4, 6, 5, 7, 6, 11, 7, 21 }, new[] { }, new[] { 0, 2, 1, 3, 2, 4, 6, 11, 7, 17, 11, 21 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 2, 1, 3, 2, 4, 6, 11, 7, 17 }, new[] { 3, 5, 4, 6, 5, 7, 6, 11, 7, 21 }, new int[] { }, new[] { 0, 2, 1, 3, 2, 4, 6, 11, 7, 17, 11, 21 }, new int[] { } });
         AssertGaps(source, 1, "field1", new int[] { 0, 0, 0, 3, 8 });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 0, 2, 0, 18);
@@ -650,7 +657,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestDefinedGaps()
     {
         IntervalsSource source = Intervals.Phrase(Intervals.Term("pease"), Intervals.Extend(Intervals.Term("cold"), 1, 1), Intervals.Term("porridge"));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 3, 7 }, new[] { 0, 4 }, new[] { }, new[] { 3, 7 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 3, 7 }, new[] { 0, 4 }, new int[] { }, new[] { 3, 7 }, new int[] { } });
         AssertEquals(5, source.MinExtent());
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 3, 7, -1, -1);
@@ -660,14 +667,14 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(sub, 4, 6, -1, -1);
         AssertMatch(sub, 7, 7, 47, 55);
         source = Intervals.Extend(Intervals.Term("w1"), 5, int.MaxValue);
-        CheckIntervals(source, "field2", 1, new int[][] { new[] { }, new[] { }, new[] { }, new[] { }, new[] { }, new[] { 0, int.MaxValue - 1, 0, int.MaxValue - 1, 5, int.MaxValue - 1 } });
+        CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new[] { 0, int.MaxValue - 1, 0, int.MaxValue - 1, 5, int.MaxValue - 1 } });
         AssertEquals(int.MaxValue, source.MinExtent());
     }
 
     public virtual void TestAfter()
     {
         IntervalsSource source = Intervals.After(Intervals.Term("porridge"), Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("cold")));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 7, 7 }, new[] { 4, 4, 7, 7 }, new[] { }, new[] { 7, 7 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 7, 7 }, new[] { 4, 4, 7, 7 }, new int[] { }, new[] { 7, 7 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 7, 7, 47, 55);
         MatchesIterator sub = mi.GetSubMatches();
@@ -680,21 +687,21 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestBefore()
     {
         IntervalsSource source = Intervals.Before(Intervals.Term("cold"), Intervals.Term("twelve"));
-        CheckIntervals(source, "field1", 2, new int[][] { new[] { }, new[] { }, new[] { 2, 2 }, new[] { }, new[] { 5, 5 }, new[] { } });
+        CheckIntervals(source, "field1", 2, new int[][] { new int[] { }, new int[] { }, new[] { 2, 2 }, new int[] { }, new[] { 5, 5 }, new int[] { } });
         AssertEquals(1, source.MinExtent());
     }
 
     public virtual void TestWithin()
     {
         IntervalsSource source = Intervals.Within(Intervals.Term("hot"), 6, Intervals.Or(Intervals.Term("porridge"), Intervals.Term("fraggle")));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 2, 2 }, new[] { 5, 5, 21, 21 }, new[] { }, new[] { 2, 2 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 2, 2 }, new[] { 5, 5, 21, 21 }, new int[] { }, new[] { 2, 2 }, new int[] { } });
         AssertEquals(1, source.MinExtent());
     }
 
     public virtual void TestOverlapping()
     {
         IntervalsSource source = Intervals.Overlapping(Intervals.Unordered(Intervals.Term("hot"), Intervals.Term("porridge")), Intervals.Unordered(Intervals.Term("cold"), Intervals.Term("pease")));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 2, 4, 7, 17 }, new[] { 5, 7, 7, 21 }, new[] { }, new[] { 2, 4 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 2, 4, 7, 17 }, new[] { 5, 7, 7, 21 }, new int[] { }, new[] { 2, 4 }, new int[] { } });
         AssertGaps(source, 2, "field1", new int[] { 1, 13 });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertNotNull(mi);
@@ -712,7 +719,7 @@ public class TestIntervals : LuceneTestCase
     {
         IntervalsSource source = Intervals.Phrase(Intervals.Term("alph"), Intervals.FixField("field1", Intervals.Term("hot")));
         // We search in field2, but 'hot' will report intervals from field1
-        CheckIntervals(source, "field2", 1, new int[][] { new[] { }, new[] { 1, 2 }, new[] { }, new[] { }, new[] { }, new[] { } });
+        CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new[] { 1, 2 }, new int[] { }, new int[] { }, new int[] { }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 1, "field2");
         AssertNotNull(mi);
         AssertMatch(mi, 1, 2, 6, 18);
@@ -721,7 +728,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestPrefix()
     {
         IntervalsSource source = Intervals.Prefix(new BytesRef("p"));
-        CheckIntervals(source, "field1", 5, new int[][] { new[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7, 10, 10, 27, 27 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7, 10, 10 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7, 10, 10 }, new[] { 0, 0 } });
+        CheckIntervals(source, "field1", 5, new int[][] { new int[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7, 10, 10, 27, 27 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7, 10, 10 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7, 10, 10 }, new[] { 0, 0 } });
         MatchesIterator mi = GetMatches(source, 1, "field1");
         AssertNotNull(mi);
         AssertMatch(mi, 0, 0, 0, 5);
@@ -729,7 +736,7 @@ public class TestIntervals : LuceneTestCase
         IntervalsSource noSuch = Intervals.Prefix(new BytesRef("qqq"));
         CheckIntervals(noSuch, "field1", 0, new int[][] { });
         IntervalsSource s = Intervals.Prefix(new BytesRef("p"), 1);
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
@@ -743,13 +750,13 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestWildcard()
     {
         IntervalsSource source = Intervals.Wildcard(new BytesRef("?ot"));
-        CheckIntervals(source, "field1", 4, new int[][] { new[] { }, new[] { 2, 2, 10, 10, 17, 17, 27, 27 }, new[] { 5, 5, 10, 10, 21, 21 }, new[] { 3, 3 }, new[] { 2, 2, 10, 10, 17, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 4, new int[][] { new int[] { }, new[] { 2, 2, 10, 10, 17, 17, 27, 27 }, new[] { 5, 5, 10, 10, 21, 21 }, new[] { 3, 3 }, new[] { 2, 2, 10, 10, 17, 17 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 4, "field1");
         AssertNotNull(mi);
         AssertMatch(mi, 2, 2, 15, 18);
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             IntervalsSource s = Intervals.Wildcard(new BytesRef("?ot"), 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -764,13 +771,13 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestRegexp()
     {
         IntervalsSource source = Intervals.Regexp(new BytesRef(".ot"));
-        CheckIntervals(source, "field1", 4, new int[][] { new[] { }, new[] { 2, 2, 10, 10, 17, 17, 27, 27 }, new[] { 5, 5, 10, 10, 21, 21 }, new[] { 3, 3 }, new[] { 2, 2, 10, 10, 17, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 4, new int[][] { new int[] { }, new[] { 2, 2, 10, 10, 17, 17, 27, 27 }, new[] { 5, 5, 10, 10, 21, 21 }, new[] { 3, 3 }, new[] { 2, 2, 10, 10, 17, 17 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 4, "field1");
         AssertNotNull(mi);
         AssertMatch(mi, 2, 2, 15, 18);
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             IntervalsSource s = Intervals.Regexp(new BytesRef(".ot"), 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -786,14 +793,14 @@ public class TestIntervals : LuceneTestCase
     {
         // matches 'pot'
         IntervalsSource source = Intervals.FuzzyTerm("kot", 1);
-        CheckIntervals(source, "field1", 4, new int[][] { new[] { }, new[] { 2, 2, 10, 10, 17, 17, 27, 27 }, new[] { 5, 5, 10, 10, 21, 21 }, new[] { 3, 3 }, new[] { 2, 2, 10, 10, 17, 17 }, new[] { } });
+        CheckIntervals(source, "field1", 4, new int[][] { new int[] { }, new[] { 2, 2, 10, 10, 17, 17, 27, 27 }, new[] { 5, 5, 10, 10, 21, 21 }, new[] { 3, 3 }, new[] { 2, 2, 10, 10, 17, 17 }, new int[] { } });
         MatchesIterator mi = GetMatches(source, 4, "field1");
         AssertNotNull(mi);
         AssertMatch(mi, 2, 2, 15, 18);
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
         // Check limits.
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             IntervalsSource s = Intervals.FuzzyTerm("kot", 1, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -814,7 +821,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 1, 1, 4, 8);
         AssertMatch(mi, 3, 3, 15, 18);
         AssertMatch(mi, 4, 4, 19, 24);
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             IntervalsSource s = Intervals.Range(new BytesRef("cold"), new BytesRef("hot"), true, true, 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
@@ -848,7 +855,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestWrappedFilters()
     {
         IntervalsSource source = Intervals.Or(Intervals.Term("nine"), Intervals.Maxgaps(1, Intervals.Or(Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("hot")), Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("cold")))));
-        CheckIntervals(source, "field1", 3, new int[][] { new[] { }, new[] { 0, 2, 3, 5, 11, 11, 28, 28 }, new[] { 0, 2, 3, 5 }, new[] { }, new[] { 0, 2, 3, 5, 11, 11 }, new[] { } });
+        CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 2, 3, 5, 11, 11, 28, 28 }, new[] { 0, 2, 3, 5 }, new int[] { }, new[] { 0, 2, 3, 5, 11, 11 }, new int[] { } });
     }
 
     public virtual void TestMultiTerm()
@@ -856,8 +863,8 @@ public class TestIntervals : LuceneTestCase
         RegExp re = new RegExp("p.*e");
         Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         IntervalsSource source = Intervals.Multiterm(new CompiledAutomaton(automaton), re.ToString());
-        CheckIntervals(source, "field1", 5, new int[][] { new[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0 } });
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        CheckIntervals(source, "field1", 5, new int[][] { new int[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0 } });
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             IntervalsSource s = Intervals.Multiterm(new CompiledAutomaton(automaton), 1, re.ToString());
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())

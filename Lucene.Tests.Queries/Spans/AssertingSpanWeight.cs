@@ -36,7 +36,7 @@ public class AssertingSpanWeight : SpanWeight
         this.@in = @in;
     }
 
-    public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+    public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
     {
         @in.ExtractTermStates(contexts);
     }

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Index;
 
 namespace Lucene.Queries.Function.Valuesource;
 public class FloatVectorSimilarityFunction : VectorSimilarityFunction

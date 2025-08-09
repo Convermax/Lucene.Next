@@ -29,7 +29,7 @@ public abstract class ValueSource
     /// The values must be consumed in a forward docID manner, and you must call this method again to
     /// iterate through the values again.
     /// </summary>
-    public abstract FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext);
+    public abstract FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext);
     public abstract override bool Equals(object o);
     public abstract override int GetHashCode();
     /// <summary>
@@ -46,7 +46,7 @@ public abstract class ValueSource
     /// weight info in the context. The context object will be passed to getValues() where this info
     /// can be retrieved.
     /// </summary>
-    public virtual void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public virtual void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
     }
 

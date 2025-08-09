@@ -197,7 +197,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             subWeights.Add(q.CreateWeight(searcher, scoreMode, boost));
         }
 
-        return new SpanNearWeight(subWeights, searcher, scoreMode.NeedsScores() ? GetTermStates(subWeights) : null, boost);
+        return new SpanNearWeight(this, subWeights, searcher, scoreMode.NeedsScores() ? GetTermStates(subWeights) : null, boost);
     }
 
     /// <summary>
@@ -207,12 +207,13 @@ public class SpanNearQuery : SpanQuery, ICloneable
     public class SpanNearWeight : SpanWeight
     {
         internal readonly IList<SpanWeight> subWeights;
-        public SpanNearWeight(IList<SpanWeight> subWeights, IndexSearcher searcher, Dictionary<Term, TermStates> terms, float boost) : base(this, searcher, terms, boost)
+        public SpanNearWeight(SpanNearQuery pclass, IList<SpanWeight> subWeights, IndexSearcher searcher, IDictionary<Term, TermStates> terms, float boost) : base(pclass, searcher, terms, boost)
         {
+            this.pclass = pclass;
             this.subWeights = subWeights;
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             foreach (SpanWeight w in subWeights)
             {
@@ -363,16 +364,17 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
         public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
-            return new SpanGapWeight(searcher, boost);
+            return new SpanGapWeight(this, searcher, boost);
         }
 
         private class SpanGapWeight : SpanWeight
         {
-            internal SpanGapWeight(IndexSearcher searcher, float boost) : base(this, searcher, null, boost)
+            internal SpanGapWeight(SpanGapQuery pclass, IndexSearcher searcher, float boost) : base(pclass, searcher, null, boost)
             {
+                this.pclass = pclass;
             }
 
-            public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+            public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
             {
             }
 

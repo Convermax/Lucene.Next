@@ -35,11 +35,12 @@ public class TestNearSpansOrdered : LuceneTestCase
     protected Lucene.Store.Directory directory;
     protected IndexReader reader;
     public static readonly string FIELD = "field";
-    public override void TearDown()
+
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public override void SetUp()
@@ -88,7 +89,7 @@ public class TestNearSpansOrdered : LuceneTestCase
     public virtual void TestSpanNearQuery()
     {
         SpanNearQuery q = MakeQuery();
-        CheckHits.CheckHits(Random(), q, FIELD, searcher, new int[] { 0, 1 });
+        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { 0, 1 });
     }
 
     public virtual string S(Spans span)
@@ -191,19 +192,19 @@ public class TestNearSpansOrdered : LuceneTestCase
     public virtual void TestOverlappedOrderedSpan()
     {
         SpanNearQuery q = MakeOverlappedQuery("w5", "w3", false, "w4", true);
-        CheckHits.CheckHits(Random(), q, FIELD, searcher, new int[] { });
+        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { });
     }
 
     public virtual void TestOverlappedNonOrderedSpan()
     {
         SpanNearQuery q = MakeOverlappedQuery("w3", "w5", true, "w4", false);
-        CheckHits.CheckHits(Random(), q, FIELD, searcher, new int[] { 0 });
+        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { 0 });
     }
 
     public virtual void TestNonOverlappedOrderedSpan()
     {
         SpanNearQuery q = MakeOverlappedQuery("w3", "w4", true, "w5", true);
-        CheckHits.CheckHits(Random(), q, FIELD, searcher, new int[] { 0 });
+        CheckHits.DoCheckHits(Random(), q, FIELD, searcher, new int[] { 0 });
     }
 
     public virtual void TestOrderedSpanIteration()

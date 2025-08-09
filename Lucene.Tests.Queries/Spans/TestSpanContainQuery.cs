@@ -52,12 +52,11 @@ public class TestSpanContainQuery : LuceneTestCase
         writer.Dispose();
         searcher = NewSearcher(GetOnlyLeafReader(reader));
     }
-
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     internal string[] docFields = new[]
@@ -69,7 +68,7 @@ public class TestSpanContainQuery : LuceneTestCase
     };
     internal virtual void CheckHits(Query query, int[] results)
     {
-        CheckHits.CheckHits(Random(), query, field, searcher, results);
+        Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, field, searcher, results);
     }
 
     internal virtual Spans MakeSpans(SpanQuery sq)

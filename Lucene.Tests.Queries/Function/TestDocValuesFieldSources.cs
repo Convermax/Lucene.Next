@@ -1,33 +1,35 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Queries.Function.Valuesource;
-using static Lucene.Search.SortedNumericSelector;
+using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Packed;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Search.SortedNumericSelector;
+using static Lucene.Index.DocValuesType;
 
 namespace Lucene.Queries.Function;
 public class TestDocValuesFieldSources : LuceneTestCase
@@ -116,7 +118,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                     break;
                 case SORTED_NUMERIC:
                     // Since we are not indexing multiple values, MIN and MAX should work the same way
-                    vs = Random().NextBoolean() ? new MultiValuedLongFieldSource("dv", Type.MIN) : new MultiValuedLongFieldSource("dv", Type.MAX);
+                    vs = Random().NextBoolean() ? new MultiValuedLongFieldSource("dv", SortedNumericSelector.Type.MIN) : new MultiValuedLongFieldSource("dv", SortedNumericSelector.Type.MAX);
                     break;
                 case NONE:
                 case SORTED_SET:
@@ -151,6 +153,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                         // no exception
                         values.OrdVal(i);
                         AssertTrue(values.NumOrd() >= 1);
+                        goto case BINARY;
                     case BINARY:
                         AssertEquals(expected, values.ObjectVal(i));
                         AssertEquals(expected, values.StrVal(i));
@@ -178,7 +181,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
 
     public virtual void Test()
     {
-        foreach (DocValuesType type in DocValuesType.Values())
+        foreach (DocValuesType type in Enum.GetValues<DocValuesType>())
         {
             if (type != DocValuesType.SORTED_SET && type != DocValuesType.NONE)
             {

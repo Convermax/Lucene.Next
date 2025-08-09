@@ -140,7 +140,7 @@ public sealed class SpanOrQuery : SpanQuery
             subWeights.Add(q.CreateWeight(searcher, scoreMode, boost));
         }
 
-        return new SpanOrWeight(searcher, scoreMode.NeedsScores() ? GetTermStates(subWeights) : null, subWeights, boost);
+        return new SpanOrWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(subWeights) : null, subWeights, boost);
     }
 
     /// <summary>
@@ -150,8 +150,9 @@ public sealed class SpanOrQuery : SpanQuery
     public class SpanOrWeight : SpanWeight
     {
         internal readonly IList<SpanWeight> subWeights;
-        public SpanOrWeight(IndexSearcher searcher, Dictionary<Term, TermStates> terms, IList<SpanWeight> subWeights, float boost) : base(this, searcher, terms, boost)
+        public SpanOrWeight(SpanOrQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> terms, IList<SpanWeight> subWeights, float boost) : base(pclass, searcher, terms, boost)
         {
+            this.pclass = pclass;
             this.subWeights = subWeights;
         }
 
@@ -166,7 +167,7 @@ public sealed class SpanOrQuery : SpanQuery
             return true;
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             foreach (SpanWeight w in subWeights)
             {
@@ -209,7 +210,7 @@ public sealed class SpanOrQuery : SpanQuery
         {
             public override bool Matches()
             {
-                return TwoPhaseCurrentDocMatches();
+                return this.aclass.TwoPhaseCurrentDocMatches();
             }
 
             public override float MatchCost()
@@ -219,9 +220,11 @@ public sealed class SpanOrQuery : SpanQuery
 
             private readonly Lucene.Search.DocIdSetIterator approximation;
             private readonly float matchCost;
-            public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, float matchCost) : base(approximation)
+            private readonly AnonymousSpans aclass;
+            public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, float matchCost, AnonymousSpans aclass) : base(approximation)
             {
                 this.matchCost = matchCost;
+                this.aclass = aclass;
             }
         }
 
@@ -284,7 +287,7 @@ public sealed class SpanOrQuery : SpanQuery
                 }
 
                 float matchCost = sumMatchCost / sumApproxCost;
-                return new AnonymousTwoPhaseIterator(new SpanDisjunctionDISIApproximation(byDocQueue), matchCost);
+                return new AnonymousTwoPhaseIterator(new SpanDisjunctionDISIApproximation(byDocQueue), matchCost, this);
             }
 
             internal float positionsCost = -1;

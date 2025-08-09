@@ -37,7 +37,7 @@ public class TFValueSource : TermFreqValueSource
         return "tf";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         Terms terms = Terms.GetTerms(readerContext.Reader(), indexedField);
         IndexSearcher searcher = (IndexSearcher)(context["searcher"]);

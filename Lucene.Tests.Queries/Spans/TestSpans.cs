@@ -53,11 +53,11 @@ public class TestSpans : LuceneTestCase
         searcher = NewSearcher(GetOnlyLeafReader(reader));
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     private string[] docFields = new[]
@@ -80,7 +80,7 @@ public class TestSpans : LuceneTestCase
     };
     private void CheckHits(Query query, int[] results)
     {
-        CheckHits.CheckHits(Random(), query, field, searcher, results);
+		Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, field, searcher, results);
     }
 
     private void OrderedSlopTest3SQ(SpanQuery q1, SpanQuery q2, SpanQuery q3, int slop, int[] expectedDocs)
@@ -331,18 +331,18 @@ public class TestSpans : LuceneTestCase
         AssertEquals(1, HitCount(searcher, "dogs"));
         AssertEquals(0, HitCount(searcher, "rabbit"));
         // This throws exception (it shouldn't)
-        AssertEquals(1, searcher.Search(CreateSpan(0, true, new SpanQuery[] { CreateSpan(4, false, "chased", "cat"), CreateSpan("ate") }), 10).totalHits.Value());
+        AssertEquals(1, searcher.Search(CreateSpan(0, true, new SpanQuery[] { CreateSpan(4, false, "chased", "cat"), CreateSpan("ate") }), 10).totalHits.value);
         reader.Dispose();
         dir.Dispose();
     }
 
     public virtual void TestSpanNotWithMultiterm()
     {
-        SpanQuery q = SpanNotQuery(SpanTermQuery(field, "r1"), new SpanMultiTermQueryWrapper(new PrefixQuery(new Term(field, "s1"))), 3, 3);
+        SpanQuery q = SpanNotQuery(SpanTermQuery(field, "r1"), new SpanMultiTermQueryWrapper<PrefixQuery>(new PrefixQuery(new Term(field, "s1"))), 3, 3);
         CheckHits(q, new int[] { 14 });
-        q = SpanNotQuery(SpanTermQuery(field, "r1"), new SpanMultiTermQueryWrapper(new FuzzyQuery(new Term(field, "s12"), 1, 2)), 3, 3);
+        q = SpanNotQuery(SpanTermQuery(field, "r1"), new SpanMultiTermQueryWrapper<FuzzyQuery>(new FuzzyQuery(new Term(field, "s12"), 1, 2)), 3, 3);
         CheckHits(q, new int[] { 14 });
-        q = SpanNotQuery(new SpanMultiTermQueryWrapper(new PrefixQuery(new Term(field, "r"))), SpanTermQuery(field, "s21"), 3, 3);
+        q = SpanNotQuery(new SpanMultiTermQueryWrapper<PrefixQuery>(new PrefixQuery(new Term(field, "r"))), SpanTermQuery(field, "s21"), 3, 3);
         CheckHits(q, new int[] { 13 });
     }
 

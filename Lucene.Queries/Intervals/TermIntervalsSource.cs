@@ -58,7 +58,7 @@ internal class TermIntervalsSource : IntervalsSource
     {
         PostingsEnum pe = te.Postings(null, PostingsEnum.POSITIONS);
         float cost = TermPositionsCost(te);
-        return new AnonymousIntervalIterator(this, pe, cost);
+        return new AnonymousIntervalIterator(term, pe, cost);
     }
 
     private sealed class AnonymousIntervalIterator : IntervalIterator
@@ -135,15 +135,15 @@ internal class TermIntervalsSource : IntervalsSource
 
         public override string ToString()
         {
-            return this.pclass.term.Utf8ToString() + ":" + base.ToString();
+            return term.Utf8ToString() + ":" + base.ToString();
         }
 
-        private readonly TermIntervalsSource pclass;
+        private readonly BytesRef term;
         private readonly PostingsEnum pe;
         private readonly float cost;
-        public AnonymousIntervalIterator(TermIntervalsSource pclass, PostingsEnum pe, float cost)
+        public AnonymousIntervalIterator(BytesRef term, PostingsEnum pe, float cost)
         {
-            this.pclass = pclass;
+            this.term = term;
             this.pe = pe;
             this.cost = cost;
         }

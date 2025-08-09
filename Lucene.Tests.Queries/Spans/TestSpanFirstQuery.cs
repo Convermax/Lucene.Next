@@ -49,11 +49,11 @@ public class TestSpanFirstQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         // user queries on "starts-with quick"
         SpanQuery sfq = SpanFirstQuery(SpanTermQuery("field", "quick"), 1);
-        AssertEquals(1, searcher.Search(sfq, 10).totalHits.Value());
+        AssertEquals(1, searcher.Search(sfq, 10).totalHits.value);
         // user queries on "starts-with the quick"
         SpanQuery include = SpanFirstQuery(SpanTermQuery("field", "quick"), 2);
         sfq = SpanNotQuery(include, sfq);
-        AssertEquals(1, searcher.Search(sfq, 10).totalHits.Value());
+        AssertEquals(1, searcher.Search(sfq, 10).totalHits.value);
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();

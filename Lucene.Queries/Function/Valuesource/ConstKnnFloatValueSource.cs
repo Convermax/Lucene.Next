@@ -31,7 +31,7 @@ public class ConstKnnFloatValueSource : ValueSource
         this.vector = VectorUtil.CheckFinite(Objects.RequireNonNull(constVector, "constVector"));
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         return new AnonymousFunctionValues(this);
     }

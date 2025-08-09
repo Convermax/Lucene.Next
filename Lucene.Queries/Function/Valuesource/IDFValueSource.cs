@@ -36,7 +36,7 @@ public class IDFValueSource : DocFreqValueSource
         return "idf";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
         TFIDFSimilarity sim = AsTFIDF(searcher.GetSimilarity(), field);

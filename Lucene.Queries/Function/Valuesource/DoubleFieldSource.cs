@@ -41,7 +41,7 @@ public class DoubleFieldSource : FieldCacheSource
         return new SortField(field, SortField.Type.DOUBLE, reverse);
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         NumericDocValues arr = GetNumericDocValues(context, readerContext);
         return new AnonymousDoubleDocValues(this, arr);
@@ -87,7 +87,7 @@ public class DoubleFieldSource : FieldCacheSource
         }
     }
 
-    protected virtual NumericDocValues GetNumericDocValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    protected virtual NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         return DocValues.GetNumeric(readerContext.Reader(), field);
     }

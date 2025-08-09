@@ -49,7 +49,7 @@ public class TestSpanTermQuery : LuceneTestCase
         iw.Dispose();
         IndexSearcher @is = new IndexSearcher(ir);
         SpanTermQuery query = new SpanTermQuery(new Term("foo", "bar"));
-        InvalidOperationException expected = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             @is.Search(query, 5);
         }));

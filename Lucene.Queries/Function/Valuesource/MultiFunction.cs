@@ -120,7 +120,7 @@ public abstract class MultiFunction : ValueSource
         return sb.ToString();
     }
 
-    public static FunctionValues[] ValsArr(IList<ValueSource> sources, Dictionary<object, object> fcontext, LeafReaderContext readerContext)
+    public static FunctionValues[] ValsArr(IList<ValueSource> sources, IDictionary<object, object> fcontext, LeafReaderContext readerContext)
     {
         FunctionValues[] valsArr = new FunctionValues[sources.Count];
         int i = 0;
@@ -180,7 +180,7 @@ public abstract class MultiFunction : ValueSource
         return sb.ToString();
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         foreach (ValueSource source in sources)
         {

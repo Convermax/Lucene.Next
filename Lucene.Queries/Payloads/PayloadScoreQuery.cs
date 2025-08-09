@@ -29,7 +29,7 @@ public class PayloadScoreQuery : SpanQuery
 {
     private readonly SpanQuery wrappedQuery;
     private readonly PayloadFunction function;
-    private readonly PayloadDecoder decoder;
+    private readonly PayloadDecoder.ComputePayloadFactor decoder;
     private readonly bool includeSpanScore;
     /// <summary>
     /// Creates a new PayloadScoreQuery
@@ -38,7 +38,7 @@ public class PayloadScoreQuery : SpanQuery
     /// <param name = "function">a PayloadFunction to use to modify the scores</param>
     /// <param name = "decoder">a PayloadDecoder to convert payloads into float values</param>
     /// <param name = "includeSpanScore">include both span score and payload score in the scoring algorithm</param>
-    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, PayloadDecoder decoder, bool includeSpanScore)
+    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, PayloadDecoder.ComputePayloadFactor decoder, bool includeSpanScore)
     {
         this.wrappedQuery = Objects.RequireNonNull(wrappedQuery);
         this.function = Objects.RequireNonNull(function);
@@ -51,7 +51,7 @@ public class PayloadScoreQuery : SpanQuery
     /// </summary>
     /// <param name = "wrappedQuery">the query to wrap</param>
     /// <param name = "function">a PayloadFunction to use to modify the scores</param>
-    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, PayloadDecoder decoder) : this(wrappedQuery, function, decoder, true)
+    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, PayloadDecoder.ComputePayloadFactor decoder) : this(wrappedQuery, function, decoder, true)
     {
     }
 
@@ -124,7 +124,7 @@ public class PayloadScoreQuery : SpanQuery
             this.innerWeight = innerWeight;
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             innerWeight.ExtractTermStates(contexts);
         }
@@ -176,10 +176,10 @@ public class PayloadScoreQuery : SpanQuery
 
     private class PayloadSpans : FilterSpans, SpanCollector
     {
-        private readonly PayloadDecoder decoder;
+        private readonly PayloadDecoder.ComputePayloadFactor decoder;
         public int payloadsSeen;
         public float payloadScore;
-        public PayloadSpans(Lucene.Queries.Spans.Spans @in, PayloadDecoder decoder) : base(@in)
+        public PayloadSpans(Lucene.Queries.Spans.Spans @in, PayloadDecoder.ComputePayloadFactor decoder) : base(@in)
         {
             this.decoder = decoder;
         }
@@ -198,7 +198,7 @@ public class PayloadScoreQuery : SpanQuery
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)
         {
             BytesRef payload = postings.GetPayload();
-            float payloadFactor = decoder.ComputePayloadFactor(payload);
+            float payloadFactor = decoder(payload);
             payloadScore = this.pclass.function.CurrentScore(DocID(), this.pclass.GetField(), @in.StartPosition(), @in.EndPosition(), payloadsSeen, payloadScore, payloadFactor);
             payloadsSeen++;
         }
@@ -256,7 +256,7 @@ public class PayloadScoreQuery : SpanQuery
             return base.ScoreCurrentDoc();
         }
 
-        protected override float ScoreCurrentDoc()
+        public override float ScoreCurrentDoc()
         {
             if (this.pclass.includeSpanScore)
             {

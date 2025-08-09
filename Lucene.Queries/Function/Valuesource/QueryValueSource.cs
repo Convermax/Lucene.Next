@@ -55,7 +55,7 @@ public class QueryValueSource : ValueSource
         return "query(" + q + ",def=" + defVal + ")";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> fcontext, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> fcontext, LeafReaderContext readerContext)
     {
         return new QueryDocValues(this, readerContext, fcontext);
     }
@@ -73,7 +73,7 @@ public class QueryValueSource : ValueSource
         return this.q.Equals(other.q) && this.defVal == other.defVal;
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         Query rewritten = searcher.Rewrite(q);
         Weight w = searcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
@@ -86,7 +86,7 @@ internal class QueryDocValues : FloatDocValues
     internal readonly LeafReaderContext readerContext;
     internal readonly Weight weight;
     internal readonly float defVal;
-    internal readonly Dictionary<object, object> fcontext;
+    internal readonly IDictionary<object, object> fcontext;
     internal readonly Query q;
     internal Scorer scorer;
     internal DocIdSetIterator disi;
@@ -94,7 +94,7 @@ internal class QueryDocValues : FloatDocValues
     internal bool? thisDocMatches;
     // the last document requested
     internal int lastDocRequested = -1;
-    public QueryDocValues(QueryValueSource vs, LeafReaderContext readerContext, Dictionary<object, object> fcontext) : base(vs)
+    public QueryDocValues(QueryValueSource vs, LeafReaderContext readerContext, IDictionary<object, object> fcontext) : base(vs)
     {
         this.readerContext = readerContext;
         this.defVal = vs.defVal;

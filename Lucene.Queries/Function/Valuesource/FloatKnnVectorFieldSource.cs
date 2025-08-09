@@ -31,7 +31,7 @@ public class FloatKnnVectorFieldSource : ValueSource
         this.fieldName = fieldName;
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         LeafReader reader = readerContext.Reader();
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);

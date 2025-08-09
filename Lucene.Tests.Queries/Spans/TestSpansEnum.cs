@@ -34,8 +34,7 @@ public class TestSpansEnum : LuceneTestCase
     private static IndexSearcher searcher;
     private static IndexReader reader;
     private static Lucene.Store.Directory directory;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestSpansEnum()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
@@ -60,9 +59,9 @@ public class TestSpansEnum : LuceneTestCase
         writer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         directory.Dispose();
         searcher = null;
@@ -72,7 +71,7 @@ public class TestSpansEnum : LuceneTestCase
 
     private void CheckHits(Query query, int[] results)
     {
-        CheckHits.CheckHits(Random(), query, "field", searcher, results);
+        Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, "field", searcher, results);
     }
 
     public virtual void TestSpansEnumOr1()

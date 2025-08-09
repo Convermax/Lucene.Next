@@ -157,7 +157,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
 
     public virtual void TestRewrite()
     {
-        SpanMultiTermQueryWrapper<WildcardQuery> xyz = new SpanMultiTermQueryWrapper(new WildcardQuery(new Term("field", "xyz*")));
+        SpanMultiTermQueryWrapper<WildcardQuery> xyz = new SpanMultiTermQueryWrapper<WildcardQuery>(new WildcardQuery(new Term("field", "xyz*")));
         PayloadScoreQuery psq = new PayloadScoreQuery(xyz, new AveragePayloadFunction(), PayloadDecoder.FLOAT_DECODER, false);
         // if query wasn't rewritten properly, the query would have failed with "Rewrite first!"
         searcher.Search(psq, 1);
@@ -190,7 +190,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         private readonly PayloadAttribute payAtt;
         public PayloadFilter(TokenStream input) : base(input)
         {
-            payAtt = AddAttribute(typeof(PayloadAttribute));
+            payAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         }
 
         public override bool IncrementToken()
@@ -221,8 +221,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         }
     }
 
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestPayloadScoreQuery()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetMergePolicy(NoMergePolicy.INSTANCE));
@@ -241,10 +240,9 @@ public class TestPayloadScoreQuery : LuceneTestCase
         searcher = NewSearcher(reader);
         searcher.SetSimilarity(new JustScorePayloadSimilarity());
     }
-
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         searcher = null;
         reader.Dispose();
         reader = null;

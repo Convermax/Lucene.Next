@@ -108,7 +108,7 @@ public class SpanPayloadCheckQuery : SpanQuery
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         SpanWeight matchWeight = match.CreateWeight(searcher, scoreMode, boost);
-        return new SpanPayloadCheckWeight(searcher, scoreMode.NeedsScores() ? GetTermStates(matchWeight) : null, matchWeight, boost, payloadType);
+        return new SpanPayloadCheckWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(matchWeight) : null, matchWeight, boost, payloadType);
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)
@@ -135,20 +135,22 @@ public class SpanPayloadCheckQuery : SpanQuery
     /// </summary>
     public class SpanPayloadCheckWeight : SpanWeight
     {
+        private readonly SpanPayloadCheckQuery pclass;
         internal readonly SpanWeight matchWeight;
-        public SpanPayloadCheckWeight(IndexSearcher searcher, Dictionary<Term, TermStates> termStates, SpanWeight matchWeight, float boost, PayloadType payloadType) : base(this, searcher, termStates, boost)
+        public SpanPayloadCheckWeight(SpanPayloadCheckQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> termStates, SpanWeight matchWeight, float boost, PayloadType payloadType) : base(pclass, searcher, termStates, boost)
         {
+            this.pclass = pclass;
             this.matchWeight = matchWeight;
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             matchWeight.ExtractTermStates(contexts);
         }
 
         public override Lucene.Queries.Spans.Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {
-            PayloadChecker collector = new PayloadChecker();
+            PayloadChecker collector = new PayloadChecker(pclass);
             Spans.Spans matchSpans = matchWeight.GetSpans(context, requiredPostings.AtLeast(Postings.PAYLOADS));
             return (matchSpans == null) ? null : new AnonymousFilterSpans(matchSpans, collector);
         }
@@ -181,7 +183,7 @@ public class SpanPayloadCheckQuery : SpanQuery
             Terms terms = context.Reader().Terms(field);
             if (terms != null && terms.HasPositions() == false)
             {
-                throw new InvalidOperationException("field \"" + field + "\" was indexed without position data; cannot run SpanQuery (query=" + parentQuery + ")");
+                throw new InvalidOperationException("field \"" + field + "\" was indexed without position data; cannot run SpanQuery (query=" + this.parentQuery + ")");
             }
 
             Spans.Spans spans = GetSpans(context, Postings.PAYLOADS);
@@ -205,7 +207,7 @@ public class SpanPayloadCheckQuery : SpanQuery
     {
         private int upto = 0;
         private bool matches = true;
-        private readonly PayloadMatcher payloadMatcher = PayloadMatcherFactory.CreateMatcherForOpAndType(this.pclass.payloadType, this.pclass.operation);
+        private readonly PayloadMatcher payloadMatcher;
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)
         {
             if (!matches)
@@ -250,6 +252,12 @@ public class SpanPayloadCheckQuery : SpanQuery
         }
 
         private readonly SpanPayloadCheckQuery pclass;
+
+        public PayloadChecker(SpanPayloadCheckQuery pclass)
+        {
+            this.pclass = pclass;
+            payloadMatcher = PayloadMatcherFactory.CreateMatcherForOpAndType(this.pclass.payloadType, this.pclass.operation);
+        }
     }
 
     public override string ToString(string field)

@@ -36,7 +36,7 @@ public class TermFreqValueSource : DocFreqValueSource
         return "termfreq";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         Terms terms = Terms.GetTerms(readerContext.Reader(), indexedField);
         return new AnonymousIntDocValues(this, this, terms);

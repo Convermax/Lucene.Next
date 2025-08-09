@@ -89,9 +89,10 @@ public abstract class FunctionTestSetup : LuceneTestCase
     };
     protected static Lucene.Store.Directory dir;
     protected static Analyzer anlzr;
-    [AfterClass]
-    public static void AfterClassFunctionTestSetup()
+
+    public override void Dispose()
     {
+        base.Dispose();
         dir.Dispose();
         dir = null;
         anlzr.Dispose();
@@ -102,7 +103,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     {
         if (VERBOSE)
         {
-            System.@out.Println("TEST: setUp");
+            DummySystem.@out.Println("TEST: setUp");
         }
 
         // prepare a small index with just a few documents.
@@ -136,7 +137,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: setUp full merge");
+                DummySystem.@out.Println("TEST: setUp full merge");
             }
 
             iw.ForceMerge(1);
@@ -145,7 +146,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         iw.Dispose();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: setUp done close");
+            DummySystem.@out.Println("TEST: setUp done close");
         }
     }
 
@@ -172,7 +173,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         // for function scoring
         f = new StoredField(FLOAT_FIELD, scoreAndID);
         d.Add(f);
-        d.Add(new NumericDocValuesField(FLOAT_FIELD, Float.FloatToRawIntBits(scoreAndID)));
+        d.Add(new NumericDocValuesField(FLOAT_FIELD, FloatUtils.FloatToRawIntBits(scoreAndID)));
         f = new StoredField(INT_FIELD_MV_MIN, scoreAndID);
         d.Add(f);
         f = new StoredField(INT_FIELD_MV_MIN, scoreAndID + 1);
@@ -205,8 +206,8 @@ public abstract class FunctionTestSetup : LuceneTestCase
     protected static string Id2String(int scoreAndID)
     {
         string s = "000000000" + scoreAndID;
-        int n = ("" + N_DOCS).Length() + 3;
-        int k = s.Length() - n;
+        int n = ("" + N_DOCS).Length + 3;
+        int k = s.Length - n;
         return "ID" + s.Substring(k);
     }
 
@@ -219,7 +220,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     // extract expected doc score from its ID Field: "ID7" --> 7.0
     protected static float ExpectedFieldScore(string docIDFieldVal)
     {
-        return Float.ParseFloat(docIDFieldVal.Substring(2));
+        return float.Parse(docIDFieldVal.Substring(2));
     }
 
     // debug messages (change DBG to true for anything to print)
@@ -227,7 +228,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     {
         if (VERBOSE)
         {
-            System.@out.Println(o.ToString());
+            DummySystem.@out.Println(o.ToString());
         }
     }
 }

@@ -49,7 +49,7 @@ public class MultiValuedDoubleFieldSource : DoubleFieldSource
         return "double(" + field + ',' + selector.Name() + ')';
     }
 
-    protected override NumericDocValues GetNumericDocValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    protected override NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         SortedNumericDocValues sortedDv = DocValues.GetSortedNumeric(readerContext.Reader(), field);
         return SortedNumericSelector.Wrap(sortedDv, selector, SortField.Type.DOUBLE);

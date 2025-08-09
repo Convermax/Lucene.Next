@@ -48,7 +48,7 @@ public abstract class ComparisonBoolFunction : BoolFunction
         return this.name;
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues lhsVal = this.lhs.GetValues(context, readerContext);
         FunctionValues rhsVal = this.rhs.GetValues(context, readerContext);
@@ -108,7 +108,7 @@ public abstract class ComparisonBoolFunction : BoolFunction
         return Name() + "(" + lhs.Description() + "," + rhs.Description() + ")";
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         lhs.CreateWeight(context, searcher);
         rhs.CreateWeight(context, searcher);

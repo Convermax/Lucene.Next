@@ -44,6 +44,6 @@ public class TestSpanMatches : MatchesTestBase
         Query q = SpanNearQuery.NewOrderedNearQuery(FIELD_WITH_OFFSETS).AddClause(new SpanTermQuery(new Term(FIELD_WITH_OFFSETS, "sentence"))).AddClause(new SpanOrQuery(subq, new SpanTermQuery(new Term(FIELD_WITH_OFFSETS, "iterations")))).Build();
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 }, new[] { 4, 2, 4, 9, 27, 6, 7, 35, 54 } });
         CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 0, 0, 0, 0, 1 });
-        CheckTermMatches(q, FIELD_WITH_OFFSETS, new TermMatch[][][] { new[] { }, new[] { }, new[] { }, new[] { }, new[] { new[] { new TermMatch(2, 9, 17), new TermMatch(3, 18, 22), new TermMatch(4, 23, 27) }, new[] { new TermMatch(6, 35, 43), new TermMatch(7, 44, 54) } } });
+        CheckTermMatches(q, FIELD_WITH_OFFSETS, new TermMatch[][][] { new TermMatch[][] { }, new TermMatch[][] { }, new TermMatch[][] { }, new TermMatch[][] { }, new[] { new[] { new TermMatch(2, 9, 17), new TermMatch(3, 18, 22), new TermMatch(4, 23, 27) }, new[] { new TermMatch(6, 35, 43), new TermMatch(7, 44, 54) } } });
     }
 }

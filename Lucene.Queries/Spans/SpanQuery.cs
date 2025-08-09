@@ -33,9 +33,9 @@ public abstract class SpanQuery : Query
     /// Build a map of terms to {@link TermStates}, for use in constructing SpanWeights
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Dictionary<Term, TermStates> GetTermStates(params SpanWeight[] weights)
+    public static IDictionary<Term, TermStates> GetTermStates(params SpanWeight[] weights)
     {
-        Dictionary<Term, TermStates> terms = new TreeMap<Term, TermStates>();
+        IDictionary<Term, TermStates> terms = new TreeMap<Term, TermStates>();
         foreach (SpanWeight w in weights)
         {
             w.ExtractTermStates(terms);
@@ -48,9 +48,9 @@ public abstract class SpanQuery : Query
     /// Build a map of terms to {@link TermStates}, for use in constructing SpanWeights
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Dictionary<Term, TermStates> GetTermStates(ICollection<SpanWeight> weights)
+    public static IDictionary<Term, TermStates> GetTermStates(ICollection<SpanWeight> weights)
     {
-        Dictionary<Term, TermStates> terms = new TreeMap<Term, TermStates>();
+        IDictionary<Term, TermStates> terms = new TreeMap<Term, TermStates>();
         foreach (SpanWeight w in weights)
         {
             w.ExtractTermStates(terms);

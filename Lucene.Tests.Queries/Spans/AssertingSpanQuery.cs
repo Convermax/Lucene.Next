@@ -74,7 +74,7 @@ public class AssertingSpanQuery : SpanQuery
 
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast(o));
+        return SameClassAs(o) && EqualsTo(GetType().Cast<AssertingSpanQuery>(o));
     }
 
     private bool EqualsTo(AssertingSpanQuery other)

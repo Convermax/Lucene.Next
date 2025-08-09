@@ -34,7 +34,7 @@ public class DefFunction : MultiFunction
         return "def";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> fcontext, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> fcontext, LeafReaderContext readerContext)
     {
         return new AnonymousValues(ValsArr(sources, fcontext, readerContext));
     }

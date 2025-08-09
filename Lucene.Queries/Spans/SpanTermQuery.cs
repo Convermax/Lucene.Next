@@ -81,7 +81,7 @@ public class SpanTermQuery : SpanQuery
             context = termStates;
         }
 
-        return new SpanTermWeight(context, searcher, scoreMode.NeedsScores() ? Collections.SingletonMap(term, context) : null, boost);
+        return new SpanTermWeight(this, context, searcher, scoreMode.NeedsScores() ? Collections.SingletonMap(term, context) : null, boost);
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -99,7 +99,7 @@ public class SpanTermQuery : SpanQuery
     public class SpanTermWeight : SpanWeight
     {
         internal readonly TermStates termStates;
-        public SpanTermWeight(TermStates termStates, IndexSearcher searcher, IDictionary<Term, TermStates> terms, float boost) : base(this, searcher, terms, boost)
+        public SpanTermWeight(SpanTermQuery pclass, TermStates termStates, IndexSearcher searcher, IDictionary<Term, TermStates> terms, float boost) : base(pclass, searcher, terms, boost)
         {
             this.termStates = termStates;
             if (!(termStates != null))
@@ -111,7 +111,7 @@ public class SpanTermQuery : SpanQuery
             return true;
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             contexts.Put(this.pclass.term, termStates);
         }

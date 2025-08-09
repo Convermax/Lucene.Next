@@ -41,7 +41,7 @@ public class LinearFloatFunction : ValueSource
         return slope + "*float(" + source.Description() + ")+" + intercept;
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues vals = source.GetValues(context, readerContext);
         return new AnonymousFloatDocValues(this, this, vals);
@@ -74,7 +74,7 @@ public class LinearFloatFunction : ValueSource
         }
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         source.CreateWeight(context, searcher);
     }

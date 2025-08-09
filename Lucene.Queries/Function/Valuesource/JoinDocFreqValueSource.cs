@@ -38,7 +38,7 @@ public class JoinDocFreqValueSource : FieldCacheSource
         return NAME + "(" + field + ":(" + qfield + "))";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         SortedDocValues terms = DocValues.GetSorted(readerContext.Reader(), field);
         IndexReader top = ReaderUtil.GetTopLevelContext(readerContext).Reader();

@@ -47,17 +47,16 @@ public class TestPayloadSpans : LuceneTestCase
         searcher = helper.SetUp(Random(), similarity, 1000);
         indexReader = searcher.GetIndexReader();
     }
-
-    public override void TearDown()
+    public override void Dispose()
     {
         helper.TearDown();
-        base.TearDown();
+        base.Dispose();
     }
 
     public virtual void TestSpanTermQuery()
     {
         SpanTermQuery stq;
-        Spans spans;
+        Lucene.Queries.Spans.Spans spans;
         stq = new SpanTermQuery(new Term(PayloadHelper.FIELD, "seventy"));
         spans = stq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
         AssertTrue("spans is null and it shouldn't be", spans != null);
@@ -74,7 +73,7 @@ public class TestPayloadSpans : LuceneTestCase
         SpanFirstQuery sfq;
         match = new SpanTermQuery(new Term(PayloadHelper.FIELD, "one"));
         sfq = new SpanFirstQuery(match, 2);
-        Spans spans = sfq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
+        Lucene.Queries.Spans.Spans spans = sfq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
         CheckSpans(spans, 109, 1, 1, 1);
         // Test more complicated subclause
         SpanQuery[] clauses = new SpanQuery[2];
@@ -110,7 +109,7 @@ public class TestPayloadSpans : LuceneTestCase
     public virtual void TestNestedSpans()
     {
         SpanTermQuery stq;
-        Spans spans;
+        Lucene.Queries.Spans.Spans spans;
         IndexSearcher searcher = GetSearcher();
         stq = new SpanTermQuery(new Term(PayloadHelper.FIELD, "mark"));
         spans = stq.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
@@ -148,7 +147,7 @@ public class TestPayloadSpans : LuceneTestCase
 
     public virtual void TestFirstClauseWithoutPayload()
     {
-        Spans spans;
+        Lucene.Queries.Spans.Spans spans;
         IndexSearcher searcher = GetSearcher();
         SpanQuery[] clauses = new SpanQuery[3];
         clauses[0] = new SpanTermQuery(new Term(PayloadHelper.FIELD, "nopayload"));
@@ -172,7 +171,7 @@ public class TestPayloadSpans : LuceneTestCase
 
     public virtual void TestHeavilyNestedSpanQuery()
     {
-        Spans spans;
+        Lucene.Queries.Spans.Spans spans;
         IndexSearcher searcher = GetSearcher();
         SpanQuery[] clauses = new SpanQuery[3];
         clauses[0] = new SpanTermQuery(new Term(PayloadHelper.FIELD, "one"));
@@ -219,14 +218,14 @@ public class TestPayloadSpans : LuceneTestCase
         };
         SpanNearQuery snq = new SpanNearQuery(sqs, 1, true);
         VerifyingCollector collector = new VerifyingCollector();
-        Spans spans = snq.CreateWeight(@is, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
+        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
         TopDocs topDocs = @is.Search(snq, 1);
-        HashSet<string> payloadSet = new HashSet();
+        HashSet<string> payloadSet = new HashSet<string>();
         for (int i = 0; i < topDocs.scoreDocs.Length; i++)
         {
-            while (spans.NextDoc() != Spans.NO_MORE_DOCS)
+            while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NO_MORE_DOCS)
             {
-                while (spans.NextStartPosition() != Spans.NO_MORE_POSITIONS)
+                while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NO_MORE_POSITIONS)
                 {
                     collector.Reset();
                     spans.Collect(collector);
@@ -264,14 +263,14 @@ public class TestPayloadSpans : LuceneTestCase
         };
         SpanNearQuery snq = new SpanNearQuery(sqs, 0, true);
         VerifyingCollector collector = new VerifyingCollector();
-        Spans spans = snq.CreateWeight(@is, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
+        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
         TopDocs topDocs = @is.Search(snq, 1);
-        HashSet<string> payloadSet = new HashSet();
+        HashSet<string> payloadSet = new HashSet<string>();
         for (int i = 0; i < topDocs.scoreDocs.Length; i++)
         {
-            while (spans.NextDoc() != Spans.NO_MORE_DOCS)
+            while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NO_MORE_DOCS)
             {
-                while (spans.NextStartPosition() != Spans.NO_MORE_POSITIONS)
+                while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NO_MORE_POSITIONS)
                 {
                     collector.Reset();
                     spans.Collect(collector);
@@ -308,15 +307,15 @@ public class TestPayloadSpans : LuceneTestCase
             stq2
         };
         SpanNearQuery snq = new SpanNearQuery(sqs, 0, true);
-        Spans spans = snq.CreateWeight(@is, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
+        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.COMPLETE_NO_SCORES, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.PAYLOADS);
         TopDocs topDocs = @is.Search(snq, 1);
-        HashSet<string> payloadSet = new HashSet();
+        HashSet<string> payloadSet = new HashSet<string>();
         VerifyingCollector collector = new VerifyingCollector();
         for (int i = 0; i < topDocs.scoreDocs.Length; i++)
         {
-            while (spans.NextDoc() != Spans.NO_MORE_DOCS)
+            while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NO_MORE_DOCS)
             {
-                while (spans.NextStartPosition() != Spans.NO_MORE_POSITIONS)
+                while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NO_MORE_POSITIONS)
                 {
                     collector.Reset();
                     spans.Collect(collector);
@@ -333,7 +332,7 @@ public class TestPayloadSpans : LuceneTestCase
         {
             foreach (string payload in payloadSet)
             {
-                System.@out.Println("match:" + payload);
+                DummySystem.@out.Println("match:" + payload);
             }
         }
 
@@ -345,7 +344,7 @@ public class TestPayloadSpans : LuceneTestCase
 
     internal class VerifyingCollector : SpanCollector
     {
-        internal IList<BytesRef> payloads = new List();
+        internal IList<BytesRef> payloads = new List<BytesRef>();
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)
         {
             if (postings.GetPayload() != null)
@@ -369,7 +368,7 @@ public class TestPayloadSpans : LuceneTestCase
         }
     }
 
-    private void CheckSpans(Spans spans, int expectedNumSpans, int expectedNumPayloads, int expectedPayloadLength, int expectedFirstByte)
+    private void CheckSpans(Lucene.Queries.Spans.Spans spans, int expectedNumSpans, int expectedNumPayloads, int expectedPayloadLength, int expectedFirstByte)
     {
         AssertTrue("spans is null and it shouldn't be", spans != null);
         // each position match should have a span associated with it, since there is just one underlying
@@ -377,9 +376,9 @@ public class TestPayloadSpans : LuceneTestCase
         // only be one entry in the span
         VerifyingCollector collector = new VerifyingCollector();
         int seen = 0;
-        while (spans.NextDoc() != Spans.NO_MORE_DOCS)
+        while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NO_MORE_DOCS)
         {
-            while (spans.NextStartPosition() != Spans.NO_MORE_POSITIONS)
+            while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NO_MORE_POSITIONS)
             {
                 collector.Reset();
                 spans.Collect(collector);
@@ -420,17 +419,17 @@ public class TestPayloadSpans : LuceneTestCase
         return searcher;
     }
 
-    private void CheckSpans(Spans spans, int numSpans, int[] numPayloads)
+    private void CheckSpans(Lucene.Queries.Spans.Spans spans, int numSpans, int[] numPayloads)
     {
         int cnt = 0;
         VerifyingCollector collector = new VerifyingCollector();
-        while (spans.NextDoc() != Spans.NO_MORE_DOCS)
+        while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NO_MORE_DOCS)
         {
-            while (spans.NextStartPosition() != Spans.NO_MORE_POSITIONS)
+            while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NO_MORE_POSITIONS)
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("\nSpans Dump --");
+                    DummySystem.@out.Println("\nSpans Dump --");
                 }
 
                 collector.Reset();
@@ -454,8 +453,8 @@ public class TestPayloadSpans : LuceneTestCase
 
     internal sealed class PayloadFilter : TokenFilter
     {
-        internal HashSet<string> entities = new HashSet();
-        internal HashSet<string> nopayload = new HashSet();
+        internal HashSet<string> entities = new HashSet<string>();
+        internal HashSet<string> nopayload = new HashSet<string>();
         internal int pos;
         internal PayloadAttribute payloadAtt;
         internal CharTermAttribute termAtt;
@@ -467,9 +466,9 @@ public class TestPayloadSpans : LuceneTestCase
             entities.Add("one");
             nopayload.Add("nopayload");
             nopayload.Add("np");
-            termAtt = AddAttribute(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-            payloadAtt = AddAttribute(typeof(PayloadAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         }
 
         public override bool IncrementToken()

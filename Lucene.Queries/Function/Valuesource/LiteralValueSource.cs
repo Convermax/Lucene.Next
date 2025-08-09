@@ -42,7 +42,7 @@ public class LiteralValueSource : ValueSource
         return @string;
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         return new AnonymousStrDocValues(this, this);
     }

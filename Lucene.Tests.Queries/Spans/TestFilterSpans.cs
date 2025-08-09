@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Queries.Spans;
 public class TestFilterSpans : LuceneTestCase
@@ -26,11 +27,11 @@ public class TestFilterSpans : LuceneTestCase
     public virtual void TestOverrides()
     {
         // verify that all methods of Spans are overridden by FilterSpans,
-        foreach (Method m in typeof(FilterSpans).GetMethods())
+        foreach (MethodInfo m in typeof(FilterSpans).GetMethods())
         {
-            if (m.GetDeclaringClass() == typeof(Spans))
+            if (m.DeclaringType == typeof(Spans))
             {
-                Fail("method " + m.GetName() + " not overridden!");
+                Fail("method " + m.Name + " not overridden!");
             }
         }
     }

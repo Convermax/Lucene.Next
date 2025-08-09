@@ -29,17 +29,15 @@ public class TestFunctionMatchQuery : FunctionTestSetup
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
     private static readonly DoubleValuesSource @in = DoubleValuesSource.FromFloatField(FLOAT_FIELD);
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFunctionMatchQuery()
     {
         CreateIndex(true);
         reader = DirectoryReader.Open(dir);
         searcher = new IndexSearcher(reader);
     }
-
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
     }
 
@@ -47,7 +45,7 @@ public class TestFunctionMatchQuery : FunctionTestSetup
     {
         FunctionMatchQuery fmq = new FunctionMatchQuery(@in, ((d) => d >= 2 && d < 4));
         TopDocs docs = searcher.Search(fmq, 10);
-        AssertEquals(2, docs.totalHits.Value());
+        AssertEquals(2, docs.totalHits.value);
         AssertEquals(9, docs.scoreDocs[0].doc);
         AssertEquals(13, docs.scoreDocs[1].doc);
         QueryUtils.Check(Random(), fmq, searcher, Rarely());

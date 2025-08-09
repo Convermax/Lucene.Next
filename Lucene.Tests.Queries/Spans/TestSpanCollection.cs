@@ -38,12 +38,11 @@ public class TestSpanCollection : LuceneTestCase
     {
         OFFSETS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
     }
-
-    public override void TearDown()
+    public override void Dispose()
     {
         reader.Dispose();
         directory.Dispose();
-        base.TearDown();
+        base.Dispose();
     }
 
     public override void SetUp()
@@ -66,7 +65,7 @@ public class TestSpanCollection : LuceneTestCase
 
     private class TermCollector : SpanCollector
     {
-        internal readonly HashSet<Term> terms = new HashSet();
+        internal readonly HashSet<Term> terms = new HashSet<Term>();
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)
         {
             terms.Add(term);

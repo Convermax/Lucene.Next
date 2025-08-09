@@ -49,7 +49,7 @@ public abstract class SingleFunction : ValueSource
         return this.Name().Equals(other.Name()) && this.source.Equals(other.source);
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         source.CreateWeight(context, searcher);
     }

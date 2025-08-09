@@ -49,12 +49,12 @@ public class TotalTermFreqValueSource : ValueSource
         return Name() + '(' + field + ',' + val + ')';
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         return (FunctionValues)(context[this ]);
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         long totalTermFreq = 0;
         foreach (LeafReaderContext readerContext in searcher.GetTopReaderContext().Leaves())
@@ -66,13 +66,16 @@ public class TotalTermFreqValueSource : ValueSource
         }
 
         long ttf = totalTermFreq;
-        context.Put(this, new AnonymousLongDocValues(this));
+        context.Put(this, new AnonymousLongDocValues(this, ttf));
     }
 
     private sealed class AnonymousLongDocValues : LongDocValues
     {
-        public AnonymousLongDocValues(ValueSource vs) : base(vs)
+        private readonly long ttf;
+
+        public AnonymousLongDocValues(ValueSource vs, long ttf) : base(vs)
         {
+            this.ttf = ttf;
         }
 
         public override long LongVal(int doc)

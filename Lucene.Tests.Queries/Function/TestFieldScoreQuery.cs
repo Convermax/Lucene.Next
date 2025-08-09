@@ -25,8 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Function;
 public class TestFieldScoreQuery : FunctionTestSetup
 {
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFieldScoreQuery()
     {
         CreateIndex(true);
     }
@@ -122,7 +121,7 @@ public class TestFieldScoreQuery : FunctionTestSetup
         IndexReader r = DirectoryReader.Open(dir);
         IndexSearcher s = NewSearcher(r);
         TopDocs td = s.Search(functionQuery, 1000);
-        AssertEquals("All docs should be matched!", N_DOCS, td.totalHits.Value());
+        AssertEquals("All docs should be matched!", N_DOCS, td.totalHits.value);
         ScoreDoc[] sd = td.scoreDocs;
         foreach (ScoreDoc aSd in sd)
         {
@@ -146,9 +145,9 @@ public class TestFieldScoreQuery : FunctionTestSetup
         else
         {
             // 1 is the lowest value
-            int lower = (Random().NextBoolean() ? null : 1);
+            int? lower = (Random().NextBoolean() ? null : 1);
             // N_DOCS is the highest value
-            int upper = (Random().NextBoolean() ? null : N_DOCS);
+            int? upper = (Random().NextBoolean() ? null : N_DOCS);
             return new FunctionRangeQuery(valueSource, lower, upper, true, true); // will match all docs based on the indexed data
         }
     }

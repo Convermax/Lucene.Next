@@ -96,7 +96,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     {
     });
 
-    internal static MatchCallback CacheIterators(IReadOnlyCollection<CachingMatchesIterator> its)
+    internal static MatchCallback CacheIterators(IEnumerable<CachingMatchesIterator> its)
     {
         return (() =>
         {

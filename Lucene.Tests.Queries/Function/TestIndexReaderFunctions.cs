@@ -37,8 +37,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
     internal static readonly IList<string[]> documents = DummyArrays.AsList(new string[] { "0", "3.63", "5.2", "35", "4343", "test", "this is a test test test", "2.13", "3.69", "-0.11", "1", "7", "5" }, new string[] { "1", "5.65", "9.3", "54", "1954", "bar", "second test", "12.79", "123.456", "0.01", "12", "900", "-1" });
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestIndexReaderFunctions()
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
@@ -61,9 +60,9 @@ public class TestIndexReaderFunctions : LuceneTestCase
         iw.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         IOUtils.Dispose(reader, dir, analyzer);
         searcher = null;
         reader = null;
@@ -172,7 +171,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
         }
 
         TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortField.Type.STRING)), true);
-        CheckHits.CheckHits(Random(), q, "", searcher, expectedDocs);
+        CheckHits.DoCheckHits(Random(), q, "", searcher, expectedDocs);
         CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
         CheckHits.CheckExplanations(q, "", searcher);
         AssertSort(vs, expected);
@@ -181,7 +180,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
     internal virtual void AssertSort(DoubleValuesSource vs, ScoreDoc[] expected)
     {
         bool reversed = Random().NextBoolean();
-        DummyArrays.Sort(expected, ((a, b) => reversed ? (int)((b.score - a.score)) : (int)((a.score - b.score))));
+        DummyArrays.Sort(expected,WrapperUtils.Create<ScoreDoc>((a, b) => reversed ? (int)((b.score - a.score)) : (int)((a.score - b.score))));
         int[] expectedDocs = new int[expected.Length];
         for (int i = 0; i < expected.Length; i++)
         {

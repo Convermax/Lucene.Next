@@ -46,7 +46,7 @@ public class VectorValueSource : MultiValueSource
         return "vector";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         int size = sources.Count;
         // special-case x,y and lat,lon since it's so common
@@ -216,7 +216,7 @@ public class VectorValueSource : MultiValueSource
         }
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         foreach (ValueSource source in sources)
         {

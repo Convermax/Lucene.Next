@@ -58,7 +58,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         SpanWeight matchWeight = match.CreateWeight(searcher, scoreMode, boost);
-        return new SpanPositionCheckWeight(matchWeight, searcher, scoreMode.NeedsScores() ? GetTermStates(matchWeight) : null, boost);
+        return new SpanPositionCheckWeight(this, matchWeight, searcher, scoreMode.NeedsScores() ? GetTermStates(matchWeight) : null, boost);
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     public class SpanPositionCheckWeight : SpanWeight
     {
         internal readonly SpanWeight matchWeight;
-        public SpanPositionCheckWeight(SpanWeight matchWeight, IndexSearcher searcher, Dictionary<Term, TermStates> terms, float boost) : base(this, searcher, terms, boost)
+        public SpanPositionCheckWeight(SpanPositionCheckQuery pclass, SpanWeight matchWeight, IndexSearcher searcher, IDictionary<Term, TermStates> terms, float boost) : base(pclass, searcher, terms, boost)
         {
             this.matchWeight = matchWeight;
         }
@@ -78,7 +78,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
             return matchWeight.IsCacheable(ctx);
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             matchWeight.ExtractTermStates(contexts);
         }

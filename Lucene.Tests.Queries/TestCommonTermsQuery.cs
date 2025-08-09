@@ -64,7 +64,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 3);
+            AssertEquals(search.totalHits.value, 3);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
             AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
@@ -77,7 +77,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 2);
+            AssertEquals(search.totalHits.value, 2);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
         }
@@ -90,7 +90,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "end"));
             query.Add(new Term("field", "world"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 1);
+            AssertEquals(search.totalHits.value, 1);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
         }
 
@@ -100,7 +100,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "restaurant"));
             query.Add(new Term("field", "universe"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 1);
+            AssertEquals(search.totalHits.value, 1);
             AssertEquals("3", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
         }
 
@@ -119,7 +119,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         QueryUtils.CheckHashEquals(query);
         QueryUtils.CheckUnequal(new CommonTermsQuery(RandomOccur(Random()), RandomOccur(Random()), Random().NextFloat()), query);
         {
-            long seed = Random().NextLong();
+            int seed = Random().NextInt();
             Random r = new Random(seed);
             CommonTermsQuery left = new CommonTermsQuery(RandomOccur(r), RandomOccur(r), r.NextFloat());
             int leftTerms = AtLeast(r, 2);
@@ -154,7 +154,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         Random random = Random();
         CommonTermsQuery query = new CommonTermsQuery(RandomOccur(random), RandomOccur(random), Random().NextFloat());
         // null values are not supported
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             query.Add(null);
         }));
@@ -192,7 +192,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "right"));
             query.SetLowFreqMinimumNumberShouldMatch(0.5F);
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 1);
+            AssertEquals(search.totalHits.value, 1);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
         }
 
@@ -206,7 +206,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "right"));
             query.SetLowFreqMinimumNumberShouldMatch(2.0F);
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 1);
+            AssertEquals(search.totalHits.value, 1);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
         }
 
@@ -220,7 +220,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "right"));
             query.SetLowFreqMinimumNumberShouldMatch(0.49F);
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 3);
+            AssertEquals(search.totalHits.value, 3);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
             AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
@@ -236,7 +236,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "right"));
             query.SetLowFreqMinimumNumberShouldMatch(1.0F);
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 3);
+            AssertEquals(search.totalHits.value, 3);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
             AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
@@ -254,11 +254,11 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.SetLowFreqMinimumNumberShouldMatch(1.0F);
             query.SetHighFreqMinimumNumberShouldMatch(4.0F);
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 3);
+            AssertEquals(search.totalHits.value, 3);
             AssertEquals(search.scoreDocs[1].score, search.scoreDocs[2].score, 0.0F);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             // doc 2 and 3 only get a score from low freq terms
-            AssertEquals(new HashSet(DummyArrays.AsList("2", "3")), new HashSet(DummyArrays.AsList(r.StoredFields().Document(search.scoreDocs[1].doc)["id"], r.StoredFields().Document(search.scoreDocs[2].doc)["id"])));
+            AssertEquals(new HashSet<string>(DummyArrays.AsList("2", "3")), new HashSet<string>(DummyArrays.AsList(r.StoredFields().Document(search.scoreDocs[1].doc)["id"], r.StoredFields().Document(search.scoreDocs[2].doc)["id"])));
         }
 
         {
@@ -270,7 +270,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.SetLowFreqMinimumNumberShouldMatch(1.0F);
             query.SetHighFreqMinimumNumberShouldMatch(2.0F);
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 4);
+            AssertEquals(search.totalHits.value, 4);
         }
 
         {
@@ -282,8 +282,8 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.SetLowFreqMinimumNumberShouldMatch(1.0F);
             query.SetHighFreqMinimumNumberShouldMatch(2.0F);
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 2);
-            AssertEquals(new HashSet(DummyArrays.AsList("0", "2")), new HashSet(DummyArrays.AsList(r.StoredFields().Document(search.scoreDocs[0].doc)["id"], r.StoredFields().Document(search.scoreDocs[1].doc)["id"])));
+            AssertEquals(search.totalHits.value, 2);
+            AssertEquals(new HashSet<string>(DummyArrays.AsList("0", "2")), new HashSet<string>(DummyArrays.AsList(r.StoredFields().Document(search.scoreDocs[0].doc)["id"], r.StoredFields().Document(search.scoreDocs[1].doc)["id"])));
         }
 
         IOUtils.Dispose(r, w, dir, analyzer);
@@ -295,11 +295,11 @@ public class TestCommonTermsQuery : LuceneTestCase
     public virtual void TestIllegalOccur()
     {
         Random random = Random();
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new CommonTermsQuery(Occur.MUST_NOT, RandomOccur(random), Random().NextFloat());
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new CommonTermsQuery(RandomOccur(random), Occur.MUST_NOT, Random().NextFloat());
         }));
@@ -339,7 +339,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 3);
+            AssertEquals(search.totalHits.value, 3);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
             AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
@@ -355,7 +355,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.Value(), 3);
+            AssertEquals(search.totalHits.value, 3);
             AssertEquals("2", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
             AssertEquals("3", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
             AssertEquals("0", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
@@ -370,7 +370,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
-        CreateRandomIndex(AtLeast(50), w, Random().NextLong());
+        CreateRandomIndex(AtLeast(50), w, Random().NextInt());
         w.ForceMerge(1);
         Lucene.Index.DirectoryReader reader = w.GetReader();
         LeafReader wrapper = GetOnlyLeafReader(reader);
@@ -429,8 +429,8 @@ public class TestCommonTermsQuery : LuceneTestCase
 
             TopDocs cqSearch = searcher.Search(cq, reader.MaxDoc());
             TopDocs verifySearch = searcher.Search(verifyQuery.Build(), reader.MaxDoc());
-            AssertEquals(verifySearch.totalHits.Value(), cqSearch.totalHits.Value());
-            HashSet<int> hits = new HashSet();
+            AssertEquals(verifySearch.totalHits.value, cqSearch.totalHits.value);
+            HashSet<int> hits = new HashSet<int>();
             foreach (ScoreDoc doc in verifySearch.scoreDocs)
             {
                 hits.Add(doc.doc);
@@ -461,7 +461,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
     private static IList<TermAndFreq> QueueToList(PriorityQueue<TermAndFreq> queue)
     {
-        IList<TermAndFreq> terms = new List();
+        IList<TermAndFreq> terms = new List<TermAndFreq>();
         while (queue.Count() > 0)
         {
             terms.Add(queue.Pop());
@@ -484,7 +484,7 @@ public class TestCommonTermsQuery : LuceneTestCase
     /// <summary>
     /// populates a writer with random stuff. this must be fully reproducible with the seed!
     /// </summary>
-    public static void CreateRandomIndex(int numdocs, RandomIndexWriter writer, long seed)
+    public static void CreateRandomIndex(int numdocs, RandomIndexWriter writer, int seed)
     {
         Random random = new Random(seed);
         // primary source for our data is from linefiledocs, it's realistic.

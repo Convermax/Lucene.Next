@@ -72,7 +72,7 @@ public abstract class MultiFloatFunction : ValueSource
         return sb.ToString();
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues[] valsArr = new FunctionValues[sources.Length];
         for (int i = 0; i < sources.Length; i++)
@@ -110,7 +110,7 @@ public abstract class MultiFloatFunction : ValueSource
         }
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         foreach (ValueSource source in sources)
         {

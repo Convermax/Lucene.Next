@@ -35,8 +35,7 @@ public class TestBasics : LuceneTestCase
     private static IndexSearcher searcher;
     private static IndexReader reader;
     private static Lucene.Store.Directory directory;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestBasics()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
@@ -53,9 +52,9 @@ public class TestBasics : LuceneTestCase
         writer.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         reader.Dispose();
         directory.Dispose();
         searcher = null;
@@ -297,7 +296,7 @@ public class TestBasics : LuceneTestCase
 
     private void CheckHits(Query query, int[] results)
     {
-        CheckHits.CheckHits(Random(), query, "field", searcher, results);
+        Lucene.Tests.Search.CheckHits.DoCheckHits(Random(), query, "field", searcher, results);
     }
 
     // LUCENE-4477 / LUCENE-4401:
@@ -326,7 +325,7 @@ public class TestBasics : LuceneTestCase
         hits = topDocs.scoreDocs.Length;
         foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
         {
-            System.@out.Println(scoreDoc.doc);
+            DummySystem.@out.Println(scoreDoc.doc);
         }
 
         indexReader.Dispose();
@@ -356,7 +355,7 @@ public class TestBasics : LuceneTestCase
         hits = topDocs.scoreDocs.Length;
         foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
         {
-            System.@out.Println(scoreDoc.doc);
+            DummySystem.@out.Println(scoreDoc.doc);
         }
 
         indexReader.Dispose();

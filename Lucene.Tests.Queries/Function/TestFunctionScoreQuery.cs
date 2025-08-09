@@ -92,7 +92,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             9
         };
         TopDocs docs = searcher.Search(q, 4);
-        AssertEquals(expectedDocs.Length, docs.totalHits.Value());
+        AssertEquals(expectedDocs.Length, docs.totalHits.value);
         for (int i = 0; i < expectedDocs.Length; i++)
         {
             AssertEquals(docs.scoreDocs[i].doc, expectedDocs[i]);
@@ -115,7 +115,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             12
         };
         TopDocs docs = searcher.Search(fq, 5);
-        AssertEquals(plain.totalHits.Value(), docs.totalHits.Value());
+        AssertEquals(plain.totalHits.value, docs.totalHits.value);
         for (int i = 0; i < expectedDocs.Length; i++)
         {
             AssertEquals(expectedDocs[i], docs.scoreDocs[i].doc);
@@ -142,7 +142,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             8
         };
         TopDocs docs = searcher.Search(fq, 20);
-        AssertEquals(plain.totalHits.Value(), docs.totalHits.Value());
+        AssertEquals(plain.totalHits.value, docs.totalHits.value);
         for (int i = 0; i < expectedDocs.Length; i++)
         {
             AssertEquals(expectedDocs[i], docs.scoreDocs[i].doc);
@@ -163,7 +163,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         TopDocs plain = searcher.Search(q1, 5);
         Query boosted = new BoostQuery(q1, 2);
         TopDocs afterboost = searcher.Search(boosted, 5);
-        AssertEquals(plain.totalHits.Value(), afterboost.totalHits.Value());
+        AssertEquals(plain.totalHits.value, afterboost.totalHits.value);
         for (int i = 0; i < 5; i++)
         {
             AssertEquals(plain.scoreDocs[i].doc, afterboost.scoreDocs[i].doc);
@@ -284,7 +284,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 Query q = new TermQuery(new Term("ExampleText", "function"));
                 q = FunctionScoreQuery.BoostByQuery(q, new PhraseQuery(1, "ExampleText", "function", "plot"), 2);
                 q = FunctionScoreQuery.BoostByValue(q, DoubleValuesSource.SCORES);
-                AssertEquals(1, new IndexSearcher(reader).Search(q, 10).totalHits.Value());
+                AssertEquals(1, new IndexSearcher(reader).Search(q, 10).totalHits.value);
             }
         }
     }

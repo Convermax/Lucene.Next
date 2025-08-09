@@ -47,7 +47,7 @@ public class ScaleFloatFunction : ValueSource
         internal float maxVal;
     }
 
-    private ScaleInfo CreateScaleInfo(Dictionary<object, object> context, LeafReaderContext readerContext)
+    private ScaleInfo CreateScaleInfo(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IList<LeafReaderContext> leaves = ReaderUtil.GetTopLevelContext(readerContext).Leaves();
         float minVal = float.PositiveInfinity;
@@ -96,7 +96,7 @@ public class ScaleFloatFunction : ValueSource
         return scaleInfo;
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         ScaleInfo scaleInfo = (ScaleInfo)(context[this ]);
         if (scaleInfo == null)
@@ -144,7 +144,7 @@ public class ScaleFloatFunction : ValueSource
         }
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         source.CreateWeight(context, searcher);
     }

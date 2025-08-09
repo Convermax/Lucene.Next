@@ -45,13 +45,14 @@ public abstract class ValueSourceScorer : Scorer
 
         public override bool Matches()
         {
-            return this.Matches(approximation.DocID());
+            return this.pclass.Matches(approximation.DocID());
         }
 
         public override float MatchCost()
         {
             return this.MatchCost();
         }
+        private readonly ValueSourceScorer pclass;
     }
 
     /// <summary>

@@ -53,7 +53,7 @@ public class TestSortedSetFieldSource : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         LeafReader ar = GetOnlyLeafReader(ir);
         ValueSource vs = new SortedSetFieldSource("value");
-        FunctionValues values = vs.GetValues(Collections.EmptyMap(), ar.GetContext());
+        FunctionValues values = vs.GetValues(Collections.EmptyMap<object, object>(), ar.GetContext());
         AssertEquals("baz", values.StrVal(0));
         AssertEquals("bar", values.StrVal(1));
         // test SortField optimization
@@ -66,7 +66,7 @@ public class TestSortedSetFieldSource : LuceneTestCase
         AssertEquals(sf, vssf);
         // test scorer
         vs = new SortedSetFieldSource("value");
-        values = vs.GetValues(Collections.EmptyMap(), ar.GetContext());
+        values = vs.GetValues(Collections.EmptyMap<object, object>(), ar.GetContext());
         ValueSourceScorer vss = values.GetRangeScorer(ar.GetContext(), "a", "z", true, true);
         DocIdSetIterator iterator = vss.GetEnumerator();
         AssertEquals("baz", values.StrVal(iterator.NextDoc()));

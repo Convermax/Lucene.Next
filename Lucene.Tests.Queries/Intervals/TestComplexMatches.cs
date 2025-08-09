@@ -43,6 +43,6 @@ public class TestComplexMatches : MatchesTestBase
     public virtual void TestRepeatedIterators()
     {
         Query q = new IntervalQuery(FIELD_WITH_OFFSETS, Intervals.Ordered(Intervals.Term("a"), Intervals.Term("b"), Intervals.Term("a"), Intervals.Term("b"), Intervals.Term("a")));
-        CheckTermMatches(q, FIELD_WITH_OFFSETS, new TermMatch[][][] { new[] { }, new[] { new[] { new TermMatch(0, 0, 1), new TermMatch(1, 2, 3), new TermMatch(2, 4, 5), new TermMatch(3, 6, 7), new TermMatch(4, 8, 9) } } });
+        CheckTermMatches(q, FIELD_WITH_OFFSETS, new TermMatch[][][] { new TermMatch[][] { }, new[] { new[] { new TermMatch(0, 0, 1), new TermMatch(1, 2, 3), new TermMatch(2, 4, 5), new TermMatch(3, 6, 7), new TermMatch(4, 8, 9) } } });
     }
 }

@@ -33,32 +33,8 @@ public abstract class SpanWeight : Weight
     /// </summary>
     public enum Postings
     {
-        // POSITIONS {
-        // 
-        //     @Override
-        //     public int getRequiredPostings() {
-        //         return PostingsEnum.POSITIONS;
-        //     }
-        // }
-        // 
         POSITIONS,
-        // PAYLOADS {
-        // 
-        //     @Override
-        //     public int getRequiredPostings() {
-        //         return PostingsEnum.PAYLOADS;
-        //     }
-        // }
-        // 
         PAYLOADS,
-        // OFFSETS {
-        // 
-        //     @Override
-        //     public int getRequiredPostings() {
-        //         return PostingsEnum.PAYLOADS | PostingsEnum.OFFSETS;
-        //     }
-        // }
-        // 
         OFFSETS
     // --------------------
     // TODO enum body members
@@ -120,7 +96,7 @@ public abstract class SpanWeight : Weight
     /// Collect all TermStates used by this Weight
     /// </summary>
     /// <param name = "contexts">a map to add the TermStates to</param>
-    public abstract void ExtractTermStates(Dictionary<Term, TermStates> contexts);
+    public abstract void ExtractTermStates(IDictionary<Term, TermStates> contexts);
     /// <summary>
     /// Expert: Return a Spans object iterating over matches from this Weight
     /// </summary>
@@ -371,5 +347,29 @@ public abstract class SpanWeight : Weight
             this.spans = spans;
             termCollector = new AnonymousSpanCollector(this);
         }
+    }
+}
+
+public static class PostingsUtils
+{
+    public static short GetRequiredPostings(this SpanWeight.Postings postings)
+    {
+        switch (postings)
+        {
+            case SpanWeight.Postings.POSITIONS:
+                return PostingsEnum.POSITIONS;
+            case SpanWeight.Postings.PAYLOADS:
+                return PostingsEnum.PAYLOADS;
+            case SpanWeight.Postings.OFFSETS:
+                return (short)(PostingsEnum.PAYLOADS | PostingsEnum.OFFSETS);
+            default:
+                throw new NotImplementedException();
+        }
+    }
+    public static SpanWeight.Postings AtLeast(this SpanWeight.Postings t, SpanWeight.Postings postings)
+    {
+        if (postings.CompareTo(t) > 0)
+            return postings;
+        return t;
     }
 }

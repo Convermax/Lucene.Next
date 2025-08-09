@@ -245,7 +245,7 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
         q.Add(new BoostQuery(t, 1000), Occur.SHOULD);
         t = new ConstantScoreQuery(MatchTheseItems(new int[] { 0, 2 }));
         q.Add(new BoostQuery(t, 30), Occur.SHOULD);
-        IList<Query> disjuncts = new List();
+        IList<Query> disjuncts = new List<Query>();
         disjuncts.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true));
         disjuncts.Add(new TermQuery(new Term(FIELD, "QQ")));
         BooleanQuery.Builder xxYYZZ = new BooleanQuery.Builder();
@@ -257,7 +257,7 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
         xxW1.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
         xxW1.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST_NOT);
         disjuncts.Add(xxW1.Build());
-        IList<Query> disjuncts2 = new List();
+        IList<Query> disjuncts2 = new List<Query>();
         disjuncts2.Add(new TermQuery(new Term(FIELD, "w1")));
         disjuncts2.Add(new TermQuery(new Term(FIELD, "w2")));
         disjuncts2.Add(new TermQuery(new Term(FIELD, "w3")));
@@ -283,7 +283,7 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
         q.Add(new BoostQuery(t, 1000), Occur.SHOULD);
         t = new ConstantScoreQuery(MatchTheseItems(new int[] { 0, 2 }));
         q.Add(new BoostQuery(t, 20), Occur.SHOULD);
-        IList<Query> disjuncts = new List();
+        IList<Query> disjuncts = new List<Query>();
         disjuncts.Add(Snear(St("w2"), Sor("w5", "zz"), 4, true));
         disjuncts.Add(new TermQuery(new Term(FIELD, "QQ")));
         BooleanQuery.Builder xxYYZZ = new BooleanQuery.Builder();

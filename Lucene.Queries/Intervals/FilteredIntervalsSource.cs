@@ -26,7 +26,7 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 {
     public static IntervalsSource MaxGaps(IntervalsSource @in, int maxGaps)
     {
-        return Intervals.Or(@in.PullUpDisjunctions().Stream().Map(((s) => new MaxGapsClass(s, maxGaps))).Collect(Collectors.ToList()));
+        return Lucene.Queries.Intervals.Intervals.Or(@in.PullUpDisjunctions().Stream().Map(((s) => (IntervalsSource)new MaxGapsClass(s, maxGaps))).Collect(Collectors.ToList<IntervalsSource>()));
     }
 
     private class MaxGapsClass : FilteredIntervalsSource
@@ -92,18 +92,21 @@ public abstract class FilteredIntervalsSource : IntervalsSource
             return null;
         }
 
-        return new AnonymousIntervalFilter(i);
+        return new AnonymousIntervalFilter(i, this);
     }
 
     private sealed class AnonymousIntervalFilter : IntervalFilter
     {
-        public AnonymousIntervalFilter(IntervalIterator @in) : base(@in)
+        private readonly FilteredIntervalsSource pclass;
+
+        public AnonymousIntervalFilter(IntervalIterator @in, FilteredIntervalsSource pclass) : base(@in)
         {
+            this.pclass = pclass;
         }
 
         protected override bool Accept()
         {
-            return this.Accept(@in);
+            return this.pclass.Accept(@in);
         }
     }
 
@@ -115,19 +118,22 @@ public abstract class FilteredIntervalsSource : IntervalsSource
             return null;
         }
 
-        IntervalIterator filtered = new AnonymousIntervalFilter1(IntervalMatches.WrapMatches(mi, doc));
+        IntervalIterator filtered = new AnonymousIntervalFilter1(IntervalMatches.WrapMatches(mi, doc), this);
         return IntervalMatches.AsMatches(filtered, mi, doc);
     }
 
     private sealed class AnonymousIntervalFilter1 : IntervalFilter
     {
-        public AnonymousIntervalFilter1(IntervalIterator @in) : base(@in)
+        private readonly FilteredIntervalsSource pclass;
+
+        public AnonymousIntervalFilter1(IntervalIterator @in, FilteredIntervalsSource pclass) : base(@in)
         {
+            this.pclass = pclass;
         }
 
         protected override bool Accept()
         {
-            return this.Accept(@in);
+            return this.pclass.Accept(@in);
         }
     }
 

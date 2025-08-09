@@ -45,14 +45,13 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
 
     protected static Lucene.Document.Field Field(string name, string value)
     {
-        return NewTextField(name, value, Field.Store.NO);
+        return NewTextField(name, value, Lucene.Document.Field.Store.NO);
     }
 
     protected static IndexSearcher searcher;
     protected static Lucene.Store.Directory directory;
     protected static IndexReader reader;
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestFieldMaskingSpanQuery()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
@@ -67,9 +66,9 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         searcher = new IndexSearcher(GetOnlyLeafReader(reader));
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         searcher = null;
         reader.Dispose();
         reader = null;
@@ -87,7 +86,7 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         SpanQuery q = new FieldMaskingSpanQuery(new SpanTermQuery(new Term("last", "sally")), "first");
         SpanQuery qr = (SpanQuery)(searcher.Rewrite(q));
         QueryUtils.CheckEqual(q, qr);
-        HashSet<Term> terms = new HashSet();
+        HashSet<Term> terms = new HashSet<Term>();
         qr.Visit(QueryVisitor.TermCollector(terms));
         AssertEquals(1, terms.Count);
     }
@@ -98,13 +97,17 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         SpanQuery q = new FieldMaskingSpanQuery(new AnonymousSpanTermQuery(new Term("last", "sally")), "first");
         SpanQuery qr = (SpanQuery)(searcher.Rewrite(q));
         QueryUtils.CheckUnequal(q, qr);
-        HashSet<Term> terms = new HashSet();
+        HashSet<Term> terms = new HashSet<Term>();
         qr.Visit(QueryVisitor.TermCollector(terms));
         AssertEquals(2, terms.Count);
     }
 
     private sealed class AnonymousSpanTermQuery : SpanTermQuery
     {
+        public AnonymousSpanTermQuery(Term term) : base(term)
+        {
+        }
+
         public override Query Rewrite(IndexSearcher indexSearcher)
         {
             return new SpanOrQuery(new SpanTermQuery(new Term("first", "sally")), new SpanTermQuery(new Term("first", "james")));
@@ -118,7 +121,7 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         SpanQuery q = new SpanNearQuery(new SpanQuery[] { q1, new FieldMaskingSpanQuery(q2, "last") }, 1, true);
         Query qr = searcher.Rewrite(q);
         QueryUtils.CheckEqual(q, qr);
-        HashSet<Term> set = new HashSet();
+        HashSet<Term> set = new HashSet<Term>();
         qr.Visit(QueryVisitor.TermCollector(set));
         AssertEquals(2, set.Count);
     }

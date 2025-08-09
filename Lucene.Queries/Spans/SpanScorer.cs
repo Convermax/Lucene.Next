@@ -71,7 +71,7 @@ public class SpanScorer : Scorer
     /// Score the current doc. The default implementation scores the doc with the similarity using the
     /// slop-adjusted {@link #freq}.
     /// </summary>
-    protected virtual float ScoreCurrentDoc()
+    public virtual float ScoreCurrentDoc()
     {
         if (!(scorer != null))
             Debug.Fail(GetType() + " has a null docScorer!");

@@ -34,7 +34,7 @@ public abstract class VectorSimilarityFunction : ValueSource
         this.vector2 = vector2;
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues vector1Vals = vector1.GetValues(context, readerContext);
         FunctionValues vector2Vals = vector2.GetValues(context, readerContext);

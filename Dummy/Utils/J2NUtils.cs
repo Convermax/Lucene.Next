@@ -64,9 +64,9 @@ public static class J2NUtils
     {
         return buf.GetInt32(pos);
     }
-    public static void PutInt(this ByteBuffer buf, int val)
+    public static ByteBuffer PutInt(this ByteBuffer buf, int val)
     {
-        buf.PutInt32(val);
+        return buf.PutInt32(val);
     }
     public static void PutLong(this ByteBuffer buf, long val)
     {

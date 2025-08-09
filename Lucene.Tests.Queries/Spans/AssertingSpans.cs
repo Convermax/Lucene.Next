@@ -220,7 +220,7 @@ internal class AssertingSpans : Spans
     public override float PositionsCost()
     {
         float cost = @in.PositionsCost();
-        if (!(!Float.IsNaN(cost)))
+        if (!(!float.IsNaN(cost)))
             Debug.Fail("positionsCost() should not be NaN");
         if (!(cost > 0))
             Debug.Fail("positionsCost() must be positive");
@@ -272,7 +272,7 @@ internal class AssertingSpans : Spans
         public override float MatchCost()
         {
             float cost = @in.MatchCost();
-            if (Float.IsNaN(cost))
+            if (float.IsNaN(cost))
             {
                 throw new InvalidOperationException("matchCost()=" + cost + " should not be NaN on doc ID " + approximation.DocID());
             }

@@ -30,7 +30,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Intervals;
 public class TestPayloadFilteredInterval : LuceneTestCase
 {
-    public virtual void TestPayloadFilteredInterval()
+    public virtual void DoTestPayloadFilteredInterval()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
         Lucene.Store.Directory directory = NewDirectory();
@@ -63,7 +63,7 @@ public class TestPayloadFilteredInterval : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tok = new MockTokenizer(MockTokenizer.SIMPLE, true);
             return new TokenStreamComponents(tok, new SimplePayloadFilter(tok));

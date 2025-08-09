@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public abstract class Weight /*: SegmentCacheable*/
 {
-    internal readonly Query parentQuery;
+    public readonly Query parentQuery;
     /// <summary>
     /// Sole constructor, typically invoked by sub-classes.
     /// </summary>

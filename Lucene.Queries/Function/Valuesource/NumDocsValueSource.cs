@@ -34,7 +34,7 @@ public class NumDocsValueSource : ValueSource
         return Name() + "()";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         // Searcher has no numdocs so we must use the reader instead
         return new DocFreqValueSource.ConstIntDocValues(ReaderUtil.GetTopLevelContext(readerContext).Reader().NumDocs(), this);

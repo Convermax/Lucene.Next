@@ -31,7 +31,7 @@ public class BytesRefFieldSource : FieldCacheSource
     {
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FieldInfo fieldInfo = readerContext.Reader().GetFieldInfos().FieldInfo(field);
         // To be sorted or not to be sorted, that is the question
@@ -50,6 +50,13 @@ public class BytesRefFieldSource : FieldCacheSource
     private sealed class AnonymousValueFiller : FunctionValues.ValueFiller
     {
         private readonly MutableValueStr mval = new MutableValueStr();
+        private AnonymousFunctionValues aclass;
+
+        public AnonymousValueFiller(AnonymousFunctionValues aclass)
+        {
+            this.aclass = aclass;
+        }
+
         public override MutableValue GetValue()
         {
             return mval;
@@ -57,9 +64,9 @@ public class BytesRefFieldSource : FieldCacheSource
 
         public override void FillValue(int doc)
         {
-            mval.exists = Exists(doc);
+            mval.exists = this.aclass.Exists(doc);
             mval.value.Clear();
-            BytesVal(doc, mval.value);
+            this.aclass.BytesVal(doc, mval.value);
         }
     }
 
@@ -124,7 +131,7 @@ public class BytesRefFieldSource : FieldCacheSource
 
         public override ValueFiller GetValueFiller()
         {
-            return new AnonymousValueFiller();
+            return new AnonymousValueFiller(this);
         }
 
         private readonly BytesRefFieldSource pclass;

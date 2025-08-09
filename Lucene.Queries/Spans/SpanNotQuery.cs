@@ -102,7 +102,7 @@ public sealed class SpanNotQuery : SpanQuery
     {
         SpanWeight includeWeight = include.CreateWeight(searcher, scoreMode, boost);
         SpanWeight excludeWeight = exclude.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, boost);
-        return new SpanNotWeight(searcher, scoreMode.NeedsScores() ? GetTermStates(includeWeight) : null, includeWeight, excludeWeight, boost);
+        return new SpanNotWeight(this, searcher, scoreMode.NeedsScores() ? GetTermStates(includeWeight) : null, includeWeight, excludeWeight, boost);
     }
 
     /// <summary>
@@ -113,13 +113,14 @@ public sealed class SpanNotQuery : SpanQuery
     {
         internal readonly SpanWeight includeWeight;
         internal readonly SpanWeight excludeWeight;
-        public SpanNotWeight(IndexSearcher searcher, Dictionary<Term, TermStates> terms, SpanWeight includeWeight, SpanWeight excludeWeight, float boost) : base(this, searcher, terms, boost)
+        public SpanNotWeight(SpanNotQuery pclass, IndexSearcher searcher, IDictionary<Term, TermStates> terms, SpanWeight includeWeight, SpanWeight excludeWeight, float boost) : base(pclass, searcher, terms, boost)
         {
+            this.pclass = pclass;
             this.includeWeight = includeWeight;
             this.excludeWeight = excludeWeight;
         }
 
-        public override void ExtractTermStates(Dictionary<Term, TermStates> contexts)
+        public override void ExtractTermStates(IDictionary<Term, TermStates> contexts)
         {
             includeWeight.ExtractTermStates(contexts);
         }

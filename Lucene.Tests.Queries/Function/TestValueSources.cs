@@ -45,8 +45,7 @@ public class TestValueSources : LuceneTestCase
     internal static readonly ValueSource BOGUS_INT_VS = new IntFieldSource("bogus_field");
     internal static readonly ValueSource BOGUS_LONG_VS = new LongFieldSource("bogus_field");
     internal static readonly IList<string[]> documents = DummyArrays.AsList(new string[][] { new string[] { "0", "3.63", "5.2", "35", "4343", "test", "this is a test test test", "2.13", "3.69", "0.11", "1", "7", "5" }, new string[] { "1", "5.65", "9.3", "54", "1954", "bar", "second test", "12.79", "123.456", "0.01", "12", "900", "3" } });
-    [BeforeClass]
-    public static void BeforeClass()
+    public TestValueSources()
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
@@ -58,19 +57,19 @@ public class TestValueSources : LuceneTestCase
             Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(new StringField("id", doc[0], Field.Store.NO));
             document.Add(new SortedDocValuesField("id", new BytesRef(doc[0])));
-            document.Add(new NumericDocValuesField("double", BitConversion.DoubleToRawInt64Bits(Double.ParseDouble(doc[1]))));
-            document.Add(new NumericDocValuesField("float", Float.FloatToRawIntBits(Float.ParseFloat(doc[2]))));
+            document.Add(new NumericDocValuesField("double", BitConversion.DoubleToRawInt64Bits(double.Parse(doc[1]))));
+            document.Add(new NumericDocValuesField("float", FloatUtils.FloatToRawIntBits(float.Parse(doc[2]))));
             document.Add(new NumericDocValuesField("int", int.Parse(doc[3])));
             document.Add(new NumericDocValuesField("long", long.Parse(doc[4])));
             document.Add(new StringField("string", doc[5], Field.Store.NO));
             document.Add(new SortedDocValuesField("string", new BytesRef(doc[5])));
             document.Add(new TextField("text", doc[6], Field.Store.NO));
-            document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(Float.ParseFloat(doc[7]))));
-            document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(Float.ParseFloat(doc[8]))));
-            document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(Float.ParseFloat(doc[9]))));
-            document.Add(new SortedNumericDocValuesField("doubleMv", NumericUtils.DoubleToSortableLong(Double.ParseDouble(doc[7]))));
-            document.Add(new SortedNumericDocValuesField("doubleMv", NumericUtils.DoubleToSortableLong(Double.ParseDouble(doc[8]))));
-            document.Add(new SortedNumericDocValuesField("doubleMv", NumericUtils.DoubleToSortableLong(Double.ParseDouble(doc[9]))));
+            document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(float.Parse(doc[7]))));
+            document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(float.Parse(doc[8]))));
+            document.Add(new SortedNumericDocValuesField("floatMv", NumericUtils.FloatToSortableInt(float.Parse(doc[9]))));
+            document.Add(new SortedNumericDocValuesField("doubleMv", NumericUtils.DoubleToSortableLong(double.Parse(doc[7]))));
+            document.Add(new SortedNumericDocValuesField("doubleMv", NumericUtils.DoubleToSortableLong(double.Parse(doc[8]))));
+            document.Add(new SortedNumericDocValuesField("doubleMv", NumericUtils.DoubleToSortableLong(double.Parse(doc[9]))));
             document.Add(new SortedNumericDocValuesField("intMv", long.Parse(doc[10])));
             document.Add(new SortedNumericDocValuesField("intMv", long.Parse(doc[11])));
             document.Add(new SortedNumericDocValuesField("intMv", long.Parse(doc[12])));
@@ -85,9 +84,9 @@ public class TestValueSources : LuceneTestCase
         iw.Dispose();
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    public override void Dispose()
     {
+        base.Dispose();
         searcher = null;
         reader.Dispose();
         reader = null;
@@ -139,10 +138,10 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestDoubleMultiValued()
     {
-        ValueSource vs = new MultiValuedDoubleFieldSource("doubleMv", Type.MAX);
+        ValueSource vs = new MultiValuedDoubleFieldSource("doubleMv", SortedNumericSelector.Type.MAX);
         AssertHits(new FunctionQuery(vs), new float[] { 3.69F, 123.456F });
         AssertAllExist(vs);
-        vs = new MultiValuedDoubleFieldSource("doubleMv", Type.MIN);
+        vs = new MultiValuedDoubleFieldSource("doubleMv", SortedNumericSelector.Type.MIN);
         AssertHits(new FunctionQuery(vs), new float[] { 0.11F, 0.01F });
         AssertAllExist(vs);
     }
@@ -157,10 +156,10 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestFloatMultiValued()
     {
-        ValueSource vs = new MultiValuedFloatFieldSource("floatMv", Type.MAX);
+        ValueSource vs = new MultiValuedFloatFieldSource("floatMv", SortedNumericSelector.Type.MAX);
         AssertHits(new FunctionQuery(vs), new float[] { 3.69F, 123.456F });
         AssertAllExist(vs);
-        vs = new MultiValuedFloatFieldSource("floatMv", Type.MIN);
+        vs = new MultiValuedFloatFieldSource("floatMv", SortedNumericSelector.Type.MIN);
         AssertHits(new FunctionQuery(vs), new float[] { 0.11F, 0.01F });
         AssertAllExist(vs);
     }
@@ -209,10 +208,10 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestIntMultiValued()
     {
-        ValueSource vs = new MultiValuedIntFieldSource("intMv", Type.MAX);
+        ValueSource vs = new MultiValuedIntFieldSource("intMv", SortedNumericSelector.Type.MAX);
         AssertHits(new FunctionQuery(vs), new float[] { 7F, 900F });
         AssertAllExist(vs);
-        vs = new MultiValuedIntFieldSource("intMv", Type.MIN);
+        vs = new MultiValuedIntFieldSource("intMv", SortedNumericSelector.Type.MIN);
         AssertHits(new FunctionQuery(vs), new float[] { 1F, 3F });
         AssertAllExist(vs);
     }
@@ -241,10 +240,10 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestLongMultiValued()
     {
-        ValueSource vs = new MultiValuedLongFieldSource("longMv", Type.MAX);
+        ValueSource vs = new MultiValuedLongFieldSource("longMv", SortedNumericSelector.Type.MAX);
         AssertHits(new FunctionQuery(vs), new float[] { 7F, 900F });
         AssertAllExist(vs);
-        vs = new MultiValuedLongFieldSource("longMv", Type.MIN);
+        vs = new MultiValuedLongFieldSource("longMv", SortedNumericSelector.Type.MIN);
         AssertHits(new FunctionQuery(vs), new float[] { 1F, 3F });
         AssertAllExist(vs);
     }
@@ -393,6 +392,10 @@ public class TestValueSources : LuceneTestCase
 
     private sealed class AnonymousMultiFloatFunction : MultiFloatFunction
     {
+        public AnonymousMultiFloatFunction(ValueSource[] sources) : base(sources)
+        {
+        }
+
         protected override string Name()
         {
             return "tf_based_exists";
@@ -469,7 +472,7 @@ public class TestValueSources : LuceneTestCase
     public virtual void TestMultiBoolFunction()
     {
         // verify toString and description
-        IList<ValueSource> valueSources = new List(DummyArrays.AsList(new ConstValueSource(4.1F), new ConstValueSource(1.2F), new DoubleFieldSource("some_double")));
+        IList<ValueSource> valueSources = new List<ValueSource>(DummyArrays.AsList<ValueSource>(new ConstValueSource(4.1F), new ConstValueSource(1.2F), new DoubleFieldSource("some_double")));
         ValueSource vs = new AnonymousMultiBoolFunction(valueSources);
         AssertEquals("test(const(4.1),const(1.2),double(some_double))", vs.Description());
         LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
@@ -480,6 +483,10 @@ public class TestValueSources : LuceneTestCase
 
     private sealed class AnonymousMultiBoolFunction : MultiBoolFunction
     {
+        public AnonymousMultiBoolFunction(IList<ValueSource> sources) : base(sources)
+        {
+        }
+
         protected override string Name()
         {
             return "test";
@@ -614,6 +621,11 @@ public class TestValueSources : LuceneTestCase
         private sealed class AnonymousFilterScorer : FilterScorer
         {
             internal int lastDocId = -1;
+
+            public AnonymousFilterScorer(Scorer @in) : base(@in)
+            {
+            }
+
             public override float Score()
             {
                 AssertTrue("shouldn't re-compute score", lastDocId != DocID());
@@ -629,6 +641,10 @@ public class TestValueSources : LuceneTestCase
 
         private sealed class AnonymousFilterWeight : FilterWeight
         {
+            public AnonymousFilterWeight(Weight weight) : base(weight)
+            {
+            }
+
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
             {
                 var subScorer = @in.Scorer(context);
@@ -680,7 +696,7 @@ public class TestValueSources : LuceneTestCase
 
     internal class ScoreValueSource : ValueSource
     {
-        public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+        public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
         {
             var scorer = (Scorable)(context["scorer"]);
             AssertNotNull(scorer);
@@ -695,8 +711,8 @@ public class TestValueSources : LuceneTestCase
             }
 
             private readonly Lucene.Queries.Function.ValueSource vs;
-            private readonly var scorer;
-            public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, var scorer) : base(vs)
+            private readonly Scorable scorer;
+            public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, Scorable scorer) : base(vs)
             {
                 this.scorer = scorer;
             }
@@ -780,7 +796,7 @@ public class TestValueSources : LuceneTestCase
         {
             expected.CreateWeight(context, searcher);
             actual.CreateWeight(context, searcher);
-            foreach (org.apache.lucene.index.LeafReaderContext leaf in searcher.GetIndexReader().Leaves())
+            foreach (Lucene.Index.LeafReaderContext leaf in searcher.GetIndexReader().Leaves())
             {
                 FunctionValues expectedVals = expected.GetValues(context, leaf);
                 FunctionValues actualVals = actual.GetValues(context, leaf);
@@ -808,7 +824,7 @@ public class TestValueSources : LuceneTestCase
         }
 
         TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortField.Type.STRING)), true);
-        CheckHits.CheckHits(Random(), q, "", searcher, expectedDocs);
+        CheckHits.DoCheckHits(Random(), q, "", searcher, expectedDocs);
         CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
         CheckHits.CheckExplanations(q, "", searcher);
     }
@@ -845,7 +861,7 @@ public class TestValueSources : LuceneTestCase
             return expected ? "ALL_EXIST" : "NONE_EXIST";
         }
 
-        public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+        public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
         {
             return new AnonymousFloatDocValues1(this, this);
         }

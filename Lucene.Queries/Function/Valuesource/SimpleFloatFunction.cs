@@ -30,7 +30,7 @@ public abstract class SimpleFloatFunction : SingleFunction
     }
 
     protected abstract float Func(int doc, FunctionValues vals);
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues vals = source.GetValues(context, readerContext);
         return new AnonymousFloatDocValues(this, this, vals);

@@ -36,7 +36,7 @@ public class IfFunction : BoolFunction
         this.falseSource = falseSource;
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues ifVals = ifSource.GetValues(context, readerContext);
         FunctionValues trueVals = trueSource.GetValues(context, readerContext);
@@ -144,7 +144,7 @@ public class IfFunction : BoolFunction
         return ifSource.Equals(other.ifSource) && trueSource.Equals(other.trueSource) && falseSource.Equals(other.falseSource);
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         ifSource.CreateWeight(context, searcher);
         trueSource.CreateWeight(context, searcher);

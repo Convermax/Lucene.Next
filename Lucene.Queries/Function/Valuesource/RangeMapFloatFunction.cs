@@ -31,7 +31,7 @@ public class RangeMapFloatFunction : ValueSource
     protected readonly float max;
     protected readonly ValueSource target;
     protected readonly ValueSource defaultVal;
-    public RangeMapFloatFunction(ValueSource source, float min, float max, float target, float def) : this(source, min, max, new ConstValueSource(target), def == null ? null : new ConstValueSource(def))
+    public RangeMapFloatFunction(ValueSource source, float min, float max, float target, float? def) : this(source, min, max, new ConstValueSource(target), def == null ? null : new ConstValueSource(def.Value))
     {
     }
 
@@ -49,7 +49,7 @@ public class RangeMapFloatFunction : ValueSource
         return "map(" + source.Description() + "," + min + "," + max + "," + target.Description() + "," + (defaultVal == null ? "null" : defaultVal.Description()) + ")";
     }
 
-    public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+    public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues vals = source.GetValues(context, readerContext);
         FunctionValues targets = target.GetValues(context, readerContext);
@@ -84,7 +84,7 @@ public class RangeMapFloatFunction : ValueSource
         }
     }
 
-    public override void CreateWeight(Dictionary<object, object> context, IndexSearcher searcher)
+    public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         source.CreateWeight(context, searcher);
     }

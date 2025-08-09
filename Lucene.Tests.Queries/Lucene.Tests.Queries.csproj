@@ -9,6 +9,10 @@
     <WarningLevel>0</WarningLevel>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Function\TestFunctionScoreQuery.cs" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <None Remove="xunit.runner.json" />
@@ -18,6 +22,10 @@
     <Content Include="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Function\TestFunctionScoreQuery.cs" />
   </ItemGroup>
 
 
