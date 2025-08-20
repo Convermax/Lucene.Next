@@ -42,7 +42,7 @@ public class Stream<T>:IDisposable
 
     public void ForEachOrdered(Action<T> value)
     {
-        foreach (var item in enumerable.Order())
+        foreach (var item in enumerable)
         {
             value(item);
         }
@@ -189,7 +189,7 @@ public class Stream<T>:IDisposable
     }
     public int Count()
     {
-        throw new NotImplementedException();
+        return enumerable.Count();
     }
 
     public Optional<T> FindFirst()
@@ -220,13 +220,13 @@ public class Stream<T>:IDisposable
         }
     }
 
-    public LongStream FlatMapToLong(Func<T, Stream<long>> value)
+    public LongStream FlatMapToLong(Func<T, Stream<long>> deleg)
     {
-        throw new NotImplementedException();
+        return new LongStream(enumerable.SelectMany(v => deleg(v).enumerable));
     }
 
-    public DoubleStream FlatMapToDouble(Func<T, Stream<double>> value)
+    public DoubleStream FlatMapToDouble(Func<T, Stream<double>> deleg)
     {
-        throw new NotImplementedException();
+        return new DoubleStream(enumerable.SelectMany(v => deleg(v).enumerable));
     }
 }

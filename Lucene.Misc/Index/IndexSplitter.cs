@@ -27,7 +27,7 @@ public class IndexSplitter
 {
     public readonly SegmentInfos infos;
     internal FSDirectory fsDir;
-    internal System.IO.DirectoryInfo dir;
+    internal System.IO.FileSystemInfo dir;
     [SuppressForbidden(reason: "System.err required: command line tool")]
     public static void Main(string[] args)
     {
@@ -61,7 +61,7 @@ public class IndexSplitter
         }
     }
 
-    public IndexSplitter(System.IO.DirectoryInfo dir)
+    public IndexSplitter(System.IO.FileSystemInfo dir)
     {
         this.dir = dir;
         fsDir = FSDirectory.Open(dir);
@@ -103,7 +103,7 @@ public class IndexSplitter
         infos.Commit(fsDir);
     }
 
-    public virtual void Split(System.IO.DirectoryInfo destDir, string[] segs)
+    public virtual void Split(System.IO.FileSystemInfo destDir, string[] segs)
     {
         Files.CreateDirectories(destDir);
         FSDirectory destFSDir = FSDirectory.Open(destDir);

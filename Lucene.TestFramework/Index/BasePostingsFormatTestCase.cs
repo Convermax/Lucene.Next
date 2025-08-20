@@ -36,7 +36,7 @@ namespace Lucene.Tests.Index;
 public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, IDisposable
 {
     internal static RandomPostingsTester postingsTester;
-    public BasePostingsFormatTestCase()
+    public BasePostingsFormatTestCase(ITestOutputHelper? helper = default) : base(helper)
     {
         postingsTester = new RandomPostingsTester(Random());
     }

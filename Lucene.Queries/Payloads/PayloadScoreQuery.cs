@@ -179,8 +179,9 @@ public class PayloadScoreQuery : SpanQuery
         private readonly PayloadDecoder.ComputePayloadFactor decoder;
         public int payloadsSeen;
         public float payloadScore;
-        public PayloadSpans(Lucene.Queries.Spans.Spans @in, PayloadDecoder.ComputePayloadFactor decoder) : base(@in)
+        public PayloadSpans(PayloadScoreQuery pclass, Lucene.Queries.Spans.Spans @in, PayloadDecoder.ComputePayloadFactor decoder) : base(@in)
         {
+            this.pclass = pclass;
             this.decoder = decoder;
         }
 
@@ -220,6 +221,7 @@ public class PayloadScoreQuery : SpanQuery
         private readonly PayloadSpans spans;
         private PayloadSpanScorer(PayloadSpans spans, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(spans, scorer, norms)
         {
+            this.pclass = pclass;
             this.spans = spans;
         }
 

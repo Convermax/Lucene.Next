@@ -195,7 +195,7 @@ public abstract class SpanWeight : Weight
                 return null;
             }
 
-            return new AnonymousMatchesIterator(spans);
+            return new AnonymousMatchesIterator(this, spans);
         }));
     }
 
@@ -331,7 +331,7 @@ public abstract class SpanWeight : Weight
 
         public Query GetQuery()
         {
-            return this.GetQuery();
+            return this.pclass.GetQuery();
         }
 
         internal void CollectInnerTerms()
@@ -342,8 +342,10 @@ public abstract class SpanWeight : Weight
         }
 
         private readonly Spans spans;
-        public AnonymousMatchesIterator(Spans spans)
+        private readonly SpanWeight pclass;
+        public AnonymousMatchesIterator(SpanWeight pclass, Spans spans)
         {
+            this.pclass = pclass;
             this.spans = spans;
             termCollector = new AnonymousSpanCollector(this);
         }

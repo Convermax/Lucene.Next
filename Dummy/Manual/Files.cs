@@ -128,7 +128,7 @@ public static class Files
 
     public static TextWriter NewBufferedWriter(FileSystemInfo directoryInfo, Encoding uTF_8)
     {
-        throw new NotImplementedException();
+        return new StreamWriter(new BufferedStream(File.OpenWrite(directoryInfo.FullName)), uTF_8);
     }
 
     public static SeekableByteChannel NewByteChannel(FileSystemInfo file, params OpenOption[] options)
@@ -283,9 +283,16 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static void CreateLink(FileSystemInfo fileSystemInfo1, FileSystemInfo fileSystemInfo2)
+    public static void CreateLink(FileSystemInfo lnk, FileSystemInfo target)
     {
-        throw new NotImplementedException();
+        if(lnk is DirectoryInfo)
+        {
+            File.CreateSymbolicLink(lnk.FullName, target.FullName);
+        }
+        else
+        {
+            Directory.CreateSymbolicLink(lnk.FullName, target.FullName);
+        }
     }
 
     public static FileStore GetFileStore(FileSystemInfo fileSystemInfo)

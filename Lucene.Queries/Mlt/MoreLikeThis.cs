@@ -780,7 +780,7 @@ public sealed class MoreLikeThis
                 }
 
                 // increment frequency
-                Int cnt = termFreqMap[word];
+                Int? cnt = termFreqMap.GetValueOrDefaultNullable(word);
                 if (cnt == null)
                 {
                     termFreqMap.Put(word, new Int(tfAtt.GetTermFrequency()));

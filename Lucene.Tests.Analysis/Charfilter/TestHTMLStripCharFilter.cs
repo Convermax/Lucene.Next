@@ -720,7 +720,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         {
             if (gold.ContentEquals(builder))
             {
-                throw e;
+                throw;
             }
 
             throw new Exception("('" + builder.ToString() + "' is not equal to '" + gold + "').  " + e.GetMessage(), e);

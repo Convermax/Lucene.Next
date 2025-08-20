@@ -106,11 +106,11 @@ public sealed class WordDelimiterFilter : TokenFilter
     // used for iterating word delimiter breaks
     private readonly WordDelimiterIterator iterator;
     // used for concatenating runs of similar typed subwords (word,number)
-    private readonly WordDelimiterConcatenation concat = new WordDelimiterConcatenation();
+    private readonly WordDelimiterConcatenation concat;
     // number of subwords last output by concat.
     private int lastConcatCount = 0;
     // used for catenate all
-    private readonly WordDelimiterConcatenation concatAll = new WordDelimiterConcatenation();
+    private readonly WordDelimiterConcatenation concatAll;
     // used for accumulating position increment gaps
     private int accumPosInc = 0;
     private char[] savedBuffer = new char[1024];
@@ -135,6 +135,8 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <param name = "protWords">If not null is the set of tokens to protect from being delimited</param>
     public WordDelimiterFilter(TokenStream @in, byte[] charTypeTable, int configurationFlags, CharArraySet protWords) : base(@in)
     {
+        concat = new WordDelimiterConcatenation(this);
+        concatAll = new WordDelimiterConcatenation(this);
         termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
@@ -143,6 +145,7 @@ public sealed class WordDelimiterFilter : TokenFilter
         this.flags = configurationFlags;
         this.protWords = protWords;
         this.iterator = new WordDelimiterIterator(charTypeTable, Has(SPLIT_ON_CASE_CHANGE), Has(SPLIT_ON_NUMERICS), Has(STEM_ENGLISH_POSSESSIVE));
+        sorter = new OffsetSorter(this);
     }
 
     /// <summary>
@@ -359,9 +362,13 @@ public sealed class WordDelimiterFilter : TokenFilter
         }
 
         private readonly WordDelimiterFilter pclass;
+        public OffsetSorter(WordDelimiterFilter pclass)
+        {
+            this.pclass = pclass;
+        }
     }
 
-    internal readonly OffsetSorter sorter = new OffsetSorter();
+    internal readonly OffsetSorter sorter;
     private void Buffer()
     {
         if (bufferedLen == buffered.Length)
@@ -643,6 +650,11 @@ public sealed class WordDelimiterFilter : TokenFilter
             Clear();
         }
         private readonly WordDelimiterFilter pclass;
+
+        public WordDelimiterConcatenation(WordDelimiterFilter pclass)
+        {
+            this.pclass = pclass;
+        }
     } // questions:
 // negative numbers?  -42 indexed as just 42?
 // dollar sign?  $42

@@ -61,7 +61,7 @@ public class FunctionQuery : Query
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            var scorer = new AllScorer(context, this, boost);
+            var scorer = new AllScorer(pclass, context, this, boost);
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -95,8 +95,9 @@ public class FunctionQuery : Query
         internal readonly float boost;
         internal readonly DocIdSetIterator iterator;
         internal readonly FunctionValues vals;
-        public AllScorer(LeafReaderContext context, FunctionWeight w, float boost)
+        public AllScorer(FunctionQuery pclass, LeafReaderContext context, FunctionWeight w, float boost)
         {
+            this.pclass = pclass;
             this.weight = w;
             this.boost = boost;
             this.reader = context.Reader();

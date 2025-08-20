@@ -76,7 +76,7 @@ internal class WikipediaTokenizerImpl
     /// Top-level table for translating characters to character classes
     /// </summary>
     private static readonly int[] ZZ_CMAP_TOP = ZzUnpackcmap_top();
-    private static readonly string ZZ_CMAP_TOP_PACKED_0 = "\u0001\0\u0005Ā\u0001Ȁ\u0002Ā\u0002̀\u0001Ѐ\u0001̀\u0001Ԁ" + "\u0001؀\u0001Ā\u0001܀\u0001ࠀ\u000eĀ\u0010ऀ\u0001\u0a00\u0001\u0b00" + "\u0001ऀ\u0001ఀ\u0019ഀ\u0001\u0e00Rഀ\fऀ+ༀ\u0001က" + "!ऀ\u0002ഀ\u0004ऀ\u0001ᄀကऀ";
+    private const string ZZ_CMAP_TOP_PACKED_0 = "\u0001\0\u0005Ā\u0001Ȁ\u0002Ā\u0002̀\u0001Ѐ\u0001̀\u0001Ԁ" + "\u0001؀\u0001Ā\u0001܀\u0001ࠀ\u000eĀ\u0010ऀ\u0001\u0a00\u0001\u0b00" + "\u0001ऀ\u0001ఀ\u0019ഀ\u0001\u0e00Rഀ\fऀ+ༀ\u0001က" + "!ऀ\u0002ഀ\u0004ऀ\u0001ᄀကऀ";
     private static int[] ZzUnpackcmap_top()
     {
         int[] result = new int[4352];
@@ -107,7 +107,7 @@ internal class WikipediaTokenizerImpl
     /// Second-level tables for translating characters to character classes
     /// </summary>
     private static readonly int[] ZZ_CMAP_BLOCKS = ZzUnpackcmap_blocks();
-    private static readonly string ZZ_CMAP_BLOCKS_PACKED_0 = "\t\0\u0001\u0001\u0001\u0002\u0001\0\u0001\u0001\u0001\u0003\u0012\0\u0001\u0001" + "\u0001\0\u0001\u0004\u0001\u0005\u0002\0\u0001\u0006\u0001\a\u0004\0\u0001\b" + "\u0001\t\u0001\n\u0001\v\n\f\u0001\r\u0001\0\u0001\u000e\u0001\u000f" + "\u0001\u0010\u0001\u0005\u0001\u0011\u0002\u0012\u0001\u0013\u0005\u0012\u0001\u0014\u0011\u0012" + "\u0001\u0015\u0001\0\u0001\u0016\u0001\0\u0001\u0017\u0001\0\u0001\u0018\u0001\u0019" + "\u0002\u0012\u0001\u001a\u0001\u001b\u0001\u001c\u0001\u001d\u0001\u0014\u0004\u0012\u0001\u001e" + "\u0001\u001f\u0001 \u0001\u0012\u0001!\u0001\"\u0001#\u0003\u0012\u0001$" + "\u0001%\u0001\u0012\u0001&\u0001'\u0001(B\0\u0017\u0012\u0001\0" + "\u001f\u0012\u0001\0Ũ\u0012\n)\u0086\u0012\n)l\u0012\n)" + "v\u0012\n)v\u0012\n)w\u0012\t)v\u0012\n)" + "à\u0012\n)v\u0012\n)f\u0012\n)ƶ\u0012ŀ\0" + "Ő*`\0\u0090*\u0080\0ǀ*@\0ư+µ\0" + ";*=\u0012#\0";
+    private const string ZZ_CMAP_BLOCKS_PACKED_0 = "\t\0\u0001\u0001\u0001\u0002\u0001\0\u0001\u0001\u0001\u0003\u0012\0\u0001\u0001" + "\u0001\0\u0001\u0004\u0001\u0005\u0002\0\u0001\u0006\u0001\a\u0004\0\u0001\b" + "\u0001\t\u0001\n\u0001\v\n\f\u0001\r\u0001\0\u0001\u000e\u0001\u000f" + "\u0001\u0010\u0001\u0005\u0001\u0011\u0002\u0012\u0001\u0013\u0005\u0012\u0001\u0014\u0011\u0012" + "\u0001\u0015\u0001\0\u0001\u0016\u0001\0\u0001\u0017\u0001\0\u0001\u0018\u0001\u0019" + "\u0002\u0012\u0001\u001a\u0001\u001b\u0001\u001c\u0001\u001d\u0001\u0014\u0004\u0012\u0001\u001e" + "\u0001\u001f\u0001 \u0001\u0012\u0001!\u0001\"\u0001#\u0003\u0012\u0001$" + "\u0001%\u0001\u0012\u0001&\u0001'\u0001(B\0\u0017\u0012\u0001\0" + "\u001f\u0012\u0001\0Ũ\u0012\n)\u0086\u0012\n)l\u0012\n)" + "v\u0012\n)v\u0012\n)w\u0012\t)v\u0012\n)" + "à\u0012\n)v\u0012\n)f\u0012\n)ƶ\u0012ŀ\0" + "Ő*`\0\u0090*\u0080\0ǀ*@\0ư+µ\0" + ";*=\u0012#\0";
     private static int[] ZzUnpackcmap_blocks()
     {
         int[] result = new int[4608];
@@ -138,7 +138,7 @@ internal class WikipediaTokenizerImpl
     /// Translates DFA states to action switch labels.
     /// </summary>
     private static readonly int[] ZZ_ACTION = ZzUnpackAction();
-    private static readonly string ZZ_ACTION_PACKED_0 = "\n\0\u0002\u0001\u0001\u0002\u0002\u0001\u0001\u0002\u0001\u0003\u0001\u0001\u0001\u0002" + "\u0001\u0004\u0001\u0002\u0001\u0005\u0001\u0006\u0002\u0005\u0001\a\u0001\u0005\u0001\b" + "\u0001\u0005\u0001\t\u0001\b\u0001\n\u0001\t\u0001\v\u0001\f\u0001\r" + "\u0001\u000e\u0001\r\u0001\u000f\u0001\u0010\u0001\u0011\u0002\b\u0002\u0012\u0001\u0013" + "\u0002\u0012\u0001\u0014\u0001\u0015\u0001\u0016\a\0\u0001\u0017\u0006\0\u0001\u0018" + "\u0001\u0019\u0002\0\u0001\u001a\u0001\u001b\u0001\t\u0001\0\u0001\u001c\u0001\u001d" + "\u0001\u001e\u0001\0\u0001\u001f\u0001\0\u0001 \t!\u0004\0\u0001\"" + "\u0001#\u0002!\u0002\0\u0001!\u0001$\u0001!\u0001$\u0001\"" + "\u0003\0\u0002!\u0001$\u0001\t\u0001%\u0003\0\u0001&\u0001'" + "\n\0\u0002(\u0003\0\u0002(\u0001\t\u0004\0\u0001)\u0001\0" + "\u0001\u0019\u0001$\u0001!\u0003\0\u0001\t\u0002\0\u0001*\u0018\0" + "\u0001+\u0002\0\u0001,\u0001-\u0001.";
+    private const string ZZ_ACTION_PACKED_0 = "\n\0\u0002\u0001\u0001\u0002\u0002\u0001\u0001\u0002\u0001\u0003\u0001\u0001\u0001\u0002" + "\u0001\u0004\u0001\u0002\u0001\u0005\u0001\u0006\u0002\u0005\u0001\a\u0001\u0005\u0001\b" + "\u0001\u0005\u0001\t\u0001\b\u0001\n\u0001\t\u0001\v\u0001\f\u0001\r" + "\u0001\u000e\u0001\r\u0001\u000f\u0001\u0010\u0001\u0011\u0002\b\u0002\u0012\u0001\u0013" + "\u0002\u0012\u0001\u0014\u0001\u0015\u0001\u0016\a\0\u0001\u0017\u0006\0\u0001\u0018" + "\u0001\u0019\u0002\0\u0001\u001a\u0001\u001b\u0001\t\u0001\0\u0001\u001c\u0001\u001d" + "\u0001\u001e\u0001\0\u0001\u001f\u0001\0\u0001 \t!\u0004\0\u0001\"" + "\u0001#\u0002!\u0002\0\u0001!\u0001$\u0001!\u0001$\u0001\"" + "\u0003\0\u0002!\u0001$\u0001\t\u0001%\u0003\0\u0001&\u0001'" + "\n\0\u0002(\u0003\0\u0002(\u0001\t\u0004\0\u0001)\u0001\0" + "\u0001\u0019\u0001$\u0001!\u0003\0\u0001\t\u0002\0\u0001*\u0018\0" + "\u0001+\u0002\0\u0001,\u0001-\u0001.";
     private static int[] ZzUnpackAction()
     {
         int[] result = new int[181];
@@ -169,7 +169,7 @@ internal class WikipediaTokenizerImpl
     /// Translates a state to a row index in the transition table
     /// </summary>
     private static readonly int[] ZZ_ROWMAP = ZzUnpackRowMap();
-    private static readonly string ZZ_ROWMAP_PACKED_0 = "\0\0\0,\0X\0\u0084\0°\0Ü\0Ĉ\0Ĵ" + "\0Š\0ƌ\0Ƹ\0Ǥ\0Ȑ\0ȼ\0ɨ\0ʔ" + "\0ˀ\0ˬ\0̘\0Ƹ\0̈́\0Ƹ\0Ͱ\0Μ" + "\0ψ\0ϴ\0Р\0Ƹ\0ь\0Ѹ\0Μ\0Ƹ" + "\0Ҥ\0Ӑ\0Ӽ\0Ԩ\0Ք\0ր\0֬\0ט" + "\0؄\0ذ\0ٜ\0Ƹ\0ڈ\0ڴ\0Μ\0۠" + "\0܌\0Ƹ\0Ƹ\0ܸ\0ݤ\0ސ\0\u07bc\0ߨ" + "\0ࠔ\0ࡀ\0Ƹ\0\u086c\0࢘\0ࣄ\0ࣰ\0ज" + "\0ै\0ॴ\0ঠ\0ৌ\0৸\0Ƹ\0Ƹ\0ਤ" + "\0\u0a50\0\u0a7c\0\u0a7c\0Ƹ\0ન\0\u0ad4\0\u0b00\0ବ" + "\0\u0b58\0\u0b84\0ர\0\u0bdc\0ఈ\0ఴ\0ౠ\0ಌ" + "\0ಸ\0\u0ce4\0ഐ\0഼\0൨\0\u086c\0ඔ\0ව" + "\0෬\0ธ\0ไ\0\u0e70\0ຜ\0່\0\u0ef4\0༠" + "\0ཌ\0ླྀ\0ྤ\0࿐\0\u0ffc\0ဨ\0ၔ\0Ƹ" + "\0ႀ\0Ⴌ\0ი\0ᄄ\0Ƹ\0ᄰ\0ᅜ\0ᆈ" + "\0ᆴ\0ᇠ\0ሌ\0ሸ\0ቤ\0ነ\0ኼ\0የ" + "\0ጔ\0ፀ\0፬\0᎘\0ज\0ৌ\0Ꮔ\0Ᏸ" + "\0ᐜ\0ᑈ\0ᑴ\0ᒠ\0ᓌ\0Ƹ\0ᓸ\0ᔤ" + "\0ᕐ\0ᕼ\0ᖨ\0ᗔ\0ᘀ\0ᘬ\0Ƹ\0ᙘ" + "\0ᚄ\0ᚰ\0ᛜ\0ᜈ\0᜴\0ᝠ\0ឌ\0ី" + "\0៤\0᠐\0ᠼ\0ᡨ\0ᢔ\0ᣀ\0ᣬ\0ᤘ" + "\0᥄\0ᥰ\0ᦜ\0ᧈ\0᧴\0ᨠ\0ᩌ\0᩸" + "\0᪤\0\u1ad0\0Ƹ\0Ƹ\0Ƹ";
+    private const string ZZ_ROWMAP_PACKED_0 = "\0\0\0,\0X\0\u0084\0°\0Ü\0Ĉ\0Ĵ" + "\0Š\0ƌ\0Ƹ\0Ǥ\0Ȑ\0ȼ\0ɨ\0ʔ" + "\0ˀ\0ˬ\0̘\0Ƹ\0̈́\0Ƹ\0Ͱ\0Μ" + "\0ψ\0ϴ\0Р\0Ƹ\0ь\0Ѹ\0Μ\0Ƹ" + "\0Ҥ\0Ӑ\0Ӽ\0Ԩ\0Ք\0ր\0֬\0ט" + "\0؄\0ذ\0ٜ\0Ƹ\0ڈ\0ڴ\0Μ\0۠" + "\0܌\0Ƹ\0Ƹ\0ܸ\0ݤ\0ސ\0\u07bc\0ߨ" + "\0ࠔ\0ࡀ\0Ƹ\0\u086c\0࢘\0ࣄ\0ࣰ\0ज" + "\0ै\0ॴ\0ঠ\0ৌ\0৸\0Ƹ\0Ƹ\0ਤ" + "\0\u0a50\0\u0a7c\0\u0a7c\0Ƹ\0ન\0\u0ad4\0\u0b00\0ବ" + "\0\u0b58\0\u0b84\0ர\0\u0bdc\0ఈ\0ఴ\0ౠ\0ಌ" + "\0ಸ\0\u0ce4\0ഐ\0഼\0൨\0\u086c\0ඔ\0ව" + "\0෬\0ธ\0ไ\0\u0e70\0ຜ\0່\0\u0ef4\0༠" + "\0ཌ\0ླྀ\0ྤ\0࿐\0\u0ffc\0ဨ\0ၔ\0Ƹ" + "\0ႀ\0Ⴌ\0ი\0ᄄ\0Ƹ\0ᄰ\0ᅜ\0ᆈ" + "\0ᆴ\0ᇠ\0ሌ\0ሸ\0ቤ\0ነ\0ኼ\0የ" + "\0ጔ\0ፀ\0፬\0᎘\0ज\0ৌ\0Ꮔ\0Ᏸ" + "\0ᐜ\0ᑈ\0ᑴ\0ᒠ\0ᓌ\0Ƹ\0ᓸ\0ᔤ" + "\0ᕐ\0ᕼ\0ᖨ\0ᗔ\0ᘀ\0ᘬ\0Ƹ\0ᙘ" + "\0ᚄ\0ᚰ\0ᛜ\0ᜈ\0᜴\0ᝠ\0ឌ\0ី" + "\0៤\0᠐\0ᠼ\0ᡨ\0ᢔ\0ᣀ\0ᣬ\0ᤘ" + "\0᥄\0ᥰ\0ᦜ\0ᧈ\0᧴\0ᨠ\0ᩌ\0᩸" + "\0᪤\0\u1ad0\0Ƹ\0Ƹ\0Ƹ";
     private static int[] ZzUnpackRowMap()
     {
         int[] result = new int[181];
@@ -252,7 +252,7 @@ internal class WikipediaTokenizerImpl
     /// ZZ_ATTRIBUTE[aState] contains the attributes of state {@code aState}
     /// </summary>
     private static readonly int[] ZZ_ATTRIBUTE = ZzUnpackAttribute();
-    private static readonly string ZZ_ATTRIBUTE_PACKED_0 = "\n\0\u0001\t\b\u0001\u0001\t\u0001\u0001\u0001\t\u0005\u0001\u0001\t" + "\u0003\u0001\u0001\t\v\u0001\u0001\t\u0005\u0001\u0002\t\a\0\u0001\t" + "\u0006\0\u0002\u0001\u0002\0\u0002\t\u0001\u0001\u0001\0\u0002\u0001\u0001\t" + "\u0001\0\u0001\u0001\u0001\0\n\u0001\u0004\0\u0004\u0001\u0002\0\u0005\u0001" + "\u0003\0\u0004\u0001\u0001\t\u0003\0\u0001\u0001\u0001\t\n\0\u0002\u0001" + "\u0003\0\u0003\u0001\u0004\0\u0001\u0001\u0001\0\u0001\t\u0002\u0001\u0003\0" + "\u0001\u0001\u0002\0\u0001\t\u0018\0\u0001\u0001\u0002\0\u0003\t";
+    private const string ZZ_ATTRIBUTE_PACKED_0 = "\n\0\u0001\t\b\u0001\u0001\t\u0001\u0001\u0001\t\u0005\u0001\u0001\t" + "\u0003\u0001\u0001\t\v\u0001\u0001\t\u0005\u0001\u0002\t\a\0\u0001\t" + "\u0006\0\u0002\u0001\u0002\0\u0002\t\u0001\u0001\u0001\0\u0002\u0001\u0001\t" + "\u0001\0\u0001\u0001\u0001\0\n\u0001\u0004\0\u0004\u0001\u0002\0\u0005\u0001" + "\u0003\0\u0004\u0001\u0001\t\u0003\0\u0001\u0001\u0001\t\n\0\u0002\u0001" + "\u0003\0\u0003\u0001\u0004\0\u0001\u0001\u0001\0\u0001\t\u0002\u0001\u0003\0" + "\u0001\u0001\u0002\0\u0001\t\u0018\0\u0001\u0001\u0002\0\u0003\t";
     private static int[] ZzUnpackAttribute()
     {
         int[] result = new int[181];
@@ -487,7 +487,8 @@ internal class WikipediaTokenizerImpl
         /* not supposed to occur according to specification of java.io.Reader */
         if (numRead == 0)
         {
-            throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+            return true;
+            //throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
         }
 
         if (numRead > 0)

@@ -70,6 +70,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
         internal readonly SpanWeight matchWeight;
         public SpanPositionCheckWeight(SpanPositionCheckQuery pclass, SpanWeight matchWeight, IndexSearcher searcher, IDictionary<Term, TermStates> terms, float boost) : base(pclass, searcher, terms, boost)
         {
+            this.pclass = pclass;
             this.matchWeight = matchWeight;
         }
 
@@ -149,5 +150,8 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
         return ClassHash() ^ match.GetHashCode();
     }
 
-    public abstract object Clone();
+    public object Clone()
+    {
+        return this.MemberwiseClone();
+    }
 }

@@ -54,7 +54,7 @@ public class PayloadMatcherFactory
         }
 
         // otherwise, we need to pay attention to the payload type and operation
-        IDictionary<MatchOperation, PayloadMatcher> opMap = payloadCheckerOpTypeMap[payloadType];
+        IDictionary<MatchOperation, PayloadMatcher>? opMap = payloadCheckerOpTypeMap.GetValueOrDefaultNullable(payloadType);
         if (opMap != null)
         {
             return opMap[op];

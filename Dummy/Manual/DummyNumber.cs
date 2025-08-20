@@ -115,4 +115,17 @@ public class DummyNumber: IComparable<DummyNumber>
     {
         return b.GetType();
     }
+
+    public override string ToString()
+    {
+        if (b is float f)
+        {
+            return f.ToString("f1");
+        }
+        if (b is double d)
+        {
+            return d.ToString("f1");
+        }
+        return b.ToString();
+    }
 }

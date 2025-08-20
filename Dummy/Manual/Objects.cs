@@ -46,7 +46,29 @@ public class Objects
 
     public static bool Equals(object l, object r)
     {
-        throw new NotImplementedException();
+        if (l is null && r is null)
+            return true;
+        if (l is null || r is null)
+            return false;
+        return l.Equals(r);
+    }
+    public static bool Equals<T>(IComparable<T> a,T  b)
+        where T: class
+    {
+        if (a is null && b is null)
+            return true;
+        if (a is null || b is null)
+            return false;
+        return a.CompareTo(b) == 0;
+    }
+    public static bool Equals<T>(IList<T> a, IList<T> b)
+        where T : class
+    {
+        if (a is null && b is null)
+            return true;
+        if (a is null || b is null)
+            return false;
+        return Enumerable.SequenceEqual(a, b);
     }
     public static int GetHashCode(object l)
     {

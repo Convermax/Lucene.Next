@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Hunspell;
-public class TestHunspell : LuceneTestCase
+public class TestHunspell : StemmerTestBase /* LuceneTestCase */
 {
     public virtual void TestCheckCanceled()
     {

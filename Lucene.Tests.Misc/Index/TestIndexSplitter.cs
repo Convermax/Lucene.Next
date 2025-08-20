@@ -32,8 +32,8 @@ public class TestIndexSplitter : LuceneTestCase
 {
     public virtual void Test()
     {
-        System.IO.DirectoryInfo dir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
-        System.IO.DirectoryInfo destDir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
+        System.IO.FileSystemInfo dir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
+        System.IO.FileSystemInfo destDir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
         Lucene.Store.Directory fsDir = NewFSDirectory(dir);
         // IndexSplitter.split makes its own commit directly with SIPC/SegmentInfos,
         // so the unreferenced files are expected.
@@ -81,7 +81,7 @@ public class TestIndexSplitter : LuceneTestCase
         r.Dispose();
         fsDirDest.Dispose();
         // now test cmdline
-        System.IO.DirectoryInfo destDir2 = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
+        System.IO.FileSystemInfo destDir2 = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
         IndexSplitter.Main(new string[] { dir.ToAbsolutePath().ToString(), destDir2.ToAbsolutePath().ToString(), splitSegName });
         Lucene.Store.Directory fsDirDest2 = NewFSDirectory(destDir2);
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(fsDirDest2);

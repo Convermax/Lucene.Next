@@ -431,7 +431,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         for (int synIDX = 0; synIDX < numSyn; synIDX++)
         {
             string synIn = GetRandomString('a', alphabetSize, TestUtil.NextInt(Random(), 1, 5)).Trim();
-            OneSyn s = synMap[synIn];
+            OneSyn? s = synMap.GetValueOrDefaultNullable(synIn);
             if (s == null)
             {
                 s = new OneSyn();

@@ -124,7 +124,7 @@ public sealed class SpanOrQuery : SpanQuery
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && clauses.Equals(((SpanOrQuery)(other)).clauses);
+        return SameClassAs(other) && Enumerable.SequenceEqual(clauses, ((SpanOrQuery)(other)).clauses);
     }
 
     public override int GetHashCode()

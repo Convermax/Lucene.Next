@@ -478,6 +478,6 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
     public object Clone()
     {
-        throw new NotImplementedException();
+        return this.MemberwiseClone();
     }
 }

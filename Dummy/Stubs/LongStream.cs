@@ -89,44 +89,42 @@ public class LongStream
 
     public LongSummaryStatistics SummaryStatistics()
     {
-        throw new NotImplementedException();
+        long min = long.MaxValue, max = long.MinValue, count = 0, sum = 0;
+        foreach(long i in enumerable)
+        {
+            count++;
+            max = Math.Max(i, max);
+            min = Math.Min(i, min);
+
+            sum += i;
+        }
+
+        return new LongSummaryStatistics
+        {
+            Average = ((double)sum) / count,
+            Max = max,
+            Min = min,
+            Count = count,
+            Sum = sum
+        };
     }
 
     public int Count()
     {
-        throw new NotImplementedException();
+        return enumerable.Count();
     }
 
     public DoubleStream MapToDouble(Func<long, double> value)
     {
-        throw new NotImplementedException();
+        return new DoubleStream(enumerable.Select(value));
     }
 }
 
 public class LongSummaryStatistics
 {
-    public IComparable<double> GetAverage()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<object> GetCount()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<long> GetMax()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<long> GetMin()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<long> GetSum()
-    {
-        throw new NotImplementedException();
-    }
+    public double Average { get; internal set; }
+    public long Max { get; internal set; }
+    public long Min { get; internal set; }
+    public long Count { get; internal set; }
+    public long Sum { get; internal set; }
 }

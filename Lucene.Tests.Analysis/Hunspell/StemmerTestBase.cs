@@ -32,24 +32,26 @@ public abstract class StemmerTestBase : LuceneTestCase
         stemmer = null;
     }
 
-    internal static void Init(string affix, string dictionary)
+    internal void Init(string affix, string dictionary)
     {
         Init(false, affix, dictionary);
     }
 
-    internal static void Init(bool ignoreCase, string affix, params string[] dictionaries)
+    internal void Init(bool ignoreCase, string affix, params string[] dictionaries)
     {
         stemmer = new Stemmer(LoadDictionary(ignoreCase, affix, dictionaries));
     }
 
-    internal static Dictionary LoadDictionary(bool ignoreCase, string affix, params string[] dictionaries)
+    internal Dictionary LoadDictionary(bool ignoreCase, string affix, params string[] dictionaries)
     {
         if (dictionaries.Length == 0)
         {
             throw new ArgumentException("there must be at least one dictionary");
         }
 
-        System.IO.Stream affixStream = typeof(StemmerTestBase).GetResourceAsStream(affix);
+        var ns = GetType().Namespace.Replace("Lucene.", "Lucene.Tests.") + ".";
+
+        System.IO.Stream affixStream = typeof(StemmerTestBase).GetResourceAsStream(ns + affix);
         if (affixStream == null)
         {
             throw new FileNotFoundException("file not found: " + affix);
@@ -58,7 +60,7 @@ public abstract class StemmerTestBase : LuceneTestCase
         System.IO.Stream[] dictStreams = new System.IO.Stream[dictionaries.Length];
         for (int i = 0; i < dictionaries.Length; i++)
         {
-            dictStreams[i] = typeof(StemmerTestBase).GetResourceAsStream(dictionaries[i]);
+            dictStreams[i] = typeof(StemmerTestBase).GetResourceAsStream(ns + dictionaries[i]);
             if (dictStreams[i] == null)
             {
                 throw new FileNotFoundException("file not found: " + dictStreams[i]);
@@ -68,7 +70,7 @@ public abstract class StemmerTestBase : LuceneTestCase
         return LoadDictionary(ignoreCase, affixStream, dictStreams);
     }
 
-    public static Dictionary LoadDictionary(bool ignoreCase, System.IO.Stream affixStream, params System.IO.Stream[] dictStreams)
+    public Dictionary LoadDictionary(bool ignoreCase, System.IO.Stream affixStream, params System.IO.Stream[] dictStreams)
     {
         try
         {

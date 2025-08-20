@@ -622,7 +622,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         internal readonly int type;
         public WordPart(string text, int startOffset, int endOffset)
         {
-            this.part = text.Substring(startOffset, endOffset);
+            this.part = text.SubstringFromTo(startOffset, endOffset);
             this.startOffset = startOffset;
             this.endOffset = endOffset;
             this.type = ToType(part.CharAt(0));
@@ -1026,7 +1026,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         }
 
         HashSet<string> actual = GetGraphStrings(GetAnalyzer(flags), text);
-        if (actual.Equals(expected) == false)
+        if (actual.SetEquals(expected) == false)
         {
             StringBuilder b = new StringBuilder();
             b.Append("\n\nFAIL: text=");

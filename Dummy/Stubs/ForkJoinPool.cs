@@ -14,12 +14,11 @@ public class ForkJoinPool: Executor
 
     public override void Execute(Runnable work)
     {
-        throw new NotImplementedException();
+        work();
     }
 
     public void Shutdown()
     {
-        throw new NotImplementedException();
     }
 }
 

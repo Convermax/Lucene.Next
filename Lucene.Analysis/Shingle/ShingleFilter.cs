@@ -185,7 +185,7 @@ public sealed class ShingleFilter : TokenFilter
     public void SetOutputUnigrams(bool outputUnigrams)
     {
         this.outputUnigrams = outputUnigrams;
-        gramSize = new CircularSequence();
+        gramSize = new CircularSequence(this);
     }
 
     /// <summary>
@@ -239,7 +239,7 @@ public sealed class ShingleFilter : TokenFilter
         }
 
         this.minShingleSize = minShingleSize;
-        gramSize = new CircularSequence();
+        gramSize = new CircularSequence(this);
     }
 
     /// <summary>
@@ -553,8 +553,9 @@ public sealed class ShingleFilter : TokenFilter
         private int value;
         private int previousValue;
         internal int minValue;
-        public CircularSequence()
+        public CircularSequence(ShingleFilter pclass)
         {
+            this.pclass = pclass;
             minValue = this.pclass.outputUnigrams ? 1 : this.pclass.minShingleSize;
             Reset();
         }

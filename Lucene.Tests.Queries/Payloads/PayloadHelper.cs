@@ -51,15 +51,17 @@ public class PayloadHelper
     public IndexReader reader;
     public sealed class PayloadAnalyzer : Analyzer
     {
-        public PayloadAnalyzer() : base(PER_FIELD_REUSE_STRATEGY)
+        public PayloadAnalyzer(PayloadHelper pclass) : base(PER_FIELD_REUSE_STRATEGY)
         {
+            this.pclass = pclass;
         }
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer result = new MockTokenizer(MockTokenizer.SIMPLE, true);
-            return new TokenStreamComponents(result, new PayloadFilter(result, fieldName));
+            return new TokenStreamComponents(result, new PayloadFilter(pclass, result, fieldName));
         }
+        private readonly PayloadHelper pclass;
     }
 
     public sealed class PayloadFilter : TokenFilter
@@ -67,8 +69,9 @@ public class PayloadHelper
         private readonly string fieldName;
         private int numSeen = 0;
         private readonly PayloadAttribute payloadAtt;
-        public PayloadFilter(TokenStream input, string fieldName) : base(input)
+        public PayloadFilter(PayloadHelper pclass, TokenStream input, string fieldName) : base(input)
         {
+            this.pclass = pclass;
             this.fieldName = fieldName;
             payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         }
@@ -121,7 +124,7 @@ public class PayloadHelper
     public virtual IndexSearcher SetUp(Random random, Similarity similarity, int numDocs)
     {
         Lucene.Store.Directory directory = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
-        PayloadAnalyzer analyzer = new PayloadAnalyzer();
+        PayloadAnalyzer analyzer = new PayloadAnalyzer(this);
         // TODO randomize this
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(analyzer).SetSimilarity(similarity));
         // writer.infoStream = System.out;

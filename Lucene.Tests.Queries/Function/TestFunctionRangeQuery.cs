@@ -40,8 +40,8 @@ public class TestFunctionRangeQuery : FunctionTestSetup
     }
     public override void Dispose()
     {
-        base.Dispose();
         indexReader.Dispose();
+        base.Dispose();
     }
 
     public virtual void TestRangeInt()

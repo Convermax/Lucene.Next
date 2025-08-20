@@ -154,8 +154,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private readonly float[] biases;
         private readonly CloseableThreadLocal<PerThreadState> threadLocal;
         private readonly Lucene.Util.BitSet parents;
-        internal IndexReorderingTask(IntsRef docIDs, float[] biases, CloseableThreadLocal<PerThreadState> threadLocal, Lucene.Util.BitSet parents, TaskExecutor executor, int depth) : base(executor, depth)
+        internal IndexReorderingTask(BPIndexReorderer pclass, IntsRef docIDs, float[] biases, CloseableThreadLocal<PerThreadState> threadLocal, Lucene.Util.BitSet parents, TaskExecutor executor, int depth) : base(executor, depth)
         {
+            this.pclass = pclass;
             this.docIDs = docIDs;
             this.biases = biases;
             this.threadLocal = threadLocal;
@@ -258,8 +259,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
             // It is fine for all tasks to share the same docs / biases array since they all work on
             // different slices of the array at a given point in time.
-            IndexReorderingTask leftTask = new IndexReorderingTask(left, biases, threadLocal, parents, executor, depth + 1);
-            IndexReorderingTask rightTask = new IndexReorderingTask(right, biases, threadLocal, parents, executor, depth + 1);
+            IndexReorderingTask leftTask = new IndexReorderingTask(pclass, left, biases, threadLocal, parents, executor, depth + 1);
+            IndexReorderingTask rightTask = new IndexReorderingTask(pclass, right, biases, threadLocal, parents, executor, depth + 1);
             if (ShouldFork(docIDs.length, docIDs.ints.Length))
             {
                 InvokeAll(leftTask, rightTask);
@@ -911,10 +912,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    private sealed class AnonymousCloseableThreadLocal<T> : CloseableThreadLocal<T>
-        where T : class
+    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<PerThreadState>
     {
-        protected PerThreadState InitialValue()
+        protected override PerThreadState? InitialValue()
         {
             return new PerThreadState(numTerms, forwardIndex.Clone());
         }

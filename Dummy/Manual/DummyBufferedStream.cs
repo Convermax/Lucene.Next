@@ -50,6 +50,27 @@ public class DummyBufferedStream:Stream
     public override int Read(byte[] buffer, int offset, int count)
     {
         throw new NotImplementedException();
+        //if(this.count == 0)
+        //{
+        //    this.count = @out.Read(this.buf, 0, this.buf.Length);
+        //    if (this.count == 0)
+        //        return 0;
+        //    if (this.count < this.buf.Length)
+        //    {
+        //        var newBuf = new byte[this.count];
+        //        Array.Copy(this.buf, newBuf, this.count);
+        //        this.buf = newBuf;
+        //    }
+        //}
+        //var willRead = Math.Min(this.count, count);
+        //Array.Copy(this.buf, this.buf.Length - this.count, buffer, offset, willRead);
+        //var didRead = willRead;
+        //this.count -= willRead;
+        //count -= willRead;
+        //offset += willRead;
+        //if (count > 0)
+        //    didRead += @out.Read(buf, offset, count);
+        //return didRead;
     }
 
     public override long Seek(long offset, SeekOrigin origin)

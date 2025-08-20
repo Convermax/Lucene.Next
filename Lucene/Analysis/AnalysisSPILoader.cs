@@ -164,6 +164,8 @@ public sealed class AnalysisSPILoader<S>
     public static string LookupSPIName(Type service)
     {
         FieldInfo field = service.GetField("NAME");
+        if (field is null)
+            throw new NoSuchFieldException("NAME");
         if (field.IsStatic && field.IsInitOnly && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.FieldType, typeof(string)))
         {
             return ((string)(field.GetValue(null)));

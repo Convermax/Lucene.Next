@@ -142,6 +142,11 @@ public class DummyAssert
     {
         Assert.Equal(a, b);
     }
+    public static void AssertEquals<T>(string message, ISet<T> a, ISet<T> b)
+        where T : struct
+    {
+        Assert.True(a.SetEquals(b), message);
+    }
 
     public static void AssertEquals<T>(string message, ICollection<T> a, ICollection<T> b)
         where T : class

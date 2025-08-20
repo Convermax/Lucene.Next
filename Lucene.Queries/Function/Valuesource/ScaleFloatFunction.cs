@@ -98,7 +98,7 @@ public class ScaleFloatFunction : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        ScaleInfo scaleInfo = (ScaleInfo)(context[this ]);
+        ScaleInfo? scaleInfo = (ScaleInfo?)(context.GetValueOrDefaultNullable(this));
         if (scaleInfo == null)
         {
             scaleInfo = CreateScaleInfo(context, readerContext);

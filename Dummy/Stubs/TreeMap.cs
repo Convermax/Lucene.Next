@@ -15,6 +15,12 @@ public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
 
     public T2 ComputeIfAbsent(T1 key, Func<T1, T2> cb)
     {
-        throw new NotImplementedException();
+        if(TryGetValue(key, out var val))
+        {
+            return val;
+        }
+        val = cb(key);
+        Add(key, val);
+        return val;
     }
 }

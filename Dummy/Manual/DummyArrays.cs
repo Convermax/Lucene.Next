@@ -199,7 +199,7 @@ public class DummyArrays
 
     public static IntStream Stream(int[] buffer, int v1, int v2)
     {
-        throw new NotImplementedException();
+        return new IntStream(buffer.Skip(v1).Take(v2));
     }
 
     public static LongStream Stream(long[] buffer, int v1, int v2)
@@ -218,7 +218,7 @@ public class DummyArrays
 
     public static void Sort<T>(T[] innerTerms, int v, int innerTermCount, IComparer<T> comparer)
     {
-        throw new NotImplementedException();
+        Array.Sort(innerTerms, v, innerTermCount, comparer);
     }
 }
 

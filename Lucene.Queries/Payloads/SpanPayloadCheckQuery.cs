@@ -286,10 +286,10 @@ public class SpanPayloadCheckQuery : SpanQuery
     public override int GetHashCode()
     {
         int result = ClassHash();
-        result = 31 * result + Objects.GetHashCode(match);
-        result = 31 * result + Objects.GetHashCode(payloadToMatch);
-        result = 31 * result + Objects.GetHashCode(operation);
-        result = 31 * result + Objects.GetHashCode(payloadType);
+        result = 31 * result + match.GetHashCode();
+        result = 31 * result + Objects.Hash(payloadToMatch);
+        result = 31 * result + operation.GetHashCode();
+        result = 31 * result + payloadType.GetHashCode();
         return result;
     }
 }

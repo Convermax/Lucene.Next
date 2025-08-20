@@ -83,9 +83,4 @@ public class SpanPositionRangeQuery : SpanPositionCheckQuery
         h = (h * 127) ^ start;
         return h;
     }
-
-    public override object Clone()
-    {
-        throw new NotImplementedException();
-    }
 }

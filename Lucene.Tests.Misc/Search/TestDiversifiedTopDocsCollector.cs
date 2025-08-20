@@ -384,7 +384,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1967")), Occur.SHOULD));
         testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1968")), Occur.SHOULD));
         testQuery.Add(new BooleanClause(new TermQuery(new Term("year", "1969")), Occur.SHOULD));
-        return new DocValueScoreQuery(testQuery.Build(), "weeksAtNumberOne");
+        return new DocValueScoreQuery(this, testQuery.Build(), "weeksAtNumberOne");
     }
 
     public override void SetUp()
@@ -469,8 +469,9 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
     {
         private readonly Query query;
         private readonly string scoreField;
-        internal DocValueScoreQuery(Query query, string scoreField)
+        internal DocValueScoreQuery(TestDiversifiedTopDocsCollector pclass, Query query, string scoreField)
         {
+            this.pclass = pclass;
             this.query = query;
             this.scoreField = scoreField;
         }
@@ -503,7 +504,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
             Query rewritten = query.Rewrite(indexSearcher);
             if (rewritten != query)
             {
-                return new DocValueScoreQuery(rewritten, scoreField);
+                return new DocValueScoreQuery(pclass, rewritten, scoreField);
             }
 
             return base.Rewrite(indexSearcher);

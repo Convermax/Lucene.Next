@@ -110,7 +110,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         Lucene.Index.MergePolicy.MergeSpecification newSpec = new Lucene.Index.MergePolicy.MergeSpecification();
         foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
         {
-            newSpec.Add(new AnonymousLuceneIndexMergePolicyOneMerge(oneMerge, minNumDocs));
+            newSpec.Add(new AnonymousLuceneIndexMergePolicyOneMerge(this, oneMerge, minNumDocs));
         }
 
         return newSpec;
@@ -120,8 +120,9 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     {
         private readonly SetOnce<bool> reordered = new SetOnce<bool>();
 
-        public AnonymousLuceneIndexMergePolicyOneMerge(OneMerge oneMerge, int minNumDocs) : base(oneMerge)
+        public AnonymousLuceneIndexMergePolicyOneMerge(BPReorderingMergePolicy pclass, OneMerge oneMerge, int minNumDocs) : base(oneMerge)
         {
+            this.pclass = pclass;
             this.oneMerge = oneMerge;
             this.minNumDocs = minNumDocs;
         }

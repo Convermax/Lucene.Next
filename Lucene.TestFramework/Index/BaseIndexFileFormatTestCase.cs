@@ -153,9 +153,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     }
 
     private Codec savedCodec;
-    public BaseIndexFileFormatTestCase()
+    public BaseIndexFileFormatTestCase(ITestOutputHelper? helper = default): base(helper)
     {
-        SetUp();
         // set the default codec, so adding test cases to this isn't fragile
         savedCodec = Codec.GetDefault();
         Codec.SetDefault(GetCodec());

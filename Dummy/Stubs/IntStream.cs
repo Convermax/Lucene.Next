@@ -76,9 +76,12 @@ public class IntStream:IEnumerable<int>
     {
         throw new NotImplementedException();
     }
-    public Optional<int> Min()
+    public OptionalInt Min()
     {
-        throw new NotImplementedException();
+        var list = enumerable.ToList();
+        return list.Count == 0
+            ? new OptionalInt(null)
+            : new OptionalInt(list.Min());
     }
     public Optional<int> Max()
     {
@@ -92,6 +95,6 @@ public class IntStream:IEnumerable<int>
 
     public bool NoneMatch(Func<int, bool> value)
     {
-        throw new NotImplementedException();
+        return !enumerable.Any(value);
     }
 }

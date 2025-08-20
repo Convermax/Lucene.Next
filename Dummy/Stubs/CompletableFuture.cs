@@ -15,8 +15,8 @@ public class CompletableFuture<T1>:Future<T1>
     {
         //TODO: this is silly
         var task = Task.WhenAll(completableFutures.Select(f => f.tcs.Task));
-        var res =  new CompletableFuture<DummyVoid>(new DummyVoid());
-        task.ContinueWith(task =>
+        var res =  new CompletableFuture<DummyVoid>();
+        var resTask = task.ContinueWith(task =>
         {
             if (task.IsCanceled)
                 res.tcs.SetCanceled();
@@ -25,7 +25,7 @@ public class CompletableFuture<T1>:Future<T1>
             else
                 res.tcs.SetResult(new DummyVoid());
         });
-        task.Start();
+        //task.Start();
         return res;
     }
 

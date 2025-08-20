@@ -35,6 +35,16 @@ public static class StringUtils
         var regex = new Regex(val);
         return regex.Replace(str, repl, 1);
     }
+    public static string[] SplitRegex(this string str, string val)
+    {
+        var regex = new Regex(val);
+        return regex.Split(str);
+    }
+
+    public static void AppendFromTo(this StringBuilder sb, string val, int start, int end)
+    {
+        sb.Append(val, start, end - start);
+    }
     public static bool IsEmpty(this string list)
     {
         return list.Length == 0;
@@ -77,11 +87,11 @@ public static class StringUtils
     }
     public static string Strip(this string str)
     {
-        throw new NotImplementedException();
+        return str.Trim();
     }
     public static bool IsBlank(this string str)
     {
-        throw new NotImplementedException();
+        return string.IsNullOrWhiteSpace(str);
     }
     public static ICharSequence SubSequence(this string str, int start, int end)
     {

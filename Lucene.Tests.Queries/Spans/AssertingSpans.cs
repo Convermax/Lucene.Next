@@ -235,15 +235,16 @@ internal class AssertingSpans : Spans
             return null;
         }
 
-        return new AssertingTwoPhaseView(iterator);
+        return new AssertingTwoPhaseView(this, iterator);
     }
 
     internal class AssertingTwoPhaseView : TwoPhaseIterator
     {
         internal readonly TwoPhaseIterator @in;
         internal int lastDoc = -1;
-        internal AssertingTwoPhaseView(TwoPhaseIterator iterator) : base(new AssertingDISI(iterator.Approximation()))
+        internal AssertingTwoPhaseView(AssertingSpans pclass, TwoPhaseIterator iterator) : base(new AssertingDISI(pclass, iterator.Approximation()))
         {
+            this.pclass = pclass;
             this.@in = iterator;
         }
 
@@ -296,7 +297,7 @@ internal class AssertingSpans : Spans
 
         public override int DocID()
         {
-            if (!(@in.DocID() == this.DocID()))
+            if (!(@in.DocID() == pclass.DocID()))
                 Debug.Fail("@in.DocID()==this.DocID()");
             return @in.DocID();
         }

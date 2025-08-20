@@ -19,6 +19,8 @@ public class ServiceLoader
                 continue;
             foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
             {
+                if (type.IsNested)
+                    continue;
                 yield return type;
             }
         }

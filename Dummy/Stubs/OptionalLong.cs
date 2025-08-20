@@ -1,13 +1,10 @@
 
 namespace J2N;
-public class OptionalLong
+public class OptionalLong: OptionalOfStruct<long>
 {
-    private long? v;
 
-
-    public OptionalLong(long? v)
+    public OptionalLong(long? v): base(v)
     {
-        this.v = v;
     }
 
     public static OptionalLong Empty()
@@ -19,8 +16,20 @@ public class OptionalLong
     {
         throw new NotImplementedException();
     }
+}
+public abstract class OptionalOfStruct<T>
+    where T: struct
+{
+    private T? v;
 
-    public long GetAsLong()
+
+    public OptionalOfStruct(T? v)
+    {
+        this.v = v;
+    }
+
+
+    public T GetAsLong()
     {
         if (v is null)
             throw new NoSuchElementException();
@@ -32,17 +41,17 @@ public class OptionalLong
         return v.HasValue;
     }
 
-    public long OrElse(long maxValue)
+    public T OrElse(T maxValue)
     {
-        return v is long lv ? lv : maxValue;
+        return v is T lv ? lv : maxValue;
     }
 
-    public long OrElseGet(Func<long> value)
+    public T OrElseGet(Func<T> value)
     {
-        return v.HasValue ? v.Value: value();
+        return v.HasValue ? v.Value : value();
     }
-    public long OrElseThrow()
+    public T OrElseThrow()
     {
-        throw new NotImplementedException();
+        return v.HasValue ? v.Value : throw new InvalidOperationException();
     }
 }

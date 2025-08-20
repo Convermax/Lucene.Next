@@ -165,9 +165,9 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 
     public bool HasValue => throw new NotImplementedException();
 
-    int ICharSequence.Length => throw new NotImplementedException();
+    int ICharSequence.Length => Length();
 
-    public char this[int index] => throw new NotImplementedException();
+    public char this[int index] => CharAt(index);
 
     /// <summary>
     /// </summary>

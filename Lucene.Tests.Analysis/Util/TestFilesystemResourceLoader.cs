@@ -50,7 +50,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
 
     public virtual void TestBaseDir()
     {
-        System.IO.DirectoryInfo @base = CreateTempDir("fsResourceLoaderBase");
+        System.IO.FileSystemInfo @base = CreateTempDir("fsResourceLoaderBase");
         TextWriter os = Files.NewBufferedWriter(@base.Resolve("template.txt"), Encoding.UTF8);
         try
         {

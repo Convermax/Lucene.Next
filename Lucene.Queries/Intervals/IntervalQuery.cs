@@ -114,8 +114,9 @@ public sealed class IntervalQuery : Query
     private class IntervalWeight : Weight
     {
         internal readonly float boost;
-        public IntervalWeight(Query query, float boost) : base(query)
+        public IntervalWeight(IntervalQuery pclass, float boost) : base(pclass)
         {
+            this.pclass = pclass;
             this.boost = boost;
         }
 
@@ -128,7 +129,7 @@ public sealed class IntervalQuery : Query
                 if (newDoc == doc)
                 {
                     float freq = scorer.Freq();
-                    return this.pclass.scoreFunction.Explain(this.ToString(), boost, freq);
+                    return this.pclass.scoreFunction.Explain(pclass.ToString(), boost, freq);
                 }
             }
 

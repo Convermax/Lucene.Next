@@ -33,14 +33,15 @@ public abstract class ValueSourceScorer : Scorer
     {
         this.values = values;
         DocIdSetIterator approximation = DocIdSetIterator.All(readerContext.Reader().MaxDoc()); // no approximation!
-        this.twoPhaseIterator = new AnonymousTwoPhaseIterator(approximation);
+        this.twoPhaseIterator = new AnonymousTwoPhaseIterator(this, approximation);
         this.disi = Search.TwoPhaseIterator.AsDocIdSetIterator(twoPhaseIterator);
     }
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
     {
-        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation) : base(approximation)
+        public AnonymousTwoPhaseIterator(ValueSourceScorer pclass, DocIdSetIterator approximation) : base(approximation)
         {
+            this.pclass = pclass;
         }
 
         public override bool Matches()
@@ -50,7 +51,7 @@ public abstract class ValueSourceScorer : Scorer
 
         public override float MatchCost()
         {
-            return this.MatchCost();
+            return pclass.MatchCost();
         }
         private readonly ValueSourceScorer pclass;
     }

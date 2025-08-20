@@ -165,7 +165,7 @@ public class Dictionary
     public Dictionary(System.IO.Stream affix, IList<System.IO.Stream> dictionaries, bool ignoreCase, SortingStrategy sortingStrategy)
     {
         this.ignoreCase = ignoreCase;
-        using (DummyBufferedStream affixStream = new AnonymousSystemIOBufferedStream(affix, MAX_PROLOGUE_SCAN_WINDOW))
+        using (BufferedStream affixStream = new BufferedStream(affix, MAX_PROLOGUE_SCAN_WINDOW))
         {
             // I assume we don't support other BOMs (utf16, etc.)? We trivially could,
             // by adding maybeConsume() with a proper bom... but I don't see hunspell repo to have
@@ -185,9 +185,9 @@ public class Dictionary
              * a large enough chunk of the input and scan through it. The buffered data will
              * be subsequently reused anyway so nothing is wasted.
              */
-            affixStream.Mark(MAX_PROLOGUE_SCAN_WINDOW);
+            var currPos = affixStream.Position;
             byte[] prologue = affixStream.ReadNBytes(MAX_PROLOGUE_SCAN_WINDOW - 1);
-            affixStream.Reset();
+            affixStream.Position = currPos;
             ReadConfig(new System.IO.MemoryStream(prologue), streamCharset);
             // pass 2: parse affixes
             FlagEnumerator flagEnumerator = new FlagEnumerator();
@@ -312,7 +312,7 @@ public class Dictionary
             line = line.Trim();
             if (line.IsEmpty())
                 continue;
-            string firstWord = line.Split("\\s")[0];
+            string firstWord = line.SplitRegex("\\s")[0];
             // TODO: convert to a switch?
             if ("AF".Equals(firstWord))
             {
@@ -428,7 +428,7 @@ public class Dictionary
             }
             else if ("KEY".Equals(firstWord))
             {
-                neighborKeyGroups = SingleArgument(reader, line).Split("\\|");
+                neighborKeyGroups = SingleArgument(reader, line).SplitRegex("\\|");
             }
             else if ("NOSPLITSUGS".Equals(firstWord))
             {
@@ -711,7 +711,7 @@ public class Dictionary
 
     private string[] SplitBySpace(LineNumberReader reader, string line, int minParts, int maxParts)
     {
-        string[] parts = line.Split("\\s+");
+        string[] parts = line.SplitRegex("\\s+");
         if (parts.Length < minParts || parts.Length > maxParts && !parts[maxParts].StartsWith("#"))
         {
             throw new ParseException("Invalid syntax: " + line, reader.GetLineNumber());
@@ -789,7 +789,7 @@ public class Dictionary
     private void ParseAffix(TreeMap<string, IntArrayList> affixes, CharHashSet secondStageFlags, string header, LineNumberReader reader, AffixKind kind, Dictionary<string, int> seenPatterns, Dictionary<string, int> seenStrips, FlagEnumerator flags)
     {
         StringBuilder sb = new StringBuilder();
-        string[] args = header.Split("\\s+");
+        string[] args = header.SplitRegex("\\s+");
         bool crossProduct = args[2].Equals("Y");
         int numLines;
         try
@@ -985,7 +985,7 @@ public class Dictionary
         {
             if (line.IsBlank())
                 continue;
-            string firstWord = line.Split("\\s")[0];
+            string firstWord = line.SplitRegex("\\s")[0];
             if ("SET".Equals(firstWord))
             {
                 decoder = GetDecoder(SingleArgument(reader, line));
@@ -1020,16 +1020,16 @@ public class Dictionary
     /// intact.
     /// </summary>
     /// <returns>{@code true} if the sequence matched and has been consumed.</returns>
-    private static bool MaybeConsume(DummyBufferedStream stream, byte[] bytes)
+    private static bool MaybeConsume(Stream stream, byte[] bytes)
     {
-        stream.Mark(bytes.Length);
+        var currPos = stream.Position;
         foreach (byte b in bytes)
         {
             int nextByte = stream.Read();
             if (nextByte != (b & 0xff))
             {
                 // covers EOF (-1) as well.
-                stream.Reset();
+                stream.Position = currPos;
                 return false;
             }
         }
@@ -1051,7 +1051,7 @@ public class Dictionary
             return Encoding.GetEncoding("ISO-8859-14");
         }
 
-        string canon = CHARSET_ALIASES[encoding];
+        string? canon = CHARSET_ALIASES.GetValueOrDefaultNullable(encoding);
         if (canon != null)
         {
             encoding = canon;
@@ -1075,7 +1075,7 @@ public class Dictionary
     ///     definition</returns>
     internal static FlagParsingStrategy GetFlagParsingStrategy(string flagLine, Encoding charset)
     {
-        string[] parts = flagLine.Split("\\s+");
+        string[] parts = flagLine.SplitRegex("\\s+");
         if (parts.Length != 2)
         {
             throw new ArgumentException("Illegal FLAG specification: " + flagLine);
@@ -1268,7 +1268,7 @@ public class Dictionary
 
         reuse.Append(FLAG_SEPARATOR);
         reuse.Append(HIDDEN_FLAG);
-        reuse.Append(afterSep, afterSep.CharAt(0) == FLAG_SEPARATOR ? 1 : 0, afterSep.Length);
+        reuse.AppendFromTo(afterSep, afterSep.CharAt(0) == FLAG_SEPARATOR ? 1 : 0, afterSep.Length);
         acc.AddEntry(reuse.ToString());
     }
 
@@ -1318,7 +1318,7 @@ public class Dictionary
             {
                 end = line.IndexOf(MORPH_SEPARATOR);
                 bool hidden = line.CharAt(flagSep + 1) == HIDDEN_FLAG;
-                string flagPart = line.Substring(flagSep + (hidden ? 2 : 1), end).Strip();
+                string flagPart = line.SubstringFromTo(flagSep + (hidden ? 2 : 1), end).Strip();
                 if (aliasCount > 0 && !flagPart.IsEmpty())
                 {
                     flagPart = GetAliasValue(int.Parse(flagPart));
@@ -1331,7 +1331,7 @@ public class Dictionary
                     wordForm[wordForm.Length - 1] = HIDDEN_FLAG;
                 }
 
-                entry = line.Substring(0, flagSep);
+                entry = line.SubstringFromTo(0, flagSep);
             }
 
             if (entry.IsEmpty())
@@ -1517,7 +1517,7 @@ public class Dictionary
 
     private void ParseAlias(string line)
     {
-        string[] ruleArgs = line.Split("\\s+");
+        string[] ruleArgs = line.SplitRegex("\\s+");
         if (aliases == null)
         {
             // first line should be the aliases count

@@ -198,7 +198,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
                         {
                             // iterator beyond the current doc - advance lead and continue to the new highest doc.
                             doc = lead1.Advance(next);
-                            continue;
+                            goto advanceHead;
                         }
                     }
                 }

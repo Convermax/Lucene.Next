@@ -110,7 +110,7 @@ public class Matcher
 
     public void Reset(StringBuilder str)
     {
-        throw new NotImplementedException();
+        val = str.ToString();
     }
 
     public int Start(int v)

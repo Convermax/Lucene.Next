@@ -104,12 +104,12 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     // used for iterating word delimiter breaks
     private readonly WordDelimiterIterator iterator;
     // used for concatenating runs of similar typed subwords (word,number)
-    private readonly WordDelimiterConcatenation concat = new WordDelimiterConcatenation();
+    private readonly WordDelimiterConcatenation concat;
     private readonly bool adjustInternalOffsets;
     // number of subwords last output by concat.
     private int lastConcatCount;
     // used for catenate all
-    private readonly WordDelimiterConcatenation concatAll = new WordDelimiterConcatenation();
+    private readonly WordDelimiterConcatenation concatAll;
     // used for accumulating position increment gaps so that we preserve incoming holes:
     private int accumPosInc;
     private char[] savedTermBuffer = new char[16];
@@ -130,6 +130,8 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     /// <param name = "protWords">If not null is the set of tokens to protect from being delimited</param>
     public WordDelimiterGraphFilter(TokenStream @in, bool adjustInternalOffsets, byte[] charTypeTable, int configurationFlags, CharArraySet protWords) : base(@in)
     {
+        concat = new WordDelimiterConcatenation(this);
+        concatAll = new WordDelimiterConcatenation(this);
         termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
@@ -144,6 +146,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         this.protWords = protWords;
         this.iterator = new WordDelimiterIterator(charTypeTable, Has(SPLIT_ON_CASE_CHANGE), Has(SPLIT_ON_NUMERICS), Has(STEM_ENGLISH_POSSESSIVE));
         this.adjustInternalOffsets = adjustInternalOffsets;
+        sorter = new PositionSorter(this);
     }
 
     /// <summary>
@@ -406,9 +409,13 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         }
 
         private readonly WordDelimiterGraphFilter pclass;
+        public PositionSorter(WordDelimiterGraphFilter pclass)
+        {
+            this.pclass = pclass;
+        }
     }
 
-    internal readonly PositionSorter sorter = new PositionSorter();
+    internal readonly PositionSorter sorter ;
     /// <summary>
     /// startPos, endPos -> graph start/end position startPart, endPart -> slice of the original term
     /// for this part
@@ -599,6 +606,10 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         }
 
         private readonly WordDelimiterGraphFilter pclass;
+        public WordDelimiterConcatenation(WordDelimiterGraphFilter pclass)
+        {
+            this.pclass = pclass;
+        }
     }
 
     /// <summary>
@@ -695,7 +706,7 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
         return b.ToString();
     }
 
-    public string ToString()
+    public override string ToString()
     {
         StringBuilder b = new StringBuilder();
         b.Append("WordDelimiterGraphFilter(flags=");

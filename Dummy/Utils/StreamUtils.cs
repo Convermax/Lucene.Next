@@ -75,6 +75,12 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static byte[] ReadNBytes(this Stream stream, int count)
+    {
+        var res = new byte[count];
+        stream.Read(res, 0 , count);
+        return res;
+    }
     public static bool MarkSupported(this Stream stream)
     {
         throw new NotImplementedException();
@@ -115,7 +121,7 @@ public static class StreamUtils
     }
     public static int Read(this Stream stream)
     {
-        throw new NotImplementedException();
+        return stream.ReadByte();
     }
     public static int Available(this Stream stream)
     {
@@ -130,8 +136,8 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
-    public static long TransferTo(this TextReader src, TextWriter dst)
+    public static void TransferTo(this TextReader src, TextWriter dst)
     {
-        throw new NotImplementedException();
+        dst.Write(src.ReadToEnd());
     }
 }

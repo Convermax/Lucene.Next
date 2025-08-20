@@ -228,7 +228,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         bool doFinalCapture = false;
         int lookaheadUpto = lookaheadNextRead;
         matchStartOffset = -1;
-        byToken:
+        //byToken:
             while (true)
             {
                 // System.out.println("  cycle lookaheadUpto=" + lookaheadUpto + " maxPos=" +
@@ -292,7 +292,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                     int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
                     if (fst.FindTargetArc(ignoreCase ? Character.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
                     {
-                        break;
+                        goto byTokenEnd;
                     }
 
                     // Accum the output
@@ -332,6 +332,8 @@ public sealed class SynonymGraphFilter : TokenFilter
                     }
                 }
             }
+
+    byTokenEnd:
 
         if (doFinalCapture && liveToken && finished == false)
         {

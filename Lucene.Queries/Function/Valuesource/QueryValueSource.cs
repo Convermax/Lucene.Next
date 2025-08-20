@@ -100,7 +100,7 @@ internal class QueryDocValues : FloatDocValues
         this.defVal = vs.defVal;
         this.q = vs.q;
         this.fcontext = fcontext;
-        Weight w = fcontext == null ? null : (Weight)(fcontext[vs]);
+        Weight? w = fcontext == null ? null : (Weight?)(fcontext.GetValueOrDefaultNullable(vs));
         if (w == null)
         {
             IndexSearcher weightSearcher;

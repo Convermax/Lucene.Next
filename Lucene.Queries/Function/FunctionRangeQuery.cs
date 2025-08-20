@@ -121,11 +121,11 @@ public class FunctionRangeQuery : Query
             if (scorer.Matches(doc))
             {
                 scorer.GetEnumerator().Advance(doc);
-                return Explanation.Match(scorer.Score(), this.ToString(), functionValues.Explain(doc));
+                return Explanation.Match(scorer.Score(), pclass.ToString(), functionValues.Explain(doc));
             }
             else
             {
-                return Explanation.NoMatch(this.ToString(), functionValues.Explain(doc));
+                return Explanation.NoMatch(pclass.ToString(), functionValues.Explain(doc));
             }
         }
 

@@ -101,6 +101,7 @@ public class SpanTermQuery : SpanQuery
         internal readonly TermStates termStates;
         public SpanTermWeight(SpanTermQuery pclass, TermStates termStates, IndexSearcher searcher, IDictionary<Term, TermStates> terms, float boost) : base(pclass, searcher, terms, boost)
         {
+            this.pclass = pclass;
             this.termStates = termStates;
             if (!(termStates != null))
                 Debug.Fail("TermStates must not be null");

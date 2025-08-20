@@ -305,7 +305,7 @@ public abstract class ValueSource
 
         public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
         {
-            Scorable scorer = (Scorable)(context["scorer"]);
+            Scorable? scorer = (Scorable?)(context.GetValueOrDefaultNullable("scorer"));
             DoubleValues scores = scorer == null ? null : DoubleValuesSource.FromScorer(scorer);
             IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
             DoubleValues inner;
@@ -416,7 +416,7 @@ public abstract class ValueSource
         {
             Dictionary<object, object> context = NewContext(searcher);
             this.pclass.CreateWeight(context, searcher);
-            return new SortField(GetField(), new ValueSourceComparatorSource(context), GetReverse());
+            return new SortField(GetField(), new ValueSourceComparatorSource(pclass, context), GetReverse());
         }
 
         private readonly ValueSource pclass;
@@ -425,15 +425,17 @@ public abstract class ValueSource
     internal class ValueSourceComparatorSource : FieldComparatorSource
     {
         private readonly Dictionary<object, object> context;
-        public ValueSourceComparatorSource(Dictionary<object, object> context)
+        public ValueSourceComparatorSource(ValueSource pclass, Dictionary<object, object> context)
         {
+            this.pclass = pclass;
             this.context = context;
         }
 
         public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
-            return new ValueSourceComparator(context, numHits);
+            return new ValueSourceComparator(pclass, context, numHits);
         }
+        private readonly ValueSource pclass;
     }
 
     /// <summary>
@@ -448,8 +450,9 @@ public abstract class ValueSource
         private double bottom;
         private readonly Dictionary<object, object> fcontext;
         private double topValue;
-        internal ValueSourceComparator(Dictionary<object, object> fcontext, int numHits)
+        internal ValueSourceComparator(ValueSource pclass, Dictionary<object, object> fcontext, int numHits)
         {
+            this.pclass = pclass;
             this.fcontext = fcontext;
             values = new double[numHits];
         }

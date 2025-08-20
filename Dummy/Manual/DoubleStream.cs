@@ -30,43 +30,42 @@ public class DoubleStream
 
     public DoubleSummaryStatistics SummaryStatistics()
     {
-        throw new NotImplementedException();
+        double min = double.MaxValue, max = double.MinValue, sum = 0;
+        long count = 0;
+        foreach (long i in enumerable)
+        {
+            count++;
+            max = Math.Max(i, max);
+            min = Math.Min(i, min);
+
+            sum += i;
+        }
+
+        return new DoubleSummaryStatistics
+        {
+            Average = ((double)sum) / count,
+            Max = max,
+            Min = min,
+            Count = count,
+            Sum = sum
+        };
     }
 
     public int Count()
     {
-        throw new NotImplementedException();
+        return enumerable.Count();
     }
 
     public DoubleStream Map(Func<double, double> value)
     {
-        throw new NotImplementedException();
+        return new DoubleStream(enumerable.Select(value));
     }
 }
 public class DoubleSummaryStatistics
 {
-    public IComparable<double> GetAverage()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<object> GetCount()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<double> GetMax()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<double> GetMin()
-    {
-        throw new NotImplementedException();
-    }
-
-    public IComparable<double> GetSum()
-    {
-        throw new NotImplementedException();
-    }
+    public double Average { get; internal set; }
+    public double Max { get; internal set; }
+    public double Min { get; internal set; }
+    public long Count { get; internal set; }
+    public double Sum { get; internal set; }
 }

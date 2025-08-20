@@ -417,7 +417,8 @@ internal class ClassicTokenizerImpl
         /* not supposed to occur according to specification of java.io.Reader */
         if (numRead == 0)
         {
-            throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+            return true;
+            //throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
         }
 
         if (numRead > 0)

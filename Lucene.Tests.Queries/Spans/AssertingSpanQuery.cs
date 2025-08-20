@@ -79,7 +79,7 @@ public class AssertingSpanQuery : SpanQuery
 
     private bool EqualsTo(AssertingSpanQuery other)
     {
-        return Objects.Equals(@in, other.@in);
+        return @in.Equals(other.@in);
     }
 
     public override int GetHashCode()

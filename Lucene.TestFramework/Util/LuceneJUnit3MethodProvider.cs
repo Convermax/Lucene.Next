@@ -99,10 +99,11 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
         foreach (var method in testClass.Methods)
         {
             var testMethod = new XunitTestMethod(testClass, method, []);
-            var knownFactAttr = testMethod.FactAttributes.SingleOrDefault() ?? baseAttr ?? defaultFactAttribute;
+            var methodFactAttr = testMethod.FactAttributes.SingleOrDefault();
+            var knownFactAttr = methodFactAttr ?? baseAttr ?? defaultFactAttribute;
             try
             {
-                bool isTest = IsTestMethod(testMethod);
+                bool isTest = methodFactAttr is null ? IsTestMethod(testMethod) : true;
 
                 if (!isTest)
                     continue;

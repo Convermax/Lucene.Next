@@ -191,7 +191,7 @@ public class SynonymMap
             {
             }
 
-            MapEntry e = workingSet[input];
+            MapEntry? e = workingSet.GetValueOrDefaultNullable(input);
             if (e == null)
             {
                 e = new MapEntry();

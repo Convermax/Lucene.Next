@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Util;
 public sealed class FilesystemResourceLoader : ResourceLoader
 {
-    private readonly System.IO.DirectoryInfo baseDirectory;
+    private readonly System.IO.FileSystemInfo baseDirectory;
     private readonly ResourceLoader @delegate;
     /// <summary>
     /// Creates a resource loader that resolves resources against the given base directory. Files not
@@ -34,7 +34,7 @@ public sealed class FilesystemResourceLoader : ResourceLoader
     /// It is recommended to use {@link #FilesystemResourceLoader(Path, Module)} for such use cases as
     /// this would limit to certain modules.
     /// </summary>
-    public FilesystemResourceLoader(System.IO.DirectoryInfo baseDirectory, ClassLoader @delegate) : this(baseDirectory, new ClasspathResourceLoader(@delegate))
+    public FilesystemResourceLoader(System.IO.FileSystemInfo baseDirectory, ClassLoader @delegate) : this(baseDirectory, new ClasspathResourceLoader(@delegate))
     {
     }
 
@@ -45,7 +45,7 @@ public sealed class FilesystemResourceLoader : ResourceLoader
     /// <p>To use this constructor, you must open the module to the {@code org.apache.lucene.core}
     /// module, otherwise resources can't be looked up.
     /// </summary>
-    public FilesystemResourceLoader(System.IO.DirectoryInfo baseDirectory, Module @delegate) : this(baseDirectory, new ModuleResourceLoader(@delegate))
+    public FilesystemResourceLoader(System.IO.FileSystemInfo baseDirectory, Module @delegate) : this(baseDirectory, new ModuleResourceLoader(@delegate))
     {
     }
 
@@ -54,7 +54,7 @@ public sealed class FilesystemResourceLoader : ResourceLoader
     /// found in file system and class lookups are delegated to the given delegate {@link
     /// ResourceLoader}.
     /// </summary>
-    public FilesystemResourceLoader(System.IO.DirectoryInfo baseDirectory, ResourceLoader @delegate)
+    public FilesystemResourceLoader(System.IO.FileSystemInfo baseDirectory, ResourceLoader @delegate)
     {
         if (!Files.IsDirectory(Objects.RequireNonNull(baseDirectory)))
             throw new ArgumentException(baseDirectory + " is not a directory");
