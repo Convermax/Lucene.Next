@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class TopDocsCollector<T> : Collector
+public abstract class TopDocsCollector<T> : Collector, IDocCollectorBase
     where T: ScoreDoc
 {
     /// <summary>
@@ -181,4 +181,11 @@ public abstract class TopDocsCollector<T> : Collector
 
     public abstract Lucene.Search.LeafCollector GetLeafCollector(Lucene.Index.LeafReaderContext context);
     public abstract Lucene.Search.ScoreMode ScoreMode();
+}
+
+public interface IDocCollectorBase
+{
+    int GetTotalHits();
+    TopDocs TopDocs(int start);
+    Lucene.Search.LeafCollector GetLeafCollector(Lucene.Index.LeafReaderContext context);
 }
