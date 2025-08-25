@@ -1,0 +1,214 @@
+using Lucene.Queryparser.Flexible.Core.Parser;
+using static Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Queryparser.Flexible.Core.Nodes;
+public class PathQueryNode : QueryNodeImpl
+{
+    /// <summary>
+    /// Term text with a beginning and end position
+    /// </summary>
+    public class QueryText : ICloneable
+    {
+        internal CharSequence value;
+        /// <summary>
+        /// != null The term's begin position.
+        /// </summary>
+        internal int begin;
+        /// <summary>
+        /// The term's end position.
+        /// </summary>
+        internal int end;
+        /// <summary>
+        /// </summary>
+        /// <param name = "value">- text value</param>
+        /// <param name = "begin">- position in the query string</param>
+        /// <param name = "end">- position in the query string</param>
+        public QueryText(CharSequence value, int begin, int end) : base()
+        {
+            this.value = value;
+            this.begin = begin;
+            this.end = end;
+        }
+
+        public virtual QueryText Clone()
+        {
+            QueryText clone = (QueryText)(base.Clone());
+            clone.value = this.value;
+            clone.begin = this.begin;
+            clone.end = this.end;
+            return clone;
+        }
+
+        /// <summary>
+        /// </summary>
+        /// <returns>the value</returns>
+        public virtual CharSequence GetValue()
+        {
+            return value;
+        }
+
+        /// <summary>
+        /// </summary>
+        /// <returns>the begin</returns>
+        public virtual int GetBegin()
+        {
+            return begin;
+        }
+
+        /// <summary>
+        /// </summary>
+        /// <returns>the end</returns>
+        public virtual int GetEnd()
+        {
+            return end;
+        }
+
+        public override string ToString()
+        {
+            return value + ", " + begin + ", " + end;
+        }
+
+        object System.ICloneable.Clone()
+        {
+            return Clone();
+        }
+    }
+
+    private IList<QueryText> values;
+    /// <summary>
+    /// </summary>
+    /// <param name = "pathElements">- List of QueryText objects</param>
+    public PathQueryNode(IList<QueryText> pathElements)
+    {
+        this.values = pathElements;
+        if (pathElements.Count <= 1)
+        {
+            // this should not happen
+            throw new Exception("PathQuerynode requires more 2 or more path elements.");
+        }
+    }
+
+    /// <summary>
+    /// Returns the a List with all QueryText elements
+    /// </summary>
+    /// <returns>QueryText List size</returns>
+    public virtual IList<QueryText> GetPathElements()
+    {
+        return values;
+    }
+
+    /// <summary>
+    /// Returns the a List with all QueryText elements
+    /// </summary>
+    public virtual void SetPathElements(IList<QueryText> elements)
+    {
+        this.values = elements;
+    }
+
+    /// <summary>
+    /// Returns the a specific QueryText element
+    /// </summary>
+    /// <returns>QueryText List size</returns>
+    public virtual QueryText GetPathElement(int index)
+    {
+        return values[index];
+    }
+
+    /// <summary>
+    /// Returns the CharSequence value of a specific QueryText element
+    /// </summary>
+    /// <returns>the CharSequence for a specific QueryText element</returns>
+    public virtual CharSequence GetFirstPathElement()
+    {
+        return values[0].value;
+    }
+
+    /// <summary>
+    /// Returns a List QueryText element from position startIndex
+    /// </summary>
+    /// <returns>a List QueryText element from position startIndex</returns>
+    public virtual IList<QueryText> GetPathElements(int startIndex)
+    {
+        IList<PathQueryNode.QueryText> rValues = new List();
+        for (int i = startIndex; i < this.values.Count; i++)
+        {
+            try
+            {
+                rValues.Add(this.values[i].Clone());
+            }
+            catch (CloneNotSupportedException e)
+            {
+            }
+        }
+
+        return rValues;
+    }
+
+    private CharSequence GetPathString()
+    {
+        StringBuilder path = new StringBuilder();
+        foreach (QueryText pathelement in values)
+        {
+            path.Append("/").Append(pathelement.value);
+        }
+
+        return path.ToString();
+    }
+
+    public override CharSequence ToQueryString(EscapeQuerySyntax escaper)
+    {
+        StringBuilder path = new StringBuilder();
+        path.Append("/").Append(GetFirstPathElement());
+        foreach (QueryText pathelement in GetPathElements(1))
+        {
+            CharSequence value = escaper.Escape(pathelement.value, Locale.GetDefault(), Type.STRING);
+            path.Append("/\"").Append(value).Append("\"");
+        }
+
+        return path.ToString();
+    }
+
+    public override string ToString()
+    {
+        QueryText text = this.values[0];
+        return "<path start='" + text.begin + "' end='" + text.end + "' path='" + GetPathString() + "'/>";
+    }
+
+    public override QueryNode CloneTree()
+    {
+        PathQueryNode clone = (PathQueryNode)(base.CloneTree());
+        // copy children
+        if (this.values != null)
+        {
+            IList<QueryText> localValues = new List();
+            foreach (QueryText value in this.values)
+            {
+                localValues.Add(value.Clone());
+            }
+
+            clone.values = localValues;
+        }
+
+        return clone;
+    }
+}

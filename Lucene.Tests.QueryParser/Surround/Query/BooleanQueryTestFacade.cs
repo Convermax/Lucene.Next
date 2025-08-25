@@ -1,0 +1,144 @@
+using Lucene.Index;
+using Lucene.Queryparser.Surround.Parser;
+using Lucene.Search;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Queryparser.Surround.Query;
+public class BooleanQueryTestFacade
+{
+    internal string queryText;
+    internal readonly int[] expectedDocNrs;
+    internal SingleFieldTestDb dBase;
+    internal string fieldName;
+    internal DummyAssert testCase;
+    internal BasicQueryFactory qf;
+    internal bool verbose = true;
+    public BooleanQueryTestFacade(string queryText, int[] expectedDocNrs, SingleFieldTestDb dBase, string fieldName, DummyAssert testCase, BasicQueryFactory qf)
+    {
+        this.queryText = queryText;
+        this.expectedDocNrs = expectedDocNrs;
+        this.dBase = dBase;
+        this.fieldName = fieldName;
+        this.testCase = testCase;
+        this.qf = qf;
+    }
+
+    public virtual void SetVerbose(bool verbose)
+    {
+        this.verbose = verbose;
+    }
+
+    internal class TestCollector : SimpleCollector
+    {
+        internal int totalMatched;
+        internal bool[] encountered;
+        private Scorable scorer = null;
+        private int docBase = 0;
+        internal TestCollector()
+        {
+            totalMatched = 0;
+            encountered = new bool[this.pclass.expectedDocNrs.length];
+        }
+
+        public override void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+        }
+
+        protected override void DoSetNextReader(LeafReaderContext context)
+        {
+            docBase = context.docBase;
+        }
+
+        public override void Collect(int docNr)
+        {
+            float score = scorer.Score();
+            docNr += docBase;
+            /* System.out.println(docNr + " '" + dBase.getDocs()[docNr] + "': " + score); */
+            DummyAssert.AssertTrue(this.pclass.queryText + ": positive score", score > 0.0);
+            DummyAssert.AssertTrue(this.pclass.queryText + ": too many hits", totalMatched < this.pclass.expectedDocNrs.length);
+            int i;
+            for (i = 0; i < this.pclass.expectedDocNrs.length; i++)
+            {
+                if ((!encountered[i]) && (this.pclass.expectedDocNrs[i] == docNr))
+                {
+                    encountered[i] = true;
+                    break;
+                }
+            }
+
+            if (i == this.pclass.expectedDocNrs.length)
+            {
+                DummyAssert.AssertTrue(this.pclass.queryText + ": doc nr for hit not expected: " + docNr, false);
+            }
+
+            totalMatched++;
+        }
+
+        public override ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+
+        internal virtual void CheckNrHits()
+        {
+            DummyAssert.AssertEquals(this.pclass.queryText + ": nr of hits", this.pclass.expectedDocNrs.length, totalMatched);
+        }
+
+        private readonly BooleanQueryTestFacade pclass;
+    }
+
+    public virtual void DoTest()
+    {
+        if (verbose)
+        {
+            System.@out.Println();
+            System.@out.Println("Query: " + queryText);
+        }
+
+        SrndQuery lq = QueryParser.Parse(queryText);
+        Query query = lq.MakeLuceneQueryField(fieldName, qf);
+        SetOnce<TestCollector> collector = new SetOnce();
+        using (IndexReader reader = DirectoryReader.Open(dBase.GetDb()))
+        {
+            IndexSearcher searcher = new IndexSearcher(reader);
+            searcher.Search(query, new AnonymousCollectorManager());
+        }
+
+        collector.Get().CheckNrHits();
+    }
+
+    private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
+    {
+        public Collector NewCollector()
+        {
+            collector.Set(new TestCollector());
+            return collector.Get();
+        }
+
+        public DummyVoid Reduce(Collection<Collector> collectors)
+        {
+            return null;
+        }
+    }
+}

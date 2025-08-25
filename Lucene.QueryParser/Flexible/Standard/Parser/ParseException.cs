@@ -1,0 +1,210 @@
+using Lucene.Queryparser.Flexible;
+using Lucene.Queryparser.Flexible.Core;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Queryparser.Flexible.Standard.Parser;
+public class ParseException : QueryNodeParseException
+{
+    /// <summary>
+    /// The version identifier for this Serializable class.
+    /// Increment only if the <i>serialized</i> form of the
+    /// class changes.
+    /// </summary>
+    private static readonly long serialVersionUID = 1L;
+    /// <summary>
+    /// The end of line string for this machine.
+    /// </summary>
+    protected static string EOL = System.GetProperty("line.separator", "\n");
+    /// <summary>
+    /// This constructor is used by the method "generateParseException"
+    /// in the generated parser.  Calling this constructor generates
+    /// a new object of this type with the fields "currentToken",
+    /// "expectedTokenSequences", and "tokenImage" set.
+    /// </summary>
+    public ParseException(Token currentTokenVal, int[][] expectedTokenSequencesVal, string[] tokenImageVal) : base(new MessageImpl(QueryParserMessages.INVALID_SYNTAX, Initialise(currentTokenVal, expectedTokenSequencesVal, tokenImageVal)))
+    {
+        this.currentToken = currentTokenVal;
+        this.expectedTokenSequences = expectedTokenSequencesVal;
+        this.tokenImage = tokenImageVal;
+    }
+
+    public ParseException() : base(new MessageImpl(QueryParserMessages.INVALID_SYNTAX, "Error"))
+    {
+    }
+
+    /// <summary>
+    /// Constructor with message.
+    /// </summary>
+    public ParseException(Message message) : base(message)
+    {
+    }
+
+    /// <summary>
+    /// This is the last token that has been consumed successfully.  If
+    /// this object has been created due to a parse error, the token
+    /// following this token will (therefore) be the first error token.
+    /// </summary>
+    public Token currentToken;
+    /// <summary>
+    /// Each entry in this array is an array of integers.  Each array
+    /// of integers represents a sequence of tokens (by their ordinal
+    /// values) that is expected at this point of the parse.
+    /// </summary>
+    public int[][] expectedTokenSequences;
+    /// <summary>
+    /// This is a reference to the "tokenImage" array of the generated
+    /// parser within which the parse error occurred.  This array is
+    /// defined in the generated ...Constants interface.
+    /// </summary>
+    public string[] tokenImage;
+    /// <summary>
+    /// It uses "currentToken" and "expectedTokenSequences" to generate a parse
+    /// error message and returns it.  If this object has been created
+    /// due to a parse error, and you do not catch it (it gets thrown
+    /// from the parser) the correct error message
+    /// gets displayed.
+    /// </summary>
+    private static string Initialise(Token currentToken, int[][] expectedTokenSequences, string[] tokenImage)
+    {
+        StringBuilder expected = new StringBuilder();
+        int maxSize = 0;
+        for (int i = 0; i < expectedTokenSequences.Length; i++)
+        {
+            if (maxSize < expectedTokenSequences[i].Length)
+            {
+                maxSize = expectedTokenSequences[i].Length;
+            }
+
+            for (int j = 0; j < expectedTokenSequences[i].Length; j++)
+            {
+                expected.Append(tokenImage[expectedTokenSequences[i][j]]).Append(' ');
+            }
+
+            if (expectedTokenSequences[i][expectedTokenSequences[i].Length - 1] != 0)
+            {
+                expected.Append("...");
+            }
+
+            expected.Append(EOL).Append("    ");
+        }
+
+        string retval = "Encountered \"";
+        Token tok = currentToken.next;
+        for (int i = 0; i < maxSize; i++)
+        {
+            if (i != 0)
+                retval += " ";
+            if (tok.kind == 0)
+            {
+                retval += tokenImage[0];
+                break;
+            }
+
+            retval += " " + tokenImage[tok.kind];
+            retval += " \"";
+            retval += Add_escapes(tok.image);
+            retval += " \"";
+            tok = tok.next;
+        }
+
+        if (currentToken.next != null)
+        {
+            retval += "\" at line " + currentToken.next.beginLine + ", column " + currentToken.next.beginColumn;
+        }
+
+        retval += "." + EOL;
+        if (expectedTokenSequences.Length == 0)
+        {
+        }
+        else
+        {
+            if (expectedTokenSequences.Length == 1)
+            {
+                retval += "Was expecting:" + EOL + "    ";
+            }
+            else
+            {
+                retval += "Was expecting one of:" + EOL + "    ";
+            }
+
+            retval += expected.ToString();
+        }
+
+        return retval;
+    }
+
+    /// <summary>
+    /// Used to convert raw characters to their escaped version
+    /// when these raw version cannot be used as part of an ASCII
+    /// string literal.
+    /// </summary>
+    internal static string Add_escapes(string str)
+    {
+        StringBuilder retval = new StringBuilder();
+        char ch;
+        for (int i = 0; i < str.Length(); i++)
+        {
+            switch (str.CharAt(i))
+            {
+                case '\b':
+                    retval.Append("\\b");
+                    continue;
+                case '\t':
+                    retval.Append("\\t");
+                    continue;
+                case '\n':
+                    retval.Append("\\n");
+                    continue;
+                case '\f':
+                    retval.Append("\\f");
+                    continue;
+                case '\r':
+                    retval.Append("\\r");
+                    continue;
+                case '"':
+                    retval.Append("\\\"");
+                    continue;
+                case '\'':
+                    retval.Append("\\'");
+                    continue;
+                case '\\':
+                    retval.Append("\\\\");
+                    continue;
+                default:
+                    if ((ch = str.CharAt(i)) < 0x20 || ch > 0x7e)
+                    {
+                        string s = "0000" + Convert.ToString(ch, 16);
+                        retval.Append("\\u" + s.Substring(s.Length() - 4, s.Length()));
+                    }
+                    else
+                    {
+                        retval.Append(ch);
+                    }
+
+                    continue;
+                    break;
+            }
+        }
+
+        return retval.ToString();
+    }
+}

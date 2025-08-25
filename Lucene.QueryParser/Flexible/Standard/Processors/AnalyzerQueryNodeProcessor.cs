@@ -1,0 +1,377 @@
+using Lucene.Analysis;
+using Lucene.Analysis.Tokenattributes;
+using Lucene.Queryparser.Flexible.Core;
+using Lucene.Queryparser.Flexible.Core.Config;
+using Lucene.Queryparser.Flexible.Core.Nodes;
+using static Lucene.Queryparser.Flexible.Core.Nodes.ModifierQueryNode;
+using Lucene.Queryparser.Flexible.Core.Processors;
+using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Lucene.Queryparser.Flexible.Standard.Nodes;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Queryparser.Flexible.Standard.Processors;
+public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
+{
+    private Analyzer analyzer;
+    private bool positionIncrementsEnabled;
+    private Operator defaultOperator;
+    public AnalyzerQueryNodeProcessor()
+    {
+    }
+
+    public override QueryNode Process(QueryNode queryTree)
+    {
+        Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
+        if (analyzer != null)
+        {
+            this.analyzer = analyzer;
+            this.positionIncrementsEnabled = false;
+            bool positionIncrementsEnabled = GetQueryConfigHandler()[ConfigurationKeys.ENABLE_POSITION_INCREMENTS];
+            Operator defaultOperator = GetQueryConfigHandler()[ConfigurationKeys.DEFAULT_OPERATOR];
+            this.defaultOperator = defaultOperator != null ? defaultOperator : Operator.OR;
+            if (positionIncrementsEnabled != null)
+            {
+                this.positionIncrementsEnabled = positionIncrementsEnabled;
+            }
+
+            if (this.analyzer != null)
+            {
+                return base.Process(queryTree);
+            }
+        }
+
+        return queryTree;
+    }
+
+    protected override QueryNode PostProcessNode(QueryNode node)
+    {
+        if (node is FieldQueryNode && !(node is WildcardQueryNode) && !(node is FuzzyQueryNode) && !(node.GetParent() is RangeQueryNode))
+        {
+            FieldQueryNode fieldNode = ((FieldQueryNode)(node));
+            string text = fieldNode.GetTextAsString();
+            string field = fieldNode.GetFieldAsString();
+            CachingTokenFilter buffer = null;
+            PositionIncrementAttribute posIncrAtt = null;
+            int numTokens = 0;
+            int positionCount = 0;
+            bool severalTokensAtSamePosition = false;
+            try
+            {
+                try
+                {
+                    using (TokenStream source = this.analyzer.TokenStream(field, text))
+                    {
+                        buffer = new CachingTokenFilter(source);
+                        buffer.Reset();
+                        if (buffer.HasAttribute(typeof(PositionIncrementAttribute)))
+                        {
+                            posIncrAtt = buffer.GetAttribute(typeof(PositionIncrementAttribute));
+                        }
+
+                        try
+                        {
+                            while (buffer.IncrementToken())
+                            {
+                                numTokens++;
+                                int positionIncrement = (posIncrAtt != null) ? posIncrAtt.GetPositionIncrement() : 1;
+                                if (positionIncrement != 0)
+                                {
+                                    positionCount += positionIncrement;
+                                }
+                                else
+                                {
+                                    severalTokensAtSamePosition = true;
+                                }
+                            }
+                        }
+                        catch (System.IO.IOException e)
+                        {
+                        }
+
+                        // rewind the buffer stream
+                        // will never through on subsequent reset calls
+                        buffer.Reset();
+                    }
+                }
+                catch (System.IO.IOException e)
+                {
+                    throw new Exception(e);
+                }
+
+                if (!buffer.HasAttribute(typeof(CharTermAttribute)))
+                {
+                    return new NoTokenFoundQueryNode();
+                }
+
+                CharTermAttribute termAtt = buffer.GetAttribute(typeof(CharTermAttribute));
+                if (numTokens == 0)
+                {
+                    return new NoTokenFoundQueryNode();
+                }
+                else if (numTokens == 1)
+                {
+                    string term = null;
+                    try
+                    {
+                        bool hasNext;
+                        hasNext = buffer.IncrementToken();
+                        if (!(hasNext == true))
+                            Debug.Fail("hasNext==true");
+                        term = termAtt.ToString();
+                    }
+                    catch (System.IO.IOException e)
+                    {
+                    }
+
+                    fieldNode.SetText(term);
+                    return fieldNode;
+                }
+                else if (severalTokensAtSamePosition || !(node is QuotedFieldQueryNode))
+                {
+                    if (positionCount == 1 || !(node is QuotedFieldQueryNode))
+                    {
+                        if (positionCount == 1)
+                        {
+                            // simple case: only one position, with synonyms
+                            LinkedList<QueryNode> children = new LinkedList();
+                            for (int i = 0; i < numTokens; i++)
+                            {
+                                string term = null;
+                                try
+                                {
+                                    bool hasNext = buffer.IncrementToken();
+                                    if (!(hasNext == true))
+                                        Debug.Fail("hasNext==true");
+                                    term = termAtt.ToString();
+                                }
+                                catch (System.IO.IOException e)
+                                {
+                                }
+
+                                children.Add(new FieldQueryNode(field, term, -1, -1));
+                            }
+
+                            return new GroupQueryNode(new SynonymQueryNode(children));
+                        }
+                        else
+                        {
+                            // multiple positions
+                            QueryNode q = new BooleanQueryNode(Collections.EmptyList());
+                            QueryNode currentQuery = null;
+                            for (int i = 0; i < numTokens; i++)
+                            {
+                                string term = null;
+                                try
+                                {
+                                    bool hasNext = buffer.IncrementToken();
+                                    if (!(hasNext == true))
+                                        Debug.Fail("hasNext==true");
+                                    term = termAtt.ToString();
+                                }
+                                catch (System.IO.IOException e)
+                                {
+                                }
+
+                                if (posIncrAtt != null && posIncrAtt.GetPositionIncrement() == 0)
+                                {
+                                    if (!(currentQuery is BooleanQueryNode))
+                                    {
+                                        QueryNode t = currentQuery;
+                                        currentQuery = new SynonymQueryNode(Collections.EmptyList());
+                                        ((BooleanQueryNode)(currentQuery)).Add(t);
+                                    }
+
+                                    ((BooleanQueryNode)(currentQuery)).Add(new FieldQueryNode(field, term, -1, -1));
+                                }
+                                else
+                                {
+                                    if (currentQuery != null)
+                                    {
+                                        if (this.defaultOperator == Operator.OR)
+                                        {
+                                            q.Add(currentQuery);
+                                        }
+                                        else
+                                        {
+                                            q.Add(new ModifierQueryNode(currentQuery, Modifier.MOD_REQ));
+                                        }
+                                    }
+
+                                    currentQuery = new FieldQueryNode(field, term, -1, -1);
+                                }
+                            }
+
+                            if (this.defaultOperator == Operator.OR)
+                            {
+                                q.Add(currentQuery);
+                            }
+                            else
+                            {
+                                q.Add(new ModifierQueryNode(currentQuery, Modifier.MOD_REQ));
+                            }
+
+                            if (q is BooleanQueryNode)
+                            {
+                                q = new GroupQueryNode(q);
+                            }
+
+                            return q;
+                        }
+                    }
+                    else
+                    {
+                        // phrase query:
+                        MultiPhraseQueryNode mpq = new MultiPhraseQueryNode();
+                        IList<FieldQueryNode> multiTerms = new List();
+                        int position = -1;
+                        int i = 0;
+                        int termGroupCount = 0;
+                        for (; i < numTokens; i++)
+                        {
+                            string term = null;
+                            int positionIncrement = 1;
+                            try
+                            {
+                                bool hasNext = buffer.IncrementToken();
+                                if (!(hasNext == true))
+                                    Debug.Fail("hasNext==true");
+                                term = termAtt.ToString();
+                                if (posIncrAtt != null)
+                                {
+                                    positionIncrement = posIncrAtt.GetPositionIncrement();
+                                }
+                            }
+                            catch (System.IO.IOException e)
+                            {
+                            }
+
+                            if (positionIncrement > 0 && multiTerms.Count > 0)
+                            {
+                                foreach (FieldQueryNode termNode in multiTerms)
+                                {
+                                    if (this.positionIncrementsEnabled)
+                                    {
+                                        termNode.SetPositionIncrement(position);
+                                    }
+                                    else
+                                    {
+                                        termNode.SetPositionIncrement(termGroupCount);
+                                    }
+
+                                    mpq.Add(termNode);
+                                }
+
+                                // Only increment once for each "group" of
+                                // terms that were in the same position:
+                                termGroupCount++;
+                                multiTerms.Clear();
+                            }
+
+                            position += positionIncrement;
+                            multiTerms.Add(new FieldQueryNode(field, term, -1, -1));
+                        }
+
+                        foreach (FieldQueryNode termNode in multiTerms)
+                        {
+                            if (this.positionIncrementsEnabled)
+                            {
+                                termNode.SetPositionIncrement(position);
+                            }
+                            else
+                            {
+                                termNode.SetPositionIncrement(termGroupCount);
+                            }
+
+                            mpq.Add(termNode);
+                        }
+
+                        return mpq;
+                    }
+                }
+                else
+                {
+                    TokenizedPhraseQueryNode pq = new TokenizedPhraseQueryNode();
+                    int position = -1;
+                    for (int i = 0; i < numTokens; i++)
+                    {
+                        string term = null;
+                        int positionIncrement = 1;
+                        try
+                        {
+                            bool hasNext = buffer.IncrementToken();
+                            if (!(hasNext == true))
+                                Debug.Fail("hasNext==true");
+                            term = termAtt.ToString();
+                            if (posIncrAtt != null)
+                            {
+                                positionIncrement = posIncrAtt.GetPositionIncrement();
+                            }
+                        }
+                        catch (System.IO.IOException e)
+                        {
+                        }
+
+                        FieldQueryNode newFieldNode = new FieldQueryNode(field, term, -1, -1);
+                        if (this.positionIncrementsEnabled)
+                        {
+                            position += positionIncrement;
+                            newFieldNode.SetPositionIncrement(position);
+                        }
+                        else
+                        {
+                            newFieldNode.SetPositionIncrement(i);
+                        }
+
+                        pq.Add(newFieldNode);
+                    }
+
+                    return pq;
+                }
+            }
+            finally
+            {
+                if (buffer != null)
+                {
+                    try
+                    {
+                        buffer.Dispose();
+                    }
+                    catch (System.IO.IOException e)
+                    {
+                    }
+                }
+            }
+        }
+
+        return node;
+    }
+
+    protected override QueryNode PreProcessNode(QueryNode node)
+    {
+        return node;
+    }
+
+    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    {
+        return children;
+    }
+}

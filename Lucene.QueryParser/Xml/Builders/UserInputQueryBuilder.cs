@@ -1,0 +1,87 @@
+using Lucene.Analysis;
+using Lucene.Queryparser.Classic;
+using Lucene.Queryparser.Xml;
+using Lucene.Search;
+using Org.W3c.Dom;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Queryparser.Xml.Builders;
+public class UserInputQueryBuilder : QueryBuilder
+{
+    private QueryParser unSafeParser;
+    private Analyzer analyzer;
+    private string defaultField;
+    /// <summary>
+    /// This constructor has the disadvantage of not being able to change choice of default field name
+    /// </summary>
+    /// <param name = "parser">thread un-safe query parser</param>
+    public UserInputQueryBuilder(QueryParser parser)
+    {
+        this.unSafeParser = parser;
+    }
+
+    public UserInputQueryBuilder(string defaultField, Analyzer analyzer)
+    {
+        this.analyzer = analyzer;
+        this.defaultField = defaultField;
+    }
+
+    public virtual Query GetQuery(Element e)
+    {
+        string text = DOMUtils.GetText(e);
+        try
+        {
+            Query q = null;
+            if (unSafeParser != null)
+            {
+                // synchronize on unsafe parser
+                lock (unSafeParser)
+                {
+                    q = unSafeParser.Parse(text);
+                }
+            }
+            else
+            {
+                string fieldName = DOMUtils.GetAttribute(e, "fieldName", defaultField);
+                // Create new parser
+                QueryParser parser = CreateQueryParser(fieldName, analyzer);
+                q = parser.Parse(text);
+            }
+
+            float boost = DOMUtils.GetAttribute(e, "boost", 1.0F);
+            return new BoostQuery(q, boost);
+        }
+        catch (ParseException e1)
+        {
+            throw new ParserException(e1.GetMessage());
+        }
+    }
+
+    /// <summary>
+    /// Method to create a QueryParser - designed to be overridden
+    /// </summary>
+    /// <returns>QueryParser</returns>
+    protected virtual QueryParser CreateQueryParser(string fieldName, Analyzer analyzer)
+    {
+        return new QueryParser(fieldName, analyzer);
+    }
+}
