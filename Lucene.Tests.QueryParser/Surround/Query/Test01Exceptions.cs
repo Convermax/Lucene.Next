@@ -61,7 +61,7 @@ public class Test01Exceptions : LuceneTestCase
         "or(word2+ not ord+, and xyz,def)",
         ""
     };
-    public virtual void Test01Exceptions()
+    public virtual void DoTest01Exceptions()
     {
         string m = ExceptionQueryTestFacade.GetFailQueries(exceptionQueries, verbose);
         if (m.Length() > 0)

@@ -84,7 +84,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
         // First pass - parse the top-level query recording any PhraseQuery
         // which will need to be resolved
-        complexPhrases = new List();
+        complexPhrases = new List<ComplexPhraseQuery>();
         Query q = base.Parse(query);
         // Perform second pass, using this QueryParser to parse any nested
         // PhraseQueries with different
@@ -92,9 +92,9 @@ public class ComplexPhraseQueryParser : QueryParser
         isPass2ResolvingPhrases = true;
         try
         {
-            for (IEnumerator<ComplexPhraseQuery> iterator = complexPhrases.GetEnumerator(); iterator.HasNext();)
+            for (IEnumerator<ComplexPhraseQuery> iterator = complexPhrases.GetEnumerator(); iterator.MoveNext();)
             {
-                currentPhraseQuery = iterator.Next();
+                currentPhraseQuery = iterator.Current;
                 // in each phrase, now parse the contents between quotes as a
                 // separate parse operation
                 currentPhraseQuery.ParsePhraseElements(this);
@@ -120,7 +120,7 @@ public class ComplexPhraseQueryParser : QueryParser
             {
                 CheckPhraseClauseIsForSameField(term.Field());
             }
-            catch (ParseException pe)
+            catch (Lucene.Queryparser.Classic.ParseException pe)
             {
                 throw new Exception("Error parsing complex phrase", pe);
             }
@@ -134,7 +134,7 @@ public class ComplexPhraseQueryParser : QueryParser
     {
         if (!field.Equals(currentPhraseQuery.field))
         {
-            throw new ParseException("Cannot have clause for field \"" + field + "\" nested in phrase " + " for field \"" + currentPhraseQuery.field + "\"");
+            throw new Lucene.Queryparser.Classic.ParseException("Cannot have clause for field \"" + field + "\" nested in phrase " + " for field \"" + currentPhraseQuery.field + "\"");
         }
     }
 
@@ -208,7 +208,7 @@ public class ComplexPhraseQueryParser : QueryParser
         // Called by ComplexPhraseQueryParser for each phrase after the main
         // parse
         // thread is through
-        protected virtual void ParsePhraseElements(ComplexPhraseQueryParser qp)
+        public virtual void ParsePhraseElements(ComplexPhraseQueryParser qp)
         {
             string oldDefaultParserField = qp.field;
             try
@@ -253,10 +253,10 @@ public class ComplexPhraseQueryParser : QueryParser
             foreach (BooleanClause clause in bq)
             {
                 // HashSet bclauseterms=new HashSet();
-                Query qc = clause.Query();
+                Query qc = clause.query;
                 // Rewrite this clause e.g one* becomes (one OR onerous)
                 qc = indexSearcher.Rewrite(qc);
-                if (clause.Occur().Equals(BooleanClause.Occur.MUST_NOT))
+                if (clause.occur.Equals(BooleanClause.Occur.MUST_NOT))
                 {
                     numNegatives++;
                 }
@@ -314,11 +314,11 @@ public class ComplexPhraseQueryParser : QueryParser
             // Complex case - we have mixed positives and negatives in the
             // sequence.
             // Need to return a SpanNotQuery
-            List<SpanQuery> positiveClauses = new List();
+            List<SpanQuery> positiveClauses = new List<SpanQuery>();
             i = 0;
             foreach (BooleanClause clause in bq)
             {
-                if (!clause.Occur().Equals(BooleanClause.Occur.MUST_NOT))
+                if (!clause.occur.Equals(BooleanClause.Occur.MUST_NOT))
                 {
                     positiveClauses.Add(allSpanClauses[i]);
                 }
@@ -359,12 +359,12 @@ public class ComplexPhraseQueryParser : QueryParser
 
         private void AddComplexPhraseClause(IList<SpanQuery> spanClauses, BooleanQuery qc)
         {
-            List<SpanQuery> ors = new List();
-            List<SpanQuery> nots = new List();
+            List<SpanQuery> ors = new List<SpanQuery>();
+            List<SpanQuery> nots = new List<SpanQuery>();
             // For all clauses e.g. one* two~
             foreach (BooleanClause clause in qc)
             {
-                Query childQuery = clause.Query();
+                Query childQuery = clause.query;
                 while (childQuery is BoostQuery)
                 {
                     BoostQuery bq = (BoostQuery)(childQuery);
@@ -373,7 +373,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
                 // select the list to which we will add these options
                 List<SpanQuery> chosenList = ors;
-                if (clause.Occur() == BooleanClause.Occur.MUST_NOT)
+                if (clause.occur == BooleanClause.Occur.MUST_NOT)
                 {
                     chosenList = nots;
                 }

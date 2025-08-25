@@ -110,10 +110,10 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
         private readonly TypeAttribute typeAtt;
         public TestFilter(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-            offsetAtt = AddAttribute(typeof(OffsetAttribute));
-            typeAtt = AddAttribute(typeof(TypeAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         }
 
         public override bool IncrementToken()
@@ -184,8 +184,8 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
         internal PositionIncrementAttribute posIncrAtt;
         public TestPosIncrementFilter(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         public override bool IncrementToken()

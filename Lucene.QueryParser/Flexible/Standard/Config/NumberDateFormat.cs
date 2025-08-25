@@ -18,6 +18,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Document;
+using Number = System.DummyNumber;
 
 namespace Lucene.Queryparser.Flexible.Standard.Config;
 public class NumberDateFormat : NumberFormat
@@ -35,12 +37,12 @@ public class NumberDateFormat : NumberFormat
 
     public override StringBuffer Format(double number, StringBuffer toAppendTo, FieldPosition pos)
     {
-        return dateFormat.Format(new Date((long)(number)), toAppendTo, pos);
+        return dateFormat.Format(((long)(number)).AsMsDateTime(), toAppendTo, pos);
     }
 
     public override StringBuffer Format(long number, StringBuffer toAppendTo, FieldPosition pos)
     {
-        return dateFormat.Format(new Date(number), toAppendTo, pos);
+        return dateFormat.Format((number).AsMsDateTime(), toAppendTo, pos);
     }
 
     public override Number Parse(string source, ParsePosition parsePosition)

@@ -29,11 +29,11 @@ public class QuotedFieldQueryNode : FieldQueryNode
     /// <param name = "text">- value</param>
     /// <param name = "begin">- position in the query string</param>
     /// <param name = "end">- position in the query string</param>
-    public QuotedFieldQueryNode(CharSequence field, CharSequence text, int begin, int end) : base(field, text, begin, end)
+    public QuotedFieldQueryNode(ICharSequence field, ICharSequence text, int begin, int end) : base(field, text, begin, end)
     {
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {

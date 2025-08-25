@@ -201,7 +201,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
     // to figure out what is the default field, however, {@link
     // #toQueryString(org.apache.lucene.queryParser.core.parser.EscapeQuerySyntax)}
     // should receive the default field value directly by parameter
-    protected virtual bool IsDefaultField(CharSequence fld)
+    protected virtual bool IsDefaultField(ICharSequence fld)
     {
         if (this.toQueryStringIgnoreFields)
             return true;
@@ -256,7 +256,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         }
     }
 
-    public abstract System.CharSequence ToQueryString(Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax escapeSyntaxParser);
+    public abstract ICharSequence ToQueryString(Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax escapeSyntaxParser);
     object System.ICloneable.Clone()
     {
         return Clone();

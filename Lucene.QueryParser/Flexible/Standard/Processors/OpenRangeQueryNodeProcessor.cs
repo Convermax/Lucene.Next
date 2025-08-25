@@ -40,8 +40,8 @@ public class OpenRangeQueryNodeProcessor : QueryNodeProcessorImpl
         {
             FieldQueryNode lowerNode = rangeNode.GetLowerBound();
             FieldQueryNode upperNode = rangeNode.GetUpperBound();
-            CharSequence lowerText = lowerNode.GetText();
-            CharSequence upperText = upperNode.GetText();
+            ICharSequence lowerText = lowerNode.GetText();
+            ICharSequence upperText = upperNode.GetText();
             if (OPEN_RANGE_TOKEN.Equals(upperNode.GetTextAsString()) && (!(upperText is UnescapedCharSequence) || !((UnescapedCharSequence)(upperText)).WasEscaped(0)))
             {
                 upperText = "";

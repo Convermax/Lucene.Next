@@ -1,5 +1,7 @@
 using Lucene.Queryparser.Charstream;
 using Lucene.Queryparser.Surround.Query;
+using Lucene.Queryparser.Charstream;
+using static Lucene.Queryparser.Surround.Parser.QueryParserConstants;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -81,7 +83,7 @@ public class QueryParser : QueryParserConstants
     protected static int GetOpDistance(string distanceOp)
     {
         /* W, 2W, 3W etc -> 1, 2 3, etc. Same for N, 2N ... */
-        return distanceOp.Length() == 1 ? 1 : int.Parse(distanceOp.Substring(0, distanceOp.Length() - 1));
+        return distanceOp.Length == 1 ? 1 : int.Parse(distanceOp.Substring(0, distanceOp.Length - 1));
     }
 
     protected static void CheckDistanceSubQueries(DistanceQuery distq, string opName)
@@ -107,7 +109,7 @@ public class QueryParser : QueryParserConstants
 
     protected virtual bool AllowedSuffix(string suffixed)
     {
-        return (suffixed.Length() - 1) >= MINIMUM_PREFIX_LENGTH;
+        return (suffixed.Length - 1) >= MINIMUM_PREFIX_LENGTH;
     }
 
     protected virtual SrndQuery GetPrefixQuery(string prefix, bool quoted)
@@ -119,7 +121,7 @@ public class QueryParser : QueryParserConstants
     {
         /* At least 3 normal characters needed. */
         int nrNormalChars = 0;
-        for (int i = 0; i < truncated.Length(); i++)
+        for (int i = 0; i < truncated.Length; i++)
         {
             char c = truncated.CharAt(i);
             if ((c != TRUNCATOR) && (c != ANY_CHAR))
@@ -567,7 +569,7 @@ public class QueryParser : QueryParserConstants
                 term = Jj_consume_token(QUOTED);
                 {
                     if ("" != null)
-                        return GetTermQuery(term.image.Substring(1, term.image.Length() - 1), true);
+                        return GetTermQuery(term.image.Substring(1, term.image.Length - 1), true);
                 }
 
                 break;
@@ -587,7 +589,7 @@ public class QueryParser : QueryParserConstants
 
                 {
                     if ("" != null)
-                        return GetPrefixQuery(term.image.Substring(0, term.image.Length() - 1), false);
+                        return GetPrefixQuery(term.image.Substring(0, term.image.Length - 1), false);
                 }
 
                 break;
@@ -617,7 +619,7 @@ public class QueryParser : QueryParserConstants
             {
                 term = Jj_consume_token(TRUNCQUOTED);
                 /* eg. "9b-b,m"* */
-                if ((term.image.Length() - 3) < MINIMUM_PREFIX_LENGTH)
+                if ((term.image.Length - 3) < MINIMUM_PREFIX_LENGTH)
                 {
                     {
                         if (true)
@@ -627,7 +629,7 @@ public class QueryParser : QueryParserConstants
 
                 {
                     if ("" != null)
-                        return GetPrefixQuery(term.image.Substring(1, term.image.Length() - 2), true);
+                        return GetPrefixQuery(term.image.Substring(1, term.image.Length - 2), true);
                 }
 
                 break;
@@ -666,7 +668,7 @@ public class QueryParser : QueryParserConstants
                 float f;
                 try
                 {
-                    f = Float.ParseFloat(weight.image);
+                    f = float.Parse(weight.image);
                 }
                 catch (Exception floatExc)
                 {
@@ -852,12 +854,12 @@ public class QueryParser : QueryParserConstants
         throw GenerateParseException();
     }
 
-    private sealed class LookaheadSuccess : java.lang.Error
+    private sealed class LookaheadSuccess : Exception
     {
-        public override Exception FillInStackTrace()
-        {
-            return this;
-        }
+        //public override Exception FillInStackTrace()
+        //{
+        //    return this;
+        //}
     }
 
     private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();
@@ -940,7 +942,7 @@ public class QueryParser : QueryParserConstants
             return (jj_ntk = jj_nt.kind);
     }
 
-    private java.util.List<int[]> jj_expentries = new java.util.ArrayList();
+    private List<int[]> jj_expentries = new List<int[]>();
     private int[] jj_expentry;
     private int jj_kind = -1;
     private int[] jj_lasttokens = new int[100];

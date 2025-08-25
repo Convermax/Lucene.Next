@@ -35,7 +35,7 @@ public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
             QueryConfigHandler config = GetQueryConfigHandler();
             if (config != null)
             {
-                CharSequence field = fieldNode.GetField();
+                ICharSequence field = fieldNode.GetField();
                 FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(field));
                 if (fieldConfig != null)
                 {

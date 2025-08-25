@@ -81,11 +81,11 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
         "PARAGRAPH",
         "INORDER"
     };
-    private static CharSequence EscapeChar(CharSequence str, Locale locale)
+    private static ICharSequence EscapeChar(ICharSequence str, Locale locale)
     {
         if (str == null || str.IsEmpty())
             return str;
-        CharSequence buffer = str;
+        ICharSequence buffer = str;
         // regular escapable char for terms
         foreach (string escapableTermChar in escapableTermChars)
         {
@@ -105,11 +105,11 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
         return buffer;
     }
 
-    private static CharSequence EscapeQuoted(CharSequence str, Locale locale)
+    private static ICharSequence EscapeQuoted(ICharSequence str, Locale locale)
     {
         if (str == null || str.IsEmpty())
             return str;
-        CharSequence buffer = str;
+        ICharSequence buffer = str;
         foreach (string escapableQuotedChar in escapableQuotedChars)
         {
             buffer = EscapeIgnoringCase(buffer, escapableQuotedChar.ToLowerCase(locale), "\\", locale);
@@ -118,7 +118,7 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
         return buffer;
     }
 
-    private static CharSequence EscapeTerm(CharSequence term, Locale locale)
+    private static ICharSequence EscapeTerm(ICharSequence term, Locale locale)
     {
         if (term == null || term.IsEmpty())
             return term;
@@ -143,9 +143,9 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
     /// <param name = "string">string to apply escaping to</param>
     /// <param name = "sequence1">the old character sequence in lowercase</param>
     /// <param name = "escapeChar">the escape character to prefix sequence1 in the returned string</param>
-    /// <returns>CharSequence with every occurrence of {@code sequence1} prepended with {@code
+    /// <returns>ICharSequence with every occurrence of {@code sequence1} prepended with {@code
     ///     escapeChar}</returns>
-    private static CharSequence EscapeIgnoringCase(CharSequence @string, CharSequence sequence1, CharSequence escapeChar, Locale locale)
+    private static ICharSequence EscapeIgnoringCase(ICharSequence @string, ICharSequence sequence1, ICharSequence escapeChar, Locale locale)
     {
         if (escapeChar == null || sequence1 == null || @string == null)
             throw new NullReferenceException();
@@ -213,11 +213,11 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
     /// <param name = "str">string to get replaced</param>
     /// <param name = "locale">locale to be used when performing string compares</param>
     /// <returns>the new String</returns>
-    private static CharSequence EscapeWhiteChar(CharSequence str, Locale locale)
+    private static ICharSequence EscapeWhiteChar(ICharSequence str, Locale locale)
     {
         if (str == null || str.IsEmpty())
             return str;
-        CharSequence buffer = str;
+        ICharSequence buffer = str;
         foreach (string escapableWhiteChar in escapableWhiteChars)
         {
             buffer = EscapeIgnoringCase(buffer, escapableWhiteChar.ToLowerCase(locale), "\\", locale);
@@ -226,7 +226,7 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
         return buffer;
     }
 
-    public virtual CharSequence Escape(CharSequence text, Locale locale, Type type)
+    public virtual ICharSequence Escape(ICharSequence text, Locale locale, Type type)
     {
         if (text == null || text.IsEmpty())
             return text;
@@ -257,7 +257,7 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
     /// 
     /// <p>Supports escaped Unicode characters, e.g. translates {@code \u005Cu0041} to {@code A}.
     /// </summary>
-    public static UnescapedCharSequence DiscardEscapeChar(CharSequence input)
+    public static UnescapedCharSequence DiscardEscapeChar(ICharSequence input)
     {
         // Create char array to hold unescaped char sequence
         char[] output = new char[input.length()];
@@ -354,7 +354,7 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
         }
     }
 
-    public System.CharSequence Escape(System.CharSequence text, System.Locale locale, Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax.Type type)
+    public ICharSequence Escape(ICharSequence text, Locale locale, Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax.Type type)
     {
         throw new NotImplementedException();
     }

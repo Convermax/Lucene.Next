@@ -2,33 +2,27 @@ using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Queryparser.Charstream;
-using static Lucene.Queryparser.Classic.QueryParser;
 using Lucene.Queryparser.Flexible.Standard;
 using Lucene.Search;
-using static Lucene.Search.BooleanClause;
-using static Lucene.Search.IndexSearcher;
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Queryparser.Classic.QueryParser;
+using static Lucene.Search.BooleanClause;
+using static Lucene.Search.IndexSearcher;
+using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Queryparser.Classic;
 public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfiguration
@@ -59,10 +53,10 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     internal int phraseSlop = 0;
     internal float fuzzyMinSim = FuzzyQuery.defaultMaxEdits;
     internal int fuzzyPrefixLength = FuzzyQuery.defaultPrefixLength;
-    internal Locale locale = Locale.GetDefault();
-    internal TimeZone timeZone = TimeZone.GetDefault();
+    internal System.Globalization.CultureInfo locale = System.Globalization.CultureInfo.CurrentCulture;
+    internal TimeZoneInfo timeZone = TimeZoneInfo.Local;
     // the default date resolution
-    internal DateTools.Resolution dateResolution = null;
+    internal DateTools.Resolution? dateResolution = null;
     // maps field names to date resolutions
     internal Dictionary<string, DateTools.Resolution> fieldToDateResolution = null;
     internal bool autoGeneratePhraseQueries;
@@ -258,7 +252,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <summary>
     /// Set locale used by date range parsing, lowercasing, and other locale-sensitive operations.
     /// </summary>
-    public virtual void SetLocale(Locale locale)
+    public virtual void SetLocale(System.Globalization.CultureInfo locale)
     {
         this.locale = locale;
     }
@@ -266,17 +260,17 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <summary>
     /// Returns current locale, allowing access by subclasses.
     /// </summary>
-    public virtual Locale GetLocale()
+    public virtual System.Globalization.CultureInfo GetLocale()
     {
         return locale;
     }
 
-    public virtual void SetTimeZone(TimeZone timeZone)
+    public virtual void SetTimeZone(TimeZoneInfo timeZone)
     {
         this.timeZone = timeZone;
     }
 
-    public virtual TimeZone GetTimeZone()
+    public virtual TimeZoneInfo GetTimeZone()
     {
         return timeZone;
     }
@@ -307,7 +301,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         if (fieldToDateResolution == null)
         {
             // lazily initialize HashMap
-            fieldToDateResolution = new Dictionary();
+            fieldToDateResolution = new Dictionary<string, DateTools.Resolution>();
         }
 
         fieldToDateResolution.Put(fieldName, dateResolution);
@@ -327,17 +321,17 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         if (fieldToDateResolution == null)
         {
             // no field specific date resolutions set; return default date resolution instead
-            return this.dateResolution;
+            return this.dateResolution.Value;
         }
 
-        DateTools.Resolution resolution = fieldToDateResolution[fieldName];
+        DateTools.Resolution? resolution = fieldToDateResolution.GetValueOrDefaultNullable(fieldName);
         if (resolution == null)
         {
             // no date resolutions set for the given field; return default date resolution instead
-            resolution = this.dateResolution;
+            resolution = this.dateResolution.Value;
         }
 
-        return resolution;
+        return resolution.Value;
     }
 
     protected virtual void AddClause(IList<BooleanClause> clauses, int conj, int mods, Query q)
@@ -349,7 +343,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             BooleanClause c = clauses[clauses.Count - 1];
             if (!c.IsProhibited())
-                clauses[clauses.Count - 1] = new BooleanClause(c.Query(), Occur.MUST);
+                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.MUST);
         }
 
         if (clauses.Count > 0 && @operator == AND_OPERATOR && conj == CONJ_OR)
@@ -360,7 +354,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             // this modification a OR b would be parsed as +a OR b
             BooleanClause c = clauses[clauses.Count - 1];
             if (!c.IsProhibited())
-                clauses[clauses.Count - 1] = new BooleanClause(c.Query(), Occur.SHOULD);
+                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.SHOULD);
         }
 
         // We might have been passed a null query; the term might have been
@@ -420,7 +414,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             allNestedTermQueries = true;
             foreach (BooleanClause clause in bq.Clauses())
             {
-                if (!(clause.Query() is TermQuery))
+                if (!(clause.query is TermQuery))
                 {
                     allNestedTermQueries = false;
                     break;
@@ -439,7 +433,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             {
                 foreach (BooleanClause clause in bq.Clauses())
                 {
-                    clauses.Add(NewBooleanClause(clause.Query(), occur));
+                    clauses.Add(NewBooleanClause(clause.query, occur));
                 }
             }
             else
@@ -499,7 +493,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.SetSlop(slop);
-        org.apache.lucene.index.Term[] terms = query.GetTerms();
+        Lucene.Index.Term[] terms = query.GetTerms();
         int[] positions = query.GetPositions();
         for (int i = 0; i < terms.Length; ++i)
         {
@@ -511,12 +505,12 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
     protected virtual Query GetRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, locale);
-        df.SetLenient(true);
+        string df = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
+        //df.SetLenient(true);
         DateTools.Resolution resolution = GetDateResolution(field);
         try
         {
-            part1 = DateTools.DateToString(df.Parse(part1), resolution);
+            part1 = DateTools.DateToString(DateTime.ParseExact(part1, df, locale, System.Globalization.DateTimeStyles.None), resolution);
         }
         catch (Exception e)
         {
@@ -524,7 +518,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
         try
         {
-            Date d2 = df.Parse(part2);
+            DateTime d2 = DateTime.ParseExact(part2, df, locale, System.Globalization.DateTimeStyles.None);
             if (endInclusive)
             {
                 // The user can only specify the date, not the time, so make sure
@@ -590,7 +584,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     {
         // FuzzyQuery doesn't yet allow constant score rewrite
         string text = term.Text();
-        int numEdits = FuzzyQuery.FloatToEdits(minimumSimilarity, text.CodePointCount(0, text.Length()));
+        int numEdits = FuzzyQuery.FloatToEdits(minimumSimilarity, text.CodePointCount(0, text.Length));
         return new FuzzyQuery(term, numEdits, prefixLength);
     }
 
@@ -707,7 +701,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         return NewWildcardQuery(t);
     }
 
-    private static readonly Regex WILDCARD_PATTERN = Pattern.Compile("(\\\\.)|([?*]+)");
+    private static readonly Regex WILDCARD_PATTERN = new Regex("(\\\\.)|([?*]+)", RegexOptions.Compiled);
     private BytesRef AnalyzeWildcard(string field, string termStr)
     {
         // best effort to not pass the wildcard characters and escaped characters through #normalize
@@ -728,7 +722,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             last = wildcardMatcher.End();
         }
 
-        if (last < termStr.Length())
+        if (last < termStr.Length)
         {
             string chunk = termStr.Substring(last);
             BytesRef normalized = GetAnalyzer().Normalize(field, chunk);
@@ -820,11 +814,11 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         }
         else if (prefix)
         {
-            q = GetPrefixQuery(qfield, DiscardEscapeChar(term.image.Substring(0, term.image.Length() - 1)));
+            q = GetPrefixQuery(qfield, DiscardEscapeChar(term.image.Substring(0, term.image.Length - 1)));
         }
         else if (regexp)
         {
-            q = GetRegexpQuery(qfield, term.image.Substring(1, term.image.Length() - 1));
+            q = GetRegexpQuery(qfield, term.image.Substring(1, term.image.Length - 1));
         }
         else if (fuzzy)
         {
@@ -854,7 +848,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     {
         try
         {
-            return Float.ParseFloat(fuzzyToken.image.Substring(1));
+            return float.Parse(fuzzyToken.image.Substring(1));
         }
         catch (Exception ignored)
         {
@@ -887,14 +881,14 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             try
             {
-                s = (int)(Float.ParseFloat(fuzzySlop.image.Substring(1)));
+                s = (int)(float.Parse(fuzzySlop.image.Substring(1)));
             }
             catch (Exception ignored)
             {
             }
         }
 
-        return GetFieldQuery(qfield, DiscardEscapeChar(term.image.Substring(1, term.image.Length() - 1)), s);
+        return GetFieldQuery(qfield, DiscardEscapeChar(term.image.Substring(1, term.image.Length - 1)), s);
     }
 
     // extracted from the .jj grammar
@@ -905,7 +899,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             float f = (float)(1.0);
             try
             {
-                f = Float.ParseFloat(boost.image);
+                f = float.Parse(boost.image);
             }
             catch (Exception ignored)
             {
@@ -930,7 +924,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     internal virtual string DiscardEscapeChar(string input)
     {
         // Create char array to hold unescaped char sequence
-        char[] output = new char[input.Length()];
+        char[] output = new char[input.Length];
         // The length of the output can be less than the input
         // due to discarded escape chars. This variable holds
         // the actual length of the output
@@ -943,7 +937,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         int codePointMultiplier = 0;
         // Used to calculate the codepoint of the escaped unicode character
         int codePoint = 0;
-        for (int i = 0; i < input.Length(); i++)
+        for (int i = 0; i < input.Length; i++)
         {
             char curChar = input.CharAt(i);
             if (codePointMultiplier > 0)
@@ -1029,7 +1023,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     public static string Escape(string s)
     {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < s.Length(); i++)
+        for (int i = 0; i < s.Length; i++)
         {
             char c = s.CharAt(i);
             // These characters are part of the query syntax and must be escaped

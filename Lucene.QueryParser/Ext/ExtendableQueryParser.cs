@@ -65,10 +65,10 @@ public class ExtendableQueryParser : QueryParser
     protected override Query GetFieldQuery(string field, string queryText, bool quoted)
     {
         Pair<string, string> splitExtensionField = this.extensions.SplitExtensionField(defaultField, field);
-        ParserExtension extension = this.extensions.GetExtension(splitExtensionField.Cud());
+        ParserExtension extension = this.extensions.GetExtension(splitExtensionField.cud);
         if (extension != null)
         {
-            return extension.Parse(new ExtensionQuery(this, splitExtensionField.Cur(), queryText));
+            return extension.Parse(new ExtensionQuery(this, splitExtensionField.cur, queryText));
         }
 
         return base.GetFieldQuery(field, queryText, quoted);

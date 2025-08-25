@@ -38,7 +38,7 @@ public class FieldsQuery : SrndQuery
     public FieldsQuery(SrndQuery q, string fieldName, char fieldOp)
     {
         this.q = q;
-        fieldNames = new List();
+        fieldNames = new List<string>();
         fieldNames.Add(fieldName);
         this.fieldOp = fieldOp;
     }
@@ -48,7 +48,7 @@ public class FieldsQuery : SrndQuery
         return false;
     }
 
-    public virtual Query MakeLuceneQueryNoBoost(BasicQueryFactory qf)
+    public virtual Lucene.Search.Query MakeLuceneQueryNoBoost(BasicQueryFactory qf)
     {
         if (fieldNames.Count == 1)
         {
@@ -58,13 +58,13 @@ public class FieldsQuery : SrndQuery
         else
         {
             /* OR query over the fields */
-            IList<SrndQuery> queries = new List();
-            IEnumerator<string> fni = GetFieldNames().ListIterator();
+            IList<SrndQuery> queries = new List<SrndQuery>();
+            IEnumerator<string> fni = GetFieldNames().GetEnumerator();
             SrndQuery qc;
-            while (fni.HasNext())
+            while (fni.MoveNext())
             {
                 qc = q.Clone();
-                queries.Add(new FieldsQuery(qc, fni.Next(), fieldOp));
+                queries.Add(new FieldsQuery(qc, fni.Current, fieldOp));
             }
 
             OrQuery oq = new OrQuery(queries, true, OR_OPERATOR_NAME);
@@ -74,7 +74,7 @@ public class FieldsQuery : SrndQuery
         }
     }
 
-    public override Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
+    public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
     {
         return MakeLuceneQueryNoBoost(qf); /* use this.fieldNames instead of fieldName */
     }
@@ -101,10 +101,10 @@ public class FieldsQuery : SrndQuery
 
     protected virtual void FieldNamesToString(StringBuilder r)
     {
-        IEnumerator<string> fni = GetFieldNames().ListIterator();
-        while (fni.HasNext())
+        IEnumerator<string> fni = GetFieldNames().GetEnumerator();
+        while (fni.MoveNext())
         {
-            r.Append(fni.Next());
+            r.Append(fni.Current);
             r.Append(GetFieldOperator());
         }
     }

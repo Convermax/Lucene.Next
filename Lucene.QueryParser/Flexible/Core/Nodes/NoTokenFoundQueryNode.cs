@@ -27,7 +27,7 @@ public class NoTokenFoundQueryNode : DeletedQueryNode
     {
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
     {
         return "[NTF]";
     }

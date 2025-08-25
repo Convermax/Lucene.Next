@@ -20,12 +20,13 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Util;
-public sealed class UnescapedCharSequence : CharSequence
+public sealed class UnescapedCharSequence : ICharSequence
 {
     private readonly char[] chars;
     private readonly bool[] wasEscaped;
+
     /// <summary>
-    /// Create an escaped CharSequence
+    /// Create an escaped ICharSequence
     /// </summary>
     public UnescapedCharSequence(char[] chars, bool[] wasEscaped, int offset, int length)
     {
@@ -36,9 +37,9 @@ public sealed class UnescapedCharSequence : CharSequence
     }
 
     /// <summary>
-    /// Create a non-escaped CharSequence
+    /// Create a non-escaped ICharSequence
     /// </summary>
-    public UnescapedCharSequence(CharSequence text)
+    public UnescapedCharSequence(ICharSequence text)
     {
         this.chars = new char[text.length()];
         this.wasEscaped = new bool[text.length()];
@@ -59,7 +60,7 @@ public sealed class UnescapedCharSequence : CharSequence
         return this.chars.Length;
     }
 
-    public CharSequence SubSequence(int start, int end)
+    public ICharSequence SubSequence(int start, int end)
     {
         int newLength = end - start;
         return new UnescapedCharSequence(this.chars, this.wasEscaped, start, newLength);
@@ -129,7 +130,7 @@ public sealed class UnescapedCharSequence : CharSequence
         return this.wasEscaped[index];
     }
 
-    public static bool WasEscaped(CharSequence text, int index)
+    public static bool WasEscaped(ICharSequence text, int index)
     {
         if (text is UnescapedCharSequence ucs)
             return ucs.wasEscaped[index];
@@ -137,7 +138,7 @@ public sealed class UnescapedCharSequence : CharSequence
             return false;
     }
 
-    public static CharSequence ToLowerCase(CharSequence text, Locale locale)
+    public static ICharSequence ToLowerCase(ICharSequence text, Locale locale)
     {
         if (text is UnescapedCharSequence ucs)
         {
@@ -148,4 +149,15 @@ public sealed class UnescapedCharSequence : CharSequence
         else
             return new UnescapedCharSequence(text.ToString().ToLowerCase(locale));
     }
+
+    public ICharSequence Subsequence(int startIndex, int length)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool HasValue => throw new NotImplementedException();
+
+    int ICharSequence.Length => Length();
+
+    public char this[int index] => CharAt(index);
 }

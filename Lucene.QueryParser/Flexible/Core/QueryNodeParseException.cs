@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Core;
 public class QueryNodeParseException : QueryNodeException
 {
-    private CharSequence query;
+    private ICharSequence query;
     private int beginColumn = -1;
     private int beginLine = -1;
     private string errorToken = "";
@@ -42,13 +42,13 @@ public class QueryNodeParseException : QueryNodeException
     {
     }
 
-    public virtual void SetQuery(CharSequence query)
+    public virtual void SetQuery(ICharSequence query)
     {
         this.query = query;
         this.message = new MessageImpl(QueryParserMessages.INVALID_SYNTAX_CANNOT_PARSE, query, "");
     }
 
-    public virtual CharSequence GetQuery()
+    public virtual ICharSequence GetQuery()
     {
         return this.query;
     }

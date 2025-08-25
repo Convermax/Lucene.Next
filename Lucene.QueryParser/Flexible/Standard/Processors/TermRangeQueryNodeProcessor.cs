@@ -55,7 +55,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                 timeZone = TimeZone.GetDefault();
             }
 
-            CharSequence field = termRangeNode.GetField();
+            ICharSequence field = termRangeNode.GetField();
             string fieldStr = null;
             if (field != null)
             {

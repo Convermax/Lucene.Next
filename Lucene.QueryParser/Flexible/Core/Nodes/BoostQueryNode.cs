@@ -72,7 +72,7 @@ public class BoostQueryNode : QueryNodeImpl
     /// Returns the boost value parsed to a string.
     /// </summary>
     /// <returns>the parsed value</returns>
-    private CharSequence GetValueString()
+    private ICharSequence GetValueString()
     {
         float f = Float.ValueOf(this.value);
         if (f == f.LongValue())
@@ -86,7 +86,7 @@ public class BoostQueryNode : QueryNodeImpl
         return "<boost value='" + GetValueString() + "'>" + "\n" + GetChild().ToString() + "\n</boost>";
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";

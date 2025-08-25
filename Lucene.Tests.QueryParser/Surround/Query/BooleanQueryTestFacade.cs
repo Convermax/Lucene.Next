@@ -57,7 +57,7 @@ public class BooleanQueryTestFacade
         internal TestCollector()
         {
             totalMatched = 0;
-            encountered = new bool[this.pclass.expectedDocNrs.length];
+            encountered = new bool[this.pclass.expectedDocNrs.Length];
         }
 
         public override void SetScorer(Scorable scorer)
@@ -76,9 +76,9 @@ public class BooleanQueryTestFacade
             docNr += docBase;
             /* System.out.println(docNr + " '" + dBase.getDocs()[docNr] + "': " + score); */
             DummyAssert.AssertTrue(this.pclass.queryText + ": positive score", score > 0.0);
-            DummyAssert.AssertTrue(this.pclass.queryText + ": too many hits", totalMatched < this.pclass.expectedDocNrs.length);
+            DummyAssert.AssertTrue(this.pclass.queryText + ": too many hits", totalMatched < this.pclass.expectedDocNrs.Length);
             int i;
-            for (i = 0; i < this.pclass.expectedDocNrs.length; i++)
+            for (i = 0; i < this.pclass.expectedDocNrs.Length; i++)
             {
                 if ((!encountered[i]) && (this.pclass.expectedDocNrs[i] == docNr))
                 {
@@ -87,7 +87,7 @@ public class BooleanQueryTestFacade
                 }
             }
 
-            if (i == this.pclass.expectedDocNrs.length)
+            if (i == this.pclass.expectedDocNrs.Length)
             {
                 DummyAssert.AssertTrue(this.pclass.queryText + ": doc nr for hit not expected: " + docNr, false);
             }
@@ -97,12 +97,12 @@ public class BooleanQueryTestFacade
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Search.ScoreMode.COMPLETE;
         }
 
         internal virtual void CheckNrHits()
         {
-            DummyAssert.AssertEquals(this.pclass.queryText + ": nr of hits", this.pclass.expectedDocNrs.length, totalMatched);
+            DummyAssert.AssertEquals(this.pclass.queryText + ": nr of hits", this.pclass.expectedDocNrs.Length, totalMatched);
         }
 
         private readonly BooleanQueryTestFacade pclass;
@@ -112,13 +112,13 @@ public class BooleanQueryTestFacade
     {
         if (verbose)
         {
-            System.@out.Println();
-            System.@out.Println("Query: " + queryText);
+            DummySystem.@out.Println();
+            DummySystem.@out.Println("Query: " + queryText);
         }
 
         SrndQuery lq = QueryParser.Parse(queryText);
-        Query query = lq.MakeLuceneQueryField(fieldName, qf);
-        SetOnce<TestCollector> collector = new SetOnce();
+        Search.Query query = lq.MakeLuceneQueryField(fieldName, qf);
+        SetOnce<TestCollector> collector = new SetOnce<TestCollector>();
         using (IndexReader reader = DirectoryReader.Open(dBase.GetDb()))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
@@ -136,7 +136,7 @@ public class BooleanQueryTestFacade
             return collector.Get();
         }
 
-        public DummyVoid Reduce(Collection<Collector> collectors)
+        public DummyVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }

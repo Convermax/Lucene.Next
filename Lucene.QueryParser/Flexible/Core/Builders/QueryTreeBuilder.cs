@@ -46,7 +46,7 @@ public class QueryTreeBuilder : QueryBuilder
     /// </summary>
     /// <param name = "fieldName">the field name</param>
     /// <param name = "builder">the builder to be associated</param>
-    public virtual void SetBuilder(CharSequence fieldName, QueryBuilder builder)
+    public virtual void SetBuilder(ICharSequence fieldName, QueryBuilder builder)
     {
         if (this.fieldNameBuilders == null)
         {

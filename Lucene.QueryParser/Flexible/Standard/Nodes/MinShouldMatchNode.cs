@@ -35,7 +35,7 @@ public class MinShouldMatchNode : QueryNodeImpl
         Add(groupQueryNode);
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         return groupQueryNode.ToQueryString(escapeSyntaxParser) + "@" + minShouldMatch;
     }

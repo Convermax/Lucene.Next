@@ -47,7 +47,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
     }
 
     // This text representation is not re-parseable
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         IList<QueryNode> children = GetChildren();
         if (children == null || children.IsEmpty())
@@ -69,7 +69,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
         return clone;
     }
 
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         IList<QueryNode> children = GetChildren();
         if (children != null)
@@ -86,7 +86,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
         return null;
     }
 
-    public virtual void SetField(CharSequence fieldName)
+    public virtual void SetField(ICharSequence fieldName)
     {
         IList<QueryNode> children = GetChildren();
         if (children != null)

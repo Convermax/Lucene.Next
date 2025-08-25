@@ -51,7 +51,7 @@ public class GroupQueryNode : QueryNodeImpl
         return "<group>" + "\n" + GetChild().ToString() + "\n</group>";
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";

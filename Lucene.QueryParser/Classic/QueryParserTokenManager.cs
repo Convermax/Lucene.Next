@@ -85,7 +85,7 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException e)
         {
             return pos + 1;
         }
@@ -100,26 +100,26 @@ public class QueryParserTokenManager : QueryParserConstants
         0x0L,
         0x0L
     };
-    internal static readonly long[] jjbitVec1 = new[]
+    internal static readonly long[] jjbitVec1 = new long[]
     {
-        0xfffffffffffffffeL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL
+        unchecked((long)0xfffffffffffffffeL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL)
     };
-    internal static readonly long[] jjbitVec3 = new[]
+    internal static readonly long[] jjbitVec3 = new long[]
     {
         0x0L,
         0x0L,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL)
     };
-    internal static readonly long[] jjbitVec4 = new[]
+    internal static readonly long[] jjbitVec4 = new long[]
     {
-        0xfffefffffffffffeL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL,
-        0xffffffffffffffffL
+        unchecked((long)0xfffefffffffffffeL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL),
+        unchecked((long)0xffffffffffffffffL)
     };
     private int JjMoveNfa_2(int startState, int curPos)
     {
@@ -141,7 +141,7 @@ public class QueryParserTokenManager : QueryParserConstants
                     {
                         case 49:
                         case 33:
-                            if ((0xfbff7cf8ffffd9ffL & l) == 0L)
+                            if ((unchecked((long)0xfbff7cf8ffffd9ffL) & l) == 0L)
                                 break;
                             if (kind > 23)
                                 kind = 23;
@@ -151,7 +151,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 0:
-                            if ((0xfbff54f8ffffd9ffL & l) != 0L)
+                            if ((unchecked((long)0xfbff54f8ffffd9ffL) & l) != 0L)
                             {
                                 if (kind > 23)
                                     kind = 23;
@@ -225,7 +225,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 17:
-                            if ((0xfffffffbffffffffL & l) != 0L)
+                            if ((unchecked((long)0xfffffffbffffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(3, 5);
                             }
@@ -309,7 +309,7 @@ public class QueryParserTokenManager : QueryParserConstants
                                 kind = 22;
                             break;
                         case 32:
-                            if ((0xfbff54f8ffffd9ffL & l) == 0L)
+                            if ((unchecked((long)0xfbff54f8ffffd9ffL) & l) == 0L)
                                 break;
                             if (kind > 23)
                                 kind = 23;
@@ -335,7 +335,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 37:
-                            if ((0xffff7fffffffffffL & l) != 0L)
+                            if ((unchecked((long)0xffff7fffffffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(0, 2);
                             }
@@ -400,7 +400,7 @@ public class QueryParserTokenManager : QueryParserConstants
                     switch (jjstateSet[--i])
                     {
                         case 49:
-                            if ((0x97ffffff87ffffffL & l) != 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) != 0L)
                             {
                                 if (kind > 23)
                                     kind = 23;
@@ -415,7 +415,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 0:
-                            if ((0x97ffffff87ffffffL & l) != 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) != 0L)
                             {
                                 if (kind > 20)
                                     kind = 20;
@@ -436,7 +436,7 @@ public class QueryParserTokenManager : QueryParserConstants
                                 }
                             }
 
-                            if ((0x97ffffff87ffffffL & l) != 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) != 0L)
                             {
                                 if (kind > 23)
                                     kind = 23;
@@ -495,7 +495,7 @@ public class QueryParserTokenManager : QueryParserConstants
                                 jjstateSet[jjnewStateCnt++] = 11;
                             break;
                         case 17:
-                            if ((0xffffffffefffffffL & l) != 0L)
+                            if ((unchecked((long)0xffffffffefffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(3, 5);
                             }
@@ -522,7 +522,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 25:
-                            if ((0x97ffffff87ffffffL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) == 0L)
                                 break;
                             if (kind > 21)
                                 kind = 21;
@@ -544,7 +544,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 28:
-                            if ((0x97ffffff87ffffffL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) == 0L)
                                 break;
                             if (kind > 21)
                                 kind = 21;
@@ -566,7 +566,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 32:
-                            if ((0x97ffffff87ffffffL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) == 0L)
                                 break;
                             if (kind > 23)
                                 kind = 23;
@@ -576,7 +576,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 33:
-                            if ((0x97ffffff87ffffffL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) == 0L)
                                 break;
                             if (kind > 23)
                                 kind = 23;
@@ -611,7 +611,7 @@ public class QueryParserTokenManager : QueryParserConstants
                                 jjstateSet[jjnewStateCnt++] = 38;
                             break;
                         case 41:
-                            if ((0x97ffffff87ffffffL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) == 0L)
                                 break;
                             if (kind > 20)
                                 kind = 20;
@@ -621,7 +621,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 42:
-                            if ((0x97ffffff87ffffffL & l) == 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) == 0L)
                                 break;
                             if (kind > 20)
                                 kind = 20;
@@ -646,7 +646,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 45:
-                            if ((0x97ffffff87ffffffL & l) != 0L)
+                            if ((unchecked((long)0x97ffffff87ffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(18, 20);
                             }
@@ -874,7 +874,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (java.io.IOException e)
+            catch (IOException e)
             {
                 return curPos;
             }
@@ -986,7 +986,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (java.io.IOException e)
+            catch (IOException e)
             {
                 return curPos;
             }
@@ -1038,7 +1038,7 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException e)
         {
             JjStopStringLiteralDfa_1(0, active0);
             return 1;
@@ -1065,7 +1065,7 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (java.io.IOException e)
+        catch (IOException e)
         {
             return pos + 1;
         }
@@ -1092,7 +1092,7 @@ public class QueryParserTokenManager : QueryParserConstants
                     switch (jjstateSet[--i])
                     {
                         case 0:
-                            if ((0xfffffffeffffffffL & l) != 0L)
+                            if ((unchecked((long)0xfffffffeffffffffL) & l) != 0L)
                             {
                                 if (kind > 32)
                                     kind = 32;
@@ -1120,7 +1120,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
                             break;
                         case 2:
-                            if ((0xfffffffbffffffffL & l) != 0L)
+                            if ((unchecked((long)0xfffffffbffffffffL) & l) != 0L)
                             {
                                 JjCheckNAddStates(29, 31);
                             }
@@ -1138,7 +1138,7 @@ public class QueryParserTokenManager : QueryParserConstants
                                 kind = 31;
                             break;
                         case 6:
-                            if ((0xfffffffeffffffffL & l) == 0L)
+                            if ((unchecked((long)0xfffffffeffffffffL) & l) == 0L)
                                 break;
                             if (kind > 32)
                                 kind = 32;
@@ -1162,7 +1162,7 @@ public class QueryParserTokenManager : QueryParserConstants
                     {
                         case 0:
                         case 6:
-                            if ((0xdfffffffdfffffffL & l) == 0L)
+                            if ((unchecked((long)0xdfffffffdfffffffL) & l) == 0L)
                                 break;
                             if (kind > 32)
                                 kind = 32;
@@ -1257,7 +1257,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (java.io.IOException e)
+            catch (IOException e)
             {
                 return curPos;
             }
@@ -1477,7 +1477,7 @@ public class QueryParserTokenManager : QueryParserConstants
                     input_stream.ReadChar();
                     input_stream.Backup(1);
                 }
-                catch (java.io.IOException e1)
+                catch (IOException e1)
                 {
                     EOFSeen = true;
                     error_after = curPos <= 1 ? "" : input_stream.GetImage();
@@ -1567,6 +1567,7 @@ public class QueryParserTokenManager : QueryParserConstants
     public QueryParserTokenManager(CharStream stream)
     {
         input_stream = stream;
+        Init();
     }
 
     /// <summary>
@@ -1574,6 +1575,7 @@ public class QueryParserTokenManager : QueryParserConstants
     /// </summary>
     public QueryParserTokenManager(CharStream stream, int lexState)
     {
+        Init();
         ReInit(stream);
         SwitchTo(lexState);
     }
@@ -1592,9 +1594,9 @@ public class QueryParserTokenManager : QueryParserConstants
     private void ReInitRounds()
     {
         int i;
-        jjround = 0x80000001;
+        jjround = unchecked((int)0x80000001);
         for (i = 49; i-- > 0;)
-            jjrounds[i] = 0x80000000;
+            jjrounds[i] = unchecked((int)0x80000000);
     }
 
     /// <summary>
@@ -1685,8 +1687,12 @@ public class QueryParserTokenManager : QueryParserConstants
     private readonly int[] jjrounds = new int[49];
     private readonly int[] jjstateSet = new int[2 * 49];
     private readonly StringBuilder jjimage = new StringBuilder();
-    private StringBuilder image = jjimage;
+    private StringBuilder image;
     private int jjimageLen;
     private int lengthOfMatch;
     protected int curChar;
+    public void Init()
+    {
+        image = jjimage;
+    }
 }

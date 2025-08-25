@@ -204,21 +204,21 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         return this.processors.LastIndexOf(o);
     }
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#listIterator()</remarks>
-    public virtual ListIterator<QueryNodeProcessor> ListIterator()
-    {
-        return this.processors.ListIterator();
-    }
+    ///// <summary>
+    ///// </summary>
+    ///// <remarks>@seeList#listIterator()</remarks>
+    //public virtual ListIterator<QueryNodeProcessor> ListIterator()
+    //{
+    //    return this.processors.ListIterator();
+    //}
 
-    /// <summary>
-    /// </summary>
-    /// <remarks>@seeList#listIterator(int)</remarks>
-    public virtual ListIterator<QueryNodeProcessor> ListIterator(int index)
-    {
-        return this.processors.ListIterator(index);
-    }
+    ///// <summary>
+    ///// </summary>
+    ///// <remarks>@seeList#listIterator(int)</remarks>
+    //public virtual ListIterator<QueryNodeProcessor> ListIterator(int index)
+    //{
+    //    return this.processors.ListIterator(index);
+    //}
 
     /// <summary>
     /// </summary>
@@ -313,9 +313,13 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         throw new NotImplementedException();
     }
 
-    Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor System.Collections.Generic.IList<Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor>.this[]
+    public Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor this[int index]
     {
         get
+        {
+            throw new NotImplementedException();
+        }
+        set
         {
             throw new NotImplementedException();
         }

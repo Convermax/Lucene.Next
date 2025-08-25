@@ -8,12 +8,32 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Flexible\Standard\Config\NumberDateFormat.cs" />
+    <Compile Remove="Xml\**" />
+    <Compile Remove="Flexible\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Lucene\Lucene.csproj" />
-    <ProjectReference Include="..\Lucene\Lucene.Queries.csproj" />
+    <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Lucene.Tests.QueryParser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Flexible\Standard\Config\NumberDateFormat.cs" />
+    <None Include="Xml\**" />
+    <None Include="Flexible\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Flexible\Standard\CommonQueryParserConfiguration.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Flexible\Standard\CommonQueryParserConfiguration.cs" />
   </ItemGroup>
 
 </Project>

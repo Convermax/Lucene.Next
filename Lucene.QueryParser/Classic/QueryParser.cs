@@ -3,6 +3,7 @@ using Lucene.Document;
 using Lucene.Internal.Hppc;
 using Lucene.Queryparser.Charstream;
 using Lucene.Search;
+using static Lucene.Queryparser.Classic.QueryParserConstants;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -710,7 +711,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                 bool endOpen = false;
                 if (goop1.kind == RANGE_QUOTED)
                 {
-                    goop1.image = goop1.image.Substring(1, goop1.image.Length() - 1);
+                    goop1.image = goop1.image.Substring(1, goop1.image.Length - 1);
                 }
                 else if ("*".Equals(goop1.image))
                 {
@@ -719,7 +720,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                 if (goop2.kind == RANGE_QUOTED)
                 {
-                    goop2.image = goop2.image.Substring(1, goop2.image.Length() - 1);
+                    goop2.image = goop2.image.Substring(1, goop2.image.Length - 1);
                 }
                 else if ("*".Equals(goop2.image))
                 {
@@ -1064,8 +1065,8 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             0x240000,
             0x240000,
             0x6000000,
-            0x90000000,
-            0x90000000,
+            unchecked((int)0x90000000),
+            unchecked((int)0x90000000),
             0x60000000,
             0x40000,
             0x200000,
@@ -1206,12 +1207,12 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         throw GenerateParseException();
     }
 
-    private sealed class LookaheadSuccess : java.lang.Error
+    private sealed class LookaheadSuccess : Exception
     {
-        public override Exception FillInStackTrace()
-        {
-            return this;
-        }
+        //public override Exception FillInStackTrace()
+        //{
+        //    return this;
+        //}
     }
 
     private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();
@@ -1294,7 +1295,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             return (jj_ntk = jj_nt.kind);
     }
 
-    private java.util.List<int[]> jj_expentries = new java.util.ArrayList();
+    private List<int[]> jj_expentries = new List<int[]>();
     private int[] jj_expentry;
     private int jj_kind = -1;
     private int[] jj_lasttokens = new int[100];

@@ -34,7 +34,7 @@ public class ProximityQueryNode : BooleanQueryNode
         // PARAGRAPH {
         // 
         //     @Override
-        //     CharSequence toQueryString() {
+        //     ICharSequence toQueryString() {
         //         return "WITHIN PARAGRAPH";
         //     }
         // }
@@ -43,7 +43,7 @@ public class ProximityQueryNode : BooleanQueryNode
         // SENTENCE {
         // 
         //     @Override
-        //     CharSequence toQueryString() {
+        //     ICharSequence toQueryString() {
         //         return "WITHIN SENTENCE";
         //     }
         // }
@@ -52,7 +52,7 @@ public class ProximityQueryNode : BooleanQueryNode
         // NUMBER {
         // 
         //     @Override
-        //     CharSequence toQueryString() {
+        //     ICharSequence toQueryString() {
         //         return "WITHIN";
         //     }
         // }
@@ -60,7 +60,7 @@ public class ProximityQueryNode : BooleanQueryNode
         NUMBER
     // --------------------
     // TODO enum body members
-    // abstract CharSequence toQueryString();
+    // abstract ICharSequence toQueryString();
     // --------------------
     }
 
@@ -85,7 +85,7 @@ public class ProximityQueryNode : BooleanQueryNode
     private Type proximityType;
     private int distance = -1;
     private readonly bool inorder;
-    private CharSequence field;
+    private ICharSequence field;
     /// <summary>
     /// </summary>
     /// <param name = "clauses">- QueryNode children</param>
@@ -93,7 +93,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <param name = "type">- type of proximity query</param>
     /// <param name = "distance">- positive integer that specifies the distance</param>
     /// <param name = "inorder">- true, if the tokens should be matched in the order of the clauses</param>
-    public ProximityQueryNode(IList<QueryNode> clauses, CharSequence field, Type type, int distance, bool inorder) : base(clauses)
+    public ProximityQueryNode(IList<QueryNode> clauses, ICharSequence field, Type type, int distance, bool inorder) : base(clauses)
     {
         SetLeaf(false);
         this.proximityType = type;
@@ -120,11 +120,11 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <param name = "field">- field name</param>
     /// <param name = "type">- type of proximity query</param>
     /// <param name = "inorder">- true, if the tokens should be matched in the order of the clauses</param>
-    public ProximityQueryNode(IList<QueryNode> clauses, CharSequence field, Type type, bool inorder) : this(clauses, field, type, -1, inorder)
+    public ProximityQueryNode(IList<QueryNode> clauses, ICharSequence field, Type type, bool inorder) : this(clauses, field, type, -1, inorder)
     {
     }
 
-    private static void ClearFields(IList<QueryNode> nodes, CharSequence field)
+    private static void ClearFields(IList<QueryNode> nodes, ICharSequence field)
     {
         if (nodes == null || nodes.Count == 0)
             return;
@@ -160,7 +160,7 @@ public class ProximityQueryNode : BooleanQueryNode
         return sb.ToString();
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         string withinSTR = this.proximityType.ToQueryString() + ((this.distance == -1) ? ("") : (" " + this.distance)) + ((this.inorder) ? (" INORDER") : (""));
         StringBuilder sb = new StringBuilder();
@@ -208,7 +208,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// returns null if the field was not specified in the query string
     /// </summary>
     /// <returns>the field</returns>
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         return this.field;
     }
@@ -228,7 +228,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <summary>
     /// </summary>
     /// <param name = "field">the field to set</param>
-    public virtual void SetField(CharSequence field)
+    public virtual void SetField(ICharSequence field)
     {
         this.field = field;
     }

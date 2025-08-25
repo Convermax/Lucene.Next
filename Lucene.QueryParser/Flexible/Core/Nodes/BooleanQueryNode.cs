@@ -49,7 +49,7 @@ public class BooleanQueryNode : QueryNodeImpl
         return sb.ToString();
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().IsEmpty())
             return "";

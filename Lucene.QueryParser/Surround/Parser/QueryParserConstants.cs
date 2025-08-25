@@ -25,107 +25,107 @@ public interface QueryParserConstants
     /// <summary>
     /// End of File.
     /// </summary>
-    internal int EOF = 0;
+    internal const int EOF = 0;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _NUM_CHAR = 1;
+    internal const int _NUM_CHAR = 1;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _TERM_CHAR = 2;
+    internal const int _TERM_CHAR = 2;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _WHITESPACE = 3;
+    internal const int _WHITESPACE = 3;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _STAR = 4;
+    internal const int _STAR = 4;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _ONE_CHAR = 5;
+    internal const int _ONE_CHAR = 5;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _DISTOP_NUM = 6;
+    internal const int _DISTOP_NUM = 6;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int OR = 8;
+    internal const int OR = 8;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int AND = 9;
+    internal const int AND = 9;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int NOT = 10;
+    internal const int NOT = 10;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int W = 11;
+    internal const int W = 11;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int N = 12;
+    internal const int N = 12;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int LPAREN = 13;
+    internal const int LPAREN = 13;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RPAREN = 14;
+    internal const int RPAREN = 14;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int COMMA = 15;
+    internal const int COMMA = 15;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int COLON = 16;
+    internal const int COLON = 16;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int CARAT = 17;
+    internal const int CARAT = 17;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int TRUNCQUOTED = 18;
+    internal const int TRUNCQUOTED = 18;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int QUOTED = 19;
+    internal const int QUOTED = 19;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int SUFFIXTERM = 20;
+    internal const int SUFFIXTERM = 20;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int TRUNCTERM = 21;
+    internal const int TRUNCTERM = 21;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int TERM = 22;
+    internal const int TERM = 22;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int NUMBER = 23;
+    internal const int NUMBER = 23;
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal int Boost = 0;
+    internal const int Boost = 0;
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal int DEFAULT = 1;
+    internal const int DEFAULT = 1;
     /// <summary>
     /// Literal token values.
     /// </summary>
-    internal string[] tokenImage = new[]
+    internal static string[] tokenImage = new[]
     {
         "<EOF>",
         "<_NUM_CHAR>",

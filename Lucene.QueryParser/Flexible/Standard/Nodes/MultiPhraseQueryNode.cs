@@ -47,7 +47,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
         return sb.ToString();
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
             return "";
@@ -68,7 +68,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
         return clone;
     }
 
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         IList<QueryNode> children = GetChildren();
         if (children == null || children.Count == 0)
@@ -81,7 +81,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
         }
     }
 
-    public virtual void SetField(CharSequence fieldName)
+    public virtual void SetField(ICharSequence fieldName)
     {
         IList<QueryNode> children = GetChildren();
         if (children != null)

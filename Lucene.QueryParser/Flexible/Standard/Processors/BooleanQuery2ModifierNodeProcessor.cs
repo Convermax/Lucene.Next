@@ -84,7 +84,7 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
             }
             else if (node.ContainsTag(TAG_MODIFIER))
             {
-                childrenBuffer.Add(ApplyModifier(node, (Modifier)(node.GetTag(TAG_MODIFIER))));
+                childrenBuffer.Add(ApplyModifier(node, (ModifierQueryNode.Modifier)(node.GetTag(TAG_MODIFIER))));
             }
             else
             {
@@ -136,7 +136,7 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         return toTest != null && typeof(BooleanQueryNode).Equals(toTest.GetType());
     }
 
-    private QueryNode ApplyModifier(QueryNode node, Modifier mod)
+    private QueryNode ApplyModifier(QueryNode node, ModifierQueryNode.Modifier mod)
     {
         // check if modifier is not already defined and is default
         if (!(node is ModifierQueryNode modNode))
@@ -154,7 +154,7 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         return node;
     }
 
-    protected virtual void TagModifierButDoNotOverride(QueryNode node, Modifier mod)
+    protected virtual void TagModifierButDoNotOverride(QueryNode node, ModifierQueryNode.Modifier mod)
     {
         if (node is ModifierQueryNode modNode)
         {

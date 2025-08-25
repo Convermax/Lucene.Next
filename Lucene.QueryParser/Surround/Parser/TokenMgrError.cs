@@ -58,7 +58,7 @@ public class TokenMgrError : Exception
     {
         StringBuilder retval = new StringBuilder();
         char ch;
-        for (int i = 0; i < str.Length(); i++)
+        for (int i = 0; i < str.Length; i++)
         {
             switch (str.CharAt(i))
             {
@@ -90,7 +90,7 @@ public class TokenMgrError : Exception
                     if ((ch = str.CharAt(i)) < 0x20 || ch > 0x7e)
                     {
                         string s = "0000" + Convert.ToString(ch, 16);
-                        retval.Append("\\u" + s.Substring(s.Length() - 4, s.Length()));
+                        retval.Append("\\u" + s.Substring(s.Length - 4, s.Length));
                     }
                     else
                     {
@@ -129,7 +129,7 @@ public class TokenMgrError : Exception
     /// </summary>
     public virtual string GetMessage()
     {
-        return base.GetMessage();
+        return base.Message;
     }
 
     /*

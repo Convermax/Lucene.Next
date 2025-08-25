@@ -74,11 +74,11 @@ public class TestSimpleQueryParser : LuceneTestCase
         AssertEquals(expected, Parse("foobar~"));
         AssertEquals(regular, Parse("foobar~a"));
         AssertEquals(regular, Parse("foobar~1a"));
-        BooleanQuery.Builder bool = new BooleanQuery.Builder();
+        BooleanQuery.Builder @bool = new BooleanQuery.Builder();
         FuzzyQuery fuzzy = new FuzzyQuery(new Term("field", "foo"), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
-        bool.Add(fuzzy, Occur.MUST);
-        bool.Add(new TermQuery(new Term("field", "bar")), Occur.MUST);
-        AssertEquals(bool.Build(), Parse("foo~" + (LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE + 1) + " bar"));
+        @bool.Add(fuzzy, Occur.MUST);
+        @bool.Add(new TermQuery(new Term("field", "bar")), Occur.MUST);
+        AssertEquals(@bool.Build(), Parse("foo~" + (LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE + 1) + " bar"));
     }
 
     /// <summary>
@@ -459,7 +459,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     /// </summary>
     public virtual void TestWeightedTerm()
     {
-        Dictionary<string, float> weights = new LinkedHashMap();
+        Dictionary<string, float> weights = new LinkedHashMap<string, float>();
         weights.Put("field0", 5F);
         weights.Put("field1", 10F);
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
@@ -479,7 +479,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     /// </summary>
     public virtual void TestWeightedOR()
     {
-        Dictionary<string, float> weights = new LinkedHashMap();
+        Dictionary<string, float> weights = new LinkedHashMap<string, float>();
         weights.Put("field0", 5F);
         weights.Put("field1", 10F);
         BooleanQuery.Builder expected = new BooleanQuery.Builder();

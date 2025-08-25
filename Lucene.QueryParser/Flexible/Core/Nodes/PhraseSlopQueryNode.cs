@@ -55,7 +55,7 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
         return this.value;
     }
 
-    private CharSequence GetValueString()
+    private ICharSequence GetValueString()
     {
         float f = Float.ValueOf(this.value);
         if (f == f.LongValue())
@@ -69,7 +69,7 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
         return "<phraseslop value='" + GetValueString() + "'>" + "\n" + GetChild().ToString() + "\n</phraseslop>";
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";
@@ -83,7 +83,7 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
         return clone;
     }
 
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         QueryNode child = GetChild();
         if (child is FieldableNode fieldableNode)
@@ -94,7 +94,7 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
         return null;
     }
 
-    public virtual void SetField(CharSequence fieldName)
+    public virtual void SetField(ICharSequence fieldName)
     {
         QueryNode child = GetChild();
         if (child is FieldableNode fieldableNode)

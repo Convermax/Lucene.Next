@@ -45,7 +45,7 @@ public class IntervalQueryNode : QueryNodeImpl, FieldableNode
         return new IntervalQuery(field, source.ToIntervalSource(field, analyzer));
     }
 
-    public override string ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         return String.Format(Locale.ROOT, "%s:%s", field, source);
     }
@@ -55,12 +55,12 @@ public class IntervalQueryNode : QueryNodeImpl, FieldableNode
         return ToQueryString(new EscapeQuerySyntaxImpl());
     }
 
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         return field;
     }
 
-    public virtual void SetField(CharSequence fieldName)
+    public virtual void SetField(ICharSequence fieldName)
     {
         this.field = Objects.RequireNonNull(fieldName.ToString());
     }

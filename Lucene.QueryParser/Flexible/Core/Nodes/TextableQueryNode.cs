@@ -22,6 +22,6 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
 public interface TextableQueryNode
 {
-    CharSequence GetText();
-    void SetText(CharSequence text);
+    ICharSequence GetText();
+    void SetText(ICharSequence text);
 }

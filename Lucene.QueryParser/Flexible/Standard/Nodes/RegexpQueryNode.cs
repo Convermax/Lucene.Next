@@ -26,15 +26,15 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Standard.Nodes;
 public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
 {
-    private CharSequence text;
-    private CharSequence field;
+    private ICharSequence text;
+    private ICharSequence field;
     /// <summary>
     /// </summary>
     /// <param name = "field">- field name</param>
     /// <param name = "text">- value that contains a regular expression</param>
     /// <param name = "begin">- position in the query string</param>
     /// <param name = "end">- position in the query string</param>
-    public RegexpQueryNode(CharSequence field, CharSequence text, int begin, int end)
+    public RegexpQueryNode(ICharSequence field, ICharSequence text, int begin, int end)
     {
         this.field = field;
         this.text = text.SubSequence(begin, end);
@@ -44,7 +44,7 @@ public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
     /// </summary>
     /// <param name = "field">- field name</param>
     /// <param name = "text">- value that contains a regular expression</param>
-    public RegexpQueryNode(CharSequence field, CharSequence text) : this(field, text, 0, text.length())
+    public RegexpQueryNode(ICharSequence field, ICharSequence text) : this(field, text, 0, text.length())
     {
     }
 
@@ -66,17 +66,17 @@ public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
         return clone;
     }
 
-    public virtual CharSequence GetText()
+    public virtual ICharSequence GetText()
     {
         return text;
     }
 
-    public virtual void SetText(CharSequence text)
+    public virtual void SetText(ICharSequence text)
     {
         this.text = text;
     }
 
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         return field;
     }
@@ -86,12 +86,12 @@ public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
         return field.ToString();
     }
 
-    public virtual void SetField(CharSequence field)
+    public virtual void SetField(ICharSequence field)
     {
         this.field = field;
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         return IsDefaultField(field) ? "/" + text + "/" : field + ":/" + text + "/";
     }

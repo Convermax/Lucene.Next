@@ -39,9 +39,9 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     /// </summary>
     /// <returns>the field associated with this node</returns>
     /// <remarks>@seeFieldableNode</remarks>
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
-        CharSequence field = null;
+        ICharSequence field = null;
         T lower = GetLowerBound();
         T upper = GetUpperBound();
         if (lower != null)
@@ -60,7 +60,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     /// Sets the field associated with this node.
     /// </summary>
     /// <param name = "fieldName">the field associated with this node</param>
-    public virtual void SetField(CharSequence fieldName)
+    public virtual void SetField(ICharSequence fieldName)
     {
         T lower = GetLowerBound();
         T upper = GetUpperBound();
@@ -144,7 +144,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
         }
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         StringBuilder sb = new StringBuilder();
         T lower = GetLowerBound();

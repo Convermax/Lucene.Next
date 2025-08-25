@@ -113,7 +113,7 @@ public class TestQueryParser : QueryParserTestBase
         qp.SetAutoGeneratePhraseQueries(value);
     }
 
-    public override void SetDateResolution(CommonQueryParserConfiguration cqpC, CharSequence field, Resolution value)
+    public override void SetDateResolution(CommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
     {
         if (!((cqpC is QueryParser)))
             Debug.Fail("(cqpCisQueryParser)");
@@ -144,8 +144,8 @@ public class TestQueryParser : QueryParserTestBase
     // doesn't work for some reason.
     public virtual void TestProtectedCtors()
     {
-        ExpectThrows(typeof(NoSuchMethodException), (() => typeof(QueryParser).GetConstructor(typeof(CharStream))));
-        ExpectThrows(typeof(NoSuchMethodException), (() => typeof(QueryParser).GetConstructor(typeof(QueryParserTokenManager))));
+        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), (() => typeof(QueryParser).GetConstructor(typeof(CharStream))));
+        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), (() => typeof(QueryParser).GetConstructor(typeof(QueryParserTokenManager))));
     }
 
     public virtual void TestFuzzySlopeExtendability()
@@ -156,6 +156,10 @@ public class TestQueryParser : QueryParserTestBase
 
     private sealed class AnonymousQueryParser : QueryParser
     {
+        public AnonymousQueryParser(string f, Analyzer a) : base(f, a)
+        {
+        }
+
         internal override Query HandleBareFuzzy(string qfield, Token fuzzySlop, string termImage)
         {
             if (fuzzySlop.image.EndsWith("€"))
@@ -163,14 +167,14 @@ public class TestQueryParser : QueryParserTestBase
                 float fms = fuzzyMinSim;
                 try
                 {
-                    fms = Float.ParseFloat(fuzzySlop.image.Substring(1, fuzzySlop.image.Length() - 1));
+                    fms = float.Parse(fuzzySlop.image.Substring(1, fuzzySlop.image.Length - 1));
                 }
                 catch (Exception ignored)
                 {
                 }
 
-                float value = Float.ParseFloat(termImage);
-                return GetRangeQuery(qfield, Float.ToString(value - fms / 2.F), Float.ToString(value + fms / 2.F), true, true);
+                float value = float.Parse(termImage);
+                return GetRangeQuery(qfield, Convert.ToString(value - fms / 2.0F), Convert.ToString(value + fms / 2.0F), true, true);
             }
 
             return base.HandleBareFuzzy(qfield, fuzzySlop, termImage);
@@ -189,11 +193,15 @@ public class TestQueryParser : QueryParserTestBase
 
     private sealed class AnonymousQueryParser1 : QueryParser
     {
+        public AnonymousQueryParser1(string f, Analyzer a) : base(f, a)
+        {
+        }
+
         protected override float GetFuzzyDistance(Token fuzzySlop, string termStr)
         {
             try
             {
-                return Float.ParseFloat(fuzzySlop.image.Substring(1));
+                return float.Parse(fuzzySlop.image.Substring(1));
             }
             catch (Exception ignored)
             {
@@ -206,10 +214,14 @@ public class TestQueryParser : QueryParserTestBase
 
     private sealed class AnonymousQueryParser2 : QueryParser
     {
+        public AnonymousQueryParser2(string f, Analyzer a) : base(f, a)
+        {
+        }
+
         protected override float GetFuzzyDistance(Token fuzzySlop, string termStr)
         {
             // distance based on the term length
-            return termStr.Length();
+            return termStr.Length;
         }
     }
 
@@ -285,7 +297,7 @@ public class TestQueryParser : QueryParserTestBase
     // Wildcard queries should not be allowed
     public virtual void TestCustomQueryParserWildcard()
     {
-        ExpectThrows(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
             new QPTestParser("contents", new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).Parse("a?t");
         }));
@@ -294,7 +306,7 @@ public class TestQueryParser : QueryParserTestBase
     // Fuzzy queries should not be allowed
     public virtual void TestCustomQueryParserFuzzy()
     {
-        ExpectThrows(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
             new QPTestParser("contents", new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).Parse("xunit~");
         }));
@@ -375,11 +387,13 @@ public class TestQueryParser : QueryParserTestBase
     /// </summary>
     protected class MockCJKSynonymFilter : TokenFilter
     {
-        internal CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        internal PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        internal CharTermAttribute termAtt;
+        internal PositionIncrementAttribute posIncAtt;
         internal bool addSynonym = false;
         public MockCJKSynonymFilter(TokenStream input) : base(input)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -408,7 +422,7 @@ public class TestQueryParser : QueryParserTestBase
 
     internal class MockCJKSynonymAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new SimpleCJKTokenizer();
             return new TokenStreamComponents(tokenizer, new MockCJKSynonymFilter(tokenizer));
@@ -735,7 +749,7 @@ public class TestQueryParser : QueryParserTestBase
         // seems like crazy edge case, but can be useful in concordance
         QueryParser parser = new QueryParser(FIELD, new ASCIIAnalyzer());
         parser.SetAllowLeadingWildcard(false);
-        ExpectThrows(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
             parser.Parse("*");
         }));
@@ -810,16 +824,17 @@ public class TestQueryParser : QueryParserTestBase
 
     internal sealed class FoldingFilter : TokenFilter
     {
-        internal readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        internal readonly CharTermAttribute termAtt;
         public FoldingFilter(TokenStream input) : base(input)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
         {
             if (input.IncrementToken())
             {
-                char[] term = termAtt.Buffer();
+                char[] term = termAtt.Buffer;
                 for (int i = 0; i < term.Length; i++)
                     switch (term[i])
                     {
@@ -854,7 +869,7 @@ public class TestQueryParser : QueryParserTestBase
             return new TokenStreamComponents(result, new FoldingFilter(result));
         }
 
-        protected override TokenStream Normalize(string fieldName, TokenStream @in)
+        public override TokenStream Normalize(string fieldName, TokenStream @in)
         {
             return new FoldingFilter(new MockLowerCaseFilter(@in));
         }
@@ -877,13 +892,13 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void Test_splitOnWhitespace_with_autoGeneratePhraseQueries()
     {
         QueryParser qp = new QueryParser(FIELD, new MockAnalyzer(Random()));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             qp.SetSplitOnWhitespace(false);
             qp.SetAutoGeneratePhraseQueries(true);
         }));
         QueryParser qp2 = new QueryParser(FIELD, new MockAnalyzer(Random()));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             qp2.SetSplitOnWhitespace(true);
             qp2.SetAutoGeneratePhraseQueries(true);

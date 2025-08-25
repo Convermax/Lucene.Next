@@ -98,10 +98,10 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// Key used to set the fields a query should be expanded to when the field is <code>null</code>
         /// </summary>
         /// <remarks>
-        /// @seeStandardQueryParser#setMultiFields(CharSequence[])
+        /// @seeStandardQueryParser#setMultiFields(ICharSequence[])
         /// @seeStandardQueryParser#getMultiFields()
         /// </remarks>
-        public static readonly ConfigurationKey<CharSequence[]> MULTI_FIELDS = ConfigurationKey.NewInstance();
+        public static readonly ConfigurationKey<ICharSequence[]> MULTI_FIELDS = ConfigurationKey.NewInstance();
         /// <summary>
         /// Key used to set a field to boost map that is used to set the boost for each field
         /// </summary>
@@ -118,7 +118,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// @seeStandardQueryParser#setDateResolutionMap(Map)
         /// @seeStandardQueryParser#getDateResolutionMap()
         /// </remarks>
-        public static readonly ConfigurationKey<Dictionary<CharSequence, DateTools.Resolution>> FIELD_DATE_RESOLUTION_MAP = ConfigurationKey.NewInstance();
+        public static readonly ConfigurationKey<Dictionary<ICharSequence, DateTools.Resolution>> FIELD_DATE_RESOLUTION_MAP = ConfigurationKey.NewInstance();
         /// <summary>
         /// Key used to set the {@link FuzzyConfig} used to create fuzzy queries.
         /// </summary>
@@ -192,6 +192,6 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         Set(ConfigurationKeys.FUZZY_CONFIG, new FuzzyConfig());
         Set(ConfigurationKeys.LOCALE, Locale.GetDefault());
         Set(ConfigurationKeys.MULTI_TERM_REWRITE_METHOD, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
-        Set(ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP, new Dictionary<CharSequence, DateTools.Resolution>());
+        Set(ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP, new Dictionary<ICharSequence, DateTools.Resolution>());
     }
 }

@@ -30,7 +30,7 @@ public class SimpleQueryParser : QueryBuilder
     /// <summary>
     /// Map of fields to query against with their weights
     /// </summary>
-    protected readonly Dictionary<string, float> weights;
+    protected readonly IDictionary<string, float> weights;
     /// <summary>
     /// flags to the parser (to turn features on/off)
     /// </summary>
@@ -86,14 +86,14 @@ public class SimpleQueryParser : QueryBuilder
     /// <summary>
     /// Creates a new parser searching over multiple fields with different weights.
     /// </summary>
-    public SimpleQueryParser(Analyzer analyzer, Dictionary<string, float> weights) : this(analyzer, weights, -1)
+    public SimpleQueryParser(Analyzer analyzer, IDictionary<string, float> weights) : this(analyzer, weights, -1)
     {
     }
 
     /// <summary>
     /// Creates a new parser with custom flags used to enable/disable certain features.
     /// </summary>
-    public SimpleQueryParser(Analyzer analyzer, Dictionary<string, float> weights, int flags) : base(analyzer)
+    public SimpleQueryParser(Analyzer analyzer, IDictionary<string, float> weights, int flags) : base(analyzer)
     {
         this.weights = weights;
         this.flags = flags;
@@ -486,13 +486,13 @@ public class SimpleQueryParser : QueryBuilder
                 if (state.previousOperation != state.currentOperation)
                 {
                     BooleanQuery.Builder bq = new BooleanQuery.Builder();
-                    bq.Add(state.top, state.currentOperation);
+                    bq.Add(state.top, state.currentOperation.Value);
                     state.top = bq.Build();
                 }
 
                 // reset all of the state for reuse
-                state.top = AddClause((BooleanQuery)(state.top), branch, state.currentOperation);
-                state.previousOperation = state.currentOperation;
+                state.top = AddClause((BooleanQuery)(state.top), branch, state.currentOperation.Value);
+                state.previousOperation = state.currentOperation.Value;
             }
 
             // reset the current operation as it was intended to be applied to
@@ -677,7 +677,7 @@ public class SimpleQueryParser : QueryBuilder
         }
         else if (bq.Clauses().Count == 1)
         {
-            return bq.Clauses().GetEnumerator().Next().Query();
+            return bq.Clauses().GetEnumerator().Next().query;
         }
         else
         {
@@ -714,7 +714,7 @@ public class SimpleQueryParser : QueryBuilder
         internal readonly char[] buffer;
         internal int index;
         internal int length;
-        internal BooleanClause.Occur currentOperation;
+        internal BooleanClause.Occur? currentOperation;
         internal BooleanClause.Occur previousOperation;
         internal int not;
         internal Query top;

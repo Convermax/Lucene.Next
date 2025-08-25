@@ -75,13 +75,13 @@ public interface CommonQueryParserConfiguration
     /// <summary>
     /// Set locale used by date range parsing.
     /// </summary>
-    void SetLocale(Locale locale);
+    void SetLocale(System.Globalization.CultureInfo locale);
     /// <summary>
     /// Returns current locale, allowing access by subclasses.
     /// </summary>
-    Locale GetLocale();
-    void SetTimeZone(TimeZone timeZone);
-    TimeZone GetTimeZone();
+    System.Globalization.CultureInfo GetLocale();
+    void SetTimeZone(TimeZoneInfo timeZone);
+    TimeZoneInfo GetTimeZone();
     /// <summary>
     /// Sets the default slop for phrases. If zero, then exact phrase matches are required. Default
     /// value is zero.

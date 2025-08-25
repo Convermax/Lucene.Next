@@ -30,7 +30,7 @@ public class ParseException : Exception
     /// <summary>
     /// The end of line string for this machine.
     /// </summary>
-    protected static string EOL = System.GetProperty("line.separator", "\n");
+    protected static string EOL = DummySystem.GetProperty("line.separator", "\n");
     /// <summary>
     /// This constructor is used by the method "generateParseException" in the generated parser.
     /// Calling this constructor generates a new object of this type with the fields "currentToken",
@@ -158,7 +158,7 @@ public class ParseException : Exception
     {
         StringBuilder retval = new StringBuilder();
         char ch;
-        for (int i = 0; i < str.Length(); i++)
+        for (int i = 0; i < str.Length; i++)
         {
             switch (str.CharAt(i))
             {
@@ -190,7 +190,7 @@ public class ParseException : Exception
                     if ((ch = str.CharAt(i)) < 0x20 || ch > 0x7e)
                     {
                         string s = "0000" + Convert.ToString(ch, 16);
-                        retval.Append("\\u" + s.Substring(s.Length() - 4, s.Length()));
+                        retval.Append("\\u" + s.Substring(s.Length - 4, s.Length));
                     }
                     else
                     {

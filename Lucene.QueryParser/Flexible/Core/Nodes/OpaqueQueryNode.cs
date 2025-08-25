@@ -23,13 +23,13 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
 public class OpaqueQueryNode : QueryNodeImpl
 {
-    private CharSequence schema;
-    private CharSequence value;
+    private ICharSequence schema;
+    private ICharSequence value;
     /// <summary>
     /// </summary>
     /// <param name = "schema">- schema identifier</param>
     /// <param name = "value">- value that was not parsed</param>
-    public OpaqueQueryNode(CharSequence schema, CharSequence value)
+    public OpaqueQueryNode(ICharSequence schema, ICharSequence value)
     {
         this.SetLeaf(true);
         this.schema = schema;
@@ -41,7 +41,7 @@ public class OpaqueQueryNode : QueryNodeImpl
         return "<opaque schema='" + this.schema + "' value='" + this.value + "'/>";
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         return "@" + this.schema + ":'" + this.value + "'";
     }
@@ -57,7 +57,7 @@ public class OpaqueQueryNode : QueryNodeImpl
     /// <summary>
     /// </summary>
     /// <returns>the schema</returns>
-    public virtual CharSequence GetSchema()
+    public virtual ICharSequence GetSchema()
     {
         return this.schema;
     }
@@ -65,7 +65,7 @@ public class OpaqueQueryNode : QueryNodeImpl
     /// <summary>
     /// </summary>
     /// <returns>the value</returns>
-    public virtual CharSequence GetValue()
+    public virtual ICharSequence GetValue()
     {
         return this.value;
     }

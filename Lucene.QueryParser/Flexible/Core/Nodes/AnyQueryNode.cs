@@ -23,12 +23,12 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
 public class AnyQueryNode : AndQueryNode
 {
-    private CharSequence field;
+    private ICharSequence field;
     private int minimumMatchingElements;
     /// <summary>
     /// </summary>
     /// <param name = "clauses">- the query nodes to be or'ed</param>
-    public AnyQueryNode(IList<QueryNode> clauses, CharSequence field, int minimumMatchingElements) : base(clauses)
+    public AnyQueryNode(IList<QueryNode> clauses, ICharSequence field, int minimumMatchingElements) : base(clauses)
     {
         this.field = field;
         this.minimumMatchingElements = minimumMatchingElements;
@@ -72,7 +72,7 @@ public class AnyQueryNode : AndQueryNode
     /// <summary>
     /// </summary>
     /// <param name = "field">- the field to set</param>
-    public virtual void SetField(CharSequence field)
+    public virtual void SetField(ICharSequence field)
     {
         this.field = field;
     }
@@ -101,7 +101,7 @@ public class AnyQueryNode : AndQueryNode
         return sb.ToString();
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         string anySTR = "ANY " + this.minimumMatchingElements;
         StringBuilder sb = new StringBuilder();

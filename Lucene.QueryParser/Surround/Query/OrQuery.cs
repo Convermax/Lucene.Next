@@ -27,7 +27,7 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
     {
     }
 
-    public override Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
+    public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
     {
         return SrndBooleanQuery.MakeBooleanQuery(MakeLuceneSubQueriesField(fieldName, qf), BooleanClause.Occur.SHOULD);
     }
@@ -35,7 +35,7 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
     public virtual string DistanceSubQueryNotAllowed()
     {
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
-        while (sqi.HasNext())
+        while (sqi.MoveNext())
         {
             SrndQuery leq = sqi.Next();
             if (leq is DistanceSubQuery dsq)
@@ -58,9 +58,9 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
     public virtual void AddSpanQueries(SpanNearClauseFactory sncf)
     {
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
-        while (sqi.HasNext())
+        while (sqi.MoveNext())
         {
-            SrndQuery s = sqi.Next();
+            SrndQuery s = sqi.Current;
             ((DistanceSubQuery)(s)).AddSpanQueries(sncf);
         }
     }

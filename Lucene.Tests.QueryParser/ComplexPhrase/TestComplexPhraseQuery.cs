@@ -128,7 +128,7 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
     {
         ComplexPhraseQueryParser qp = new ComplexPhraseQueryParser(defaultFieldName, analyzer);
         qp.SetInOrder(inOrder);
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             qp.Parse(qString);
         }));
@@ -146,11 +146,11 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         // usually a good idea
         qp.SetFuzzyPrefixLength(1);
         Query q = qp.Parse(qString);
-        HashSet<string> expecteds = new HashSet();
+        HashSet<string> expecteds = new HashSet<string>();
         string[] vals = expectedVals.Split(",");
         for (int i = 0; i < vals.Length; i++)
         {
-            if (vals[i].Length() > 0)
+            if (vals[i].Length > 0)
                 expecteds.Add(vals[i]);
         }
 
@@ -254,7 +254,8 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         searcher = NewSearcher(reader);
     }
 
-    public override void TearDown()
+
+    public override void Dispose()
     {
         base.TearDown();
         IOUtils.Dispose(reader, rd);

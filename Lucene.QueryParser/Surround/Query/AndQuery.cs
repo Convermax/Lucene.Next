@@ -27,7 +27,7 @@ public class AndQuery : ComposedQuery
     {
     }
 
-    public override Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
+    public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
     {
         return SrndBooleanQuery.MakeBooleanQuery(MakeLuceneSubQueriesField(fieldName, qf), BooleanClause.Occur.MUST);
     }

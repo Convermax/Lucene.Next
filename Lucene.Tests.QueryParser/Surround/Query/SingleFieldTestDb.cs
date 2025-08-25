@@ -47,9 +47,9 @@ public class SingleFieldTestDb
 
             writer.Dispose();
         }
-        catch (java.io.IOException ioe)
+        catch (IOException ioe)
         {
-            throw new Exception(ioe);
+            throw new Exception(nameof(IOException), ioe);
         }
     }
 

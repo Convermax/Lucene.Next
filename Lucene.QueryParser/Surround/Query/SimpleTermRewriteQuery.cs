@@ -28,7 +28,7 @@ internal class SimpleTermRewriteQuery : RewriteQuery<SimpleTerm>
     {
     }
 
-    public override Query Rewrite(IndexSearcher indexSearcher)
+    public override Lucene.Search.Query Rewrite(IndexSearcher indexSearcher)
     {
         IList<Query> luceneSubQueries = new List();
         srndQuery.VisitMatchingTerms(indexSearcher.GetIndexReader(), fieldName, new AnonymousMatchingTermVisitor());
@@ -37,13 +37,22 @@ internal class SimpleTermRewriteQuery : RewriteQuery<SimpleTerm>
 
     private sealed class AnonymousMatchingTermVisitor : SimpleTerm.MatchingTermVisitor
     {
+        private SimpleTermRewriteQuery pclass;
+        private IList<Search.Query> luceneSubQueries;
+
+        public AnonymousMatchingTermVisitor(SimpleTermRewriteQuery pclass, IList<Search.Query> luceneSubQueries)
+        {
+            this.pclass = pclass;
+            this.luceneSubQueries = luceneSubQueries;
+        }
+
         public void VisitMatchingTerm(Term term)
         {
             luceneSubQueries.Add(this.pclass.qf.NewTermQuery(term));
         }
     }
 
-    public virtual void Visit(QueryVisitor visitor)
+    public override void Visit(QueryVisitor visitor)
     {
         // TODO: implement this
         visitor.VisitLeaf(this);

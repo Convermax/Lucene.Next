@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Queryparser.Flexible.Messages;
 
 namespace Lucene.Queryparser.Flexible.Standard.Parser;
 public class ParseException : QueryNodeParseException

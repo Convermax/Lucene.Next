@@ -129,7 +129,7 @@ public class TokenMgrError : Exception
     /// </summary>
     public virtual string GetMessage()
     {
-        return base.GetMessage();
+        return base.Message;
     }
 
     /*

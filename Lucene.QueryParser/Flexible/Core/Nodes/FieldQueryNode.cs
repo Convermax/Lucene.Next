@@ -21,16 +21,16 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Flexible.Core.Nodes;
-public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequence>, TextableQueryNode
+public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<ICharSequence>, TextableQueryNode
 {
     /// <summary>
     /// The term's field
     /// </summary>
-    protected CharSequence field;
+    protected ICharSequence field;
     /// <summary>
     /// The term's text.
     /// </summary>
-    protected CharSequence text;
+    protected ICharSequence text;
     /// <summary>
     /// The term's begin position.
     /// </summary>
@@ -49,7 +49,7 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
     /// <param name = "text">- value</param>
     /// <param name = "begin">- position in the query string</param>
     /// <param name = "end">- position in the query string</param>
-    public FieldQueryNode(CharSequence field, CharSequence text, int begin, int end)
+    public FieldQueryNode(ICharSequence field, ICharSequence text, int begin, int end)
     {
         this.field = field;
         this.text = text;
@@ -63,12 +63,12 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
         return escaper.Escape(this.text, Locale.GetDefault(), EscapeQuerySyntax.Type.NORMAL);
     }
 
-    protected virtual CharSequence GetTermEscapeQuoted(EscapeQuerySyntax escaper)
+    protected virtual ICharSequence GetTermEscapeQuoted(EscapeQuerySyntax escaper)
     {
         return escaper.Escape(this.text, Locale.GetDefault(), EscapeQuerySyntax.Type.STRING);
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {
@@ -128,12 +128,12 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
         this.end = end;
     }
 
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         return this.field;
     }
 
-    public virtual void SetField(CharSequence field)
+    public virtual void SetField(ICharSequence field)
     {
         this.field = field;
     }
@@ -151,7 +151,7 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
     /// <summary>
     /// </summary>
     /// <returns>The "original" form of the term.</returns>
-    public virtual CharSequence GetText()
+    public virtual ICharSequence GetText()
     {
         return this.text;
     }
@@ -159,7 +159,7 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
     /// <summary>
     /// </summary>
     /// <param name = "text">the text to set</param>
-    public virtual void SetText(CharSequence text)
+    public virtual void SetText(ICharSequence text)
     {
         this.text = text;
     }
@@ -176,12 +176,12 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
         return fqn;
     }
 
-    public virtual CharSequence GetValue()
+    public virtual ICharSequence GetValue()
     {
         return GetText();
     }
 
-    public virtual void SetValue(CharSequence value)
+    public virtual void SetValue(ICharSequence value)
     {
         SetText(value);
     }

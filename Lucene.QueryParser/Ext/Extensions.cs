@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Ext;
 public class Extensions
 {
-    private readonly Dictionary<string, ParserExtension> extensions = new Dictionary();
+    private readonly Dictionary<string, ParserExtension> extensions = new Dictionary<string, ParserExtension>();
     private readonly char extensionFieldDelimiter;
     /// <summary>
     /// The default extension field delimiter character. This constant is set to ':'
@@ -92,10 +92,10 @@ public class Extensions
     {
         int indexOf = field.IndexOf(this.extensionFieldDelimiter);
         if (indexOf < 0)
-            return new Pair(field, null);
+            return new Pair<string, string>(field, null);
         string indexField = indexOf == 0 ? defaultField : field.Substring(0, indexOf);
         string extensionKey = field.Substring(indexOf + 1);
-        return new Pair(indexField, extensionKey);
+        return new Pair<string, string>(indexField, extensionKey);
     }
 
     /// <summary>

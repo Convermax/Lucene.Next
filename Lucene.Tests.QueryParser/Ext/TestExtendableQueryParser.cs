@@ -52,7 +52,7 @@ public class TestExtendableQueryParser : TestQueryParser
         Extensions ext = NewExtensions(':');
         ext.Add("testExt", new ExtensionStub());
         ExtendableQueryParser parser = (ExtendableQueryParser)(GetParser(null, ext));
-        ExpectThrows(typeof(ParseException), (() =>
+        ExpectThrows<Classic.ParseException>(typeof(Classic.ParseException), (() =>
         {
             parser.Parse("aField:testExt:\"foo \\& bar\"");
         }));
@@ -72,13 +72,13 @@ public class TestExtendableQueryParser : TestQueryParser
             BooleanClause[] clauses = bquery.Clauses().ToArray<BooleanClause[]>();
             AssertEquals(2, clauses.Length);
             BooleanClause booleanClause = clauses[0];
-            query = booleanClause.Query();
+            query = booleanClause.query;
             AssertTrue("expected instance of TermQuery but was " + query.GetType(), query is TermQuery);
             TermQuery tquery = (TermQuery)(query);
             AssertEquals("aField", tquery.GetTerm().Field());
             AssertEquals("foo", tquery.GetTerm().Text());
             booleanClause = clauses[1];
-            query = booleanClause.Query();
+            query = booleanClause.query;
             AssertTrue("expected instance of TermQuery but was " + query.GetType(), query is TermQuery);
             tquery = (TermQuery)(query);
             AssertEquals(GetDefaultField(), tquery.GetTerm().Field());

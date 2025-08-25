@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Surround.Query;
 internal class SrndBooleanQuery
 {
-    public static void AddQueriesToBoolean(BooleanQuery.Builder bq, IList<Query> queries, BooleanClause.Occur occur)
+    public static void AddQueriesToBoolean(BooleanQuery.Builder bq, IList<Lucene.Search.Query> queries, BooleanClause.Occur occur)
     {
         for (int i = 0; i < queries.Count; i++)
         {
@@ -31,7 +31,7 @@ internal class SrndBooleanQuery
         }
     }
 
-    public static Query MakeBooleanQuery(IList<Query> queries, BooleanClause.Occur occur)
+    public static Lucene.Search.Query MakeBooleanQuery(IList<Lucene.Search.Query> queries, BooleanClause.Occur occur)
     {
         if (queries.Count <= 1)
         {

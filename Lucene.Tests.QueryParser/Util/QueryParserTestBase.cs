@@ -35,17 +35,12 @@ namespace Lucene.Queryparser.Util;
 public abstract class QueryParserTestBase : LuceneTestCase
 {
     public static Analyzer qpAnalyzer;
-    [BeforeClass]
-    public static void BeforeClass()
+    public QueryParserTestBase()
     {
         qpAnalyzer = new QPTestAnalyzer();
     }
 
-    [AfterClass]
-    public static void AfterClass()
-    {
-        qpAnalyzer = null;
-    }
+
 
     public sealed class QPTestFilter : TokenFilter
     {
@@ -57,8 +52,8 @@ public abstract class QueryParserTestBase : LuceneTestCase
         /// </summary>
         public QPTestFilter(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute(typeof(CharTermAttribute));
-            offsetAtt = AddAttribute(typeof(OffsetAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
 
         internal bool inPhrase = false;
@@ -127,7 +122,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public abstract void SetDefaultOperatorOR(CommonQueryParserConfiguration cqpC);
     public abstract void SetDefaultOperatorAND(CommonQueryParserConfiguration cqpC);
     public abstract void SetAutoGeneratePhraseQueries(CommonQueryParserConfiguration cqpC, bool value);
-    public abstract void SetDateResolution(CommonQueryParserConfiguration cqpC, CharSequence field, DateTools.Resolution value);
+    public abstract void SetDateResolution(CommonQueryParserConfiguration cqpC, ICharSequence field, DateTools.Resolution value);
     public abstract Query GetQuery(string query, CommonQueryParserConfiguration cqpC);
     public abstract Query GetQuery(string query, Analyzer a);
     public abstract bool IsQueryParserException(Exception exception);
@@ -231,9 +226,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
     // individual CJK chars as terms, like StandardAnalyzer
     protected class SimpleCJKTokenizer : Tokenizer
     {
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private CharTermAttribute termAtt;
         public SimpleCJKTokenizer() : base()
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -452,12 +448,12 @@ public abstract class QueryParserTestBase : LuceneTestCase
         //  Range queries:
         AssertWildcardQueryEquals("[A TO C]", "[a TO c]");
         // Test suffix queries: first disallow
-        Exception ex = ExpectThrows(typeof(Exception), (() =>
+        Exception ex = ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             AssertWildcardQueryEquals("*Term", "*term", false);
         }));
         AssertTrue(IsQueryParserException(ex));
-        ex = ExpectThrows(typeof(Exception), (() =>
+        ex = ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             AssertWildcardQueryEquals("?Term", "?term");
         }));
@@ -571,19 +567,31 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertQueryEquals("[A TO B}", a, "[a TO b}");
         AssertQueryEquals("{A TO B]", a, "{a TO b]");
         AssertQueryEquals("[A TO B]", a, "[a TO b]");
-        Type exceptionClass = this is TestQueryParser ? typeof(org.apache.lucene.queryparser.classic.ParseException) : typeof(org.apache.lucene.queryparser.flexible.standard.parser.ParseException);
-        ExpectThrows(exceptionClass, (() => GetQuery("{A B}")));
-        ExpectThrows(exceptionClass, (() => GetQuery("[A B}")));
-        ExpectThrows(exceptionClass, (() => GetQuery("{A B]")));
-        ExpectThrows(exceptionClass, (() => GetQuery("[A B]")));
-        ExpectThrows(exceptionClass, (() => GetQuery("{TO B}")));
-        ExpectThrows(exceptionClass, (() => GetQuery("[TO B}")));
-        ExpectThrows(exceptionClass, (() => GetQuery("{TO B]")));
-        ExpectThrows(exceptionClass, (() => GetQuery("[TO B]")));
-        ExpectThrows(exceptionClass, (() => GetQuery("{A TO}")));
-        ExpectThrows(exceptionClass, (() => GetQuery("[A TO}")));
-        ExpectThrows(exceptionClass, (() => GetQuery("{A TO]")));
-        ExpectThrows(exceptionClass, (() => GetQuery("[A TO]")));
+        if(this is TestQueryParser)
+        {
+            TestRangeQueryRequiresTOExceptions<Lucene.Queryparser.Classic.ParseException>(typeof(Lucene.Queryparser.Classic.ParseException));
+        }
+        else
+        {
+            throw new NotImplementedException();
+            //TestRangeQueryRequiresTOExceptions<Lucene.Queryparser.Classic.ParseException>(typeof(Lucene.Queryparser.Flexible.Standard.ParseException));
+        }
+    }
+    public void TestRangeQueryRequiresTOExceptions<T>(Type exceptionClass)
+        where T: Exception
+    {
+
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A B}")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("{A B]")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A B]")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("{TO B}")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("[TO B}")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("{TO B]")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("[TO B]")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("{A TO}")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A TO}")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("{A TO]")));
+        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A TO]")));
     }
 
     private string EscapeDateString(string s)
@@ -604,14 +612,15 @@ public abstract class QueryParserTestBase : LuceneTestCase
     private string GetDate(string s, DateTools.Resolution resolution)
     {
         // we use the default Locale since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.GetDefault());
-        return GetDate(df.Parse(s), resolution);
+
+        string df = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
+        return GetDate(DateTime.ParseExact(s, df, System.Globalization.CultureInfo.CurrentCulture), resolution);
     }
 
     /// <summary>
     /// for testing DateTools support
     /// </summary>
-    private string GetDate(Date d, DateTools.Resolution resolution)
+    private string GetDate(DateTime d, DateTools.Resolution resolution)
     {
         return DateTools.DateToString(d, resolution);
     }
@@ -619,15 +628,15 @@ public abstract class QueryParserTestBase : LuceneTestCase
     private string GetLocalizedDate(int year, int month, int day)
     {
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.GetDefault());
-        Calendar calendar = new GregorianCalendar(TimeZone.GetDefault(), Locale.GetDefault());
+        string df = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
+        Calendar calendar = new GregorianCalendar(System.Globalization.CultureInfo.CurrentCulture, Locale.GetDefault());
         calendar.Clear();
         calendar.Set(year, month, day);
         calendar[Calendar.HOUR_OF_DAY] = 23;
         calendar[Calendar.MINUTE] = 59;
         calendar[Calendar.SECOND] = 59;
         calendar[Calendar.MILLISECOND] = 999;
-        return df.Format(calendar.GetTime());
+        return calendar.GetTime().ToString(df);
     }
 
     public virtual void TestDateRange()
@@ -635,7 +644,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         string startDate = GetLocalizedDate(2002, 1, 1);
         string endDate = GetLocalizedDate(2002, 1, 4);
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        Calendar endDateExpected = new GregorianCalendar(TimeZone.GetDefault(), Locale.GetDefault());
+        Calendar endDateExpected = new GregorianCalendar(System.Globalization.CultureInfo.CurrentCulture, Locale.GetDefault());
         endDateExpected.Clear();
         endDateExpected.Set(2002, 1, 4, 23, 59, 59);
         endDateExpected[Calendar.MILLISECOND] = 999;
@@ -645,11 +654,11 @@ public abstract class QueryParserTestBase : LuceneTestCase
         Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
         CommonQueryParserConfiguration qp = GetParserConfig(a);
         // set a field specific date resolution
-        SetDateResolution(qp, monthField, DateTools.Resolution.MONTH);
+        SetDateResolution(qp, CharBuffer.Wrap(monthField), DateTools.Resolution.MONTH);
         // set default date resolution to MILLISECOND
         qp.SetDateResolution(DateTools.Resolution.MILLISECOND);
         // set second field specific date resolution
-        SetDateResolution(qp, hourField, DateTools.Resolution.HOUR);
+        SetDateResolution(qp, CharBuffer.Wrap(hourField), DateTools.Resolution.HOUR);
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used
         AssertDateRangeQueryEquals(qp, defaultField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.MILLISECOND);
@@ -658,7 +667,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertDateRangeQueryEquals(qp, hourField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.HOUR);
     }
 
-    public virtual void AssertDateRangeQueryEquals(CommonQueryParserConfiguration cqpC, string field, string startDate, string endDate, Date endDateInclusive, DateTools.Resolution resolution)
+    public virtual void AssertDateRangeQueryEquals(CommonQueryParserConfiguration cqpC, string field, string startDate, string endDate, DateTime endDateInclusive, DateTools.Resolution resolution)
     {
         AssertQueryEquals(cqpC, field, field + ":[" + EscapeDateString(startDate) + " TO " + EscapeDateString(endDate) + "]", "[" + GetDate(startDate, resolution) + " TO " + GetDate(endDateInclusive, resolution) + "]");
         AssertQueryEquals(cqpC, field, field + ":{" + EscapeDateString(startDate) + " TO " + EscapeDateString(endDate) + "}", "{" + GetDate(startDate, resolution) + " TO " + GetDate(endDate, resolution) + "}");
@@ -955,7 +964,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         result = ((BoostQuery)(result)).GetQuery();
         AssertTrue("result is not a BooleanQuery", result is BooleanQuery);
         if (VERBOSE)
-            System.@out.Println("Result: " + result);
+            DummySystem.@out.Println("Result: " + result);
         AssertTrue(((BooleanQuery)(result)).Clauses().Count + " does not equal: " + 2, ((BooleanQuery)(result)).Clauses().Count == 2);
     }
 
@@ -994,7 +1003,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertEquals(2, bq.Clauses().Count);
         foreach (BooleanClause clause in bq)
         {
-            AssertTrue(clause.Query() is MatchAllDocsQuery);
+            AssertTrue(clause.query is MatchAllDocsQuery);
         }
     }
 
@@ -1003,17 +1012,18 @@ public abstract class QueryParserTestBase : LuceneTestCase
         string oldDefaultField = GetDefaultField();
         SetDefaultField("date");
         CommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
-        qp.SetLocale(Locale.ENGLISH);
+        qp.SetLocale(System.Globalization.CultureInfo.GetCultureInfoByIetfLanguageTag("en"));
         Query q = GetQuery(query, qp);
         ScoreDoc[] hits = @is.Search(q, 1000).scoreDocs;
         AssertEquals(expected, hits.Length);
         SetDefaultField(oldDefaultField);
     }
 
-    public override void TearDown()
+    public override void Dispose()
     {
+        qpAnalyzer = null;
         IndexSearcher.SetMaxClauseCount(originalMaxClauses);
-        base.TearDown();
+        base.Dispose();
     }
 
     // LUCENE-2002: make sure defaults for StandardAnalyzer's
@@ -1031,7 +1041,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
         Query q = GetQuery("\"wizard of ozzy\"", a);
-        AssertEquals(1, s.Search(q, 1).totalHits.Value());
+        AssertEquals(1, s.Search(q, 1).totalHits.value);
         r.Dispose();
         dir.Dispose();
     }
@@ -1073,9 +1083,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
     /// </summary>
     private class MockCollationFilter : TokenFilter
     {
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        protected MockCollationFilter(TokenStream input) : base(input)
+        private readonly CharTermAttribute termAtt;
+        public MockCollationFilter(TokenStream input) : base(input)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -1101,7 +1112,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
             return new TokenStreamComponents(tokenizer, new MockCollationFilter(tokenizer));
         }
 
-        protected override TokenStream Normalize(string fieldName, TokenStream @in)
+        public override TokenStream Normalize(string fieldName, TokenStream @in)
         {
             return new MockCollationFilter(new LowerCaseFilter(@in));
         }

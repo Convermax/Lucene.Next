@@ -32,7 +32,7 @@ public class MatchAllDocsQueryNode : QueryNodeImpl
         return "<matchAllDocs field='*' term='*'/>";
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         return "*:*";
     }

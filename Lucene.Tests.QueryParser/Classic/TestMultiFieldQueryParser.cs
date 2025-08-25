@@ -117,9 +117,9 @@ public class TestMultiFieldQueryParser : LuceneTestCase
 
     public virtual void TestBoostsSimple()
     {
-        Dictionary<string, float> boosts = new Dictionary();
-        boosts.Put("b", Float.ValueOf(5));
-        boosts.Put("t", Float.ValueOf(10));
+        Dictionary<string, float> boosts = new Dictionary<string, float>();
+        boosts.Put("b", 5);
+        boosts.Put("t", 10);
         string[] fields = new[]
         {
             "b",
@@ -201,7 +201,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
             "blah"
         };
         // expected exception, array length differs
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             MultiFieldQueryParser.Parse(queries5, fields, new MockAnalyzer(Random()));
         }));
@@ -240,7 +240,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         q = MultiFieldQueryParser.Parse("one two", fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+(b:one b:two) -(t:one t:two)", q.ToString());
         // expected exception, array length differs
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
@@ -268,7 +268,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         q = MultiFieldQueryParser.Parse("one two", fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+(b:one b:two) -(t:one t:two)", q.ToString());
         // expected exception, array length differs
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
@@ -301,7 +301,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         Query q = MultiFieldQueryParser.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+f1:one -f2:two f3:three", q.ToString());
         // expected exception, array length differs
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
@@ -331,7 +331,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         Query q = MultiFieldQueryParser.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:two", q.ToString());
         // expected exception, array length differs
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
@@ -391,7 +391,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         {
         }
 
-        protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
         {
             if ("f1".Equals(fieldName))
             {

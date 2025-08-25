@@ -30,5 +30,5 @@ public interface FieldableNode : QueryNode
     /// Associates the node to a field.
     /// </summary>
     /// <param name = "fieldName">the field name</param>
-    void SetField(CharSequence fieldName);
+    void SetField(ICharSequence fieldName);
 }

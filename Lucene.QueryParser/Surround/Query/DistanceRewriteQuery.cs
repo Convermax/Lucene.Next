@@ -27,12 +27,12 @@ internal class DistanceRewriteQuery : RewriteQuery<DistanceQuery>
     {
     }
 
-    public override Query Rewrite(IndexSearcher indexSearcher)
+    public override Lucene.Search.Query Rewrite(IndexSearcher indexSearcher)
     {
         return srndQuery.GetSpanNearQuery(indexSearcher.GetIndexReader(), fieldName, qf);
     }
 
-    public virtual void Visit(QueryVisitor visitor)
+    public override void Visit(QueryVisitor visitor)
     {
         // TODO implement this
         visitor.VisitLeaf(this);

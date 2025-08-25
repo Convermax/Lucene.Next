@@ -30,7 +30,7 @@ public class TestSrndQuery : LuceneTestCase
     {
         string fieldName = "foo";
         BasicQueryFactory qf = new BasicQueryFactory(16);
-        Query lq1, lq2;
+        Search.Query lq1, lq2;
         lq1 = QueryParser.Parse(s1).MakeLuceneQueryField(fieldName, qf);
         lq2 = QueryParser.Parse(s2).MakeLuceneQueryField(fieldName, qf);
         QueryUtils.CheckEqual(lq1, lq2);

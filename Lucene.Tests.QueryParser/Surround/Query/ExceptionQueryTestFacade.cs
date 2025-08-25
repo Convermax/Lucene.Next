@@ -40,14 +40,14 @@ public class ExceptionQueryTestFacade
             lq = QueryParser.Parse(queryText);
             if (verbose)
             {
-                System.@out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
+                DummySystem.@out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
             }
         }
-        catch (ParseException e)
+        catch (Classic.ParseException e)
         {
             if (verbose)
             {
-                System.@out.Println("Parse exception for query:\n" + queryText + "\n" + e.GetMessage());
+                DummySystem.@out.Println("Parse exception for query:\n" + queryText + "\n" + e.GetMessage());
             }
 
             pass = true;

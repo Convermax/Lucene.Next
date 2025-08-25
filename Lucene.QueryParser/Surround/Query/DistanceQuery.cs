@@ -47,7 +47,7 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
     public virtual string DistanceSubQueryNotAllowed()
     {
         IEnumerator<object> sqi = GetSubQueriesIterator();
-        while (sqi.HasNext())
+        while (sqi.MoveNext())
         {
             object leq = sqi.Next();
             if (leq is DistanceSubQuery dsq)
@@ -69,26 +69,26 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
 
     public virtual void AddSpanQueries(SpanNearClauseFactory sncf)
     {
-        Query snq = GetSpanNearQuery(sncf.GetIndexReader(), sncf.GetFieldName(), sncf.GetBasicQueryFactory());
+        Lucene.Search.Query snq = GetSpanNearQuery(sncf.GetIndexReader(), sncf.GetFieldName(), sncf.GetBasicQueryFactory());
         sncf.AddSpanQuery(snq);
     }
 
-    public virtual Query GetSpanNearQuery(IndexReader reader, string fieldName, BasicQueryFactory qf)
+    public virtual Lucene.Search.Query GetSpanNearQuery(IndexReader reader, string fieldName, BasicQueryFactory qf)
     {
         SpanQuery[] spanClauses = new SpanQuery[GetNrSubQueries()];
         IEnumerator<object> sqi = GetSubQueriesIterator();
         int qi = 0;
-        while (sqi.HasNext())
+        while (sqi.MoveNext())
         {
             SpanNearClauseFactory sncf = new SpanNearClauseFactory(reader, fieldName, qf);
-            ((DistanceSubQuery)(sqi.Next())).AddSpanQueries(sncf);
-            if (sncf.Count() == 0)
+            ((DistanceSubQuery)(sqi.Current)).AddSpanQueries(sncf);
+            if (sncf.Size() == 0)
             {
                 /* distance operator requires all sub queries */
-                while (sqi.HasNext())
+                while (sqi.MoveNext())
                 {
                     /* produce evt. error messages but ignore results */
-                    ((DistanceSubQuery)(sqi.Next())).AddSpanQueries(sncf);
+                    ((DistanceSubQuery)(sqi.Current)).AddSpanQueries(sncf);
                     sncf.Clear();
                 }
 
@@ -102,7 +102,7 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
         return new SpanNearQuery(spanClauses, GetOpDistance() - 1, SubQueriesOrdered());
     }
 
-    public override Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
+    public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
     {
         return new DistanceRewriteQuery(this, fieldName, qf);
     }

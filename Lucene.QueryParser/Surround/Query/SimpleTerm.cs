@@ -85,18 +85,27 @@ public abstract class SimpleTerm : SrndQuery, DistanceSubQuery
 
     public virtual void AddSpanQueries(SpanNearClauseFactory sncf)
     {
-        VisitMatchingTerms(sncf.GetIndexReader(), sncf.GetFieldName(), new AnonymousMatchingTermVisitor());
+        VisitMatchingTerms(sncf.GetIndexReader(), sncf.GetFieldName(), new AnonymousMatchingTermVisitor(this, sncf));
     }
 
     private sealed class AnonymousMatchingTermVisitor : MatchingTermVisitor
     {
+        private SimpleTerm pclass;
+        private SpanNearClauseFactory sncf;
+
+        public AnonymousMatchingTermVisitor(SimpleTerm pclass, SpanNearClauseFactory sncf)
+        {
+            this.pclass = pclass;
+            this.sncf = sncf;
+        }
+
         public void VisitMatchingTerm(Term term)
         {
             sncf.AddTermWeighted(term, this.pclass.GetWeight());
         }
     }
 
-    public override Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
+    public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
     {
         return new SimpleTermRewriteQuery(this, fieldName, qf);
     }

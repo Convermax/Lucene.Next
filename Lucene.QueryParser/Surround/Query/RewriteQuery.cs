@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Surround.Query;
-internal abstract class RewriteQuery<SQ> : Query
+internal abstract class RewriteQuery<SQ> : Lucene.Search.Query
 {
     protected readonly SQ srndQuery;
     protected readonly string fieldName;
@@ -33,7 +33,7 @@ internal abstract class RewriteQuery<SQ> : Query
         this.qf = Objects.RequireNonNull(qf);
     }
 
-    public abstract override Query Rewrite(IndexSearcher indexSearcher);
+    public abstract override Lucene.Search.Query Rewrite(IndexSearcher indexSearcher);
     public override string ToString(string field)
     {
         return GetType().GetName() + (field.IsEmpty() ? "" : "(unused: " + field + ")") + "(" + fieldName + ", " + srndQuery.ToString() + ", " + qf.ToString() + ")";
@@ -46,10 +46,10 @@ internal abstract class RewriteQuery<SQ> : Query
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<RewriteQuery<SQ>>(other));
     }
 
-    private bool EqualsTo(RewriteQuery<object> other)
+    private bool EqualsTo(RewriteQuery<SQ> other)
     {
         return fieldName.Equals(other.fieldName) && qf.Equals(other.qf) && srndQuery.Equals(other.srndQuery);
     }

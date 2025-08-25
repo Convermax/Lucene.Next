@@ -32,7 +32,7 @@ public class FuzzyQueryNode : FieldQueryNode
     /// <param name = "minSimilarity">- similarity value</param>
     /// <param name = "begin">- position in the query string</param>
     /// <param name = "end">- position in the query string</param>
-    public FuzzyQueryNode(CharSequence field, CharSequence term, float minSimilarity, int begin, int end) : base(field, term, begin, end)
+    public FuzzyQueryNode(ICharSequence field, ICharSequence term, float minSimilarity, int begin, int end) : base(field, term, begin, end)
     {
         this.similarity = minSimilarity;
         SetLeaf(true);
@@ -48,7 +48,7 @@ public class FuzzyQueryNode : FieldQueryNode
         return this.prefixLength;
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {

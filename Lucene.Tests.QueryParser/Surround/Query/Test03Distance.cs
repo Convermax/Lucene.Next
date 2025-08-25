@@ -254,7 +254,7 @@ public class Test03Distance : LuceneTestCase
 
     public virtual void Test1Wtrunc04()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         DistanceTest1("kxork* w kxor*", expdnrs);
@@ -262,7 +262,7 @@ public class Test03Distance : LuceneTestCase
 
     public virtual void Test1Ntrunc04()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         DistanceTest1("kxork* 99n kxor*", expdnrs);
@@ -270,7 +270,7 @@ public class Test03Distance : LuceneTestCase
 
     public virtual void Test1Wtrunc05()
     {
-        int[] expdnrs = new[]
+        int[] expdnrs = new int[]
         {
         };
         DistanceTest1("word2* 2W word1*", expdnrs);

@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Queryparser.Flexible.Messages;
 public class NLS
@@ -104,7 +105,7 @@ public class NLS
 
     private static void Load(Type clazz)
     {
-        Lucene.Document.Field[] fieldArray = clazz.GetDeclaredFields();
+        FieldInfo[] fieldArray = clazz.GetDeclaredFields();
         // build a map of field names to Field objects
         int len = fieldArray.Length;
         Dictionary<string, Lucene.Document.Field> fields = HashMap.NewHashMap(len);
@@ -115,7 +116,7 @@ public class NLS
         }
     }
 
-    private static void LoadfieldValue(Lucene.Document.Field field, Type clazz)
+    private static void LoadfieldValue(FieldInfo field, Type clazz)
     {
         int MOD_EXPECTED = Modifier.PUBLIC | Modifier.STATIC;
         int MOD_MASK = MOD_EXPECTED | Modifier.FINAL;

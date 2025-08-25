@@ -29,5 +29,5 @@ public interface SyntaxParser
     /// <param name = "query">- query data to be parsed</param>
     /// <param name = "field">- default field name</param>
     /// <returns>QueryNode tree</returns>
-    QueryNode Parse(CharSequence query, CharSequence field);
+    QueryNode Parse(ICharSequence query, ICharSequence field);
 }

@@ -30,7 +30,7 @@ public class WildcardQueryNode : FieldQueryNode
     /// <param name = "text">- value that contains one or more wild card characters (? or *)</param>
     /// <param name = "begin">- position in the query string</param>
     /// <param name = "end">- position in the query string</param>
-    public WildcardQueryNode(CharSequence field, CharSequence text, int begin, int end) : base(field, text, begin, end)
+    public WildcardQueryNode(ICharSequence field, ICharSequence text, int begin, int end) : base(field, text, begin, end)
     {
     }
 
@@ -38,7 +38,7 @@ public class WildcardQueryNode : FieldQueryNode
     {
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {

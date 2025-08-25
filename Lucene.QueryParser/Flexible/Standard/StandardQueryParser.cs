@@ -156,11 +156,11 @@ public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfigura
     /// Set the fields a query should be expanded to when the field is <code>null</code>
     /// </summary>
     /// <param name = "fields">the fields used to expand the query</param>
-    public virtual void SetMultiFields(CharSequence[] fields)
+    public virtual void SetMultiFields(ICharSequence[] fields)
     {
         if (fields == null)
         {
-            fields = new CharSequence[0];
+            fields = new ICharSequence[0];
         }
 
         GetQueryConfigHandler()[ConfigurationKeys.MULTI_FIELDS] = fields;
@@ -171,7 +171,7 @@ public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfigura
     /// </code>
     /// </summary>
     /// <returns>the fields used to expand the query</returns>
-    public virtual CharSequence[] GetMultiFields()
+    public virtual ICharSequence[] GetMultiFields()
     {
         return GetQueryConfigHandler()[ConfigurationKeys.MULTI_FIELDS];
     }
@@ -372,7 +372,7 @@ public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfigura
     /// Returns the field to {@link Resolution} map used to normalize each date field.
     /// </summary>
     /// <returns>the field to {@link Resolution} map</returns>
-    public virtual Dictionary<CharSequence, DateTools.Resolution> GetDateResolutionMap()
+    public virtual Dictionary<ICharSequence, DateTools.Resolution> GetDateResolutionMap()
     {
         return GetQueryConfigHandler()[ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP];
     }
@@ -381,7 +381,7 @@ public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfigura
     /// Sets the {@link Resolution} used for each field
     /// </summary>
     /// <param name = "dateRes">a collection that maps a field to its {@link Resolution}</param>
-    public virtual void SetDateResolutionMap(Dictionary<CharSequence, DateTools.Resolution> dateRes)
+    public virtual void SetDateResolutionMap(Dictionary<ICharSequence, DateTools.Resolution> dateRes)
     {
         GetQueryConfigHandler()[ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP] = dateRes;
     }

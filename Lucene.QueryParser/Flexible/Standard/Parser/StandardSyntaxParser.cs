@@ -7,6 +7,9 @@ using Lucene.Queryparser.Flexible.Core.Parser;
 using Lucene.Queryparser.Flexible.Messages;
 using Lucene.Queryparser.Flexible.Standard.Nodes;
 using Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
+using Lucene.Queryparser.Charstream;
+using static Lucene.Queryparser.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
+using static Lucene.Queryparser.Flexible.Standard.Parser.StandardSyntaxParserConstants;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -41,7 +44,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     /// </summary>
     /// <param name = "query">the query string to be parsed.</param>
     /// <exception cref = "ParseException">if the parsing fails</exception>
-    public virtual QueryNode Parse(CharSequence query, CharSequence field)
+    public virtual QueryNode Parse(ICharSequence query, ICharSequence field)
     {
         ReInit(new FastCharStream(new System.IO.StringReader(query.ToString())));
         try
@@ -73,7 +76,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return int.Parse(token.image);
     }
 
-    public QueryNode TopLevelQuery(CharSequence field)
+    public QueryNode TopLevelQuery(ICharSequence field)
     {
         QueryNode q;
         q = Query(field);
@@ -86,7 +89,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode Query(CharSequence field)
+    private QueryNode Query(ICharSequence field)
     {
         List<QueryNode> clauses = new List();
         QueryNode node;
@@ -138,7 +141,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode DisjQuery(CharSequence field)
+    private QueryNode DisjQuery(ICharSequence field)
     {
         List<QueryNode> clauses = new List();
         QueryNode node;
@@ -172,7 +175,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode ConjQuery(CharSequence field)
+    private QueryNode ConjQuery(ICharSequence field)
     {
         List<QueryNode> clauses = new List();
         QueryNode node;
@@ -206,7 +209,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode ModClause(CharSequence field)
+    private QueryNode ModClause(ICharSequence field)
     {
         QueryNode q;
         ModifierQueryNode.Modifier modifier = ModifierQueryNode.Modifier.MOD_NONE;
@@ -282,7 +285,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode Clause(CharSequence field)
+    private QueryNode Clause(ICharSequence field)
     {
         QueryNode q;
         if (Jj_2_3(2))
@@ -380,7 +383,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private CharSequence FieldName()
+    private ICharSequence FieldName()
     {
         Token name;
         name = Jj_consume_token(TERM);
@@ -392,7 +395,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode GroupingExpr(CharSequence field)
+    private QueryNode GroupingExpr(ICharSequence field)
     {
         QueryNode q;
         Token boost, minShouldMatch = null;
@@ -443,7 +446,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private IntervalQueryNode IntervalExpr(CharSequence field)
+    private IntervalQueryNode IntervalExpr(ICharSequence field)
     {
         IntervalFunction source;
         source = IntervalFun();
@@ -1302,7 +1305,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode FuzzyOp(CharSequence field, Token term, QueryNode node)
+    private QueryNode FuzzyOp(ICharSequence field, Token term, QueryNode node)
     {
         Token similarity = null;
         Jj_consume_token(TILDE);
@@ -1342,7 +1345,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private TermRangeQueryNode FieldRangeExpr(CharSequence field)
+    private TermRangeQueryNode FieldRangeExpr(ICharSequence field)
     {
         Token @operator, term;
         FieldQueryNode qLower, qUpper;
@@ -1458,7 +1461,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode Term(CharSequence field)
+    private QueryNode Term(ICharSequence field)
     {
         QueryNode q;
         Token term, fuzzySlop = null;
@@ -1554,7 +1557,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode QuotedTerm(CharSequence field)
+    private QueryNode QuotedTerm(ICharSequence field)
     {
         QueryNode q;
         Token term, slop;
@@ -1584,7 +1587,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private TermRangeQueryNode TermRangeExpr(CharSequence field)
+    private TermRangeQueryNode TermRangeExpr(ICharSequence field)
     {
         Token left, right;
         bool leftInclusive = false;
@@ -3020,12 +3023,12 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw GenerateParseException();
     }
 
-    private sealed class LookaheadSuccess : java.lang.Error
+    private sealed class LookaheadSuccess : Exception
     {
-        public override Exception FillInStackTrace()
-        {
-            return this;
-        }
+        //public override Exception FillInStackTrace()
+        //{
+        //    return this;
+        //}
     }
 
     private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();
@@ -3108,7 +3111,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
             return (jj_ntk = jj_nt.kind);
     }
 
-    private java.util.List<int[]> jj_expentries = new java.util.ArrayList();
+    private List<int[]> jj_expentries = new List<int[]>();
     private int[] jj_expentry;
     private int jj_kind = -1;
     private int[] jj_lasttokens = new int[100];

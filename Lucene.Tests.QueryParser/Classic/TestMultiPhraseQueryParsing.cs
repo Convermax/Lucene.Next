@@ -50,11 +50,13 @@ public class TestMultiPhraseQueryParsing : LuceneTestCase
         private readonly TokenAndPos[] tokens;
         private int upto = 0;
         private int lastPos = 0;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        private readonly CharTermAttribute termAtt;
+        private readonly PositionIncrementAttribute posIncrAtt;
         public CannedTokenizer(TokenAndPos[] tokens) : base()
         {
             this.tokens = tokens;
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -83,7 +85,7 @@ public class TestMultiPhraseQueryParsing : LuceneTestCase
         }
     }
 
-    public virtual void TestMultiPhraseQueryParsing()
+    public virtual void DoTestMultiPhraseQueryParsing()
     {
         TokenAndPos[] INCR_0_QUERY_TOKENS_AND = new TokenAndPos[]
         {

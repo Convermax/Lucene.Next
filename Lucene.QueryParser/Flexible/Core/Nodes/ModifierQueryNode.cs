@@ -110,7 +110,7 @@ public class ModifierQueryNode : QueryNodeImpl
         return "<modifier operation='" + this.modifier.ToString() + "'>" + "\n" + GetChild().ToString() + "\n</modifier>";
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";

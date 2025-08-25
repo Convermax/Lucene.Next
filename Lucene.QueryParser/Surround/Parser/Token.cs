@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.Surround.Parser;
-public class Token : java.io.Serializable
+public class Token /*: java.io.Serializable*/
 {
     /// <summary>
     /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>

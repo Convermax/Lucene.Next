@@ -29,7 +29,7 @@ public class SpanNearClauseFactory
     {
         this.reader = reader;
         this.fieldName = fieldName;
-        this.weightBySpanQuery = new Dictionary();
+        this.weightBySpanQuery = new Dictionary<SpanQuery, float>();
         this.qf = qf;
     }
 
@@ -64,12 +64,12 @@ public class SpanNearClauseFactory
 
     protected virtual void AddSpanQueryWeighted(SpanQuery sq, float weight)
     {
-        float w = weightBySpanQuery[sq];
+        float? w = weightBySpanQuery.GetValueOrDefaultNullable(sq);
         if (w != null)
-            w = Float.ValueOf(w.FloatValue() + weight);
+            w = w + weight;
         else
-            w = Float.ValueOf(weight);
-        weightBySpanQuery.Put(sq, w);
+            w = weight;
+        weightBySpanQuery.Put(sq, w.Value);
     }
 
     public virtual void AddTermWeighted(Term t, float weight)
@@ -79,7 +79,7 @@ public class SpanNearClauseFactory
         AddSpanQueryWeighted(stq, weight);
     }
 
-    public virtual void AddSpanQuery(Query q)
+    public virtual void AddSpanQuery(Lucene.Search.Query q)
     {
         if (q.GetType() == typeof(MatchNoDocsQuery))
             return;
@@ -94,9 +94,9 @@ public class SpanNearClauseFactory
         SpanQuery[] spanQueries = new SpanQuery[Size()];
         IEnumerator<SpanQuery> sqi = weightBySpanQuery.KeySet().GetEnumerator();
         int i = 0;
-        while (sqi.HasNext())
+        while (sqi.MoveNext())
         {
-            SpanQuery sq = sqi.Next();
+            SpanQuery sq = sqi.Current;
             spanQueries[i++] = sq;
         }
 

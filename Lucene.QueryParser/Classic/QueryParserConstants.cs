@@ -25,147 +25,147 @@ public interface QueryParserConstants
     /// <summary>
     /// End of File.
     /// </summary>
-    internal int EOF = 0;
+    internal const int EOF = 0;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _NUM_CHAR = 1;
+    internal const int _NUM_CHAR = 1;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _ESCAPED_CHAR = 2;
+    internal const int _ESCAPED_CHAR = 2;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _TERM_START_CHAR = 3;
+    internal const int _TERM_START_CHAR = 3;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _TERM_CHAR = 4;
+    internal const int _TERM_CHAR = 4;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _WHITESPACE = 5;
+    internal const int _WHITESPACE = 5;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int _QUOTED_CHAR = 6;
+    internal const int _QUOTED_CHAR = 6;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int AND = 8;
+    internal const int AND = 8;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int OR = 9;
+    internal const int OR = 9;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int NOT = 10;
+    internal const int NOT = 10;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int PLUS = 11;
+    internal const int PLUS = 11;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int MINUS = 12;
+    internal const int MINUS = 12;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int BAREOPER = 13;
+    internal const int BAREOPER = 13;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int LPAREN = 14;
+    internal const int LPAREN = 14;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RPAREN = 15;
+    internal const int RPAREN = 15;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int COLON = 16;
+    internal const int COLON = 16;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int STAR = 17;
+    internal const int STAR = 17;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int CARAT = 18;
+    internal const int CARAT = 18;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int QUOTED = 19;
+    internal const int QUOTED = 19;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int TERM = 20;
+    internal const int TERM = 20;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int FUZZY_SLOP = 21;
+    internal const int FUZZY_SLOP = 21;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int PREFIXTERM = 22;
+    internal const int PREFIXTERM = 22;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int WILDTERM = 23;
+    internal const int WILDTERM = 23;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int REGEXPTERM = 24;
+    internal const int REGEXPTERM = 24;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RANGEIN_START = 25;
+    internal const int RANGEIN_START = 25;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RANGEEX_START = 26;
+    internal const int RANGEEX_START = 26;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int NUMBER = 27;
+    internal const int NUMBER = 27;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RANGE_TO = 28;
+    internal const int RANGE_TO = 28;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RANGEIN_END = 29;
+    internal const int RANGEIN_END = 29;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RANGEEX_END = 30;
+    internal const int RANGEEX_END = 30;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RANGE_QUOTED = 31;
+    internal const int RANGE_QUOTED = 31;
     /// <summary>
     /// RegularExpression Id.
     /// </summary>
-    internal int RANGE_GOOP = 32;
+    internal const int RANGE_GOOP = 32;
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal int Boost = 0;
+    internal const int Boost = 0;
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal int Range = 1;
+    internal const int Range = 1;
     /// <summary>
     /// Lexical state.
     /// </summary>
-    internal int DEFAULT = 2;
+    internal const int DEFAULT = 2;
     /// <summary>
     /// Literal token values.
     /// </summary>
-    internal string[] tokenImage = new[]
+    internal static string[] tokenImage = new[]
     {
         "<EOF>",
         "<_NUM_CHAR>",

@@ -60,7 +60,7 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
             last = wildcardMatcher.End();
         }
 
-        if (last < wildcard.Length())
+        if (last < wildcard.Length)
         {
             string chunk = wildcard.Substring(last);
             BytesRef normalized = a.Normalize(field, chunk);
@@ -82,10 +82,10 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         if (node is FieldQueryNode || node is FuzzyQueryNode)
         {
             FieldQueryNode fqn = (FieldQueryNode)(node);
-            CharSequence text = fqn.GetText();
+            ICharSequence text = fqn.GetText();
             // do not process wildcards for TermRangeQueryNode children and
             // QuotedFieldQueryNode to reproduce the old parser behavior
-            if (fqn.GetParent() is TermRangeQueryNode || fqn is QuotedFieldQueryNode || text.length() <= 0)
+            if (fqn.GetParent() is TermRangeQueryNode || fqn is QuotedFieldQueryNode || text.Length <= 0)
             {
                 // Ignore empty terms
                 return node;
@@ -113,13 +113,13 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    private bool IsWildcard(CharSequence text)
+    private bool IsWildcard(ICharSequence text)
     {
-        if (text == null || text.length() <= 0)
+        if (text == null || text.Length <= 0)
             return false;
         // If a un-escaped '*' or '?' if found return true
         // start at the end since it's more common to put wildcards at the end
-        for (int i = text.length() - 1; i >= 0; i--)
+        for (int i = text.Length - 1; i >= 0; i--)
         {
             if ((text.CharAt(i) == '*' || text.CharAt(i) == '?') && !UnescapedCharSequence.WasEscaped(text, i))
             {
@@ -130,27 +130,27 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         return false;
     }
 
-    private bool IsPrefixWildcard(CharSequence text)
+    private bool IsPrefixWildcard(ICharSequence text)
     {
-        if (text == null || text.length() <= 0 || !IsWildcard(text))
+        if (text == null || text.Length <= 0 || !IsWildcard(text))
             return false;
         // Validate last character is a '*' and was not escaped
         // If single '*' is is a wildcard not prefix to simulate old queryparser
-        if (text.CharAt(text.length() - 1) != '*')
+        if (text.CharAt(text.Length - 1) != '*')
             return false;
-        if (UnescapedCharSequence.WasEscaped(text, text.length() - 1))
+        if (UnescapedCharSequence.WasEscaped(text, text.Length - 1))
             return false;
-        if (text.length() == 1)
+        if (text.Length == 1)
             return false;
         // Only make a prefix if there is only one single star at the end and no '?' or '*' characters
         // If single wildcard return false to mimic old queryparser
-        for (int i = 0; i < text.length(); i++)
+        for (int i = 0; i < text.Length; i++)
         {
             if (text.CharAt(i) == '?')
                 return false;
             if (text.CharAt(i) == '*' && !UnescapedCharSequence.WasEscaped(text, i))
             {
-                if (i == text.length() - 1)
+                if (i == text.Length - 1)
                     return true;
                 else
                     return false;

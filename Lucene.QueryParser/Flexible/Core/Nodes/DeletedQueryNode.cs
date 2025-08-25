@@ -28,7 +28,7 @@ public class DeletedQueryNode : QueryNodeImpl
     {
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
     {
         return "[DELETEDCHILD]";
     }

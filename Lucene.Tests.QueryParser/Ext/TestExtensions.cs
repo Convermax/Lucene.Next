@@ -69,7 +69,7 @@ public class TestExtensions : LuceneTestCase
     {
         AssertEquals("abc\\:\\?\\{\\}\\[\\]\\\\\\(\\)\\+\\-\\!\\~", ext.EscapeExtensionField("abc:?{}[]\\()+-!~"));
         // should throw NPE - escape string is null
-        ExpectThrows(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
         {
             ext.EscapeExtensionField(null);
         }));

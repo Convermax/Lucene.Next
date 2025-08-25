@@ -77,25 +77,25 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (field == null)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             for (int i = 0; i < fields.Length; i++)
             {
-                Query q = base.GetFieldQuery(fields[i], queryText, true);
-                if (q != null)
+                Query subq = base.GetFieldQuery(fields[i], queryText, true);
+                if (subq != null)
                 {
                     // If the user passes a map of boosts
                     if (boosts != null)
                     {
                         // Get the boost from the map and apply them
-                        float boost = boosts[fields[i]];
+                        float? boost = boosts.GetValueOrDefaultNullable(fields[i]);
                         if (boost != null)
                         {
-                            q = new BoostQuery(q, boost.FloatValue());
+                            subq = new BoostQuery(subq, boost.Value);
                         }
                     }
 
-                    q = ApplySlop(q, slop);
-                    clauses.Add(q);
+                    subq = ApplySlop(subq, slop);
+                    clauses.Add(subq);
                 }
             }
 
@@ -159,13 +159,13 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (field == null)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             Query[] fieldQueries = new Query[fields.Length];
             int maxTerms = 0;
             for (int i = 0; i < fields.Length; i++)
             {
-                Query q = base.GetFieldQuery(fields[i], queryText, quoted);
-                if (q != null)
+                Query subq = base.GetFieldQuery(fields[i], queryText, quoted);
+                if (subq != null)
                 {
                     if (q is BooleanQuery bq)
                     {
@@ -176,13 +176,13 @@ public class MultiFieldQueryParser : QueryParser
                         maxTerms = Math.Max(1, maxTerms);
                     }
 
-                    fieldQueries[i] = q;
+                    fieldQueries[i] = subq;
                 }
             }
 
             for (int termNum = 0; termNum < maxTerms; termNum++)
             {
-                IList<Query> termClauses = new List();
+                IList<Query> termClauses = new List<Query>();
                 for (int i = 0; i < fields.Length; i++)
                 {
                     if (fieldQueries[i] != null)
@@ -193,16 +193,16 @@ public class MultiFieldQueryParser : QueryParser
                             IList<BooleanClause> nestedClauses = bq.Clauses();
                             if (termNum < nestedClauses.Count)
                             {
-                                q = nestedClauses[termNum].Query();
+                                subq = nestedClauses[termNum].query;
                             }
                         }
                         else if (termNum == 0)
                         {
                             // e.g. TermQuery-s
-                            q = fieldQueries[i];
+                            subq = fieldQueries[i];
                         }
 
-                        if (q != null)
+                        if (subq != null)
                         {
                             if (boosts != null)
                             {
@@ -210,11 +210,11 @@ public class MultiFieldQueryParser : QueryParser
                                 float boost = boosts[fields[i]];
                                 if (boost != null)
                                 {
-                                    q = new BoostQuery(q, boost);
+                                    subq = new BoostQuery(subq, boost);
                                 }
                             }
 
-                            termClauses.Add(q);
+                            termClauses.Add(subq);
                         }
                     }
                 }
@@ -251,7 +251,7 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (field == null)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             for (int i = 0; i < fields.Length; i++)
             {
                 clauses.Add(GetFuzzyQuery(fields[i], termStr, minSimilarity));
@@ -268,7 +268,7 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (field == null)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             for (int i = 0; i < fields.Length; i++)
             {
                 clauses.Add(GetPrefixQuery(fields[i], termStr));
@@ -285,7 +285,7 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (field == null)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             for (int i = 0; i < fields.Length; i++)
             {
                 clauses.Add(GetWildcardQuery(fields[i], termStr));
@@ -302,7 +302,7 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (field == null)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             for (int i = 0; i < fields.Length; i++)
             {
                 clauses.Add(GetRangeQuery(fields[i], part1, part2, startInclusive, endInclusive));
@@ -319,7 +319,7 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (field == null)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             for (int i = 0; i < fields.Length; i++)
             {
                 clauses.Add(GetRegexpQuery(fields[i], termStr));

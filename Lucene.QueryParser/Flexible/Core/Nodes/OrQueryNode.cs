@@ -50,7 +50,7 @@ public class OrQueryNode : BooleanQueryNode
         return sb.ToString();
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
             return "";

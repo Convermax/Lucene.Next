@@ -27,7 +27,7 @@ namespace Lucene.Queryparser.Flexible.Standard.Nodes;
 public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
 {
     private NumberFormat numberFormat;
-    private CharSequence field;
+    private ICharSequence field;
     private Number value;
     /// <summary>
     /// Creates a {@link PointQueryNode} object using the given field, {@link Number} value and {@link
@@ -36,7 +36,7 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
     /// <param name = "field">the field associated with this query node</param>
     /// <param name = "value">the value hold by this node</param>
     /// <param name = "numberFormat">the {@link NumberFormat} used to convert the value to {@link String}</param>
-    public PointQueryNode(CharSequence field, Number value, NumberFormat numberFormat) : base()
+    public PointQueryNode(ICharSequence field, Number value, NumberFormat numberFormat) : base()
     {
         SetNumberFormat(numberFormat);
         SetField(field);
@@ -47,7 +47,7 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
     /// Returns the field associated with this node.
     /// </summary>
     /// <returns>the field associated with this node</returns>
-    public virtual CharSequence GetField()
+    public virtual ICharSequence GetField()
     {
         return this.field;
     }
@@ -56,7 +56,7 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
     /// Sets the field associated with this node.
     /// </summary>
     /// <param name = "fieldName">the field associated with this node</param>
-    public virtual void SetField(CharSequence fieldName)
+    public virtual void SetField(ICharSequence fieldName)
     {
         this.field = fieldName;
     }
@@ -66,7 +66,7 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
         return escaper.Escape(numberFormat.Format(this.value), Locale.ROOT, Type.NORMAL);
     }
 
-    public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
         if (IsDefaultField(this.field))
         {

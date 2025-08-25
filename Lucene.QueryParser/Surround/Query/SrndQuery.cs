@@ -48,7 +48,7 @@ public abstract class SrndQuery : ICloneable
 
     public virtual string GetWeightString()
     {
-        return Float.ToString(GetWeight());
+        return Convert.ToString(GetWeight());
     }
 
     public virtual string GetWeightOperator()
@@ -66,9 +66,9 @@ public abstract class SrndQuery : ICloneable
         }
     }
 
-    public virtual Query MakeLuceneQueryField(string fieldName, BasicQueryFactory qf)
+    public virtual Lucene.Search.Query MakeLuceneQueryField(string fieldName, BasicQueryFactory qf)
     {
-        Query q = MakeLuceneQueryFieldNoBoost(fieldName, qf);
+        Lucene.Search.Query q = MakeLuceneQueryFieldNoBoost(fieldName, qf);
         if (IsWeighted())
         {
             q = new BoostQuery(q, GetWeight()); /* weight may be at any level in a SrndQuery */
@@ -77,7 +77,7 @@ public abstract class SrndQuery : ICloneable
         return q;
     }
 
-    public abstract Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf);
+    public abstract Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf);
     /// <summary>
     /// This method is used by {@link #hashCode()} and {@link #equals(Object)}, see LUCENE-2945.
     /// </summary>
@@ -91,11 +91,11 @@ public abstract class SrndQuery : ICloneable
     {
         try
         {
-            return (SrndQuery)(base.Clone());
+            return (SrndQuery)(base.MemberwiseClone());
         }
         catch (CloneNotSupportedException cns)
         {
-            throw new Exception(cns);
+            throw new Exception(nameof(CloneNotSupportedException), cns);
         }
     }
 

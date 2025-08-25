@@ -46,7 +46,7 @@ public abstract class ComposedQuery : SrndQuery
     protected IList<SrndQuery> queries;
     public virtual IEnumerator<SrndQuery> GetSubQueriesIterator()
     {
-        return queries.ListIterator();
+        return queries.GetEnumerator();
     }
 
     public virtual int GetNrSubQueries()
@@ -65,13 +65,13 @@ public abstract class ComposedQuery : SrndQuery
         return operatorInfix;
     }
 
-    public virtual IList<Query> MakeLuceneSubQueriesField(string fn, BasicQueryFactory qf)
+    public virtual IList<Lucene.Search.Query> MakeLuceneSubQueriesField(string fn, BasicQueryFactory qf)
     {
-        IList<Query> luceneSubQueries = new List();
+        IList<Lucene.Search.Query> luceneSubQueries = new List<Lucene.Search.Query>();
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
-        while (sqi.HasNext())
+        while (sqi.MoveNext())
         {
-            luceneSubQueries.Add((sqi.Next()).MakeLuceneQueryField(fn, qf));
+            luceneSubQueries.Add((sqi.Current).MakeLuceneQueryField(fn, qf));
         }
 
         return luceneSubQueries;
@@ -114,16 +114,16 @@ public abstract class ComposedQuery : SrndQuery
         /* Brackets are possibly redundant in the result. */
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
         r.Append(GetBracketOpen());
-        if (sqi.HasNext())
+        if (sqi.MoveNext())
         {
-            r.Append(sqi.Next().ToString());
-            while (sqi.HasNext())
+            r.Append(sqi.Current.ToString());
+            while (sqi.MoveNext())
             {
                 r.Append(" ");
                 r.Append(GetOperatorName());
                 /* infix operator */
                 r.Append(" ");
-                r.Append(sqi.Next().ToString());
+                r.Append(sqi.Current.ToString());
             }
         }
 
@@ -136,13 +136,13 @@ public abstract class ComposedQuery : SrndQuery
         r.Append(GetOperatorName());
         /* prefix operator */
         r.Append(GetBracketOpen());
-        if (sqi.HasNext())
+        if (sqi.MoveNext())
         {
-            r.Append(sqi.Next().ToString());
-            while (sqi.HasNext())
+            r.Append(sqi.Current.ToString());
+            while (sqi.MoveNext())
             {
                 r.Append(GetPrefixSeparator());
-                r.Append(sqi.Next().ToString());
+                r.Append(sqi.Current.ToString());
             }
         }
 
@@ -153,9 +153,9 @@ public abstract class ComposedQuery : SrndQuery
     {
         /* at least one subquery should be acceptable */
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
-        while (sqi.HasNext())
+        while (sqi.MoveNext())
         {
-            if ((sqi.Next()).IsFieldsSubQueryAcceptable())
+            if ((sqi.Current).IsFieldsSubQueryAcceptable())
             {
                 return true;
             }

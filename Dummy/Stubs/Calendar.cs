@@ -88,4 +88,9 @@ public class Calendar
     {
         dt = new DateTime(v1, v2+1, v3,0,0,0, DateTimeKind.Utc);
     }
+
+    public void SetTime(DateTime d2)
+    {
+        throw new NotImplementedException();
+    }
 }

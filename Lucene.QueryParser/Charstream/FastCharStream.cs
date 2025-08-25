@@ -119,7 +119,7 @@ public sealed class FastCharStream : CharStream
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 

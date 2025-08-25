@@ -38,5 +38,5 @@ public interface EscapeQuerySyntax
     /// <param name = "locale">- locale for the current query</param>
     /// <param name = "type">- select the type of escape operation to use</param>
     /// <returns>escaped text</returns>
-    CharSequence Escape(CharSequence text, Locale locale, Type type);
+    ICharSequence Escape(ICharSequence text, Locale locale, Type type);
 }
