@@ -42,7 +42,7 @@ public class DummyAssert
             return;
         if (a is null || b is null)
             Assert.Fail();
-        Assert.True(a.Equals(b));
+        Assert.True(a.Equals(b), $"Equality failed for {a} and {b}");
     }
     public static void AssertEquals<T>(IList<T> a, IList<T> b)
         where T : struct

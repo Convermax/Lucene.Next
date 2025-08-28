@@ -46,7 +46,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <summary>
     /// The actual operator that parser uses to combine query terms
     /// </summary>
-    internal Operator @operator = OR_OPERATOR;
+    public Operator @operator = OR_OPERATOR;
     internal MultiTermQuery.RewriteMethod multiTermRewriteMethod = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
     internal bool allowLeadingWildcard = false;
     protected string field;
@@ -97,21 +97,18 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         catch (ParseException tme)
         {
             // rethrow to include the original query:
-            ParseException e = new ParseException("Cannot parse '" + query + "': " + tme.GetMessage());
-            e.InitCause(tme);
+            ParseException e = new ParseException("Cannot parse '" + query + "': " + tme.GetMessage(), tme);
             throw e;
         }
         catch (TokenMgrError tme)
         {
             // rethrow to include the original query:
-            ParseException e = new ParseException("Cannot parse '" + query + "': " + tme.GetMessage());
-            e.InitCause(tme);
+            ParseException e = new ParseException("Cannot parse '" + query + "': " + tme.GetMessage(), tme);
             throw e;
         }
         catch (TooManyClauses tmc)
         {
-            ParseException e = new ParseException("Cannot parse '" + query + "': too many boolean clauses");
-            e.InitCause(tmc);
+            ParseException e = new ParseException("Cannot parse '" + query + "': too many boolean clauses", tmc);
             throw e;
         }
     }
@@ -311,7 +308,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// Returns the date resolution that is used by RangeQueries for the given field. Returns null, if
     /// no default or field specific date resolution has been set for the given field.
     /// </summary>
-    public virtual DateTools.Resolution GetDateResolution(string fieldName)
+    public virtual DateTools.Resolution? GetDateResolution(string fieldName)
     {
         if (fieldName == null)
         {
@@ -321,14 +318,14 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         if (fieldToDateResolution == null)
         {
             // no field specific date resolutions set; return default date resolution instead
-            return this.dateResolution.Value;
+            return this.dateResolution;
         }
 
         DateTools.Resolution? resolution = fieldToDateResolution.GetValueOrDefaultNullable(fieldName);
         if (resolution == null)
         {
             // no date resolutions set for the given field; return default date resolution instead
-            resolution = this.dateResolution.Value;
+            resolution = this.dateResolution;
         }
 
         return resolution.Value;
@@ -507,7 +504,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     {
         string df = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
         //df.SetLenient(true);
-        DateTools.Resolution resolution = GetDateResolution(field);
+        DateTools.Resolution? resolution = GetDateResolution(field);
         try
         {
             part1 = DateTools.DateToString(DateTime.ParseExact(part1, df, locale, System.Globalization.DateTimeStyles.None), resolution);
@@ -712,7 +709,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             if (wildcardMatcher.Start() > 0)
             {
-                string chunk = termStr.Substring(last, wildcardMatcher.Start());
+                string chunk = termStr.SubstringFromTo(last, wildcardMatcher.Start());
                 BytesRef normalized = GetAnalyzer().Normalize(field, chunk);
                 sb.Append(normalized);
             }
@@ -814,11 +811,11 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         }
         else if (prefix)
         {
-            q = GetPrefixQuery(qfield, DiscardEscapeChar(term.image.Substring(0, term.image.Length - 1)));
+            q = GetPrefixQuery(qfield, DiscardEscapeChar(term.image.SubstringFromTo(0, term.image.Length - 1)));
         }
         else if (regexp)
         {
-            q = GetRegexpQuery(qfield, term.image.Substring(1, term.image.Length - 1));
+            q = GetRegexpQuery(qfield, term.image.SubstringFromTo(1, term.image.Length - 1));
         }
         else if (fuzzy)
         {
@@ -888,7 +885,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             }
         }
 
-        return GetFieldQuery(qfield, DiscardEscapeChar(term.image.Substring(1, term.image.Length - 1)), s);
+        return GetFieldQuery(qfield, DiscardEscapeChar(term.image.SubstringFromTo(1, term.image.Length - 1)), s);
     }
 
     // extracted from the .jj grammar

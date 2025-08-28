@@ -296,7 +296,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                     default:
                         jj_la1[5] = jj_gen;
-                        break;
+                        goto label_1_end;
                 }
 
                 if (Jj_2_2(2))
@@ -339,7 +339,8 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                     }
                 }
             }
-
+        
+        label_1_end:
         if (clauses.Count == 1 && firstQuery != null)
         {
             {
@@ -512,7 +513,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                     case BAREOPER:
                     {
                         term = Jj_consume_token(BAREOPER);
-                        term.image = term.image.Substring(0, 1);
+                        term.image = term.image.SubstringFromTo(0, 1);
                         break;
                     }
 
@@ -711,7 +712,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                 bool endOpen = false;
                 if (goop1.kind == RANGE_QUOTED)
                 {
-                    goop1.image = goop1.image.Substring(1, goop1.image.Length - 1);
+                    goop1.image = goop1.image.SubstringFromTo(1, goop1.image.Length - 1);
                 }
                 else if ("*".Equals(goop1.image))
                 {
@@ -720,7 +721,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                 if (goop2.kind == RANGE_QUOTED)
                 {
-                    goop2.image = goop2.image.Substring(1, goop2.image.Length - 1);
+                    goop2.image = goop2.image.SubstringFromTo(1, goop2.image.Length - 1);
                 }
                 else if ("*".Equals(goop2.image))
                 {
@@ -840,7 +841,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             throw new ParseException();
         }
 
-        label_2:
             while (true)
             {
                 followingText = Jj_consume_token(TERM);
@@ -860,10 +860,11 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                 }
                 else
                 {
-                    break;
+                    goto label_2_end;
                 }
             }
 
+    label_2_end:
         if (splitOnWhitespace == false)
         {
             firstQuery = GetFieldQuery(field, DiscardEscapeChar(text.image), false);

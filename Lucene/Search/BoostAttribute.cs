@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public interface BoostAttribute : Lucene.Util.Attribute
 {
-    internal static float DEFAULT_BOOST = 1.0F;
+    public static float DEFAULT_BOOST = 1.0F;
     /// <summary>
     /// Sets the boost in this attribute
     /// </summary>

@@ -1,25 +1,26 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Index;
 // for javadoc
 using Lucene.Search;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -199,12 +200,12 @@ public sealed class Document : IEnumerable<IndexableField>
     /// </summary>
     /// <param name = "name">the name of the field</param>
     /// <returns>a <code>String[]</code> of field values</returns>
-    public string[] GetValues(string name)
+    public string[] GetValues(string name, StringComparison comparison = StringComparison.Ordinal)
     {
         IList<string> result = new List<string>();
         foreach (IndexableField field in fields)
         {
-            if (field.Name().Equals(name) && field.StringValue() != null)
+            if (field.Name().Equals(name, comparison) && field.StringValue() != null)
             {
                 result.Add(field.StringValue());
             }
@@ -225,11 +226,11 @@ public sealed class Document : IEnumerable<IndexableField>
     /// returns the string value of the number. If you want the actual numeric field instance back, use
     /// {@link #getField}.
     /// </summary>
-    public string Get(string name)
+    public string Get(string name, StringComparison comparison = StringComparison.Ordinal)
     {
         foreach (IndexableField field in fields)
         {
-            if (field.Name().Equals(name) && field.StringValue() != null)
+            if (field.Name().Equals(name, comparison) && field.StringValue() != null)
             {
                 return field.StringValue();
             }

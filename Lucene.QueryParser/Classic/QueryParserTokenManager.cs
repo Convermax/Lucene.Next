@@ -1464,7 +1464,7 @@ public class QueryParserTokenManager : QueryParserConstants
                     {
                         if (jjnewLexState[jjmatchedKind] != -1)
                             curLexState = jjnewLexState[jjmatchedKind];
-                        continue;
+                        goto EOFLoop;
                     }
                 }
 

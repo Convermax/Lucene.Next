@@ -140,7 +140,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
                     return true;
             }
 
-            ScoreTerm t = visitedTerms[bytes];
+            ScoreTerm? t = visitedTerms.GetValueOrDefaultNullable(bytes);
             TermState state = termsEnum.TermState();
             if (!(state != null))
                 Trace.Fail("state!=null");
@@ -202,7 +202,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
             return false;
         if (GetType() != obj.GetType())
             return false;
-        TopTermsRewrite<object> other = (TopTermsRewrite<object>)(obj);
+        TopTermsRewrite<B> other = (TopTermsRewrite<B>)(obj);
         if (size != other.size)
             return false;
         return true;

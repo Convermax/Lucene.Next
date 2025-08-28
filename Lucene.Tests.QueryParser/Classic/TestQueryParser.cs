@@ -167,14 +167,14 @@ public class TestQueryParser : QueryParserTestBase
                 float fms = fuzzyMinSim;
                 try
                 {
-                    fms = float.Parse(fuzzySlop.image.Substring(1, fuzzySlop.image.Length - 1));
+                    fms = float.Parse(fuzzySlop.image.SubstringFromTo(1, fuzzySlop.image.Length - 1), System.Globalization.CultureInfo.InvariantCulture);
                 }
                 catch (Exception ignored)
                 {
                 }
 
-                float value = float.Parse(termImage);
-                return GetRangeQuery(qfield, Convert.ToString(value - fms / 2.0F), Convert.ToString(value + fms / 2.0F), true, true);
+                float value = float.Parse(termImage, System.Globalization.CultureInfo.InvariantCulture);
+                return GetRangeQuery(qfield, Convert.ToString(value - fms / 2.0F, System.Globalization.CultureInfo.InvariantCulture), Convert.ToString(value + fms / 2.0F, System.Globalization.CultureInfo.InvariantCulture), true, true);
             }
 
             return base.HandleBareFuzzy(qfield, fuzzySlop, termImage);

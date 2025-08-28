@@ -48,12 +48,13 @@ public class Matcher
 
     public int End()
     {
-        throw new NotImplementedException();
+        return matches[0].Index + matches[0].Length;
     }
 
     public bool Find()
     {
-        this.matches = regex.Matches(val);
+        var end = matches is null ? 0 : End();
+        this.matches = regex.Matches(val, end);
         return matches.Count > 0;
     }
 
@@ -64,7 +65,7 @@ public class Matcher
 
     public string Group()
     {
-        throw new NotImplementedException();
+        return matches[0].Value;
     }
 
     public int GroupCount()
@@ -120,6 +121,6 @@ public class Matcher
 
     public int Start()
     {
-        throw new NotImplementedException();
+        return matches[0].Index;
     }
 }

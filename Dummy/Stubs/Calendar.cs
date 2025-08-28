@@ -91,6 +91,6 @@ public class Calendar
 
     public void SetTime(DateTime d2)
     {
-        throw new NotImplementedException();
+        dt = d2;
     }
 }

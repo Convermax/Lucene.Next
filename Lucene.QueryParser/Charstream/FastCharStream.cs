@@ -82,7 +82,7 @@ public sealed class FastCharStream : CharStream
         tokenStart = 0;
         // fill space in buffer
         int charsRead = input.Read(buffer, newPosition, buffer.Length - newPosition);
-        if (charsRead == -1)
+        if (charsRead == 0)
             throw READ_PAST_EOF;
         else
             bufferLength += charsRead;

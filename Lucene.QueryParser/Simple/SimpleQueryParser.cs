@@ -543,7 +543,7 @@ public class SimpleQueryParser : QueryBuilder
                     fuzziness = int.Parse(fuzzyString);
                 }
             }
-            catch (NumberFormatException e)
+            catch (FormatException e)
             {
             }
 
@@ -715,7 +715,7 @@ public class SimpleQueryParser : QueryBuilder
         internal int index;
         internal int length;
         internal BooleanClause.Occur? currentOperation;
-        internal BooleanClause.Occur previousOperation;
+        internal BooleanClause.Occur? previousOperation;
         internal int not;
         internal Query top;
         internal State(char[] data, char[] buffer, int index, int length)

@@ -70,7 +70,7 @@ public class DateTools
     /// <param name = "resolution">the desired resolution, see {@link #round(Date, DateTools.Resolution)}</param>
     /// <returns>a string in format <code>yyyyMMddHHmmssSSS</code> or shorter, depending on <code>
     ///     resolution</code>; using GMT as timezone</returns>
-    public static string DateToString(DateTime date, Resolution resolution)
+    public static string DateToString(DateTime date, Resolution? resolution)
     {
         return TimeToString(date.GetTime(), resolution);
     }
@@ -82,7 +82,7 @@ public class DateTools
     /// <param name = "resolution">the desired resolution, see {@link #round(long, DateTools.Resolution)}</param>
     /// <returns>a string in format <code>yyyyMMddHHmmssSSS</code> or shorter, depending on <code>
     ///     resolution</code>; using GMT as timezone</returns>
-    public static string TimeToString(long time, Resolution resolution)
+    public static string TimeToString(long time, Resolution? resolution)
     {
         DateTime date = Round(time, resolution).AsMsDateTime();
         return TL_FORMATS.Value[(int)resolution].Format(date);
@@ -126,7 +126,7 @@ public class DateTools
     /// </summary>
     /// <param name = "resolution">The desired resolution of the date to be returned</param>
     /// <returns>the date with all values more precise than <code>resolution</code> set to 0 or 1</returns>
-    public static DateTime Round(DateTime date, Resolution resolution)
+    public static DateTime Round(DateTime date, Resolution? resolution)
     {
         return Round(date.GetTime(), resolution).AsMsDateTime();
     }
@@ -139,7 +139,7 @@ public class DateTools
     /// <param name = "resolution">The desired resolution of the date to be returned</param>
     /// <returns>the date with all values more precise than <code>resolution</code> set to 0 or 1,
     ///     expressed as milliseconds since January 1, 1970, 00:00:00 GMT</returns>
-    public static long Round(long time, Resolution resolution)
+    public static long Round(long time, Resolution? resolution)
     {
         Calendar calInstance = TL_CAL.Value;
         calInstance.SetTimeInMillis(time);

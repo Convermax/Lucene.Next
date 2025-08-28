@@ -60,6 +60,9 @@ public class ParseException : Exception
     public ParseException(string message) : base(message)
     {
     }
+    public ParseException(string message, Exception inner) : base(message, inner)
+    {
+    }
 
     /// <summary>
     /// This is the last token that has been consumed successfully. If this object has been created due
