@@ -43,6 +43,7 @@ public abstract class CharTokenizer : Tokenizer
     /// <param name = "factory">the attribute factory to use for this {@link Tokenizer}</param>
     public CharTokenizer(AttributeFactory factory) : base(factory)
     {
+        Init();
         this.maxTokenLen = DEFAULT_MAX_WORD_LEN;
     }
 

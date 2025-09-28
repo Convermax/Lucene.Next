@@ -96,7 +96,7 @@ public sealed class Version
     /// <b>re-test your entire application</b> to ensure it behaves as expected, as some defaults may
     /// have changed and may break functionality in your application.
     /// </summary>
-    public static readonly Lucene.Util.Version LATEST = LUCENE_11_0_0;
+    public static readonly Lucene.Util.Version LATEST = LUCENE_10_1_0;
     /// <summary>
     /// Constant for backwards compatibility.
     /// </summary>
