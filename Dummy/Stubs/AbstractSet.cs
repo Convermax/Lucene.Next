@@ -89,7 +89,7 @@ public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
 
     public void UnionWith(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        AddAll(other);
     }
 
     void ICollection<T1>.Add(T1 item)
