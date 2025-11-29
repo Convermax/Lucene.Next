@@ -47,10 +47,14 @@ public sealed class FloatField : Lucene.Document.Field
     /// <param name = "value">the float value</param>
     /// <param name = "stored">whether to store the field</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public FloatField(string name, float value, Field.Store stored) : base(name, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public FloatField(string name, float value, Field.Store stored) : this(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    {
+        
+    }
+    public FloatField(string name, float value, FieldType type) : base(name, type)
     {
         fieldsData = (long)(NumericUtils.FloatToSortableInt(value));
-        if (stored == Field.Store.YES)
+        if (type.IsStored)
         {
             storedValue = new StoredValue(value);
         }

@@ -975,25 +975,25 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             CheckAndThrowWithSampling();
             @in.Visit(docID);
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             CheckAndThrowWithSampling();
             @in.Visit(docID, packedValue);
         }
 
-        public virtual PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             CheckAndThrow();
             return @in.Compare(minPackedValue, maxPackedValue);
         }
 
-        public virtual void Grow(int count)
+        public override void Grow(int count)
         {
             CheckAndThrow();
             @in.Grow(count);

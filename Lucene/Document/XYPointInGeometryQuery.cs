@@ -66,17 +66,17 @@ internal sealed class XYPointInGeometryQuery : Query
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
-        public void Grow(int count)
+        public override void Grow(int count)
         {
             adder = result.Grow(count);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             adder.Add(docID);
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             adder.Add(iterator);
         }
@@ -96,7 +96,7 @@ internal sealed class XYPointInGeometryQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             double x = XYEncodingUtils.Decode(packedValue, 0);
             double y = XYEncodingUtils.Decode(packedValue, sizeof(int));
@@ -106,7 +106,7 @@ internal sealed class XYPointInGeometryQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             double cellMinX = XYEncodingUtils.Decode(minPackedValue, 0);
             double cellMinY = XYEncodingUtils.Decode(minPackedValue, sizeof(int));

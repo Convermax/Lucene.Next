@@ -415,17 +415,17 @@ internal class PointValuesWriter
                 this.visitor = visitor;
             }
 
-            public void Visit(int docID)
+            public override void Visit(int docID)
             {
                 visitor.Visit(this.pclass.docMap.OldToNew(docID));
             }
 
-            public void Visit(int docID, byte[] packedValue)
+            public override void Visit(int docID, byte[] packedValue)
             {
                 visitor.Visit(this.pclass.docMap.OldToNew(docID), packedValue);
             }
 
-            public PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 return visitor.Compare(minPackedValue, maxPackedValue);
             }

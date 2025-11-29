@@ -452,12 +452,12 @@ internal sealed class LongDistanceFeatureQuery : Query
         private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
-            public void Grow(int count)
+            public override void Grow(int count)
             {
                 adder = result.Grow(count);
             }
 
-            public void Visit(int docID)
+            public override void Visit(int docID)
             {
                 if (docID <= this.pclass.doc)
                 {
@@ -468,7 +468,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 adder.Add(docID);
             }
 
-            public void Visit(int docID, byte[] packedValue)
+            public override void Visit(int docID, byte[] packedValue)
             {
                 if (docID <= this.pclass.doc)
                 {

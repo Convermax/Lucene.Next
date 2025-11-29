@@ -74,13 +74,13 @@ public abstract class PointsWriter : IDisposable
             this.mergedVisitor = mergedVisitor;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             // Should never be called during #visitDocValues()
             throw new InvalidOperationException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             int newDocID = docMap(docID);
             if (newDocID != -1)
@@ -90,7 +90,7 @@ public abstract class PointsWriter : IDisposable
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             // Forces this segment's PointsReader to always visit all docs +
             // values:

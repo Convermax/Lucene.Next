@@ -3206,12 +3206,12 @@ public sealed class CheckIndex : IDisposable
             return docsSeen.Cardinality();
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new CheckIndexException("codec called IntersectVisitor.visit without a packed value for docID=" + docID);
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             CheckPackedValue("packed value", packedValue, docID);
             pointCountSeen++;
@@ -3260,7 +3260,7 @@ public sealed class CheckIndex : IDisposable
             }
         }
 
-        public virtual PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             CheckPackedValue("min packed value", minPackedValue, -1);
             Array.Copy(minPackedValue, 0, lastMinPackedValue, 0, packedIndexBytesCount);
@@ -3315,19 +3315,19 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private record ConstantRelationIntersectVisitor(Lucene.Index.PointValues.Relation relation) : Lucene.Index.PointValues.IntersectVisitor
+    private class ConstantRelationIntersectVisitor(Lucene.Index.PointValues.Relation relation) : Lucene.Index.PointValues.IntersectVisitor
     {
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             throw new NotSupportedException();
         }
 
-        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return relation;
         }

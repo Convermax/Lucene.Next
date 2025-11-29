@@ -250,20 +250,20 @@ public abstract class PointValues
     /// We recurse the {@link PointTree}, using a provided instance of this to guide the recursion.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public interface IntersectVisitor
+    public abstract class IntersectVisitor
     {
         /// <summary>
         /// Called for all documents in a leaf cell that's fully contained by the query. The consumer
         /// should blindly accept the docID.
         /// </summary>
-        void Visit(int docID);
+        public abstract void Visit(int docID);
         /// <summary>
         /// Similar to {@link IntersectVisitor#visit(int)}, but a bulk visit and implementations may have
         /// their optimizations.
         /// 
         /// <p>It is guaranteed that the given iterator is not positioned;
         /// </summary>
-        void Visit(DocIdSetIterator iterator)
+        public virtual void Visit(DocIdSetIterator iterator)
         {
             int docID;
             while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
@@ -277,7 +277,7 @@ public abstract class PointValues
         /// their optimizations. Even if the implementation does the same thing this method, this may be
         /// a speed improvement due to fewer virtual calls.
         /// </summary>
-        void Visit(IntsRef @ref)
+        public virtual void Visit(IntsRef @ref)
         {
             for (int i = @ref.offset; i < @ref.length + @ref.offset; i++)
             {
@@ -290,13 +290,13 @@ public abstract class PointValues
         /// scrutinize the packedValue to decide whether to accept it. In the 1D case, values are visited
         /// in increasing order, and in the case of ties, in increasing docID order.
         /// </summary>
-        void Visit(int docID, byte[] packedValue);
+        public abstract void Visit(int docID, byte[] packedValue);
         /// <summary>
         /// Similar to {@link IntersectVisitor#visit(int, byte[])} but in this case the packedValue can
         /// have more than one docID associated to it. The provided iterator should not escape the scope
         /// of this method so that implementations of PointValues are free to reuse it,
         /// </summary>
-        void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public virtual void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             DefaultVisit(iterator, packedValue);
         }
@@ -313,11 +313,11 @@ public abstract class PointValues
         /// Called for non-leaf cells to test how the cell relates to the query, to determine how to
         /// further recurse down the tree.
         /// </summary>
-        Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue);
+        public abstract Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue);
         /// <summary>
         /// Notifies the caller that this many documents are about to be visited
         /// </summary>
-        void Grow(int count)
+        public virtual void Grow(int count)
         {
         }
     }

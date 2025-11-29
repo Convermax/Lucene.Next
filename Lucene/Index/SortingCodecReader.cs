@@ -170,17 +170,17 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.visitor = visitor;
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             visitor.Visit(docMap.OldToNew(docID));
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             visitor.Visit(docMap.OldToNew(docID), packedValue);
         }
 
-        public virtual PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return visitor.Compare(minPackedValue, maxPackedValue);
         }

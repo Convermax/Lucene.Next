@@ -71,7 +71,7 @@ public class NumericDocValuesField : Lucene.Document.Field
     {
     }
 
-    private NumericDocValuesField(string name, long? value, FieldType fieldType) : base(name, fieldType)
+    public NumericDocValuesField(string name, long? value, FieldType fieldType) : base(name, fieldType)
     {
         fieldsData = value;
     }

@@ -112,27 +112,27 @@ public abstract class PointRangeQuery : Query
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
-        public void Grow(int count)
+        public override void Grow(int count)
         {
             adder = result.Grow(count);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             adder.Add(docID);
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             adder.Add(iterator);
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             adder.Add(@ref);
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (this.aclass.Matches(packedValue))
             {
@@ -140,7 +140,7 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (this.aclass.Matches(packedValue))
             {
@@ -148,7 +148,7 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return this.pclass.Relate(minPackedValue, maxPackedValue);
         }
@@ -165,19 +165,19 @@ public abstract class PointRangeQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             result.Set(docID);
             cost[0]++;
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             result.Or(iterator);
             cost[0] += iterator.Cost();
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             for (int i = @ref.offset, to = @ref.offset + @ref.length; i < to; i++)
             {
@@ -187,7 +187,7 @@ public abstract class PointRangeQuery : Query
             cost[0] += @ref.length;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (this.aclass.Matches(packedValue) == false)
             {
@@ -195,7 +195,7 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (this.aclass.Matches(packedValue) == false)
             {
@@ -203,7 +203,7 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             Lucene.Index.PointValues.Relation relation = this.pclass.Relate(minPackedValue, maxPackedValue);
             switch (relation)
@@ -288,13 +288,13 @@ public abstract class PointRangeQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             // this branch should be unreachable
             throw new NotSupportedException("This IntersectVisitor does not perform any actions on a " + "docID=" + docID + " node being visited");
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (leafComparator.Test(packedValue))
             {
@@ -302,7 +302,7 @@ public abstract class PointRangeQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return nodeComparator.Apply(minPackedValue, maxPackedValue);
         }

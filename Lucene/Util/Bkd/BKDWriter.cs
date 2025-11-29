@@ -311,7 +311,7 @@ public class BKDWriter : IDisposable
             docsInBlock = 0;
         }
 
-        public virtual void Grow(int count)
+        public override void Grow(int count)
         {
             if (!(docsInBlock == 0))
                 Trace.Fail("docsInBlock==0");
@@ -328,18 +328,18 @@ public class BKDWriter : IDisposable
             }
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             Array.Copy(packedValue, 0, packedValues, docsInBlock * packedBytesLength, packedBytesLength);
             docIDs[docsInBlock++] = docID;
         }
 
-        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -510,17 +510,17 @@ public class BKDWriter : IDisposable
             this.oneDimWriter = oneDimWriter;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             oneDimWriter.Add(packedValue, docID);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

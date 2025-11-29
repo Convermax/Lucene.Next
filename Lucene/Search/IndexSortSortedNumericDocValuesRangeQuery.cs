@@ -268,7 +268,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             this.allowEqual = allowEqual;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (vd.value == null)
             {
@@ -295,12 +295,12 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             }
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -420,12 +420,12 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             this.lastDoc = lastDoc;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             int cmp = comparator(value, 0, packedValue, 0);
             if (cmp == 0)
@@ -434,7 +434,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

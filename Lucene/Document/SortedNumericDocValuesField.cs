@@ -60,7 +60,7 @@ public class SortedNumericDocValuesField : Lucene.Document.Field
     {
     }
 
-    private SortedNumericDocValuesField(string name, long value, FieldType fieldType) : base(name, fieldType)
+    public SortedNumericDocValuesField(string name, long value, FieldType fieldType) : base(name, fieldType)
     {
         fieldsData = value;
     }

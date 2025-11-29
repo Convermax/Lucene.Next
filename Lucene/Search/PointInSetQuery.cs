@@ -338,22 +338,22 @@ public abstract class PointInSetQuery : Query, Accountable
             nextQueryPoint = iterator.Next();
         }
 
-        public virtual void Grow(int count)
+        public override void Grow(int count)
         {
             adder = result.Grow(count);
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             adder.Add(docID);
         }
 
-        public virtual void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             adder.Add(iterator);
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (Matches(packedValue))
             {
@@ -361,7 +361,7 @@ public abstract class PointInSetQuery : Query, Accountable
             }
         }
 
-        public virtual void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (Matches(packedValue))
             {
@@ -393,7 +393,7 @@ public abstract class PointInSetQuery : Query, Accountable
             return false;
         }
 
-        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             while (nextQueryPoint != null)
             {
@@ -458,22 +458,22 @@ public abstract class PointInSetQuery : Query, Accountable
             Array.Copy(point.bytes, point.offset, pointBytes, 0, pointBytes.Length);
         }
 
-        public virtual void Grow(int count)
+        public override void Grow(int count)
         {
             adder = result.Grow(count);
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             adder.Add(docID);
         }
 
-        public virtual void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             adder.Add(iterator);
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (!(packedValue.Length == pointBytes.Length))
                 Trace.Fail("packedValue.length==pointBytes.length");
@@ -484,7 +484,7 @@ public abstract class PointInSetQuery : Query, Accountable
             }
         }
 
-        public virtual void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (!(packedValue.Length == pointBytes.Length))
                 Trace.Fail("packedValue.length==pointBytes.length");
@@ -495,7 +495,7 @@ public abstract class PointInSetQuery : Query, Accountable
             }
         }
 
-        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             bool crosses = false;
             for (int dim = 0; dim < this.pclass.numDims; dim++)

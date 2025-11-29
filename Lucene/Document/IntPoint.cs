@@ -102,7 +102,10 @@ public sealed class IntPoint : Lucene.Document.Field
     /// <param name = "name">field name</param>
     /// <param name = "point">int[] value</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public IntPoint(string name, params int[] point) : base(name, Pack(point), GetType(point.Length))
+    public IntPoint(string name, params int[] point) : this(name, point, GetType(point.Length))
+    {
+    }
+    public IntPoint(string name, int[] point, FieldType type) : base(name, Pack(point), type)
     {
     }
 

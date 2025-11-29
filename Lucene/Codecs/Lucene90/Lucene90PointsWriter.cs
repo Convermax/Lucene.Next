@@ -124,17 +124,17 @@ public class Lucene90PointsWriter : PointsWriter
             this.writer = writer;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             writer.Add(packedValue, docID);
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

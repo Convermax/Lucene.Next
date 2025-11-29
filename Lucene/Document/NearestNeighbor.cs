@@ -106,7 +106,7 @@ internal class NearestNeighbor
             this.pointLon = pointLon;
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
@@ -140,7 +140,7 @@ internal class NearestNeighbor
             setBottomCounter++;
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (curLiveDocs != null && curLiveDocs[docID] == false)
             {
@@ -188,7 +188,7 @@ internal class NearestNeighbor
             }
         }
 
-        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             double cellMinLat = DecodeLatitude(minPackedValue, 0);
             double cellMinLon = DecodeLongitude(minPackedValue, sizeof(int));

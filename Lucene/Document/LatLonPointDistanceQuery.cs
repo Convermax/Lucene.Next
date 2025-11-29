@@ -155,12 +155,12 @@ internal sealed class LatLonPointDistanceQuery : Query
     {
         internal DocIdSetBuilder.BulkAdder adder;
         private AnonymousConstantScoreWeight pclass;
-        public void Grow(int count)
+        public override void Grow(int count)
         {
             adder = result.Grow(count);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             adder.Add(docID);
         }
@@ -175,7 +175,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             adder.Add(iterator);
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (this.pclass.Matches(packedValue))
             {
@@ -183,7 +183,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (this.pclass.Matches(packedValue))
             {
@@ -191,7 +191,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return this.pclass.Relate(minPackedValue, maxPackedValue);
         }
@@ -206,7 +206,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             result.Clear(docID);
             cost[0]--;
@@ -228,7 +228,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             cost[0] = Math.Max(0, cost[0] - iterator.Cost());
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (this.pclass.Matches(packedValue) == false)
             {
@@ -236,7 +236,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (this.pclass.Matches(packedValue) == false)
             {
@@ -244,7 +244,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             Lucene.Index.PointValues.Relation relation = this.pclass.Relate(minPackedValue, maxPackedValue);
             switch (relation)

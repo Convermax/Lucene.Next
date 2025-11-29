@@ -472,17 +472,17 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public void Visit(int docID, byte[] t)
+        public override void Visit(int docID, byte[] t)
         {
             throw new NotSupportedException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -508,17 +508,17 @@ internal abstract class SpatialQuery : Query
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
-        public void Grow(int count)
+        public override void Grow(int count)
         {
             adder = result.Grow(count);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             adder.Add(docID);
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             adder.Add(iterator);
         }
@@ -536,7 +536,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] t)
+        public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
             if (leafPredicate.Test(t))
             {
@@ -544,7 +544,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -572,13 +572,13 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             result.Set(docID);
             cost[0]++;
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             result.Or(iterator);
             cost[0] += iterator.Cost();
@@ -605,7 +605,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] t)
+        public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
             if (leafPredicate.Test(t))
             {
@@ -613,7 +613,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -644,7 +644,7 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             result.Set(docID);
             cost[0]++;
@@ -666,7 +666,7 @@ internal abstract class SpatialQuery : Query
             cost[0] += iterator.Cost();
         }
 
-        public void Visit(int docID, byte[] t)
+        public override void Visit(int docID, byte[] t)
         {
             if (excluded[docID] == false)
             {
@@ -681,7 +681,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] t)
+        public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
             if (leafPredicate.Test(t))
             {
@@ -693,7 +693,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -724,14 +724,14 @@ internal abstract class SpatialQuery : Query
         return new AnonymousLuceneIndexPointValuesIntersectVisitor4(excluded, leafFunction, cost, result, innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class  AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             excluded.Set(docID);
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             excluded.Or(iterator);
         }
@@ -744,7 +744,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(int docID, byte[] t)
+        public override void Visit(int docID, byte[] t)
         {
             if (excluded[docID] == false)
             {
@@ -761,7 +761,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] t)
+        public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
             Component2D.WithinRelation within = leafFunction.Apply(t);
             int docID;
@@ -779,7 +779,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minTriangle, byte[] maxTriangle)
         {
             return innerFunction.Apply(minTriangle, maxTriangle);
         }
@@ -812,7 +812,7 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             result.Clear(docID);
             cost[0]--;
@@ -834,7 +834,7 @@ internal abstract class SpatialQuery : Query
             cost[0] = Math.Max(0, cost[0] - iterator.Cost());
         }
 
-        public void Visit(int docID, byte[] packedTriangle)
+        public override void Visit(int docID, byte[] packedTriangle)
         {
             if (result[docID])
             {
@@ -845,7 +845,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] t)
+        public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
             if (leafPredicate.Test(t) == false)
             {
@@ -853,7 +853,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return TransposeRelation(innerFunction.Apply(minPackedValue, maxPackedValue));
         }
@@ -883,12 +883,12 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             result.Clear(docID);
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             result.AndNot(iterator);
         }
@@ -905,11 +905,11 @@ internal abstract class SpatialQuery : Query
         {
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] t)
+        public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return TransposeRelation(innerFunction.Apply(minPackedValue, maxPackedValue));
         }
@@ -954,12 +954,12 @@ internal abstract class SpatialQuery : Query
             this.innerFunction = innerFunction;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new CollectionTerminatedException();
         }
 
-        public void Visit(int docID, byte[] t)
+        public override void Visit(int docID, byte[] t)
         {
             if (leafPredicate.Test(t))
             {
@@ -967,7 +967,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] t)
+        public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
             if (leafPredicate.Test(t))
             {
@@ -975,7 +975,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             Lucene.Index.PointValues.Relation rel = innerFunction.Apply(minPackedValue, maxPackedValue);
             if (rel == Relation.CELL_INSIDE_QUERY)

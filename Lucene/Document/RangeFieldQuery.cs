@@ -294,7 +294,7 @@ public abstract class RangeFieldQuery : Query
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
-        public void Grow(int count)
+        public override void Grow(int count)
         {
             adder = result.Grow(count);
         }
@@ -309,12 +309,12 @@ public abstract class RangeFieldQuery : Query
             adder.Add(docID);
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             adder.Add(iterator);
         }
 
-        public void Visit(int docID, byte[] leaf)
+        public override void Visit(int docID, byte[] leaf)
         {
             if (this.pclass.queryType.Matches(this.pclass.ranges, leaf, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator))
             {
@@ -322,7 +322,7 @@ public abstract class RangeFieldQuery : Query
             }
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] leaf)
+        public override void Visit(DocIdSetIterator iterator, byte[] leaf)
         {
             if (this.pclass.queryType.Matches(this.pclass.ranges, leaf, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator))
             {
@@ -330,7 +330,7 @@ public abstract class RangeFieldQuery : Query
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return this.pclass.queryType.Compare(this.pclass.ranges, minPackedValue, maxPackedValue, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator);
         }

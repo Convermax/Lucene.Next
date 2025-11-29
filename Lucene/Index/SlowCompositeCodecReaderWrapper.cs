@@ -666,17 +666,17 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
         {
-            public void Visit(int docID, byte[] packedValue)
+            public override void Visit(int docID, byte[] packedValue)
             {
                 visitor.Visit(docStart + docID, packedValue);
             }
 
-            public void Visit(int docID)
+            public override void Visit(int docID)
             {
                 visitor.Visit(docStart + docID);
             }
 
-            public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 return visitor.Compare(minPackedValue, maxPackedValue);
             }

@@ -437,12 +437,12 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
-            public void Grow(int count)
+            public override void Grow(int count)
             {
                 adder = result.Grow(count);
             }
 
-            public void Visit(int docID)
+            public override void Visit(int docID)
             {
                 if (docID <= this.pclass.doc)
                 {
@@ -453,7 +453,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 adder.Add(docID);
             }
 
-            public void Visit(int docID, byte[] packedValue)
+            public override void Visit(int docID, byte[] packedValue)
             {
                 if (docID <= this.pclass.doc)
                 {
@@ -489,7 +489,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 adder.Add(docID);
             }
 
-            public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 int latLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, 0);
                 int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);

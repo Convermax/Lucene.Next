@@ -163,7 +163,7 @@ public class BKDReader : PointValues
             this.count = count;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             count[0]++;
         }
@@ -187,7 +187,7 @@ public class BKDReader : PointValues
             throw new InvalidOperationException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             throw new InvalidOperationException();
         }

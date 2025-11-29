@@ -132,7 +132,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         this.lessThan = lessThan;
         // If sentinel objects are supported, populate the queue with them
         T? sentinel = sentinelObjectSupplier.Get();
-        if (sentinel != null)
+        if (sentinelObjectSupplier != null)
         {
             heap[1] = sentinel;
             for (int i = 2; i < heap.Length; i++)

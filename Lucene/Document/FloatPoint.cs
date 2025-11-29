@@ -139,6 +139,10 @@ public sealed class FloatPoint : Lucene.Document.Field
     {
     }
 
+    public FloatPoint(string name, float[] point, IndexableFieldType type) : base(name, Pack(point), type)
+    {
+    }
+
     public override string ToString()
     {
         StringBuilder result = new StringBuilder();
