@@ -80,17 +80,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.seen = seen;
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             seen.Set(docID);
             AssertEquals(docID, NumericUtils.SortableBytesToInt(packedValue, 0));
@@ -137,17 +137,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.seen = seen;
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             seen.Set(docID);
             AssertEquals(docID, NumericUtils.SortableBytesToInt(packedValue, 0));
@@ -225,17 +225,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.liveDocs = liveDocs;
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (liveDocs[docID])
             {
@@ -577,12 +577,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.numDims = numDims;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             hits.Set(docBase + docID); // System.out.println("visit docID=" + docID);
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             // System.out.println("visit check docID=" + docID);
             for (int dim = 0; dim < numDims; dim++)
@@ -599,7 +599,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             hits.Set(docBase + docID);
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             for (int dim = 0; dim < numDims; dim++)
@@ -1129,7 +1129,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.numIndexDims = numIndexDims;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             if (liveDocs == null || liveDocs[docBase + docID])
             {
@@ -1137,7 +1137,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             } // System.out.println("visit docID=" + docID);
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (liveDocs != null && liveDocs[docBase + docID] == false)
             {
@@ -1159,7 +1159,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             hits.Set(docIDToID[docBase + docID]);
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             // System.out.println("compare");
@@ -1231,17 +1231,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             visitDocIDSize[0]++;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             visitDocValuesSize[0]++;
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -1442,15 +1442,15 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -1474,15 +1474,15 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -1640,18 +1640,18 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             AssertEquals(LongPoint.Pack(1L), new BytesRef(packedValue));
             AssertEquals(expectedDoc++, docID);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -1660,18 +1660,18 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor9 : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             AssertEquals(LongPoint.Pack(42L, 43L), new BytesRef(packedValue));
             AssertEquals(expectedDoc++, docID);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

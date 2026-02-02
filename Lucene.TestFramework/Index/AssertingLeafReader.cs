@@ -1915,7 +1915,7 @@ public class AssertingLeafReader : FilterLeafReader
             }
         }
 
-        public virtual void Visit(int docID)
+        public override void Visit(int docID)
         {
             if (!(--docBudget >= 0))
                 Trace.Fail("called add() more times than the last call to grow() reserved");
@@ -1926,7 +1926,7 @@ public class AssertingLeafReader : FilterLeafReader
             @in.Visit(docID);
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (!(--docBudget >= 0))
                 Trace.Fail("called add() more times than the last call to grow() reserved");
@@ -1977,13 +1977,13 @@ public class AssertingLeafReader : FilterLeafReader
             @in.Visit(docID, packedValue);
         }
 
-        public virtual void Grow(int count)
+        public override void Grow(int count)
         {
             @in.Grow(count);
             docBudget = count;
         }
 
-        public virtual Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             for (int dim = 0; dim < numIndexDims; dim++)
             {

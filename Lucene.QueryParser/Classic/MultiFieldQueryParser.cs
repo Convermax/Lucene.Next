@@ -145,10 +145,10 @@ public class MultiFieldQueryParser : QueryParser
     {
         if (boosts != null)
         {
-            float boost = boosts[field];
+            float? boost = boosts.GetValueOrDefaultNullable(field);
             if (boost != null)
             {
-                q = new BoostQuery(q, boost);
+                q = new BoostQuery(q, boost.Value);
             }
         }
 

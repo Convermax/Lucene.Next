@@ -186,15 +186,15 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -202,15 +202,15 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
@@ -218,15 +218,15 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             if (DummyArrays.CompareUnsigned(uniquePointValue, 0, 3, maxPackedValue, 0, 3) > 0 || DummyArrays.CompareUnsigned(uniquePointValue, 0, 3, minPackedValue, 0, 3) < 0)
             {
@@ -320,15 +320,15 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -336,15 +336,15 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
@@ -352,15 +352,15 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             for (int dim = 0; dim < 2; ++dim)
             {

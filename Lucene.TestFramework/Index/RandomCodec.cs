@@ -95,17 +95,17 @@ public class RandomCodec : AssertingCodec
             this.writer = writer;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             writer.Add(packedValue, docID);
         }
 
-        public PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return PointValues.Relation.CELL_CROSSES_QUERY;
         }

@@ -268,17 +268,17 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             this.oneDimWriter = oneDimWriter;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             oneDimWriter.Add(packedValue, docID);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new InvalidOperationException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

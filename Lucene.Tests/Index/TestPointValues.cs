@@ -442,7 +442,7 @@ public class TestPointValues : LuceneTestCase
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int lastDocID = -1;
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             if (docID < lastDocID)
             {
@@ -452,12 +452,12 @@ public class TestPointValues : LuceneTestCase
             lastDocID = docID;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             Visit(docID);
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             if (Random().NextBoolean())
             {

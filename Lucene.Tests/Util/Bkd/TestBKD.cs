@@ -929,17 +929,17 @@ public class TestBKD : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             visitDocIDSize[0]++;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             visitDocValuesSize[0]++;
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -991,12 +991,12 @@ public class TestBKD : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : IntersectVisitor
     {
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             hits.Set(docID); // System.out.println("visit docID=" + docID);
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             // System.out.println("visit check docID=" + docID);
             for (int dim = 0; dim < config.numIndexDims; dim++)
@@ -1012,7 +1012,7 @@ public class TestBKD : LuceneTestCase
             hits.Set(docID);
         }
 
-        public void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        public override void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
             if (Random().NextBoolean())
             {
@@ -1039,7 +1039,7 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             for (int dim = 0; dim < config.numIndexDims; dim++)
@@ -1281,18 +1281,18 @@ public class TestBKD : LuceneTestCase
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int lastDocID = -1;
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             AssertTrue("lastDocID=" + lastDocID + " docID=" + docID, docID > lastDocID);
             lastDocID = docID;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             Visit(docID);
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -1354,12 +1354,12 @@ public class TestBKD : LuceneTestCase
             this.numBytesPerDim = numBytesPerDim;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (previous == null)
             {
@@ -1384,7 +1384,7 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -1429,17 +1429,17 @@ public class TestBKD : LuceneTestCase
             this.count = count;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             count[0]++;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             Visit(docID);
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             if (Random().NextInt(7) == 1)
             {
@@ -1508,19 +1508,19 @@ public class TestBKD : LuceneTestCase
             this.numIndexDims = numIndexDims;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             count[0]++;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             if (!(packedValue.Length == numDims * bytesPerDim))
                 Trace.Fail("packedValue.length==numDims*bytesPerDim");
             Visit(docID);
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             if (!(minPacked.Length == numIndexDims * bytesPerDim))
                 Trace.Fail("minPacked.length==numIndexDims*bytesPerDim");
@@ -1592,15 +1592,15 @@ public class TestBKD : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -1608,15 +1608,15 @@ public class TestBKD : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : Lucene.Index.PointValues.IntersectVisitor
     {
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
@@ -1633,15 +1633,15 @@ public class TestBKD : LuceneTestCase
             this.numBytesPerDim = numBytesPerDim;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             if (DummyArrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, maxPackedValue, 0, numBytesPerDim) > 0 || DummyArrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, minPackedValue, 0, numBytesPerDim) < 0)
             {

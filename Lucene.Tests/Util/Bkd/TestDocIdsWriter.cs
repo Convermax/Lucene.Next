@@ -178,17 +178,17 @@ public class TestDocIdsWriter : LuceneTestCase
             this.read = read;
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             read[i++] = docID;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             throw new NotSupportedException();
         }
 
-        public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             throw new NotSupportedException();
         }
