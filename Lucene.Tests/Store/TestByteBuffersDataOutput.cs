@@ -40,7 +40,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(((size) =>
         {
             allocations.IncrementAndGet();
-            return ByteBuffer.Allocate(size);
+            return Special.ByteBuffer.Allocate(size);
         }));
         ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate, reuser.Reuse);
         // Add some random data first.
@@ -135,7 +135,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteBuffersDataOutput o = new ByteBuffersDataOutput();
         byte[] bytes = new byte[1024 * 8 + 10];
         Random().NextBytes(bytes);
-        ByteBuffer src = ByteBuffer.Wrap(bytes);
+        Special.ByteBuffer src = Special.ByteBuffer.Wrap(bytes);
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         src.Position = (offset);
@@ -186,7 +186,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
-        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffer.Allocate, ByteBuffersDataOutput.NO_REUSE);
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, Special.ByteBuffer.Allocate, ByteBuffersDataOutput.NO_REUSE);
         o.CopyBytes(@in, len);
         DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
@@ -195,7 +195,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         dst.WriteBytes(new byte[100]);
-        foreach (ByteBuffer bb in dst.ToBufferList())
+        foreach (Special.ByteBuffer bb in dst.ToBufferList())
         {
             AssertTrue(bb.IsReadOnly);
         }
@@ -258,7 +258,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             return 0;
         }
 
-        IList<ByteBuffer> buffers = @out.ToBufferList();
+        IList<Special.ByteBuffer> buffers = @out.ToBufferList();
         return buffers.Stream().MapToLong(v=>v.Capacity).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }
 }

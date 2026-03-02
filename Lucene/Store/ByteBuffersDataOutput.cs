@@ -24,11 +24,11 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 {
-    private static readonly ByteBuffer EMPTY = ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian);
+    private static readonly Special.ByteBuffer EMPTY = Special.ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian);
     private static readonly byte[] EMPTY_BYTE_ARRAY = new byte[0]
     {
     };
-    public static readonly IntFunction<ByteBuffer> ALLOCATE_BB_ON_HEAP = ByteBuffer.Allocate;
+    public static readonly IntFunction<Special.ByteBuffer> ALLOCATE_BB_ON_HEAP = Special.ByteBuffer.Allocate;
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
@@ -37,23 +37,23 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         throw new Exception("reset() is not allowed on this buffer.");
     });
     /// <summary>
-    /// An implementation of a {@link ByteBuffer} allocation and recycling policy. The blocks are
+    /// An implementation of a {@link Special.ByteBuffer} allocation and recycling policy. The blocks are
     /// recycled if exactly the same size is requested, otherwise they're released to be GCed.
     /// </summary>
     public sealed class ByteBufferRecycler
     {
-        private readonly Deque<ByteBuffer> reuse = new Deque<ByteBuffer>();
-        private readonly IntFunction<ByteBuffer> @delegate;
-        public ByteBufferRecycler(IntFunction<ByteBuffer> @delegate)
+        private readonly Deque<Special.ByteBuffer> reuse = new Deque<Special.ByteBuffer>();
+        private readonly IntFunction<Special.ByteBuffer> @delegate;
+        public ByteBufferRecycler(IntFunction<Special.ByteBuffer> @delegate)
         {
             this.@delegate = Objects.RequireNonNull(@delegate);
         }
 
-        public ByteBuffer Allocate(int size)
+        public Special.ByteBuffer Allocate(int size)
         {
             while (!reuse.IsEmpty())
             {
-                ByteBuffer bb = reuse.RemoveFirst();
+                Special.ByteBuffer bb = reuse.RemoveFirst();
                 // If we don't have a buffer of exactly the requested size, discard it.
                 if (bb.Remaining == size)
                 {
@@ -64,7 +64,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             return @delegate(size);
         }
 
-        public void Reuse(ByteBuffer buffer)
+        public void Reuse(Special.ByteBuffer buffer)
         {
             buffer.Rewind();
             reuse.AddLast(buffer);
@@ -99,13 +99,13 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// </summary>
     private readonly int maxBitsPerBlock;
     /// <summary>
-    /// {@link ByteBuffer} supplier.
+    /// {@link Special.ByteBuffer} supplier.
     /// </summary>
-    private readonly IntFunction<ByteBuffer> blockAllocate;
+    private readonly IntFunction<Special.ByteBuffer> blockAllocate;
     /// <summary>
-    /// {@link ByteBuffer} recycler on {@link #reset}.
+    /// {@link Special.ByteBuffer} recycler on {@link #reset}.
     /// </summary>
-    private readonly Action<ByteBuffer> blockReuse;
+    private readonly Action<Special.ByteBuffer> blockReuse;
     /// <summary>
     /// Current block size: {@code 2^bits}.
     /// </summary>
@@ -113,7 +113,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// Blocks storing data.
     /// </summary>
-    private readonly Deque<ByteBuffer> blocks = new Deque<ByteBuffer>();
+    private readonly Deque<Special.ByteBuffer> blocks = new Deque<Special.ByteBuffer>();
     /// <summary>
     /// Cumulative RAM usage across all blocks.
     /// </summary>
@@ -121,7 +121,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// The current-or-next write block.
     /// </summary>
-    private ByteBuffer currentBlock = EMPTY;
+    private Special.ByteBuffer currentBlock = EMPTY;
     /// <summary>
     /// Create a new output, suitable for writing a file of around {@code expectedSize} bytes.
     /// 
@@ -147,7 +147,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <param name = "maxBitsPerBlock">maximum bits per block</param>
     /// <param name = "blockAllocate">block allocator</param>
     /// <param name = "blockReuse">block recycler</param>
-    public ByteBuffersDataOutput(int minBitsPerBlock, int maxBitsPerBlock, IntFunction<ByteBuffer> blockAllocate, Action<ByteBuffer> blockReuse)
+    public ByteBuffersDataOutput(int minBitsPerBlock, int maxBitsPerBlock, IntFunction<Special.ByteBuffer> blockAllocate, Action<Special.ByteBuffer> blockReuse)
     {
         if (minBitsPerBlock < LIMIT_MIN_BITS_PER_BLOCK)
         {
@@ -208,7 +208,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         WriteBytes(b, 0, b.Length);
     }
 
-    public void WriteBytes(ByteBuffer buffer)
+    public void WriteBytes(Special.ByteBuffer buffer)
     {
         buffer = buffer.Duplicate();
         int length = buffer.Remaining;
@@ -227,22 +227,22 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     }
 
     /// <summary>
-    /// Return a list of read-only view of {@link ByteBuffer} blocks over the current content written
+    /// Return a list of read-only view of {@link Special.ByteBuffer} blocks over the current content written
     /// to the output.
     /// </summary>
-    public List<ByteBuffer> ToBufferList()
+    public List<Special.ByteBuffer> ToBufferList()
     {
-        List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
+        List<Special.ByteBuffer> result = new List<Special.ByteBuffer>(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
         {
             result.Add(EMPTY);
         }
         else
         {
-            foreach (ByteBuffer block in blocks)
+            foreach (Special.ByteBuffer block in blocks)
             {
                 var bb = block;
-                bb = ((ByteBuffer)bb.AsReadOnlyBuffer().Flip()).Order(ByteOrder.LittleEndian);
+                bb = ((Special.ByteBuffer)bb.AsReadOnlyBuffer().Flip()).Order(ByteOrder.LittleEndian);
                 result.Add(bb);
             }
         }
@@ -260,21 +260,21 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// 
     /// <p>The difference between {@link #toBufferList()} and {@link #toWritableBufferList()} is that
     /// read-only view of source buffers will always return {@code false} from {@link
-    /// ByteBuffer#hasArray()} (which sometimes may be required to avoid double copying).
+    /// Special.ByteBuffer#hasArray()} (which sometimes may be required to avoid double copying).
     /// </summary>
     public List<ByteBuffer> ToWritableBufferList()
     {
-        List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
+        List<Special.ByteBuffer> result = new List<Special.ByteBuffer>(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
         {
             result.Add(EMPTY);
         }
         else
         {
-            foreach (ByteBuffer block in blocks)
+            foreach (Special.ByteBuffer block in blocks)
             {
                 var bb = block;
-                bb = (ByteBuffer)bb.Duplicate().Flip();
+                bb = (Special.ByteBuffer)bb.Duplicate().Flip();
                 result.Add(bb);
             }
         }
@@ -304,7 +304,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             return EMPTY_BYTE_ARRAY;
         }
 
-        // We could try to detect single-block, array-based ByteBuffer here
+        // We could try to detect single-block, array-based Special.ByteBuffer here
         // and use DummyArrays.copyOfRange, but I don't think it's worth the extra
         // instance checks.
         long size = Size();
@@ -315,7 +315,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 
         byte[] arr = new byte[checked((int)Size())];
         int offset = 0;
-        foreach (ByteBuffer bb in ToBufferList())
+        foreach (Special.ByteBuffer bb in ToBufferList())
         {
             int len = bb.Remaining;
             bb.Get(arr, offset, len);
@@ -361,7 +361,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// </summary>
     public void CopyTo(Lucene.Store.DataOutput output)
     {
-        foreach (ByteBuffer block in blocks)
+        foreach (Special.ByteBuffer block in blocks)
         {
             var bb = block;
             if (bb.HasArray)
@@ -370,7 +370,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             }
             else
             {
-                bb = (ByteBuffer)bb.AsReadOnlyBuffer().Flip();
+                bb = (Special.ByteBuffer)bb.AsReadOnlyBuffer().Flip();
                 output.CopyBytes(new ByteBuffersDataInput(Collections.SingletonList(bb)), bb.Remaining);
             }
         }
@@ -510,7 +510,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for direct memory buffers.
         if (!(ramBytesUsed == blocks.Stream().MapToLong(v=>v.Capacity).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
-            Trace.Fail("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
+            Trace.Fail("ramBytesUsed==blocks.Stream().MapToLong(Special.ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
         return ramBytesUsed;
     }
 
@@ -576,7 +576,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         // We also discard references to blocks as we're copying to allow GC to
         // clean up partial results in case of memory pressure.
         ByteBuffersDataOutput cloned = new ByteBuffersDataOutput(targetBlockBits, targetBlockBits, blockAllocate, NO_REUSE);
-        ByteBuffer block;
+        Special.ByteBuffer block;
         while ((block = blocks.PollFirst()) != null)
         {
             block.Flip();

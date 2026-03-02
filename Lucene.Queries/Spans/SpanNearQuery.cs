@@ -318,9 +318,9 @@ public class SpanNearQuery : SpanQuery, ICloneable
         }
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<SpanNearQuery>(other));
+        return SameClassAs(other) && EqualsTo((SpanNearQuery)(other));
     }
 
     private bool EqualsTo(SpanNearQuery other)
@@ -391,9 +391,9 @@ public class SpanNearQuery : SpanQuery, ICloneable
             private readonly SpanGapQuery pclass;
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
-            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+            return SameClassAs(other) && EqualsTo((SpanGapQuery)(other));
         }
 
         private bool EqualsTo(SpanGapQuery other)

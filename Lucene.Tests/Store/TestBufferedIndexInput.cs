@@ -168,7 +168,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     public virtual void TestBackwardsShortReads()
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput(1024 * 8);
-        ByteBuffer bb = ByteBuffer.Allocate(2);
+        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(2);
         bb.Order(ByteOrder.LittleEndian);
         for (int i = 2048; i > 0; i -= (Random().NextInt(16) + 1))
         {
@@ -186,7 +186,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     public virtual void TestBackwardsIntReads()
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput(1024 * 8);
-        ByteBuffer bb = ByteBuffer.Allocate(4);
+        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(4);
         bb.Order(ByteOrder.LittleEndian);
         for (int i = 2048; i > 0; i -= (Random().NextInt(16) + 3))
         {
@@ -206,7 +206,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     public virtual void TestBackwardsLongReads()
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput(1024 * 8);
-        ByteBuffer bb = ByteBuffer.Allocate(8);
+        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(8);
         bb.Order(ByteOrder.LittleEndian);
         for (int i = 2048; i > 0; i -= (Random().NextInt(16) + 7))
         {
@@ -231,7 +231,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     {
         int length = 1024 * 8;
         MyBufferedIndexInput input = new MyBufferedIndexInput(length);
-        ByteBuffer bb = ByteBuffer.Allocate(sizeof(float)).Order(ByteOrder.LittleEndian);
+        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(sizeof(float)).Order(ByteOrder.LittleEndian);
         int bufferLength = 128;
         float[] floatBuffer = new float[bufferLength];
         for (int alignment = 0; alignment < sizeof(float); alignment++)
@@ -263,7 +263,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     {
         int length = 1024 * 8;
         MyBufferedIndexInput input = new MyBufferedIndexInput(length);
-        ByteBuffer bb = ByteBuffer.Allocate(sizeof(int)).Order(ByteOrder.LittleEndian);
+        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(sizeof(int)).Order(ByteOrder.LittleEndian);
         int bufferLength = 128;
         int[] intBuffer = new int[bufferLength];
         for (int alignment = 0; alignment < sizeof(int); alignment++)
@@ -295,7 +295,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     {
         int length = 1024 * 8;
         MyBufferedIndexInput input = new MyBufferedIndexInput(length);
-        ByteBuffer bb = ByteBuffer.Allocate(sizeof(long) ).Order(ByteOrder.LittleEndian);
+        Special.ByteBuffer bb = Special.ByteBuffer.Allocate(sizeof(long) ).Order(ByteOrder.LittleEndian);
         int bufferLength = 128;
         long[] longBuffer = new long[bufferLength];
         for (int alignment = 0; alignment < sizeof(long) ; alignment++)
@@ -345,7 +345,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         {
         }
 
-        protected override void ReadInternal(ByteBuffer b)
+        protected override void ReadInternal(Special.ByteBuffer b)
         {
             readCount++;
             while (b.HasRemaining)

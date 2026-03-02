@@ -258,7 +258,7 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
             q.Visit(visitor);
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && Objects.Equals(q, ((DumbQueryWrapper)(other)).q);
         }

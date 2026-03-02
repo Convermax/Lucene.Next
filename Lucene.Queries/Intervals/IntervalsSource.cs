@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queries.Intervals;
-public abstract class IntervalsSource
+public abstract class IntervalsSource: IEquatable<object>
 {
     /// <summary>
     /// Create an {@link IntervalIterator} exposing the minimum intervals defined by this {@link

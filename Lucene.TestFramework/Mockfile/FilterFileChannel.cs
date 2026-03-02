@@ -37,22 +37,22 @@ public abstract class FilterFileChannel : FileChannel
         this.@delegate = Objects.RequireNonNull(@delegate);
     }
 
-    public override int Read(ByteBuffer dst)
+    public override int Read(Special.ByteBuffer dst)
     {
         return @delegate.Read(dst);
     }
 
-    public override long Read(ByteBuffer[] dsts, int offset, int length)
+    public override long Read(Special.ByteBuffer[] dsts, int offset, int length)
     {
         return @delegate.Read(dsts, offset, length);
     }
 
-    public override int Write(ByteBuffer src)
+    public override int Write(Special.ByteBuffer src)
     {
         return @delegate.Write(src);
     }
 
-    public override long Write(ByteBuffer[] srcs, int offset, int length)
+    public override long Write(Special.ByteBuffer[] srcs, int offset, int length)
     {
         return @delegate.Write(srcs, offset, length);
     }
@@ -94,12 +94,12 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.TransferFrom(src, position, count);
     }
 
-    public override int Read(ByteBuffer dst, long position)
+    public override int Read(Special.ByteBuffer dst, long position)
     {
         return @delegate.Read(dst, position);
     }
 
-    public override int Write(ByteBuffer src, long position)
+    public override int Write(Special.ByteBuffer src, long position)
     {
         return @delegate.Write(src, position);
     }

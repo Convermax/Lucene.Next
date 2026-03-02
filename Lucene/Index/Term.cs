@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public sealed class Term : IComparable<Term>, Accountable
+public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(Term)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRef));
     internal string field;
@@ -102,7 +102,7 @@ public sealed class Term : IComparable<Term>, Accountable
         try
         {
             return decoder.GetString(termText.bytes, termText.offset, termText.length);
-            //return decoder.Decode(ByteBuffer.Wrap(termText.bytes, termText.offset, termText.length)).ToString();
+            //return decoder.Decode(Special.ByteBuffer.Wrap(termText.bytes, termText.offset, termText.length)).ToString();
         }
         catch (CharacterCodingException _)
         {
@@ -124,9 +124,8 @@ public sealed class Term : IComparable<Term>, Accountable
             return true;
         if (obj == null)
             return false;
-        if (GetType() != obj.GetType())
+        if (obj is not Term other)
             return false;
-        Term other = (Term)(obj);
         if (field == null)
         {
             if (other.field != null)

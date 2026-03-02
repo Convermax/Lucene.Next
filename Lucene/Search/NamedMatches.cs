@@ -147,11 +147,11 @@ public class NamedMatches : Matches
             @in.Visit(sub);
         }
 
-        public override bool Equals(object o)
+        public override bool Equals(Query o)
         {
             if (this == o)
                 return true;
-            if (o == null || GetType() != o.GetType())
+            if (o == null || !SameClassAs(o))
                 return false;
             NamedQuery that = (NamedQuery)(o);
             return Objects.Equals(name, that.name) && Objects.Equals(@in, that.@in);
@@ -159,7 +159,7 @@ public class NamedMatches : Matches
 
         public override int GetHashCode()
         {
-            return Objects.Hash(name, @in);
+            return Objects.Hash(name.GetHashCode(), @in.GetHashCode());
         }
     }
 

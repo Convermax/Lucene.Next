@@ -660,7 +660,7 @@ public class TestBooleanRewrites : LuceneTestCase
         {
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return obj is TestRewriteQuery;
         }

@@ -72,7 +72,7 @@ public class AssertingSpanQuery : SpanQuery
         return new AssertingSpanQuery(@in);
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         return SameClassAs(o) && EqualsTo(GetType().Cast<AssertingSpanQuery>(o));
     }

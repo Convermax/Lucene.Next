@@ -39,7 +39,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         this.upperInclusive = upperInclusive && upperValue != null;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (SameClassAs(obj) == false)
         {
@@ -52,7 +52,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field, lowerValue, upperValue, lowerInclusive, upperInclusive);
+        return Objects.Hash(ClassHash(), field.GetHashCode(), lowerValue.GetHashCode(), upperValue.GetHashCode(), lowerInclusive.GetHashCode(), upperInclusive.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

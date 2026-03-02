@@ -1246,7 +1246,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             return "throwingBitSetQuery";
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && docs.Equals(((ThrowingBitSetQuery)(other)).docs);
         }

@@ -508,7 +508,7 @@ public sealed class ShapeField
 
         public override int GetHashCode()
         {
-            return Objects.Hash(aX, aY, bX, bY, cX, cY, ab, bc, ca);
+            return Objects.Hash(aX, aY, bX, bY, cX, cY, ab.GetHashCode(), bc.GetHashCode(), ca.GetHashCode());
         }
 
         public override bool Equals(object o)

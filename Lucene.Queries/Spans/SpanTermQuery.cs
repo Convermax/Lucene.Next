@@ -188,7 +188,7 @@ public class SpanTermQuery : SpanQuery
         return ClassHash() ^ term.GetHashCode();
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && term.Equals(((SpanTermQuery)(other)).term);
     }

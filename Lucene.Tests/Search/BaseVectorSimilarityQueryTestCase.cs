@@ -647,7 +647,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             visitor.VisitLeaf(this);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return SameClassAs(obj) && @delegate.Equals(((CountingQuery)(obj)).@delegate);
         }

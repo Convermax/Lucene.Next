@@ -690,9 +690,9 @@ public class PhraseQuery : Query
     /// <summary>
     /// Returns true iff <code>o</code> is equal to this.
     /// </summary>
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<PhraseQuery>(other));
+        return SameClassAs(other) && EqualsTo((PhraseQuery)(other));
     }
 
     private bool EqualsTo(PhraseQuery other)

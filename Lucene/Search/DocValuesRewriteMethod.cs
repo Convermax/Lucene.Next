@@ -45,7 +45,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             return query.ToString(field);
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && query.Equals(((MultiTermQueryDocValuesWrapper)(other)).query);
         }

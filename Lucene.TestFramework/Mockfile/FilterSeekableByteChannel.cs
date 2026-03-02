@@ -47,12 +47,12 @@ public class FilterSeekableByteChannel : SeekableByteChannel
         @delegate.Dispose();
     }
 
-    public override int Read(ByteBuffer dst)
+    public override int Read(Special.ByteBuffer dst)
     {
         return @delegate.Read(dst);
     }
 
-    public override int Write(ByteBuffer src)
+    public override int Write(Special.ByteBuffer src)
     {
         return @delegate.Write(src);
     }

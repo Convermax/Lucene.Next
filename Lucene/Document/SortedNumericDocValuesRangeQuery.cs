@@ -29,7 +29,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     {
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (SameClassAs(obj) == false)
         {
@@ -42,7 +42,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field, lowerValue, upperValue);
+        return Objects.Hash(ClassHash(), field.GetHashCode(), lowerValue.GetHashCode(), upperValue.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

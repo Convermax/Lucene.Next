@@ -81,7 +81,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
             ByteBuffersDataOutput rdo = dst is ByteBuffersDataOutput ? (ByteBuffersDataOutput)(dst) : null;
             if (rnd.NextBoolean() && rdo != null)
             {
-                rdo.WriteBytes(ByteBuffer.Wrap(bytes));
+                rdo.WriteBytes(Special.ByteBuffer.Wrap(bytes));
             }
             else
             {
@@ -94,8 +94,8 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
                 byte[] read = new byte[bytes.Length];
                 if (useBuffersForRead && src is ByteBuffersDataInput)
                 {
-                    ((ByteBuffersDataInput)(src)).ReadBytes(ByteBuffer.Wrap(read), read.Length);
-                    AssertArrayEquals("readBytes(ByteBuffer)", bytes, read);
+                    ((ByteBuffersDataInput)(src)).ReadBytes(Special.ByteBuffer.Wrap(read), read.Length);
+                    AssertArrayEquals("readBytes(Special.ByteBuffer)", bytes, read);
                 }
                 else
                 {

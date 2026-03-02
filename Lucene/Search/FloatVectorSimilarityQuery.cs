@@ -111,7 +111,7 @@ public class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
         return String.Format(Locale.ROOT, "%s[field=%s target=[%f...] resultSimilarity=%f decay=%f filter=%s]", GetType().GetSimpleName(), field, target[0], resultSimilarity, decay, filter);
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         return SameClassAs(o) && base.Equals(o) && DummyArrays.Equals(target, ((FloatVectorSimilarityQuery)(o)).target);
     }

@@ -55,8 +55,8 @@ public class TestByteArrayDataInput : LuceneTestCase
         @out.WriteLong(1234567890123456789L);
         int size = @out.GetPosition();
         AssertEquals(15, size);
-        // read the primitives using ByteBuffer to ensure encoding in byte array is LE:
-        ByteBuffer buf = ByteBuffer.Wrap(bytes, 0, size).Order(ByteOrder.LittleEndian);
+        // read the primitives using Special.ByteBuffer to ensure encoding in byte array is LE:
+        Special.ByteBuffer buf = Special.ByteBuffer.Wrap(bytes, 0, size).Order(ByteOrder.LittleEndian);
         AssertEquals(43, buf.Get());
         AssertEquals(12345, buf.GetShort());
         AssertEquals(1234567890, buf.GetInt());

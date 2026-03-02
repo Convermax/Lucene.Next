@@ -24,10 +24,10 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class PrefixCodedTerms : Accountable
 {
-    private readonly IList<ByteBuffer> content;
+    private readonly IList<Special.ByteBuffer> content;
     private readonly long size;
     private int lazyHash;
-    private PrefixCodedTerms(IList<ByteBuffer> content, long size)
+    private PrefixCodedTerms(IList<Special.ByteBuffer> content, long size)
     {
         this.content = Objects.RequireNonNull(content);
         this.size = size;
@@ -195,7 +195,7 @@ public class PrefixCodedTerms : Accountable
         if (lazyHash == 0)
         {
             int h = 1;
-            foreach (ByteBuffer bb in content)
+            foreach (Special.ByteBuffer bb in content)
             {
                 h = h + 31 * bb.GetHashCode();
             }

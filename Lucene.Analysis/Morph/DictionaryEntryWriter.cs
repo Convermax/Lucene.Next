@@ -24,11 +24,11 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Morph;
 public abstract class DictionaryEntryWriter
 {
-    protected ByteBuffer buffer;
+    protected Special.ByteBuffer buffer;
     protected readonly IList<string> posDict;
     protected DictionaryEntryWriter(int size)
     {
-        this.buffer = ByteBuffer.Allocate(size);
+        this.buffer = Special.ByteBuffer.Allocate(size);
         this.posDict = new List<string>();
     }
 

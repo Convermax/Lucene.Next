@@ -278,7 +278,7 @@ public class SpanPayloadCheckQuery : SpanQuery
         return buffer.ToString();
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && payloadToMatch.Equals(((SpanPayloadCheckQuery)(other)).payloadToMatch) && match.Equals(((SpanPayloadCheckQuery)(other)).match) && operation.Equals(((SpanPayloadCheckQuery)(other)).operation) && payloadType.Equals(((SpanPayloadCheckQuery)(other)).payloadType);
     }

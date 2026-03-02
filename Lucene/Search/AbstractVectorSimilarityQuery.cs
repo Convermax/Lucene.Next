@@ -252,7 +252,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
         }
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && Float.Compare(((AbstractVectorSimilarityQuery)(o)).resultSimilarity, resultSimilarity) == 0 && Float.Compare(((AbstractVectorSimilarityQuery)(o)).decay, decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)(o)).searchStrategy);
     }

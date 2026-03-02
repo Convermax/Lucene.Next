@@ -635,9 +635,9 @@ public abstract class PointInSetQuery : Query, Accountable
         return hash;
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<PointInSetQuery>(other));
+        return SameClassAs(other) && EqualsTo((PointInSetQuery)(other));
     }
 
     private bool EqualsTo(PointInSetQuery other)

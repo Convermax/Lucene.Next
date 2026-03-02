@@ -150,7 +150,7 @@ public sealed class GroupVIntUtil
     {
         if ((LongUtils.CompareUnsigned(value, 0xFFFFFFFFL) > 0))
         {
-            throw new ArithmeticException("integer overflow");
+            throw new OverflowException("integer overflow");
         }
 
         return (int)(value);

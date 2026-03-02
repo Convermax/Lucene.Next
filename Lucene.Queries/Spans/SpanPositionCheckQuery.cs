@@ -140,7 +140,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     /// <summary>
     /// Returns true iff <code>other</code> is equal to this.
     /// </summary>
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && match.Equals(((SpanPositionCheckQuery)(other)).match);
     }

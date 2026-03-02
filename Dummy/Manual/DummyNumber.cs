@@ -116,6 +116,11 @@ public class DummyNumber: IComparable<DummyNumber>
         return b.GetType();
     }
 
+    public override int GetHashCode()
+    {
+        return b.GetHashCode();
+    }
+
     public override string ToString()
     {
         if (b is float f)

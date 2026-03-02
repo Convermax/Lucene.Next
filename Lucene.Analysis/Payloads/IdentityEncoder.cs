@@ -35,7 +35,7 @@ public class IdentityEncoder : AbstractEncoder
 
     public override BytesRef Encode(char[] buffer, int offset, int length)
     {
-        ByteBuffer bb = ByteBuffer.Wrap(charset.GetBytes(buffer, offset, length));
+        Special.ByteBuffer bb = Special.ByteBuffer.Wrap(charset.GetBytes(buffer, offset, length));
         if (bb.HasArray)
         {
             return new BytesRef(bb.Array, bb.ArrayOffset + bb.Position, bb.Remaining);

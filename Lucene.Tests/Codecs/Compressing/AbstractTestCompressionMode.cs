@@ -55,7 +55,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     {
         // should be enough
         byte[] compressed = new byte[len * 3 + 16];
-        ByteBuffer bb = ByteBuffer.Wrap(decompressed);
+        Special.ByteBuffer bb = Special.ByteBuffer.Wrap(decompressed);
         ByteBuffersDataInput input = new ByteBuffersDataInput(DummyArrays.AsList(bb)).Slice(off, len);
         ByteArrayDataOutput @out = new ByteArrayDataOutput(compressed);
         compressor.Compress(input, @out);

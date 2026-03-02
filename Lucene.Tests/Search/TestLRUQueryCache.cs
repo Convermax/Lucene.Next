@@ -513,7 +513,7 @@ public class TestLRUQueryCache : LuceneTestCase
         {
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && id == ((DummyQuery)(other)).id;
         }
@@ -1393,7 +1393,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return ClassHash() ^ i[0];
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && i[0] == ((BadQuery)(other)).i[0];
         }
@@ -2056,7 +2056,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return "NoCacheQuery";
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return SameClassAs(obj);
         }
@@ -2153,7 +2153,7 @@ public class TestLRUQueryCache : LuceneTestCase
         {
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other);
         }
@@ -2207,7 +2207,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return "DVCacheQuery";
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return SameClassAs(obj);
         }

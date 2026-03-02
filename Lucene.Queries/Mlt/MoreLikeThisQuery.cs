@@ -170,9 +170,9 @@ public class MoreLikeThisQuery : Query
         return result;
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<MoreLikeThisQuery>(other));
+        return SameClassAs(other) && EqualsTo((MoreLikeThisQuery)(other));
     }
 
     private bool EqualsTo(MoreLikeThisQuery other)

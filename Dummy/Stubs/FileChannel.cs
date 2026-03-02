@@ -46,10 +46,10 @@ public abstract class FileChannel: IDisposable
     public abstract MappedByteBuffer Map(MapMode mode, long position, long size);
     public abstract long Position();
 
-    public abstract int Read(ByteBuffer b, long pos);
+    public abstract int Read(Special.ByteBuffer b, long pos);
 
-    public abstract long Read(ByteBuffer[] dsts, int offset, int length);
-    public abstract int Read(ByteBuffer dst);
+    public abstract long Read(Special.ByteBuffer[] dsts, int offset, int length);
+    public abstract int Read(Special.ByteBuffer dst);
     public abstract long TransferFrom(ReadableByteChannel src, long position, long count);
     public abstract long TransferTo(long position, long count, WritableByteChannel target);
     public abstract FileChannel Truncate(long size);
@@ -60,10 +60,10 @@ public abstract class FileChannel: IDisposable
     }
 
     public abstract FileLock TryLock(long position, long size, bool shared);
-    public abstract int Write(ByteBuffer src);
-    public abstract long Write(ByteBuffer[] srcs, int offset, int length);
+    public abstract int Write(Special.ByteBuffer src);
+    public abstract long Write(Special.ByteBuffer[] srcs, int offset, int length);
     protected abstract void ImplCloseChannel();
-    public abstract int Write(ByteBuffer src, long position);
+    public abstract int Write(Special.ByteBuffer src, long position);
     public abstract FileChannel Position(long newPosition);
 }
 
@@ -108,7 +108,7 @@ internal class FileChannelImpl : FileChannel
         throw new NotImplementedException();
     }
 
-    public override int Read(ByteBuffer b, long pos)
+    public override int Read(Special.ByteBuffer b, long pos)
     {
         var oldPos = stream.Position;
         stream.Position = pos;
@@ -119,12 +119,12 @@ internal class FileChannelImpl : FileChannel
         return result;
     }
 
-    public override long Read(ByteBuffer[] dsts, int offset, int length)
+    public override long Read(Special.ByteBuffer[] dsts, int offset, int length)
     {
         throw new NotImplementedException();
     }
 
-    public override int Read(ByteBuffer dst)
+    public override int Read(Special.ByteBuffer dst)
     {
         throw new NotImplementedException();
     }
@@ -149,17 +149,17 @@ internal class FileChannelImpl : FileChannel
         throw new NotImplementedException();
     }
 
-    public override int Write(ByteBuffer src)
+    public override int Write(Special.ByteBuffer src)
     {
         throw new NotImplementedException();
     }
 
-    public override long Write(ByteBuffer[] srcs, int offset, int length)
+    public override long Write(Special.ByteBuffer[] srcs, int offset, int length)
     {
         throw new NotImplementedException();
     }
 
-    public override int Write(ByteBuffer src, long position)
+    public override int Write(Special.ByteBuffer src, long position)
     {
         throw new NotImplementedException();
     }

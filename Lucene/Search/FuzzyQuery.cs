@@ -217,13 +217,13 @@ public class FuzzyQuery : MultiTermQuery
         return result;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (this == obj)
             return true;
         if (!base.Equals(obj))
             return false;
-        if (GetType() != obj.GetType())
+        if (!SameClassAs(obj))
             return false;
         FuzzyQuery other = (FuzzyQuery)(obj);
         return maxEdits == other.maxEdits && prefixLength == other.prefixLength && maxExpansions == other.maxExpansions && transpositions == other.transpositions && Objects.Equals(term, other.term);

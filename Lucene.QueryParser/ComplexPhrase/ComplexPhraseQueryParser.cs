@@ -449,9 +449,9 @@ public class ComplexPhraseQueryParser : QueryParser
             return result;
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
-            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+            return SameClassAs(other) && EqualsTo((ComplexPhraseQuery)(other));
         }
 
         private bool EqualsTo(ComplexPhraseQuery other)

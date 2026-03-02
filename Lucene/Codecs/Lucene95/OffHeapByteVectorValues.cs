@@ -35,7 +35,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
     protected readonly IndexInput slice;
     protected int lastOrd = -1;
     protected readonly byte[] binaryValue;
-    protected readonly ByteBuffer byteBuffer;
+    protected readonly Special.ByteBuffer byteBuffer;
     protected readonly int byteSize;
     protected readonly VectorSimilarityFunction similarityFunction;
     protected readonly FlatVectorsScorer flatVectorsScorer;
@@ -45,7 +45,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
         this.size = size;
         this.slice = slice;
         this.byteSize = byteSize;
-        byteBuffer = ByteBuffer.Allocate(byteSize);
+        byteBuffer = Special.ByteBuffer.Allocate(byteSize);
         binaryValue = byteBuffer.Array;
         this.similarityFunction = similarityFunction;
         this.flatVectorsScorer = flatVectorsScorer;

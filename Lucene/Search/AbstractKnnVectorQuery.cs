@@ -406,11 +406,11 @@ public abstract class AbstractKnnVectorQuery : Query
         }
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         if (this == o)
             return true;
-        if (o == null || GetType() != o.GetType())
+        if (o == null || !SameClassAs(o))
             return false;
         AbstractKnnVectorQuery that = (AbstractKnnVectorQuery)(o);
         return k == that.k && Objects.Equals(field, that.field) && Objects.Equals(filter, that.filter) && Objects.Equals(searchStrategy, that.searchStrategy);
@@ -418,7 +418,7 @@ public abstract class AbstractKnnVectorQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field, k, filter);
+        return Objects.Hash(field.GetHashCode(), k, filter.GetHashCode());
     }
 
     /// <summary>

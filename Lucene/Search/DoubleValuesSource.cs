@@ -228,7 +228,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override int GetHashCode()
         {
-            return Objects.Hash(inner);
+            return inner.GetHashCode();
         }
 
         public override string ToString()
@@ -513,7 +513,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override int GetHashCode()
         {
-            return Objects.Hash(field, decoder);
+            return Objects.Hash(field.GetHashCode(), decoder.GetHashCode());
         }
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
@@ -739,7 +739,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override int GetHashCode()
         {
-            return Objects.Hash(query);
+            return query.GetHashCode();
         }
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
@@ -856,7 +856,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override int GetHashCode()
         {
-            return Objects.Hash(weight);
+            return weight.GetHashCode();
         }
 
         public override string ToString()

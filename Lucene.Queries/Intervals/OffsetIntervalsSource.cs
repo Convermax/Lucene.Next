@@ -195,7 +195,7 @@ internal class OffsetIntervalsSource : IntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(@in, before);
+        return Objects.Hash(@in.GetHashCode(), before.GetHashCode());
     }
 
     public override string ToString()

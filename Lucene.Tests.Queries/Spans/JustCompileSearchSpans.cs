@@ -98,7 +98,7 @@ internal sealed class JustCompileSearchSpans
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }
 
-        public override bool Equals(object o)
+        public override bool Equals(Query o)
         {
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }

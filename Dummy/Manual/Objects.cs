@@ -5,6 +5,7 @@ using System.Reflection;
 namespace J2N;
 public class Objects
 {
+    const int MaxHashInCollections = 3;
     public static int CheckFromIndexSize(int fromIndex, int size, int length)
     {
         if((length | fromIndex | size) < 0 || size > length - fromIndex)
@@ -38,10 +39,105 @@ public class Objects
             throw new IndexOutOfRangeException();
         return index;
     }
-
+    public static int Hash(params int[] items)
+    {
+        var hc = new HashCode();
+        foreach (var item in items)
+        {
+            hc.Add(item);
+        }
+        return hc.ToHashCode();
+    }
+    public static int Hash(IEnumerable<int> items)
+    {
+        var hc = new HashCode();
+        var maxItems = MaxHashInCollections;
+        foreach (var item in items)
+        {
+            if (maxItems-- == 0)
+                break;
+            hc.Add(item);
+        }
+        return hc.ToHashCode();
+    }
     public static int Hash(params object[] objList)
     {
-        return objList.Aggregate(0, (total, next) => HashCode.Combine(total, GetBetterHashCode(next)));
+        var hc = new HashCode();
+        foreach (var item in objList) 
+        {
+            hc.Add(GetBetterHashCode(item));
+        }
+        return hc.ToHashCode();
+    }
+    public static int Hash(IDictionary dic)
+    {
+        var hc = new HashCode();
+        var maxKeys = MaxHashInCollections;
+        foreach (var key in dic.Keys)
+        {
+            if (maxKeys-- == 0)
+                break;
+            hc.Add(GetBetterHashCode(key));
+        }
+        var maxValues = MaxHashInCollections;
+        foreach (var val in dic.Values)
+        {
+            if (maxValues-- == 0)
+                break;
+            hc.Add(GetBetterHashCode(val));
+        }
+        return hc.ToHashCode();
+    }
+    public static int Hash(params IEquatable<object>[] objList)
+    {
+        var hc = new HashCode();
+        foreach (var item in objList)
+        {
+            hc.Add(item.GetHashCode());
+        }
+        return hc.ToHashCode();
+    }
+    public static int Hash<T>(IList<T> objList)
+        where T: IComparable<T>
+    {
+        var hc = new HashCode();
+        var maxItems = MaxHashInCollections;
+        foreach (var item in objList)
+        {
+            if (maxItems-- == 0)
+                break;
+            hc.Add(item.GetHashCode());
+        }
+        return hc.ToHashCode();
+    }
+    public static int Hash<T>(params T[] objList)
+        where T : IComparable<T>
+    {
+        var hc = new HashCode();
+        foreach (var item in objList)
+        {
+            hc.Add(item.GetHashCode());
+        }
+        return hc.ToHashCode();
+    }
+
+    public static int Hash(string str)
+    {
+        return str.GetHashCode();
+    }
+    public static int Hash<T>(T primitive)
+        where T: unmanaged
+    {
+        return primitive.GetHashCode();
+    }
+    public static int Hash<A, B>(A a, B b)
+        where A : unmanaged
+        where B : unmanaged
+    {
+        var hc = new HashCode();
+        hc.Add(a.GetHashCode());
+        hc.Add(b.GetHashCode());
+        return hc.ToHashCode();
     }
 
     public static bool Equals(object l, object r)
@@ -74,20 +170,27 @@ public class Objects
     {
         throw new NotImplementedException();
     }
-
     private static int GetBetterHashCode(object next)
     {
+        if (next is null)
+        {
+            return 0;
+        }
         if(next is IDictionary dic)
         {
-            return Hash(dic.Keys.Cast<object>().Concat(dic.Values.Cast<object>()).ToArray());
+            return Hash(dic);
         }
         if(next is IReadOnlyCollection<object> coll)
         {
-            return Hash(coll.Cast<object>().ToArray());
-        }
-        if(next is null)
-        {
-            return 0;
+            var hc = new HashCode();
+            var maxItems = MaxHashInCollections;
+            foreach (var item in coll)
+            {
+                if (maxItems-- == 0)
+                    break;
+                hc.Add(GetBetterHashCode(item));
+            }
+            return hc.ToHashCode();
         }
         return next.GetHashCode();
     }

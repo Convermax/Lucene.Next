@@ -1621,7 +1621,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             }
 
             values[0] = 0xFFFFFFFFL + 1;
-            AssertThrows(typeof(ArithmeticException), (() => @out.WriteGroupVInts(values, 4)));
+            AssertThrows(typeof(OverflowException), (() => @out.WriteGroupVInts(values, 4)));
         }
     }
 

@@ -373,7 +373,7 @@ public sealed class FeatureField : Lucene.Document.Field
 
         public override int GetHashCode()
         {
-            return Objects.Hash(field, feature, pivot);
+            return Objects.Hash(field.GetHashCode(), feature.GetHashCode(), pivot?.GetHashCode() ?? 0);
         }
 
         public override string ToString()

@@ -56,9 +56,9 @@ public sealed class BoostQuery : Query
         return boost;
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<BoostQuery>(other));
+        return SameClassAs(other) && EqualsTo((BoostQuery)(other));
     }
 
     private bool EqualsTo(BoostQuery other)
@@ -82,9 +82,8 @@ public sealed class BoostQuery : Query
             return rewritten;
         }
 
-        if (rewritten.GetType() == typeof(BoostQuery))
+        if (rewritten is BoostQuery @in)
         {
-            BoostQuery @in = (BoostQuery)(rewritten);
             return new BoostQuery(@in.query, boost * @in.boost);
         }
 

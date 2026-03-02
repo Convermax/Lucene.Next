@@ -274,7 +274,7 @@ public sealed class ConstantScoreQuery : Query
         return "ConstantScore(" + query.ToString(field) + ')';
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && query.Equals(((ConstantScoreQuery)(other)).query);
     }

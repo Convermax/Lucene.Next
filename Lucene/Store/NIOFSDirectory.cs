@@ -62,7 +62,7 @@ public class NIOFSDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Reads bytes with {@link FileChannel#read(ByteBuffer, long)}
+    /// Reads bytes with {@link FileChannel#read(Special.ByteBuffer, long)}
     /// </summary>
     internal sealed class NIOFSIndexInput : BufferedIndexInput
     {
@@ -131,7 +131,7 @@ public class NIOFSDirectory : FSDirectory
             return end - off;
         }
 
-        protected override void ReadInternal(ByteBuffer b)
+        protected override void ReadInternal(Special.ByteBuffer b)
         {
             long pos = GetFilePointer() + off;
             if (pos + b.Remaining > end)

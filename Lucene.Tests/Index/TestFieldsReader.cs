@@ -127,7 +127,7 @@ public class TestFieldsReader : LuceneTestCase
             }
         }
 
-        protected override void ReadInternal(ByteBuffer b)
+        protected override void ReadInternal(Special.ByteBuffer b)
         {
             SimOutage();
             @delegate.Seek(GetFilePointer());

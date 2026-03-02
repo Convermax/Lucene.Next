@@ -160,7 +160,7 @@ public sealed class Explanation
 
     public override int GetHashCode()
     {
-        return Objects.Hash(match, value, description, details);
+        return Objects.Hash(match.GetHashCode(), value.GetHashCode(), description.GetHashCode(), Objects.Hash(details.Select(v=>v.GetHashCode())));
     }
     /// <summary>
 

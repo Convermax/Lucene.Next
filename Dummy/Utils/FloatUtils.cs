@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -19,17 +21,12 @@ public class FloatUtils
 
     public static int FloatToRawIntBits(float v)
     {
-        byte[] bytes = BitConverter.GetBytes(v);
-
-        int result = BitConverter.ToInt32(bytes, 0);
-
-        return result;
+        return BitConverter.SingleToInt32Bits(v);
     }
 
     public static float IntBitsToFloat(int v)
     {
-        var bytes = BitConverter.GetBytes(v);
-        return BitConverter.ToSingle(bytes);
+        return BitConverter.Int32BitsToSingle(v);
     }
 
     public static float NextDown(float f)

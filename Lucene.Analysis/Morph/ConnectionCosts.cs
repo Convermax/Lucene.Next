@@ -26,7 +26,7 @@ namespace Lucene.Analysis.Morph;
 public abstract class ConnectionCosts
 {
     public static readonly string FILENAME_SUFFIX = ".dat";
-    private readonly ByteBuffer buffer;
+    private readonly Special.ByteBuffer buffer;
     private readonly int forwardSize;
     protected ConnectionCosts(IOSupplier<System.IO.Stream> connectionCostResource, string connectionCostsCodecHeader, int dictCodecVersion)
     {
@@ -38,7 +38,7 @@ public abstract class ConnectionCosts
             int backwardSize = @in.ReadVInt();
             int size = forwardSize * backwardSize;
             // copy the matrix into a direct byte buffer
-            ByteBuffer tmpBuffer = ByteBuffer.Allocate(size * 2);
+            Special.ByteBuffer tmpBuffer = Special.ByteBuffer.Allocate(size * 2);
             int accum = 0;
             for (int j = 0; j < backwardSize; j++)
             {

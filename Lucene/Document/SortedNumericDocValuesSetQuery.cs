@@ -35,7 +35,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
         this.numbers = new DocValuesLongHashSet(numbers);
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         if (SameClassAs(other) == false)
         {
@@ -48,7 +48,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field, numbers);
+        return Objects.Hash(ClassHash(), field.GetHashCode(), numbers.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

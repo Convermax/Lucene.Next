@@ -563,9 +563,9 @@ public abstract class PointRangeQuery : Query
         return hash;
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast<PointRangeQuery>(o));
+        return SameClassAs(o) && EqualsTo((PointRangeQuery)(o));
     }
 
     private bool EqualsTo(PointRangeQuery other)

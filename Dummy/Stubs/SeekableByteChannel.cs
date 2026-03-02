@@ -13,8 +13,8 @@ public abstract class SeekableByteChannel:IDisposable
 
     public abstract long Position();
 
-    public abstract int Read(ByteBuffer dst);
+    public abstract int Read(Special.ByteBuffer dst);
 
     public abstract SeekableByteChannel Truncate(long size);
-    public abstract int Write(ByteBuffer src);
+    public abstract int Write(Special.ByteBuffer src);
 }

@@ -54,9 +54,9 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         }
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast<LatLonPointDistanceFeatureQuery>(o));
+        return SameClassAs(o) && EqualsTo((LatLonPointDistanceFeatureQuery)(o));
     }
 
     private bool EqualsTo(LatLonPointDistanceFeatureQuery other)

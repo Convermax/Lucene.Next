@@ -60,7 +60,7 @@ public sealed class IndexOrDocValuesQuery : Query
         return "IndexOrDocValuesQuery(indexQuery=" + indexQuery.ToString(field) + ", dvQuery=" + dvQuery.ToString(field) + ")";
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (SameClassAs(obj) == false)
         {

@@ -14,12 +14,9 @@ public abstract class Checksum
     }
 
 
-    public void Update(ByteBuffer bb)
+    public void Update(Special.ByteBuffer bb)
     {
-        while (bb.Position < bb.Limit)
-        {
-            Update(new byte[] { bb.Get() });
-        }
+        Update(bb.Array, bb.Position + bb.ArrayOffset, bb.Remaining);
     }
 
     public virtual void Update(int b)

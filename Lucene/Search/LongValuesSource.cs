@@ -138,7 +138,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
 
         public override int GetHashCode()
         {
-            return Objects.Hash(inner);
+            return inner.GetHashCode();
         }
     }
 

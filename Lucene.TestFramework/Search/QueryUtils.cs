@@ -60,7 +60,7 @@ public class QueryUtils: DummyAssert
         {
         }
 
-        public override bool Equals(object o)
+        public override bool Equals(Query o)
         {
             return o == this;
         }

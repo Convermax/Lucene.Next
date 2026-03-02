@@ -122,7 +122,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
             return "dummy";
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return SameClassAs(obj) && ((DummyQuery)(obj)).id == id;
         }

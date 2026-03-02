@@ -97,7 +97,7 @@ public class DisablingBulkScorerQuery : Query
         query.Visit(visitor);
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         return SameClassAs(obj) && query.Equals(((DisablingBulkScorerQuery)(obj)).query);
     }

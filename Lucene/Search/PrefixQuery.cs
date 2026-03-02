@@ -95,7 +95,7 @@ public class PrefixQuery : AutomatonQuery
         return result;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (this == obj)
         {

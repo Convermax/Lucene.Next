@@ -249,9 +249,9 @@ public class TestPayloadCheckQuery : LuceneTestCase
         AssertFalse(query3.Equals(query4));
         // Create an integer and a float encoded payload
         int i = 451;
-        BytesRef intPayload = new BytesRef(ByteBuffer.Allocate(4).PutInt(i).Array);
+        BytesRef intPayload = new BytesRef(Special.ByteBuffer.Allocate(4).PutInt(i).Array);
         float e = 2.71828F;
-        BytesRef floatPayload = new BytesRef(ByteBuffer.Allocate(4).PutFloat(e).Array);
+        BytesRef floatPayload = new BytesRef(Special.ByteBuffer.Allocate(4).PutFloat(e).Array);
         SpanQuery floatLTQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.LT);
         SpanQuery floatLTEQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.LTE);
         SpanQuery floatGTQuery = new SpanPayloadCheckQuery(sq1, Collections.SingletonList(floatPayload), PayloadType.FLOAT, MatchOperation.GT);

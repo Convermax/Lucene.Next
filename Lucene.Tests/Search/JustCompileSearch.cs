@@ -145,7 +145,7 @@ internal sealed class JustCompileSearch
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }

@@ -100,9 +100,9 @@ public class PayloadScoreQuery : SpanQuery
         return new PayloadSpanWeight(this, searcher, innerWeight, boost);
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<PayloadScoreQuery>(other));
+        return SameClassAs(other) && EqualsTo((PayloadScoreQuery)(other));
     }
 
     private bool EqualsTo(PayloadScoreQuery other)
@@ -112,7 +112,7 @@ public class PayloadScoreQuery : SpanQuery
 
     public override int GetHashCode()
     {
-        return Objects.Hash(wrappedQuery, function, decoder, includeSpanScore);
+        return Objects.Hash(wrappedQuery.GetHashCode(), function.GetHashCode(), decoder.GetHashCode(), includeSpanScore.GetHashCode());
     }
 
     private class PayloadSpanWeight : SpanWeight

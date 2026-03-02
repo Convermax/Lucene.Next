@@ -33,7 +33,7 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
     where T : MorphData
 {
     private readonly int[] targetMapOffsets, targetMap;
-    protected readonly ByteBuffer buffer;
+    protected readonly Special.ByteBuffer buffer;
     protected BinaryDictionary(IOSupplier<System.IO.Stream> targetMapResource, IOSupplier<System.IO.Stream> dictResource, string targetMapCodecHeader, string dictCodecHeader, int dictCodecVersion)
     {
         using (System.IO.Stream mapIS = new System.IO.BufferedStream(targetMapResource()))
@@ -51,7 +51,7 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
             Lucene.Store.DataInput @in = new InputStreamDataInput(dictIS);
             CodecUtil.CheckHeader(@in, dictCodecHeader, dictCodecVersion, dictCodecVersion);
             int size = @in.ReadVInt();
-            ByteBuffer tmpBuffer = ByteBuffer.Allocate(size);
+            Special.ByteBuffer tmpBuffer = Special.ByteBuffer.Allocate(size);
             ReadableByteChannel channel = Channels.NewChannel<ReadableByteChannel>(dictIS);
             int read = channel.Read(tmpBuffer);
             if (read != size)

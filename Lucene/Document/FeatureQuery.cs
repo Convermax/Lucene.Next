@@ -48,9 +48,9 @@ internal sealed class FeatureQuery : Query
         return base.Rewrite(indexSearcher);
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
-        if (obj == null || GetType() != obj.GetType())
+        if (obj == null || !SameClassAs(obj))
         {
             return false;
         }

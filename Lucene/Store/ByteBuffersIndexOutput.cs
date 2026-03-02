@@ -75,7 +75,7 @@ public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
         {
             lastChecksumPosition = @delegate.Size();
             checksum.Reset();
-            foreach (ByteBuffer bb in @delegate.ToBufferList())
+            foreach (Special.ByteBuffer bb in @delegate.ToBufferList())
             {
                 checksum.Update(bb);
             }

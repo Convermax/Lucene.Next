@@ -74,9 +74,9 @@ public class NGramPhraseQuery : Query
         phraseQuery.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<NGramPhraseQuery>(other));
+        return SameClassAs(other) && EqualsTo((NGramPhraseQuery)(other));
     }
 
     private bool EqualsTo(NGramPhraseQuery other)

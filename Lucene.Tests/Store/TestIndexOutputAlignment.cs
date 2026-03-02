@@ -55,7 +55,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
         AssertInvalidAlignment(43);
         AssertInvalidAlignment(int.MinValue);
         AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(-1L, 1)));
-        AssertThrows(typeof(ArithmeticException), (() => IndexOutput.AlignOffset(long.MaxValue, 2)));
+        AssertThrows(typeof(OverflowException), (() => IndexOutput.AlignOffset(long.MaxValue, 2)));
     }
 
     private static void AssertInvalidAlignment(int size)

@@ -84,7 +84,7 @@ public sealed class MatchAllDocsQuery : Query
         return "*:*";
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         return SameClassAs(o);
     }

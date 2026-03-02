@@ -389,9 +389,9 @@ public class CommonTermsQuery : Query
         return result;
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<CommonTermsQuery>(other));
+        return SameClassAs(other) && EqualsTo((CommonTermsQuery)(other));
     }
 
     private bool EqualsTo(CommonTermsQuery other)

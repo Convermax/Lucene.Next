@@ -385,9 +385,9 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <param name = "other">another object</param>
     /// <returns>true if other is a DisjunctionMaxQuery with the same boost and the same subqueries, in
     ///     the same order, as us</returns>
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<DisjunctionMaxQuery>(other));
+        return SameClassAs(other) && EqualsTo((DisjunctionMaxQuery)(other));
     }
 
     private bool EqualsTo(DisjunctionMaxQuery other)

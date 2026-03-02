@@ -282,7 +282,7 @@ internal abstract class SpatialQuery : Query
         return hash;
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         return SameClassAs(o) && EqualsTo(o);
     }

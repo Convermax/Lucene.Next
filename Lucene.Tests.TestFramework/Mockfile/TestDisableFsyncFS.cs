@@ -38,7 +38,7 @@ public class TestDisableFsyncFS : MockFileSystemTestCase
         FileChannel file = FileChannel.Open(dir.Resolve("file"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
         byte[] bytes = new byte[128];
         Random().NextBytes(bytes);
-        file.Write(ByteBuffer.Wrap(bytes));
+        file.Write(Special.ByteBuffer.Wrap(bytes));
         file.Force(true);
         file.Dispose();
     }

@@ -855,7 +855,7 @@ public class TestPackedInts : LuceneTestCase
 
                 // 4. byte[] decoding
                 byte[] byteBlocks = new byte[8 * blocks.Length];
-                ByteBuffer.Wrap(byteBlocks).AsLongBuffer().Put(blocks);
+                Special.ByteBuffer.Wrap(byteBlocks).AsLongBuffer().Put(blocks);
                 long[] values2 = new long[valuesOffset + longIterations * longValueCount];
                 decoder.Decode(byteBlocks, blocksOffset * 8, values2, valuesOffset, byteIterations);
                 foreach (long value in values2)
@@ -875,7 +875,7 @@ public class TestPackedInts : LuceneTestCase
                 // 5. byte[] encoding
                 byte[] blocks3 = new byte[8 * (blocksOffset2 + blocksLen)];
                 encoder.Encode(values, valuesOffset, blocks3, 8 * blocksOffset2, byteIterations);
-                AssertEquals(msg, LongBuffer.Wrap(blocks2), ByteBuffer.Wrap(blocks3).AsLongBuffer());
+                AssertEquals(msg, Special.LongBuffer.Wrap(blocks2), Special.ByteBuffer.Wrap(blocks3).AsLongBuffer());
                 // test encoding from int[]
                 if (bpv <= 32)
                 {

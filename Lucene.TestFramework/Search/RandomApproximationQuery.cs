@@ -48,7 +48,7 @@ public class RandomApproximationQuery : Query
         query.Visit(visitor);
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && query.Equals(((RandomApproximationQuery)(other)).query);
     }

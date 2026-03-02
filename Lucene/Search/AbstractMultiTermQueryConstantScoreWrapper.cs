@@ -49,7 +49,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         return query.ToString(field);
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && query.Equals(((AbstractMultiTermQueryConstantScoreWrapper<Q>)(other)).query);
     }

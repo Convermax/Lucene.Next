@@ -47,7 +47,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
         RunThread[] indexThreads = new RunThread[numThreads];
         for (int x = 0; x < indexThreads.Length; x++)
         {
-            indexThreads[x] = new RunThread(x % 2, writer, numIterations);
+            indexThreads[x] = new RunThread(this, x % 2, writer, numIterations);
             indexThreads[x].SetName("Thread " + x);
             indexThreads[x].Start();
         }
@@ -77,8 +77,9 @@ public class TestNRTReaderWithThreads : LuceneTestCase
         internal int delCount = 0;
         internal int addCount = 0;
         internal readonly Random r = new Random(Random().NextInt());
-        public RunThread(int type, Lucene.Index.IndexWriter writer, int numIterations)
+        public RunThread(TestNRTReaderWithThreads pclass, int type, Lucene.Index.IndexWriter writer, int numIterations)
         {
+            this.pclass = pclass;
             this.type = type;
             this.writer = writer;
             this.numIterations = numIterations;

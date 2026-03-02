@@ -93,7 +93,7 @@ public class MatchNoDocsQuery : Query
         return "MatchNoDocsQuery(\"" + reason + "\")";
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         return SameClassAs(o);
     }

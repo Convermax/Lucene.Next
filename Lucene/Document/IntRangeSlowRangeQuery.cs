@@ -33,7 +33,7 @@ internal class IntRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
         this.max = max;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (SameClassAs(obj) == false)
         {

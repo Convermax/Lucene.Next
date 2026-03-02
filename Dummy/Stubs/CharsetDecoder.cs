@@ -5,7 +5,7 @@ using System.Text;
 namespace J2N;
 public class CharsetDecoder
 {
-    public object Decode(ByteBuffer byteBuffer)
+    public object Decode(Special.ByteBuffer byteBuffer)
     {
         throw new NotImplementedException();
     }

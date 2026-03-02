@@ -44,9 +44,9 @@ internal abstract class RewriteQuery<SQ> : Lucene.Search.Query
         return ClassHash() ^ fieldName.GetHashCode() ^ qf.GetHashCode() ^ srndQuery.GetHashCode();
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Lucene.Search.Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<RewriteQuery<SQ>>(other));
+        return SameClassAs(other) && EqualsTo((RewriteQuery<SQ>)(other));
     }
 
     private bool EqualsTo(RewriteQuery<SQ> other)

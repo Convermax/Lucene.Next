@@ -207,10 +207,10 @@ public class MultiFieldQueryParser : QueryParser
                             if (boosts != null)
                             {
                                 // Get the boost from the map and apply them
-                                float boost = boosts[fields[i]];
+                                float? boost = boosts.GetValueOrDefault(fields[i]);
                                 if (boost != null)
                                 {
-                                    subq = new BoostQuery(subq, boost);
+                                    subq = new BoostQuery(subq, boost.Value);
                                 }
                             }
 

@@ -92,7 +92,7 @@ public class FieldExistsQuery : Query
         }
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && field.Equals(((FieldExistsQuery)(other)).field);
     }

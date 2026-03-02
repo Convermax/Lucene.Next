@@ -180,9 +180,9 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         }
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<TermInSetQuery>(other));
+        return SameClassAs(other) && EqualsTo((TermInSetQuery)(other));
     }
 
     private bool EqualsTo(TermInSetQuery other)

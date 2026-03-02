@@ -167,13 +167,13 @@ public class TermRangeQuery : AutomatonQuery
         return result;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (this == obj)
             return true;
         if (!base.Equals(obj))
             return false;
-        if (GetType() != obj.GetType())
+        if (!SameClassAs(obj))
             return false;
         TermRangeQuery other = (TermRangeQuery)(obj);
         if (includeLower != other.includeLower)

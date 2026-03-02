@@ -126,11 +126,11 @@ public sealed class FunctionScoreQuery : Query
         return "FunctionScoreQuery(" + @in.ToString(field) + ", scored by " + source.ToString() + ")";
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         if (this == o)
             return true;
-        if (o == null || GetType() != o.GetType())
+        if (o == null || !SameClassAs(o))
             return false;
         FunctionScoreQuery that = (FunctionScoreQuery)(o);
         return Objects.Equals(@in, that.@in) && Objects.Equals(source, that.source);
@@ -138,7 +138,7 @@ public sealed class FunctionScoreQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(@in, source);
+        return Objects.Hash(@in.GetHashCode(), source.GetHashCode());
     }
 
     private class FunctionScoreWeight : Weight
@@ -341,7 +341,7 @@ public sealed class FunctionScoreQuery : Query
 
         public override int GetHashCode()
         {
-            return Objects.Hash(boost);
+            return boost.GetHashCode();
         }
 
         public override string ToString()
@@ -416,7 +416,7 @@ public sealed class FunctionScoreQuery : Query
 
         public override int GetHashCode()
         {
-            return Objects.Hash(query, boost);
+            return Objects.Hash(query.GetHashCode(), boost);
         }
 
         public override string ToString()

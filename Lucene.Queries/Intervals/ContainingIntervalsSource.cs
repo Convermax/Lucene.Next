@@ -90,7 +90,7 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(this.subSources);
+        return Objects.Hash(this.subSources.Select(v=>v.GetHashCode()));
     }
 
     public override bool Equals(object other)

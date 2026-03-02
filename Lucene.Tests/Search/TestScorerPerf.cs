@@ -147,7 +147,7 @@ public class TestScorerPerf : LuceneTestCase
             return "randomBitSetFilter";
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && docs.Equals(((BitSetQuery)(other)).docs);
         }

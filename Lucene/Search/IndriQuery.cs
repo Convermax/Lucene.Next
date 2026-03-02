@@ -60,9 +60,9 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
         return buffer.ToString();
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast<IndriQuery>(o));
+        return SameClassAs(o) && EqualsTo((IndriQuery)(o));
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -77,7 +77,7 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
 
     public override int GetHashCode()
     {
-        int hashCode = Objects.Hash(clauses);
+        int hashCode = Objects.Hash(clauses.Select(v=>v.GetHashCode()));
         if (hashCode == 0)
         {
             hashCode = 1;

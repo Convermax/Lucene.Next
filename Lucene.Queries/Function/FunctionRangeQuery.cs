@@ -75,9 +75,9 @@ public class FunctionRangeQuery : Query
         return "frange(" + valueSource + "):" + (includeLower ? '[' : '{') + (lowerVal == null ? "*" : lowerVal) + " TO " + (upperVal == null ? "*" : upperVal) + (includeUpper ? ']' : '}');
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<FunctionRangeQuery>(other));
+        return SameClassAs(other) && EqualsTo((FunctionRangeQuery)(other));
     }
 
     private bool EqualsTo(FunctionRangeQuery other)
@@ -87,7 +87,7 @@ public class FunctionRangeQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ Objects.Hash(valueSource, lowerVal, upperVal, includeLower, includeUpper);
+        return ClassHash() ^ Objects.Hash(valueSource.GetHashCode(), lowerVal.GetHashCode(), upperVal.GetHashCode(), includeLower.GetHashCode(), includeUpper.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

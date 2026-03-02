@@ -44,9 +44,9 @@ internal sealed class LongDistanceFeatureQuery : Query
         this.pivotDistance = pivotDistance;
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast<LongDistanceFeatureQuery>(o));
+        return SameClassAs(o) && EqualsTo((LongDistanceFeatureQuery)(o));
     }
 
     private bool EqualsTo(LongDistanceFeatureQuery other)

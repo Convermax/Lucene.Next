@@ -151,7 +151,7 @@ public sealed class SynonymQuery : Query
         return 31 * ClassHash() + DummyArrays.GetHashCode(terms) + field.GetHashCode();
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && field.Equals(((SynonymQuery)(other)).field) && DummyArrays.Equals(terms, ((SynonymQuery)(other)).terms);
     }
@@ -843,7 +843,7 @@ public sealed class SynonymQuery : Query
         }
     }
 
-    private record TermAndBoost(BytesRef term, float boost)
+    private record TermAndBoost(BytesRef term, float boost): IEquatable<TermAndBoost>, IEquatable<object>
     {
     }
 }

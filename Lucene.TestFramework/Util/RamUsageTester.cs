@@ -162,10 +162,10 @@ public sealed class RamUsageTester
             {
                 return alignedShallowInstanceSize;
             }
-            else if (ob is ByteBuffer)
+            else if (ob is Special.ByteBuffer)
             {
                 // Approximate ByteBuffers with their underlying storage (ignores field overhead).
-                return ByteArraySize(((ByteBuffer)(ob)).Capacity);
+                return ByteArraySize(((Special.ByteBuffer)(ob)).Capacity);
             }
             else if (isSystemModule.Test(obClazz) && ob is System.Collections.IDictionary dic)
             {

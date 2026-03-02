@@ -114,13 +114,12 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public override bool Equals(object obj)
     {
-        if (obj == null || obj.GetType() != GetType())
+        if (obj == null || obj is not Multiset<T> that)
         {
             return false;
         }
 
-        Multiset<T> that = (Multiset<T>)(obj);
-        return size == that.size && CollectionUtils.Equals(map, that.map);
+        return size == that.size && CollectionUtils.Equals(map, that.map, (i, j) => i == j);
     }
 
     public override int GetHashCode()

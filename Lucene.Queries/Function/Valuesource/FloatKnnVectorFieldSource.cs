@@ -104,7 +104,7 @@ public class FloatKnnVectorFieldSource : ValueSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(GetType().GetHashCode(), fieldName);
+        return Objects.Hash(GetType().GetHashCode(), fieldName.GetHashCode());
     }
 
     public override string Description()

@@ -92,7 +92,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(subSources);
+        return Objects.Hash(subSources.Select(v=>v.GetHashCode()));
     }
 
     public override bool Equals(object other)

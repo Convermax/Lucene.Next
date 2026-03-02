@@ -1,8 +1,11 @@
 ﻿using CSharpTest.Net.Collections;
+using Special;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
@@ -12,9 +15,109 @@ namespace J2N;
 
 public class DummyArrays
 {
-    public static bool Equals<T>(T[] a, T[] b)
+    public static bool Equals(float[] a, float[] b)
     {
+        return FPEquals(a, b);
+    }
+    public static bool Equals(double[] a, double[] b)
+    {
+        return FPEquals(a, b);
+    }
+    private static bool FPEquals<T>(T[] a, T[] b)
+        where T: struct, IEquatable<T>
+    {
+        if (ReferenceEquals(a, b))
+            return true;
+        if (a is null || b is null)
+            return false;
+        if (a.Length != b.Length)
+            return false;
+        switch (a.Length)
+        {
+            case 0: return true;
+            case 1: return a[0].Equals(b[0]);
+            default:
+                int floatSlots = Vector<T>.Count;
+                bool isSmall = a.Length < floatSlots;
+                int ceiling = isSmall
+                    ? 0
+                    : a.Length - a.Length % floatSlots;
+
+                for (int i = ceiling; i < a.Length; i++)
+                {
+                    if (!a[i].Equals(b[i]))
+                        return false;
+                }
+
+                if (isSmall)
+                    return true;
+
+                int numVectors = a.Length / floatSlots;
+                ReadOnlySpan<Vector<T>> leftVecArray = MemoryMarshal.Cast<T, Vector<T>>(a);
+                ReadOnlySpan<Vector<T>> rightVecArray = MemoryMarshal.Cast<T, Vector<T>>(b);
+                for (int i = 0; i < numVectors; i++)
+                {
+                    if (!leftVecArray[i].Equals(rightVecArray[i]))
+                        return false;
+                }
+
+                return true;
+        }
+    }
+    public static bool Equals<T>(T[] a, T[] b)
+        where T: unmanaged, IEquatable<T>?
+    {
+        if (ReferenceEquals(a, b))
+            return true;
+        if (a is null || b is null)
+            return false;
+
+        return ((ReadOnlySpan<T>)a).SequenceEqual(b);
+    }
+    public static bool Equals(string[] a, string[] b)
+    {
+        if (ReferenceEquals(a, b))
+            return true;
+        if (a is null || b is null)
+            return false;
+
         return Enumerable.SequenceEqual(a, b);
+    }
+    //public static bool Equals<T>(T[] a, T[] b, T? dummy = default(T))
+    //    where T : class
+    //{
+    //    return Enumerable.SequenceEqual(a, b);
+    //}
+    public static bool Equals<T>(T[] a, T[] b, T? dummy = default(T))
+        where T : class, IEquatable<object>
+    {
+        if (ReferenceEquals(a, b))
+            return true;
+        if (a is null || b is null)
+            return false;
+
+        for(var i = 0;i < a.Length; i++)
+        {
+            if (!a[i].Equals(b[i]))
+                return false;
+        }
+
+        return true;
+    }
+    public static bool Equals<T>(T[] a, T[] b,  Func<T,T, bool> compare)
+    {
+        if (ReferenceEquals(a, b))
+            return true;
+        if (a is null || b is null)
+            return false;
+
+        for (var i = 0; i < a.Length; i++)
+        {
+            if (!compare(a[i],b[i]))
+                return false;
+        }
+
+        return true;
     }
     public static bool Equals<T>(T[][] a, T[][] b)
     {
@@ -209,7 +312,7 @@ public class DummyArrays
 
     public static string? ToString<T>(T[] max)
     {
-        return $"[{string.Join(',', max.Select(v=>Convert.ToString(v)))}]";
+        return $"[{string.Join(", ", max.Select(v=>Convert.ToString(v)))}]";
     }
     public static string? ToString(Array arr)
     {

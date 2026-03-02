@@ -141,7 +141,7 @@ internal sealed class DocValuesLongHashSet : Accountable
 
     public override int GetHashCode()
     {
-        return Objects.Hash(size, minValue, maxValue, mask, hasMissingValue, DummyArrays.GetHashCode(table));
+        return Objects.Hash(size, minValue.GetHashCode(), maxValue.GetHashCode(), mask, hasMissingValue.GetHashCode(), DummyArrays.GetHashCode(table));
     }
 
     public override bool Equals(object obj)

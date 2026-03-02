@@ -474,9 +474,9 @@ public abstract class RangeFieldQuery : Query
         return hash;
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast<RangeFieldQuery>(o));
+        return SameClassAs(o) && EqualsTo((RangeFieldQuery)(o));
     }
 
     /// <summary>

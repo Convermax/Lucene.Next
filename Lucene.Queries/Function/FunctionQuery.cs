@@ -169,7 +169,7 @@ public class FunctionQuery : Query
     /// <summary>
     /// Returns true if <code>o</code> is equal to this.
     /// </summary>
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && func.Equals(((FunctionQuery)(other)).func);
     }

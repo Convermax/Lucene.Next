@@ -20,11 +20,13 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class Query
+public abstract class Query: IEquatable<Query>
 {
+    readonly Type type;
     public Query()
     {
-        CLASS_NAME_HASH = GetType().GetName().GetHashCode();
+        type = GetType();
+        CLASS_NAME_HASH = type.GetName().GetHashCode();
     }
     /// <summary>
     /// Prints a query to a string, with <code>field</code> assumed to be the default field and
@@ -84,7 +86,20 @@ public abstract class Query
     /// @see#sameClassAs(Object)
     /// @see#classHash()
     /// </remarks>
-    public abstract override bool Equals(object obj);
+    public abstract bool Equals(Query obj);
+    //intentionally sealed to handle all comparison though Equals(Query obj)
+    public sealed override bool Equals(object? obj)
+    {
+        if(obj is not Query q)
+        {
+            return false;
+        }
+        if(ReferenceEquals(q, this))
+        {
+            return true;
+        }
+        return Equals(q);
+    }
     /// <summary>
     /// Override and implement query hash code properly in a subclass. This is required so that {@link
     /// QueryCache} works properly.
@@ -99,9 +114,9 @@ public abstract class Query
     /// {@link #classHash()} in the implementation of {@link #hashCode} to differentiate different
     /// class.
     /// </summary>
-    protected bool SameClassAs(object other)
+    protected bool SameClassAs(Query other)
     {
-        return other != null && GetType() == other.GetType();
+        return type.Equals(other.type);
     }
 
     private readonly int CLASS_NAME_HASH;

@@ -100,7 +100,7 @@ public class TestPrefixRandom : LuceneTestCase
         {
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             if (base.Equals(obj) == false)
             {

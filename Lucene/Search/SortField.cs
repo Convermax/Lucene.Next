@@ -25,7 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class SortField
+public class SortField: IEquatable<object>
 {
     /// <summary>
     /// Specifies the type of the terms to be sorted, or special types such as CUSTOM
@@ -458,7 +458,7 @@ public class SortField
     /// </summary>
     public override int GetHashCode()
     {
-        return Objects.Hash(field, type, reverse, comparatorSource, missingValue);
+        return Objects.Hash(field.GetHashCode(), type.GetHashCode(), reverse.GetHashCode(), comparatorSource.GetHashCode(), missingValue);
     }
 
     /// <summary>

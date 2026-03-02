@@ -2064,7 +2064,7 @@ internal sealed class IndexingChain : Accountable
                                 invertState.length = Math.AddExact(invertState.length, invertState.termFreqAttribute.GetTermFrequency());
                             }
                         }
-                        catch (ArithmeticException ae)
+                        catch (OverflowException ae)
                         {
                             throw new ArgumentException("too many tokens for field \"" + field.Name() + "\"", ae);
                         }

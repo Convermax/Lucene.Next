@@ -78,7 +78,7 @@ public sealed class AffixedWord
 
     public override int GetHashCode()
     {
-        return Objects.Hash(word, entry, prefixes, suffixes);
+        return Objects.Hash(word, entry.GetHashCode(), Objects.Hash(prefixes.Select(v=>v.GetHashCode())), Objects.Hash(suffixes.Select(v=>v.GetHashCode())));
     }
 
     public override string ToString()

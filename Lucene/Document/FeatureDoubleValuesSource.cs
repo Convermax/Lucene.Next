@@ -72,7 +72,7 @@ internal class FeatureDoubleValuesSource : DoubleValuesSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field, featureName);
+        return Objects.Hash(field.GetHashCode(), featureName.GetHashCode());
     }
 
     public override bool Equals(object obj)

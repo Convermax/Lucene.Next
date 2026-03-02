@@ -75,13 +75,13 @@ public class InetAddressPoint : Lucene.Document.Field
     /// <summary>
     /// Return the {@link InetAddress} that compares immediately greater than {@code address}.
     /// </summary>
-    /// <exception cref = "ArithmeticException">if the provided address is the {@link #MAX_VALUE maximum ip
+    /// <exception cref = "OverflowException">if the provided address is the {@link #MAX_VALUE maximum ip
     ///     address}</exception>
     public static IPAddress NextUp(IPAddress address)
     {
         if (address.Equals(MAX_VALUE))
         {
-            throw new ArithmeticException("Overflow: there is no greater InetAddress than " + address.GetHostAddress());
+            throw new OverflowException("Overflow: there is no greater InetAddress than " + address.GetHostAddress());
         }
 
         byte[] delta = new byte[BYTES];
@@ -94,13 +94,13 @@ public class InetAddressPoint : Lucene.Document.Field
     /// <summary>
     /// Return the {@link InetAddress} that compares immediately less than {@code address}.
     /// </summary>
-    /// <exception cref = "ArithmeticException">if the provided address is the {@link #MIN_VALUE minimum ip
+    /// <exception cref = "OverflowException">if the provided address is the {@link #MIN_VALUE minimum ip
     ///     address}</exception>
     public static IPAddress NextDown(IPAddress address)
     {
         if (address.Equals(MIN_VALUE))
         {
-            throw new ArithmeticException("Underflow: there is no smaller InetAddress than " + address.GetHostAddress());
+            throw new OverflowException("Underflow: there is no smaller InetAddress than " + address.GetHostAddress());
         }
 
         byte[] delta = new byte[BYTES];

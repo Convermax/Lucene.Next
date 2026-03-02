@@ -54,7 +54,7 @@ public sealed class AssertingQuery : Query
         return @in.ToString(field);
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && @in.Equals(((AssertingQuery)(other)).@in);
     }

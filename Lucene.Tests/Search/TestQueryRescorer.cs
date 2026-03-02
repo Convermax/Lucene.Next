@@ -606,7 +606,7 @@ public class TestQueryRescorer : LuceneTestCase
             return "FixedScoreQuery " + idToNum.Length + " ids; reverse=" + reverse;
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && EqualsTo(GetType().Cast<FixedScoreQuery>(other));
         }

@@ -117,7 +117,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
         return ClassHash() * 31 + query.GetHashCode();
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
         return SameClassAs(other) && query.Equals(((SpanMultiTermQueryWrapper<Q>)(other)).query);
     }

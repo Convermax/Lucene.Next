@@ -403,7 +403,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     /// </summary>
     public static byte[] Concat(params float[][] arrays)
     {
-        var bb = ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian);
+        var bb = Special.ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian);
         using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
         {
             foreach (var fa in arrays)

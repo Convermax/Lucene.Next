@@ -803,19 +803,24 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     ///       regardless of duplicates
     /// </ul>
     /// </summary>
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast<BooleanQuery>(o));
+        return SameClassAs(o) && EqualsTo((BooleanQuery)(o));
     }
 
     private bool EqualsTo(BooleanQuery other)
     {
-        return GetMinimumNumberShouldMatch() == other.GetMinimumNumberShouldMatch() && CollectionUtils.Equals(clauseSets,  other.clauseSets);
+        return GetMinimumNumberShouldMatch() == other.GetMinimumNumberShouldMatch() && 
+            CollectionUtils.Equals(clauseSets,  other.clauseSets, 
+            (l, r) => l is Multiset<Query> lm &&r is Multiset<Query> rm 
+                ? lm.Equals(rm) 
+                : l is HashSet<Query> lh && r is HashSet<Query> rh && lh.SetEquals(rh)
+        );
     }
 
     private int ComputeHashCode()
     {
-        int hashCode = Objects.Hash(minimumNumberShouldMatch, clauseSets);
+        int hashCode = Objects.Hash(minimumNumberShouldMatch, Objects.Hash(clauseSets));
         if (hashCode == 0)
         {
             hashCode = 1;

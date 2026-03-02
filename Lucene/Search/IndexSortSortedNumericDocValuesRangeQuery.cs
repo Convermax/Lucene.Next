@@ -48,11 +48,11 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         return fallbackQuery;
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         if (this == o)
             return true;
-        if (o == null || GetType() != o.GetType())
+        if (o == null || !SameClassAs(o))
             return false;
         IndexSortSortedNumericDocValuesRangeQuery that = (IndexSortSortedNumericDocValuesRangeQuery)(o);
         return lowerValue == that.lowerValue && upperValue == that.upperValue && Objects.Equals(field, that.field) && Objects.Equals(fallbackQuery, that.fallbackQuery);
@@ -60,7 +60,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field, lowerValue, upperValue, fallbackQuery);
+        return Objects.Hash(field.GetHashCode(), lowerValue.GetHashCode(), upperValue.GetHashCode(), fallbackQuery.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)

@@ -669,7 +669,7 @@ public class TestValueSources : LuceneTestCase
             @in.Visit(visitor);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             throw new NotSupportedException();
         }

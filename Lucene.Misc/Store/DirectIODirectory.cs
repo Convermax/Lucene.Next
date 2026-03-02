@@ -173,7 +173,7 @@ public class DirectIODirectory : FilterDirectory
 
     private sealed class DirectIOIndexOutput : Lucene.Store.IndexOutput
     {
-        private readonly ByteBuffer buffer;
+        private readonly Special.ByteBuffer buffer;
         private readonly FileChannel channel;
         private readonly Checksum digest;
         private long filePos;
@@ -188,7 +188,7 @@ public class DirectIODirectory : FilterDirectory
         public DirectIOIndexOutput(System.IO.DirectoryInfo path, string name, int blockSize, int bufferSize) : base("DirectIOIndexOutput(path=\"" + path.ToString() + "\")", name)
         {
             channel = FileChannel.Open(path, OpenOption.WRITE, OpenOption.CREATE_NEW, GetDirectOpenOption());
-            buffer = ByteBuffer.Allocate(bufferSize + blockSize - 1).AlignedSlice(blockSize);
+            buffer = Special.ByteBuffer.Allocate(bufferSize + blockSize - 1).AlignedSlice(blockSize);
             digest = new BufferedChecksum(new CRC32());
             isOpen = true;
         }
@@ -268,7 +268,7 @@ public class DirectIODirectory : FilterDirectory
 
     private sealed class DirectIOIndexInput : IndexInput
     {
-        private readonly ByteBuffer buffer;
+        private readonly Special.ByteBuffer buffer;
         private readonly FileChannel channel;
         private readonly int blockSize;
         private readonly long offset;

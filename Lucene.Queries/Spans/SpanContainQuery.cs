@@ -137,9 +137,9 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
         }
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<SpanContainQuery>(other));
+        return SameClassAs(other) && EqualsTo((SpanContainQuery)(other));
     }
 
     private bool EqualsTo(SpanContainQuery other)

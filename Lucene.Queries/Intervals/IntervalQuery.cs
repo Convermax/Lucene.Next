@@ -96,11 +96,11 @@ public sealed class IntervalQuery : Query
         }
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         if (this == o)
             return true;
-        if (o == null || GetType() != o.GetType())
+        if (o == null || !SameClassAs(o))
             return false;
         IntervalQuery that = (IntervalQuery)(o);
         return Objects.Equals(field, that.field) && Objects.Equals(intervalsSource, that.intervalsSource);
@@ -108,7 +108,7 @@ public sealed class IntervalQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field, intervalsSource);
+        return Objects.Hash(field.GetHashCode(), intervalsSource.GetHashCode());
     }
 
     private class IntervalWeight : Weight

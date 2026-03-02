@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queries.Function;
-public abstract class ValueSource
+public abstract class ValueSource: IEquatable<object>
 {
     /// <summary>
     /// Gets the values for this reader and the context that was previously passed to createWeight().
@@ -168,7 +168,7 @@ public abstract class ValueSource
 
         public override int GetHashCode()
         {
-            return Objects.Hash(@in);
+            return @in.GetHashCode();
         }
 
         public override string ToString()
@@ -270,7 +270,7 @@ public abstract class ValueSource
 
         public override int GetHashCode()
         {
-            return Objects.Hash(@in);
+            return @in.GetHashCode();
         }
 
         public override string ToString()
@@ -380,7 +380,7 @@ public abstract class ValueSource
 
         public override int GetHashCode()
         {
-            return Objects.Hash(@in);
+            return @in.GetHashCode();
         }
 
         public override string Description()

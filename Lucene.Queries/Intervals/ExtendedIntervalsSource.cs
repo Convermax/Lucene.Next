@@ -157,7 +157,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(source, before, after);
+        return Objects.Hash(source.GetHashCode(), before.GetHashCode(), after.GetHashCode());
     }
 
     public override string ToString()

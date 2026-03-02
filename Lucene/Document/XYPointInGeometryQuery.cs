@@ -234,9 +234,9 @@ internal sealed class XYPointInGeometryQuery : Query
         return result;
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<XYPointInGeometryQuery>(other));
+        return SameClassAs(other) && EqualsTo((XYPointInGeometryQuery)(other));
     }
 
     private bool EqualsTo(XYPointInGeometryQuery other)

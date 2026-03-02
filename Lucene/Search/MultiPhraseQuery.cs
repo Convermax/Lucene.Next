@@ -399,9 +399,9 @@ public class MultiPhraseQuery : Query
     /// <summary>
     /// Returns true if <code>o</code> is equal to this.
     /// </summary>
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<MultiPhraseQuery>(other));
+        return SameClassAs(other) && EqualsTo((MultiPhraseQuery)(other));
     }
 
     private bool EqualsTo(MultiPhraseQuery other)

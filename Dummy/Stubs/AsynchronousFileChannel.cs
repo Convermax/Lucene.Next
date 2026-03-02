@@ -26,15 +26,15 @@ public abstract class AsynchronousFileChannel :IDisposable
 
     public abstract Future<FileLock> Lock(long position, long size, bool shared);
 
-    public abstract void Read<A>(ByteBuffer dst, long position, A? attachment, CompletionHandler<int, A> handler);
+    public abstract void Read<A>(Special.ByteBuffer dst, long position, A? attachment, CompletionHandler<int, A> handler);
 
-    public abstract Future<int> Read(ByteBuffer dst, long position);
+    public abstract Future<int> Read(Special.ByteBuffer dst, long position);
 
     public abstract AsynchronousFileChannel Truncate(long size);
 
     public abstract FileLock TryLock(long position, long size, bool shared);
 
-    public abstract void Write<A>(ByteBuffer src, long position, A? attachment, CompletionHandler<int, A> handler);
+    public abstract void Write<A>(Special.ByteBuffer src, long position, A? attachment, CompletionHandler<int, A> handler);
 
-    public abstract Future<int> Write(ByteBuffer src, long position);
+    public abstract Future<int> Write(Special.ByteBuffer src, long position);
 }

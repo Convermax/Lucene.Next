@@ -320,7 +320,7 @@ public class TestSortRandom : LuceneTestCase
             return "RandomFilter(density=" + density + ")";
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && EqualsTo(GetType().Cast<RandomQuery>(other));
         }

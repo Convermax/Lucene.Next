@@ -142,7 +142,7 @@ public class TestBooleanScorer : LuceneTestCase
         {
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return this == obj;
         }

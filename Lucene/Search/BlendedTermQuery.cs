@@ -233,14 +233,14 @@ public sealed class BlendedTermQuery : Query
         }
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<BlendedTermQuery>(other));
+        return SameClassAs(other) && EqualsTo((BlendedTermQuery)(other));
     }
 
     private bool EqualsTo(BlendedTermQuery other)
     {
-        return DummyArrays.Equals(terms, other.terms) && DummyArrays.Equals(contexts, other.contexts) && DummyArrays.Equals(boosts, other.boosts) && rewriteMethod.Equals(other.rewriteMethod);
+        return DummyArrays.Equals(terms, other.terms) && DummyArrays.Equals(contexts, other.contexts, ReferenceEquals) && DummyArrays.Equals(boosts, other.boosts) && rewriteMethod.Equals(other.rewriteMethod);
     }
 
     public override int GetHashCode()

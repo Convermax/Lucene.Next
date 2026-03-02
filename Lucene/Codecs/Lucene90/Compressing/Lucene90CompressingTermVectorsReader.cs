@@ -267,7 +267,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int length = @in.ReadVInt();
         byte[] bytes = new byte[length];
         @in.ReadBytes(bytes, 0, length);
-        return new ByteBuffersDataInput(Collections.SingletonList(ByteBuffer.Wrap(bytes)));
+        return new ByteBuffersDataInput(Collections.SingletonList(Special.ByteBuffer.Wrap(bytes)));
     }
 
     /// <summary>

@@ -481,7 +481,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
             return "DocValueScore(" + query.ToString(field) + ")";
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             if (obj is DocValueScoreQuery == false)
             {

@@ -1,23 +1,25 @@
-using Lucene.Internal.Hppc;
-using Lucene.Util;
 using J2N;
-using J2N.IO;
 using J2N.Collections;
+using J2N.IO;
 using J2N.Numerics;
 using J2N.Text;
-using J2N.Threading.Atomic;
 using J2N.Threading;
+using J2N.Threading.Atomic;
+using Lucene.Internal.Hppc;
+using Lucene.Util;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -415,6 +417,12 @@ public class Automaton : Accountable, TransitionAccessor
     private readonly Lucene.Util.Sorter destMinMaxSorter;
     private sealed class AnonymousInPlaceMergeSorter : InPlaceMergeSorter
     {
+        int[] transitions;
+        public override void Sort(int from, int to)
+        {
+            transitions = this.pclass.transitions;
+            base.Sort(from, to);
+        }
         private void SwapOne(int i, int j)
         {
             int x = this.pclass.transitions[i];
@@ -426,9 +434,20 @@ public class Automaton : Accountable, TransitionAccessor
         {
             int iStart = 3 * i;
             int jStart = 3 * j;
-            SwapOne(iStart, jStart);
-            SwapOne(iStart + 1, jStart + 1);
-            SwapOne(iStart + 2, jStart + 2);
+
+            (
+                transitions[iStart], transitions[jStart],
+                transitions[iStart + 1], transitions[jStart + 1],
+                transitions[iStart + 2], transitions[jStart + 2]
+             )
+                = (
+                transitions[jStart], transitions[iStart],
+                transitions[jStart + 1], transitions[iStart + 1],
+                transitions[jStart + 2], transitions[iStart + 2]
+            );
+            //SwapOne(iStart, jStart);
+            //SwapOne(iStart + 1, jStart + 1);
+            //SwapOne(iStart + 2, jStart + 2);
         }
 
         protected override int Compare(int i, int j)
@@ -436,8 +455,8 @@ public class Automaton : Accountable, TransitionAccessor
             int iStart = 3 * i;
             int jStart = 3 * j;
             // First dest:
-            int iDest = this.pclass.transitions[iStart];
-            int jDest = this.pclass.transitions[jStart];
+            int iDest = transitions[iStart];
+            int jDest = transitions[jStart];
             if (iDest < jDest)
             {
                 return -1;
@@ -448,8 +467,8 @@ public class Automaton : Accountable, TransitionAccessor
             }
 
             // Then min:
-            int iMin = this.pclass.transitions[iStart + 1];
-            int jMin = this.pclass.transitions[jStart + 1];
+            int iMin = transitions[iStart + 1];
+            int jMin = transitions[jStart + 1];
             if (iMin < jMin)
             {
                 return -1;
@@ -460,8 +479,8 @@ public class Automaton : Accountable, TransitionAccessor
             }
 
             // Then max:
-            int iMax = this.pclass.transitions[iStart + 2];
-            int jMax = this.pclass.transitions[jStart + 2];
+            int iMax = transitions[iStart + 2];
+            int jMax = transitions[jStart + 2];
             if (iMax < jMax)
             {
                 return -1;
@@ -487,6 +506,13 @@ public class Automaton : Accountable, TransitionAccessor
     private readonly Lucene.Util.Sorter minMaxDestSorter;
     private sealed class AnonymousInPlaceMergeSorter1 : InPlaceMergeSorter
     {
+        int[] transitions;
+        public override void Sort(int from, int to)
+        {
+            transitions = this.pclass.transitions;
+            base.Sort(from, to);
+        }
+
         private void SwapOne(int i, int j)
         {
             int x = this.pclass.transitions[i];
@@ -498,9 +524,19 @@ public class Automaton : Accountable, TransitionAccessor
         {
             int iStart = 3 * i;
             int jStart = 3 * j;
-            SwapOne(iStart, jStart);
-            SwapOne(iStart + 1, jStart + 1);
-            SwapOne(iStart + 2, jStart + 2);
+            (
+                transitions[iStart], transitions[jStart],
+                transitions[iStart + 1], transitions[jStart + 1],
+                transitions[iStart + 2], transitions[jStart + 2]
+             )
+                = (
+                transitions[jStart], transitions[iStart],
+                transitions[jStart + 1], transitions[iStart + 1],
+                transitions[jStart + 2], transitions[iStart + 2]
+            );
+            //SwapOne(iStart, jStart);
+            //SwapOne(iStart + 1, jStart + 1);
+            //SwapOne(iStart + 2, jStart + 2);
         }
 
         protected override int Compare(int i, int j)
@@ -508,8 +544,8 @@ public class Automaton : Accountable, TransitionAccessor
             int iStart = 3 * i;
             int jStart = 3 * j;
             // First min:
-            int iMin = this.pclass.transitions[iStart + 1];
-            int jMin = this.pclass.transitions[jStart + 1];
+            int iMin = transitions[iStart + 1];
+            int jMin = transitions[jStart + 1];
             if (iMin < jMin)
             {
                 return -1;
@@ -520,8 +556,8 @@ public class Automaton : Accountable, TransitionAccessor
             }
 
             // Then max:
-            int iMax = this.pclass.transitions[iStart + 2];
-            int jMax = this.pclass.transitions[jStart + 2];
+            int iMax = transitions[iStart + 2];
+            int jMax = transitions[jStart + 2];
             if (iMax < jMax)
             {
                 return -1;
@@ -532,8 +568,8 @@ public class Automaton : Accountable, TransitionAccessor
             }
 
             // Then dest:
-            int iDest = this.pclass.transitions[iStart];
-            int jDest = this.pclass.transitions[jStart];
+            int iDest = transitions[iStart];
+            int jDest = transitions[jStart];
             if (iDest < jDest)
             {
                 return -1;
@@ -969,21 +1005,40 @@ public class Automaton : Accountable, TransitionAccessor
         private readonly Lucene.Util.Sorter sorter;
         private sealed class AnonymousInPlaceMergeSorter2 : InPlaceMergeSorter
         {
+            int[] transitions;
+            public override void Sort(int from, int to)
+            {
+                transitions = this.pclass.transitions;
+                base.Sort(from, to);
+            }
+
             private void SwapOne(int i, int j)
             {
-                int x = this.pclass.transitions[i];
-                this.pclass.transitions[i] = this.pclass.transitions[j];
-                this.pclass.transitions[j] = x;
+                int x = transitions[i];
+                transitions[i] = transitions[j];
+                transitions[j] = x;
             }
 
             protected override void Swap(int i, int j)
             {
                 int iStart = 4 * i;
                 int jStart = 4 * j;
-                SwapOne(iStart, jStart);
-                SwapOne(iStart + 1, jStart + 1);
-                SwapOne(iStart + 2, jStart + 2);
-                SwapOne(iStart + 3, jStart + 3);
+                (
+                    transitions[iStart], transitions[jStart],
+                    transitions[iStart + 1], transitions[jStart + 1],
+                    transitions[iStart + 2], transitions[jStart + 2],
+                    transitions[iStart + 3], transitions[jStart + 3]
+                 )
+                    = (
+                    transitions[jStart], transitions[iStart],
+                    transitions[jStart+1], transitions[iStart+1],
+                    transitions[jStart+2], transitions[iStart+2],
+                    transitions[jStart+3], transitions[iStart+3]
+                );
+                //SwapOne(iStart, jStart);
+                //SwapOne(iStart + 1, jStart + 1);
+                //SwapOne(iStart + 2, jStart + 2);
+                //SwapOne(iStart + 3, jStart + 3);
             }
 
             protected override int Compare(int i, int j)
@@ -991,8 +1046,8 @@ public class Automaton : Accountable, TransitionAccessor
                 int iStart = 4 * i;
                 int jStart = 4 * j;
                 // First src:
-                int iSrc = this.pclass.transitions[iStart];
-                int jSrc = this.pclass.transitions[jStart];
+                int iSrc = transitions[iStart];
+                int jSrc = transitions[jStart];
                 if (iSrc < jSrc)
                 {
                     return -1;
@@ -1003,8 +1058,8 @@ public class Automaton : Accountable, TransitionAccessor
                 }
 
                 // Then min:
-                int iMin = this.pclass.transitions[iStart + 2];
-                int jMin = this.pclass.transitions[jStart + 2];
+                int iMin = transitions[iStart + 2];
+                int jMin = transitions[jStart + 2];
                 if (iMin < jMin)
                 {
                     return -1;
@@ -1015,8 +1070,8 @@ public class Automaton : Accountable, TransitionAccessor
                 }
 
                 // Then max:
-                int iMax = this.pclass.transitions[iStart + 3];
-                int jMax = this.pclass.transitions[jStart + 3];
+                int iMax = transitions[iStart + 3];
+                int jMax = transitions[jStart + 3];
                 if (iMax < jMax)
                 {
                     return -1;
@@ -1027,8 +1082,8 @@ public class Automaton : Accountable, TransitionAccessor
                 }
 
                 // First dest:
-                int iDest = this.pclass.transitions[iStart + 1];
-                int jDest = this.pclass.transitions[jStart + 1];
+                int iDest = transitions[iStart + 1];
+                int jDest = transitions[jStart + 1];
                 if (iDest < jDest)
                 {
                     return -1;

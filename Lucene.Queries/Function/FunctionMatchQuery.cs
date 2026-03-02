@@ -123,11 +123,11 @@ public sealed class FunctionMatchQuery : Query
         }
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         if (this == o)
             return true;
-        if (o == null || GetType() != o.GetType())
+        if (o == null || !SameClassAs(o))
             return false;
         FunctionMatchQuery that = (FunctionMatchQuery)(o);
         return Objects.Equals(source, that.source) && Objects.Equals(filter, that.filter);
@@ -135,6 +135,6 @@ public sealed class FunctionMatchQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(source, filter);
+        return Objects.Hash(source.GetHashCode(), filter.GetHashCode());
     }
 }

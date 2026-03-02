@@ -130,7 +130,7 @@ public class TestXYPolygon : LuceneTestCase
         AssertEquals(polygon, copy);
         AssertEquals(polygon.GetHashCode(), copy.GetHashCode());
         XYPolygon otherPolygon = ShapeTestUtil.NextPolygon();
-        if (DummyArrays.Equals(polygon.GetPolyX(), otherPolygon.GetPolyX()) == false || DummyArrays.Equals(polygon.GetPolyY(), otherPolygon.GetPolyY()) == false || DummyArrays.Equals(polygon.GetHoles(), otherPolygon.GetHoles()) == false)
+        if (DummyArrays.Equals(polygon.GetPolyX(), otherPolygon.GetPolyX()) == false || DummyArrays.Equals(polygon.GetPolyY(), otherPolygon.GetPolyY()) == false || DummyArrays.Equals<XYPolygon>(polygon.GetHoles(), otherPolygon.GetHoles(), (XYPolygon l, XYPolygon r) => r.Equals(r)) == false)
         {
             AssertNotEquals(polygon, otherPolygon);
             AssertNotEquals(polygon.GetHashCode(), otherPolygon.GetHashCode());

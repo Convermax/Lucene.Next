@@ -655,7 +655,7 @@ public class TestWANDScorer : LuceneTestCase
             return query.ToString(field);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             if (SameClassAs(obj) == false)
             {
@@ -832,7 +832,7 @@ public class TestWANDScorer : LuceneTestCase
         {
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && query.Equals(((TestWANDScorer.WANDScorerQuery)(other)).query);
         }

@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Document;
 public class FloatRange : Lucene.Document.Field
@@ -300,6 +301,6 @@ public class FloatRange : Lucene.Document.Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        return "[" + Convert.ToString(DecodeMin(ranges, dimension)) + " : " + Convert.ToString(DecodeMax(ranges, dimension)) + "]";
+        return "[" + DecodeMin(ranges, dimension).ToString("g", CultureInfo.InvariantCulture) + " : " + DecodeMax(ranges, dimension).ToString("g", CultureInfo.InvariantCulture) + "]";
     }
 }

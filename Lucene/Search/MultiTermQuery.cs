@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Search;
 public abstract class MultiTermQuery : Query
@@ -310,9 +311,9 @@ public abstract class MultiTermQuery : Query
         return result;
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast<MultiTermQuery>(other));
+        return SameClassAs(other) && EqualsTo((MultiTermQuery)(other));
     }
 
     private bool EqualsTo(MultiTermQuery other)

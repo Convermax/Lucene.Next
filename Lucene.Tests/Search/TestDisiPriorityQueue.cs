@@ -229,7 +229,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
         {
         }
 
-        public override bool Equals(object other)
+        public override bool Equals(Query other)
         {
             return SameClassAs(other) && id == ((DummyQuery)(other)).id;
         }

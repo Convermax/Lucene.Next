@@ -120,7 +120,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
         return buffer.ToString();
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         if (this == o)
             return true;

@@ -41,7 +41,7 @@ public sealed class BlockScoreQueryWrapper : Query
         return query.ToString(field);
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (obj == null || GetType() != obj.GetType())
         {

@@ -136,7 +136,7 @@ public class RAFDirectory : FSDirectory
         /// <summary>
         /// IndexInput methods
         /// </summary>
-        protected override void ReadInternal(ByteBuffer b)
+        protected override void ReadInternal(Special.ByteBuffer b)
         {
             lock (file)
             {
