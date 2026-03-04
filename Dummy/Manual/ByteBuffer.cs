@@ -1,5 +1,6 @@
 ﻿using J2N.IO;
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,8 +12,10 @@ using System.Threading.Tasks;
 namespace Special;
 
 
-public class ByteBuffer
+public class ByteBuffer: IDisposable
 {
+    private static ArrayPool<byte> pool = ArrayPool<byte>.Create();
+    private bool pooled;
     protected int limit = 0;
     protected int position = 0;
     public readonly byte[] Array;
@@ -25,13 +28,14 @@ public class ByteBuffer
             throw new NotImplementedException("We make big assumption here that all platforms we host code a little endian for performance reason");
 
     }
-    public ByteBuffer(byte[] bytes)
+    public ByteBuffer(byte[] bytes, bool pooled)
     {
         IsReadOnly = false;
         Array = bytes;
         ArrayOffset = 0;
         Capacity = bytes.Length;
         limit = Capacity;
+        this.pooled = pooled;
     }
     public ByteBuffer(byte[] bytes, int bytesOffset, int bytesLimit, bool isReadOnly = false)
     {
@@ -95,12 +99,12 @@ public class ByteBuffer
 
     public static ByteBuffer Allocate(int byteSize)
     {
-        return Wrap(new byte[byteSize]);
+        return new ByteBuffer(pool.Rent(byteSize), true);
     }
 
     public static ByteBuffer Wrap(byte[] bytes)
     {
-        return new ByteBuffer(bytes);
+        return new ByteBuffer(bytes, false);
     }
 
     public static ByteBuffer Wrap(byte[] array, int startIndex, int length)
@@ -432,5 +436,13 @@ public class ByteBuffer
         System.Buffer.BlockCopy(src, offset * destElemSize, Array, ArrayOffset + position, byteLength);
 
         position = newPosition;
+    }
+
+    public void Dispose()
+    {
+        if (pooled)
+        {
+            pool.Return(Array, true);
+        }
     }
 }

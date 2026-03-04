@@ -23,10 +23,12 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Buffers;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
 internal sealed class SegmentTermsEnumFrame
 {
+    private static ArrayPool<byte> pool = ArrayPool<byte>.Create();
     // Our index in stack[]:
     internal readonly int ord;
     internal bool hasTerms;
@@ -169,7 +171,8 @@ internal sealed class SegmentTermsEnumFrame
         int numSuffixBytes = (int)((codeL >>> 3));
         if (suffixBytes == null || suffixBytes.Length < numSuffixBytes)
         {
-            suffixBytes = new byte[ArrayUtil.Oversize(numSuffixBytes, 1)];
+            pool.Return(suffixBytes, true);
+            suffixBytes = pool.Rent(ArrayUtil.Oversize(numSuffixBytes, 1));
         }
 
         try
@@ -196,7 +199,8 @@ internal sealed class SegmentTermsEnumFrame
         numSuffixLengthBytes >>>= 1;
         if (suffixLengthBytes == null || suffixLengthBytes.Length < numSuffixLengthBytes)
         {
-            suffixLengthBytes = new byte[ArrayUtil.Oversize(numSuffixLengthBytes, 1)];
+            pool.Return(suffixLengthBytes, true);
+            suffixLengthBytes = pool.Rent(ArrayUtil.Oversize(numSuffixLengthBytes, 1));
         }
 
         if (allEqual)
@@ -221,7 +225,8 @@ internal sealed class SegmentTermsEnumFrame
         int numBytes = ste.@in.ReadVInt();
         if (statBytes == null || statBytes.Length < numBytes)
         {
-            statBytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
+            pool.Return(statBytes, true);
+            statBytes = pool.Rent(ArrayUtil.Oversize(numBytes, 1));
         }
 
         ste.@in.ReadBytes(statBytes, 0, numBytes);
@@ -245,7 +250,8 @@ internal sealed class SegmentTermsEnumFrame
         numBytes = ste.@in.ReadVInt();
         if (bytes == null || bytes.Length < numBytes)
         {
-            bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
+            pool.Return(bytes, true);
+            bytes = pool.Rent(ArrayUtil.Oversize(numBytes, 1));
         }
 
         ste.@in.ReadBytes(bytes, 0, numBytes);
@@ -875,5 +881,13 @@ internal sealed class SegmentTermsEnumFrame
         ste.term.SetLength(termLength);
         ste.term.Grow(termLength);
         Array.Copy(suffixBytes, startBytePos, ste.term.Bytes(), prefixLength, suffixLength);
+    }
+
+    public void Dispose()
+    {
+        pool.Return(bytes, true);
+        pool.Return(suffixBytes, true);
+        pool.Return(suffixLengthBytes, true);
+        pool.Return(statBytes, true);
     }
 }

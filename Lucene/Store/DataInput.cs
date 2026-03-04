@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Buffers;
 
 namespace Lucene.Store;
 public abstract class DataInput : ICloneable
@@ -211,9 +212,11 @@ public abstract class DataInput : ICloneable
     public virtual string ReadString()
     {
         int length = ReadVInt();
-        byte[] bytes = new byte[length];
+        byte[] bytes = ArrayPool<byte>.Shared.Rent(length);
         ReadBytes(bytes, 0, length);
-        return Encoding.UTF8.GetString(bytes, 0, length);
+        var result = Encoding.UTF8.GetString(bytes, 0, length);
+        ArrayPool<byte>.Shared.Return(bytes, true);
+        return result;
     }
 
     /// <summary>

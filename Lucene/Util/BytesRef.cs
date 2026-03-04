@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Buffers;
 
 namespace Lucene.Util;
 public sealed class BytesRef : IComparable<BytesRef>, ICloneable
@@ -140,9 +141,11 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public string Utf8ToString()
     {
-        char[] @ref = new char[length];
+        char[] @ref = ArrayPool<char>.Shared.Rent(length);
         int len = UnicodeUtil.UTF8toUTF16(bytes, offset, length, @ref);
-        return new string (@ref, 0, len);
+        string result = new string (@ref, 0, len);
+        ArrayPool<char>.Shared.Return(@ref, true);
+        return result;
     }
 
     /// <summary>

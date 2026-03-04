@@ -143,7 +143,7 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
     /// <summary>
     /// Get lower/upper bounds for the value at a given index without hitting the direct reader.
     /// </summary>
-    private long[] GetBounds(long index)
+    private (long,long) GetBounds(long index)
     {
         int block = checked((int)(index >>> blockShift));
         long blockIndex = index & blockMask;
@@ -152,19 +152,19 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
         if (bpvs[block] == 64 || upperBound < lowerBound)
         {
             // overflow
-            return new long[]
-            {
+            return 
+            (
                 long.MinValue,
                 long.MaxValue
-            };
+            );
         }
         else
         {
-            return new long[]
-            {
+            return
+            (
                 lowerBound,
                 upperBound
-            };
+            );
         }
     }
 
@@ -187,12 +187,12 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
             long mid = (lo + hi) >>> 1;
             // Try to run as many iterations of the binary search as possible without
             // hitting the direct readers, since they might hit a page fault.
-            long[] bounds = GetBounds(mid);
-            if (bounds[1] < key)
+            var (min, max) = GetBounds(mid);
+            if (max < key)
             {
                 lo = mid + 1;
             }
-            else if (bounds[0] > key)
+            else if (min > key)
             {
                 hi = mid - 1;
             }

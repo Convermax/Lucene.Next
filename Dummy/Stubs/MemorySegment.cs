@@ -67,12 +67,12 @@ public interface MemorySegment
 
 public class MemorySegmentImpl : MemorySegment
 {
-    private MemoryMappedViewStream vStream;
+    private MemoryMappedViewAccessor vStream;
     private readonly Arena arena;
     private readonly long startOffset;
     private readonly long segSize;
 
-    public MemorySegmentImpl(MemoryMappedViewStream vStream, Arena arena, long startOffset, long segSize)
+    public MemorySegmentImpl(MemoryMappedViewAccessor vStream, Arena arena, long startOffset, long segSize)
     {
         arena.OnDispose += OnDispose;
         this.vStream = vStream;
@@ -90,16 +90,14 @@ public class MemorySegmentImpl : MemorySegment
     {
         if (this.segSize - curPosition < curAvail)
             throw new IndexOutOfRangeException();
-        this.vStream.Position = curPosition + this.startOffset;
-        this.vStream.ReadExactly(b, offset, curAvail);
+        this.vStream.ReadArray(curPosition + this.startOffset, b, offset, curAvail);
     }
     public void Copy<T>(byte sizeOf, ByteOrder order, long curPosition, T[] b, int offset, int curAvail, Func<ReadOnlySpan<byte>, T> convert)
     {
         if (this.segSize - curPosition < curAvail * sizeOf)
             throw new IndexOutOfRangeException();
-        this.vStream.Position = curPosition + this.startOffset;
         var tmp = new byte[curAvail * sizeOf];
-        this.vStream.ReadExactly(tmp, 0, tmp.Length);
+        this.vStream.ReadArray(curPosition + this.startOffset, tmp, 0, tmp.Length);
 
         if (order == ByteOrder.LittleEndian)
         {
@@ -132,48 +130,28 @@ public class MemorySegmentImpl : MemorySegment
     {
         if (segSize - i < 1)
             throw new IndexOutOfRangeException();
-        vStream.Position = i + startOffset;
-        return (byte)vStream.ReadByte();
+        return vStream.ReadByte(i + startOffset);
 
     }
     public int Get(ValueLayout.OfInt layout, long i)
     {
         if (segSize - i < 4)
             throw new IndexOutOfRangeException();
-        if (layout.order == ByteOrder.LittleEndian)
-        {
-            vStream.Position = i + startOffset;
-            var bytes = new byte[4];
-            vStream.ReadExactly(bytes, 0, bytes.Length);
-            return BinaryPrimitives.ReadInt32LittleEndian(bytes);
-        }
-        throw new NotImplementedException();
+        return vStream.ReadInt32(i + startOffset);
     }
     public short Get(ValueLayout.OfShort layout, long i)
     {
         if (segSize - i < 2)
             throw new IndexOutOfRangeException();
-        if (layout.order == ByteOrder.LittleEndian)
-        {
-            vStream.Position = i + startOffset;
-            var bytes = new byte[2];
-            vStream.ReadExactly(bytes, 0, bytes.Length);
-            return BinaryPrimitives.ReadInt16LittleEndian(bytes);
-        }
-        throw new NotImplementedException();
+
+        return vStream.ReadInt16(i + startOffset);
     }
     public long Get(ValueLayout.OfLong layout, long i)
     {
         if (segSize - i < 8)
             throw new IndexOutOfRangeException();
-        if (layout.order == ByteOrder.LittleEndian)
-        {
-            vStream.Position = i + startOffset;
-            var bytes = new byte[8];
-            vStream.ReadExactly(bytes, 0, bytes.Length);
-            return BinaryPrimitives.ReadInt64LittleEndian(bytes);
-        }
-        throw new NotImplementedException();
+
+        return vStream.ReadInt64(i + startOffset);
     }
     public bool IsAccessibleBy(Thread currentThread)
     {

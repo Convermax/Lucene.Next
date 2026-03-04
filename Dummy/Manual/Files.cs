@@ -152,9 +152,9 @@ public static class Files
     public static FileStream NewInputStream(FileSystemInfo path, params OpenOption[] options)
     {
         if (options.Length == 0)
-            return File.Open(path.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            return new FileStream(path.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 0);
 
-        return File.Open(path.FullName, ToMode(options), ToAccess(options), FileShare.ReadWrite);
+        return new FileStream(path.FullName, ToMode(options), ToAccess(options), FileShare.ReadWrite, 0);
     }
     public static Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
     {

@@ -1,44 +1,32 @@
-﻿using J2N;
-using J2N.Numerics;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
-using Xunit;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+﻿using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace J2N;
 
 public class LongUtils
 {
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int BitCount(long n)
     {
-        var count = 0;
-        while (n != 0)
-        {
-            count++;
-            n &= (n - 1); //walking through all the bits which are set to one
-        }
-
-        return count;
+        return BitOperations.PopCount((ulong)n);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CompareUnsigned(long norm1, long norm2)
     {
         return unchecked((ulong)norm1).CompareTo(unchecked((ulong)norm2));
     }
-
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NumberOfLeadingZeros(int weight)
     {
-        return BitOperation.LeadingZeroCount(weight);
+        return BitOperations.LeadingZeroCount((uint)weight);
     }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NumberOfLeadingZeros(long weight)
     {
-        return BitOperation.LeadingZeroCount(weight);
+        return BitOperations.LeadingZeroCount((ulong)weight);
     }
-
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NumberOfTrailingZeros(long v)
     {
         return BitOperations.TrailingZeroCount(v);

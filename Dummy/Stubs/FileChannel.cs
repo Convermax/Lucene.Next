@@ -100,7 +100,7 @@ internal class FileChannelImpl : FileChannel
 
     public override long Position()
     {
-        throw new NotImplementedException();
+        return stream.Position;
     }
 
     public override FileChannel Position(long newPosition)
@@ -112,9 +112,8 @@ internal class FileChannelImpl : FileChannel
     {
         var oldPos = stream.Position;
         stream.Position = pos;
-        var content = new byte[b.Limit - b.Position];
-        var result = stream.Read(content);
-        b.Put(content, 0, result);
+        var result = stream.Read(b.Array, b.ArrayOffset+b.Position, b.Remaining);
+        b.Position += b.Remaining;
         stream.Position = oldPos;
         return result;
     }
@@ -187,7 +186,7 @@ internal class FileChannelImpl : FileChannel
         if (segSize == 0)
             return new NullMemorySegment(arena);
         var file = MemoryMappedFile.CreateFromFile(stream, null, stream.Length, accMode, HandleInheritability.None, true);
-        var vStream = file.CreateViewStream(startOffset, segSize, accMode);
+        var vStream = file.CreateViewAccessor(startOffset, segSize, accMode);
         return new MemorySegmentImpl(vStream, arena, 0, segSize);
     }
 }

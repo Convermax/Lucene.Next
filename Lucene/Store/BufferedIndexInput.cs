@@ -26,7 +26,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// <summary>
     /// Default buffer size set to {@value #BUFFER_SIZE}.
     /// </summary>
-    public static readonly int BUFFER_SIZE = 1024;
+    public static readonly int BUFFER_SIZE = 4096;//making it align with BufferedStream.DefaultBufferSize and FileStream.DefaultBufferSize
     /// <summary>
     /// Minimum buffer size allowed
     /// </summary>
