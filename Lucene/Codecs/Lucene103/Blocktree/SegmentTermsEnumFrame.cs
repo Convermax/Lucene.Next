@@ -23,12 +23,10 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using System.Buffers;
 
 namespace Lucene.Codecs.Lucene103.Blocktree;
 internal sealed class SegmentTermsEnumFrame
 {
-    private static ArrayPool<byte> pool = ArrayPool<byte>.Create();
     // Our index in stack[]:
     internal readonly int ord;
     internal bool hasTerms;
@@ -171,8 +169,7 @@ internal sealed class SegmentTermsEnumFrame
         int numSuffixBytes = (int)((codeL >>> 3));
         if (suffixBytes == null || suffixBytes.Length < numSuffixBytes)
         {
-            pool.Return(suffixBytes, true);
-            suffixBytes = pool.Rent(ArrayUtil.Oversize(numSuffixBytes, 1));
+            suffixBytes = new byte[ArrayUtil.Oversize(numSuffixBytes, 1)];
         }
 
         try
@@ -199,8 +196,7 @@ internal sealed class SegmentTermsEnumFrame
         numSuffixLengthBytes >>>= 1;
         if (suffixLengthBytes == null || suffixLengthBytes.Length < numSuffixLengthBytes)
         {
-            pool.Return(suffixLengthBytes, true);
-            suffixLengthBytes = pool.Rent(ArrayUtil.Oversize(numSuffixLengthBytes, 1));
+            suffixLengthBytes = new byte[ArrayUtil.Oversize(numSuffixLengthBytes, 1)];
         }
 
         if (allEqual)
@@ -225,8 +221,7 @@ internal sealed class SegmentTermsEnumFrame
         int numBytes = ste.@in.ReadVInt();
         if (statBytes == null || statBytes.Length < numBytes)
         {
-            pool.Return(statBytes, true);
-            statBytes = pool.Rent(ArrayUtil.Oversize(numBytes, 1));
+            statBytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
         }
 
         ste.@in.ReadBytes(statBytes, 0, numBytes);
@@ -250,8 +245,7 @@ internal sealed class SegmentTermsEnumFrame
         numBytes = ste.@in.ReadVInt();
         if (bytes == null || bytes.Length < numBytes)
         {
-            pool.Return(bytes, true);
-            bytes = pool.Rent(ArrayUtil.Oversize(numBytes, 1));
+            bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
         }
 
         ste.@in.ReadBytes(bytes, 0, numBytes);
@@ -267,8 +261,8 @@ internal sealed class SegmentTermsEnumFrame
         // Sub-blocks of a single floor block are always
         // written one after another -- tail recurse:
         fpEnd = ste.@in.GetFilePointer(); // if (DEBUG) {
-    //   System.out.println("      fpEnd=" + fpEnd);
-    // }
+                                          //   System.out.println("      fpEnd=" + fpEnd);
+                                          // }
     }
 
     internal void Rewind()
@@ -881,13 +875,5 @@ internal sealed class SegmentTermsEnumFrame
         ste.term.SetLength(termLength);
         ste.term.Grow(termLength);
         Array.Copy(suffixBytes, startBytePos, ste.term.Bytes(), prefixLength, suffixLength);
-    }
-
-    public void Dispose()
-    {
-        pool.Return(bytes, true);
-        pool.Return(suffixBytes, true);
-        pool.Return(suffixLengthBytes, true);
-        pool.Return(statBytes, true);
     }
 }

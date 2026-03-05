@@ -33,6 +33,9 @@ using Failure = Lucene.Tests.Store.MockDirectoryWrapper.Failure;
 namespace Lucene.Tests.Index;
 public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCase
 {
+    public BaseSegmentInfoFormatTestCase(ITestOutputHelper? helper = default) : base(helper)
+    {
+    }
     /// <summary>
     /// Whether this format records min versions.
     /// </summary>

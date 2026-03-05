@@ -28,13 +28,13 @@ public class ByteBuffer: IDisposable
             throw new NotImplementedException("We make big assumption here that all platforms we host code a little endian for performance reason");
 
     }
-    public ByteBuffer(byte[] bytes, bool pooled)
+    public ByteBuffer(byte[] bytes, int length, bool pooled)
     {
         IsReadOnly = false;
         Array = bytes;
         ArrayOffset = 0;
-        Capacity = bytes.Length;
-        limit = Capacity;
+        Capacity = length;
+        limit = length;
         this.pooled = pooled;
     }
     public ByteBuffer(byte[] bytes, int bytesOffset, int bytesLimit, bool isReadOnly = false)
@@ -99,12 +99,12 @@ public class ByteBuffer: IDisposable
 
     public static ByteBuffer Allocate(int byteSize)
     {
-        return new ByteBuffer(pool.Rent(byteSize), true);
+        return new ByteBuffer(pool.Rent(byteSize), byteSize, true);
     }
 
     public static ByteBuffer Wrap(byte[] bytes)
     {
-        return new ByteBuffer(bytes, false);
+        return new ByteBuffer(bytes, bytes.Length, false);
     }
 
     public static ByteBuffer Wrap(byte[] array, int startIndex, int length)

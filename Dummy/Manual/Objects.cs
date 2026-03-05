@@ -1,30 +1,35 @@
 using System.Collections;
 using System.Drawing;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace J2N;
 public class Objects
 {
     const int MaxHashInCollections = 3;
+
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CheckFromIndexSize(int fromIndex, int size, int length)
     {
         if((length | fromIndex | size) < 0 || size > length - fromIndex)
             throw new IndexOutOfRangeException();
         return fromIndex;
     }
-
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void CheckFromIndexSize(long offset, long length, long v)
     {
         throw new NotImplementedException();
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CheckFromToIndex(int fromIndex, int toIndex, int length)
     {
         if (fromIndex < 0 || fromIndex > toIndex || toIndex > length)
             throw new IndexOutOfRangeException();
         return fromIndex;
     }
-
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int CheckIndex(int index, int length)
     {
         if (index < 0) throw new IndexOutOfRangeException();
@@ -33,6 +38,7 @@ public class Objects
         return index;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long CheckIndex(long index, long length)
     {
         if (index < 0 || index >= length)

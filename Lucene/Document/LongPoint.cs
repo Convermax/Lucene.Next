@@ -126,6 +126,9 @@ public sealed class LongPoint : Lucene.Document.Field
     public LongPoint(string name, params long[] point) : base(name, Pack(point), GetType(point.Length))
     {
     }
+    public LongPoint(string name, long[] point, FieldType type) : base(name, Pack(point), type)
+    {
+    }
 
     public override string ToString()
     {

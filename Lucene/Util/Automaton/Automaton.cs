@@ -1021,8 +1021,10 @@ public class Automaton : Accountable, TransitionAccessor
 
             protected override void Swap(int i, int j)
             {
-                int iStart = 4 * i;
-                int jStart = 4 * j;
+                //int iStart = 4 * i;
+                int iStart = i << 2;
+                //int jStart = 4 * j;
+                int jStart = j << 2;
                 (
                     transitions[iStart], transitions[jStart],
                     transitions[iStart + 1], transitions[jStart + 1],
@@ -1043,8 +1045,10 @@ public class Automaton : Accountable, TransitionAccessor
 
             protected override int Compare(int i, int j)
             {
-                int iStart = 4 * i;
-                int jStart = 4 * j;
+                //int iStart = 4 * i;
+                int iStart = i << 2;
+                //int jStart = 4 * j;
+                int jStart = j << 2;
                 // First src:
                 int iSrc = transitions[iStart];
                 int jSrc = transitions[jStart];

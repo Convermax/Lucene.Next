@@ -99,7 +99,7 @@ internal sealed class StringsToAutomaton
              */
             foreach (State s in this.states)
             {
-                hash ^= RuntimeHelpers.GetHashCode(s);
+                hash ^= s.GetHashCode();
             }
 
             return hash;
