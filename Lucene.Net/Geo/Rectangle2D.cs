@@ -214,9 +214,11 @@ internal sealed class Rectangle2D : Component2D
     {
         if (this == o)
             return true;
-        if (!(o is Rectangle2D))
+        if (!(o is Rectangle2D that))
+        {
             return false;
-        Rectangle2D that = (Rectangle2D)(o);
+        }
+
         return Double.Compare(minX, that.minX) == 0 && Double.Compare(maxX, that.maxX) == 0 && Double.Compare(minY, that.minY) == 0 && Double.Compare(maxY, that.maxY) == 0;
     }
 
@@ -249,8 +251,8 @@ internal sealed class Rectangle2D : Component2D
         return new Rectangle2D(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY);
     }
 
-    private static double MIN_LON_INCL_QUANTIZE = DecodeLongitude(MIN_LON_ENCODED);
-    private static double MAX_LON_INCL_QUANTIZE = DecodeLongitude(MAX_LON_ENCODED);
+    private static readonly double MIN_LON_INCL_QUANTIZE = DecodeLongitude(MIN_LON_ENCODED);
+    private static readonly double MAX_LON_INCL_QUANTIZE = DecodeLongitude(MAX_LON_ENCODED);
     /// <summary>
     /// create a component2D from the provided LatLon rectangle
     /// </summary>

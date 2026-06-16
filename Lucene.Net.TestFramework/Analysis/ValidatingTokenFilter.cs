@@ -35,7 +35,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
     private readonly OffsetAttribute offsetAtt = GetAttribute(typeof(OffsetAttribute));
     private readonly CharTermAttribute termAtt = GetAttribute(typeof(CharTermAttribute));
     // record the last MAX_DEBUG_TOKENS tokens seen so they can be dumped on failure
-    private readonly IList<Token> tokens = new LinkedList();
+    private readonly Queue<Token> tokens = new ArrayDeque();
     private readonly string name;
     /// <summary>
     /// The name arg is used to identify this stage when throwing exceptions (useful if you have more
@@ -155,7 +155,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
     {
         if (tokens.Count == MAX_DEBUG_TOKENS)
         {
-            tokens.Remove(0);
+            tokens.Remove();
         }
 
         tokens.Add(new Token(termAtt.ToString(), posInc, startOffset, endOffset));

@@ -1,6 +1,5 @@
 using Lucene.Index;
 using Lucene.Search.FieldValueHitQueue;
-using static Lucene.Search.MaxScoreAccumulator;
 using static Lucene.Search.TotalHits;
 using J2N;
 using J2N.IO;
@@ -60,16 +59,15 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
             }
         }
 
-        internal virtual void CountHit(int doc)
+        internal virtual void CountHit()
         {
-            ++this.pclass.totalHits;
-            this.pclass.hitsThresholdChecker.IncrementHitCount();
-            if (this.pclass.minScoreAcc != null && (this.pclass.totalHits & this.pclass.minScoreAcc.modInterval) == 0)
+            int hitCountSoFar = ++this.pclass.totalHits;
+            if (this.pclass.minScoreAcc != null && (hitCountSoFar & this.pclass.minScoreAcc.modInterval) == 0)
             {
                 this.pclass.UpdateGlobalMinCompetitiveScore(scorer);
             }
 
-            if (this.pclass.scoreMode.IsExhaustive() == false && this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO && this.pclass.hitsThresholdChecker.IsThresholdReached())
+            if (this.pclass.scoreMode.IsExhaustive() == false && this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO && this.pclass.totalHits > this.pclass.totalHitsThreshold)
             {
                 // for the first time hitsThreshold is reached, notify comparator about this
                 comparator.SetHitsThresholdReached();
@@ -86,7 +84,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 // therefore not competitive.
                 if (this.pclass.searchSortPartOfIndexSort)
                 {
-                    if (this.pclass.hitsThresholdChecker.IsThresholdReached())
+                    if (this.pclass.totalHits > this.pclass.totalHitsThreshold)
                     {
                         this.pclass.totalHitsRelation = Relation.GREATER_THAN_OR_EQUAL_TO;
                         throw new CollectionTerminatedException();
@@ -178,7 +176,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 return false;
             }
 
-            return DummyArrays.AsList(fields1).Equals(Arrays.AsList(fields2).SubList(0, fields1.Length));
+            return DummyArrays.AsList(fields1).Equals(DummyArrays.AsList(fields2).SubList(0, fields1.Length));
         }
         else
         {
@@ -194,7 +192,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     {
         internal readonly Sort sort;
         internal readonly FieldValueHitQueue<Entry> queue;
-        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, int numHits, HitsThresholdChecker hitsThresholdChecker, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, hitsThresholdChecker, sort.NeedsScores(), minScoreAcc)
+        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
@@ -220,7 +218,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         {
             public override void Collect(int doc)
             {
-                CountHit(doc);
+                CountHit();
                 if (this.pclass.pclass.queueFull)
                 {
                     if (ThresholdCheck(doc))
@@ -259,12 +257,12 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         internal int collectedHits;
         internal readonly FieldValueHitQueue<Entry> queue;
         internal readonly FieldDoc after;
-        public PagingFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, FieldDoc after, int numHits, HitsThresholdChecker hitsThresholdChecker, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, hitsThresholdChecker, sort.NeedsScores(), minScoreAcc)
+        public PagingFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, FieldDoc after, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
             this.after = after;
-            FieldComparator<object>[] comparators = queue.comparators;
+            FieldComparator<object>[] comparators = queue.GetComparators();
             // Tell all comparators their top value:
             for (int i = 0; i < comparators.Length; i++)
             {
@@ -294,7 +292,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         {
             public override void Collect(int doc)
             {
-                CountHit(doc);
+                CountHit();
                 if (this.pclass.pclass.queueFull)
                 {
                     if (ThresholdCheck(doc))
@@ -348,7 +346,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
 
     private static readonly ScoreDoc[] EMPTY_SCOREDOCS = new ScoreDoc[0];
     internal readonly int numHits;
-    internal readonly HitsThresholdChecker hitsThresholdChecker;
+    internal readonly int totalHitsThreshold;
     internal readonly FieldComparator<object> firstComparator;
     internal readonly bool canSetMinScore;
     // shows if Search Sort if a part of the Index Sort
@@ -368,15 +366,15 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     // internal versions. If someone will define a constructor with any other
     // visibility, then anyone will be able to extend the class, which is not what
     // we want.
-    private TopFieldCollector(FieldValueHitQueue<Entry> pq, int numHits, HitsThresholdChecker hitsThresholdChecker, bool needsScores, MaxScoreAccumulator minScoreAcc) : base(pq)
+    private TopFieldCollector(FieldValueHitQueue<Entry> pq, int numHits, int totalHitsThreshold, bool needsScores, MaxScoreAccumulator minScoreAcc) : base(pq)
     {
         this.needsScores = needsScores;
         this.numHits = numHits;
-        this.hitsThresholdChecker = hitsThresholdChecker;
+        this.totalHitsThreshold = Math.Max(totalHitsThreshold, numHits);
         this.numComparators = pq.GetComparators().Length;
         this.firstComparator = pq.GetComparators()[0];
-        int reverseMul = pq.reverseMul[0];
-        if (firstComparator.GetType().Equals(typeof(FieldComparator.RelevanceComparator)) && reverseMul == 1 && hitsThresholdChecker.GetHitsThreshold() != int.MaxValue)
+        int reverseMul = pq.GetReverseMul()[0];
+        if (firstComparator.GetType().Equals(typeof(FieldComparator.RelevanceComparator)) && reverseMul == 1 && totalHitsThreshold != int.MaxValue)
         {
             scoreMode = ScoreMode.TOP_SCORES;
             canSetMinScore = true;
@@ -384,7 +382,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         else
         {
             canSetMinScore = false;
-            if (hitsThresholdChecker.GetHitsThreshold() != int.MaxValue)
+            if (totalHitsThreshold != int.MaxValue)
             {
                 scoreMode = needsScores ? ScoreMode.TOP_DOCS_WITH_SCORES : ScoreMode.TOP_DOCS;
             }
@@ -406,16 +404,17 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     {
         if (!(minScoreAcc != null))
             Debug.Fail("minScoreAcc!=null");
-        if (canSetMinScore && hitsThresholdChecker.IsThresholdReached())
+        if (canSetMinScore)
         {
-            // we can start checking the global maximum score even
-            // if the local queue is not full because the threshold
-            // is reached.
-            DocAndScore maxMinScore = minScoreAcc.Get();
-            if (maxMinScore != null && maxMinScore.Score() > minCompetitiveScore)
+            // we can start checking the global maximum score even if the local queue is not full or if
+            // the threshold is not reached on the local competitor: the fact that there is a shared min
+            // competitive score implies that one of the collectors hit its totalHitsThreshold already
+            long maxMinScore = minScoreAcc.GetRaw();
+            float score;
+            if (maxMinScore != long.MinValue && (score = DocScoreEncoder.ToScore(maxMinScore)) > minCompetitiveScore)
             {
-                scorer.SetMinCompetitiveScore(maxMinScore.Score());
-                minCompetitiveScore = maxMinScore.Score();
+                scorer.SetMinCompetitiveScore(score);
+                minCompetitiveScore = score;
                 totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
             }
         }
@@ -423,7 +422,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
 
     protected virtual void UpdateMinCompetitiveScore(Scorable scorer)
     {
-        if (canSetMinScore && queueFull && hitsThresholdChecker.IsThresholdReached())
+        if (canSetMinScore && queueFull && totalHits > totalHitsThreshold)
         {
             if (!(bottom != null))
                 Debug.Fail("bottom!=null");
@@ -435,7 +434,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
                 if (minScoreAcc != null)
                 {
-                    minScoreAcc.Accumulate(docBase, minScore);
+                    minScoreAcc.Accumulate(DocScoreEncoder.Encode(docBase, minScore));
                 }
             }
         }

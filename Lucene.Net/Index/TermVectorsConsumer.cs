@@ -91,7 +91,7 @@ internal class TermVectorsConsumer : TermsHash
     {
         if (writer == null)
         {
-            Lucene.Store.IOContext context = new Lucene.Store.IOContext(new FlushInfo(lastDocID, bytesUsed.Get()));
+            Lucene.Store.IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
             writer = codec.TermVectorsFormat().VectorsWriter(directory, info, context);
             lastDocID = 0;
             accountable = writer;

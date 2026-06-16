@@ -43,18 +43,18 @@ public class TermQuery : Query
             this.scoreMode = scoreMode;
             this.termStates = termStates;
             this.similarity = searcher.GetSimilarity();
-            CollectionStatistics collectionStats;
-            TermStatistics termStats;
+            FieldStats fieldStats;
+            TermStats termStats;
             if (scoreMode.NeedsScores())
             {
-                collectionStats = searcher.CollectionStatistics(this.pclass.term.Field());
-                termStats = termStates.DocFreq() > 0 ? searcher.TermStatistics(this.pclass.term, termStates.DocFreq(), termStates.TotalTermFreq()) : null;
+                fieldStats = searcher.FieldStats(this.pclass.term.Field());
+                termStats = termStates.DocFreq() > 0 ? searcher.TermStats(this.pclass.term, termStates.DocFreq(), termStates.TotalTermFreq()) : null;
             }
             else
             {
                 // we do not need the actual stats, use fake stats with docFreq=maxDoc=ttf=1
-                collectionStats = new CollectionStatistics(this.pclass.term.Field(), 1, 1, 1, 1);
-                termStats = new TermStatistics(this.pclass.term.Bytes(), 1, 1);
+                fieldStats = new FieldStats(this.pclass.term.Field(), 1, 1, 1, 1);
+                termStats = new TermStats(this.pclass.term.Bytes(), 1, 1);
             }
 
             if (termStats == null)
@@ -69,7 +69,7 @@ public class TermQuery : Query
                 // See: https://github.com/apache/lucene/issues/12297
                 if (scoreMode.NeedsScores())
                 {
-                    this.simScorer = similarity.Scorer(boost, collectionStats, termStats);
+                    this.simScorer = similarity.Scorer(boost, fieldStats, termStats);
                 }
                 else
                 {
@@ -155,15 +155,33 @@ public class TermQuery : Query
                     return new ConstantScoreScorer(0F, this.pclass.scoreMode, DocIdSetIterator.Empty());
                 }
 
-                LeafSimScorer scorer = new LeafSimScorer(this.pclass.simScorer, context.Reader(), this.pclass.pclass.term.Field(), this.pclass.scoreMode.NeedsScores());
+                NumericDocValues norms = null;
+                if (this.pclass.scoreMode.NeedsScores())
+                {
+                    norms = context.Reader().GetNormValues(this.pclass.pclass.term.Field());
+                }
+
                 if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                 {
-                    return new TermScorer(this, termsEnum.Impacts(PostingsEnum.FREQS), scorer, topLevelScoringClause);
+                    return new TermScorer(termsEnum.Impacts(PostingsEnum.FREQS), this.pclass.simScorer, norms, topLevelScoringClause);
                 }
                 else
                 {
-                    return new TermScorer(termsEnum.Postings(null, this.pclass.scoreMode.NeedsScores() ? PostingsEnum.FREQS : PostingsEnum.NONE), scorer);
+                    int flags = this.pclass.scoreMode.NeedsScores() ? PostingsEnum.FREQS : PostingsEnum.NONE;
+                    return new TermScorer(termsEnum.Postings(null, flags), this.pclass.simScorer, norms);
                 }
+            }
+
+            public override BulkScorer BulkScorer()
+            {
+                if (this.pclass.scoreMode.NeedsScores() == false)
+                {
+                    DocIdSetIterator iterator = Get(long.MaxValue).GetEnumerator();
+                    int maxDoc = context.Reader().MaxDoc();
+                    return ConstantScoreScorerSupplier.FromIterator(iterator, 0F, this.pclass.scoreMode, maxDoc).BulkScorer();
+                }
+
+                return new BatchScoreBulkScorer(Get(long.MaxValue));
             }
 
             public override long Cost()
@@ -242,9 +260,15 @@ public class TermQuery : Query
                 if (newDoc == doc)
                 {
                     float freq = ((TermScorer)(scorer)).Freq();
-                    LeafSimScorer docScorer = new LeafSimScorer(simScorer, context.Reader(), this.pclass.term.Field(), true);
+                    NumericDocValues norms = context.Reader().GetNormValues(this.pclass.term.Field());
+                    long norm = 1L;
+                    if (norms != null && norms.AdvanceExact(doc))
+                    {
+                        norm = norms.LongValue();
+                    }
+
                     Explanation freqExplanation = Explanation.Match(freq, "freq, occurrences of term within document");
-                    Explanation scoreExplanation = docScorer.Explain(doc, freqExplanation);
+                    Explanation scoreExplanation = simScorer.Explain(freqExplanation, norm);
                     return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
                 }
             }
@@ -362,11 +386,16 @@ public class TermQuery : Query
     /// </summary>
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && term.Equals(((TermQuery)(other)).term);
+        return SameClassAs(other) && EqualsTo((TermQuery)(other));
+    }
+
+    private bool EqualsTo(TermQuery other)
+    {
+        return Objects.Equals(term, other.term) && Objects.Equals(perReaderTermState, other.perReaderTermState);
     }
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ term.GetHashCode();
+        return ClassHash() ^ term.GetHashCode() ^ Objects.GetHashCode(perReaderTermState);
     }
 }

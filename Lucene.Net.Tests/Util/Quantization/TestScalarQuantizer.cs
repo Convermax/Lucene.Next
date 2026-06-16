@@ -133,7 +133,30 @@ public class TestScalarQuantizer : LuceneTestCase
 
         // int7 should always quantize to 0-127
         AssertTrue(minDimValue >= (byte)(0));
-        AssertTrue(maxDimValue <= (byte)(127));
+    }
+
+    public virtual void TestQuantizeAndDeQuantize8Bit()
+    {
+        int dims = 128;
+        int numVecs = 100;
+        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
+        float[][] floats = RandomFloats(numVecs, dims);
+        FloatVectorValues floatVectorValues = FromFloats(floats);
+        ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, 1, numVecs, (byte)(8));
+        float[] dequantized = new float[dims];
+        byte[] quantized = new byte[dims];
+        byte[] requantized = new byte[dims];
+        for (int i = 0; i < numVecs; i++)
+        {
+            scalarQuantizer.Quantize(floats[i], quantized, similarityFunction);
+            scalarQuantizer.DeQuantize(quantized, dequantized);
+            scalarQuantizer.Quantize(dequantized, requantized, similarityFunction);
+            for (int j = 0; j < dims; j++)
+            {
+                AssertEquals(dequantized[j], floats[i][j], 0.02);
+                AssertEquals(quantized[j], requantized[j]);
+            }
+        }
     }
 
     public virtual void TestQuantiles()

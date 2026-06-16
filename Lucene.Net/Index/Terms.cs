@@ -144,10 +144,6 @@ public abstract class Terms
     /// </summary>
     public abstract bool HasPayloads();
     /// <summary>
-    /// Zero-length array of {@link Terms}.
-    /// </summary>
-    public static readonly Terms[] EMPTY_ARRAY = new Terms[0];
-    /// <summary>
     /// Returns the smallest term (in lexicographic order) in the field. Note that, just like other
     /// term measures, this measure does not take deleted documents into account. This returns null
     /// when there are no terms.
@@ -179,7 +175,7 @@ public abstract class Terms
                 iterator.SeekExact(size - 1);
                 return iterator.Term();
             }
-            catch (NotSupportedException ignored)
+            catch (NotSupportedException _)
             {
             }
         }

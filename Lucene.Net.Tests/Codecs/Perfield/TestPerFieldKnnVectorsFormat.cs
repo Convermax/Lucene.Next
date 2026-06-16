@@ -8,6 +8,7 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -60,9 +61,9 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             using (IndexReader ireader = DirectoryReader.Open(directory))
             {
                 LeafReader reader = ireader.Leaves()[0].Reader();
-                TopDocs hits = reader.SearchNearestVectors("missing_field", new float[] { 1, 2, 3 }, 10, reader.GetLiveDocs(), int.MaxValue);
+                TopDocs hits = reader.SearchNearestVectors("missing_field", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
                 AssertEquals(0, hits.scoreDocs.Length);
-                hits = reader.SearchNearestVectors("id", new float[] { 1, 2, 3 }, 10, reader.GetLiveDocs(), int.MaxValue);
+                hits = reader.SearchNearestVectors("id", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
                 AssertEquals(0, hits.scoreDocs.Length);
             }
         }
@@ -104,9 +105,9 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             using (IndexReader ireader = DirectoryReader.Open(directory))
             {
                 LeafReader reader = ireader.Leaves()[0].Reader();
-                TopDocs hits1 = reader.SearchNearestVectors("field1", new float[] { 1, 2, 3 }, 10, reader.GetLiveDocs(), int.MaxValue);
+                TopDocs hits1 = reader.SearchNearestVectors("field1", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
                 AssertEquals(1, hits1.scoreDocs.Length);
-                TopDocs hits2 = reader.SearchNearestVectors("field2", new float[] { 1, 2, 3 }, 10, reader.GetLiveDocs(), int.MaxValue);
+                TopDocs hits2 = reader.SearchNearestVectors("field2", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
                 AssertEquals(1, hits2.scoreDocs.Length);
             }
         }
@@ -254,10 +255,10 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
                 writer.Flush(maxDoc, sortMap);
             }
 
-            public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+            public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
             {
                 this.pclass.fieldsWritten.Add(fieldInfo.name);
-                writer.MergeOneField(fieldInfo, mergeState);
+                return writer.MergeOneField(fieldInfo, mergeState);
             }
 
             public override void Finish()
@@ -317,5 +318,10 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
         {
             return 32;
         }
+    }
+
+    protected override bool SupportsFloatVectorFallback()
+    {
+        return false;
     }
 }

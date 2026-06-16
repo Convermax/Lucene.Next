@@ -49,7 +49,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     private static readonly bool VERBOSE = false;
     /// <summary>
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
-    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code   <  =  / / / maxCachedMB }  
+    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code    <  =  / / / maxCachedMB }   
     /// </summary>
     public NRTCachingDirectory(Lucene.Store.Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
     {
@@ -69,7 +69,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             HashSet<string> files = new TreeSet();
             Collections.AddAll(files, cacheDirectory.ListAll());
             Collections.AddAll(files, @in.ListAll());
-            return files.ToArray(new string[0]);
+            return files.ToArray<String[]>();
         }
     }
 
@@ -250,10 +250,9 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             System.@out.Println("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
         }
 
-        HashSet<string> toDelete = new HashSet();
         // This is very ugly/messy/dangerous (can in some disastrous case maybe create too many temp
         // files), but I don't know of a cleaner way:
-        bool success = false;
+        HashSet<string> toDelete = new HashSet();
         Lucene.Store.Directory first;
         Lucene.Store.Directory second;
         if (DoCacheWrite(prefix, context))
@@ -270,34 +269,29 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         Lucene.Store.IndexOutput @out = null;
         try
         {
-            while (true)
+            using (IDisposable _ = (() => IOUtils.DeleteFiles(first, toDelete)))
             {
-                @out = first.CreateTempOutput(prefix, suffix, context);
-                string name = @out.GetName();
-                toDelete.Add(name);
-                if (SlowFileExists(second, name))
+                while (true)
                 {
-                    @out.Dispose();
-                }
-                else
-                {
-                    toDelete.Remove(name);
-                    success = true;
-                    break;
+                    @out = first.CreateTempOutput(prefix, suffix, context);
+                    string name = @out.GetName();
+                    toDelete.Add(name);
+                    if (SlowFileExists(second, name))
+                    {
+                        @out.Dispose();
+                    }
+                    else
+                    {
+                        toDelete.Remove(name);
+                        break;
+                    }
                 }
             }
         }
-        finally
+        catch (Exception t)
         {
-            if (success)
-            {
-                IOUtils.DeleteFiles(first, toDelete);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(@out);
-                IOUtils.DeleteFilesIgnoringExceptions(first, toDelete);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @out);
+            throw t;
         }
 
         return @out;
@@ -314,11 +308,11 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             dir.FileLength(fileName);
             return true;
         }
-        catch (System.IO.FileNotFoundException e)
+        catch (System.IO.FileNotFoundException _)
         {
             return false;
         }
-        catch (FileNotFoundException e)
+        catch (FileNotFoundException _)
         {
             return false;
         }

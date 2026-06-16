@@ -22,26 +22,36 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class LongHeap
 {
-    private readonly int maxSize;
+    private readonly int initialCapacity;
     private long[] heap;
     private int size = 0;
     /// <summary>
+    /// Constructs a heap with specified size and initializes all elements with the given value.
+    /// </summary>
+    /// <param name = "size">the number of elements to initialize in the heap.</param>
+    /// <param name = "initialValue">the value to fill the heap with.</param>
+    public LongHeap(int size, long initialValue) : this(size)
+    {
+        DummyArrays.Fill(heap, 1, size + 1, initialValue);
+        this.size = size;
+    }
+
+    /// <summary>
     /// Create an empty priority queue of the configured initial size.
     /// </summary>
-    /// <param name = "maxSize">the maximum size of the heap, or if negative, the initial size of an unbounded
-    ///     heap</param>
-    public LongHeap(int maxSize)
+    /// <param name = "initialCapacity">the initial capacity of the heap</param>
+    public LongHeap(int initialCapacity)
     {
         int heapSize;
-        if (maxSize < 1 || maxSize >= ArrayUtil.MAX_ARRAY_LENGTH)
+        if (initialCapacity < 1 || initialCapacity >= ArrayUtil.MAX_ARRAY_LENGTH)
         {
             // Throw exception to prevent confusing OOME:
-            throw new ArgumentException("maxSize must be > 0 and < " + (ArrayUtil.MAX_ARRAY_LENGTH - 1) + "; got: " + maxSize);
+            throw new ArgumentException("initialCapacity must be > 0 and < " + (ArrayUtil.MAX_ARRAY_LENGTH - 1) + "; got: " + initialCapacity);
         }
 
         // NOTE: we add +1 because all access to heap is 1-based not 0-based.  heap[0] is unused.
-        heapSize = maxSize + 1;
-        this.maxSize = maxSize;
+        heapSize = initialCapacity + 1;
+        this.initialCapacity = initialCapacity;
         this.heap = new long[heapSize];
     }
 
@@ -64,13 +74,13 @@ public sealed class LongHeap
 
     /// <summary>
     /// Adds a value to an LongHeap in log(size) time. If the number of values would exceed the heap's
-    /// maxSize, the least value is discarded.
+    /// initialCapacity, the least value is discarded.
     /// </summary>
     /// <returns>whether the value was added (unless the heap is full, or the new value is less than the
     ///     top value)</returns>
     public bool InsertWithOverflow(long value)
     {
-        if (size >= maxSize)
+        if (size >= initialCapacity)
         {
             if (value < heap[1])
             {
@@ -122,16 +132,16 @@ public sealed class LongHeap
     /// Replace the top of the pq with {@code newTop}. Should be called when the top value changes.
     /// Still log(n) worst case, but it's at least twice as fast to
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// pq.updateTop(value);
-    /// </pre>
+    /// </code></pre>
     /// 
     /// instead of
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// pq.pop();
     /// pq.push(value);
-    /// </pre>
+    /// </code></pre>
     /// 
     /// Calling this method on an empty LongHeap has no visible effect.
     /// </summary>
@@ -232,13 +242,5 @@ public sealed class LongHeap
     internal long[] GetHeapArray()
     {
         return heap;
-    }
-
-    public long this[int i]
-    {
-        get
-        {
-            return Get(i);
-        }
     }
 }

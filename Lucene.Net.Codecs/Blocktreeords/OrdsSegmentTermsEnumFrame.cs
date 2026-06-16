@@ -46,7 +46,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     internal byte[] floorData = new byte[32];
     internal readonly ByteArrayDataInput floorDataReader = new ByteArrayDataInput();
     // Length of prefix shared by all terms in this block
-    internal int prefix;
+    internal int prefixLength;
     // Number of entries (term or sub-block) in this block
     internal int entCount;
     // Which term we will next read, or -1 if the block
@@ -279,11 +279,11 @@ internal sealed class OrdsSegmentTermsEnumFrame
             Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp + " termOrd=" + termOrd);
         nextEnt++;
         termOrd++;
-        suffix = suffixesReader.ReadVInt();
+        suffixLength = suffixesReader.ReadVInt();
         startBytePos = suffixesReader.GetPosition();
-        ste.term.SetLength(prefix + suffix);
+        ste.term.SetLength(prefixLength + suffixLength);
         ste.term.Grow(ste.term.Length());
-        suffixesReader.ReadBytes(ste.term.Bytes(), prefix, suffix);
+        suffixesReader.ReadBytes(ste.term.Bytes(), prefixLength, suffixLength);
         // A normal term
         ste.termExists = true;
         return false;
@@ -297,11 +297,11 @@ internal sealed class OrdsSegmentTermsEnumFrame
             Debug.Fail("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         int code = suffixesReader.ReadVInt();
-        suffix = code >>> 1;
+        suffixLength = code >>> 1;
         startBytePos = suffixesReader.GetPosition();
-        ste.term.SetLength(prefix + suffix);
+        ste.term.SetLength(prefixLength + suffixLength);
         ste.term.Grow(ste.term.Length());
-        suffixesReader.ReadBytes(ste.term.Bytes(), prefix, suffix);
+        suffixesReader.ReadBytes(ste.term.Bytes(), prefixLength, suffixLength);
         if ((code & 1) == 0)
         {
             // A normal term
@@ -330,7 +330,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     // floor blocks we "typically" get
     public void ScanToFloorFrame(BytesRef target)
     {
-        if (!isFloor || target.length <= prefix)
+        if (!isFloor || target.length <= prefixLength)
         {
             // if (DEBUG) {
             //    System.out.println("    scanToFloorFrame skip: isFloor=" + isFloor + " target.length=" +
@@ -339,7 +339,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return;
         }
 
-        int targetLabel = target.bytes[target.offset + prefix] & 0xFF;
+        int targetLabel = target.bytes[target.offset + prefixLength] & 0xFF;
         if (targetLabel < nextFloorLabel)
         {
             // if (DEBUG) {
@@ -508,7 +508,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     // Used only by assert
     private bool PrefixMatches(BytesRef target)
     {
-        for (int bytePos = 0; bytePos < prefix; bytePos++)
+        for (int bytePos = 0; bytePos < prefixLength; bytePos++)
         {
             if (target.bytes[target.offset + bytePos] != ste.term.ByteAt(bytePos))
             {
@@ -575,7 +575,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     }
 
     private int startBytePos;
-    private int suffix;
+    private int suffixLength;
     private long subCode;
     // Target's prefix matches this block's prefix; we
     // scan the entries check if the suffix matches.
@@ -598,74 +598,34 @@ internal sealed class OrdsSegmentTermsEnumFrame
         if (!(PrefixMatches(target)))
             Debug.Fail("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
-        // nextTerm: while(nextEnt < entCount) {
-        nextTerm:
-            while (true)
+        do
+        {
+            nextEnt++;
+            termOrd++;
+            suffixLength = suffixesReader.ReadVInt();
+            startBytePos = suffixesReader.GetPosition();
+            suffixesReader.SkipBytes(suffixLength);
+            // Compare suffix and target.
+            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            if (cmp < 0)
             {
-                nextEnt++;
-                termOrd++;
-                suffix = suffixesReader.ReadVInt();
-                int termLen = prefix + suffix;
-                startBytePos = suffixesReader.GetPosition();
-                suffixesReader.SkipBytes(suffix);
-                int targetLimit = target.offset + (target.length < termLen ? target.length : termLen);
-                int targetPos = target.offset + prefix;
-                // Loop over bytes in the suffix, comparing to
-                // the target
-                int bytePos = startBytePos;
-                while (true)
-                {
-                    int cmp;
-                    bool stop;
-                    if (targetPos < targetLimit)
-                    {
-                        cmp = (suffixBytes[bytePos++] & 0xFF) - (target.bytes[targetPos++] & 0xFF);
-                        stop = false;
-                    }
-                    else
-                    {
-                        if (!(targetPos == targetLimit))
-                            Debug.Fail("targetPos==targetLimit");
-                        cmp = termLen - target.length;
-                        stop = true;
-                    }
-
-                    if (cmp < 0)
-                    {
-                        if (nextEnt == entCount)
-                        {
-                            if (exactOnly)
-                            {
-                                FillTerm();
-                            }
-
-                            // We are done scanning this block
-                            break;
-                        }
-                        else
-                        {
-                            continue;
-                        }
-                    }
-                    else if (cmp > 0)
-                    {
-                        // Done!  Current entry is after target --
-                        // return NOT_FOUND:
-                        FillTerm();
-                        // if (DEBUG) System.out.println("        not found");
-                        return SeekStatus.NOT_FOUND;
-                    }
-                    else if (stop)
-                    {
-                        if (!(ste.termExists))
-                            Debug.Fail("ste.termExists");
-                        FillTerm();
-                        // if (DEBUG) System.out.println("        found!");
-                        return SeekStatus.FOUND;
-                    }
-                }
             }
-
+            else if (cmp > 0)
+            {
+                // Done!  Current entry is after target --
+                // return NOT_FOUND:
+                FillTerm();
+                // if (DEBUG) System.out.println("        not found");
+                return SeekStatus.NOT_FOUND;
+            }
+            else
+            {
+                FillTerm();
+                // if (DEBUG) System.out.println("        found!");
+                return SeekStatus.FOUND;
+            }
+        }
+        while (nextEnt < entCount);
         // It is possible (and OK) that terms index pointed us
         // at this block, but, we scanned the entire block and
         // did not find the term to position to.  This happens
@@ -707,104 +667,66 @@ internal sealed class OrdsSegmentTermsEnumFrame
         if (!(PrefixMatches(target)))
             Debug.Fail("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
-        // nextTerm: while(nextEnt < entCount) {
-        nextTerm:
-            while (true)
+        while (nextEnt < entCount)
+        {
+            nextEnt++;
+            int code = suffixesReader.ReadVInt();
+            suffixLength = code >>> 1;
+            ste.termExists = (code & 1) == 0;
+            startBytePos = suffixesReader.GetPosition();
+            suffixesReader.SkipBytes(suffixLength);
+            // Must save ord before we skip over a sub-block in case we push, below:
+            long prevTermOrd = termOrd;
+            if (ste.termExists)
             {
-                nextEnt++;
-                int code = suffixesReader.ReadVInt();
-                suffix = code >>> 1;
-                ste.termExists = (code & 1) == 0;
-                int termLen = prefix + suffix;
-                startBytePos = suffixesReader.GetPosition();
-                suffixesReader.SkipBytes(suffix);
-                // Must save ord before we skip over a sub-block in case we push, below:
-                long prevTermOrd = termOrd;
-                if (ste.termExists)
-                {
-                    state.termBlockOrd++;
-                    termOrd++;
-                    subCode = 0;
-                }
-                else
-                {
-                    subCode = suffixesReader.ReadVLong();
-                    termOrd += suffixesReader.ReadVLong();
-                    lastSubFP = fp - subCode;
-                }
-
-                int targetLimit = target.offset + (target.length < termLen ? target.length : termLen);
-                int targetPos = target.offset + prefix;
-                // Loop over bytes in the suffix, comparing to
-                // the target
-                int bytePos = startBytePos;
-                while (true)
-                {
-                    int cmp;
-                    bool stop;
-                    if (targetPos < targetLimit)
-                    {
-                        cmp = (suffixBytes[bytePos++] & 0xFF) - (target.bytes[targetPos++] & 0xFF);
-                        stop = false;
-                    }
-                    else
-                    {
-                        if (!(targetPos == targetLimit))
-                            Debug.Fail("targetPos==targetLimit");
-                        cmp = termLen - target.length;
-                        stop = true;
-                    }
-
-                    if (cmp < 0)
-                    {
-                        if (nextEnt == entCount)
-                        {
-                            if (exactOnly)
-                            {
-                                FillTerm(); // termExists = true;
-                            }
-
-                            // We are done scanning this block
-                            break;
-                        }
-                        else
-                        {
-                            continue;
-                        }
-                    }
-                    else if (cmp > 0)
-                    {
-                        // Done!  Current entry is after target --
-                        // return NOT_FOUND:
-                        FillTerm();
-                        if (!exactOnly && !ste.termExists)
-                        {
-                            // We are on a sub-block, and caller wants
-                            // us to position to the next term after
-                            // the target, so we must recurse into the
-                            // sub-frame(s):
-                            ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, termLen, prevTermOrd);
-                            ste.currentFrame.LoadBlock();
-                            while (ste.currentFrame.Next())
-                            {
-                                ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, ste.term.Length(), prevTermOrd);
-                                ste.currentFrame.LoadBlock();
-                            }
-                        }
-
-                        // if (DEBUG) System.out.println("        not found");
-                        return SeekStatus.NOT_FOUND;
-                    }
-                    else if (stop)
-                    {
-                        if (!(ste.termExists))
-                            Debug.Fail("ste.termExists");
-                        FillTerm();
-                        // if (DEBUG) System.out.println("        found!");
-                        return SeekStatus.FOUND;
-                    }
-                }
+                state.termBlockOrd++;
+                termOrd++;
+                subCode = 0;
             }
+            else
+            {
+                subCode = suffixesReader.ReadVLong();
+                termOrd += suffixesReader.ReadVLong();
+                lastSubFP = fp - subCode;
+            }
+
+            // Compare suffix and target.
+            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            if (cmp < 0)
+            {
+            }
+            else if (cmp > 0)
+            {
+                // Done!  Current entry is after target --
+                // return NOT_FOUND:
+                FillTerm();
+                if (!exactOnly && !ste.termExists)
+                {
+                    // We are on a sub-block, and caller wants
+                    // us to position to the next term after
+                    // the target, so we must recurse into the
+                    // sub-frame(s):
+                    ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, prefixLength + suffixLength, prevTermOrd);
+                    ste.currentFrame.LoadBlock();
+                    while (ste.currentFrame.Next())
+                    {
+                        ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, ste.term.Length(), prevTermOrd);
+                        ste.currentFrame.LoadBlock();
+                    }
+                }
+
+                // if (DEBUG) System.out.println("        not found");
+                return SeekStatus.NOT_FOUND;
+            }
+            else
+            {
+                if (!(ste.termExists))
+                    Debug.Fail("ste.termExists");
+                FillTerm();
+                // if (DEBUG) System.out.println("        found!");
+                return SeekStatus.FOUND;
+            }
+        }
 
         // It is possible (and OK) that terms index pointed us
         // at this block, but, we scanned the entire block and
@@ -829,9 +751,9 @@ internal sealed class OrdsSegmentTermsEnumFrame
 
     private void FillTerm()
     {
-        int termLength = prefix + suffix;
-        ste.term.SetLength(prefix + suffix);
+        int termLength = prefixLength + suffixLength;
+        ste.term.SetLength(prefixLength + suffixLength);
         ste.term.Grow(termLength);
-        Array.Copy(suffixBytes, startBytePos, ste.term.Bytes(), prefix, suffix);
+        Array.Copy(suffixBytes, startBytePos, ste.term.Bytes(), prefixLength, suffixLength);
     }
 }

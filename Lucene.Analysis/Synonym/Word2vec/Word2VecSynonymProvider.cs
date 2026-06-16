@@ -44,14 +44,14 @@ public class Word2VecSynonymProvider
         this.hnswGraph = builder.Build(word2VecModel.Count);
     }
 
-    public virtual IList<TermAndBoost> GetSynonyms(BytesRef term, int maxSynonymsPerTerm, float minAcceptedSimilarity)
+    public virtual Collection<TermAndBoost> GetSynonyms(BytesRef term, int maxSynonymsPerTerm, float minAcceptedSimilarity)
     {
         if (term == null)
         {
             throw new ArgumentException("Term must not be null");
         }
 
-        LinkedList<TermAndBoost> result = new LinkedList();
+        Deque<TermAndBoost> result = new ArrayDeque();
         float[] query = word2VecModel.VectorValue(term);
         if (query != null)
         {

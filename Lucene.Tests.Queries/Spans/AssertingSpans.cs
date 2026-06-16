@@ -288,12 +288,10 @@ internal class AssertingSpans : Spans
         private readonly AssertingSpans pclass;
     }
 
-    internal class AssertingDISI : DocIdSetIterator
+    internal class AssertingDISI : FilterDocIdSetIterator
     {
-        internal readonly DocIdSetIterator @in;
-        internal AssertingDISI(DocIdSetIterator @in)
+        internal AssertingDISI(DocIdSetIterator @in) : base(@in)
         {
-            this.@in = @in;
         }
 
         public override int DocID()
@@ -343,11 +341,6 @@ internal class AssertingSpans : Spans
 
             this.pclass.doc = advanced;
             return DocID();
-        }
-
-        public override long Cost()
-        {
-            return @in.Cost();
         }
 
         private readonly AssertingSpans pclass;

@@ -36,24 +36,14 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     public SimpleTextStoredFieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
     {
         this.fieldInfos = fn;
-        bool success = false;
         try
         {
             @in = directory.OpenInput(IndexFileNames.SegmentFileName(si.name, "", SimpleTextStoredFieldsWriter.FIELDS_EXTENSION), context);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                try
-                {
-                    Dispose();
-                }
-                catch (Exception t)
-                {
-                } // ensure we throw our original exception
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
 
         ReadIndex(si.MaxDoc());

@@ -1,4 +1,4 @@
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using J2N;
@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Internal.Vectorization;
 public class TestPostingDecodingUtil : LuceneTestCase
 {
-    public virtual void TestDuelSplitLongs()
+    public virtual void TestDuelSplitInts()
     {
         int iterations = AtLeast(100);
         using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir()))
@@ -42,18 +42,18 @@ public class TestPostingDecodingUtil : LuceneTestCase
             VectorizationProvider vectorizationProvider = VectorizationProvider.Lookup(true);
             using (IndexInput @in = dir.OpenInput("tests.bin", IOContext.DEFAULT))
             {
-                long[] expectedB = new long[ForUtil.BLOCK_SIZE];
-                long[] expectedC = new long[ForUtil.BLOCK_SIZE];
-                long[] actualB = new long[ForUtil.BLOCK_SIZE];
-                long[] actualC = new long[ForUtil.BLOCK_SIZE];
+                int[] expectedB = new int[ForUtil.BLOCK_SIZE];
+                int[] expectedC = new int[ForUtil.BLOCK_SIZE];
+                int[] actualB = new int[ForUtil.BLOCK_SIZE];
+                int[] actualC = new int[ForUtil.BLOCK_SIZE];
                 for (int iter = 0; iter < iterations; ++iter)
                 {
                     // Initialize arrays with random content.
                     for (int i = 0; i < expectedB.Length; ++i)
                     {
-                        expectedB[i] = Random().NextLong();
+                        expectedB[i] = Random().NextInt();
                         actualB[i] = expectedB[i];
-                        expectedC[i] = Random().NextLong();
+                        expectedC[i] = Random().NextInt();
                         actualC[i] = expectedC[i];
                     }
 
@@ -61,9 +61,9 @@ public class TestPostingDecodingUtil : LuceneTestCase
                     int dec = TestUtil.NextInt(Random(), 1, bShift);
                     int numIters = (bShift + dec - 1) / dec;
                     int count = TestUtil.NextInt(Random(), 1, 64 / numIters);
-                    long bMask = Random().NextLong();
+                    int bMask = Random().NextInt();
                     int cIndex = Random().NextInt(64);
-                    long cMask = Random().NextLong();
+                    int cMask = Random().NextInt();
                     long startFP = Random().NextInt(4);
                     // Work on a slice that has just the right number of bytes to make the test fail with an
                     // index-out-of-bounds in case the implementation reads more than the allowed number of
@@ -72,10 +72,10 @@ public class TestPostingDecodingUtil : LuceneTestCase
                     PostingDecodingUtil defaultUtil = new PostingDecodingUtil(slice);
                     PostingDecodingUtil optimizedUtil = vectorizationProvider.NewPostingDecodingUtil(slice);
                     slice.Seek(startFP);
-                    defaultUtil.SplitLongs(count, expectedB, bShift, dec, bMask, expectedC, cIndex, cMask);
+                    defaultUtil.SplitInts(count, expectedB, bShift, dec, bMask, expectedC, cIndex, cMask);
                     long expectedEndFP = slice.GetFilePointer();
                     slice.Seek(startFP);
-                    optimizedUtil.SplitLongs(count, actualB, bShift, dec, bMask, actualC, cIndex, cMask);
+                    optimizedUtil.SplitInts(count, actualB, bShift, dec, bMask, actualC, cIndex, cMask);
                     AssertEquals(expectedEndFP, slice.GetFilePointer());
                     AssertArrayEquals(expectedB, actualB);
                     AssertArrayEquals(expectedC, actualC);

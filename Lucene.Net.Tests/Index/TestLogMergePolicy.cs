@@ -49,9 +49,16 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
     protected override void AssertMerge(MergePolicy policy, Lucene.Index.MergePolicy.MergeSpecification merge)
     {
         LogMergePolicy lmp = (LogMergePolicy)(policy);
+        MergeContext mockMergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
         foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in merge.merges)
         {
-            AssertTrue(oneMerge.segments.Count <= lmp.GetMergeFactor());
+            long mergeSize = 0;
+            foreach (SegmentCommitInfo info in oneMerge.segments)
+            {
+                mergeSize += lmp.Size(info, mockMergeContext);
+            }
+
+            AssertTrue("mergeSize: " + mergeSize + " minMergeSize: " + lmp.minMergeSize + " segmentsCount: " + oneMerge.segments.Count + " mergeFactor: " + lmp.GetMergeFactor(), mergeSize <= lmp.minMergeSize || oneMerge.segments.Count <= lmp.GetMergeFactor());
         }
     }
 

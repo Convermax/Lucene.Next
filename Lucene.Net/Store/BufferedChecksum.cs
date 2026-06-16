@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -71,6 +72,57 @@ public class BufferedChecksum : Checksum
 
             Array.Copy(b, off, buffer, upto, len);
             upto += len;
+        }
+    }
+
+    internal virtual void UpdateShort(short val)
+    {
+        if (upto + sizeof(short) > buffer.Length)
+            Flush();
+        BitUtil.VH_LE_SHORT.Set(buffer, upto, val);
+        upto += sizeof(short);
+    }
+
+    internal virtual void UpdateInt(int val)
+    {
+        if (upto + sizeof(int) > buffer.Length)
+            Flush();
+        BitUtil.VH_LE_INT.Set(buffer, upto, val);
+        upto += sizeof(int);
+    }
+
+    internal virtual void UpdateLong(long val)
+    {
+        if (upto + sizeof(long)  > buffer.Length)
+            Flush();
+        BitUtil.VH_LE_LONG.Set(buffer, upto, val);
+        upto += sizeof(long) ;
+    }
+
+    internal virtual void UpdateLongs(long[] vals, int offset, int len)
+    {
+        if (upto > 0)
+        {
+            int remainingCapacityInLong = Math.Min((buffer.Length - upto) / sizeof(long) , len);
+            for (int i = 0; i < remainingCapacityInLong; i++, offset++, len--)
+            {
+                UpdateLong(vals[offset]);
+            }
+
+            if (0 == len)
+                return;
+        }
+
+        LongBuffer b = ByteBuffer.Wrap(buffer).Order(ByteOrder.LittleEndian).AsLongBuffer();
+        int capacityInLong = buffer.Length / sizeof(long) ;
+        while (len > 0)
+        {
+            Flush();
+            int l = Math.Min(capacityInLong, len);
+            b.Put(0, vals, offset, l);
+            upto += l * sizeof(long) ;
+            offset += l;
+            len -= l;
         }
     }
 

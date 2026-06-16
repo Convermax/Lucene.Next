@@ -503,12 +503,11 @@ public sealed class LongBitSet : Accountable
             return true;
         }
 
-        if (!(o is LongBitSet))
+        if (!(o is LongBitSet other))
         {
             return false;
         }
 
-        LongBitSet other = (LongBitSet)(o);
         if (numBits != other.numBits)
         {
             return false;

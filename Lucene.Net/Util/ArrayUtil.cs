@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class ArrayUtil
 {
+    private static readonly string PARSING_EXCEPTION_MESSAGE = "Unable to parse";
     /// <summary>
     /// Maximum length for an array (int.MaxValue - RamUsageEstimator.NUM_BYTES_ARRAY_HEADER).
     /// </summary>
@@ -96,32 +97,29 @@ public sealed class ArrayUtil
             int digit = Character.Digit(chars[i + offset], radix);
             if (digit == -1)
             {
-                throw new NumberFormatException("Unable to parse");
+                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
             }
 
             if (max > result)
             {
-                throw new NumberFormatException("Unable to parse");
+                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
             }
 
             int next = result * radix - digit;
             if (next > result)
             {
-                throw new NumberFormatException("Unable to parse");
+                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
             }
 
             result = next;
         }
 
-        /*while (offset < len) {
-         
-         }*/
         if (!negative)
         {
             result = -result;
             if (result < 0)
             {
-                throw new NumberFormatException("Unable to parse");
+                throw new NumberFormatException(PARSING_EXCEPTION_MESSAGE);
             }
         }
 
@@ -380,6 +378,28 @@ public sealed class ArrayUtil
         }
 
         int potentialLength = Oversize(minLength, sizeof(int));
+        return GrowExact(array, Math.Min(maxLength, potentialLength));
+    }
+
+    /// <summary>
+    /// Returns an array whose size is at least {@code minLength} but not over {@code maxLength},
+    /// growing exponentially if it needs to grow.
+    /// </summary>
+    public static float[] GrowInRange(float[] array, int minLength, int maxLength)
+    {
+        if (!(minLength >= 0))
+            Debug.Fail("minLength must be positive (got " + minLength + "): likely integer overflow?");
+        if (minLength > maxLength)
+        {
+            throw new ArgumentException("requested minimum array length " + minLength + " is larger than requested maximum array length " + maxLength);
+        }
+
+        if (array.Length >= minLength)
+        {
+            return array;
+        }
+
+        int potentialLength = Oversize(minLength, sizeof(float));
         return GrowExact(array, Math.Min(maxLength, potentialLength));
     }
 
@@ -674,7 +694,7 @@ public sealed class ArrayUtil
     }
 
     /// <summary>
-    /// Reorganize {@code arr[from:to[} so that the element at offset k is at the same position as if
+    /// Reorganize {@code arr[from:to]} so that the element at offset k is at the same position as if
     /// {@code arr[from:to]} was sorted, and all elements on its left are less than or equal to it, and
     /// all elements on its right are greater than or equal to it.
     /// 

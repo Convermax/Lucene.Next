@@ -95,9 +95,9 @@ public class QueryTreeBuilder : QueryBuilder
     private QueryBuilder GetBuilder(QueryNode node)
     {
         QueryBuilder builder = null;
-        if (this.fieldNameBuilders != null && node is FieldableNode)
+        if (this.fieldNameBuilders != null && node is FieldableNode fieldableNode)
         {
-            CharSequence field = ((FieldableNode)(node)).GetField();
+            CharSequence field = fieldableNode.GetField();
             if (field != null)
             {
                 field = field.ToString();

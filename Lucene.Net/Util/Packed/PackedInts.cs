@@ -857,6 +857,35 @@ public class PackedInts
     }
 
     /// <summary>
+    /// Returns how many bits are required to hold values up to and including maxValue NOTE: This
+    /// method returns at least 1.
+    /// </summary>
+    /// <param name = "maxValue">the maximum int value that should be representable.</param>
+    /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
+    /// <remarks>@lucene.internal</remarks>
+    public static int BitsRequired(int maxValue)
+    {
+        if (maxValue < 0)
+        {
+            throw new ArgumentException("maxValue must be non-negative (got: " + maxValue + ")");
+        }
+
+        return UnsignedBitsRequired(maxValue);
+    }
+
+    /// <summary>
+    /// Returns how many bits are required to store <code>bits</code>, interpreted as an unsigned
+    /// value. NOTE: This method returns at least 1.
+    /// </summary>
+    /// <param name = "bits">the int value to be stored, interpreted as unsigned.</param>
+    /// <returns>the amount of bits needed to represent the unsigned value.</returns>
+    /// <remarks>@lucene.internal</remarks>
+    public static int UnsignedBitsRequired(int bits)
+    {
+        return Math.Max(1, 32 - Integer.NumberOfLeadingZeros(bits));
+    }
+
+    /// <summary>
     /// Calculates the maximum unsigned long that can be expressed with the given number of bits.
     /// </summary>
     /// <param name = "bitsPerValue">the number of bits available for any given value.</param>

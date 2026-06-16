@@ -77,6 +77,27 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
         return value;
     }
 
+    public override void Prefetch(int[] ordsToPrefetch, int numOrds)
+    {
+        if (ordsToPrefetch == null)
+        {
+            return;
+        }
+
+        int finalNumOrds = Math.Min(numOrds, ordsToPrefetch.Length);
+        if (finalNumOrds <= 1)
+        {
+            return;
+        }
+
+        // 1. calculate offset and prefetch immediately
+        for (int i = 0; i < finalNumOrds; i++)
+        {
+            long offset = (long)(ordsToPrefetch[i]) * byteSize;
+            slice.Prefetch(offset, byteSize);
+        }
+    }
+
     public static OffHeapFloatVectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, FlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)
     {
         if (configuration.docsWithFieldOffset == -2 || vectorEncoding != VectorEncoding.FLOAT32)
@@ -144,6 +165,11 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
             public DocIdSetIterator GetEnumerator()
             {
                 return iterator;
+            }
+
+            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            {
+                return Bulk.FromRandomScorerDense(randomVectorScorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer randomVectorScorer;
@@ -236,6 +262,11 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
             public DocIdSetIterator GetEnumerator()
             {
                 return iterator;
+            }
+
+            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            {
+                return Bulk.FromRandomScorerSparse(randomVectorScorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer randomVectorScorer;

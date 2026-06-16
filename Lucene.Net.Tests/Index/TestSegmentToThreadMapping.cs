@@ -122,11 +122,11 @@ public class TestSegmentToThreadMapping : LuceneTestCase
             return null;
         }
 
-        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
-        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
@@ -392,7 +392,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         w.Commit();
         IndexReader r = w.GetReader();
         w.Dispose();
-        IndexSearcher s = new IndexSearcher(r, ((command) =>
+        IndexSearcher s = new IndexSearcher(r, ((_) =>
         {
         }));
         IndexSearcher.LeafSlice[] slices = s.GetSlices();
@@ -422,7 +422,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         w.Commit();
         IndexReader r = w.GetReader();
         w.Dispose();
-        IndexSearcher s = new AnonymousIndexSearcher(r, ((command) =>
+        IndexSearcher s = new AnonymousIndexSearcher(r, ((_) =>
         {
         }));
         IndexSearcher.LeafSlice[] slices = s.GetSlices();

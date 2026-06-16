@@ -36,7 +36,6 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
         return new RecyclingByteBlockAllocator(Random().NextInt(97), Counter.NewCounter());
     }
 
-    [Test]
     public virtual void TestAllocate()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
@@ -58,7 +57,6 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestAllocateAndRecycle()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
@@ -80,7 +78,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
                 AssertEquals(size * (allocated.Count + allocator.NumBufferedBlocks()), allocator.BytesUsed());
             }
 
-            byte[][] array = allocated.ToArray(new byte[0][]);
+            byte[][] array = allocated.ToArray<byte[][]>();
             int begin = Random().NextInt(array.Length);
             int end = begin + Random().NextInt(array.Length - begin);
             IList<byte[]> selected = new List();
@@ -99,7 +97,6 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestAllocateAndFree()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
@@ -123,7 +120,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
                 AssertEquals(size * (allocated.Count + allocator.NumBufferedBlocks()), allocator.BytesUsed());
             }
 
-            byte[][] array = allocated.ToArray(new byte[0][]);
+            byte[][] array = allocated.ToArray<byte[][]>();
             int begin = Random().NextInt(array.Length);
             int end = begin + Random().NextInt(array.Length - begin);
             for (int j = begin; j < end; j++)

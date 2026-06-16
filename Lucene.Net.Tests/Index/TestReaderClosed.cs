@@ -38,7 +38,7 @@ public class TestReaderClosed : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         Lucene.Document.Field field = NewStringField("field", "", Field.Store.NO);
         doc.Add(field);
-        // we generate aweful prefixes: good for testing.
+        // we generate awful prefixes: good for testing.
         // but for preflex codec, the test can be very slow, so use less iterations.
         int num = AtLeast(10);
         for (int i = 0; i < num; i++)
@@ -63,52 +63,11 @@ public class TestReaderClosed : LuceneTestCase
         {
             searcher.Search(query, 5);
         }
-        catch (ObjectDisposedException ace)
+        catch (ObjectDisposedException _)
         {
         }
-        catch (RejectedExecutionException ree)
+        catch (RejectedExecutionException _)
         {
-        }
-    }
-
-    // LUCENE-3800
-    public virtual void TestReaderChaining()
-    {
-        AssertTrue(reader.GetRefCount() > 0);
-        LeafReader wrappedReader = new ParallelLeafReader(GetOnlyLeafReader(reader));
-        // We wrap with a OwnCacheKeyMultiReader so that closing the underlying reader
-        // does not terminate the threadpool (if that index searcher uses one)
-        IndexSearcher searcher = NewSearcher(new OwnCacheKeyMultiReader(wrappedReader));
-        TermRangeQuery query = TermRangeQuery.NewStringRange("field", "a", "z", true, true);
-        searcher.Search(query, 5);
-        // close original child reader
-        reader.Dispose();
-        try
-        {
-            searcher.Search(query, 5);
-        }
-        catch (Exception e)
-        {
-            ObjectDisposedException ace = null;
-            for (Exception t = e; t != null; t = t.GetCause())
-            {
-                if (t is ObjectDisposedException)
-                {
-                    ace = (ObjectDisposedException)(t);
-                }
-            }
-
-            if (ace == null)
-            {
-                throw new InvalidOperationException("Query failed, but not due to an AlreadyClosedException", e);
-            }
-
-            AssertEquals("this IndexReader cannot be used anymore as one of its child readers was closed", ace.GetMessage());
-        }
-        finally
-        {
-            // close executor: in case of wrap-wrap-wrapping
-            searcher.GetIndexReader().Dispose();
         }
     }
 

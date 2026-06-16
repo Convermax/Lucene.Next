@@ -42,7 +42,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         this.blocks = buffers.ToArray<ByteBuffer[]>();
         for (int i = 0; i < blocks.Length; ++i)
         {
-            blocks[i] = blocks[i].AsReadOnlyBuffer().Order(ByteOrder.LITTLE_ENDIAN);
+            blocks[i] = blocks[i].AsReadOnlyBuffer().Order(ByteOrder.LittleEndian);
         }
 
         // pre-allocate these arrays and create the view buffers lazily
@@ -246,18 +246,6 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             return base.ReadLong();
         }
-    }
-
-    public override void ReadGroupVInt(long[] dst, int offset)
-    {
-        ByteBuffer block = blocks[BlockIndex(pos)];
-        int blockOffset = BlockOffset(pos);
-        // We MUST save the return value to local variable, could not use pos += readGroupVInt(...).
-        // because `pos +=` in java will move current value(not address) of pos to register first,
-        // then call the function, but we will update pos value in function via readByte(), then
-        // `pos +=` will use an old pos value plus return value, thereby missing 1 byte.
-        int len = GroupVIntUtil.ReadGroupVInt(this, block.Limit() - blockOffset, ((p) => block.GetInt((int)(p))), blockOffset, dst, offset);
-        pos += len;
     }
 
     public long Length()
@@ -483,7 +471,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             ByteBuffer dup = blocks[bufferIndex].Duplicate();
             dup.Position(alignment);
-            floatBuffers[floatBufferIndex] = dup.Order(ByteOrder.LITTLE_ENDIAN).AsFloatBuffer();
+            floatBuffers[floatBufferIndex] = dup.Order(ByteOrder.LittleEndian).AsFloatBuffer();
         }
 
         return floatBuffers[floatBufferIndex];
@@ -499,7 +487,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             ByteBuffer dup = blocks[bufferIndex].Duplicate();
             dup.Position(alignment);
-            longBuffers[longBufferIndex] = dup.Order(ByteOrder.LITTLE_ENDIAN).AsLongBuffer();
+            longBuffers[longBufferIndex] = dup.Order(ByteOrder.LittleEndian).AsLongBuffer();
         }
 
         return longBuffers[longBufferIndex];
@@ -533,12 +521,12 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
 
     public ByteBuffersDataInput Slice(long offset, long length)
     {
-        if (offset < 0 || length < 0 || offset + length > this.length)
+        if ((length | offset) < 0 || length > this.length - offset)
         {
             throw new ArgumentException(String.Format(Locale.ROOT, "slice(offset=%s, length=%s) is out of bounds: %s", offset, length, this));
         }
 
-        return new ByteBuffersDataInput(SliceBufferList(Arrays.AsList(this.blocks), offset, length));
+        return new ByteBuffersDataInput(SliceBufferList(DummyArrays.AsList(this.blocks), offset, length));
     }
 
     public override string ToString()
@@ -614,7 +602,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         EnsureAssumptions(buffers);
         if (buffers.Count == 1)
         {
-            ByteBuffer cloned = buffers[0].AsReadOnlyBuffer().Order(ByteOrder.LITTLE_ENDIAN);
+            ByteBuffer cloned = buffers[0].AsReadOnlyBuffer().Order(ByteOrder.LittleEndian);
             cloned.Position(Math.ToIntExact(cloned.Position() + offset));
             cloned.Limit(Math.ToIntExact(cloned.Position() + length));
             return DummyArrays.AsList(cloned);
@@ -627,10 +615,10 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             int blockBits = Integer.NumberOfTrailingZeros(blockBytes);
             long blockMask = (1L << blockBits) - 1;
             int endOffset = Math.ToIntExact(absEnd & blockMask);
-            List<ByteBuffer> cloned = buffers.SubList(Math.ToIntExact(absStart / blockBytes), Math.ToIntExact(absEnd / blockBytes + (endOffset == 0 ? 0 : 1))).Stream().Map(((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LITTLE_ENDIAN))).Collect(Collectors.ToCollection(List.New()));
+            List<ByteBuffer> cloned = buffers.SubList(Math.ToIntExact(absStart / blockBytes), Math.ToIntExact(absEnd / blockBytes + (endOffset == 0 ? 0 : 1))).Stream().Map(((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LittleEndian))).Collect(Collectors.ToCollection(List.New()));
             if (endOffset == 0)
             {
-                cloned.Add(ByteBuffer.Allocate(0).Order(ByteOrder.LITTLE_ENDIAN));
+                cloned.Add(ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian));
             }
 
             cloned[0].Position(Math.ToIntExact(absStart & blockMask));

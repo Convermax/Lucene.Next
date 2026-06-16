@@ -47,9 +47,8 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
             {
                 return true;
             }
-            else if (other is Pair)
+            else if (other is Pair pair)
             {
-                Pair pair = (Pair)(other);
                 return output1.Equals(pair.output1) && output2.Equals(pair.output2);
             }
             else
@@ -201,7 +200,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         return "PairOutputs<" + outputs1 + "," + outputs2 + ">";
     }
 
-    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new Pair<object, object>(null, null));
+    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new Pair(null, null));
     public virtual long RamBytesUsed(Pair<A, B> output)
     {
         long ramBytesUsed = BASE_NUM_BYTES;
@@ -218,22 +217,12 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         return ramBytesUsed;
     }
 
-    public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Subtract(Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Lucene.Util.Fst.PairOutputs.Pair<A, B> inc)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override long RamBytesUsed(Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
-    {
-        throw new NotImplementedException();
-    }
-
     public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Common(Lucene.Util.Fst.PairOutputs.Pair<A, B> output1, Lucene.Util.Fst.PairOutputs.Pair<A, B> output2)
     {
         throw new NotImplementedException();
     }
 
-    public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    public override void Write(Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Lucene.Store.DataOutput @out)
     {
         throw new NotImplementedException();
     }
@@ -243,7 +232,17 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         throw new NotImplementedException();
     }
 
-    public override void Write(Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Lucene.Store.DataOutput @out)
+    public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Subtract(Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Lucene.Util.Fst.PairOutputs.Pair<A, B> inc)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override long RamBytesUsed(Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
     {
         throw new NotImplementedException();
     }

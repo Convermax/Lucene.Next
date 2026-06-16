@@ -41,7 +41,7 @@ public class TestMergePolicy : LuceneTestCase
                 {
                     foreach (MergePolicy.OneMerge m in ms.merges)
                     {
-                        m.Dispose(true, false, ((mr) =>
+                        m.Dispose(true, false, ((_) =>
                         {
                         }));
                     }
@@ -76,7 +76,7 @@ public class TestMergePolicy : LuceneTestCase
             {
                 try
                 {
-                    ms.merges[0].Dispose(true, false, ((mr) =>
+                    ms.merges[0].Dispose(true, false, ((_) =>
                     {
                     }));
                 }
@@ -111,7 +111,7 @@ public class TestMergePolicy : LuceneTestCase
                 {
                     try
                     {
-                        ms.merges[i.GetAndIncrement()].Dispose(true, false, ((mr) =>
+                        ms.merges[i.GetAndIncrement()].Dispose(true, false, ((_) =>
                         {
                         }));
                         Thread.Sleep(1);
@@ -150,10 +150,10 @@ public class TestMergePolicy : LuceneTestCase
         {
             MergePolicy.MergeSpecification spec = CreateRandomMergeSpecification(dir, 1);
             MergePolicy.OneMerge oneMerge = spec.merges[0];
-            oneMerge.Dispose(true, false, ((mr) =>
+            oneMerge.Dispose(true, false, ((_) =>
             {
             }));
-            ExpectThrows(typeof(InvalidOperationException), (() => oneMerge.Dispose(false, false, ((mr) =>
+            ExpectThrows(typeof(InvalidOperationException), (() => oneMerge.Dispose(false, false, ((_) =>
             {
             }))));
         }
@@ -181,7 +181,7 @@ public class TestMergePolicy : LuceneTestCase
         for (int ii = 0; ii < numMerges; ++ii)
         {
             Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(1000), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
-            IList<SegmentCommitInfo> segments = new LinkedList<SegmentCommitInfo>();
+            IList<SegmentCommitInfo> segments = new List();
             segments.Add(new SegmentCommitInfo(si, 0, 0, 0, 0, 0, StringHelper.RandomId()));
             ms.Add(new MergePolicy.OneMerge(segments));
         }

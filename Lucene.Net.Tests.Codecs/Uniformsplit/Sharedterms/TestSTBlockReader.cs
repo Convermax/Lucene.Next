@@ -186,7 +186,7 @@ public class TestSTBlockReader : LuceneTestCase
     private class MockSTBlockReader : STBlockReader
     {
         internal IList<MockSTBlockLine> lines;
-        internal MockSTBlockReader(IndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Lucene.Store.Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
+        internal MockSTBlockReader(IndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Lucene.Store.Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, this.pclass.IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
         {
             this.lines = lines;
         }
@@ -292,6 +292,8 @@ public class TestSTBlockReader : LuceneTestCase
         {
             return blockHeader = lineIndexInBlock >= lines.Count ? null : new MockBlockHeader(lines.Count);
         }
+
+        private readonly TestSTBlockReader pclass;
     }
 
     private class MockBlockHeader : BlockHeader

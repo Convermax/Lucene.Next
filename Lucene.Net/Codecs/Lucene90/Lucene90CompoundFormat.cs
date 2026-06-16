@@ -1,7 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Store;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -38,6 +37,8 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
     internal static readonly string ENTRY_CODEC = "Lucene90CompoundEntries";
     internal static readonly int VERSION_START = 0;
     internal static readonly int VERSION_CURRENT = VERSION_START;
+    // Align to LCM of all file alignments in code, which guarantees that they hold individually.
+    private static readonly int ALIGNMENT_BYTES = 64;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -45,9 +46,9 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
     {
     }
 
-    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
     {
-        return new Lucene90CompoundReader(dir, si, context);
+        return new Lucene90CompoundReader(dir, si);
     }
 
     public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
@@ -69,36 +70,24 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
     {
     }
 
-    private class SizedFileQueue : PriorityQueue<SizedFile>
-    {
-        internal SizedFileQueue(int maxSize) : base(maxSize)
-        {
-        }
-
-        protected override bool LessThan(SizedFile sf1, SizedFile sf2)
-        {
-            return sf1.length < sf2.length;
-        }
-    }
-
     private void WriteCompoundFile(Lucene.Store.IndexOutput entries, Lucene.Store.IndexOutput data, Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
     {
         // write number of files
         int numFiles = si.Files().Count;
         entries.WriteVInt(numFiles);
         // first put files in ascending size order so small files fit more likely into one page
-        SizedFileQueue pq = new SizedFileQueue(numFiles);
+        IList<SizedFile> files = new List(numFiles);
         foreach (string filename in si.Files())
         {
-            pq.Add(new SizedFile(filename, dir.FileLength(filename)));
+            files.Add(new SizedFile(filename, dir.FileLength(filename)));
         }
 
-        while (pq.Count() > 0)
+        files.Sort(Comparator.ComparingLong(SizedFile.Length()));
+        foreach (SizedFile sizedFile in files)
         {
-            SizedFile sizedFile = pq.Pop();
             string file = sizedFile.name;
             // align file start offset
-            long startOffset = data.AlignFilePointer(sizeof(long) );
+            long startOffset = data.AlignFilePointer(ALIGNMENT_BYTES);
             // write bytes for file
             using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(file))
             {

@@ -330,7 +330,7 @@ public class TestDirectoryReader : LuceneTestCase
     public virtual void TestBinaryFields()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        byte[] bin = new byte[]
+        byte[] bin1 = new byte[]
         {
             0,
             1,
@@ -342,6 +342,20 @@ public class TestDirectoryReader : LuceneTestCase
             7,
             8,
             9
+        };
+        byte[] bin2 = new byte[]
+        {
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            0
         };
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < 10; i++)
@@ -355,7 +369,8 @@ public class TestDirectoryReader : LuceneTestCase
         writer.Dispose();
         writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StoredField("bin1", bin));
+        doc.Add(new StoredField("bin1", bin1));
+        doc.Add(new StoredField("bin2", new StoredFieldDataInput(new ByteArrayDataInput(bin2))));
         doc.Add(new TextField("junk", "junk text", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -366,11 +381,23 @@ public class TestDirectoryReader : LuceneTestCase
         AssertEquals(1, fields.Length);
         IndexableField b1 = fields[0];
         AssertTrue(b1.BinaryValue() != null);
-        BytesRef bytesRef = b1.BinaryValue();
-        AssertEquals(bin.Length, bytesRef.length);
-        for (int i = 0; i < bin.Length; i++)
+        BytesRef bytesRef1 = b1.BinaryValue();
+        AssertEquals(bin1.Length, bytesRef1.length);
+        for (int i = 0; i < bin1.Length; i++)
         {
-            AssertEquals(bin[i], bytesRef.bytes[i + bytesRef.offset]);
+            AssertEquals(bin1[i], bytesRef1.bytes[i + bytesRef1.offset]);
+        }
+
+        fields = doc2.GetFields("bin2");
+        AssertNotNull(fields);
+        AssertEquals(1, fields.Length);
+        IndexableField b2 = fields[0];
+        AssertTrue(b2.BinaryValue() != null);
+        BytesRef bytesRef2 = b2.BinaryValue();
+        AssertEquals(bin2.Length, bytesRef2.length);
+        for (int i = 0; i < bin2.Length; i++)
+        {
+            AssertEquals(bin2[i], bytesRef2.bytes[i + bytesRef2.offset]);
         }
 
         reader.Dispose();
@@ -384,11 +411,22 @@ public class TestDirectoryReader : LuceneTestCase
         AssertEquals(1, fields.Length);
         b1 = fields[0];
         AssertTrue(b1.BinaryValue() != null);
-        bytesRef = b1.BinaryValue();
-        AssertEquals(bin.Length, bytesRef.length);
-        for (int i = 0; i < bin.Length; i++)
+        bytesRef1 = b1.BinaryValue();
+        AssertEquals(bin1.Length, bytesRef1.length);
+        for (int i = 0; i < bin1.Length; i++)
         {
-            AssertEquals(bin[i], bytesRef.bytes[i + bytesRef.offset]);
+            AssertEquals(bin1[i], bytesRef1.bytes[i + bytesRef1.offset]);
+        }
+
+        fields = doc2.GetFields("bin2");
+        AssertNotNull(fields);
+        AssertEquals(1, fields.Length);
+        b2 = fields[0];
+        bytesRef2 = b2.BinaryValue();
+        AssertEquals(bin2.Length, bytesRef2.length);
+        for (int i = 0; i < bin2.Length; i++)
+        {
+            AssertEquals(bin2[i], bytesRef2.bytes[i + bytesRef2.offset]);
         }
 
         reader.Dispose();
@@ -428,10 +466,10 @@ public class TestDirectoryReader : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(dirFile);
         // we will hit NoSuchFileException in MDW since we nuked it!
         dir.SetCheckIndexOnClose(false);
-        ExpectThrowsAnyOf(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
         IOUtils.Rm(dirFile);
         // Make sure we still get a CorruptIndexException (not NPE):
-        ExpectThrowsAnyOf(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }
 
@@ -595,7 +633,7 @@ public class TestDirectoryReader : LuceneTestCase
                 {
                     AssertTrue(tp2.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
                     AssertEquals("Different doc id in postinglist of term " + enum1.Term() + ".", tp1.DocID(), tp2.DocID());
-                    AssertEquals("Different term frequence in postinglist of term " + enum1.Term() + ".", tp1.Freq(), tp2.Freq());
+                    AssertEquals("Different term frequencies in postinglist of term " + enum1.Term() + ".", tp1.Freq(), tp2.Freq());
                     for (int i = 0; i < tp1.Freq(); i++)
                     {
                         AssertEquals("Different positions in postinglist of term " + enum1.Term() + ".", tp1.NextPosition(), tp2.NextPosition());
@@ -642,6 +680,49 @@ public class TestDirectoryReader : LuceneTestCase
         d.Dispose();
     }
 
+    public virtual void TestGetIndexCommitWithExecutorService()
+    {
+        Lucene.Store.Directory d = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReader"));
+        try
+        {
+            // set up writer
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
+            for (int i = 0; i < 27; i++)
+                AddDocumentWithFields(writer);
+            writer.Dispose();
+            SegmentInfos sis = SegmentInfos.ReadLatestCommit(d);
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(d);
+            IndexCommit c = r.GetIndexCommit();
+            AssertEquals(sis.GetSegmentsFileName(), c.GetSegmentsFileName());
+            AssertEquals(c, r.GetIndexCommit());
+            // Change the index
+            writer = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
+            for (int i = 0; i < 7; i++)
+                AddDocumentWithFields(writer);
+            writer.Dispose();
+            Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r, executorService);
+            AssertNotNull(r2);
+            AssertNotEquals(c, r2.GetIndexCommit());
+            AssertNotEquals(1, r2.GetIndexCommit().GetSegmentCount());
+            r2.Dispose();
+            writer = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            writer.ForceMerge(1);
+            writer.Dispose();
+            r2 = DirectoryReader.OpenIfChanged(r, executorService);
+            AssertNotNull(r2);
+            AssertNull(DirectoryReader.OpenIfChanged(r2, executorService));
+            AssertEquals(1, r2.GetIndexCommit().GetSegmentCount());
+            r.Dispose();
+            r2.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+            d.Dispose();
+        }
+    }
+
     internal static Lucene.Document.Document CreateDocument(string id)
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -661,6 +742,22 @@ public class TestDirectoryReader : LuceneTestCase
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
         ExpectThrows(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
+    }
+
+    public virtual void TestNoDirWithExecutor()
+    {
+        System.IO.DirectoryInfo tempDir = CreateTempDir("doesnotexist");
+        Lucene.Store.Directory dir = NewFSDirectory(tempDir);
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReader"));
+        try
+        {
+            ExpectThrows(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir, executorService)));
+        }
+        finally
+        {
+            dir.Dispose();
+            executorService.Shutdown();
+        }
     }
 
     // LUCENE-1509
@@ -879,7 +976,7 @@ public class TestDirectoryReader : LuceneTestCase
         writer.Commit();
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         int[] closeCount = new int[1];
-        IndexReader.ClosedListener listener = ((key) => closeCount[0]++);
+        IndexReader.ClosedListener listener = ((_) => closeCount[0]++);
         reader.GetReaderCacheHelper().AddClosedListener(listener);
         reader.Dispose();
         // Close the top reader, it's the only one that should be closed
@@ -1024,5 +1121,241 @@ public class TestDirectoryReader : LuceneTestCase
             ExpectThrows(typeof(ArgumentException), (() => DirectoryReader.Open(commit, -1, null)));
             DirectoryReader.Open(commit, Random().NextInt(Version.LATEST.major + 1), null).Dispose();
         }
+    }
+
+    public virtual void TestOpenWithExecutorService()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        CreateMultiSegmentIndex(dir, 5);
+        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        try
+        {
+            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir, executor);
+            AssertNotNull(reader);
+            AssertTrue(reader.NumDocs() > 0);
+            reader.Dispose();
+        }
+        finally
+        {
+            executor.Shutdown();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestOpenWithLeafSorterAndExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        CreateMultiSegmentIndex(dir, 3);
+        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        IComparer<LeafReader> sorter = ((r1, r2) => Integer.Compare(r1.NumDocs(), r2.NumDocs()));
+        try
+        {
+            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir, sorter, executor);
+            AssertNotNull(reader);
+            reader.Dispose();
+        }
+        finally
+        {
+            executor.Shutdown();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestOpenCommitWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        writer.AddDocument(doc);
+        writer.Commit();
+        writer.Dispose();
+        IndexCommit commit = DirectoryReader.ListCommits(dir)[0];
+        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        try
+        {
+            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(commit, executor);
+            AssertNotNull(reader);
+            AssertEquals(1, reader.NumDocs());
+            reader.Dispose();
+        }
+        finally
+        {
+            executor.Shutdown();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestOpenCommitWithMinVersionAndExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        CreateMultiSegmentIndex(dir, 3);
+        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        IComparer<LeafReader> sorter = ((r1, r2) => Integer.Compare(r1.NumDocs(), r2.NumDocs()));
+        try
+        {
+            using (Lucene.Index.DirectoryReader baseReader = DirectoryReader.Open(dir))
+            {
+                IndexCommit commit = baseReader.GetIndexCommit();
+                Lucene.Index.DirectoryReader reader = DirectoryReader.Open(commit, Version.MIN_SUPPORTED_MAJOR, sorter, executor);
+                AssertNotNull(reader);
+                AssertEquals(baseReader.NumDocs(), reader.NumDocs());
+                reader.Dispose();
+            }
+        }
+        finally
+        {
+            executor.Shutdown();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestNullExecutorService()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        CreateMultiSegmentIndex(dir, 3);
+        // Should work fine with null executor (fallback to sequential)
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir, (ExecutorService)(null));
+        AssertNotNull(reader);
+        AssertTrue(reader.NumDocs() > 0);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestExecutorServiceExceptionHandling()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        CreateMultiSegmentIndex(dir, 3);
+        // Test with shutdown executor
+        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        executor.Shutdown();
+        ExpectThrows(typeof(Exception), (() =>
+        {
+            DirectoryReader.Open(dir, executor);
+        }));
+        dir.Dispose();
+    }
+
+    public virtual void TestExecutorServicePartialFailure()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        CreateMultiSegmentIndex(dir, 3);
+        // Create an executor that fails on the second task but succeeds on others
+        ExecutorService executor = CreateExecutorServiceThatFailsOneTask();
+        try
+        {
+            ExpectThrows(typeof(Exception), (() =>
+            {
+                DirectoryReader.Open(dir, executor);
+            }));
+        }
+        finally
+        {
+            executor.Shutdown();
+            dir.Dispose();
+        }
+    }
+
+    private ExecutorService CreateExecutorServiceThatFailsOneTask()
+    {
+        return new AnonymousExecutorService();
+    }
+
+    private sealed class AnonymousExecutorService : ExecutorService
+    {
+        private int taskCount = 0;
+        private readonly ExecutorService @delegate = Executors.NewFixedThreadPool(2, new NamedThreadFactory("TestDirectoryReader"));
+        public Future<T> Submit<T>(Callable<T> task)
+        {
+            taskCount++;
+            if (taskCount == 2)
+            {
+                // Second task fails
+                CompletableFuture<T> future = new CompletableFuture();
+                future.CompleteExceptionally(new Exception(new System.IO.IOException("Simulated failure on segment")));
+                return future;
+            }
+            else
+            {
+                // Other tasks succeed normally
+                return @delegate.Submit(task);
+            }
+        }
+
+        public void Shutdown()
+        {
+            @delegate.Shutdown();
+        }
+
+        public IList<Runnable> ShutdownNow()
+        {
+            return @delegate.ShutdownNow();
+        }
+
+        public bool IsShutdown()
+        {
+            return @delegate.IsShutdown();
+        }
+
+        public bool IsTerminated()
+        {
+            return @delegate.IsTerminated();
+        }
+
+        public bool AwaitTermination(long timeout, TimeUnit unit)
+        {
+            return @delegate.AwaitTermination(timeout, unit);
+        }
+
+        public Future<object> Submit(Runnable task)
+        {
+            return @delegate.Submit(task);
+        }
+
+        public IList<Future<T>> InvokeAll<T>(Collection<Callable<T>> tasks)
+        {
+            return @delegate.InvokeAll(tasks);
+        }
+
+        public IList<Future<T>> InvokeAll<T>(Collection<Callable<T>> tasks, long timeout, TimeUnit unit)
+        {
+            return @delegate.InvokeAll(tasks, timeout, unit);
+        }
+
+        public T InvokeAny<T>(Collection<Callable<T>> tasks)
+        {
+            return @delegate.InvokeAny(tasks);
+        }
+
+        public T InvokeAny<T>(Collection<Callable<T>> tasks, long timeout, TimeUnit unit)
+        {
+            return @delegate.InvokeAny(tasks, timeout, unit);
+        }
+
+        public Future<T> Submit<T>(Runnable task, T result)
+        {
+            return @delegate.Submit(task, result);
+        }
+
+        public void Execute(Runnable command)
+        {
+            @delegate.Execute(command);
+        }
+    }
+
+    private void CreateMultiSegmentIndex(Lucene.Store.Directory dir, int numSegments)
+    {
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMaxBufferedDocs(2).SetMergePolicy(NoMergePolicy.INSTANCE));
+        for (int i = 0; i < numSegments; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", String.ValueOf(i), Field.Store.YES));
+            doc.Add(NewTextField("content", "segment " + i + " content", Field.Store.YES));
+            writer.AddDocument(doc);
+            // Force new segment
+            writer.Commit();
+        }
+
+        writer.Dispose();
     }
 }

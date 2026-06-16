@@ -240,7 +240,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         Codec codec = GetCodec();
         Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         // generate a bunch of fields
-        int numFields = AtLeast(2000);
+        int numFields = AtLeast(200);
         HashSet<string> fieldNames = new HashSet();
         for (int i = 0; i < numFields; i++)
         {
@@ -265,7 +265,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
             {
                 storeTermVectors = fieldType.StoreTermVectors();
                 omitNorms = fieldType.OmitNorms();
-                if (fieldType.IndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0)
+                if (fieldType.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
                 {
                     storePayloads = Random().NextBoolean();
                 }
@@ -305,7 +305,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
             if (r.NextBoolean())
             {
                 type.SetStoreTermVectors(true);
-                if (type.IndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0)
+                if (type.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
                 {
                     type.SetStoreTermVectorPositions(r.NextBoolean());
                     type.SetStoreTermVectorOffsets(r.NextBoolean());

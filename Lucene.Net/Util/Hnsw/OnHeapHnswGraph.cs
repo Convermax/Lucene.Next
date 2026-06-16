@@ -25,21 +25,21 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Hnsw;
 public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 {
+    // shallow estimate of the statically used on-heap memory.
+    private static readonly long RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapHnswGraph));
     private static readonly int INIT_SIZE = 128;
     private readonly AtomicReference<EntryNode> entryNode;
     // the internal graph representation where the first dimension is node id and second dimension is
     // level
     // e.g. graph[1][2] is all the neighbours of node 1 at level 2
     private NeighborArray[][] graph;
-    // essentially another 2d map which the first dimension is level and second dimension is node id,
-    // this is only
-    // generated on demand when there's someone calling getNodeOnLevel on a non-zero level
+    // essentially another 2d map in which the first dimension is level and second dimension is node
+    // id, this is only generated on demand when there's someone calling getNodeOnLevel on a
+    // non-zero level
     private IntArrayList[] levelToNodes;
     private int lastFreezeSize; // remember the size we are at last time to freeze the graph and generate
     // levelToNodes
     private readonly AtomicInt32 size = new AtomicInt32(0); // graph size, which is number of nodes in level 0
-    private readonly AtomicInt32 nonZeroLevelSize = new AtomicInt32(0); // total number of NeighborArrays created that is not on level 0, for now it
-    // is only used to account memory usage
     private readonly AtomicInt32 maxNodeId = new AtomicInt32(-1);
     // neighbour array size at non-zero level
     private readonly int nsize;
@@ -49,12 +49,13 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     // KnnGraphValues iterator members
     private int upto;
     private NeighborArray cur;
+    private readonly LongAdder graphRamBytesUsed = new LongAdder();
     /// <summary>
     /// ctor
     /// </summary>
     /// <param name = "numNodes">number of nodes that will be added to this graph, passing in -1 means unbounded
     ///     while passing in a non-negative value will lock the whole graph and disable the graph from
-    ///     growing itself (you cannot add a node with has id >= numNodes)</param>
+    ///     growing itself (you cannot add a node with id >= numNodes)</param>
     internal OnHeapHnswGraph(int M, int numNodes)
     {
         this.entryNode = new AtomicReference(new EntryNode(-1, 1));
@@ -69,10 +70,11 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         }
 
         this.graph = new NeighborArray[numNodes][];
+        this.graphRamBytesUsed.Add(RAM_BYTES_USED + RamUsageEstimator.ShallowSizeOf(graph));
     }
 
     /// <summary>
-    /// Returns the {@link NeighborQueue} connected to the given node.
+    /// Returns the {@link NeighborArray} connected to the given node.
     /// </summary>
     /// <param name = "level">level of the graph</param>
     /// <param name = "node">the node whose neighbors are returned, represented as an ordinal on the level 0.</param>
@@ -81,7 +83,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         if (!(node < graph.Length))
             Debug.Fail("node<graph.length");
         if (!(level < graph[node].Length))
-            Debug.Fail("level=" + level + ", node has only " + graph[node].Length + " levels");
+            Debug.Fail("level=" + level + ", node " + node + " has only " + graph[node].Length + " levels for graph " + this);
         if (!(graph[node][level] != null))
             Debug.Fail("node=" + node + ", level=" + level);
         return graph[node][level];
@@ -134,24 +136,24 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
             graph = ArrayUtil.Grow(graph, node + 1);
         }
 
-        if (!(graph[node] == null || graph[node].Length > level))
-            Debug.Fail("node must be inserted from the top level");
+        if (!(graph[node] == null || graph[node].Length >= level))
+            Debug.Fail("node must be inserted from the top level: ");
         if (graph[node] == null)
         {
-            graph[node] = new NeighborArray[level + 1]; // assumption: we always call this function from top level
+            graph[node] = new NeighborArray[level + 1];
             size.IncrementAndGet();
         }
-
-        if (level == 0)
+        else if (graph[node].Length <= level)
         {
-            graph[node][level] = new NeighborArray(nsize0, true);
-        }
-        else
-        {
-            graph[node][level] = new NeighborArray(nsize, true);
-            nonZeroLevelSize.IncrementAndGet();
+            graph[node] = ArrayUtil.GrowExact(graph[node], level + 1);
         }
 
+        graph[node][level] = new NeighborArray(level == 0 ? nsize0 : nsize, true, ((l) =>
+        {
+            if (!(l > 0))
+                Debug.Fail("l>0");
+            graphRamBytesUsed.Add(l);
+        }));
         maxNodeId.AccumulateAndGet(node, Math.Max());
     }
 
@@ -159,6 +161,11 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     {
         cur = GetNeighbors(level, targetNode);
         upto = -1;
+    }
+
+    public override int NeighborCount()
+    {
+        return cur.Count();
     }
 
     public override int NextNeighbor()
@@ -178,6 +185,16 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     public override int NumLevels()
     {
         return entryNode.Get().level + 1;
+    }
+
+    public override int MaxConn()
+    {
+        return nsize - 1;
+    }
+
+    public bool NodeExistAtLevel(int level, int node)
+    {
+        return graph[node] != null && graph[node].Length > level;
     }
 
     /// <summary>
@@ -246,7 +263,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 
         if (level == 0)
         {
-            return new ArrayNodesIterator(Size());
+            return new DenseNodesIterator(Size());
         }
         else
         {
@@ -293,32 +310,14 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         lastFreezeSize = Size();
     }
 
+    /// <summary>
+    /// Provides an estimate of the current on-heap memory usage of the graph. This is not threadsafe,
+    /// meaning the heap utilization if building the graph concurrently may be inaccurate. The main
+    /// purpose of this method is during initial document indexing and flush.
+    /// </summary>
     public long RamBytesUsed()
     {
-        long neighborArrayBytes0 = (long)(nsize0) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2L + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2L + sizeof(int) * 3;
-        long neighborArrayBytes = (long)(nsize) * (sizeof(int) + sizeof(float)) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * 2L + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 2L + sizeof(int) * 3;
-        long total = 0;
-        total += Size() * (neighborArrayBytes0 + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER; // for graph and level 0;
-        // for non-zero level
-        total += nonZeroLevelSize.Get() * neighborArrayBytes;
-        // all int fields
-        total += 4 * sizeof(int);
-        // field: noGrowth
-        total += 1;
-        total += RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int); // field: entryNode
-        // 3 AtomicInteger
-        total += 3L * (sizeof(int) + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER);
-        // field: cur
-        total += RamUsageEstimator.NUM_BYTES_OBJECT_REF;
-        // field: levelToNodes
-        total += RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
-        if (levelToNodes != null)
-        {
-            total += (long)((NumLevels() - 1)) * RamUsageEstimator.NUM_BYTES_OBJECT_REF; // no cost for level 0
-            total += (long)(nonZeroLevelSize.Get()) * (RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + sizeof(int));
-        }
-
-        return total;
+        return graphRamBytesUsed.Sum();
     }
 
     public override string ToString()

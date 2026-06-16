@@ -32,9 +32,8 @@ public class PhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is SlopQueryNode)
+        if (node is SlopQueryNode phraseSlopNode)
         {
-            SlopQueryNode phraseSlopNode = (SlopQueryNode)(node);
             if (!(phraseSlopNode.GetChild() is TokenizedPhraseQueryNode) && !(phraseSlopNode.GetChild() is MultiPhraseQueryNode))
             {
                 return phraseSlopNode.GetChild();

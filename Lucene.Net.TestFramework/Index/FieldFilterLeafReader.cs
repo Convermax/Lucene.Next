@@ -40,7 +40,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
             }
         }
 
-        fieldInfos = new FieldInfos(filteredInfos.ToArray(new FieldInfo[filteredInfos.Count]));
+        fieldInfos = new FieldInfos(filteredInfos.ToArray<FieldInfo[]>());
     }
 
     internal bool HasField(string field)
@@ -70,7 +70,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
             }
 
             f = new FieldFilterFields(f);
-            // we need to check for emptyness, so we can return
+            // we need to check for emptiness, so we can return
             // null:
             return f.GetEnumerator().HasNext() ? f : null;
         }
@@ -203,17 +203,17 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 return this.pclass.pclass.HasField(field);
             }
 
-            public override void Dispose()
-            {
-                throw new NotImplementedException();
-            }
-
             public override bool MoveNext()
             {
                 throw new NotImplementedException();
             }
 
             public override void Reset()
+            {
+                throw new NotImplementedException();
+            }
+
+            public override void Dispose()
             {
                 throw new NotImplementedException();
             }

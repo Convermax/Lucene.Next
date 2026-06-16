@@ -44,18 +44,14 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     public SimpleTextStoredFieldsWriter(Lucene.Store.Directory directory, string segment, Lucene.Store.IOContext context)
     {
-        bool success = false;
         try
         {
             @out = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, "", FIELDS_EXTENSION), context);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 

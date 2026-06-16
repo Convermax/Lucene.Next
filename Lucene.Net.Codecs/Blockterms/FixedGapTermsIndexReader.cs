@@ -43,70 +43,60 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
     {
         PagedBytes termBytes = new PagedBytes(PAGED_BYTES_BITS);
         string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FixedGapTermsIndexWriter.TERMS_INDEX_EXTENSION);
-        IndexInput @in = state.directory.OpenInput(fileName, state.context);
-        bool success = false;
         try
         {
-            CodecUtil.CheckIndexHeader(@in, FixedGapTermsIndexWriter.CODEC_NAME, FixedGapTermsIndexWriter.VERSION_CURRENT, FixedGapTermsIndexWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            CodecUtil.ChecksumEntireFile(@in);
-            indexInterval = @in.ReadVInt();
-            if (indexInterval < 1)
+            using (IndexInput @in = state.directory.OpenInput(fileName, state.context))
             {
-                throw new Lucene.Index.CorruptIndexException("invalid indexInterval: " + indexInterval, @in);
-            }
-
-            packedIntsVersion = @in.ReadVInt();
-            blocksize = @in.ReadVInt();
-            SeekDir(@in);
-            // Read directory
-            int numFields = @in.ReadVInt();
-            if (numFields < 0)
-            {
-                throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
-            }
-
-            // System.out.println("FGR: init seg=" + segment + " div=" + indexDivisor + " nF=" +
-            // numFields);
-            for (int i = 0; i < numFields; i++)
-            {
-                int field = @in.ReadVInt();
-                long numIndexTerms = @in.ReadVInt(); // TODO: change this to a vLong if we fix writer to support > 2B index
-                // terms
-                if (numIndexTerms < 0)
+                CodecUtil.CheckIndexHeader(@in, FixedGapTermsIndexWriter.CODEC_NAME, FixedGapTermsIndexWriter.VERSION_CURRENT, FixedGapTermsIndexWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.ChecksumEntireFile(@in);
+                indexInterval = @in.ReadVInt();
+                if (indexInterval < 1)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid numIndexTerms: " + numIndexTerms, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid indexInterval: " + indexInterval, @in);
                 }
 
-                long termsStart = @in.ReadVLong();
-                long indexStart = @in.ReadVLong();
-                long packedIndexStart = @in.ReadVLong();
-                long packedOffsetsStart = @in.ReadVLong();
-                if (packedIndexStart < indexStart)
+                packedIntsVersion = @in.ReadVInt();
+                blocksize = @in.ReadVInt();
+                SeekDir(@in);
+                // Read directory
+                int numFields = @in.ReadVInt();
+                if (numFields < 0)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid packedIndexStart: " + packedIndexStart + " indexStart: " + indexStart + " numIndexTerms: " + numIndexTerms, @in);
+                    throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
                 }
 
-                FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-                FieldIndexData previous = fields.Put(fieldInfo.name, new FieldIndexData(@in, termBytes, indexStart, termsStart, packedIndexStart, packedOffsetsStart, numIndexTerms));
-                if (previous != null)
+                // System.out.println("FGR: init seg=" + segment + " div=" + indexDivisor + " nF=" +
+                // numFields);
+                for (int i = 0; i < numFields; i++)
                 {
-                    throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                    int field = @in.ReadVInt();
+                    long numIndexTerms = @in.ReadVInt(); // TODO: change this to a vLong if we fix writer to support > 2B index
+                    // terms
+                    if (numIndexTerms < 0)
+                    {
+                        throw new Lucene.Index.CorruptIndexException("invalid numIndexTerms: " + numIndexTerms, @in);
+                    }
+
+                    long termsStart = @in.ReadVLong();
+                    long indexStart = @in.ReadVLong();
+                    long packedIndexStart = @in.ReadVLong();
+                    long packedOffsetsStart = @in.ReadVLong();
+                    if (packedIndexStart < indexStart)
+                    {
+                        throw new Lucene.Index.CorruptIndexException("invalid packedIndexStart: " + packedIndexStart + " indexStart: " + indexStart + " numIndexTerms: " + numIndexTerms, @in);
+                    }
+
+                    FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
+                    FieldIndexData previous = fields.Put(fieldInfo.name, new FieldIndexData(@in, termBytes, indexStart, termsStart, packedIndexStart, packedOffsetsStart, numIndexTerms));
+                    if (previous != null)
+                    {
+                        throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                    }
                 }
             }
-
-            success = true;
         }
         finally
         {
-            if (success)
-            {
-                IOUtils.Dispose(@in);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(@in);
-            }
-
             termBytesReader = termBytes.Freeze(true);
         }
     }

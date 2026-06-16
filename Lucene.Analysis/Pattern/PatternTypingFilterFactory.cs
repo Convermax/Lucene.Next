@@ -75,7 +75,7 @@ public class PatternTypingFilterFactory : TokenFilterFactory, ResourceLoaderAwar
             ruleList.Add(new PatternTypingRule(compiled, flagsVal, split[1]));
         }
 
-        this.rules = ruleList.ToArray(new PatternTypingRule[0]);
+        this.rules = ruleList.ToArray<PatternTypingRule[]>();
     }
 
     public override TokenStream Create(TokenStream input)

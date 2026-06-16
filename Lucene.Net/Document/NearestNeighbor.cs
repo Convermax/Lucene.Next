@@ -57,22 +57,41 @@ internal class NearestNeighbor
         }
     }
 
+    private class NearestHitQueue : PriorityQueue<NearestHit>
+    {
+        internal NearestHitQueue(int maxSize) : base(maxSize, ((a, b) =>
+        {
+            // Keep the worst hit (highest distance) at the top so it can be evicted when a
+            // better hit arrives.
+            int cmp = Double.Compare(a.distanceSortKey, b.distanceSortKey);
+            if (cmp != 0)
+            {
+                return cmp > 0;
+            }
+
+            // tie-break by higher docID (higher docID = worse)
+            return a.docID > b.docID;
+        }))
+        {
+        }
+    }
+
     private class NearestVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         public int curDocBase;
         public Bits curLiveDocs;
         internal readonly int topN;
-        internal readonly PriorityQueue<NearestHit> hitQueue;
+        internal readonly NearestHitQueue hitQueue;
         internal readonly double pointLat;
         internal readonly double pointLon;
         private int setBottomCounter;
-        private double minLon = Double.NEGATIVE_INFINITY;
-        private double maxLon = Double.POSITIVE_INFINITY;
-        private double minLat = Double.NEGATIVE_INFINITY;
-        private double maxLat = Double.POSITIVE_INFINITY;
+        private double minLon = double.NegativeInfinity;
+        private double maxLon = double.PositiveInfinity;
+        private double minLat = double.NegativeInfinity;
+        private double maxLat = double.PositiveInfinity;
         // second set of longitude ranges to check (for cross-dateline case)
-        private double minLon2 = Double.POSITIVE_INFINITY;
-        public NearestVisitor(PriorityQueue<NearestHit> hitQueue, int topN, double pointLat, double pointLon)
+        private double minLon2 = double.PositiveInfinity;
+        public NearestVisitor(NearestHitQueue hitQueue, int topN, double pointLat, double pointLon)
         {
             this.hitQueue = hitQueue;
             this.topN = topN;
@@ -89,7 +108,7 @@ internal class NearestNeighbor
         {
             if (setBottomCounter < 1024 || (setBottomCounter & 0x3F) == 0x3F)
             {
-                NearestHit hit = hitQueue.Peek();
+                NearestHit hit = hitQueue.Top();
                 Rectangle box = Rectangle.FromPointDistance(pointLat, pointLon, SloppyMath.HaversinMeters(hit.distanceSortKey));
                 // System.out.println("    update bbox to " + box);
                 minLat = box.minLat;
@@ -97,7 +116,7 @@ internal class NearestNeighbor
                 if (box.CrossesDateline())
                 {
                     // box1
-                    minLon = Double.NEGATIVE_INFINITY;
+                    minLon = double.NegativeInfinity;
                     maxLon = box.maxLon;
                     // box2
                     minLon2 = box.minLon;
@@ -107,7 +126,7 @@ internal class NearestNeighbor
                     minLon = box.minLon;
                     maxLon = box.maxLon;
                     // disable box2
-                    minLon2 = Double.POSITIVE_INFINITY;
+                    minLon2 = double.PositiveInfinity;
                 }
             }
 
@@ -141,15 +160,14 @@ internal class NearestNeighbor
             if (hitQueue.Count() == topN)
             {
                 // queue already full
-                NearestHit hit = hitQueue.Peek();
+                NearestHit hit = hitQueue.Top();
                 // System.out.println("      bottom distanceSortKey=" + hit.distanceSortKey);
                 // we don't collect docs in order here, so we must also test the tie-break case ourselves:
                 if (distanceSortKey < hit.distanceSortKey || (distanceSortKey == hit.distanceSortKey && fullDocID < hit.docID))
                 {
-                    hitQueue.Poll();
                     hit.docID = fullDocID;
                     hit.distanceSortKey = distanceSortKey;
-                    hitQueue.Offer(hit);
+                    hitQueue.UpdateTop();
                     // System.out.println("      ** keep2, now bottom=" + hit);
                     MaybeUpdateBBox();
                 }
@@ -159,7 +177,7 @@ internal class NearestNeighbor
                 NearestHit hit = new NearestHit();
                 hit.docID = fullDocID;
                 hit.distanceSortKey = distanceSortKey;
-                hitQueue.Offer(hit); // System.out.println("      ** keep1, now bottom=" + hit);
+                hitQueue.Add(hit); // System.out.println("      ** keep1, now bottom=" + hit);
             }
         }
 
@@ -201,21 +219,9 @@ internal class NearestNeighbor
         // System.out.println("NEAREST: readers=" + readers + " liveDocs=" + liveDocs + " pointLat=" +
         // pointLat + " pointLon=" + pointLon);
         // Holds closest collected points seen so far:
-        // TODO: if we used lucene's PQ we could just updateTop instead of poll/offer:
-        PriorityQueue<NearestHit> hitQueue = new PriorityQueue(n, ((a, b) =>
-        {
-            // sort by opposite distanceSortKey natural order
-            int cmp = Double.Compare(a.distanceSortKey, b.distanceSortKey);
-            if (cmp != 0)
-            {
-                return -cmp;
-            }
-
-            // tie-break by higher docID:
-            return b.docID - a.docID;
-        }));
+        NearestHitQueue hitQueue = new NearestHitQueue(n);
         // Holds all cells, sorted by closest to the point:
-        PriorityQueue<Cell> cellQueue = new PriorityQueue();
+        java.util.PriorityQueue<Cell> cellQueue = new java.util.PriorityQueue();
         NearestVisitor visitor = new NearestVisitor(hitQueue, n, pointLat, pointLon);
         // Add root cell for each reader into the queue:
         for (int i = 0; i < readers.Count; i++)
@@ -263,7 +269,7 @@ internal class NearestNeighbor
         int downTo = hitQueue.Count() - 1;
         while (hitQueue.Count() != 0)
         {
-            hits[downTo] = hitQueue.Poll();
+            hits[downTo] = hitQueue.Pop();
             downTo--;
         }
 

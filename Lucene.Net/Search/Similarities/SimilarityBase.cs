@@ -42,13 +42,13 @@ public abstract class SimilarityBase : Similarity
     {
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Lucene.Search.Similarities.Similarity.SimScorer[] weights = new Lucene.Search.Similarities.Similarity.SimScorer[termStats.Length];
         for (int i = 0; i < termStats.Length; i++)
         {
-            BasicStats stats = NewStats(collectionStats.Field(), boost);
-            FillBasicStats(stats, collectionStats, termStats[i]);
+            BasicStats stats = NewStats(fieldStats.Field(), boost);
+            FillBasicStats(stats, fieldStats, termStats[i]);
             weights[i] = new BasicSimScorer(stats);
         }
 
@@ -74,17 +74,17 @@ public abstract class SimilarityBase : Similarity
     /// Fills all member fields defined in {@code BasicStats} in {@code stats}. Subclasses can override
     /// this method to fill additional stats.
     /// </summary>
-    protected virtual void FillBasicStats(BasicStats stats, CollectionStatistics collectionStats, TermStatistics termStats)
+    protected virtual void FillBasicStats(BasicStats stats, FieldStats fieldStats, TermStats termStats)
     {
         // TODO: validate this for real, somewhere else
-        if (!(termStats.TotalTermFreq() <= collectionStats.SumTotalTermFreq()))
-            Debug.Fail("termStats.TotalTermFreq()<=collectionStats.SumTotalTermFreq()");
-        if (!(termStats.DocFreq() <= collectionStats.SumDocFreq()))
-            Debug.Fail("termStats.DocFreq()<=collectionStats.SumDocFreq()");
+        if (!(termStats.TotalTermFreq() <= fieldStats.SumTotalTermFreq()))
+            Debug.Fail("termStats.TotalTermFreq()<=fieldStats.SumTotalTermFreq()");
+        if (!(termStats.DocFreq() <= fieldStats.SumDocFreq()))
+            Debug.Fail("termStats.DocFreq()<=fieldStats.SumDocFreq()");
         // TODO: add sumDocFreq for field (numberOfFieldPostings)
-        stats.SetNumberOfDocuments(collectionStats.DocCount());
-        stats.SetNumberOfFieldTokens(collectionStats.SumTotalTermFreq());
-        stats.SetAvgFieldLength(collectionStats.SumTotalTermFreq() / (double)(collectionStats.DocCount()));
+        stats.SetNumberOfDocuments(fieldStats.DocCount());
+        stats.SetNumberOfFieldTokens(fieldStats.SumTotalTermFreq());
+        stats.SetAvgFieldLength(fieldStats.SumTotalTermFreq() / (double)(fieldStats.DocCount()));
         stats.SetDocFreq(termStats.DocFreq());
         stats.SetTotalTermFreq(termStats.TotalTermFreq());
     }

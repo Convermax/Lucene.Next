@@ -112,7 +112,7 @@ public sealed class DoubleField : Lucene.Document.Field
     /// Create a range query for double values.
     /// 
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = Double.NEGATIVE_INFINITY} or {@code upperValue = Double.POSITIVE_INFINITY}.
+    /// {@code lowerValue = double.NegativeInfinity} or {@code upperValue = double.PositiveInfinity}.
     /// 
     /// <p>Range comparisons are consistent with {@link Double#compareTo(Double)}.
     /// </summary>
@@ -158,6 +158,18 @@ public sealed class DoubleField : Lucene.Document.Field
     /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector);
+        return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector, null);
+    }
+
+    /// <summary>
+    /// Create a new {@link SortField} for double values.
+    /// </summary>
+    /// <param name = "field">field name. must not be {@code null}.</param>
+    /// <param name = "reverse">true if natural order should be reversed.</param>
+    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name = "missingValue">a sort value to use for documents with no value in the field</param>
+    public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, double missingValue)
+    {
+        return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector, missingValue);
     }
 }

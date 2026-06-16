@@ -208,96 +208,23 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     private SortField RandomIndexSortField()
     {
         bool reversed = Random().NextBoolean();
-        SortField sortField;
-        switch (Random().NextInt(10))
+        return Random().NextInt(10) switch
         {
-            case 0:
-                sortField = new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.INT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextInt());
-                }
-
-                break;
-            case 1:
-                sortField = new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.INT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextInt());
-                }
-
-                break;
-            case 2:
-                sortField = new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.LONG, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextLong());
-                }
-
-                break;
-            case 3:
-                sortField = new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.LONG, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextLong());
-                }
-
-                break;
-            case 4:
-                sortField = new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.FLOAT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextFloat());
-                }
-
-                break;
-            case 5:
-                sortField = new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.FLOAT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextFloat());
-                }
-
-                break;
-            case 6:
-                sortField = new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.DOUBLE, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextDouble());
-                }
-
-                break;
-            case 7:
-                sortField = new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.DOUBLE, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextDouble());
-                }
-
-                break;
-            case 8:
-                sortField = new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.STRING, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(SortField.STRING_LAST);
-                }
-
-                break;
-            case 9:
-                sortField = new SortedSetSortField(TestUtil.RandomSimpleString(Random()), reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(SortField.STRING_LAST);
-                }
-
-                break;
-            default:
-                sortField = null;
+            0 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.INT, reversed, Random().NextBoolean() ? Random().NextInt() : null),
+            1 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.INT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextInt() : null),
+            2 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.LONG, reversed, Random().NextBoolean() ? Random().NextLong() : null),
+            3 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.LONG, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextLong() : null),
+            4 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.FLOAT, reversed, Random().NextBoolean() ? Random().NextFloat() : null),
+            5 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.FLOAT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextFloat() : null),
+            6 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.DOUBLE, reversed, Random().NextBoolean() ? Random().NextDouble() : null),
+            7 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.DOUBLE, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextDouble() : null),
+            8 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.STRING, reversed, Random().NextBoolean() ? SortField.STRING_LAST : null),
+            9 => new SortedSetSortField(TestUtil.RandomSimpleString(Random()), reversed, SortedSetSelector.Type.MIN, Random().NextBoolean() ? SortField.STRING_LAST : null),
+            _ => (Func<object>)(() =>
+            {
                 Fail();
-                break;
-        }
-
-        return sortField;
+                return null;
+            })()};
     }
 
     /// <summary>
@@ -323,14 +250,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
                     sortFields[j] = RandomIndexSortField();
                 }
 
-                if (SupportsHasBlocks())
-                {
-                    sort = new Sort(sortFields);
-                }
-                else
-                {
-                    sort = new Sort(sortFields);
-                }
+                sort = new Sort(sortFields);
             }
 
             Lucene.Store.Directory dir = NewDirectory();

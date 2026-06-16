@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -34,6 +35,11 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         if (!(raw != null))
             Debug.Fail("raw!=null");
         Check(raw, info.info.MaxDoc(), info.GetDelCount());
+        if (raw is LiveDocs)
+        {
+            return new AssertingLiveDocs((LiveDocs)(raw));
+        }
+
         return new AssertingBits(raw);
     }
 
@@ -94,9 +100,45 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
             return @in.Length();
         }
 
+        public virtual void ApplyMask(FixedBitSet bitSet, int offset)
+        {
+            if (!(offset >= 0))
+                Debug.Fail("offset>=0");
+            @in.ApplyMask(bitSet, offset);
+        }
+
         public override string ToString()
         {
             return "Asserting(" + @in + ")";
+        }
+    }
+
+    internal class AssertingLiveDocs : AssertingBits, LiveDocs
+    {
+        private readonly LiveDocs liveDocs;
+        internal AssertingLiveDocs(LiveDocs liveDocs) : base(liveDocs)
+        {
+            this.liveDocs = liveDocs;
+        }
+
+        public virtual int DeletedCount()
+        {
+            int count = liveDocs.DeletedCount();
+            if (!(count >= 0))
+                Debug.Fail("count>=0");
+            if (!(count <= Length()))
+                Debug.Fail("count<=Length()");
+            return count;
+        }
+
+        public virtual DocIdSetIterator LiveDocsIterator()
+        {
+            return liveDocs.LiveDocsIterator();
+        }
+
+        public virtual DocIdSetIterator DeletedDocsIterator()
+        {
+            return liveDocs.DeletedDocsIterator();
         }
     }
 }

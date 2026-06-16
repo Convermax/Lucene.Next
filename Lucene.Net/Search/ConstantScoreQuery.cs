@@ -46,17 +46,17 @@ public sealed class ConstantScoreQuery : Query
         Query rewritten = query.Rewrite(indexSearcher);
         // Do some extra simplifications that are legal since scores are not needed on the wrapped
         // query.
-        if (rewritten is BoostQuery)
+        if (rewritten is BoostQuery bq)
         {
-            rewritten = ((BoostQuery)(rewritten)).GetQuery();
+            rewritten = bq.GetQuery();
         }
-        else if (rewritten is ConstantScoreQuery)
+        else if (rewritten is ConstantScoreQuery csq)
         {
-            rewritten = ((ConstantScoreQuery)(rewritten)).GetQuery();
+            rewritten = csq.GetQuery();
         }
-        else if (rewritten is BooleanQuery)
+        else if (rewritten is BooleanQuery boolQ)
         {
-            rewritten = ((BooleanQuery)(rewritten)).RewriteNoScoring();
+            rewritten = boolQ.RewriteNoScoring();
         }
 
         if (rewritten.GetType() == typeof(MatchNoDocsQuery))
@@ -247,7 +247,7 @@ public sealed class ConstantScoreQuery : Query
 
     public override string ToString(string field)
     {
-        return new StringBuilder("ConstantScore(").Append(query.ToString(field)).Append(')').ToString();
+        return "ConstantScore(" + query.ToString(field) + ')';
     }
 
     public override bool Equals(object other)

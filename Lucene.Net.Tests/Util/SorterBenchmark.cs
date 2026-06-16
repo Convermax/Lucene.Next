@@ -28,15 +28,15 @@ public class SorterBenchmark
     private static readonly int LOOPS = 100;
     private enum SorterFactory
     {
-        // INTRO_SORTER("IntroSorter", (arr, s) -> {
+        // INTRO_SORTER("IntroSorter", (arr, _) -> {
         //     return new ArrayIntroSorter<>(arr, Entry::compareTo);
         // })
         INTRO_SORTER,
-        // TIM_SORTER("TimSorter", (arr, s) -> {
+        // TIM_SORTER("TimSorter", (arr, _) -> {
         //     return new ArrayTimSorter<>(arr, Entry::compareTo, arr.length / 64);
         // })
         TIM_SORTER,
-        // MERGE_SORTER("MergeSorter", (arr, s) -> {
+        // MERGE_SORTER("MergeSorter", (arr, _) -> {
         //     return new ArrayInPlaceMergeSorter<>(arr, Entry::compareTo);
         // })
         MERGE_SORTER
@@ -59,7 +59,7 @@ public class SorterBenchmark
     {
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
-        Random random = new Random(System.NanoTime());
+        Random random = new Random(DummySystem.NanoTime());
         long seed = random.NextLong();
         System.@out.Println("SEED: " + seed);
         System.@out.Println("WARMUP");
@@ -90,14 +90,14 @@ public class SorterBenchmark
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = original.Clone();
             Lucene.Index.Sorter sorter = sorterFactory.builder.Build(clone, strategy);
-            long startTimeNs = System.NanoTime();
+            long startTimeNs = DummySystem.NanoTime();
             for (int j = 0; j < LOOPS; j++)
             {
                 Array.Copy(original, 0, clone, 0, original.Length);
                 sorter.Sort(0, clone.Length);
             }
 
-            System.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - startTimeNs));
+            System.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));
         }
     }
 

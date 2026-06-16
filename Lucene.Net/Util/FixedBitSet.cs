@@ -24,6 +24,9 @@ namespace Lucene.Util;
 public sealed class FixedBitSet : Lucene.Util.BitSet
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FixedBitSet));
+    // An array that is small enough to use reasonable amounts of RAM and large enough to allow
+    // Arrays#mismatch to use SIMD instructions and multiple registers under the hood.
+    private static readonly long[] ZEROES = new long[32];
     // Array of longs holding the bits
     private readonly long[] bits;
     // The number of bits in use
@@ -31,28 +34,56 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     // The exact number of longs needed to hold numBits (<= bits.length)
     private readonly int numWords;
     /// <summary>
-    /// If the given {@link FixedBitSet} is large enough to hold {@code numBits+1}, returns the given
-    /// bits, otherwise returns a new {@link FixedBitSet} which can hold the requested number of bits.
-    /// 
-    /// <p><b>NOTE:</b> the returned bitset reuses the underlying {@code long[]} of the given {@code
-    /// bits} if possible. Also, calling {@link #length()} on the returned bits may return a value
-    /// greater than {@code numBits}.
+    /// /// Ensure the given `bits` can store a value at `desiredBit` index. If the current [#length()] is
+    ///  /// sufficient, `bits` is simply returned. Otherwise, a new, larger bitset is allocated, with
+    ///  /// contents of `bits` copied.
+    ///  ///
+    ///  /// @see #ensureCapacityAndClear(FixedBitSet, int)
     /// </summary>
-    public static FixedBitSet EnsureCapacity(FixedBitSet bits, int numBits)
+    public static FixedBitSet EnsureCapacity(FixedBitSet bits, int desiredBit)
     {
-        if (numBits < bits.numBits)
+        return EnsureCapacityInternal(bits, desiredBit, true);
+    }
+
+    /// <summary>
+    /// /// Clear the given `bits` and ensure it can store a value at `desiredBit` index. If the current
+    ///  /// [#length()] is sufficient, `bits` is simply cleared and returned. Otherwise, a new, larger
+    ///  /// bitset is allocated.
+    ///  ///
+    ///  /// @see #ensureCapacity(FixedBitSet, int)
+    /// </summary>
+    public static FixedBitSet EnsureCapacityAndClear(FixedBitSet bits, int desiredBit)
+    {
+        return EnsureCapacityInternal(bits, desiredBit, false);
+    }
+
+    private static FixedBitSet EnsureCapacityInternal(FixedBitSet bits, int desiredBit, bool preserveData)
+    {
+        if (desiredBit < bits.numBits)
         {
+            if (!preserveData)
+            {
+                bits.Clear();
+            }
+
             return bits;
         }
         else
         {
             // Depends on the ghost bits being clear!
             // (Otherwise, they may become visible in the new instance)
-            int numWords = Bits2words(numBits);
+            int numWords = Bits2words(desiredBit);
             long[] arr = bits.GetBits();
             if (numWords >= arr.Length)
             {
-                arr = ArrayUtil.Grow(arr, numWords + 1);
+                if (preserveData)
+                {
+                    arr = ArrayUtil.Grow(arr, numWords + 1);
+                }
+                else
+                {
+                    arr = new long[ArrayUtil.Oversize(numWords + 1, sizeof(long))];
+                }
             }
 
             return new FixedBitSet(arr, arr.Length << 6);
@@ -225,6 +256,45 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         return Math.ToIntExact(tot);
     }
 
+    /// <summary>
+    /// Return the number of set bits between indexes {@code from} inclusive and {@code to} exclusive.
+    /// </summary>
+    public int Cardinality(int from, int to)
+    {
+        Objects.CheckFromToIndex(from, to, Length());
+        int cardinality = 0;
+        // First, align `from` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
+        if ((from & 0x3F) != 0)
+        {
+            long bits = this.bits[from >> 6] >>> from;
+            int numBitsTilNextWord = -from & 0x3F;
+            if (to - from < numBitsTilNextWord)
+            {
+                bits &= (1L << (to - from)) - 1L;
+                return Long.BitCount(bits);
+            }
+
+            cardinality += Long.BitCount(bits);
+            from += numBitsTilNextWord;
+            if (!((from & 0x3F) == 0))
+                Debug.Fail("(from&0x3F)==0");
+        }
+
+        for (int i = from >> 6, end = to >> 6; i < end; ++i)
+        {
+            cardinality += Long.BitCount(bits[i]);
+        }
+
+        // Now handle bits between the last complete word and to
+        if ((to & 0x3F) != 0)
+        {
+            long bits = this.bits[to >> 6] << -to;
+            cardinality += Long.BitCount(bits);
+        }
+
+        return cardinality;
+    }
+
     public override int ApproximateCardinality()
     {
         int rangeLength = 16;
@@ -268,6 +338,31 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         int wordNum = index >> 6;
         long bitmask = 1L << index;
         bits[wordNum] |= bitmask;
+    }
+
+    /// <summary>
+    /// ORs a small mask of consecutive bits starting at {@code startBit}. The mask must have at most
+    /// {@code maskLen} significant bits. This is useful for bulk-setting bits from a SIMD comparison
+    /// result without per-bit extraction.
+    /// </summary>
+    /// <param name = "startBit">the first bit position to set (inclusive)</param>
+    /// <param name = "mask">the bitmask to OR in, where bit 0 corresponds to startBit</param>
+    /// <param name = "maskLen">the number of significant bits in the mask (e.g., 2, 4, or 8)</param>
+    public void OrMask(int startBit, long mask, int maskLen)
+    {
+        if (!(startBit >= 0 && startBit + maskLen <= numBits))
+            Debug.Fail("startBit=" + startBit + ", maskLen=" + maskLen + ", numBits=" + numBits);
+        int wordIndex = startBit >> 6;
+        int bitOffset = startBit & 63;
+        if (bitOffset + maskLen <= 64)
+        {
+            bits[wordIndex] |= mask << bitOffset;
+        }
+        else
+        {
+            bits[wordIndex] |= mask << bitOffset;
+            bits[wordIndex + 1] |= mask >>> (64 - bitOffset);
+        }
     }
 
     public override bool GetAndSet(int index)
@@ -314,6 +409,54 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     {
         int res = NextSetBitInRange(start, upperBound);
         return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    public override int NextClearBit(int index)
+    {
+        int res = NextClearBitInRange(index, numBits);
+        // Ghost bits past {@link #length()} read as clear; cap the result like {@link
+        // #nextUnsetBit(int, int)}.
+        return res < numBits ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    public override int NextClearBit(int start, int upperBound)
+    {
+        int res = NextClearBitInRange(start, upperBound);
+        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    /// <summary>
+    /// Returns the next unset bit in the specified range, but treats `upperBound` as a best-effort
+    /// hint rather than a hard requirement. Note that this may return a result that is >= upperBound
+    /// in some cases, so callers must add their own check if `upperBound` is a hard requirement.
+    /// </summary>
+    private int NextClearBitInRange(int start, int upperBound)
+    {
+        // Depends on the ghost bits being clear!
+        if (!(start >= 0 && start < numBits))
+            Debug.Fail("index=" + start + ", numBits=" + numBits);
+        if (!(start < upperBound))
+            Debug.Fail("index=" + start + ", upperBound=" + upperBound);
+        if (!(upperBound <= numBits))
+            Debug.Fail("upperBound=" + upperBound + ", numBits=" + numBits);
+        int i = start >> 6;
+        long word = ~(bits[i] >> start);
+        if (word != 0)
+        {
+            return start + Long.NumberOfTrailingZeros(word);
+        }
+
+        int limit = upperBound == numBits ? numWords : Bits2words(upperBound);
+        while (++i < limit)
+        {
+            word = ~bits[i];
+            if (word != 0)
+            {
+                return (i << 6) + Long.NumberOfTrailingZeros(word);
+            }
+        }
+
+        return DocIdSetIterator.NO_MORE_DOCS;
     }
 
     /// <summary>
@@ -380,21 +523,161 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
 
     public override void Or(DocIdSetIterator iter)
     {
-        if (BitSetIterator.GetFixedBitSetOrNull(iter) != null)
+        CheckUnpositioned(iter);
+        iter.NextDoc();
+        iter.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, this, 0);
+    }
+
+    /// <summary>
+    /// Read {@code numBits} (between 1 and 63) bits from {@code bitSet} at {@code from}.
+    /// </summary>
+    private static long ReadNBits(long[] bitSet, int from, int numBits)
+    {
+        if (!(numBits > 0 && numBits < (sizeof(long) * 8)))
+            Debug.Fail("numBits>0&&numBits<(sizeof(long) * 8)");
+        long bits = bitSet[from >> 6] >>> from;
+        int numBitsSoFar = (sizeof(long) * 8) - (from & 0x3F);
+        if (numBitsSoFar < numBits)
         {
-            CheckUnpositioned(iter);
-            FixedBitSet bits = BitSetIterator.GetFixedBitSetOrNull(iter);
-            Or(bits);
+            bits |= bitSet[(from >> 6) + 1] << -from;
         }
-        else if (iter is DocBaseBitSetIterator)
+
+        return bits & ((1L << numBits) - 1);
+    }
+
+    /// <summary>
+    /// Or {@code length} bits starting at {@code sourceFrom} from {@code source} into {@code dest}
+    /// starting at {@code destFrom}.
+    /// </summary>
+    public static void OrRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
+    {
+        if (!(length >= 0))
+            Debug.Fail("length>=0");
+        Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
+        Objects.CheckFromIndexSize(destFrom, length, dest.Length());
+        if (length == 0)
         {
-            CheckUnpositioned(iter);
-            DocBaseBitSetIterator baseIter = (DocBaseBitSetIterator)(iter);
-            Or(baseIter.GetDocBase() >> 6, baseIter.GetBitSet());
+            return;
+        }
+
+        long[] sourceBits = source.GetBits();
+        long[] destBits = dest.GetBits();
+        // First, align `destFrom` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
+        if ((destFrom & 0x3F) != 0)
+        {
+            int numBitsNeeded = Math.Min(-destFrom & 0x3F, length);
+            long bits = ReadNBits(sourceBits, sourceFrom, numBitsNeeded) << destFrom;
+            destBits[destFrom >> 6] |= bits;
+            sourceFrom += numBitsNeeded;
+            destFrom += numBitsNeeded;
+            length -= numBitsNeeded;
+        }
+
+        if (length == 0)
+        {
+            return;
+        }
+
+        if (!((destFrom & 0x3F) == 0))
+            Debug.Fail("(destFrom&0x3F)==0");
+        // Now OR at the word level
+        int numFullWords = length >> 6;
+        int sourceWordFrom = sourceFrom >> 6;
+        int destWordFrom = destFrom >> 6;
+        // Note: these two for loops auto-vectorize
+        if ((sourceFrom & 0x3F) == 0)
+        {
+            // sourceFrom and destFrom are both aligned with a long[]
+            for (int i = 0; i < numFullWords; ++i)
+            {
+                destBits[destWordFrom + i] |= sourceBits[sourceWordFrom + i];
+            }
         }
         else
         {
-            base.Or(iter);
+            for (int i = 0; i < numFullWords; ++i)
+            {
+                destBits[destWordFrom + i] |= (sourceBits[sourceWordFrom + i] >>> sourceFrom) | (sourceBits[sourceWordFrom + i + 1] << -sourceFrom);
+            }
+        }
+
+        sourceFrom += numFullWords << 6;
+        destFrom += numFullWords << 6;
+        length -= numFullWords << 6;
+        // Finally handle tail bits
+        if (length > 0)
+        {
+            long bits = ReadNBits(sourceBits, sourceFrom, length);
+            destBits[destFrom >> 6] |= bits;
+        }
+    }
+
+    /// <summary>
+    /// And {@code length} bits starting at {@code sourceFrom} from {@code source} into {@code dest}
+    /// starting at {@code destFrom}.
+    /// </summary>
+    public static void AndRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
+    {
+        if (!(length >= 0))
+            Debug.Fail(length);
+        Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
+        Objects.CheckFromIndexSize(destFrom, length, dest.Length());
+        if (length == 0)
+        {
+            return;
+        }
+
+        long[] sourceBits = source.GetBits();
+        long[] destBits = dest.GetBits();
+        // First, align `destFrom` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
+        if ((destFrom & 0x3F) != 0)
+        {
+            int numBitsNeeded = Math.Min(-destFrom & 0x3F, length);
+            long bits = ReadNBits(sourceBits, sourceFrom, numBitsNeeded) << destFrom;
+            bits |= ~(((1L << numBitsNeeded) - 1) << destFrom);
+            destBits[destFrom >> 6] &= bits;
+            sourceFrom += numBitsNeeded;
+            destFrom += numBitsNeeded;
+            length -= numBitsNeeded;
+        }
+
+        if (length == 0)
+        {
+            return;
+        }
+
+        if (!((destFrom & 0x3F) == 0))
+            Debug.Fail("(destFrom&0x3F)==0");
+        // Now AND at the word level
+        int numFullWords = length >> 6;
+        int sourceWordFrom = sourceFrom >> 6;
+        int destWordFrom = destFrom >> 6;
+        // Note: these two for loops auto-vectorize
+        if ((sourceFrom & 0x3F) == 0)
+        {
+            // sourceFrom and destFrom are both aligned with a long[]
+            for (int i = 0; i < numFullWords; ++i)
+            {
+                destBits[destWordFrom + i] &= sourceBits[sourceWordFrom + i];
+            }
+        }
+        else
+        {
+            for (int i = 0; i < numFullWords; ++i)
+            {
+                destBits[destWordFrom + i] &= (sourceBits[sourceWordFrom + i] >>> sourceFrom) | (sourceBits[sourceWordFrom + i + 1] << -sourceFrom);
+            }
+        }
+
+        sourceFrom += numFullWords << 6;
+        destFrom += numFullWords << 6;
+        length -= numFullWords << 6;
+        // Finally handle tail bits
+        if (length > 0)
+        {
+            long bits = ReadNBits(sourceBits, sourceFrom, length);
+            bits |= (~0L << length);
+            destBits[destFrom >> 6] &= bits;
         }
     }
 
@@ -403,24 +686,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     /// </summary>
     public void Or(FixedBitSet other)
     {
-        Or(0, other.bits, other.numWords);
-    }
-
-    private void Or(int otherOffsetWords, FixedBitSet other)
-    {
-        Or(otherOffsetWords, other.bits, other.numWords);
-    }
-
-    private void Or(int otherOffsetWords, long[] otherArr, int otherNumWords)
-    {
-        if (!(otherNumWords + otherOffsetWords <= numWords))
-            Debug.Fail("numWords=" + numWords + ", otherNumWords=" + otherNumWords);
-        int pos = Math.Min(numWords - otherOffsetWords, otherNumWords);
-        long[] thisArr = this.bits;
-        while (--pos >= 0)
-        {
-            thisArr[pos + otherOffsetWords] |= otherArr[pos];
-        }
+        OrRange(other, 0, this, 0, other.Length());
     }
 
     /// <summary>
@@ -513,10 +779,9 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
                 Debug.Fail("bits!=null");
             AndNot(bits);
         }
-        else if (iter is DocBaseBitSetIterator)
+        else if (iter is DocBaseBitSetIterator baseIter)
         {
             CheckUnpositioned(iter);
-            DocBaseBitSetIterator baseIter = (DocBaseBitSetIterator)(iter);
             AndNot(baseIter.GetDocBase() >> 6, baseIter.GetBitSet());
         }
         else
@@ -564,10 +829,13 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         // especially for small BitSets
         // Depends on the ghost bits being clear!
         int count = numWords;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i += ZEROES.Length)
         {
-            if (bits[i] != 0)
+            int cmpLen = Math.Min(ZEROES.Length, bits.Length - i);
+            if (DummyArrays.Equals(bits, i, i + cmpLen, ZEROES, 0, cmpLen) == false)
+            {
                 return false;
+            }
         }
 
         return true;
@@ -696,12 +964,11 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
             return true;
         }
 
-        if (!(o is FixedBitSet))
+        if (!(o is FixedBitSet other))
         {
             return false;
         }
 
-        FixedBitSet other = (FixedBitSet)(o);
         if (numBits != other.numBits)
         {
             return false;
@@ -732,16 +999,15 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     /// </summary>
     public static FixedBitSet CopyOf(Bits bits)
     {
-        if (bits is FixedBits)
+        if (bits is FixedBits fixedBits)
         {
             // restore the original FixedBitSet
-            FixedBits fixedBits = (FixedBits)(bits);
-            bits = new FixedBitSet(fixedBits.bits, fixedBits.length);
+            bits = fixedBits.bitSet;
         }
 
-        if (bits is FixedBitSet)
+        if (bits is FixedBitSet fbs)
         {
-            return ((FixedBitSet)(bits)).Clone();
+            return fbs.Clone();
         }
         else
         {
@@ -769,6 +1035,157 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public Bits AsReadOnlyBits()
     {
         return new FixedBits(bits, numBits);
+    }
+
+    public void ApplyMask(FixedBitSet bitSet, int offset)
+    {
+        // Note: Some scorers don't track maxDoc and may thus call this method with an offset that is
+        // beyond bitSet.length()
+        int length = Math.Min(bitSet.Length(), Length() - offset);
+        if (length >= 0)
+        {
+            AndRange(this, offset, bitSet, 0, length);
+        }
+
+        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NO_MORE_DOCS)
+        {
+            throw new ArgumentException("Some bits are set beyond the end of live docs");
+        }
+    }
+
+    /// <summary>
+    /// For each set bit from {@code from} inclusive to {@code to} exclusive, add {@code base} to the
+    /// bit index and call {@code consumer} on it. This is internally used by queries that use bit sets
+    /// as intermediate representations of their matches.
+    /// </summary>
+    public void ForEach(int from, int to, int @base, IOIntConsumer consumer)
+    {
+        Objects.CheckFromToIndex(from, to, Length());
+        // First, align `from` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
+        if ((from & 0x3F) != 0)
+        {
+            long bits = this.bits[from >> 6] >>> from;
+            int numBitsTilNextWord = -from & 0x3F;
+            if (to - from < numBitsTilNextWord)
+            {
+                // All bits are in a single word
+                bits &= (1L << (to - from)) - 1L;
+                ForEach(bits, from + @base, consumer);
+                return;
+            }
+
+            ForEach(bits, from + @base, consumer);
+            from += numBitsTilNextWord;
+            if (!((from & 0x3F) == 0))
+                Debug.Fail("(from&0x3F)==0");
+        }
+
+        for (int i = from >> 6, end = to >> 6; i < end; ++i)
+        {
+            ForEach(bits[i], @base + (i << 6), consumer);
+        }
+
+        // Now handle remaining bits in the last partial word
+        if ((to & 0x3F) != 0)
+        {
+            long bits = this.bits[to >> 6] & ((1L << to) - 1);
+            ForEach(bits, @base + (to & ~0x3F), consumer);
+        }
+    }
+
+    private static void ForEach(long bits, int @base, IOIntConsumer consumer)
+    {
+        while (bits != 0L)
+        {
+            int ntz = Long.NumberOfTrailingZeros(bits);
+            consumer.Accept(@base + ntz);
+            bits ^= 1L << ntz;
+        }
+    }
+
+    /// <summary>
+    /// Converts set bits in this bitset to an array of document IDs. Only processes bits from index
+    /// {@code from} (inclusive) to {@code to} (exclusive) and returns the number of bits copied.
+    /// 
+    /// <p>Each set bit's position is converted to a document ID by adding the {@code base} value and
+    /// stored in the provided {@code array}. This method stops when there are no more set bits before
+    /// {@code to} or when there is no capacity left in the given {@code array}, whichever comes first.
+    /// </summary>
+    public int IntoArray(int from, int to, int @base, int[] array)
+    {
+        Objects.CheckFromToIndex(from, to, Length());
+        int offset = 0;
+        // First, align `from` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
+        if ((from & 0x3F) != 0)
+        {
+            long word = bits[from >> 6] >>> from;
+            int numBitsTilNextWord = -from & 0x3F;
+            if (to - from < numBitsTilNextWord)
+            {
+                // All bits are in a single word
+                word &= (1L << (to - from)) - 1L;
+                return Word2Array(word, from + @base, array, offset);
+            }
+
+            offset = Word2Array(word, from + @base, array, offset);
+            from += numBitsTilNextWord;
+            if (!((from & 0x3F) == 0))
+                Debug.Fail("(from&0x3F)==0");
+        }
+
+        for (int i = from >> 6, end = to >> 6; i < end; ++i)
+        {
+            long word = bits[i];
+            offset = Word2Array(word, @base + (i << 6), array, offset);
+        }
+
+        // Now handle remaining bits in the last partial word
+        if ((to & 0x3F) != 0)
+        {
+            long word = bits[to >> 6] & ((1L << to) - 1);
+            offset = Word2Array(word, @base + (to & ~0x3F), array, offset);
+        }
+
+        return offset;
+    }
+
+    private static int Word2Array(long word, int @base, int[] docs, int offset)
+    {
+        int bitCount = Long.BitCount(word);
+        if (bitCount >= 32 && docs.Length - offset > bitCount)
+        {
+            return DenseWord2Array(word, @base, docs, offset);
+        }
+
+        int numBitsToCopy = Math.Min(bitCount, docs.Length - offset);
+        for (int i = 0; i < numBitsToCopy; i++)
+        {
+            int ntz = Long.NumberOfTrailingZeros(word);
+            docs[offset + i] = @base + ntz;
+            word ^= 1L << ntz;
+        }
+
+        return offset + numBitsToCopy;
+    }
+
+    private static int DenseWord2Array(long word, int @base, int[] docs, int offset)
+    {
+        if (!(docs.Length - offset >= Long.BitCount(word) + 1))
+            Debug.Fail("docs.length-offset>=Long.BitCount(word)+1");
+        int lWord = (int)(word);
+        int hWord = (int)((word >>> 32));
+        int offset32 = offset + Integer.BitCount(lWord);
+        int hOffset = offset32;
+        for (int i = 0; i < 32; i++)
+        {
+            docs[offset] = @base + i;
+            docs[hOffset] = @base + i + 32;
+            offset += (lWord >>> i) & 1;
+            hOffset += (hWord >>> i) & 1;
+        }
+
+        docs[offset32] = @base + 32 + Integer.NumberOfTrailingZeros(hWord);
+        return hOffset;
     }
 
     public bool this[int index]

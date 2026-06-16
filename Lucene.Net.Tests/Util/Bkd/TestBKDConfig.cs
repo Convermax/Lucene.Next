@@ -61,4 +61,45 @@ public class TestBKDConfig : LuceneTestCase
             AssertTrue(ex.GetMessage().Contains("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH"));
         }
     }
+
+    public virtual void TestDeduplicate()
+    {
+        {
+            foreach (int dims in new int[]
+            {
+                1,
+                2
+            }
+
+            )
+            {
+                foreach (int bytesPerDim in new int[]
+                {
+                    2,
+                    4,
+                    8,
+                    16
+                }
+
+                )
+                {
+                    BKDConfig config = BKDConfig.Of(dims, dims, bytesPerDim, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+                    BKDConfig deduped = BKDConfig.Of(dims, dims, bytesPerDim, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+                    AssertSame(deduped, config);
+                }
+            }
+        }
+
+        {
+            BKDConfig config = BKDConfig.Of(7, 4, 4, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+            BKDConfig deduped = BKDConfig.Of(7, 4, 4, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+            AssertSame(deduped, config);
+        }
+
+        {
+            BKDConfig config = BKDConfig.Of(1, 1, 6, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+            BKDConfig deduped = BKDConfig.Of(1, 1, 6, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+            AssertNotSame(config, deduped);
+        }
+    }
 }

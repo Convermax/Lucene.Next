@@ -26,7 +26,7 @@ namespace Lucene.Internal.Vectorization;
 public abstract class VectorizationProvider
 {
     internal static readonly OptionalInt TESTS_VECTOR_SIZE;
-    internal static readonly bool TESTS_FORCE_INTEGER_VECTORS;
+    internal static readonly int UPPER_JAVA_FEATURE_VERSION = GetUpperJavaFeatureVersion();
     static VectorizationProvider()
     {
         var vs = OptionalInt.Empty();
@@ -34,29 +34,43 @@ public abstract class VectorizationProvider
         {
             vs = Stream.OfNullable(System.GetProperty("tests.vectorsize")).Filter(Predicate.Not(Set.Of("", "default").Contains())).MapToInt(@int.ParseInt()).FindAny();
         }
-        catch (SecurityException se)
+        catch (SecurityException _)
         {
         }
 
         TESTS_VECTOR_SIZE = vs;
-        bool enforce = false;
+    }
+
+    private static readonly string UPPER_JAVA_FEATURE_VERSION_SYSPROP = "org.apache.lucene.vectorization.upperJavaFeatureVersion";
+    private static readonly int DEFAULT_UPPER_JAVA_FEATURE_VERSION = 26;
+    private static int GetUpperJavaFeatureVersion()
+    {
+        int runtimeVersion = DEFAULT_UPPER_JAVA_FEATURE_VERSION;
         try
         {
-            enforce = Boolean.GetBoolean("tests.forceintegervectors");
+            string str = System.GetProperty(UPPER_JAVA_FEATURE_VERSION_SYSPROP);
+            if (str != null)
+            {
+                runtimeVersion = Math.Max(int.Parse(str), runtimeVersion);
+            }
         }
-        catch (SecurityException se)
+        catch (NumberFormatException _)
         {
+            Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UPPER_JAVA_FEATURE_VERSION_SYSPROP + ", so the default value will be used.");
+        }
+        catch (SecurityException _)
+        {
+            Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UPPER_JAVA_FEATURE_VERSION_SYSPROP + ", so the default value will be used.");
         }
 
-        TESTS_FORCE_INTEGER_VECTORS = enforce;
+        return runtimeVersion;
     }
 
     /// <summary>
     /// Returns the default instance of the provider matching vectorization possibilities of actual
     /// runtime.
     /// </summary>
-    /// <exception cref = "UnsupportedOperationException">if the singleton getter is not called from known Lucene
-    ///     classes.</exception>
+    /// <exception cref = "IllegalCallerException">if the singleton getter is not called from known Lucene classes.</exception>
     public static VectorizationProvider GetInstance()
     {
         EnsureCaller();
@@ -77,9 +91,25 @@ public abstract class VectorizationProvider
     /// </summary>
     public abstract FlatVectorsScorer GetLucene99FlatVectorsScorer();
     /// <summary>
+    /// Returns a FlatVectorsScorer that supports the Lucene99 format.
+    /// </summary>
+    public abstract FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer();
+    /// <summary>
     /// Create a new {@link PostingDecodingUtil} for the given {@link IndexInput}.
     /// </summary>
     public abstract PostingDecodingUtil NewPostingDecodingUtil(IndexInput input);
+    /// <summary>
+    /// Returns a {@link DocValuesRangeSupport} instance for bulk numeric range evaluation. The
+    /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
+    /// otherwise.
+    /// </summary>
+    public abstract DocValuesRangeSupport GetDocValuesRangeSupport();
+    /// <summary>
+    /// Returns a {@link DocValuesBulkDecodeSupport} instance for bulk numeric value decode. The
+    /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
+    /// otherwise.
+    /// </summary>
+    public abstract DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport();
     private static readonly Logger LOG = Logger.GetLogger(typeof(VectorizationProvider).GetName());
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
@@ -87,7 +117,7 @@ public abstract class VectorizationProvider
         int runtimeVersion = Runtime.Version().Feature();
         if (!(runtimeVersion >= 21))
             Debug.Fail("runtimeVersion>=21");
-        if (runtimeVersion <= 23)
+        if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)
         {
             // only use vector module with Hotspot VM
             if (!Constants.IS_HOTSPOT_VM)
@@ -116,9 +146,9 @@ public abstract class VectorizationProvider
             // check for testMode and otherwise fallback to default if slowness could happen
             if (!testMode)
             {
-                if (TESTS_VECTOR_SIZE.IsPresent() || TESTS_FORCE_INTEGER_VECTORS)
+                if (TESTS_VECTOR_SIZE.IsPresent())
                 {
-                    LOG.Warning("Vector bitsize and/or integer vectors enforcement; using default vectorization provider outside of testMode");
+                    LOG.Warning("Vector bitsize enforcement; using default vectorization provider outside of testMode");
                     return new DefaultVectorizationProvider();
                 }
 
@@ -129,48 +159,12 @@ public abstract class VectorizationProvider
                 }
             }
 
-            try
+            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
             {
-                // we use method handles with lookup, so we do not need to deal with setAccessible as we
-                // have private access through the lookup:
-                var lookup = MethodHandles.Lookup();
-                var cls = lookup.FindClass("org.apache.lucene.internal.vectorization.PanamaVectorizationProvider");
-                var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void)));
-                try
-                {
-                    return (VectorizationProvider)(constr.Invoke());
-                }
-                catch (NotSupportedException uoe)
-                {
-                    // not supported because preferred vector size too small or similar
-                    LOG.Warning("Java vector incubator API was not enabled. " + uoe.GetMessage());
-                    return new DefaultVectorizationProvider();
-                }
-                catch (Exception e)
-                {
-                    throw e;
-                }
-                catch (Exception e)
-                {
-                    throw e;
-                }
-                catch (Exception th)
-                {
-                    throw new InvalidOperationException(th);
-                }
+                return Lookup("NativeVectorizationProvider");
             }
-            catch (NoSuchMethodException e)
-            {
-                throw new LinkageError("PanamaVectorizationProvider is missing correctly typed constructor", e);
-            }
-            catch (IllegalAccessException e)
-            {
-                throw new LinkageError("PanamaVectorizationProvider is missing correctly typed constructor", e);
-            }
-            catch (ClassNotFoundException cnfe)
-            {
-                throw new LinkageError("PanamaVectorizationProvider is missing in Lucene JAR file", cnfe);
-            }
+
+            return Lookup("PanamaVectorizationProvider");
         }
         else
         {
@@ -178,6 +172,52 @@ public abstract class VectorizationProvider
         }
 
         return new DefaultVectorizationProvider();
+    }
+
+    private static VectorizationProvider Lookup(string className)
+    {
+        try
+        {
+            // we use method handles with lookup, so we do not need to deal with setAccessible as we
+            // have private access through the lookup:
+            var lookup = MethodHandles.Lookup();
+            var cls = lookup.FindClass("org.apache.lucene.internal.vectorization." + className);
+            var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void)));
+            try
+            {
+                return (VectorizationProvider)(constr.Invoke());
+            }
+            catch (NotSupportedException uoe)
+            {
+                // not supported because preferred vector size too small or similar
+                LOG.Warning("Java vector incubator API was not enabled. " + uoe.GetMessage());
+                return new DefaultVectorizationProvider();
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+            catch (Exception th)
+            {
+                throw new InvalidOperationException(th);
+            }
+        }
+        catch (NoSuchMethodException e)
+        {
+            throw new LinkageError(className + " is missing correctly typed constructor", e);
+        }
+        catch (IllegalAccessException e)
+        {
+            throw new LinkageError(className + " is missing correctly typed constructor", e);
+        }
+        catch (ClassNotFoundException cnfe)
+        {
+            throw new LinkageError(className + " is missing in Lucene JAR file", cnfe);
+        }
     }
 
     /// <summary>
@@ -189,13 +229,14 @@ public abstract class VectorizationProvider
     }
 
     // add all possible callers here as FQCN:
-    private static readonly HashSet<string> VALID_CALLERS = Set.Of("org.apache.lucene.codecs.hnsw.FlatVectorScorerUtil", "org.apache.lucene.util.VectorUtil", "org.apache.lucene.codecs.lucene912.Lucene912PostingsReader", "org.apache.lucene.codecs.lucene912.PostingIndexInput");
+    private static readonly HashSet<string> VALID_CALLERS = Set.Of("org.apache.lucene.benchmark.jmh.VectorUtilBenchmark", "org.apache.lucene.codecs.hnsw.FlatVectorScorerUtil", "org.apache.lucene.util.VectorUtil", "org.apache.lucene.codecs.lucene104.Lucene104PostingsReader", "org.apache.lucene.codecs.lucene104.PostingIndexInput", "org.apache.lucene.codecs.lucene90.Lucene90DocValuesProducer", "org.apache.lucene.tests.util.TestSysoutsLimits");
+    private static readonly StackWalker STACKWALKER = StackWalker.GetInstance(Set.Of(Option.DROP_METHOD_INFO), 3);
     private static void EnsureCaller()
     {
-        bool validCaller = StackWalker.GetInstance().Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetClassName()).AllMatch(VALID_CALLERS.Contains())));
+        bool validCaller = STACKWALKER.Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetClassName()).AnyMatch(VALID_CALLERS.Contains())));
         if (!validCaller)
         {
-            throw new NotSupportedException("VectorizationProvider is internal and can only be used by known Lucene classes.");
+            throw new IllegalCallerException("VectorizationProvider is internal and can only be used by known Lucene classes.");
         }
     }
 

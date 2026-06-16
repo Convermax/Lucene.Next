@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,39 +28,7 @@ public abstract class DocIdSetIterator
     /// </summary>
     public static DocIdSetIterator Empty()
     {
-        return new AnonymousDocIdSetIterator();
-    }
-
-    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
-    {
-        internal bool exhausted = false;
-        public override int Advance(int target)
-        {
-            if (!(!exhausted))
-                Debug.Fail("!exhausted");
-            if (!(target >= 0))
-                Debug.Fail("target>=0");
-            exhausted = true;
-            return NO_MORE_DOCS;
-        }
-
-        public override int DocID()
-        {
-            return exhausted ? NO_MORE_DOCS : -1;
-        }
-
-        public override int NextDoc()
-        {
-            if (!(!exhausted))
-                Debug.Fail("!exhausted");
-            exhausted = true;
-            return NO_MORE_DOCS;
-        }
-
-        public override long Cost()
-        {
-            return 0;
-        }
+        return new RangeDocIdSetIterator(0, 0);
     }
 
     /// <summary>
@@ -67,43 +36,12 @@ public abstract class DocIdSetIterator
     /// </summary>
     public static DocIdSetIterator All(int maxDoc)
     {
-        return new AnonymousDocIdSetIterator1(maxDoc);
-    }
-
-    private sealed class AnonymousDocIdSetIterator1 : DocIdSetIterator
-    {
-        internal int doc = -1;
-        public override int DocID()
+        if (maxDoc < 0)
         {
-            return doc;
+            throw new ArgumentException("maxDoc must be >= 0, but got maxDoc=" + maxDoc);
         }
 
-        public override int NextDoc()
-        {
-            return Advance(doc + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            doc = target;
-            if (doc >= maxDoc)
-            {
-                doc = NO_MORE_DOCS;
-            }
-
-            return doc;
-        }
-
-        public override long Cost()
-        {
-            return maxDoc;
-        }
-
-        private readonly int maxDoc;
-        public AnonymousDocIdSetIterator1(int maxDoc)
-        {
-            this.maxDoc = maxDoc;
-        }
+        return new RangeDocIdSetIterator(0, maxDoc);
     }
 
     /// <summary>
@@ -122,15 +60,19 @@ public abstract class DocIdSetIterator
             throw new ArgumentException("minDoc must be >= 0 but got minDoc=" + minDoc);
         }
 
-        return new AnonymousDocIdSetIterator2(minDoc, maxDoc);
+        return new RangeDocIdSetIterator(minDoc, maxDoc);
     }
 
-    private sealed class AnonymousDocIdSetIterator2 : DocIdSetIterator
+    private class RangeDocIdSetIterator : AbstractDocIdSetIterator
     {
-        private int doc = -1;
-        public override int DocID()
+        private readonly int minDoc, maxDoc;
+        internal RangeDocIdSetIterator(int minDoc, int maxDoc)
         {
-            return doc;
+            // advance relies on minDoc <= maxDoc for correctness
+            if (!(minDoc <= maxDoc))
+                Debug.Fail("minDoc<=maxDoc");
+            this.minDoc = minDoc;
+            this.maxDoc = maxDoc;
         }
 
         public override int NextDoc()
@@ -140,13 +82,13 @@ public abstract class DocIdSetIterator
 
         public override int Advance(int target)
         {
-            if (target < minDoc)
-            {
-                doc = minDoc;
-            }
-            else if (target >= maxDoc)
+            if (target >= maxDoc)
             {
                 doc = NO_MORE_DOCS;
+            }
+            else if (target < minDoc)
+            {
+                doc = minDoc;
             }
             else
             {
@@ -161,12 +103,21 @@ public abstract class DocIdSetIterator
             return maxDoc - minDoc;
         }
 
-        private readonly int minDoc;
-        private readonly int maxDoc;
-        public AnonymousDocIdSetIterator2(int minDoc, int maxDoc)
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            this.minDoc = minDoc;
-            this.maxDoc = maxDoc;
+            if (!(offset <= doc))
+                Debug.Fail("offset<=doc");
+            upTo = Math.Min(upTo, maxDoc);
+            if (upTo > doc)
+            {
+                bitSet[doc - offset] = upTo - offset;
+                Advance(upTo);
+            }
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return maxDoc;
         }
     }
 
@@ -204,14 +155,14 @@ public abstract class DocIdSetIterator
     /// 
     /// <p>When <code> target &gt; current</code> it behaves as if written:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// int advance(int target) {
     ///   int doc;
     ///   while ((doc = nextDoc()) &lt; target) {
     ///   }
     ///   return doc;
     /// }
-    /// </pre>
+    /// </code></pre>
     /// 
     /// Some implementations are considerably more efficient than that.
     /// 
@@ -245,4 +196,52 @@ public abstract class DocIdSetIterator
     /// may be a rough heuristic, hardcoded value, or otherwise completely inaccurate.
     /// </summary>
     public abstract long Cost();
+    /// <summary>
+    /// Load doc IDs into a {@link FixedBitSet}. This should behave exactly as if implemented as below,
+    /// which is the default implementation:
+    /// 
+    /// <pre><code class="language-java">
+    /// for (int doc = docID(); doc &lt; upTo; doc = nextDoc()) {
+    ///   bitSet.set(doc - offset);
+    /// }
+    /// </code></pre>
+    /// 
+    /// <p><b>Note</b>: {@code offset} must be less than or equal to the {@link #docID() current doc
+    /// ID}. Behaviour is undefined if this iterator is unpositioned.
+    /// 
+    /// <p><b>Note</b>: It is important not to clear bits from {@code bitSet} that may be already set.
+    /// 
+    /// <p><b>Note</b>: {@code offset} may be negative.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        if (!(offset <= DocID()))
+            Debug.Fail("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
+        for (int doc = DocID(); doc < upTo; doc = NextDoc())
+        {
+            bitSet.Set(doc - offset);
+        }
+    }
+
+    /// <summary>
+    /// Returns the end of the run of consecutive doc IDs that match this {@link DocIdSetIterator} and
+    /// that contains the current {@link #docID()}, that is: one plus the last doc ID of the run.
+    /// 
+    /// <ol>
+    ///   <li>The returned doc is greater than {@link #docID()}.
+    ///   <li>All docs in range {@code [docID(), docIDRunEnd())} match this iterator.
+    ///   <li>The current position of this iterator is not affected by calling {@link #docIDRunEnd()}.
+    /// </ol>
+    /// 
+    /// <p><b>Note</b>: It is illegal to call this method when the iterator is exhausted or not
+    /// positioned.
+    /// 
+    /// <p>The default implementation assumes runs of a single doc ID and returns {@link #docID()}) +
+    /// 1.
+    /// </summary>
+    public virtual int DocIDRunEnd()
+    {
+        return DocID() + 1;
+    }
 }

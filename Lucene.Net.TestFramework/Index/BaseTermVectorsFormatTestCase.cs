@@ -130,9 +130,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 return true;
             }
 
-            if (other is PermissiveOffsetAttributeImpl)
+            if (other is PermissiveOffsetAttributeImpl o)
             {
-                PermissiveOffsetAttributeImpl o = (PermissiveOffsetAttributeImpl)(other);
                 return o.start == start && o.end == end;
             }
 
@@ -229,12 +228,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 }
             }
 
-            positionToTerms = CollectionUtil.NewHashMap(len);
-            startOffsetToTerms = CollectionUtil.NewHashMap(len);
+            positionToTerms = HashMap.NewHashMap(len);
+            startOffsetToTerms = HashMap.NewHashMap(len);
             for (int i = 0; i < len; ++i)
             {
-                positionToTerms.ComputeIfAbsent(positions[i], ((k) => new HashSet(1))).Add(i);
-                startOffsetToTerms.ComputeIfAbsent(startOffsets[i], ((k) => new HashSet(1))).Add(i);
+                positionToTerms.ComputeIfAbsent(positions[i], ((_) => new HashSet(1))).Add(i);
+                startOffsetToTerms.ComputeIfAbsent(startOffsets[i], ((_) => new HashSet(1))).Add(i);
             }
 
             freqs = new Dictionary();
@@ -386,7 +385,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         private readonly string[] fieldNames;
         private readonly string[] terms;
         private readonly BytesRef[] termBytes;
-        protected RandomDocumentFactory(int distinctFieldNames, int disctinctTerms)
+        protected RandomDocumentFactory(int distinctFieldNames, int distinctTerms)
         {
             HashSet<string> fieldNames = new HashSet();
             while (fieldNames.Count < distinctFieldNames)
@@ -395,10 +394,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 fieldNames.Remove("id");
             }
 
-            this.fieldNames = fieldNames.ToArray(new string[0]);
-            terms = new string[disctinctTerms];
-            termBytes = new BytesRef[disctinctTerms];
-            for (int i = 0; i < disctinctTerms; ++i)
+            this.fieldNames = fieldNames.ToArray<String[]>();
+            terms = new string[distinctTerms];
+            termBytes = new BytesRef[distinctTerms];
+            for (int i = 0; i < distinctTerms; ++i)
             {
                 terms[i] = TestUtil.RandomRealisticUnicodeString(Random());
                 termBytes[i] = NewBytesRef(terms[i]);
@@ -449,7 +448,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     protected virtual void AssertEquals(RandomTokenStream tk, FieldType ft, Terms terms)
     {
         AssertEquals(1, terms.GetDocCount());
-        int termCount = new HashSet(Arrays.AsList(tk.terms)).Count;
+        int termCount = new HashSet(DummyArrays.AsList(tk.terms)).Count;
         AssertEquals(termCount, terms.Count);
         AssertEquals(termCount, terms.GetSumDocFreq());
         AssertEquals(ft.StoreTermVectorPositions(), terms.HasPositions());
@@ -461,7 +460,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             uniqueTerms.Add(new BytesRef(term));
         }
 
-        BytesRef[] sortedTerms = uniqueTerms.ToArray(new BytesRef[0]);
+        BytesRef[] sortedTerms = uniqueTerms.ToArray<BytesRef[]>();
         DummyArrays.Sort(sortedTerms);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         for (int i = 0; i < sortedTerms.Length; ++i)
@@ -546,7 +545,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                     }
                 }
 
-                ExpectThrows(GetReadPastLastPositionExceptionClass(), docsAndPositionsEnum.NextPosition());
+                Type exClass = GetReadPastLastPositionExceptionClass();
+                if (typeof(InvalidOperationException).IsAssignableFrom(exClass) && TEST_ASSERTS_ENABLED)
+                {
+                    ExpectThrows(exClass, docsAndPositionsEnum.NextPosition());
+                }
+
                 AssertEquals(PostingsEnum.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
             }
 

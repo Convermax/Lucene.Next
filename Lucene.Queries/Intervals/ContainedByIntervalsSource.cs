@@ -100,10 +100,12 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is ContainedByIntervalsSource == false)
-            return false;
-        ContainedByIntervalsSource o = (ContainedByIntervalsSource)(other);
-        return Objects.Equals(this.subSources, o.subSources);
+        if (other is ContainedByIntervalsSource o)
+        {
+            return Objects.Equals(this.subSources, o.subSources);
+        }
+
+        return false;
     }
 
     public override string ToString()

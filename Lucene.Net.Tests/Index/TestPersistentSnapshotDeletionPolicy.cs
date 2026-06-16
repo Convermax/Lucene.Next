@@ -43,7 +43,6 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         return new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE);
     }
 
-    [Test]
     public virtual void TestExistingSnapshots()
     {
         int numSnapshots = 3;
@@ -85,7 +84,6 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestNoSnapshotInfos()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -93,7 +91,6 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestMissingSnapshots()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -144,7 +141,6 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         }
     }
 
-    [Test]
     public virtual void TestSnapshotRelease()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -158,7 +154,6 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestSnapshotReleaseByGeneration()
     {
         Lucene.Store.Directory dir = NewDirectory();

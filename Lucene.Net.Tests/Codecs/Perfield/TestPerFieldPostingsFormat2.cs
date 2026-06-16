@@ -38,10 +38,9 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     private Lucene.Index.IndexWriter NewWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf)
     {
         LogDocMergePolicy logByteSizeMergePolicy = new LogDocMergePolicy();
-        // make sure we use plain
-        logByteSizeMergePolicy.SetNoCFSRatio(0.0);
-        // files
         conf.SetMergePolicy(logByteSizeMergePolicy);
+        // make sure we use plain
+        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         return writer;
     }
@@ -80,7 +79,6 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     /*
      * Test that heterogeneous index segments are merge successfully
      */
-    [Test]
     public virtual void TestMergeUnusedPerFieldCodec()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -101,11 +99,10 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     }
 
     /*
-     * Test that heterogeneous index segments are merged sucessfully
+     * Test that heterogeneous index segments are merged successfully
      */
     // TODO: not sure this test is that great, we should probably peek inside PerFieldPostingsFormat
     // or something?!
-    [Test]
     public virtual void TestChangeCodecAndMerge()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -212,7 +209,6 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     /*
      * Test per field codec support - adding fields with random codecs
      */
-    [Test]
     public virtual void TestStressPerFieldCodec()
     {
         Lucene.Store.Directory dir = NewDirectory(Random());
@@ -355,7 +351,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         iwriter.ForceMerge(1, true);
         iwriter.Dispose();
         AssertEquals(1, pf1.nbMergeCalls);
-        AssertEquals(new HashSet(Arrays.AsList("f1", "f2")), new HashSet(pf1.fieldNames));
+        AssertEquals(new HashSet(DummyArrays.AsList("f1", "f2")), new HashSet(pf1.fieldNames));
         AssertEquals(1, pf2.nbMergeCalls);
         AssertEquals(Collections.SingletonList("f4"), pf2.fieldNames);
         directory.Dispose();

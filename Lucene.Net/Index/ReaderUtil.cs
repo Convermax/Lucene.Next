@@ -1,3 +1,4 @@
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,6 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public sealed class ReaderUtil
 {
+    private static readonly int[] EMPTY_INT_ARRAY = new int[0];
     // no instance
     private ReaderUtil()
     {
@@ -119,5 +121,59 @@ public sealed class ReaderUtil
         }
 
         return hi;
+    }
+
+    /// <summary>
+    /// Partitions global doc IDs from ScoreDoc array by leaf. Extracts doc IDs, sorts them, and
+    /// partitions across leaves.
+    /// </summary>
+    /// <param name = "hits">the ScoreDoc array (typically from TopDocs.scoreDocs)</param>
+    /// <param name = "leaves">the index reader's leaves</param>
+    /// <returns>array indexed by leaf ord, containing global doc IDs for that leaf (empty if no hits)</returns>
+    public static int[][] PartitionByLeaf(ScoreDoc[] hits, IList<LeafReaderContext> leaves)
+    {
+        int numLeaves = leaves.Count;
+        int[][] result = new int[numLeaves][];
+        if (hits.Length == 0)
+        {
+            DummyArrays.Fill(result, EMPTY_INT_ARRAY);
+            return result;
+        }
+
+        int[] sortedDocIds = new int[hits.Length];
+        for (int i = 0; i < hits.Length; i++)
+        {
+            sortedDocIds[i] = hits[i].doc;
+        }
+
+        DummyArrays.Sort(sortedDocIds);
+        int from = 0;
+        int leafIdx = 0;
+        for (; leafIdx < numLeaves && from < sortedDocIds.Length; leafIdx++)
+        {
+            LeafReaderContext leaf = leaves[leafIdx];
+            int leafEnd = leaf.docBase + leaf.Reader().MaxDoc();
+            if (sortedDocIds[from] >= leafEnd)
+            {
+                result[leafIdx] = EMPTY_INT_ARRAY;
+                continue;
+            }
+
+            int to = DummyArrays.BinarySearch(sortedDocIds, from, sortedDocIds.Length, leafEnd);
+            if (to < 0)
+            {
+                to = -to - 1;
+            }
+
+            int count = to - from;
+            if (!(count > 0))
+                Debug.Fail("count>0");
+            result[leafIdx] = new int[count];
+            Array.Copy(sortedDocIds, from, result[leafIdx], 0, count);
+            from = to;
+        }
+
+        DummyArrays.Fill(result, leafIdx, numLeaves, EMPTY_INT_ARRAY);
+        return result;
     }
 }

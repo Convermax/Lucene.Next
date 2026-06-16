@@ -30,7 +30,7 @@ public sealed class SleepingLockWrapper : FilterDirectory
     /// <summary>
     /// How long {@link #obtainLock} waits, in milliseconds, in between attempts to acquire the lock.
     /// </summary>
-    public static long DEFAULT_POLL_INTERVAL = 1000;
+    public static readonly long DEFAULT_POLL_INTERVAL = 1000;
     private readonly long lockWaitTimeout;
     private readonly long pollInterval;
     /// <summary>

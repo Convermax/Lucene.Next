@@ -123,9 +123,7 @@ public abstract class QueryRescorer : Rescorer
         if (topN < hits.Length)
         {
             ArrayUtil.Select(hits, 0, hits.Length, topN, sortDocComparator);
-            ScoreDoc[] subset = new ScoreDoc[topN];
-            Array.Copy(hits, 0, subset, 0, topN);
-            hits = subset;
+            hits = ArrayUtil.CopyOfSubArray(hits, 0, topN);
         }
 
         DummyArrays.Sort(hits, sortDocComparator);

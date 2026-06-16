@@ -321,7 +321,6 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         iwc.SetMaxBufferedDocs(2);
         TieredMergePolicy tmp = new TieredMergePolicy();
         iwc.SetMergePolicy(tmp);
-        tmp.SetMaxMergeAtOnce(2);
         tmp.SetSegmentsPerTier(2);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -427,7 +426,6 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
     }
 
-    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestIntraMergeThreadPoolIsLimitedByMaxThreads()
     {
         ConcurrentMergeScheduler mergeScheduler = new ConcurrentMergeScheduler();
@@ -441,7 +439,9 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             Executor executor = mergeScheduler.intraMergeExecutor;
             AtomicInt32 threadsExecutedOnPool = new AtomicInt32();
             AtomicInt32 threadsExecutedOnSelf = new AtomicInt32();
-            for (int i = 0; i < 4; i++)
+            CountDownLatch latch = new CountDownLatch(1);
+            int totalThreads = 4;
+            for (int i = 0; i < totalThreads; i++)
             {
                 mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeSource, merge));
             }
@@ -451,6 +451,12 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 thread.Start();
             }
 
+            while (threadsExecutedOnSelf.Get() + threadsExecutedOnPool.Get() < totalThreads)
+            {
+                Thread.Yield();
+            }
+
+            latch.CountDown();
             mergeScheduler.Sync();
             AssertEquals(3, threadsExecutedOnSelf.Get());
             AssertEquals(1, threadsExecutedOnPool.Get());
@@ -484,7 +490,6 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousMergeThread : MergeThread
     {
-        [SuppressForbidden(reason: "Thread sleep")]
         public void Run()
         {
             executor.Execute((() =>
@@ -500,7 +505,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
                 try
                 {
-                    Thread.Sleep(100);
+                    latch.Await();
                 }
                 catch (InterruptedException e)
                 {
@@ -989,6 +994,31 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         public AnonymousConcurrentMergeScheduler7(AtomicBoolean failed)
         {
             this.failed = failed;
+        }
+    }
+
+    // GITHUB#14971
+    public virtual void TestMergeSchedulerClosedOnIndexWriterInitFailure()
+    {
+        AtomicBoolean closed = new AtomicBoolean(false);
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.SetOpenMode(OpenMode.APPEND);
+        iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler8());
+        // Opening with APPEND on an empty directory should fail with IndexNotFoundException,
+        // which happens after mergeScheduler.initialize() has already created the CachedExecutor.
+        ExpectThrows(typeof(IndexNotFoundException), (() => new Lucene.Index.IndexWriter(dir, iwc)));
+        // Verify the merge scheduler was properly closed despite the init failure
+        AssertTrue("MergeScheduler should be closed on IndexWriter init failure", closed.Get());
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousConcurrentMergeScheduler8 : ConcurrentMergeScheduler
+    {
+        public override void Dispose()
+        {
+            base.Dispose();
+            closed.Set(true);
         }
     }
 

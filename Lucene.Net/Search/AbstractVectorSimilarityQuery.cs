@@ -25,56 +25,97 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal abstract class AbstractVectorSimilarityQuery : Query
 {
+    /// <summary>
+    /// Default search strategy used by similarity-threshold vector queries. Uses {@code
+    /// filteredSearchThreshold == 0}, which preserves this query's own filter-handling logic by never
+    /// delegating to HNSW's built-in filtered-search short-circuit.
+    /// </summary>
+    internal static readonly KnnSearchStrategy.Hnsw DEFAULT_STRATEGY = new KnnSearchStrategy.Hnsw(0);
+    internal static readonly float DECAY_MAX_APPROXIMATION = 0F;
+    internal static readonly float DEFAULT_DECAY = 0.5F;
+    internal static readonly float DECAY_MAX_QUALITY = 1F;
     protected readonly string field;
-    protected readonly float traversalSimilarity, resultSimilarity;
+    protected readonly float resultSimilarity;
+    protected readonly float decay;
     protected readonly Query filter;
+    protected readonly KnnSearchStrategy searchStrategy;
     /// <summary>
     /// Search for all (approximate) vectors above a similarity threshold using {@link
-    /// VectorSimilarityCollector}. If a filter is applied, it traverses as many nodes as the cost of
-    /// the filter, and then falls back to exact search if results are incomplete.
+    /// VectorSimilarityCollector}, with the {@linkplain #DEFAULT_STRATEGY default search strategy}. If
+    /// a filter is applied, it traverses as many nodes as the cost of the filter, and then falls back
+    /// to exact search if results are incomplete.
     /// </summary>
     /// <param name = "field">a field that has been indexed as a vector field.</param>
-    /// <param name = "traversalSimilarity">(lower) similarity score for graph traversal.</param>
-    /// <param name = "resultSimilarity">(higher) similarity score for result collection.</param>
+    /// <param name = "resultSimilarity">similarity score for result collection.</param>
+    /// <param name = "decay">decay factor for graph traversal buffer.</param>
     /// <param name = "filter">a filter applied before the vector search.</param>
-    internal AbstractVectorSimilarityQuery(string field, float traversalSimilarity, float resultSimilarity, Query filter)
+    internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter) : this(field, resultSimilarity, decay, filter, DEFAULT_STRATEGY)
     {
-        if (traversalSimilarity > resultSimilarity)
+    }
+
+    /// <summary>
+    /// Search for all (approximate) vectors above a similarity threshold using {@link
+    /// VectorSimilarityCollector}, with a caller-supplied {@link KnnSearchStrategy}. If a filter is
+    /// applied, it traverses as many nodes as the cost of the filter, and then falls back to exact
+    /// search if results are incomplete.
+    /// </summary>
+    /// <param name = "field">a field that has been indexed as a vector field.</param>
+    /// <param name = "resultSimilarity">similarity score for result collection.</param>
+    /// <param name = "decay">decay factor for graph traversal buffer.</param>
+    /// <param name = "filter">a filter applied before the vector search.</param>
+    /// <param name = "searchStrategy">the {@link KnnSearchStrategy} to use during graph search. If {@code
+    ///     null}, the {@linkplain #DEFAULT_STRATEGY default strategy} is used. The underlying format
+    ///     may not support all strategies and is free to ignore the requested strategy.</param>
+    internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy)
+    {
+        if (Float.IsNaN(resultSimilarity))
         {
-            throw new ArgumentException("traversalSimilarity should be <= resultSimilarity");
+            throw new ArgumentException("resultSimilarity must have a valid value; got " + resultSimilarity);
+        }
+
+        if (Float.IsNaN(decay))
+        {
+            throw new ArgumentException("decay must have a valid value; got " + decay);
+        }
+        else if (decay < DECAY_MAX_APPROXIMATION || decay > DECAY_MAX_QUALITY)
+        {
+            throw new ArgumentException("decay must lie in range [DECAY_MAX_APPROXIMATION = 0, DECAY_MAX_QUALITY = 1]; got " + decay);
         }
 
         this.field = Objects.RequireNonNull(field, "field");
-        this.traversalSimilarity = traversalSimilarity;
         this.resultSimilarity = resultSimilarity;
+        this.decay = decay;
         this.filter = filter;
+        this.searchStrategy = searchStrategy == null ? DEFAULT_STRATEGY : searchStrategy;
     }
 
+    /// <summary>
+    /// Returns a {@link KnnCollectorManager} that always builds a {@link VectorSimilarityCollector}
+    /// configured with this query's {@link #searchStrategy}.
+    /// 
+    /// <p>The manager's {@code strategy} and {@code LeafReaderContext} parameters are intentionally
+    /// ignored: top-k queries may override the strategy on a per-search basis, but similarity-
+    /// threshold queries pin the strategy to the query's own value at construction time so that {@link
+    /// #equals} / {@link #getSearchStrategy()} remain a faithful description of search behavior.
+    /// </summary>
     protected virtual KnnCollectorManager GetKnnCollectorManager()
     {
-        return ((visitedLimit, context) => new VectorSimilarityCollector(traversalSimilarity, resultSimilarity, visitedLimit));
+        return ((visitLimit, _, _) => new VectorSimilarityCollector(resultSimilarity, decay, visitLimit, searchStrategy));
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <returns>the {@link KnnSearchStrategy} used during graph search.</returns>
+    public virtual KnnSearchStrategy GetSearchStrategy()
+    {
+        return searchStrategy;
     }
 
     internal abstract VectorScorer CreateVectorScorer(LeafReaderContext context);
-    protected abstract TopDocs ApproximateSearch(LeafReaderContext context, Bits acceptDocs, int visitLimit, KnnCollectorManager knnCollectorManager);
+    protected abstract TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitLimit, KnnCollectorManager knnCollectorManager);
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         return new AnonymousWeight(this, this, searcher, boost);
-    }
-
-    private sealed class AnonymousFilteredDocIdSetIterator : FilteredDocIdSetIterator
-    {
-        protected override bool Match(int doc)
-        {
-            return liveDocs == null || liveDocs[doc];
-        }
-
-        private readonly Lucene.Search.DocIdSetIterator innerIter;
-        private readonly Bits liveDocs;
-        public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator innerIter, Bits liveDocs) : base(innerIter)
-        {
-            this.liveDocs = liveDocs;
-        }
     }
 
     private sealed class AnonymousWeight : Weight
@@ -126,37 +167,45 @@ internal abstract class AbstractVectorSimilarityQuery : Query
             // If there is no filter
             if (filterWeight == null)
             {
-                // Return exhaustive results
-                TopDocs results = this.pclass.ApproximateSearch(context, liveDocs, int.MaxValue, timeLimitingKnnCollectorManager);
+                if (this.pclass.decay == DECAY_MAX_QUALITY)
+                {
+                    // With DECAY_MAX_QUALITY, the intent is to find all vectors above
+                    // resultSimilarity. The approximate graph search may miss nodes,
+                    // so use exact search to guarantee completeness.
+                    AcceptDocs acceptDocs = AcceptDocs.FromLiveDocs(liveDocs, leafReader.MaxDoc());
+                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetEnumerator(), this.pclass.resultSimilarity);
+                }
+
+                // Return results via approximate graph search
+                TopDocs results = this.pclass.ApproximateSearch(context, AcceptDocs.FromLiveDocs(liveDocs, leafReader.MaxDoc()), int.MaxValue, timeLimitingKnnCollectorManager);
                 return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.scoreDocs);
             }
             else
             {
-                Scorer scorer = filterWeight.Scorer(context);
-                if (scorer == null)
+                AcceptDocs acceptDocs = AcceptDocs.FromIteratorSupplier((() =>
                 {
-                    // If the filter does not match any documents
-                    return null;
-                }
-
-                Lucene.Util.BitSet acceptDocs;
-                if (liveDocs == null && scorer.GetEnumerator()is BitSetIterator bitSetIterator)
-                {
-                    // If there are no deletions, and matching docs are already cached
-                    acceptDocs = bitSetIterator.GetBitSet();
-                }
-                else
-                {
-                    // Else collect all matching docs
-                    FilteredDocIdSetIterator filtered = new AnonymousFilteredDocIdSetIterator(scorer.GetEnumerator(), liveDocs);
-                    acceptDocs = BitSet.Of(filtered, leafReader.MaxDoc());
-                }
-
-                int cardinality = acceptDocs.Cardinality();
+                    Scorer scorer = filterWeight.Scorer(context);
+                    if (scorer == null)
+                    {
+                        return DocIdSetIterator.Empty();
+                    }
+                    else
+                    {
+                        return scorer.GetEnumerator();
+                    }
+                }), liveDocs, leafReader.MaxDoc());
+                int cardinality = acceptDocs.Cost();
                 if (cardinality == 0)
                 {
                     // If there are no live matching docs
                     return null;
+                }
+
+                if (this.pclass.decay == DECAY_MAX_QUALITY)
+                {
+                    // With DECAY_MAX_QUALITY, skip approximate search and go straight
+                    // to exact search over the filtered docs.
+                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetEnumerator(), this.pclass.resultSimilarity);
                 }
 
                 // Perform an approximate search
@@ -169,7 +218,7 @@ internal abstract class AbstractVectorSimilarityQuery : Query
                 else
                 {
                     // Return a lazy-loading iterator
-                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), new BitSetIterator(acceptDocs, cardinality), this.pclass.resultSimilarity);
+                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetEnumerator(), this.pclass.resultSimilarity);
                 }
             }
         }
@@ -201,12 +250,12 @@ internal abstract class AbstractVectorSimilarityQuery : Query
 
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && Float.Compare(((AbstractVectorSimilarityQuery)(o)).traversalSimilarity, traversalSimilarity) == 0 && Float.Compare(((AbstractVectorSimilarityQuery)(o)).resultSimilarity, resultSimilarity) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter);
+        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && Float.Compare(((AbstractVectorSimilarityQuery)(o)).resultSimilarity, resultSimilarity) == 0 && Float.Compare(((AbstractVectorSimilarityQuery)(o)).decay, decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)(o)).searchStrategy);
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field, traversalSimilarity, resultSimilarity, filter);
+        return Objects.Hash(field, resultSimilarity, decay, filter, searchStrategy);
     }
 
     private class VectorSimilarityScorerSupplier : ScorerSupplier
@@ -296,11 +345,11 @@ internal abstract class AbstractVectorSimilarityQuery : Query
             float[] cachedScore = new float[1];
             DocIdSetIterator vectorIterator = scorer.GetEnumerator();
             DocIdSetIterator conjunction = ConjunctionDISI.CreateConjunction(List.Of(vectorIterator, acceptDocs), List.Of());
-            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator1(conjunction, this, vectorIterator, scorer, boost, threshold);
+            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator(conjunction, this, vectorIterator, scorer, boost, threshold);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
         }
 
-        private sealed class AnonymousFilteredDocIdSetIterator1 : FilteredDocIdSetIterator
+        private sealed class AnonymousFilteredDocIdSetIterator : FilteredDocIdSetIterator
         {
             protected override bool Match(int doc)
             {
@@ -319,7 +368,7 @@ internal abstract class AbstractVectorSimilarityQuery : Query
             private readonly VectorScorer scorer;
             private readonly float boost;
             private readonly float threshold;
-            public AnonymousFilteredDocIdSetIterator1(Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
+            public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
             {
                 this.conjunction = conjunction;
                 this.pclass = pclass;

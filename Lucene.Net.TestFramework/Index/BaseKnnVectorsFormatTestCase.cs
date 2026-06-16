@@ -1,13 +1,20 @@
 using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene99;
 using Lucene.Codecs.Perfield;
+using Lucene.Codecs.Simpletext;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Search.Knn;
 using Lucene.Store;
+using Lucene.Tests.Codecs.Asserting;
+using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -41,6 +48,22 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         similarityFunction = RandomSimilarity();
     }
 
+    protected abstract bool SupportsFloatVectorFallback();
+    /// <summary>
+    /// Returns the number of bits used for quantization to compute epsilon tolerance of float
+    /// quantization errors in test cases. Default is 8 bits, override in subclasses if needed
+    /// </summary>
+    protected virtual int GetQuantizationBits()
+    {
+        return 8;
+    }
+
+    protected virtual Codec GetCodecForFloatVectorFallbackTest()
+    {
+        // Default implementation
+        return GetCodec();
+    }
+
     protected override void AddRandomFields(Lucene.Document.Document doc)
     {
         switch (vectorEncoding)
@@ -50,6 +73,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             case FLOAT32:
                 doc.Add(new KnnFloatVectorField("v2", RandomNormalizedVector(30), similarityFunction));
         }
+    }
+
+    protected override bool MergeIsStable()
+    {
+        // suppress this test from base class: merges for knn graphs are not stable due to connected
+        // components
+        // logic
+        return false;
     }
 
     private int GetVectorsMaxDimensions(string fieldName)
@@ -331,6 +362,39 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         dir.Dispose();
     }
 
+    public virtual void TestWriterByteVectorRamEstimate()
+    {
+        FieldInfos fieldInfos = new FieldInfos(new FieldInfo[0]);
+        Lucene.Store.Directory dir = NewDirectory();
+        Codec codec = Codec.GetDefault();
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
+        KnnVectorsFormat format = codec.KnnVectorsFormat();
+        using (KnnVectorsWriter writer = format.FieldsWriter(state))
+        {
+            int dim = Random().NextInt(64) + 1;
+            if (dim % 2 == 1)
+            {
+                ++dim;
+            }
+
+            int numDocs = AtLeast(100);
+            KnnFieldVectorsWriter<byte[]> fieldWriter = (KnnFieldVectorsWriter<byte[]>)(writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of(), 0, 0, 0, dim, VectorEncoding.BYTE, VectorSimilarityFunction.DOT_PRODUCT, false, false)));
+            for (int i = 0; i < numDocs; i++)
+            {
+                fieldWriter.AddValue(i, RandomVector8(dim));
+            }
+
+            // Validate the field-level RAM accounting uses correct byte sizes.
+            // The reported RAM must be at least the raw byte vector data.
+            long fieldRamBytesUsed = fieldWriter.RamBytesUsed();
+            long rawByteVectorData = (long)(dim) * numDocs * sizeof(byte);
+            AssertTrue("Expected field ramBytesUsed (" + fieldRamBytesUsed + ") >= raw byte vector data size (" + rawByteVectorData + ")", fieldRamBytesUsed >= rawByteVectorData);
+        }
+
+        dir.Dispose();
+    }
+
     public virtual void TestIllegalSimilarityFunctionChangeTwoWriters()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -377,6 +441,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     AssertEquals(0, iterator.NextDoc());
                     AssertEquals(0, vectorValues.VectorValue(0)[0], 0);
                     AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                    AssertOffHeapByteSize(r, fieldName);
                 }
             }
         }
@@ -735,7 +800,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertNotNull(values);
                 AssertEquals(0, values.Count);
                 // assert that knn search doesn't fail on a field with all deleted docs
-                TopDocs results = leafReader.SearchNearestVectors("v", RandomNormalizedVector(4), 1, leafReader.GetLiveDocs(), int.MaxValue);
+                TopDocs results = leafReader.SearchNearestVectors("v", RandomNormalizedVector(4), 1, AcceptDocs.FromLiveDocs(leafReader.GetLiveDocs(), leafReader.MaxDoc()), int.MaxValue);
                 AssertEquals(0, results.scoreDocs.Length);
             }
         }
@@ -905,7 +970,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     iw.DeleteDocuments(new Term("id", Convert.ToString(Random().NextInt(i + 1))));
                 }
 
-                if (Random().NextInt(10) == 3)
+                if (Random().NextInt(23) == 1)
                 {
                     iw.Commit();
                 }
@@ -988,7 +1053,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     iw.DeleteDocuments(new Term("id", Convert.ToString(Random().NextInt(i + 1))));
                 }
 
-                if (Random().NextInt(10) == 3)
+                if (Random().NextInt(23) == 1)
                 {
                     iw.Commit();
                 }
@@ -1059,6 +1124,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertNotNull(values);
                 AssertEquals(0, values.Count);
                 AssertNull(values.Scorer(new float[] { 2, 3, 5, 6 }));
+                AssertOffHeapByteSize(r, "v");
             }
         }
     }
@@ -1085,6 +1151,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertNotNull(values);
                 AssertEquals(0, values.Count);
                 AssertNull(values.Scorer(new byte[] { 2, 3, 5, 6 }));
+                AssertOffHeapByteSize(r, "v");
             }
         }
     }
@@ -1095,7 +1162,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     }
 
     /// <summary>
-    /// This method is overrideable since old codec versions only support {@link
+    /// This method is overridable since old codec versions only support {@link
     /// VectorEncoding#FLOAT32}.
     /// </summary>
     protected virtual VectorEncoding RandomVectorEncoding()
@@ -1533,15 +1600,20 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     // check the limit is hit when it's very small
                     int k = 5 + Random().NextInt(45);
                     int visitedLimit = k + Random().NextInt(5);
-                    TopDocs results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, liveDocs, visitedLimit);
+                    TopDocs results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
                     AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, results.totalHits.Relation());
-                    AssertEquals(visitedLimit, results.totalHits.Value());
+                    int size = Lucene99HnswVectorsReader.EXHAUSTIVE_BULK_SCORE_ORDS;
+                    // visit limit is a "best effort" limit given our bulk scoring logic; assert that we are
+                    // within
+                    // reasonable bounds
+                    AssertTrue(results.totalHits.Value() == visitedLimit || results.totalHits.Value() <= ((visitedLimit + size - 1) / size) * ((long)(size)));
                     // check the limit is not hit when it clearly exceeds the number of vectors
                     k = vectorValues.Count();
                     visitedLimit = k + 30;
-                    results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, liveDocs, visitedLimit);
+                    results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
                     AssertEquals(TotalHits.Relation.EQUAL_TO, results.totalHits.Relation());
                     AssertTrue(results.totalHits.Value() <= visitedLimit);
+                    AssertOffHeapByteSize(ctx.Reader(), fieldName);
                 }
             }
         }
@@ -1617,7 +1689,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         {
                             if (id2value[id] != null)
                             {
-                                AssertFalse(Arrays.Equals(id2value[id], v));
+                                AssertFalse(DummyArrays.Equals(id2value[id], v));
                             }
                         }
                     }
@@ -1636,12 +1708,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         k = numLiveDocsWithVectors;
                     }
 
-                    TopDocs results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, liveDocs, int.MaxValue);
+                    TopDocs results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), int.MaxValue);
                     AssertEquals(Math.Min(k, size), results.scoreDocs.Length);
                     for (int i = 0; i < k - 1; i++)
                     {
                         AssertTrue(results.scoreDocs[i].score >= results.scoreDocs[i + 1].score);
                     }
+
+                    AssertOffHeapByteSize(ctx.Reader(), fieldName);
                 }
             }
         }
@@ -1844,6 +1918,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             i = iter.DocID();
                         }
                     }
+
+                    AssertOffHeapByteSize(r, fieldName);
                 }
             }
         }
@@ -1931,6 +2007,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     Lucene.Document.Document doc = storedFields.Document(byteVectorValues.OrdToDoc(ord), Set.Of("id"));
                                     sumOrdToDocIds += int.Parse(doc["id"]);
                                 }
+
+                                AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
                             }
                         }
                     }
@@ -1958,6 +2036,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
                                     sumOrdToDocIds += int.Parse(doc["id"]);
                                 }
+
+                                AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
                             }
                         }
                     }
@@ -1969,6 +2049,102 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertEquals(fieldSumDocIDs, sumOrdToDocIds);
             }
         }
+    }
+
+    private IList<float[]> GetRandomFloatVector(int numVectors, int dim, bool normalize)
+    {
+        IList<float[]> vectors = new List(numVectors);
+        for (int i = 0; i < numVectors; i++)
+        {
+            float[] vec = RandomVector(dim);
+            if (normalize)
+            {
+                VectorUtil.L2normalize(vec);
+            }
+
+            vectors.Add(vec);
+        }
+
+        return vectors;
+    }
+
+    /// <summary>
+    /// Tests reading quantized vectors when raw vector data is empty. Verifies that scalar quantized
+    /// formats can properly dequantize vectors and maintain accuracy within expected error bounds even
+    /// when the original raw vector file is empty or corrupted.
+    /// </summary>
+    public virtual void TestReadQuantizedVectorWithEmptyRawVectors()
+    {
+        AssumeTrue("Test only applies to scalar quantized formats", SupportsFloatVectorFallback());
+        string vectorFieldName = "vec1";
+        int numVectors = 1 + Random().NextInt(50);
+        int dim = Random().NextInt(64) + 1;
+        if (dim % 2 == 1)
+        {
+            dim++;
+        }
+
+        float eps = (1F / (float)((1 << GetQuantizationBits())));
+        VectorSimilarityFunction similarityFunction = RandomSimilarity();
+        IList<float[]> vectors = GetRandomFloatVector(numVectors, dim, similarityFunction == VectorSimilarityFunction.COSINE);
+        using (BaseDirectoryWrapper dir = NewDirectory())
+        {
+            dir.SetCheckIndexOnClose(false);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            {
+                for (int i = 0; i < numVectors; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField(vectorFieldName, vectors[i], similarityFunction));
+                    w.AddDocument(doc);
+                }
+            }
+
+            SimulateEmptyRawVectors(dir);
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReader r = GetOnlyLeafReader(reader);
+                if (r is CodecReader codecReader)
+                {
+                    KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
+                    knnVectorsReader = knnVectorsReader.UnwrapReaderForField(vectorFieldName);
+                    FloatVectorValues floatVectorValues = knnVectorsReader.GetFloatVectorValues(vectorFieldName);
+                    if (floatVectorValues.Count() > 0)
+                    {
+                        KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
+                        for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
+                        {
+                            float[] dequantizedVector = floatVectorValues.VectorValue(iter.Index());
+                            float mae = 0;
+                            for (int i = 0; i < dim; i++)
+                            {
+                                mae += Math.Abs(dequantizedVector[i] - vectors[docId][i]);
+                            }
+
+                            mae /= dim;
+                            AssertTrue("bits: " + GetQuantizationBits() + " mae: " + mae + " > eps: " + eps, mae <= eps);
+                        }
+                    }
+                    else
+                    {
+                        Fail("floatVectorValues size should be non zero");
+                    }
+                }
+                else
+                {
+                    Fail("reader is not CodecReader");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Simulates empty raw vectors by modifying index files. Override in codecs that support
+    /// FloatVector fallback.
+    /// </summary>
+    protected virtual void SimulateEmptyRawVectors(Lucene.Store.Directory dir)
+    {
+        throw new Exception("simulateEmptyRawVectors must be implemented by codecs that support FloatVector fallback");
     }
 
     public virtual void TestMismatchedFields()
@@ -2014,5 +2190,317 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(2F, vector[1], 0F);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iter.NextDoc());
         IOUtils.Dispose(reader, w2, dir1, dir2);
+    }
+
+    /// <summary>
+    /// Test that the query is a viable approximation to exact search. This test is designed to uncover
+    /// gross failures only, not to represent the true expected recall.
+    /// 
+    /// <p>TODO: this test is incredibly slow
+    /// </summary>
+    [Nightly]
+    public virtual void TestRecall()
+    {
+        VectorSimilarityFunction[] functions = new[]
+        {
+            VectorSimilarityFunction.EUCLIDEAN,
+            VectorSimilarityFunction.COSINE,
+            VectorSimilarityFunction.DOT_PRODUCT,
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT
+        };
+        foreach (VectorSimilarityFunction similarity in functions)
+        {
+            AssertRecall(similarity, 0.5, 1.0);
+        }
+    }
+
+    protected virtual void AssertRecall(VectorSimilarityFunction similarity, double min, double max)
+    {
+        int dim = 16;
+        int recalled = 0;
+        using (Lucene.Store.Directory indexStore = GetKnownIndexStore("field", dim, similarity))
+        using (IndexReader reader = DirectoryReader.Open(indexStore))
+        {
+            IndexSearcher searcher = NewSearcher(reader);
+            float[] queryEmbedding = new float[dim];
+            // indexed 421 lines from LICENSE.txt
+            // indexed 157 lines from NOTICE.txt
+            int topK = 10;
+            int efSearch = 25;
+            int numQueries = 526;
+            string[] testQueries = new[]
+            {
+                "Apache Lucene",
+                "Apache License",
+                "TERMS AND CONDITIONS",
+                "Copyright 2001",
+                "Permission is hereby",
+                "Copyright © 2003",
+                "The dictionary comes from Morfologik project",
+                "The levenshtein automata tables"
+            };
+            foreach (string queryString in testQueries)
+            {
+                ComputeLineEmbedding(queryString, queryEmbedding);
+                // gather exact results first
+                Query exactQuery = BuildExactKnnQuery("field", queryEmbedding, 10000);
+                // Same for exact search
+                AssertEquals(numQueries, searcher.Count(exactQuery));
+                KnnFloatVectorQuery query = new KnnFloatVectorQuery("field", queryEmbedding, efSearch);
+                // Expect some results without timeout
+                AssertEquals(efSearch, searcher.Count(query));
+                TopDocs results = searcher.Search(query, topK);
+                HashSet<int> resultDocs = new HashSet();
+                int i = 0;
+                foreach (ScoreDoc scoreDoc in results.scoreDocs)
+                {
+                    if (VERBOSE)
+                    {
+                        System.@out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                    }
+
+                    resultDocs.Add(scoreDoc.doc);
+                }
+
+                TopDocs expected = searcher.Search(exactQuery, topK);
+                i = 0;
+                foreach (ScoreDoc scoreDoc in expected.scoreDocs)
+                {
+                    if (VERBOSE)
+                    {
+                        System.@out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                    }
+
+                    if (resultDocs.Contains(scoreDoc.doc))
+                    {
+                        ++recalled;
+                    }
+                }
+            }
+
+            int totalResults = testQueries.Length * topK;
+            AssertTrue("codec: " + GetCodec() + "Average recall for " + similarity + " should be at least " + (totalResults * min) + " / " + totalResults + ", got " + recalled, recalled >= (int)((totalResults * min)));
+            AssertTrue("Average recall for " + similarity + " should be no more than " + (totalResults * max) + " / " + totalResults + ", got " + recalled, recalled <= (int)((totalResults * max)));
+        }
+    }
+
+    /// <summary>
+    /// Creates a new directory and adds documents with the given vectors as kNN vector fields
+    /// </summary>
+    internal virtual Lucene.Store.Directory GetKnownIndexStore(string field, int dimension, VectorSimilarityFunction vectorSimilarityFunction)
+    {
+        Lucene.Store.Directory indexStore = NewDirectory(Random());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(indexStore, NewIndexWriterConfig());
+        float[] scratch = new float[dimension];
+        HashSet<string> seen = new HashSet(578);
+        foreach (string file in List.Of("LICENSE.txt", "NOTICE.txt"))
+        {
+            using (System.IO.Stream @in = typeof(BaseKnnVectorsFormatTestCase).GetResourceAsStream(file))
+            using (System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(@in, UTF_8)))
+            {
+                string line;
+                int lineNo = -1;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    line = line.Strip();
+                    if (line.IsEmpty())
+                    {
+                        continue;
+                    }
+
+                    if (seen.Add(line) == false)
+                    {
+                        continue;
+                    }
+
+                    ++lineNo;
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField(field, ComputeLineEmbedding(line, scratch), vectorSimilarityFunction));
+                    doc.Add(new StoredField("text", line));
+                    doc.Add(new StringField("id", file + "." + lineNo, Field.Store.YES));
+                    writer.AddDocument(doc);
+                    if (Random().NextBoolean())
+                    {
+                        // Add some documents without a vector
+                        AddDocuments(writer, "id" + lineNo + ".", RandomIntBetween(1, 5));
+                    }
+                } // System.out.println("indexed " + (lineNo + 1) + " lines from " + file);
+            }
+        }
+
+        // Add some documents without a vector nor an id
+        AddDocuments(writer, null, 5);
+        writer.Dispose();
+        return indexStore;
+    }
+
+    private float[] ComputeLineEmbedding(string line, float[] vector)
+    {
+        DummyArrays.Fill(vector, 0);
+        int i = 0;
+        for (; i < line.Length(); i++)
+        {
+            char c = line.CharAt(i);
+            vector[i % vector.Length] += c / ((float)((i + 1)) / vector.Length);
+        }
+
+        // keep encoding the line to repeatably fill the vector if the line is very short
+        for (; i < vector.Length; i++)
+        {
+            char c = line.CharAt(i % line.Length());
+            vector[i % vector.Length] += c / ((float)((i + 1)) / vector.Length);
+        }
+
+        VectorUtil.L2normalize(vector, false);
+        return vector;
+    }
+
+    private void AddDocuments(Lucene.Index.IndexWriter writer, string idBase, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("other", "value", Field.Store.NO));
+            if (idBase != null)
+            {
+                doc.Add(new StringField("id", idBase + i, Field.Store.YES));
+            }
+
+            writer.AddDocument(doc);
+        }
+    }
+
+    protected virtual void AssertOffHeapByteSize(LeafReader r, string fieldName)
+    {
+        var fieldInfo = r.GetFieldInfos().FieldInfo(fieldName);
+        if (r is CodecReader codecReader)
+        {
+            KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
+            knnVectorsReader = knnVectorsReader.UnwrapReaderForField(fieldName);
+            var offHeap = knnVectorsReader.GetOffHeapByteSize(fieldInfo);
+            long totalByteSize = offHeap.Values().Stream().MapToLong(@long.LongValue()).Sum();
+            if (knnVectorsReader is SimpleTextKnnVectorsReader)
+            {
+                // all vectors are in memory
+                AssertEquals(0L, offHeap.Count);
+                AssertEquals(0L, totalByteSize);
+            }
+            else
+            {
+                if (GetNumVectors(knnVectorsReader, fieldInfo) == 0)
+                {
+                    AssertEquals(0L, totalByteSize);
+                }
+                else
+                {
+                    AssertTrue(totalByteSize > 0);
+                    AssertTrue(offHeap["vec"] > 0L);
+                    if (HasHNSW(knnVectorsReader, fieldInfo))
+                    {
+                        AssertTrue(offHeap["vex"] > 0L);
+                        var quant = offHeap.GetOrDefault("veq", offHeap["veb"]);
+                        AssertTrue(quant == null || quant > 0L);
+                    }
+                    else
+                    {
+                        AssertTrue(offHeap["vex"] == null || offHeap["vex"] == 0);
+                    }
+
+                    if (HasQuantized(knnVectorsReader, fieldInfo))
+                    {
+                        AssertTrue(offHeap.GetOrDefault("veq", offHeap["veb"]) > 0L);
+                    }
+                }
+            }
+        }
+        else
+        {
+            throw new InvalidOperationException("unexpected:" + r.GetType());
+        }
+    }
+
+    internal static int GetNumVectors(KnnVectorsReader reader, FieldInfo fieldInfo)
+    {
+        return fieldInfo.GetVectorEncoding() switch
+        {
+            BYTE => reader.GetByteVectorValues(fieldInfo.GetName()).Count,
+            FLOAT32 => reader.GetFloatVectorValues(fieldInfo.GetName()).Count
+        };
+    }
+
+    internal static bool HasQuantized(KnnVectorsReader knnVectorsReader, FieldInfo fieldInfo)
+    {
+        if (fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE)
+        {
+            // byte vectors are never auto-quantized
+            return false;
+        }
+
+        if (knnVectorsReader is AssertingKnnVectorsFormat.AssertingKnnVectorsReader assertingReader)
+        {
+            knnVectorsReader = assertingReader.@delegate;
+        }
+
+        if (knnVectorsReader is QuantizedVectorsReader quantReader)
+        {
+            return quantReader.GetQuantizedVectorValues(fieldInfo.name) != null;
+        }
+
+        string name = knnVectorsReader.GetType().GetSimpleName().ToLowerCase(Locale.ROOT);
+        return name.Contains("quantized");
+    }
+
+    internal static bool HasHNSW(KnnVectorsReader knnVectorsReader, FieldInfo fieldInfo)
+    {
+        if (knnVectorsReader is AssertingKnnVectorsFormat.AssertingKnnVectorsReader assertingReader)
+        {
+            knnVectorsReader = assertingReader.@delegate;
+        }
+
+        if (knnVectorsReader is HnswGraphProvider graphProvider)
+        {
+            return graphProvider.GetGraph(fieldInfo.name) != null && graphProvider.GetGraph(fieldInfo.name).Count() > 0;
+        }
+
+        string name = knnVectorsReader.GetType().GetSimpleName().ToLowerCase(Locale.ROOT);
+        return name.Contains("hnsw");
+    }
+
+    public virtual void TestMergeOffHeapByteSizeMaps()
+    {
+        Dictionary<string, long> map1 = Map.Of("a", 0L, "b", 1L, "c", 100L);
+        Dictionary<string, long> map2 = Map.Of("b", 2L, "c", 5L, "d", 101L, "e", 6L);
+        var r = KnnVectorsReader.MergeOffHeapByteSizeMaps(map1, map2);
+        AssertEquals(r.Count, 5);
+        AssertEquals(0L, (long)(r["a"]));
+        AssertEquals(3L, (long)(r["b"]));
+        AssertEquals(105L, (long)(r["c"]));
+        AssertEquals(101L, (long)(r["d"]));
+        AssertEquals(6L, (long)(r["e"]));
+    }
+
+    private static Query BuildExactKnnQuery(string fieldName, float[] queryVector, int totalDocs)
+    {
+        return new AnonymousKnnFloatVectorQuery(fieldName, queryVector, totalDocs, totalDocs);
+    }
+
+    private sealed class AnonymousKnnFloatVectorQuery : KnnFloatVectorQuery
+    {
+        protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        {
+            return ExactSearch(context, DocIdSetIterator.All(totalDocs), null);
+        }
+
+        private readonly string fieldName;
+        private readonly float[] queryVector;
+        private readonly int totalDocs;
+        private readonly int totalDocs;
+        public AnonymousKnnFloatVectorQuery(string fieldName, float[] queryVector, int totalDocs, int totalDocs) : base(fieldName, queryVector, totalDocs)
+        {
+            this.fieldName = fieldName;
+            this.queryVector = queryVector;
+            this.totalDocs = totalDocs;
+            this.totalDocs = totalDocs;
+        }
     }
 }

@@ -142,10 +142,12 @@ public abstract class FilteredIntervalsSource : IntervalsSource
     {
         if (this == o)
             return true;
-        if (o == null || o is FilteredIntervalsSource == false)
-            return false;
-        FilteredIntervalsSource that = (FilteredIntervalsSource)(o);
-        return Objects.Equals(name, that.name) && Objects.Equals(@in, that.@in);
+        if (o is FilteredIntervalsSource that)
+        {
+            return Objects.Equals(name, that.name) && Objects.Equals(@in, that.@in);
+        }
+
+        return false;
     }
 
     public override int GetHashCode()

@@ -1,0 +1,1709 @@
+using static Lucene.Codecs.Lucene104.ForUtil;
+using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Internal.Vectorization;
+using Lucene.Search;
+using Lucene.Store;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Codecs.Lucene104;
+public sealed class Lucene104PostingsReader : PostingsReaderBase
+{
+    internal static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();
+    private readonly IndexInput docIn;
+    private readonly IndexInput posIn;
+    private readonly IndexInput payIn;
+    private readonly int maxNumImpactsAtLevel0;
+    private readonly int maxImpactNumBytesAtLevel0;
+    private readonly int maxNumImpactsAtLevel1;
+    private readonly int maxImpactNumBytesAtLevel1;
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    public Lucene104PostingsReader(SegmentReadState state)
+    {
+        string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.META_EXTENSION);
+        long expectedDocFileLength, expectedPosFileLength, expectedPayFileLength;
+        int version;
+        using (Lucene.Store.ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaName))
+        {
+            try
+            {
+                version = CodecUtil.CheckIndexHeader(metaIn, META_CODEC, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                maxNumImpactsAtLevel0 = metaIn.ReadInt();
+                maxImpactNumBytesAtLevel0 = metaIn.ReadInt();
+                maxNumImpactsAtLevel1 = metaIn.ReadInt();
+                maxImpactNumBytesAtLevel1 = metaIn.ReadInt();
+                expectedDocFileLength = metaIn.ReadLong();
+                if (state.fieldInfos.HasProx())
+                {
+                    expectedPosFileLength = metaIn.ReadLong();
+                    if (state.fieldInfos.HasPayloads() || state.fieldInfos.HasOffsets())
+                    {
+                        expectedPayFileLength = metaIn.ReadLong();
+                    }
+                    else
+                    {
+                        expectedPayFileLength = -1;
+                    }
+                }
+                else
+                {
+                    expectedPosFileLength = -1;
+                    expectedPayFileLength = -1;
+                }
+
+                CodecUtil.CheckFooter(metaIn, null);
+            }
+            catch (Exception t)
+            {
+                if (metaIn != null)
+                {
+                    CodecUtil.CheckFooter(metaIn, t);
+                    throw new InvalidOperationException("unreachable");
+                }
+                else
+                {
+                    throw t;
+                }
+            }
+        }
+
+        IndexInput docIn = null;
+        IndexInput posIn = null;
+        IndexInput payIn = null;
+        string docName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.DOC_EXTENSION);
+        try
+        {
+            docIn = state.directory.OpenInput(docName, state.context.WithHints(FileTypeHint.DATA, FileDataHint.POSTINGS));
+            CodecUtil.CheckIndexHeader(docIn, DOC_CODEC, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.RetrieveChecksum(docIn, expectedDocFileLength);
+            if (state.fieldInfos.HasProx())
+            {
+                string proxName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.POS_EXTENSION);
+                posIn = state.directory.OpenInput(proxName, state.context.WithHints(FileTypeHint.DATA));
+                CodecUtil.CheckIndexHeader(posIn, POS_CODEC, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.RetrieveChecksum(posIn, expectedPosFileLength);
+                if (state.fieldInfos.HasPayloads() || state.fieldInfos.HasOffsets())
+                {
+                    string payName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.PAY_EXTENSION);
+                    payIn = state.directory.OpenInput(payName, state.context.WithHints(FileTypeHint.DATA));
+                    CodecUtil.CheckIndexHeader(payIn, PAY_CODEC, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+                    CodecUtil.RetrieveChecksum(payIn, expectedPayFileLength);
+                }
+            }
+
+            this.docIn = docIn;
+            this.posIn = posIn;
+            this.payIn = payIn;
+        }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, docIn, posIn, payIn);
+            throw t;
+        }
+    }
+
+    public override void Init(IndexInput termsIn, SegmentReadState state)
+    {
+        // Make sure we are talking to the matching postings writer
+        CodecUtil.CheckIndexHeader(termsIn, TERMS_CODEC, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+        int indexBlockSize = termsIn.ReadVInt();
+        if (indexBlockSize != BLOCK_SIZE)
+        {
+            throw new InvalidOperationException("index-time BLOCK_SIZE (" + indexBlockSize + ") != read-time BLOCK_SIZE (" + BLOCK_SIZE + ")");
+        }
+    }
+
+    internal static void PrefixSum(int[] buffer, int count, int @base)
+    {
+        int sum = @base;
+        for (int i = 0; i < count; ++i)
+        {
+            sum += buffer[i];
+            buffer[i] = sum;
+        }
+    }
+
+    public override BlockTermState NewTermState()
+    {
+        return new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+    }
+
+    public override void Dispose()
+    {
+        IOUtils.Dispose(docIn, posIn, payIn);
+    }
+
+    public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState _termState, bool absolute)
+    {
+        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_termState);
+        if (absolute)
+        {
+            termState.docStartFP = 0;
+            termState.posStartFP = 0;
+            termState.payStartFP = 0;
+        }
+
+        long l = @in.ReadVLong();
+        if ((l & 0x01) == 0)
+        {
+            termState.docStartFP += l >>> 1;
+            if (termState.docFreq == 1)
+            {
+                termState.singletonDocID = @in.ReadVInt();
+            }
+            else
+            {
+                termState.singletonDocID = -1;
+            }
+        }
+        else
+        {
+            if (!(absolute == false))
+                Debug.Fail("absolute==false");
+            if (!(termState.singletonDocID != -1))
+                Debug.Fail("termState.singletonDocID!=-1");
+            termState.singletonDocID += BitUtil.ZigZagDecode(l >>> 1);
+        }
+
+        if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
+        {
+            termState.posStartFP += @in.ReadVLong();
+            if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) || fieldInfo.HasPayloads())
+            {
+                termState.payStartFP += @in.ReadVLong();
+            }
+
+            if (termState.totalTermFreq > BLOCK_SIZE)
+            {
+                termState.lastPosBlockOffset = @in.ReadVLong();
+            }
+            else
+            {
+                termState.lastPosBlockOffset = -1;
+            }
+        }
+    }
+
+    public override PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState termState, PostingsEnum reuse, int flags)
+    {
+        return (reuse is BlockPostingsEnum everythingEnum && everythingEnum.CanReuse(docIn, fieldInfo, flags, false) ? everythingEnum : new BlockPostingsEnum(fieldInfo, flags, false)).Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState), flags);
+    }
+
+    public override ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags)
+    {
+        return new BlockPostingsEnum(fieldInfo, flags, true).Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(state), flags);
+    }
+
+    private static int SumOverRange(int[] arr, int start, int end)
+    {
+        int res = 0;
+        for (int i = start; i < end; i++)
+        {
+            res += arr[i];
+        }
+
+        return res;
+    }
+
+    internal sealed class BlockPostingsEnum : ImpactsEnum
+    {
+        private enum DeltaEncoding
+        {
+            /// <summary>
+            /// Deltas between consecutive docs are stored as packed integers, ie. the block is encoded
+            /// using Frame Of Reference (FOR).
+            /// </summary>
+            PACKED,
+            /// <summary>
+            /// Deltas between consecutive docs are stored using unary coding, ie. {@code delta-1} zero
+            /// bits followed by a one bit, ie. the block is encoded as an offset plus a bit set.
+            /// </summary>
+            UNARY
+        }
+
+        private ForUtil forUtil;
+        private PForUtil pforUtil;
+        /* Variables that store the content of a block and the current position within this block */
+        /* Shared variables */
+        private DeltaEncoding encoding;
+        // doc we last read
+        private int doc;
+        /* Variables when the block is stored as packed deltas (Frame Of Reference) */
+        private readonly int[] docBuffer = new int[BLOCK_SIZE];
+        /* Variables when the block is stored as a bit set */
+        // Since we use a bit set when it's more storage-efficient, the bit set cannot have more than
+        // BLOCK_SIZE*32 bits, which is the maximum possible storage requirement with FOR.
+        private readonly FixedBitSet docBitSet = new FixedBitSet(BLOCK_SIZE * (sizeof(int) * 8));
+        private int docBitSetBase;
+        // Reuse docBuffer for cumulative pop counts of the words of the bit set.
+        private readonly int[] docCumulativeWordPopCounts = docBuffer;
+        // level 0 skip data
+        private int level0LastDocID;
+        private long level0DocEndFP;
+        // level 1 skip data
+        private int level1LastDocID;
+        private long level1DocEndFP;
+        private int level1DocCountUpto;
+        // number of docs in this posting list
+        private int docFreq;
+        // sum of freqBuffer in this posting list (or docFreq when omitted)
+        private long totalTermFreq;
+        // docid when there is a single pulsed posting, otherwise -1
+        private int singletonDocID;
+        // number of remaining docs in this postings list
+        private int docCountLeft;
+        // last doc ID of the previous block
+        private int prevDocID;
+        private int docBufferSize;
+        private int docBufferUpto;
+        private IndexInput docIn;
+        private PostingDecodingUtil docInUtil;
+        private readonly int[] freqBuffer = new int[BLOCK_SIZE];
+        private readonly int[] posDeltaBuffer;
+        private readonly int[] payloadLengthBuffer;
+        private readonly int[] offsetStartDeltaBuffer;
+        private readonly int[] offsetLengthBuffer;
+        private byte[] payloadBytes;
+        private int payloadByteUpto;
+        private int payloadLength;
+        private int lastStartOffset;
+        private int startOffset;
+        private int endOffset;
+        private int posBufferUpto;
+        internal readonly IndexInput posIn;
+        internal readonly PostingDecodingUtil posInUtil;
+        internal readonly IndexInput payIn;
+        internal readonly PostingDecodingUtil payInUtil;
+        internal readonly BytesRef payload;
+        internal readonly IndexOptions options;
+        internal readonly bool indexHasFreq;
+        internal readonly bool indexHasPos;
+        internal readonly bool indexHasOffsets;
+        internal readonly bool indexHasPayloads;
+        internal readonly bool indexHasOffsetsOrPayloads;
+        internal readonly int flags;
+        internal readonly bool needsFreq;
+        internal readonly bool needsPos;
+        internal readonly bool needsOffsets;
+        internal readonly bool needsPayloads;
+        internal readonly bool needsOffsetsOrPayloads;
+        internal readonly bool needsImpacts;
+        internal readonly bool needsDocsAndFreqsOnly;
+        // offset of the freq block
+        private long freqFP;
+        // current position
+        private int position;
+        // value of docBufferUpto on the last doc ID when positions have been read
+        private int posDocBufferUpto;
+        // how many positions "behind" we are; nextPosition must
+        // skip these to "catch up":
+        private int posPendingCount;
+        // File pointer where the last (vInt encoded) pos delta
+        // block is.  We need this to know whether to bulk
+        // decode vs vInt decode the block:
+        private long lastPosBlockFP;
+        // level 0 skip data
+        private long level0PosEndFP;
+        private int level0BlockPosUpto;
+        private long level0PayEndFP;
+        private int level0BlockPayUpto;
+        private readonly BytesRef level0SerializedImpacts;
+        // level 1 skip data
+        private long level1PosEndFP;
+        private int level1BlockPosUpto;
+        private long level1PayEndFP;
+        private int level1BlockPayUpto;
+        private readonly BytesRef level1SerializedImpacts;
+        private readonly FreqAndNormBuffer impactBuffer;
+        // true if we shallow-advanced to a new block that we have not decoded yet
+        private bool needsRefilling;
+        public BlockPostingsEnum(FieldInfo fieldInfo, int flags, bool needsImpacts)
+        {
+            options = fieldInfo.GetIndexOptions();
+            indexHasFreq = options.Subsumes(IndexOptions.DOCS_AND_FREQS);
+            indexHasPos = options.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            indexHasOffsets = options.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+            indexHasPayloads = fieldInfo.HasPayloads();
+            indexHasOffsetsOrPayloads = indexHasOffsets || indexHasPayloads;
+            this.flags = flags;
+            needsFreq = indexHasFreq && PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS);
+            needsPos = indexHasPos && PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS);
+            needsOffsets = indexHasOffsets && PostingsEnum.FeatureRequested(flags, PostingsEnum.OFFSETS);
+            needsPayloads = indexHasPayloads && PostingsEnum.FeatureRequested(flags, PostingsEnum.PAYLOADS);
+            needsOffsetsOrPayloads = needsOffsets || needsPayloads;
+            this.needsImpacts = needsImpacts;
+            needsDocsAndFreqsOnly = needsPos == false && needsImpacts == false;
+            if (needsFreq == false)
+            {
+                DummyArrays.Fill(freqBuffer, 1);
+            }
+
+            if (needsImpacts)
+            {
+                impactBuffer = new FreqAndNormBuffer();
+                // for dummy impacts
+                int capacity = 1;
+                if (needsFreq)
+                {
+                    capacity = Math.Max(this.pclass.maxNumImpactsAtLevel0, capacity);
+                    capacity = Math.Max(this.pclass.maxNumImpactsAtLevel1, capacity);
+                }
+
+                impactBuffer.GrowNoCopy(capacity);
+            }
+            else
+            {
+                impactBuffer = null;
+            }
+
+            if (needsFreq && needsImpacts)
+            {
+                level0SerializedImpacts = new BytesRef(this.pclass.maxImpactNumBytesAtLevel0);
+                level1SerializedImpacts = new BytesRef(this.pclass.maxImpactNumBytesAtLevel1);
+            }
+            else
+            {
+                level0SerializedImpacts = null;
+                level1SerializedImpacts = null;
+            }
+
+            if (needsPos)
+            {
+                this.posIn = this.posIn.Clone();
+                posInUtil = VECTORIZATION_PROVIDER.NewPostingDecodingUtil(posIn);
+                posDeltaBuffer = new int[BLOCK_SIZE];
+            }
+            else
+            {
+                this.posIn = null;
+                this.posInUtil = null;
+                posDeltaBuffer = null;
+            }
+
+            if (needsOffsets || needsPayloads)
+            {
+                this.payIn = this.payIn.Clone();
+                payInUtil = VECTORIZATION_PROVIDER.NewPostingDecodingUtil(payIn);
+            }
+            else
+            {
+                this.payIn = null;
+                payInUtil = null;
+            }
+
+            if (needsOffsets)
+            {
+                offsetStartDeltaBuffer = new int[BLOCK_SIZE];
+                offsetLengthBuffer = new int[BLOCK_SIZE];
+            }
+            else
+            {
+                offsetStartDeltaBuffer = null;
+                offsetLengthBuffer = null;
+                startOffset = -1;
+                endOffset = -1;
+            }
+
+            if (indexHasPayloads)
+            {
+                payloadLengthBuffer = new int[BLOCK_SIZE];
+                payloadBytes = new byte[128];
+                payload = new BytesRef();
+            }
+            else
+            {
+                payloadLengthBuffer = null;
+                payloadBytes = null;
+                payload = null;
+            }
+        }
+
+        public bool CanReuse(IndexInput docIn, FieldInfo fieldInfo, int flags, bool needsImpacts)
+        {
+            return docIn == this.docIn && options == fieldInfo.GetIndexOptions() && indexHasPayloads == fieldInfo.HasPayloads() && this.flags == flags && this.needsImpacts == needsImpacts;
+        }
+
+        public BlockPostingsEnum Reset(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState, int flags)
+        {
+            docFreq = termState.docFreq;
+            singletonDocID = termState.singletonDocID;
+            if (docFreq > 1)
+            {
+                if (docIn == null)
+                {
+                    // lazy init
+                    docIn = this.docIn.Clone();
+                    docInUtil = VECTORIZATION_PROVIDER.NewPostingDecodingUtil(docIn);
+                }
+
+                PrefetchPostings(docIn, termState);
+            }
+
+            if (forUtil == null && docFreq >= BLOCK_SIZE)
+            {
+                forUtil = new ForUtil();
+            }
+
+            totalTermFreq = indexHasFreq ? termState.totalTermFreq : termState.docFreq;
+            if (needsFreq && pforUtil == null && totalTermFreq >= BLOCK_SIZE)
+            {
+                if (forUtil == null)
+                {
+                    forUtil = new ForUtil();
+                }
+
+                pforUtil = new PForUtil(forUtil);
+            }
+
+            // Where this term's postings start in the .pos file:
+            long posTermStartFP = termState.posStartFP;
+            // Where this term's payloads/offsets start in the .pay
+            // file:
+            long payTermStartFP = termState.payStartFP;
+            if (posIn != null)
+            {
+                posIn.Seek(posTermStartFP);
+                if (payIn != null)
+                {
+                    payIn.Seek(payTermStartFP);
+                }
+            }
+
+            level1PosEndFP = posTermStartFP;
+            level1PayEndFP = payTermStartFP;
+            level0PosEndFP = posTermStartFP;
+            level0PayEndFP = payTermStartFP;
+            posPendingCount = 0;
+            payloadByteUpto = 0;
+            if (termState.totalTermFreq < BLOCK_SIZE)
+            {
+                lastPosBlockFP = posTermStartFP;
+            }
+            else if (termState.totalTermFreq == BLOCK_SIZE)
+            {
+                lastPosBlockFP = -1;
+            }
+            else
+            {
+                lastPosBlockFP = posTermStartFP + termState.lastPosBlockOffset;
+            }
+
+            level1BlockPosUpto = 0;
+            level1BlockPayUpto = 0;
+            level0BlockPosUpto = 0;
+            level0BlockPayUpto = 0;
+            posBufferUpto = BLOCK_SIZE;
+            doc = -1;
+            prevDocID = -1;
+            docCountLeft = docFreq;
+            freqFP = -1L;
+            level0LastDocID = -1;
+            if (docFreq < LEVEL1_NUM_DOCS)
+            {
+                level1LastDocID = NO_MORE_DOCS;
+                if (docFreq > 1)
+                {
+                    docIn.Seek(termState.docStartFP);
+                }
+            }
+            else
+            {
+                level1LastDocID = -1;
+                level1DocEndFP = termState.docStartFP;
+            }
+
+            level1DocCountUpto = 0;
+            docBufferSize = BLOCK_SIZE;
+            docBufferUpto = BLOCK_SIZE;
+            posDocBufferUpto = BLOCK_SIZE;
+            return this;
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int Freq()
+        {
+            if (freqFP != -1)
+            {
+                docIn.Seek(freqFP);
+                pforUtil.Decode(docInUtil, freqBuffer);
+                freqFP = -1;
+            }
+
+            return freqBuffer[docBufferUpto - 1];
+        }
+
+        private void RefillFullBlock()
+        {
+            int bitsPerValue = docIn.ReadByte();
+            if (bitsPerValue > 0)
+            {
+                // block is encoded as 256 packed integers that record the delta between doc IDs
+                forUtil.Decode(bitsPerValue, docInUtil, docBuffer);
+                PrefixSum(docBuffer, BLOCK_SIZE, prevDocID);
+                encoding = DeltaEncoding.PACKED;
+            }
+            else
+            {
+                // block is encoded as a bit set
+                if (!(level0LastDocID != NO_MORE_DOCS))
+                    Debug.Fail("level0LastDocID!=NO_MORE_DOCS");
+                docBitSetBase = prevDocID + 1;
+                int numLongs;
+                if (bitsPerValue == 0)
+                {
+                    // 0 is used to record that all 256 docs in the block are consecutive
+                    // 2
+                    numLongs = BLOCK_SIZE / (sizeof(long) * 8);
+                    docBitSet[0] = BLOCK_SIZE;
+                }
+                else
+                {
+                    numLongs = -bitsPerValue;
+                    docIn.ReadLongs(docBitSet.GetBits(), 0, numLongs);
+                }
+
+                if (needsFreq)
+                {
+                    // Note: we know that BLOCK_SIZE bits are set, so no need to compute the cumulative pop
+                    // count at the last index, it will be BLOCK_SIZE.
+                    // Note: this for loop auto-vectorizes
+                    for (int i = 0; i < numLongs - 1; ++i)
+                    {
+                        docCumulativeWordPopCounts[i] = Long.BitCount(docBitSet.GetBits()[i]);
+                    }
+
+                    PrefixSum(docCumulativeWordPopCounts, numLongs - 1, 0);
+                    docCumulativeWordPopCounts[numLongs - 1] = BLOCK_SIZE;
+                    if (!(docCumulativeWordPopCounts[numLongs - 2] + Long.BitCount(docBitSet.GetBits()[numLongs - 1]) == BLOCK_SIZE))
+                        Debug.Fail("docCumulativeWordPopCounts[numLongs-2]+Long.BitCount(docBitSet.GetBits()[numLongs-1])==BLOCK_SIZE");
+                }
+
+                encoding = DeltaEncoding.UNARY;
+            }
+
+            if (indexHasFreq)
+            {
+                if (needsFreq)
+                {
+                    freqFP = docIn.GetFilePointer();
+                }
+
+                PForUtil.Skip(docIn);
+            }
+
+            docCountLeft -= BLOCK_SIZE;
+            prevDocID = docBuffer[BLOCK_SIZE - 1];
+            docBufferUpto = 0;
+            posDocBufferUpto = 0;
+        }
+
+        private void RefillRemainder()
+        {
+            if (!(docCountLeft >= 0 && docCountLeft < BLOCK_SIZE))
+                Debug.Fail("docCountLeft>=0&&docCountLeft<BLOCK_SIZE");
+            if (docFreq == 1)
+            {
+                docBuffer[0] = singletonDocID;
+                freqBuffer[0] = (int)(totalTermFreq);
+                docBuffer[1] = NO_MORE_DOCS;
+                if (!(freqFP == -1))
+                    Debug.Fail("freqFP==-1");
+                docCountLeft = 0;
+                docBufferSize = 1;
+            }
+            else
+            {
+                // Read vInts:
+                PostingsUtil.ReadVIntBlock(docIn, docBuffer, freqBuffer, docCountLeft, indexHasFreq, needsFreq);
+                PrefixSum(docBuffer, docCountLeft, prevDocID);
+                docBuffer[docCountLeft] = NO_MORE_DOCS;
+                freqFP = -1L;
+                docBufferSize = docCountLeft;
+                docCountLeft = 0;
+            }
+
+            prevDocID = docBuffer[BLOCK_SIZE - 1];
+            docBufferUpto = 0;
+            posDocBufferUpto = 0;
+            encoding = DeltaEncoding.PACKED;
+            if (!(docBuffer[docBufferSize] == NO_MORE_DOCS))
+                Debug.Fail("docBuffer[docBufferSize]==NO_MORE_DOCS");
+        }
+
+        private void RefillDocs()
+        {
+            if (!(docCountLeft >= 0))
+                Debug.Fail("docCountLeft>=0");
+            if (docCountLeft >= BLOCK_SIZE)
+            {
+                RefillFullBlock();
+            }
+            else
+            {
+                RefillRemainder();
+            }
+        }
+
+        private void SkipLevel1To(int target)
+        {
+            while (true)
+            {
+                prevDocID = level1LastDocID;
+                level0LastDocID = level1LastDocID;
+                docIn.Seek(level1DocEndFP);
+                level0PosEndFP = level1PosEndFP;
+                level0BlockPosUpto = level1BlockPosUpto;
+                level0PayEndFP = level1PayEndFP;
+                level0BlockPayUpto = level1BlockPayUpto;
+                docCountLeft = docFreq - level1DocCountUpto;
+                level1DocCountUpto += LEVEL1_NUM_DOCS;
+                if (docCountLeft < LEVEL1_NUM_DOCS)
+                {
+                    level1LastDocID = NO_MORE_DOCS;
+                    break;
+                }
+
+                level1LastDocID += docIn.ReadVInt();
+                long delta = docIn.ReadVLong();
+                level1DocEndFP = delta + docIn.GetFilePointer();
+                if (indexHasFreq)
+                {
+                    long skip1EndFP = docIn.ReadShort() + docIn.GetFilePointer();
+                    int numImpactBytes = docIn.ReadShort();
+                    if (needsImpacts && level1LastDocID >= target)
+                    {
+                        docIn.ReadBytes(level1SerializedImpacts.bytes, 0, numImpactBytes);
+                        level1SerializedImpacts.length = numImpactBytes;
+                    }
+                    else
+                    {
+                        docIn.SkipBytes(numImpactBytes);
+                    }
+
+                    if (indexHasPos)
+                    {
+                        level1PosEndFP += docIn.ReadVLong();
+                        level1BlockPosUpto = docIn.ReadByte() & 0xFF;
+                        if (indexHasOffsetsOrPayloads)
+                        {
+                            level1PayEndFP += docIn.ReadVLong();
+                            level1BlockPayUpto = docIn.ReadVInt();
+                        }
+                    }
+
+                    if (!(docIn.GetFilePointer() == skip1EndFP))
+                        Debug.Fail("docIn.GetFilePointer()==skip1EndFP");
+                }
+
+                if (level1LastDocID >= target)
+                {
+                    break;
+                }
+            }
+        }
+
+        private void DoMoveToNextLevel0Block()
+        {
+            if (!(doc == level0LastDocID))
+                Debug.Fail("doc==level0LastDocID");
+            if (posIn != null)
+            {
+                if (level0PosEndFP >= posIn.GetFilePointer())
+                {
+                    posIn.Seek(level0PosEndFP);
+                    posPendingCount = level0BlockPosUpto;
+                    if (payIn != null)
+                    {
+                        if (!(level0PayEndFP >= payIn.GetFilePointer()))
+                            Debug.Fail("level0PayEndFP>=payIn.GetFilePointer()");
+                        payIn.Seek(level0PayEndFP);
+                        payloadByteUpto = level0BlockPayUpto;
+                    }
+
+                    posBufferUpto = BLOCK_SIZE;
+                }
+                else
+                {
+                    if (!(freqFP == -1L))
+                        Debug.Fail("freqFP==-1L");
+                    posPendingCount += SumOverRange(freqBuffer, posDocBufferUpto, BLOCK_SIZE);
+                }
+            }
+
+            if (docCountLeft >= BLOCK_SIZE)
+            {
+                // level0NumBytes
+                docIn.ReadVLong();
+                int docDelta = ReadVInt15(docIn);
+                level0LastDocID += docDelta;
+                long blockLength = ReadVLong15(docIn);
+                level0DocEndFP = docIn.GetFilePointer() + blockLength;
+                if (indexHasFreq)
+                {
+                    int numImpactBytes = docIn.ReadVInt();
+                    if (needsImpacts)
+                    {
+                        docIn.ReadBytes(level0SerializedImpacts.bytes, 0, numImpactBytes);
+                        level0SerializedImpacts.length = numImpactBytes;
+                    }
+                    else
+                    {
+                        docIn.SkipBytes(numImpactBytes);
+                    }
+
+                    if (indexHasPos)
+                    {
+                        level0PosEndFP += docIn.ReadVLong();
+                        level0BlockPosUpto = docIn.ReadByte() & 0xFF;
+                        if (indexHasOffsetsOrPayloads)
+                        {
+                            level0PayEndFP += docIn.ReadVLong();
+                            level0BlockPayUpto = docIn.ReadVInt();
+                        }
+                    }
+                }
+
+                RefillFullBlock();
+            }
+            else
+            {
+                level0LastDocID = NO_MORE_DOCS;
+                RefillRemainder();
+            }
+        }
+
+        private void MoveToNextLevel0Block()
+        {
+            if (doc == level1LastDocID)
+            {
+                // advance level 1 skip data
+                SkipLevel1To(doc + 1);
+            }
+
+            // Now advance level 0 skip data
+            prevDocID = level0LastDocID;
+            if (needsDocsAndFreqsOnly && docCountLeft >= BLOCK_SIZE)
+            {
+                // Optimize the common path for exhaustive evaluation
+                long level0NumBytes = docIn.ReadVLong();
+                long level0End = docIn.GetFilePointer() + level0NumBytes;
+                level0LastDocID += ReadVInt15(docIn);
+                docIn.Seek(level0End);
+                RefillFullBlock();
+            }
+            else
+            {
+                DoMoveToNextLevel0Block();
+            }
+        }
+
+        private void ReadLevel0PosData()
+        {
+            level0PosEndFP += docIn.ReadVLong();
+            level0BlockPosUpto = docIn.ReadByte() & 0xFF;
+            if (indexHasOffsetsOrPayloads)
+            {
+                level0PayEndFP += docIn.ReadVLong();
+                level0BlockPayUpto = docIn.ReadVInt();
+            }
+        }
+
+        private void SeekPosData(long posFP, int posUpto, long payFP, int payUpto)
+        {
+            // If nextBlockPosFP is less than the current FP, it means that the block of positions for
+            // the first docs of the next block are already decoded. In this case we just accumulate
+            // frequencies into posPendingCount instead of seeking backwards and decoding the same pos
+            // block again.
+            if (posFP >= posIn.GetFilePointer())
+            {
+                posIn.Seek(posFP);
+                posPendingCount = posUpto;
+                if (payIn != null)
+                {
+                    // needs payloads or offsets
+                    if (!(level0PayEndFP >= payIn.GetFilePointer()))
+                        Debug.Fail("level0PayEndFP>=payIn.GetFilePointer()");
+                    payIn.Seek(payFP);
+                    payloadByteUpto = payUpto;
+                }
+
+                posBufferUpto = BLOCK_SIZE;
+            }
+            else
+            {
+                posPendingCount += SumOverRange(freqBuffer, posDocBufferUpto, BLOCK_SIZE);
+            }
+        }
+
+        private void SkipLevel0To(int target)
+        {
+            long posFP;
+            int posUpto;
+            long payFP;
+            int payUpto;
+            while (true)
+            {
+                prevDocID = level0LastDocID;
+                posFP = level0PosEndFP;
+                posUpto = level0BlockPosUpto;
+                payFP = level0PayEndFP;
+                payUpto = level0BlockPayUpto;
+                if (docCountLeft >= BLOCK_SIZE)
+                {
+                    long numSkipBytes = docIn.ReadVLong();
+                    long skip0End = docIn.GetFilePointer() + numSkipBytes;
+                    int docDelta = ReadVInt15(docIn);
+                    level0LastDocID += docDelta;
+                    bool found = target <= level0LastDocID;
+                    long blockLength = ReadVLong15(docIn);
+                    level0DocEndFP = docIn.GetFilePointer() + blockLength;
+                    if (indexHasFreq)
+                    {
+                        if (found == false && needsPos == false)
+                        {
+                            docIn.Seek(skip0End);
+                        }
+                        else
+                        {
+                            int numImpactBytes = docIn.ReadVInt();
+                            if (needsImpacts && found)
+                            {
+                                docIn.ReadBytes(level0SerializedImpacts.bytes, 0, numImpactBytes);
+                                level0SerializedImpacts.length = numImpactBytes;
+                            }
+                            else
+                            {
+                                docIn.SkipBytes(numImpactBytes);
+                            }
+
+                            if (needsPos)
+                            {
+                                ReadLevel0PosData();
+                            }
+                            else
+                            {
+                                docIn.Seek(skip0End);
+                            }
+                        }
+                    }
+
+                    if (found)
+                    {
+                        break;
+                    }
+
+                    docIn.Seek(level0DocEndFP);
+                    docCountLeft -= BLOCK_SIZE;
+                }
+                else
+                {
+                    level0LastDocID = NO_MORE_DOCS;
+                    break;
+                }
+            }
+
+            if (posIn != null)
+            {
+                // needs positions
+                SeekPosData(posFP, posUpto, payFP, payUpto);
+            }
+        }
+
+        public override void AdvanceShallow(int target)
+        {
+            if (target > level0LastDocID)
+            {
+                // advance level 0 skip data
+                DoAdvanceShallow(target);
+                needsRefilling = true;
+            }
+        }
+
+        private void DoAdvanceShallow(int target)
+        {
+            if (target > level1LastDocID)
+            {
+                // advance skip data on level 1
+                SkipLevel1To(target);
+            }
+            else if (needsRefilling)
+            {
+                docIn.Seek(level0DocEndFP);
+                docCountLeft -= BLOCK_SIZE;
+            }
+
+            SkipLevel0To(target);
+        }
+
+        public override int NextDoc()
+        {
+            if (doc == level0LastDocID || needsRefilling)
+            {
+                if (needsRefilling)
+                {
+                    RefillDocs();
+                    needsRefilling = false;
+                }
+                else
+                {
+                    MoveToNextLevel0Block();
+                }
+            }
+
+            switch (encoding)
+            {
+                case PACKED:
+                    doc = docBuffer[docBufferUpto];
+                    break;
+                case UNARY:
+                    int next = docBitSet.NextSetBit(doc - docBitSetBase + 1);
+                    if (!(next != NO_MORE_DOCS))
+                        Debug.Fail("next!=NO_MORE_DOCS");
+                    doc = docBitSetBase + next;
+                    break;
+            }
+
+            ++docBufferUpto;
+            return this.doc;
+        }
+
+        public override int Advance(int target)
+        {
+            if (target > level0LastDocID || needsRefilling)
+            {
+                if (target > level0LastDocID)
+                {
+                    DoAdvanceShallow(target);
+                }
+
+                RefillDocs();
+                needsRefilling = false;
+            }
+
+            switch (encoding)
+            {
+                case PACKED:
+                {
+                    int next = VectorUtil.FindNextGEQ(docBuffer, target, docBufferUpto, docBufferSize);
+                    this.doc = docBuffer[next];
+                    docBufferUpto = next + 1;
+                }
+
+                    break;
+                case UNARY:
+                {
+                    int next = docBitSet.NextSetBit(target - docBitSetBase);
+                    if (!(next != NO_MORE_DOCS))
+                        Debug.Fail("next!=NO_MORE_DOCS");
+                    this.doc = docBitSetBase + next;
+                    if (needsFreq)
+                    {
+                        int wordIndex = next >> 6;
+                        // Take the cumulative pop count for the given word, and subtract bits on the left of
+                        // the current doc.
+                        docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - Long.BitCount(docBitSet.GetBits()[wordIndex] >>> next);
+                    }
+                    else
+                    {
+                        // When only docs needed and block is UNARY encoded, we do not need to maintain
+                        // docBufferUpTo to record the iteration position in the block.
+                        // docBufferUpTo == 0 means the block has not been iterated.
+                        // docBufferUpTo != 0 means the block has been iterated.
+                        docBufferUpto = 1;
+                    }
+                }
+
+                    break;
+            }
+
+            return doc;
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            if (doc >= upTo)
+            {
+                return;
+            }
+
+            // Handle the current doc separately, it may be on the previous docBuffer.
+            bitSet.Set(doc - offset);
+            for (;;)
+            {
+                if (doc == level0LastDocID)
+                {
+                    // refill
+                    MoveToNextLevel0Block();
+                }
+
+                switch (encoding)
+                {
+                    case PACKED:
+                    {
+                        int start = docBufferUpto;
+                        int end = ComputeBufferEndBoundary(upTo);
+                        if (end != 0)
+                        {
+                            BufferIntoBitSet(start, end, bitSet, offset);
+                            doc = docBuffer[end - 1];
+                        }
+
+                        docBufferUpto = end;
+                        if (end != BLOCK_SIZE)
+                        {
+                            // Either the block is a tail block, or the block did not fully match, we're done.
+                            NextDoc();
+                            if (!(doc >= upTo))
+                                Debug.Fail("doc>=upTo");
+                            return;
+                        }
+                    }
+
+                        break;
+                    case UNARY:
+                    {
+                        int sourceFrom;
+                        if (docBufferUpto == 0)
+                        {
+                            // start from beginning
+                            sourceFrom = 0;
+                        }
+                        else
+                        {
+                            // start after the current doc
+                            sourceFrom = doc - docBitSetBase + 1;
+                        }
+
+                        int destFrom = docBitSetBase - offset + sourceFrom;
+                        if (!(level0LastDocID != NO_MORE_DOCS))
+                            Debug.Fail("level0LastDocID!=NO_MORE_DOCS");
+                        int sourceTo = Math.Min(upTo, level0LastDocID + 1) - docBitSetBase;
+                        if (sourceTo > sourceFrom)
+                        {
+                            FixedBitSet.OrRange(docBitSet, sourceFrom, bitSet, destFrom, sourceTo - sourceFrom);
+                        }
+
+                        if (docBitSetBase + sourceTo <= level0LastDocID)
+                        {
+                            // We stopped before the end of the current bit set, which means that we're done.
+                            // Set the current doc before returning.
+                            Advance(docBitSetBase + sourceTo);
+                            return;
+                        }
+
+                        doc = level0LastDocID;
+                        docBufferUpto = BLOCK_SIZE;
+                    }
+
+                        break;
+                }
+            }
+        }
+
+        public override void NextPostings(int upTo, DocAndFloatFeatureBuffer buffer)
+        {
+            if (!(needsRefilling == false))
+                Debug.Fail("needsRefilling==false");
+            if (needsFreq == false)
+            {
+                base.NextPostings(upTo, buffer);
+                return;
+            }
+
+            buffer.size = 0;
+            if (doc >= upTo)
+            {
+                return;
+            }
+
+            // Only return docs from the current block
+            // +1 to make FixedBitSet#intoArray perform a bit faster, it uses a slower path if it doesn't
+            // have a free slot after the last element
+            buffer.GrowNoCopy(BLOCK_SIZE + 1);
+            upTo = (int)(Math.Min(upTo, level0LastDocID + 1L));
+            // Frequencies are decoded lazily, calling freq() makes sure that the freq block is decoded
+            Freq();
+            int start = docBufferUpto - 1;
+            switch (encoding)
+            {
+                case PACKED:
+                    int end = ComputeBufferEndBoundary(upTo);
+                    buffer.size = end - start;
+                    Array.Copy(docBuffer, start, buffer.docs, 0, buffer.size);
+                    break;
+                case UNARY:
+                    buffer.size = docBitSet.IntoArray(doc - docBitSetBase, upTo - docBitSetBase, docBitSetBase, buffer.docs);
+                    // buffer's capacity is BLOCK_SIZE+1
+                    if (!(buffer.size < buffer.docs.Length))
+                        Debug.Fail("buffer.size<buffer.docs.length");
+                    break;
+            }
+
+            if (!(buffer.size > 0))
+                Debug.Fail("buffer.size>0");
+            for (int i = 0; i < buffer.size; ++i)
+            {
+                buffer.features[i] = freqBuffer[start + i];
+            }
+
+            Advance(upTo);
+        }
+
+        private int ComputeBufferEndBoundary(int upTo)
+        {
+            if (docBufferSize != 0 && docBuffer[docBufferSize - 1] < upTo)
+            {
+                // All docs in the buffer are under upTo
+                return docBufferSize;
+            }
+            else
+            {
+                // Find the index of the first doc that is greater than or equal to upTo
+                return VectorUtil.FindNextGEQ(docBuffer, upTo, docBufferUpto, docBufferSize);
+            }
+        }
+
+        private void BufferIntoBitSet(int start, int end, FixedBitSet bitSet, int offset)
+        {
+            // bitSet#set and `doc - offset` get auto-vectorized
+            for (int i = start; i < end; ++i)
+            {
+                int doc = docBuffer[i];
+                bitSet.Set(doc - offset);
+            }
+        }
+
+        public override int DocIDRunEnd()
+        {
+            if (encoding == DeltaEncoding.UNARY)
+            {
+                // Note: this assumes that BLOCK_SIZE == 256, this bit of the code would need to be changed
+                // if
+                // the block size was changed.
+                // Hack to avoid compiler warning that both sides of the equal sign are identical.
+                long blockSize = BLOCK_SIZE;
+                if (!(blockSize == 4 * (sizeof(long) * 8)))
+                    Debug.Fail("blockSize==4*(sizeof(long) * 8)");
+                bool level0IsDense = true;
+                for (int i = 0; i < 4; ++i)
+                {
+                    if (docBitSet.GetBits()[i] != -1L)
+                    {
+                        level0IsDense = false;
+                        break;
+                    }
+                }
+
+                if (level0IsDense)
+                {
+                    int level0DocCountUpto = docFreq - docCountLeft;
+                    bool level1IsDense = level1LastDocID - level0LastDocID == level1DocCountUpto - level0DocCountUpto;
+                    if (level1IsDense)
+                    {
+                        return level1LastDocID + 1;
+                    }
+
+                    return level0LastDocID + 1;
+                }
+            }
+
+            return base.DocIDRunEnd();
+        }
+
+        private void SkipPositions(int freq)
+        {
+            // Skip positions now:
+            int toSkip = posPendingCount - freq;
+            int leftInBlock = BLOCK_SIZE - posBufferUpto;
+            if (toSkip < leftInBlock)
+            {
+                int end = posBufferUpto + toSkip;
+                if (needsPayloads)
+                {
+                    payloadByteUpto += SumOverRange(payloadLengthBuffer, posBufferUpto, end);
+                }
+
+                posBufferUpto = end;
+            }
+            else
+            {
+                toSkip -= leftInBlock;
+                while (toSkip >= BLOCK_SIZE)
+                {
+                    if (!(posIn.GetFilePointer() != lastPosBlockFP))
+                        Debug.Fail("posIn.GetFilePointer()!=lastPosBlockFP");
+                    PForUtil.Skip(posIn);
+                    if (payIn != null)
+                    {
+                        if (indexHasPayloads)
+                        {
+                            // Skip payloadLength block:
+                            PForUtil.Skip(payIn);
+                            // Skip payloadBytes block:
+                            int numBytes = payIn.ReadVInt();
+                            payIn.Seek(payIn.GetFilePointer() + numBytes);
+                        }
+
+                        if (indexHasOffsets)
+                        {
+                            PForUtil.Skip(payIn);
+                            PForUtil.Skip(payIn);
+                        }
+                    }
+
+                    toSkip -= BLOCK_SIZE;
+                }
+
+                RefillPositions();
+                if (needsPayloads)
+                {
+                    payloadByteUpto = SumOverRange(payloadLengthBuffer, 0, toSkip);
+                }
+
+                posBufferUpto = toSkip;
+            }
+        }
+
+        private void RefillLastPositionBlock()
+        {
+            int count = (int)((totalTermFreq % BLOCK_SIZE));
+            int payloadLength = 0;
+            int offsetLength = 0;
+            payloadByteUpto = 0;
+            for (int i = 0; i < count; i++)
+            {
+                int code = posIn.ReadVInt();
+                if (indexHasPayloads)
+                {
+                    if ((code & 1) != 0)
+                    {
+                        payloadLength = posIn.ReadVInt();
+                    }
+
+                    if (payloadLengthBuffer != null)
+                    {
+                        // needs payloads
+                        payloadLengthBuffer[i] = payloadLength;
+                        posDeltaBuffer[i] = code >>> 1;
+                        if (payloadLength != 0)
+                        {
+                            if (payloadByteUpto + payloadLength > payloadBytes.Length)
+                            {
+                                payloadBytes = ArrayUtil.Grow(payloadBytes, payloadByteUpto + payloadLength);
+                            }
+
+                            posIn.ReadBytes(payloadBytes, payloadByteUpto, payloadLength);
+                            payloadByteUpto += payloadLength;
+                        }
+                    }
+                    else
+                    {
+                        posIn.SkipBytes(payloadLength);
+                    }
+                }
+                else
+                {
+                    posDeltaBuffer[i] = code;
+                }
+
+                if (indexHasOffsets)
+                {
+                    int deltaCode = posIn.ReadVInt();
+                    if ((deltaCode & 1) != 0)
+                    {
+                        offsetLength = posIn.ReadVInt();
+                    }
+
+                    if (offsetStartDeltaBuffer != null)
+                    {
+                        // needs offsets
+                        offsetStartDeltaBuffer[i] = deltaCode >>> 1;
+                        offsetLengthBuffer[i] = offsetLength;
+                    }
+                }
+            }
+
+            payloadByteUpto = 0;
+        }
+
+        private void RefillOffsetsOrPayloads()
+        {
+            if (indexHasPayloads)
+            {
+                if (needsPayloads)
+                {
+                    pforUtil.Decode(payInUtil, payloadLengthBuffer);
+                    int numBytes = payIn.ReadVInt();
+                    if (numBytes > payloadBytes.Length)
+                    {
+                        payloadBytes = ArrayUtil.GrowNoCopy(payloadBytes, numBytes);
+                    }
+
+                    payIn.ReadBytes(payloadBytes, 0, numBytes);
+                }
+                else if (payIn != null)
+                {
+                    // needs offsets
+                    // this works, because when writing a vint block we always force the first length to be
+                    // written
+                    // skip over lengths
+                    PForUtil.Skip(payIn);
+                    // read length of payloadBytes
+                    int numBytes = payIn.ReadVInt();
+                    // skip over payloadBytes
+                    payIn.Seek(payIn.GetFilePointer() + numBytes);
+                }
+
+                payloadByteUpto = 0;
+            }
+
+            if (indexHasOffsets)
+            {
+                if (needsOffsets)
+                {
+                    pforUtil.Decode(payInUtil, offsetStartDeltaBuffer);
+                    pforUtil.Decode(payInUtil, offsetLengthBuffer);
+                }
+                else if (payIn != null)
+                {
+                    // needs payloads
+                    // this works, because when writing a vint block we always force the first length to be
+                    // written
+                    // skip over starts
+                    PForUtil.Skip(payIn);
+                    // skip over lengths
+                    PForUtil.Skip(payIn);
+                }
+            }
+        }
+
+        private void RefillPositions()
+        {
+            if (posIn.GetFilePointer() == lastPosBlockFP)
+            {
+                RefillLastPositionBlock();
+                return;
+            }
+
+            pforUtil.Decode(posInUtil, posDeltaBuffer);
+            if (indexHasOffsetsOrPayloads)
+            {
+                RefillOffsetsOrPayloads();
+            }
+        }
+
+        private void AccumulatePendingPositions()
+        {
+            // trigger lazy decoding of freqs
+            int freq = Freq();
+            posPendingCount += SumOverRange(freqBuffer, posDocBufferUpto, docBufferUpto);
+            posDocBufferUpto = docBufferUpto;
+            if (!(posPendingCount > 0))
+                Debug.Fail("posPendingCount>0");
+            if (posPendingCount > freq)
+            {
+                SkipPositions(freq);
+                posPendingCount = freq;
+            }
+        }
+
+        private void AccumulatePayloadAndOffsets()
+        {
+            if (needsPayloads)
+            {
+                payloadLength = payloadLengthBuffer[posBufferUpto];
+                payload.bytes = payloadBytes;
+                payload.offset = payloadByteUpto;
+                payload.length = payloadLength;
+                payloadByteUpto += payloadLength;
+            }
+
+            if (needsOffsets)
+            {
+                startOffset = lastStartOffset + offsetStartDeltaBuffer[posBufferUpto];
+                endOffset = startOffset + offsetLengthBuffer[posBufferUpto];
+                lastStartOffset = startOffset;
+            }
+        }
+
+        public override int NextPosition()
+        {
+            if (needsPos == false)
+            {
+                return -1;
+            }
+
+            if (!(posDocBufferUpto <= docBufferUpto))
+                Debug.Fail("posDocBufferUpto<=docBufferUpto");
+            if (posDocBufferUpto != docBufferUpto)
+            {
+                // First position we're reading on this doc
+                AccumulatePendingPositions();
+                position = 0;
+                lastStartOffset = 0;
+            }
+
+            if (posBufferUpto == BLOCK_SIZE)
+            {
+                RefillPositions();
+                posBufferUpto = 0;
+            }
+
+            position += posDeltaBuffer[posBufferUpto];
+            if (needsOffsetsOrPayloads)
+            {
+                AccumulatePayloadAndOffsets();
+            }
+
+            posBufferUpto++;
+            posPendingCount--;
+            return position;
+        }
+
+        public override int StartOffset()
+        {
+            if (needsOffsets == false)
+            {
+                return -1;
+            }
+
+            return startOffset;
+        }
+
+        public override int EndOffset()
+        {
+            if (needsOffsets == false)
+            {
+                return -1;
+            }
+
+            return endOffset;
+        }
+
+        public override BytesRef GetPayload()
+        {
+            if (needsPayloads == false || payloadLength == 0)
+            {
+                return null;
+            }
+            else
+            {
+                return payload;
+            }
+        }
+
+        public override long Cost()
+        {
+            return docFreq;
+        }
+
+        private readonly Impacts impacts = new AnonymousImpacts(this);
+        private sealed class AnonymousImpacts : Impacts
+        {
+            private readonly ByteArrayDataInput scratch = new ByteArrayDataInput();
+            public override int NumLevels()
+            {
+                return this.pclass.indexHasFreq == false || this.pclass.level1LastDocID == NO_MORE_DOCS ? 1 : 2;
+            }
+
+            public override int GetDocIdUpTo(int level)
+            {
+                if (this.pclass.indexHasFreq == false)
+                {
+                    return NO_MORE_DOCS;
+                }
+
+                if (level == 0)
+                {
+                    return this.pclass.level0LastDocID;
+                }
+
+                return level == 1 ? this.pclass.level1LastDocID : NO_MORE_DOCS;
+            }
+
+            public override FreqAndNormBuffer GetImpacts(int level)
+            {
+                if (this.pclass.indexHasFreq == false)
+                {
+                    this.pclass.// Max freq is 1 since freqs are not indexed
+                    impactBuffer.size = 1;
+                    this.pclass.impactBuffer.freqs[0] = 1;
+                    this.pclass.impactBuffer.norms[0] = 1L;
+                    return this.pclass.impactBuffer;
+                }
+
+                if (level == 0 && this.pclass.level0LastDocID != NO_MORE_DOCS)
+                {
+                    return ReadImpacts(this.pclass.level0SerializedImpacts, this.pclass.impactBuffer);
+                }
+
+                if (level == 1)
+                {
+                    return ReadImpacts(this.pclass.level1SerializedImpacts, this.pclass.impactBuffer);
+                }
+
+                this.pclass.impactBuffer.size = 1;
+                this.pclass.impactBuffer.freqs[0] = int.MaxValue;
+                this.pclass.impactBuffer.norms[0] = 1L;
+                return this.pclass.impactBuffer;
+            }
+
+            private FreqAndNormBuffer ReadImpacts(BytesRef serialized, FreqAndNormBuffer impactBuffer)
+            {
+                var scratch = this.scratch;
+                scratch.Reset(serialized.bytes, 0, serialized.length);
+                Lucene104PostingsReader.ReadImpacts(scratch, impactBuffer);
+                return impactBuffer;
+            }
+
+            private readonly BlockPostingsEnum pclass;
+            public AnonymousImpacts(BlockPostingsEnum pclass)
+            {
+                this.pclass = pclass;
+            }
+        }
+
+        public override Impacts GetImpacts()
+        {
+            if (!(needsImpacts))
+                Debug.Fail("needsImpacts");
+            return impacts;
+        }
+
+        private readonly Lucene104PostingsReader pclass;
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <remarks>@seeLucene104PostingsWriter#writeVInt15(org.apache.lucene.store.DataOutput, int)</remarks>
+    internal static int ReadVInt15(Lucene.Store.DataInput @in)
+    {
+        short s = @in.ReadShort();
+        if (s >= 0)
+        {
+            return s;
+        }
+        else
+        {
+            return (s & 0x7FFF) | (@in.ReadVInt() << 15);
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <remarks>@seeLucene104PostingsWriter#writeVLong15(org.apache.lucene.store.DataOutput, long)</remarks>
+    internal static long ReadVLong15(Lucene.Store.DataInput @in)
+    {
+        short s = @in.ReadShort();
+        if (s >= 0)
+        {
+            return s;
+        }
+        else
+        {
+            return (s & 0x7FFFL) | (@in.ReadVLong() << 15);
+        }
+    }
+
+    private static void PrefetchPostings(IndexInput docIn, Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state)
+    {
+        // Singletons are inlined in the terms dict, nothing to prefetch
+        if (!(state.docFreq > 1))
+            Debug.Fail("state.docFreq>1");
+        if (docIn.GetFilePointer() != state.docStartFP)
+        {
+            // Don't prefetch if the input is already positioned at the right offset, which suggests that
+            // the caller is streaming the entire inverted index (e.g. for merging), let the read-ahead
+            // logic do its work instead. Note that this heuristic doesn't work for terms that have skip
+            // data, since skip data is stored after the last term, but handling all terms that have <256
+            // docs is a good start already.
+            docIn.Prefetch(state.docStartFP, 1);
+        } // Note: we don't prefetch positions or offsets, which are less likely to be needed.
+    }
+
+    internal static FreqAndNormBuffer ReadImpacts(ByteArrayDataInput @in, FreqAndNormBuffer reuse)
+    {
+        int freq = 0;
+        long norm = 0;
+        int size = 0;
+        while (@in.GetPosition() < @in.Length())
+        {
+            int freqDelta = @in.ReadVInt();
+            if ((freqDelta & 0x01) != 0)
+            {
+                freq += 1 + (freqDelta >>> 1);
+                try
+                {
+                    norm += 1 + @in.ReadZLong();
+                }
+                catch (System.IO.IOException e)
+                {
+                    // cannot happen on a BADI
+                    throw new Exception(e);
+                }
+            }
+            else
+            {
+                freq += 1 + (freqDelta >>> 1);
+                norm++;
+            }
+
+            reuse.freqs[size] = freq;
+            reuse.norms[size] = norm;
+            size++;
+        }
+
+        reuse.size = size;
+        return reuse;
+    }
+
+    public override void CheckIntegrity()
+    {
+        if (docIn != null)
+        {
+            CodecUtil.ChecksumEntireFile(docIn);
+        }
+
+        if (posIn != null)
+        {
+            CodecUtil.ChecksumEntireFile(posIn);
+        }
+
+        if (payIn != null)
+        {
+            CodecUtil.ChecksumEntireFile(payIn);
+        }
+    }
+
+    public override string ToString()
+    {
+        return GetType().GetSimpleName() + "(positions=" + (posIn != null) + ",payloads=" + (payIn != null) + ")";
+    }
+}

@@ -1,6 +1,4 @@
-using Javax.Xml.Parsers;
 using Org.W3c.Dom;
-using Org.Xml.Sax;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,6 +23,10 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Xml;
 public class DOMUtils
 {
+    private DOMUtils()
+    {
+    }
+
     public static Element GetChildByTagOrFail(Element e, string name)
     {
         Element kid = GetChildByTagName(e, name);
@@ -111,9 +113,8 @@ public class DOMUtils
                 return null;
             }
 
-            if (n is Element)
+            if (n is Element parent)
             {
-                Element parent = (Element)(n);
                 return GetAttributeWithInheritance(parent, attributeName);
             }
 
@@ -213,37 +214,5 @@ public class DOMUtils
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// Helper method to parse an XML file into a DOM tree, given a reader.
-    /// </summary>
-    /// <param name = "is">reader of the XML file to be parsed</param>
-    /// <returns>an org.w3c.dom.Document object</returns>
-    public static Lucene.Document.Document LoadXML(System.IO.TextReader @is)
-    {
-        DocumentBuilderFactory dbf = DocumentBuilderFactory.NewInstance();
-        DocumentBuilder db = null;
-        try
-        {
-            db = dbf.NewDocumentBuilder();
-        }
-        catch (Exception se)
-        {
-            throw new Exception("Parser configuration error", se);
-        }
-
-        // Step 3: parse the input file
-        org.w3c.dom.Document doc = null;
-        try
-        {
-            doc = db.Parse(new InputSource(@is)); // doc = db.parse(is);
-        }
-        catch (Exception se)
-        {
-            throw new Exception("Error parsing file:" + se, se);
-        }
-
-        return doc;
     }
 }

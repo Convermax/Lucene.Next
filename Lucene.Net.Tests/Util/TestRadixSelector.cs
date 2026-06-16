@@ -33,14 +33,15 @@ public class TestRadixSelector : LuceneTestCase
 
     private void DoTestSelect()
     {
-        int from = Random().NextInt(5);
-        int to = from + TestUtil.NextInt(Random(), 1, 10000);
-        int maxLen = TestUtil.NextInt(Random(), 1, 12);
-        BytesRef[] arr = new BytesRef[from + to + Random().NextInt(5)];
+        Random random = NonAssertingRandom(Random());
+        int from = random.NextInt(5);
+        int to = from + TestUtil.NextInt(random, 1, 10000);
+        int maxLen = TestUtil.NextInt(random, 1, 12);
+        BytesRef[] arr = new BytesRef[from + to + random.NextInt(5)];
         for (int i = 0; i < arr.Length; ++i)
         {
-            byte[] bytes = new byte[TestUtil.NextInt(Random(), 0, maxLen)];
-            Random().NextBytes(bytes);
+            byte[] bytes = new byte[TestUtil.NextInt(random, 0, maxLen)];
+            random.NextBytes(bytes);
             arr[i] = new BytesRef(bytes);
         }
 
@@ -57,18 +58,19 @@ public class TestRadixSelector : LuceneTestCase
 
     private void DoTestSharedPrefixes()
     {
-        int from = Random().NextInt(5);
-        int to = from + TestUtil.NextInt(Random(), 1, 10000);
-        int maxLen = TestUtil.NextInt(Random(), 1, 12);
-        BytesRef[] arr = new BytesRef[from + to + Random().NextInt(5)];
+        Random random = NonAssertingRandom(Random());
+        int from = random.NextInt(5);
+        int to = from + TestUtil.NextInt(random, 1, 10000);
+        int maxLen = TestUtil.NextInt(random, 1, 12);
+        BytesRef[] arr = new BytesRef[from + to + random.NextInt(5)];
         for (int i = 0; i < arr.Length; ++i)
         {
-            byte[] bytes = new byte[TestUtil.NextInt(Random(), 0, maxLen)];
-            Random().NextBytes(bytes);
+            byte[] bytes = new byte[TestUtil.NextInt(random, 0, maxLen)];
+            random.NextBytes(bytes);
             arr[i] = new BytesRef(bytes);
         }
 
-        int sharedPrefixLength = Math.Min(arr[0].length, TestUtil.NextInt(Random(), 1, maxLen));
+        int sharedPrefixLength = Math.Min(arr[0].length, TestUtil.NextInt(random, 1, maxLen));
         for (int i = 1; i < arr.Length; ++i)
         {
             Array.Copy(arr[0].bytes, arr[0].offset, arr[i].bytes, arr[i].offset, Math.Min(sharedPrefixLength, arr[i].length));
@@ -86,20 +88,20 @@ public class TestRadixSelector : LuceneTestCase
         int enforcedMaxLen = Random().NextBoolean() ? maxLen : int.MaxValue;
         RadixSelector selector = new AnonymousRadixSelector(enforcedMaxLen, actual, enforcedMaxLen);
         selector.Select(from, to, k);
-        AssertEquals(expected[k], actual[k]);
+        AssertThat(actual[k], EqualTo(expected[k]));
         for (int i = 0; i < actual.Length; ++i)
         {
             if (i < from || i >= to)
             {
-                AssertSame(arr[i], actual[i]);
+                AssertThat(actual[i], SameInstance(arr[i]));
             }
             else if (i <= k)
             {
-                AssertTrue(actual[i].CompareTo(actual[k]) <= 0);
+                AssertThat(actual[i], LessThanOrEqualTo(actual[k]));
             }
             else
             {
-                AssertTrue(actual[i].CompareTo(actual[k]) >= 0);
+                AssertThat(actual[i], GreaterThanOrEqualTo(actual[k]));
             }
         }
     }

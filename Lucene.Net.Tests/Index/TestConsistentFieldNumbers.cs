@@ -26,7 +26,6 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestConsistentFieldNumbers : LuceneTestCase
 {
-    [Test]
     public virtual void TestSameFieldNumbersAcrossSegments()
     {
         for (int i = 0; i < 2; i++)
@@ -78,7 +77,6 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestAddIndexes()
     {
         Lucene.Store.Directory dir1 = NewDirectory();
@@ -198,7 +196,6 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestManyFields()
     {
         int NUM_DOCS = AtLeast(200);

@@ -68,9 +68,8 @@ public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
             return true;
         }
 
-        if (other is OffsetAttributeImpl)
+        if (other is OffsetAttributeImpl o)
         {
-            OffsetAttributeImpl o = (OffsetAttributeImpl)(other);
             return o.startOffset == startOffset && o.endOffset == endOffset;
         }
 

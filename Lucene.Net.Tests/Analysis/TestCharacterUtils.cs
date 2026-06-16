@@ -51,7 +51,6 @@ public class TestCharacterUtils : LuceneTestCase
         AssertArrayEquals(ArrayUtil.CopyOfSubArray(orig, o1, o1 + charCount), ArrayUtil.CopyOfSubArray(restored, o3, o3 + charCount));
     }
 
-    [Test]
     public virtual void TestNewCharacterBuffer()
     {
         CharacterBuffer newCharacterBuffer = CharacterUtils.NewCharacterBuffer(1024);
@@ -69,7 +68,6 @@ public class TestCharacterUtils : LuceneTestCase
         }));
     }
 
-    [Test]
     public virtual void TestFillNoHighSurrogate()
     {
         System.IO.TextReader reader = new System.IO.StringReader("helloworld");
@@ -85,7 +83,6 @@ public class TestCharacterUtils : LuceneTestCase
         AssertFalse(CharacterUtils.Fill(buffer, reader));
     }
 
-    [Test]
     public virtual void TestFill()
     {
         string input = "1234𐐜789123\ud801𐐜\ud801";

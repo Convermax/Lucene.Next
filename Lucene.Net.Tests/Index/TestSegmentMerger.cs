@@ -78,8 +78,9 @@ public class TestSegmentMerger : LuceneTestCase
     {
         Codec codec = Codec.GetDefault();
         Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(mergedDir, Version.LATEST, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
-        SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.GetDefault(), mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), new Lucene.Store.IOContext(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService());
+        SegmentMerger merger = new SegmentMerger(DummyArrays.AsList(reader1, reader2), si, InfoStream.GetDefault(), mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService());
         MergeState mergeState = merger.Merge();
+        merger.CleanupMerge();
         int docsMerged = mergeState.segmentInfo.MaxDoc();
         AssertTrue(docsMerged == 2);
         // Should be able to open a new SegmentReader against the new directory

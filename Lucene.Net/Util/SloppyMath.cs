@@ -63,7 +63,7 @@ public class SloppyMath
         double h2 = 1 - Cos(Math.ToRadians(lon1 - lon2));
         double h = h1 + Cos(x1) * Cos(x2) * h2;
         // clobber crazy precision so subsequent rounding does not create ties.
-        return BitConverter.Int64BitsToDouble(BitConverter.DoubleToRawInt64Bits(h) & 0xFFFFFFFFFFFFFFF8L);
+        return BitConverter.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(h) & 0xFFFFFFFFFFFFFFF8L);
     }
 
     /// <summary>
@@ -167,10 +167,35 @@ public class SloppyMath
                 }
                 else
                 {
-                    return Double.NaN;
+                    return double.NaN;
                 }
             }
         }
+    }
+
+    // some sloppyish stuff, do we really need this to be done in a sloppy way?
+    // unless it is performance sensitive, we should try to remove.
+    // This is performance sensitive, check SloppySinBenchmark and RectangleBenchmark
+    private static readonly double PIO2 = Math.PI / 2D;
+    /// <summary>
+    /// Returns the trigonometric sine of an angle converted as a cos operation.
+    /// 
+    /// <p>Error is around 1E-12.
+    /// 
+    /// <p>Note that this is not quite right... e.g. sin(0) != 0
+    /// 
+    /// <p>Special cases:
+    /// 
+    /// <ul>
+    ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
+    /// </ul>
+    /// </summary>
+    /// <param name = "a">an angle, in radians.</param>
+    /// <returns>the sine of the argument.</returns>
+    /// <remarks>@seeMath#sin(double)</remarks>
+    public static double Sin(double a)
+    {
+        return Cos(a - PIO2);
     }
 
     // Earth's mean radius, in meters and kilometers; see
@@ -234,9 +259,7 @@ public class SloppyMath
     private static readonly double ASIN_QS3 = BitConverter.Int64BitsToDouble(0xbfe6066c1b8d0159L);
     //  7.70381505559019352791e-02
     private static readonly double ASIN_QS4 = BitConverter.Int64BitsToDouble(0x3fb3b8c5b12e9282L);
-    /// <summary>
-    /// Initializes look-up tables.
-    /// </summary>
+    /* Initializes look-up tables. */
     static SloppyMath()
     {
         // sin and cos

@@ -1,6 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Document;
+using Lucene.Document.Column;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Store;
@@ -36,6 +37,8 @@ internal sealed class IndexingChain : Accountable
     internal readonly TermsHash termsHash;
     // Shared pool for doc-value terms
     internal readonly ByteBlockPool docValuesBytePool;
+    // Shared scratch buffers for dense points encoding
+    internal readonly SharedIndexingScratch sharedIndexingScratch;
     // Writes stored fields
     internal readonly StoredFieldsConsumer storedFieldsConsumer;
     internal readonly VectorValuesConsumer vectorValuesConsumer;
@@ -55,6 +58,8 @@ internal sealed class IndexingChain : Accountable
     private readonly LiveIndexWriterConfig indexWriterConfig;
     private readonly int indexCreatedVersionMajor;
     private readonly Action<Exception> abortingExceptionConsumer;
+    private readonly PerField parentPf;
+    private readonly NumericDocValuesField parentField;
     private bool hasHitAbortingException;
     internal IndexingChain(int indexCreatedVersionMajor, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.Directory directory, FieldInfos.Builder fieldInfos, LiveIndexWriterConfig indexWriterConfig, Action<Exception> abortingExceptionConsumer)
     {
@@ -81,6 +86,18 @@ internal sealed class IndexingChain : Accountable
 
         termsHash = new FreqProxTermsWriter(intBlockAllocator, byteBlockAllocator, bytesUsed, termVectorsWriter);
         docValuesBytePool = new ByteBlockPool(byteBlockAllocator);
+        sharedIndexingScratch = new SharedIndexingScratch(bytesUsed);
+        if (indexWriterConfig.GetParentField() != null)
+        {
+            this.parentField = new NumericDocValuesField(indexWriterConfig.GetParentField(), -1);
+            parentPf = GetOrAddPerField(this.parentField.Name());
+            UpdateDocFieldSchema(this.parentField.Name(), parentPf.schema, this.parentField.FieldType());
+        }
+        else
+        {
+            this.parentField = null;
+            this.parentPf = null;
+        }
     }
 
     private void OnAbortingException(Exception th)
@@ -101,7 +118,7 @@ internal sealed class IndexingChain : Accountable
         public override NumericDocValues GetNumericDocValues(string field)
         {
             PerField pf = this.pclass.GetPerField(field);
-            if (pf == null)
+            if (pf == null || pf.fieldInfo == null)
             {
                 return null;
             }
@@ -117,7 +134,7 @@ internal sealed class IndexingChain : Accountable
         public override BinaryDocValues GetBinaryDocValues(string field)
         {
             PerField pf = this.pclass.GetPerField(field);
-            if (pf == null)
+            if (pf == null || pf.fieldInfo == null)
             {
                 return null;
             }
@@ -133,7 +150,7 @@ internal sealed class IndexingChain : Accountable
         public override SortedDocValues GetSortedDocValues(string field)
         {
             PerField pf = this.pclass.GetPerField(field);
-            if (pf == null)
+            if (pf == null || pf.fieldInfo == null)
             {
                 return null;
             }
@@ -149,7 +166,7 @@ internal sealed class IndexingChain : Accountable
         public override SortedNumericDocValues GetSortedNumericDocValues(string field)
         {
             PerField pf = this.pclass.GetPerField(field);
-            if (pf == null)
+            if (pf == null || pf.fieldInfo == null)
             {
                 return null;
             }
@@ -165,7 +182,7 @@ internal sealed class IndexingChain : Accountable
         public override SortedSetDocValues GetSortedSetDocValues(string field)
         {
             PerField pf = this.pclass.GetPerField(field);
-            if (pf == null)
+            if (pf == null || pf.fieldInfo == null)
             {
                 return null;
             }
@@ -190,7 +207,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private Lucene.Index.Sorter.DocMap MaybeSortSegment(SegmentWriteState state)
+    private Sorter.PackableDocMap MaybeSortSegment(SegmentWriteState state)
     {
         Sort indexSort = state.segmentInfo.GetIndexSort();
         if (indexSort == null)
@@ -233,58 +250,57 @@ internal sealed class IndexingChain : Accountable
 
         Lucene.Index.Sorter sorter = new Lucene.Index.Sorter(indexSort);
         // returns null if the documents are already sorted
-        return sorter.Sort(state.segmentInfo.MaxDoc(), comparators.ToArray<IndexSorter.DocComparator[]>());
+        return sorter.SortAndLeaveUnpacked(state.segmentInfo.MaxDoc(), comparators.ToArray<IndexSorter.DocComparator[]>());
     }
 
-    internal Lucene.Index.Sorter.DocMap Flush(SegmentWriteState state)
+    internal Sorter.PackableDocMap Flush(SegmentWriteState state)
     {
         // NOTE: caller (DocumentsWriterPerThread) handles
         // aborting on any exception from this method
-        Lucene.Index.Sorter.DocMap sortMap = MaybeSortSegment(state);
+        Sorter.PackableDocMap sortMap = MaybeSortSegment(state);
         int maxDoc = state.segmentInfo.MaxDoc();
-        long t0 = System.NanoTime();
+        long t0 = DummySystem.NanoTime();
         WriteNorms(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to write norms");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write norms");
         }
 
         SegmentReadState readState = new SegmentReadState(state.directory, state.segmentInfo, state.fieldInfos, IOContext.DEFAULT, state.segmentSuffix);
-        t0 = System.NanoTime();
+        t0 = DummySystem.NanoTime();
         WriteDocValues(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to write docValues");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write docValues");
         }
 
-        t0 = System.NanoTime();
+        t0 = DummySystem.NanoTime();
         WritePoints(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to write points");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write points");
         }
 
-        t0 = System.NanoTime();
+        t0 = DummySystem.NanoTime();
         vectorValuesConsumer.Flush(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to write vectors");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write vectors");
         }
 
         // it's possible all docs hit non-aborting exceptions...
-        t0 = System.NanoTime();
+        t0 = DummySystem.NanoTime();
         storedFieldsConsumer.Finish(maxDoc);
         storedFieldsConsumer.Flush(state, sortMap);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to finish stored fields");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to finish stored fields");
         }
 
-        t0 = System.NanoTime();
+        t0 = DummySystem.NanoTime();
         Dictionary<string, TermsHashPerField> fieldsToFlush = new Dictionary();
-        for (int i = 0; i < fieldHash.Length; i++)
+        foreach (PerField perField in fieldHash)
         {
-            PerField perField = fieldHash[i];
             while (perField != null)
             {
                 if (perField.invertState != null)
@@ -310,18 +326,18 @@ internal sealed class IndexingChain : Accountable
 
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to write postings and finish vectors");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write postings and finish vectors");
         }
 
         // Important to save after asking consumer to flush so
         // consumer can alter the FieldInfo* if necessary.  EG,
         // FreqProxTermsWriter does this with
         // FieldInfo.storePayload.
-        t0 = System.NanoTime();
+        t0 = DummySystem.NanoTime();
         indexWriterConfig.GetCodec().FieldInfosFormat().Write(state.directory, state.segmentInfo, "", state.fieldInfos, IOContext.DEFAULT);
         if (infoStream.IsEnabled("IW"))
         {
-            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to write fieldInfos");
+            infoStream.Message("IW", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to write fieldInfos");
         }
 
         return sortMap;
@@ -333,7 +349,6 @@ internal sealed class IndexingChain : Accountable
     private void WritePoints(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
         PointsWriter pointsWriter = null;
-        bool success = false;
         try
         {
             for (int i = 0; i < fieldHash.Length; i++)
@@ -371,20 +386,13 @@ internal sealed class IndexingChain : Accountable
             if (pointsWriter != null)
             {
                 pointsWriter.Finish();
+                pointsWriter.Dispose();
             }
-
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success)
-            {
-                IOUtils.Dispose(pointsWriter);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(pointsWriter);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, pointsWriter);
+            throw t;
         }
     }
 
@@ -394,7 +402,6 @@ internal sealed class IndexingChain : Accountable
     private void WriteDocValues(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
         DocValuesConsumer dvConsumer = null;
-        bool success = false;
         try
         {
             for (int i = 0; i < fieldHash.Length; i++)
@@ -434,18 +441,15 @@ internal sealed class IndexingChain : Accountable
             // null/"" depending on how docs landed in segments?
             // but we can't detect all cases, and we should leave
             // this behavior undefined. dv is not "schemaless": it's column-stride.
-            success = true;
+            if (dvConsumer != null)
+            {
+                dvConsumer.Dispose();
+            }
         }
-        finally
+        catch (Exception t)
         {
-            if (success)
-            {
-                IOUtils.Dispose(dvConsumer);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(dvConsumer);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, dvConsumer);
+            throw t;
         }
 
         if (state.fieldInfos.HasDocValues() == false)
@@ -465,7 +469,6 @@ internal sealed class IndexingChain : Accountable
 
     private void WriteNorms(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
-        bool success = false;
         NormsConsumer normsConsumer = null;
         try
         {
@@ -492,18 +495,15 @@ internal sealed class IndexingChain : Accountable
                 }
             }
 
-            success = true;
+            if (normsConsumer != null)
+            {
+                normsConsumer.Dispose();
+            }
         }
-        finally
+        catch (Exception t)
         {
-            if (success)
-            {
-                IOUtils.Dispose(normsConsumer);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(normsConsumer);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, normsConsumer);
+            throw t;
         }
     }
 
@@ -581,10 +581,10 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    internal void ProcessDocument(int docID, IEnumerable<IndexableField> document)
+    internal void ProcessDocument(int docID, IEnumerable<IndexableField> document, bool lastDocInBlock)
     {
-        // number of unique fields by names (collapses multiple field instances by the same name)
-        int fieldCount = 0;
+        // number of unique fields by name which need to be init in segment or full validation
+        int fieldsNeedInitOrValidate = 0;
         // number of unique fields indexed with postings
         int indexedFieldCount = 0;
         long fieldGen = nextFieldGen++;
@@ -599,51 +599,75 @@ internal sealed class IndexingChain : Accountable
         StartStoredFields(docID);
         try
         {
+            // Handle the parent field first (before document fields). Its schema was already
+            // set up in the constructor, so we only need to set the docID and trigger
+            // initializeFieldInfo on the first encounter in this segment.
+            if (parentPf != null && lastDocInBlock)
+            {
+                parentPf.schema.ResetJustDocId(docID);
+                if (parentPf.fieldInfo == null)
+                {
+                    fields[fieldsNeedInitOrValidate++] = parentPf;
+                }
+            }
+
             // 1st pass over doc fields – verify that doc schema matches the index schema
             // build schema for each unique doc field
             foreach (IndexableField field in document)
             {
+                string fieldName = field.Name();
                 IndexableFieldType fieldType = field.FieldType();
-                bool isReserved = field.GetType() == typeof(ReservedField);
-                PerField pf = GetOrAddPerField(field.Name(), false);
-                if (pf.reserved != isReserved)
+                PerField pf = GetOrAddPerField(fieldName);
+                if (pf == parentPf)
                 {
-                    throw new ArgumentException("\"" + field.Name() + "\" is a reserved field and should not be added to any document");
+                    throw new ArgumentException("\"" + fieldName + "\" is a reserved field and should not be added to any document");
                 }
 
                 if (pf.fieldGen != fieldGen)
                 {
                     // first time we see this field in this document
-                    fields[fieldCount++] = pf;
                     pf.fieldGen = fieldGen;
-                    pf.Reset(docID);
+                    pf.Reset(docID, fieldType);
+                    if (pf.validatedFrozenFieldType == null)
+                    {
+                        fields[fieldsNeedInitOrValidate++] = pf;
+                    }
+                }
+                else if (pf.MultiValueForcesDeoptimize(fieldType))
+                {
+                    // Multi-valued field with a different field type than the cached frozen type.
+                    // Drop the validated frozen field type to force the validation path.
+                    pf.validatedFrozenFieldType = null;
+                    fields[fieldsNeedInitOrValidate++] = pf;
                 }
 
                 if (docFieldIdx >= docFields.Length)
                     OversizeDocFields();
                 docFields[docFieldIdx++] = pf;
-                UpdateDocFieldSchema(field.Name(), pf.schema, fieldType);
+                if (pf.validatedFrozenFieldType == null)
+                {
+                    UpdateDocFieldSchema(fieldName, pf.schema, fieldType);
+                }
             }
 
-            // For each field, if it's the first time we see this field in this segment,
-            // initialize its FieldInfo.
-            // If we have already seen this field, verify that its schema
-            // within the current doc matches its schema in the index.
-            for (int i = 0; i < fieldCount; i++)
+            if (fieldsNeedInitOrValidate > 0)
             {
-                PerField pf = fields[i];
-                if (pf.fieldInfo == null)
+                InitAndValidateFields(fieldsNeedInitOrValidate);
+            }
+
+            // 2nd pass – index parent field first, then document fields
+            if (parentPf != null && lastDocInBlock)
+            {
+                // parentField is currently a NumericDocValuesField so processField always returns false
+                // here, but we check defensively in case the parent field representation changes.
+                if (ProcessField(docID, parentField, parentPf))
                 {
-                    InitializeFieldInfo(pf);
-                }
-                else
-                {
-                    pf.schema.AssertSameSchema(pf.fieldInfo);
+                    fields[indexedFieldCount] = parentPf;
+                    indexedFieldCount++;
                 }
             }
 
-            // 2nd pass over doc fields – index each field
-            // also count the number of unique fields indexed with postings
+            // 2nd pass – document fields
             docFieldIdx = 0;
             foreach (IndexableField field in document)
             {
@@ -683,11 +707,705 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
+    private void InitAndValidateFields(int fieldCount)
+    {
+        // For each field, if it's the first time we see this field in this segment,
+        // initialize its FieldInfo.
+        // If we have already seen this field, verify that its schema
+        // within the current doc matches its schema in the index.
+        for (int i = 0; i < fieldCount; i++)
+        {
+            PerField pf = fields[i];
+            if (pf.fieldInfo == null)
+            {
+                InitializeFieldInfo(pf);
+            }
+            else
+            {
+                pf.schema.AssertSameSchema(pf.fieldInfo);
+            }
+
+            pf.TrySetValidatedFrozenFieldType();
+        }
+    }
+
     private void OversizeDocFields()
     {
         PerField[] newDocFields = new PerField[ArrayUtil.Oversize(docFields.Length + 1, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
         Array.Copy(docFields, 0, newDocFields, 0, docFields.Length);
         docFields = newDocFields;
+    }
+
+    /// <summary>
+    /// Process a column-oriented batch of documents. Iterates the batch's columns, validates each
+    /// column's field type, and feeds values to the appropriate DocValuesWriter.
+    /// </summary>
+    /// <param name = "baseDocID">the segment-level doc ID for the first document in the batch (batch-local doc
+    ///     0 maps to this value)</param>
+    /// <param name = "columnBatch">the column-oriented batch</param>
+    internal void ProcessBatch(int baseDocID, ColumnBatch columnBatch)
+    {
+        int numDocs = columnBatch.NumDocs();
+        bool hasRowColumns = false;
+        long batchGen = nextFieldGen++;
+        // First pass: validate all columns and accumulate each field's schema. A batch may carry more
+        // than one column for a field name to combine distinct features (see featureMask).
+        int columnIdx = 0;
+        int uniqueFieldCount = 0;
+        foreach (Column column in columnBatch.Columns())
+        {
+            string fieldName = column.Name();
+            IndexableFieldType fieldType = column.FieldType();
+            ColumnValidation.ValidateColumnHasIndexingFeature(fieldName, fieldType);
+            switch (column)
+            {
+                case BinaryColumn bc:
+                    ColumnValidation.ValidateBinaryColumn(bc, fieldType);
+                case LongColumn lc:
+                    ColumnValidation.ValidateLongColumn(lc, fieldType);
+                case DictionaryColumn dc:
+                    ColumnValidation.ValidateDictionaryColumn(dc, fieldType);
+                case VectorColumn<object> vc:
+                    ColumnValidation.ValidateVectorColumn(vc, fieldType);
+                case TokenStreamColumn tsc:
+                    ColumnValidation.ValidateTokenStreamColumn(tsc, fieldType);
+                default:
+                    throw new ArgumentException("Unknown column type: " + column.GetType().GetName());
+                    break;
+            }
+
+            if (fieldType.Stored() || fieldType.IndexOptions() != IndexOptions.NONE)
+            {
+                hasRowColumns = true;
+            }
+
+            PerField pf = GetOrAddPerField(fieldName);
+            if (pf == parentPf)
+            {
+                throw new ArgumentException("\"" + fieldName + "\" is a reserved field and should not be added to any document");
+            }
+
+            if (columnIdx >= docFields.Length)
+            {
+                OversizeDocFields();
+            }
+
+            docFields[columnIdx++] = pf;
+            int columnFeatures = ColumnValidation.FeatureMask(fieldType);
+            if (pf.fieldGen != batchGen)
+            {
+                // First column for this field name in this batch: start a fresh schema and feature set, and
+                // collect the field once so its FieldInfo is initialized/validated after the loop.
+                pf.fieldGen = batchGen;
+                pf.columnFeatures = (byte)(columnFeatures);
+                pf.schema.Reset(baseDocID);
+                fields[uniqueFieldCount++] = pf;
+            }
+            else
+            {
+                // Each indexing feature must come from a single column for a given field name.
+                int overlap = pf.columnFeatures & columnFeatures;
+                if (overlap != 0)
+                {
+                    throw new ArgumentException("ColumnBatch has multiple columns for field \"" + fieldName + "\" claiming the same indexing feature " + ColumnValidation.FeatureNames(overlap) + "; each feature may appear in at most one column.");
+                }
+
+                pf.columnFeatures |= (byte)(columnFeatures);
+            }
+
+            UpdateDocFieldSchema(fieldName, pf.schema, fieldType);
+        }
+
+        // Initialize field infos / validate schemas once per unique field name in the batch.
+        if (uniqueFieldCount > 0)
+        {
+            InitAndValidateFields(uniqueFieldCount);
+        }
+
+        if (parentPf != null)
+        {
+            ProcessParentFieldForColumnBatch(baseDocID, numDocs);
+        }
+
+        // Row-oriented pass: stored fields and term inversion only. Uses fresh tuple cursors.
+        if (hasRowColumns)
+        {
+            ProcessRowColumns(baseDocID, numDocs, columnBatch.Columns());
+        }
+
+        // Column-oriented pass: doc values, points, and vectors. Each column is asked for a fresh
+        // cursor.
+        int colOrientedIdx = 0;
+        foreach (Column column in columnBatch.Columns())
+        {
+            IndexableFieldType fieldType = column.FieldType();
+            if (fieldType.DocValuesType() == DocValuesType.NONE && fieldType.PointDimensionCount() == 0 && fieldType.VectorDimension() == 0)
+            {
+                colOrientedIdx++;
+                // no column-oriented features
+                continue;
+            }
+
+            PerField pf = docFields[colOrientedIdx++];
+            switch (column)
+            {
+                case LongColumn longCol:
+                    ProcessLongColumn(baseDocID, numDocs, longCol, pf, fieldType);
+                case BinaryColumn binaryCol:
+                    ProcessBinaryColumn(baseDocID, numDocs, binaryCol, pf, fieldType);
+                case DictionaryColumn dictCol:
+                    ProcessDictionaryColumn(baseDocID, numDocs, dictCol, pf, fieldType);
+                case VectorColumn<object> vectorCol:
+                    ProcessVectorColumn(baseDocID, numDocs, vectorCol, pf, fieldType);
+                default:
+                    throw new ArgumentException("Unknown column type: " + column.GetType().GetName());
+                    break;
+            }
+        }
+    }
+
+    private void ProcessParentFieldForColumnBatch(int baseDocID, int numDocs)
+    {
+        if (parentPf.fieldInfo == null)
+        {
+            InitializeFieldInfo(parentPf);
+            parentPf.TrySetValidatedFrozenFieldType();
+        }
+
+        // Index the parent field for every document (each batch doc is an individual document,
+        // not part of a block, so every doc is its own parent).
+        NumericDocValuesWriter parentWriter = (NumericDocValuesWriter)(parentPf.docValuesWriter);
+        parentWriter.AddRepeatValues(baseDocID, parentField.NumericValue().LongValue(), numDocs);
+    }
+
+    /// <summary>
+    /// Processes row-oriented features (stored fields and term inversion) for columns that have stored
+    /// or indexed fields. The outer loop iterates every batch-local doc-id in {@code [0, numDocs)} for
+    /// row-eligible columns. Per-doc framing for stored fields and term inversion is gated on whether
+    /// the batch actually has any stored / indexed columns: {@code hasStored} gates {@code
+    /// startStoredFields}/{@code finishStoredFields} (parallel to {@code hasInverted} gating {@code
+    /// termsHash}), so an indexed-only batch never forces the segment's {@code StoredFieldsWriter}
+    /// into existence. {@link StoredFieldsConsumer#startDocument(int)} retroactively fills empty
+    /// frames for skipped doc-ids when a later doc actually writes a stored field, preserving doc
+    /// alignment across the {@code addDocument}/{@code addBatch} boundary. Doc values and points are
+    /// handled separately in the column-oriented pass.
+    /// </summary>
+    private void ProcessRowColumns(int baseDocID, int numDocs, IEnumerable<Column> columns)
+    {
+        // Collect row-oriented columns. PerFields are sourced from processBatch's validation-pass
+        // cache in docFields[] (indexed by original column position); rowPfIndices[] stores the
+        // original index for each row-mode column so the inner loop can look up via
+        // docFields[rowPfIndices[i]].
+        int numRowCols = 0;
+        ColumnFieldAdapter[] adapters = new ColumnFieldAdapter[4];
+        int[] heads = new int[4];
+        int[] rowPfIndices = new int[4];
+        bool hasInverted = false;
+        bool hasStored = false;
+        int originalIdx = 0;
+        foreach (Column column in columns)
+        {
+            IndexableFieldType fieldType = column.FieldType();
+            if (fieldType.Stored() == false && fieldType.IndexOptions() == IndexOptions.NONE)
+            {
+                originalIdx++;
+                continue;
+            }
+
+            if (numRowCols >= adapters.Length)
+            {
+                adapters = ArrayUtil.Grow(adapters, numRowCols + 1);
+                heads = ArrayUtil.Grow(heads, numRowCols + 1);
+                rowPfIndices = ArrayUtil.Grow(rowPfIndices, numRowCols + 1);
+            }
+
+            ColumnFieldAdapter adapter = ColumnFieldAdapter.Create(column);
+            adapters[numRowCols] = adapter;
+            rowPfIndices[numRowCols] = originalIdx;
+            heads[numRowCols] = adapter.NextDoc();
+            if (fieldType.IndexOptions() != IndexOptions.NONE)
+            {
+                hasInverted = true;
+            }
+
+            if (fieldType.Stored())
+            {
+                hasStored = true;
+            }
+
+            numRowCols++;
+            originalIdx++;
+        }
+
+        // Row-dense outer loop: frame every doc in [0, numDocs). Column cursors stay sparse, but the
+        // per-doc framing is fixed so stored fields and termsHash stay aligned with the reserved doc
+        // ids even for docs that have no row-oriented values.
+        for (int batchDocID = 0; batchDocID < numDocs; batchDocID++)
+        {
+            int segDocID = baseDocID + batchDocID;
+            long fieldGen = nextFieldGen++;
+            int indexedFieldCount = 0;
+            if (hasInverted)
+            {
+                termsHash.StartDocument();
+            }
+
+            if (hasStored)
+            {
+                StartStoredFields(segDocID);
+            }
+
+            try
+            {
+                for (int i = 0; i < numRowCols; i++)
+                {
+                    int head = heads[i];
+                    if (head < batchDocID)
+                    {
+                        throw new ArgumentException("Row column \"" + adapters[i].Name() + "\" returned out-of-order batch doc-id " + head);
+                    }
+
+                    while (head == batchDocID)
+                    {
+                        PerField pf = docFields[rowPfIndices[i]];
+                        if (pf.fieldGen != fieldGen)
+                        {
+                            pf.fieldGen = fieldGen;
+                            pf.Reset(segDocID, adapters[i].FieldType());
+                        }
+
+                        if (InvertAndStore(segDocID, adapters[i], pf))
+                        {
+                            fields[indexedFieldCount] = pf;
+                            indexedFieldCount++;
+                        }
+
+                        head = adapters[i].NextDoc();
+                    }
+
+                    heads[i] = head;
+                }
+            }
+            finally
+            {
+                if (hasHitAbortingException == false)
+                {
+                    for (int i = 0; i < indexedFieldCount; i++)
+                    {
+                        fields[i].Finish(segDocID);
+                    }
+
+                    if (hasStored)
+                    {
+                        FinishStoredFields();
+                    }
+
+                    if (hasInverted)
+                    {
+                        try
+                        {
+                            termsHash.FinishDocument(segDocID);
+                        }
+                        catch (Exception th)
+                        {
+                            abortingExceptionConsumer.Accept(th);
+                            throw th;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Any remaining cursor head after the outer loop is a doc-id >= numDocs.
+        for (int i = 0; i < numRowCols; i++)
+        {
+            if (heads[i] != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                throw new ArgumentException("Row column \"" + adapters[i].Name() + "\" returned batch doc-id " + heads[i] + " which is out of range [0, " + numDocs + ")");
+            }
+        }
+    }
+
+    private static void ProcessLongColumn(int baseDocID, int numDocs, LongColumn column, PerField pf, IndexableFieldType fieldType)
+    {
+        DocValuesType dvType = fieldType.DocValuesType();
+        bool hasPoints = fieldType.PointDimensionCount() != 0;
+        // Dense fast path: bulk-feed DV and/or points from a values cursor.
+        if (column.Density() == Column.Density.DENSE)
+        {
+            ProcessDenseLongColumn(baseDocID, numDocs, column, pf, dvType, hasPoints);
+            return;
+        }
+
+        // Sparse, DV-only: per-doc tuple-cursor path.
+        if (hasPoints == false)
+        {
+            LongTupleCursor cursor = column.Tuples();
+            switch (dvType)
+            {
+                case NUMERIC:
+                {
+                    NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        writer.AddValue(baseDocID + batchDocID, cursor.LongValue());
+                    }
+                }
+
+                case SORTED_NUMERIC:
+                {
+                    SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                    int batchDocID;
+                    while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                        writer.AddValue(baseDocID + batchDocID, cursor.LongValue());
+                    }
+                }
+
+                default:
+                    throw new ArgumentException("LongColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
+                    break;
+            }
+
+            return;
+        }
+
+        // Sparse, with points (+ optional numeric DV). Per-doc tuple cursor.
+        LongColumn.NumericKind kind = column.NumericKind();
+        int byteWidth = (kind == LongColumn.NumericKind.INT || kind == LongColumn.NumericKind.FLOAT) ? sizeof(int) : sizeof(long);
+        byte[] pointScratch = new byte[byteWidth];
+        BytesRef pointBytesRef = new BytesRef(pointScratch);
+        PointValuesWriter pointWriter = pf.pointValuesWriter;
+        LongTupleCursor cursor = column.Tuples();
+        switch (dvType)
+        {
+            case NONE:
+            {
+                int batchDocID;
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    EncodeSortablePointBytes(cursor.LongValue(), kind, pointScratch);
+                    pointWriter.AddPackedValue(baseDocID + batchDocID, pointBytesRef);
+                }
+            }
+
+            case NUMERIC:
+            {
+                NumericDocValuesWriter dvWriter = (NumericDocValuesWriter)(pf.docValuesWriter);
+                int batchDocID;
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    int segDocID = baseDocID + batchDocID;
+                    long raw = cursor.LongValue();
+                    dvWriter.AddValue(segDocID, raw);
+                    EncodeSortablePointBytes(raw, kind, pointScratch);
+                    pointWriter.AddPackedValue(segDocID, pointBytesRef);
+                }
+            }
+
+            case SORTED_NUMERIC:
+            {
+                SortedNumericDocValuesWriter dvWriter = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                int batchDocID;
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    int segDocID = baseDocID + batchDocID;
+                    long raw = cursor.LongValue();
+                    dvWriter.AddValue(segDocID, raw);
+                    EncodeSortablePointBytes(raw, kind, pointScratch);
+                    pointWriter.AddPackedValue(segDocID, pointBytesRef);
+                }
+            }
+
+            default:
+                throw new ArgumentException("LongColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
+                break;
+        }
+    }
+
+    private static void EncodeSortablePointBytes(long raw, LongColumn.NumericKind kind, byte[] scratch)
+    {
+        switch (kind)
+        {
+            case INT:
+            case FLOAT:
+                NumericUtils.IntToSortableBytes((int)(raw), scratch, 0);
+            case LONG:
+            case DOUBLE:
+                NumericUtils.LongToSortableBytes(raw, scratch, 0);
+        }
+    }
+
+    /// <summary>
+    /// Bulk-feeds DV and/or points from a {@link LongValuesCursor} for a DENSE {@link LongColumn}.
+    /// Handles every {DV, points} combination; each consumer takes its own fresh cursor.
+    /// 
+    /// <p>Process the DV pass first: it does minimal transformation on the backing values, so the
+    /// cursor's source array stays warm in cache for the heavier points pass that follows.
+    /// </summary>
+    private static void ProcessDenseLongColumn(int baseDocID, int numDocs, LongColumn column, PerField pf, DocValuesType dvType, bool hasPoints)
+    {
+        if (dvType != DocValuesType.NONE)
+        {
+            LongValuesCursor dvCursor = column.Values();
+            ColumnValidation.CheckDenseCount(column, dvCursor.Count, numDocs);
+            switch (dvType)
+            {
+                case NUMERIC:
+                {
+                    NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
+                    writer.AddDenseValues(baseDocID, dvCursor);
+                }
+
+                case SORTED_NUMERIC:
+                {
+                    SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                    writer.AddDenseValues(baseDocID, dvCursor);
+                }
+
+                default:
+                    throw new ArgumentException("LongColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
+                    break;
+            }
+        }
+
+        if (hasPoints)
+        {
+            LongValuesCursor pointsCursor = column.Values();
+            ColumnValidation.CheckDenseCount(column, pointsCursor.Count, numDocs);
+            LongColumn.NumericKind kind = column.NumericKind();
+            if (kind == LongColumn.NumericKind.INT || kind == LongColumn.NumericKind.FLOAT)
+            {
+                pf.pointValuesWriter.AddDense1DIntValues(baseDocID, pointsCursor);
+            }
+            else
+            {
+                pf.pointValuesWriter.AddDense1DLongValues(baseDocID, pointsCursor);
+            }
+        }
+    }
+
+    private static void ProcessBinaryColumn(int baseDocID, int numDocs, BinaryColumn column, PerField pf, IndexableFieldType fieldType)
+    {
+        DocValuesType dvType = fieldType.DocValuesType();
+        bool hasPoints = fieldType.PointDimensionCount() != 0;
+        if (column.Density() == Column.Density.DENSE)
+        {
+            ProcessDenseBinaryColumn(baseDocID, numDocs, column, pf, dvType, hasPoints);
+            return;
+        }
+
+        PointValuesWriter pointWriter = hasPoints ? pf.pointValuesWriter : null;
+        ObjectTupleCursor<BytesRef> cursor = column.Tuples();
+        if (dvType == DocValuesType.NONE)
+        {
+            // Points only: bytes are passed through unchanged (caller is responsible for producing
+            // sort-encoded bytes of the correct total length).
+            int batchDocID;
+            while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                pointWriter.AddPackedValue(baseDocID + batchDocID, cursor.Value());
+            }
+
+            return;
+        }
+
+        switch (dvType)
+        {
+            case BINARY:
+            {
+                BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
+                int batchDocID;
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    int segDocID = baseDocID + batchDocID;
+                    BytesRef value = cursor.Value();
+                    writer.AddValue(segDocID, value);
+                    if (hasPoints)
+                    {
+                        pointWriter.AddPackedValue(segDocID, value);
+                    }
+                }
+            }
+
+            case SORTED:
+            {
+                SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                int batchDocID;
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    int segDocID = baseDocID + batchDocID;
+                    BytesRef value = cursor.Value();
+                    writer.AddValue(segDocID, value);
+                    if (hasPoints)
+                    {
+                        pointWriter.AddPackedValue(segDocID, value);
+                    }
+                }
+            }
+
+            case SORTED_SET:
+            {
+                SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                int batchDocID;
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    int segDocID = baseDocID + batchDocID;
+                    BytesRef value = cursor.Value();
+                    writer.AddValue(segDocID, value);
+                    if (hasPoints)
+                    {
+                        pointWriter.AddPackedValue(segDocID, value);
+                    }
+                }
+            }
+
+            default:
+                throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
+                break;
+        }
+    }
+
+    private static void ProcessDenseBinaryColumn(int baseDocID, int numDocs, BinaryColumn column, PerField pf, DocValuesType dvType, bool hasPoints)
+    {
+        // DV pass first: dense values cursor
+        if (dvType != DocValuesType.NONE)
+        {
+            BytesRefValuesCursor dvCursor = column.Values();
+            ColumnValidation.CheckDenseCount(column, dvCursor.Count, numDocs);
+            switch (dvType)
+            {
+                case BINARY:
+                {
+                    BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
+                    for (int i = 0; i < dvCursor.Count(); i++)
+                    {
+                        writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                    }
+                }
+
+                case SORTED:
+                {
+                    SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                    for (int i = 0; i < dvCursor.Count(); i++)
+                    {
+                        writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                    }
+                }
+
+                case SORTED_SET:
+                {
+                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                    for (int i = 0; i < dvCursor.Count(); i++)
+                    {
+                        writer.AddValue(baseDocID + i, dvCursor.NextValue());
+                    }
+                }
+
+                default:
+                    throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
+                    break;
+            }
+        }
+
+        if (hasPoints)
+        {
+            // Points pass: fresh dense values cursor → bulk ND points add.
+            BytesRefValuesCursor pc = column.Values();
+            ColumnValidation.CheckDenseCount(column, pc.Count, numDocs);
+            pf.pointValuesWriter.AddDenseNDValues(baseDocID, pc);
+        }
+    }
+
+    private static void ProcessDictionaryColumn(int baseDocID, int numDocs, DictionaryColumn column, PerField pf, IndexableFieldType fieldType)
+    {
+        DocValuesType dvType = fieldType.DocValuesType();
+        IList<BytesRef> dict = column.Dictionary();
+        switch (dvType)
+        {
+            case SORTED:
+            {
+                SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                if (column.Density() == Column.Density.DENSE)
+                {
+                    OrdinalsCursor cursor = column.Values();
+                    ColumnValidation.CheckDenseCount(column, cursor.Count, numDocs);
+                    writer.AddDenseOrdinalValues(baseDocID, dict, cursor);
+                }
+                else
+                {
+                    writer.AddOrdinalTuples(baseDocID, dict, column.Tuples());
+                }
+            }
+
+            case SORTED_SET:
+            {
+                SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                OrdinalsTupleCursor cursor = column.Tuples();
+                writer.AddOrdinalTuples(baseDocID, dict, cursor);
+            }
+
+            default:
+                throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
+                break;
+        }
+    }
+
+    private static void ProcessVectorColumn(int baseDocID, int numDocs, VectorColumn<object> column, PerField pf, IndexableFieldType fieldType)
+    {
+        VectorEncoding encoding = fieldType.VectorEncoding();
+        int dimension = fieldType.VectorDimension();
+        ObjectTupleCursor<object> cursor = column.Tuples();
+        int prevBatchDocID = -1;
+        int consumed = 0;
+        int batchDocID;
+        switch (encoding)
+        {
+            case FLOAT32:
+            {
+                KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter);
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
+                    float[] vec = (float[])(cursor.Value());
+                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                    writer.AddValue(baseDocID + batchDocID, vec);
+                    prevBatchDocID = batchDocID;
+                    consumed++;
+                }
+            }
+
+            case BYTE:
+            {
+                KnnFieldVectorsWriter<byte[]> writer = (KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter);
+                while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    ColumnValidation.CheckDocID(column, batchDocID, numDocs);
+                    ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
+                    byte[] vec = (byte[])(cursor.Value());
+                    ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
+                    writer.AddValue(baseDocID + batchDocID, vec);
+                    prevBatchDocID = batchDocID;
+                    consumed++;
+                }
+            }
+        }
+
+        if (column.Density() == Column.Density.DENSE)
+        {
+            ColumnValidation.CheckDenseCount(column, consumed, numDocs);
+        }
     }
 
     private void InitializeFieldInfo(PerField pf)
@@ -730,13 +1448,13 @@ internal sealed class IndexingChain : Accountable
                 pf.docValuesWriter = new BinaryDocValuesWriter(fi, bytesUsed);
                 break;
             case SORTED:
-                pf.docValuesWriter = new SortedDocValuesWriter(fi, bytesUsed, docValuesBytePool);
+                pf.docValuesWriter = new SortedDocValuesWriter(fi, bytesUsed, docValuesBytePool, sharedIndexingScratch);
                 break;
             case SORTED_NUMERIC:
                 pf.docValuesWriter = new SortedNumericDocValuesWriter(fi, bytesUsed);
                 break;
             case SORTED_SET:
-                pf.docValuesWriter = new SortedSetDocValuesWriter(fi, bytesUsed, docValuesBytePool);
+                pf.docValuesWriter = new SortedSetDocValuesWriter(fi, bytesUsed, docValuesBytePool, sharedIndexingScratch);
                 break;
             default:
                 throw new InvalidOperationException("unrecognized DocValues.Type: " + dvType);
@@ -745,7 +1463,7 @@ internal sealed class IndexingChain : Accountable
 
         if (fi.GetPointDimensionCount() != 0)
         {
-            pf.pointValuesWriter = new PointValuesWriter(bytesUsed, fi);
+            pf.pointValuesWriter = new PointValuesWriter(bytesUsed, fi, sharedIndexingScratch);
         }
 
         if (fi.GetVectorDimension() != 0)
@@ -767,9 +1485,36 @@ internal sealed class IndexingChain : Accountable
     /// </summary>
     private bool ProcessField(int docID, IndexableField field, PerField pf)
     {
+        bool indexedField = InvertAndStore(docID, field, pf);
+        IndexableFieldType fieldType = field.FieldType();
+        DocValuesType dvType = fieldType.DocValuesType();
+        if (dvType != DocValuesType.NONE)
+        {
+            IndexDocValue(docID, pf, dvType, field);
+        }
+
+        if (fieldType.PointDimensionCount() != 0)
+        {
+            pf.pointValuesWriter.AddPackedValue(docID, field.BinaryValue());
+        }
+
+        if (fieldType.VectorDimension() != 0)
+        {
+            IndexVectorValue(docID, pf, fieldType.VectorEncoding(), field);
+        }
+
+        return indexedField;
+    }
+
+    /// <summary>
+    /// Inverts indexed fields and writes stored fields. Shared by the single-doc row path ({@link
+    /// #processField}) and the column-batch row pass ({@link #processRowColumns}). Returns {@code
+    /// true} if this is a unique indexed field with postings.
+    /// </summary>
+    private bool InvertAndStore(int docID, IndexableField field, PerField pf)
+    {
         IndexableFieldType fieldType = field.FieldType();
         bool indexedField = false;
-        // Invert indexed fields
         if (fieldType.IndexOptions() != IndexOptions.NONE)
         {
             if (pf.first)
@@ -785,7 +1530,6 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        // Add stored fields
         if (fieldType.Stored())
         {
             StoredValue storedValue = field.StoredValue();
@@ -809,22 +1553,6 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        DocValuesType dvType = fieldType.DocValuesType();
-        if (dvType != DocValuesType.NONE)
-        {
-            IndexDocValue(docID, pf, dvType, field);
-        }
-
-        if (fieldType.PointDimensionCount() != 0)
-        {
-            pf.pointValuesWriter.AddPackedValue(docID, field.BinaryValue());
-        }
-
-        if (fieldType.VectorDimension() != 0)
-        {
-            IndexVectorValue(docID, pf, fieldType.VectorEncoding(), field);
-        }
-
         return indexedField;
     }
 
@@ -832,7 +1560,7 @@ internal sealed class IndexingChain : Accountable
     /// Returns a previously created {@link PerField}, absorbing the type information from {@link
     /// FieldType}, and creates a new {@link PerField} if this field name wasn't seen yet.
     /// </summary>
-    private PerField GetOrAddPerField(string fieldName, bool reserved)
+    private PerField GetOrAddPerField(string fieldName)
     {
         int hashPos = fieldName.GetHashCode() & hashMask;
         PerField pf = fieldHash[hashPos];
@@ -845,7 +1573,7 @@ internal sealed class IndexingChain : Accountable
         {
             // first time we encounter field with this name in this segment
             FieldSchema schema = new FieldSchema(fieldName);
-            pf = new PerField(fieldName, indexCreatedVersionMajor, schema, indexWriterConfig.GetSimilarity(), indexWriterConfig.GetInfoStream(), indexWriterConfig.GetAnalyzer(), reserved);
+            pf = new PerField(fieldName, indexCreatedVersionMajor, schema, indexWriterConfig.GetSimilarity(), indexWriterConfig.GetInfoStream(), indexWriterConfig.GetAnalyzer());
             pf.next = fieldHash[hashPos];
             fieldHash[hashPos] = pf;
             totalFieldCount++;
@@ -1085,7 +1813,6 @@ internal sealed class IndexingChain : Accountable
         internal readonly string fieldName;
         internal readonly int indexCreatedVersionMajor;
         internal readonly FieldSchema schema;
-        internal readonly bool reserved;
         internal FieldInfo fieldInfo;
         internal readonly Similarity similarity;
         internal FieldInvertState invertState;
@@ -1101,6 +1828,15 @@ internal sealed class IndexingChain : Accountable
         /// We use this to know when a PerField is seen for the first time in the current document.
         /// </summary>
         internal long fieldGen = -1;
+        /// <summary>
+        /// Bit set of indexing features (as returned by {@link ColumnValidation#featureMask}) already
+        /// claimed for this field name within the current {@code addBatch} call. A column batch may
+        /// carry several columns for one field name to combine distinct features (e.g. a stored column
+        /// plus an inverted column), but each feature — inversion, stored, doc values, points, vectors —
+        /// must come from a single column. Reset to 0 on the first sighting of the name in a batch
+        /// (keyed off {@code fieldGen}).
+        /// </summary>
+        internal byte columnFeatures;
         // Used by the hash table
         internal PerField next;
         // Lazy init'd:
@@ -1111,7 +1847,13 @@ internal sealed class IndexingChain : Accountable
         private readonly Analyzer analyzer;
         // first in a document
         private bool first;
-        internal PerField(string fieldName, int indexCreatedVersionMajor, FieldSchema schema, Similarity similarity, InfoStream infoStream, Analyzer analyzer, bool reserved)
+        /// <summary>
+        /// Allows IndexingChain to skip schema validation if fields keep using the same frozen field
+        /// type
+        /// </summary>
+        private FieldType validatedFrozenFieldType;
+        private IndexableFieldType candidateFieldType;
+        internal PerField(string fieldName, int indexCreatedVersionMajor, FieldSchema schema, Similarity similarity, InfoStream infoStream, Analyzer analyzer)
         {
             this.fieldName = fieldName;
             this.indexCreatedVersionMajor = indexCreatedVersionMajor;
@@ -1119,13 +1861,39 @@ internal sealed class IndexingChain : Accountable
             this.similarity = similarity;
             this.infoStream = infoStream;
             this.analyzer = analyzer;
-            this.reserved = reserved;
         }
 
-        internal void Reset(int docId)
+        internal void Reset(int docId, IndexableFieldType fieldType)
         {
             first = true;
-            schema.Reset(docId);
+            candidateFieldType = fieldType;
+            if (fieldType == validatedFrozenFieldType)
+            {
+                schema.ResetJustDocId(docId);
+            }
+            else
+            {
+                // Encountered new FieldType. Deoptimize the schema validation skip.
+                validatedFrozenFieldType = null;
+                schema.Reset(docId);
+            }
+        }
+
+        internal bool MultiValueForcesDeoptimize(IndexableFieldType fieldType)
+        {
+            return validatedFrozenFieldType != null && fieldType != validatedFrozenFieldType;
+        }
+
+        internal void TrySetValidatedFrozenFieldType()
+        {
+            if (!(fieldInfo != null))
+                Debug.Fail("fieldInfo!=null");
+            if (candidateFieldType is FieldType ft && ft.IsFrozen())
+            {
+                validatedFrozenFieldType = ft;
+            }
+
+            candidateFieldType = null;
         }
 
         internal void SetFieldInfo(FieldInfo fieldInfo)
@@ -1192,8 +1960,8 @@ internal sealed class IndexingChain : Accountable
         /// </summary>
         public void Invert(int docID, IndexableField field, bool first)
         {
-            if (!(field.FieldType().IndexOptions().CompareTo(IndexOptions.DOCS) >= 0))
-                Debug.Fail("field.FieldType().IndexOptions().CompareTo(IndexOptions.DOCS)>=0");
+            if (!(field.FieldType().IndexOptions().Subsumes(IndexOptions.DOCS)))
+                Debug.Fail("field.FieldType().IndexOptions().Subsumes(IndexOptions.DOCS)");
             if (first)
             {
                 // First time we're seeing this field (indexed) in this document
@@ -1218,8 +1986,10 @@ internal sealed class IndexingChain : Accountable
         {
             bool analyzed = field.FieldType().Tokenized() && analyzer != null;
             /*
-             * To assist people in tracking down problems in analysis components, we wish to write the field name to the infostream
-             * when we fail. We expect some caller to eventually deal with the real exception, so we don't want any 'catch' clauses,
+             * To assist people in tracking down problems in analysis components, we wish to write the field name to the
+             * infostream
+             * when we fail. We expect some caller to eventually deal with the real exception, so we don't want any 'catch'
+             *  clauses,
              * but rather a finally that takes note of the problem.
              */
             bool succeededInProcessingField = false;
@@ -1265,13 +2035,20 @@ internal sealed class IndexingChain : Accountable
                         int endOffset = invertState.offset + invertState.offsetAttribute.EndOffset();
                         if (startOffset < invertState.lastStartOffset || endOffset < startOffset)
                         {
-                            throw new ArgumentException("startOffset must be non-negative, and endOffset must be >= startOffset, and offsets must not go backwards " + "startOffset=" + startOffset + ",endOffset=" + endOffset + ",lastStartOffset=" + invertState.lastStartOffset + " for field '" + field.Name() + "'");
+                            throw new ArgumentException("startOffset must be non-negative, and endOffset must be >= startOffset, and offsets must not go " + "backwards " + "startOffset=" + startOffset + ",endOffset=" + endOffset + ",lastStartOffset=" + invertState.lastStartOffset + " for field '" + field.Name() + "'");
                         }
 
                         invertState.lastStartOffset = startOffset;
                         try
                         {
-                            invertState.length = Math.AddExact(invertState.length, invertState.termFreqAttribute.GetTermFrequency());
+                            if (fieldInfo.IsTermDocField())
+                            {
+                                invertState.length = Math.AddExact(invertState.length, 1);
+                            }
+                            else
+                            {
+                                invertState.length = Math.AddExact(invertState.length, invertState.termFreqAttribute.GetTermFrequency());
+                            }
                         }
                         catch (ArithmeticException ae)
                         {
@@ -1291,10 +2068,9 @@ internal sealed class IndexingChain : Accountable
                         }
                         catch (MaxBytesLengthExceededException e)
                         {
-                            byte[] prefix = new byte[30];
                             BytesRef bigTerm = invertState.termAttribute.GetBytesRef();
-                            Array.Copy(bigTerm.bytes, bigTerm.offset, prefix, 0, 30);
-                            string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose UTF8 encoding is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped.  Please correct the analyzer to not produce such terms.  The prefix of the first immense term is: '" + DummyArrays.ToString(prefix) + "...', original message: " + e.GetMessage();
+                            byte[] prefix = ArrayUtil.CopyOfSubArray(bigTerm.bytes, bigTerm.offset, bigTerm.offset + 30);
+                            string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose UTF8 encoding is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped.  Please correct the analyzer to not produce such terms.  The " + "prefix of the first immense term is: '" + DummyArrays.ToString(prefix) + "...', original message: " + e.GetMessage();
                             if (infoStream.IsEnabled("IW"))
                             {
                                 infoStream.Message("IW", "ERROR: " + msg);
@@ -1302,6 +2078,10 @@ internal sealed class IndexingChain : Accountable
 
                             // Document will be deleted above:
                             throw new ArgumentException(msg, e);
+                        }
+                        catch (TermsHashPerField.DuplicateTermException e)
+                        {
+                            throw new ArgumentException("Document update skipped due to duplicate termdoc term", e);
                         }
                         catch (Exception th)
                         {
@@ -1344,7 +2124,7 @@ internal sealed class IndexingChain : Accountable
             }
 
             IndexableFieldType fieldType = field.FieldType();
-            if (fieldType.Tokenized() || fieldType.IndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) > 0 || fieldType.StoreTermVectorPositions() || fieldType.StoreTermVectorOffsets() || fieldType.StoreTermVectorPayloads())
+            if (fieldType.Tokenized() || fieldType.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) || fieldType.StoreTermVectorPositions() || fieldType.StoreTermVectorOffsets() || fieldType.StoreTermVectorPayloads())
             {
                 throw new ArgumentException("Fields that are tokenized or index proximity data must produce a non-null TokenStream, but " + field.Name() + " did not");
             }
@@ -1360,8 +2140,7 @@ internal sealed class IndexingChain : Accountable
             }
             catch (MaxBytesLengthExceededException e)
             {
-                byte[] prefix = new byte[30];
-                Array.Copy(binaryValue.bytes, binaryValue.offset, prefix, 0, 30);
+                byte[] prefix = ArrayUtil.CopyOfSubArray(binaryValue.bytes, binaryValue.offset, binaryValue.offset + 30);
                 string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose length is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped. The prefix of the first immense term is: '" + DummyArrays.ToString(prefix) + "...'";
                 if (infoStream.IsEnabled("IW"))
                 {
@@ -1440,7 +2219,7 @@ internal sealed class IndexingChain : Accountable
         private int vectorDimension = 0;
         private VectorEncoding vectorEncoding = VectorEncoding.FLOAT32;
         private VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.EUCLIDEAN;
-        private static string errMsg = "Inconsistency of field data structures across documents for field ";
+        private static readonly string errMsg = "Inconsistency of field data structures across documents for field ";
         internal FieldSchema(string name)
         {
             this.name = name;
@@ -1543,9 +2322,14 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        internal void Reset(int doc)
+        internal void ResetJustDocId(int doc)
         {
             docID = doc;
+        }
+
+        internal void Reset(int doc)
+        {
+            ResetJustDocId(doc);
             omitNorms = false;
             storeTermVector = false;
             indexOptions = IndexOptions.NONE;
@@ -1571,82 +2355,6 @@ internal sealed class IndexingChain : Accountable
             AssertSame("point dimension", fi.GetPointDimensionCount(), pointDimensionCount);
             AssertSame("point index dimension", fi.GetPointIndexDimensionCount(), pointIndexDimensionCount);
             AssertSame("point num bytes", fi.GetPointNumBytes(), pointNumBytes);
-        }
-    }
-
-    /// <summary>
-    /// Wraps the given field in a reserved field and registers it as reserved. Only DWPT should do
-    /// this to mark fields as private / reserved to prevent this fieldname to be used from the outside
-    /// of the IW / DWPT eco-system
-    /// </summary>
-    internal ReservedField<T> MarkAsReserved<T>(T field)
-        where T : IndexableField
-    {
-        GetOrAddPerField(field.Name(), true);
-        return new ReservedField<T>(field);
-    }
-
-    internal sealed class ReservedField<T> : IndexableField
-    {
-        private readonly T @delegate;
-        private ReservedField(T @delegate)
-        {
-            this.@delegate = @delegate;
-        }
-
-        internal T GetDelegate()
-        {
-            return @delegate;
-        }
-
-        public string Name()
-        {
-            return @delegate.Name();
-        }
-
-        public IndexableFieldType FieldType()
-        {
-            return @delegate.FieldType();
-        }
-
-        public TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
-        {
-            return @delegate.TokenStream(analyzer, reuse);
-        }
-
-        public BytesRef BinaryValue()
-        {
-            return @delegate.BinaryValue();
-        }
-
-        public string StringValue()
-        {
-            return @delegate.StringValue();
-        }
-
-        public CharSequence GetCharSequenceValue()
-        {
-            return @delegate.GetCharSequenceValue();
-        }
-
-        public System.IO.TextReader ReaderValue()
-        {
-            return @delegate.ReaderValue();
-        }
-
-        public Number NumericValue()
-        {
-            return @delegate.NumericValue();
-        }
-
-        public StoredValue StoredValue()
-        {
-            return @delegate.StoredValue();
-        }
-
-        public InvertableType InvertableType()
-        {
-            return @delegate.InvertableType();
         }
     }
 }

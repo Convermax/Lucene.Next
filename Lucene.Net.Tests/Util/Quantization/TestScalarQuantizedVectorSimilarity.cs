@@ -40,7 +40,8 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             foreach (byte bits in new byte[]
             {
                 4,
-                7
+                7,
+                8
             }
 
             )

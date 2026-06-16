@@ -109,7 +109,7 @@ public sealed class GraphTokenStreamFiniteStrings
         for (int i = 0; i < numT; i++)
         {
             det.GetNextTransition(transition);
-            tokens.AddAll(Arrays.AsList(this.tokens).SubList(transition.min, transition.max + 1));
+            tokens.AddAll(DummyArrays.AsList(this.tokens).SubList(transition.min, transition.max + 1));
         }
 
         return tokens;

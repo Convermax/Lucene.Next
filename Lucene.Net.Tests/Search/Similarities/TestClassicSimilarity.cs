@@ -109,7 +109,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestDMQHit()
     {
-        Query query = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("test", "hit"))), 0);
+        Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.Value());
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -118,7 +118,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestDMQHitOrMiss()
     {
-        Query query = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("test", "miss"))), 0);
+        Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("test", "miss"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.Value());
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -127,7 +127,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
 
     public virtual void TestDMQHitOrEmpty()
     {
-        Query query = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("empty", "miss"))), 0);
+        Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("empty", "miss"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
         AssertEquals(1, topDocs.totalHits.Value());
         AssertEquals(1, topDocs.scoreDocs.Length);
@@ -137,7 +137,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     public virtual void TestSaneNormValues()
     {
         ClassicSimilarity sim = new ClassicSimilarity();
-        TFIDFSimilarity.TFIDFScorer stats = (TFIDFSimilarity.TFIDFScorer)(sim.Scorer(1F, indexSearcher.CollectionStatistics("test")));
+        TFIDFSimilarity.TFIDFScorer stats = (TFIDFSimilarity.TFIDFScorer)(sim.Scorer(1F, indexSearcher.FieldStats("test")));
         for (int i = 0; i < 256; i++)
         {
             float boost = stats.normTable[i];

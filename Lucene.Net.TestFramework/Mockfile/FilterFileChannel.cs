@@ -37,22 +37,22 @@ public abstract class FilterFileChannel : FileChannel
         this.@delegate = Objects.RequireNonNull(@delegate);
     }
 
-    public virtual int Read(ByteBuffer dst)
+    public override int Read(ByteBuffer dst)
     {
         return @delegate.Read(dst);
     }
 
-    public virtual long Read(ByteBuffer[] dsts, int offset, int length)
+    public override long Read(ByteBuffer[] dsts, int offset, int length)
     {
         return @delegate.Read(dsts, offset, length);
     }
 
-    public virtual int Write(ByteBuffer src)
+    public override int Write(ByteBuffer src)
     {
         return @delegate.Write(src);
     }
 
-    public virtual long Write(ByteBuffer[] srcs, int offset, int length)
+    public override long Write(ByteBuffer[] srcs, int offset, int length)
     {
         return @delegate.Write(srcs, offset, length);
     }
@@ -94,12 +94,12 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.TransferFrom(src, position, count);
     }
 
-    public virtual int Read(ByteBuffer dst, long position)
+    public override int Read(ByteBuffer dst, long position)
     {
         return @delegate.Read(dst, position);
     }
 
-    public virtual int Write(ByteBuffer src, long position)
+    public override int Write(ByteBuffer src, long position)
     {
         return @delegate.Write(src, position);
     }
@@ -107,6 +107,11 @@ public abstract class FilterFileChannel : FileChannel
     public virtual MappedByteBuffer Map(MapMode mode, long position, long size)
     {
         return @delegate.Map(mode, position, size);
+    }
+
+    public virtual MemorySegment Map(MapMode mode, long offset, long size, Arena arena)
+    {
+        return @delegate.Map(mode, offset, size, arena);
     }
 
     public virtual FileLock Lock(long position, long size, bool shared)

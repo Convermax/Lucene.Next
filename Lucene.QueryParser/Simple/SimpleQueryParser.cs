@@ -106,7 +106,7 @@ public class SimpleQueryParser : QueryBuilder
     {
         if ("*".Equals(queryText.Trim()))
         {
-            return new MatchAllDocsQuery();
+            return MatchAllDocsQuery.INSTANCE;
         }
 
         char[] data = queryText.ToCharArray();
@@ -461,7 +461,7 @@ public class SimpleQueryParser : QueryBuilder
             {
                 BooleanQuery.Builder nq = new BooleanQuery.Builder();
                 nq.Add(branch, BooleanClause.Occur.MUST_NOT);
-                nq.Add(new MatchAllDocsQuery(), BooleanClause.Occur.SHOULD);
+                nq.Add(MatchAllDocsQuery.INSTANCE, BooleanClause.Occur.SHOULD);
                 branch = nq.Build();
             }
 

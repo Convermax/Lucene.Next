@@ -35,6 +35,7 @@ public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxP
     /// Maximum number of index dimensions
     /// </summary>
     public static readonly int MAX_INDEX_DIMS = 8;
+    private static readonly IList<BKDConfig> DEFAULT_CONFIGS = List.Of(new BKDConfig(1, 1, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(7, 4, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE));
     public BKDConfig()
     {
         // Check inputs are on bounds
@@ -66,6 +67,20 @@ public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxP
         if (maxPointsInLeafNode > ArrayUtil.MAX_ARRAY_LENGTH)
         {
             throw new ArgumentException("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH (= " + ArrayUtil.MAX_ARRAY_LENGTH + "); got " + maxPointsInLeafNode);
+        }
+    }
+
+    public static BKDConfig Of(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
+    {
+        BKDConfig config = new BKDConfig(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);
+        int defaultConfigIndex = BKDConfig.DEFAULT_CONFIGS.IndexOf(config);
+        if (defaultConfigIndex != -1)
+        {
+            return BKDConfig.DEFAULT_CONFIGS[defaultConfigIndex];
+        }
+        else
+        {
+            return config;
         }
     }
 

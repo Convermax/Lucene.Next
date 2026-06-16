@@ -73,7 +73,17 @@ public interface RandomAccessInput
     /// Prefetch data in the background.
     /// </summary>
     /// <remarks>@seeIndexInput#prefetch</remarks>
-    void Prefetch(long offset, long length)
+    bool Prefetch(long offset, long length)
     {
+        return false;
+    }
+
+    /// <summary>
+    /// Returns a hint whether all the contents of this input are resident in physical memory.
+    /// </summary>
+    /// <remarks>@seeIndexInput#isLoaded()</remarks>
+    Optional<bool> IsLoaded()
+    {
+        return Optional.Empty();
     }
 }

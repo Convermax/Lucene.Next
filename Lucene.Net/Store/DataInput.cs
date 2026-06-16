@@ -83,15 +83,6 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
-    /// Override if you have an efficient implementation. In general this is when the input supports
-    /// random access.
-    /// </summary>
-    public virtual void ReadGroupVInt(long[] dst, int offset)
-    {
-        GroupVIntUtil.ReadGroupVInt(this, dst, offset);
-    }
-
-    /// <summary>
     /// Reads an int stored in variable-length format. Reads between one and five bytes. Smaller values
     /// take fewer bytes. Negative numbers are supported, but should be avoided.
     /// 
@@ -100,12 +91,15 @@ public abstract class DataInput : ICloneable
     /// <remarks>@seeDataOutput#writeVInt(int)</remarks>
     public virtual int ReadVInt()
     {
-        byte b = ReadByte();
-        int i = b & 0x7F;
-        for (int shift = 7; (b & 0x80) != 0; shift += 7)
+        int i = 0;
+        for (int shift = 0; shift < 32; shift += 7)
         {
-            b = ReadByte();
+            byte b = ReadByte();
             i |= (b & 0x7F) << shift;
+            if ((b & 0x80) == 0)
+            {
+                break;
+            }
         }
 
         return i;
@@ -185,12 +179,16 @@ public abstract class DataInput : ICloneable
     /// <remarks>@seeDataOutput#writeVLong(long)</remarks>
     public virtual long ReadVLong()
     {
-        byte b = ReadByte();
-        long i = b & 0x7F;
-        for (int shift = 7; (b & 0x80) != 0; shift += 7)
+        long i = 0;
+        // NB: we may be called internally to decode negative (10 byte) values.
+        for (int shift = 0; shift < 64; shift += 7)
         {
-            b = ReadByte();
-            i |= (b & 0x7FL) << shift;
+            byte b = ReadByte();
+            i |= (long)((b & 0x7F)) << shift;
+            if ((b & 0x80) == 0)
+            {
+                break;
+            }
         }
 
         return i;
@@ -249,23 +247,21 @@ public abstract class DataInput : ICloneable
         int count = ReadVInt();
         if (count == 0)
         {
-            return Collections.EmptyMap();
+            return Map.Of();
         }
         else if (count == 1)
         {
-            return Collections.SingletonMap(ReadString(), ReadString());
+            return Map.Of(ReadString(), ReadString());
         }
         else
         {
-            Dictionary<string, string> map = count > 10 ? new Dictionary() : new TreeMap();
+            KeyValuePair<string, string>[] entries = (KeyValuePair<string, string>[])(new KeyValuePair<object, object>[count]);
             for (int i = 0; i < count; i++)
             {
-                string key = ReadString();
-                string val = ReadString();
-                map.Put(key, val);
+                entries[i] = Map.Entry(ReadString(), ReadString());
             }
 
-            return Collections.UnmodifiableMap(map);
+            return Map.OfEntries(entries);
         }
     }
 
@@ -278,21 +274,21 @@ public abstract class DataInput : ICloneable
         int count = ReadVInt();
         if (count == 0)
         {
-            return Collections.EmptySet();
+            return Set.Of();
         }
         else if (count == 1)
         {
-            return Collections.Singleton(ReadString());
+            return Set.Of(ReadString());
         }
         else
         {
-            HashSet<string> set = count > 10 ? new HashSet() : new TreeSet();
+            string[] set = new string[count];
             for (int i = 0; i < count; i++)
             {
-                set.Add(ReadString());
+                set[i] = ReadString();
             }
 
-            return Collections.UnmodifiableSet(set);
+            return Set.Of(set);
         }
     }
 

@@ -30,12 +30,12 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestBooleanOr : LuceneTestCase
 {
-    private static string FIELD_T = "T";
-    private static string FIELD_C = "C";
-    private TermQuery t1 = new TermQuery(new Term(FIELD_T, "files"));
-    private TermQuery t2 = new TermQuery(new Term(FIELD_T, "deleting"));
-    private TermQuery c1 = new TermQuery(new Term(FIELD_C, "production"));
-    private TermQuery c2 = new TermQuery(new Term(FIELD_C, "optimize"));
+    private static readonly string FIELD_T = "T";
+    private static readonly string FIELD_C = "C";
+    private readonly TermQuery t1 = new TermQuery(new Term(FIELD_T, "files"));
+    private readonly TermQuery t2 = new TermQuery(new Term(FIELD_T, "deleting"));
+    private readonly TermQuery c1 = new TermQuery(new Term(FIELD_C, "production"));
+    private readonly TermQuery c2 = new TermQuery(new Term(FIELD_C, "optimize"));
     private IndexSearcher searcher = null;
     private Lucene.Store.Directory dir;
     private IndexReader reader;
@@ -203,51 +203,40 @@ public class TestBooleanOr : LuceneTestCase
         }
     }
 
-    private static BulkScorer Scorer(params int[] matches)
+    private static Scorer Scorer(params int[] matches)
     {
-        return new AnonymousBulkScorer(matches);
+        matches = ArrayUtil.GrowExact(matches, matches.Length + 1);
+        matches[matches.Length - 1] = DocIdSetIterator.NO_MORE_DOCS;
+        DocIdSetIterator it = new IntArrayDocIdSet(matches, matches.Length - 1).GetEnumerator();
+        return new AnonymousScorer(it);
     }
 
-    private sealed class AnonymousBulkScorer : BulkScorer
+    private sealed class AnonymousScorer : Scorer
     {
-        internal readonly Score scorer = new Score();
-        internal int i = 0;
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override DocIdSetIterator GetEnumerator()
         {
-            collector.SetScorer(scorer);
-            while (i < matches.length && matches[i] < min)
-            {
-                i += 1;
-            }
-
-            while (i < matches.length && matches[i] < max)
-            {
-                int doc = matches[i];
-                if (acceptDocs == null || acceptDocs[doc])
-                {
-                    collector.Collect(doc);
-                }
-
-                i += 1;
-            }
-
-            if (i == matches.length)
-            {
-                return DocIdSetIterator.NO_MORE_DOCS;
-            }
-
-            return RandomNumbers.RandomIntBetween(Random(), max, matches[i]);
+            return it;
         }
 
-        public override long Cost()
+        public override int DocID()
         {
-            return matches.length;
+            return it.DocID();
         }
 
-        private readonly int[] matches;
-        public AnonymousBulkScorer(int[] matches)
+        public override float GetMaxScore(int upTo)
         {
-            this.matches = matches;
+            return float.MaxValue;
+        }
+
+        public override float Score()
+        {
+            return 0;
+        }
+
+        private readonly DocIdSetIterator it;
+        public AnonymousScorer(DocIdSetIterator it)
+        {
+            this.it = it;
         }
     }
 
@@ -255,12 +244,12 @@ public class TestBooleanOr : LuceneTestCase
     // next matching docs which are less than the actual next match
     public virtual void TestSubScorerNextIsNotMatch()
     {
-        IList<BulkScorer> optionalScorers = DummyArrays.AsList(Scorer(100000, 1000001, 9999999), Scorer(4000, 1000051), Scorer(5000, 100000, 9999998, 9999999));
+        IList<Scorer> optionalScorers = DummyArrays.AsList(Scorer(100000, 1000001, 9999999), Scorer(4000, 1000051), Scorer(5000, 100000, 9999998, 9999999));
         Collections.Shuffle(optionalScorers, Random());
         BooleanScorer scorer = new BooleanScorer(optionalScorers, 1, Random().NextBoolean());
         IList<int> matches = new List();
         scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
-        AssertEquals(Arrays.AsList(4000, 5000, 100000, 1000001, 1000051, 9999998, 9999999), matches);
+        AssertEquals(DummyArrays.AsList(4000, 5000, 100000, 1000001, 1000051, 9999998, 9999999), matches);
     }
 
     private sealed class AnonymousLeafCollector : LeafCollector

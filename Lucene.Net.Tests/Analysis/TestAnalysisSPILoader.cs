@@ -30,7 +30,7 @@ public class TestAnalysisSPILoader : LuceneTestCase
         return new AnonymousDictionary();
     }
 
-    private sealed class AnonymousDictionary : Dictionary<string, string>
+    private sealed class AnonymousDictionary : Dictionary
     {
         AnonymousDictionary()
         {
@@ -49,11 +49,11 @@ public class TestAnalysisSPILoader : LuceneTestCase
     {
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            TokenizerFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
+            TokenizerFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary());
         }));
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            TokenizerFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
+            TokenizerFactory.ForName("!(**#$U*#$*", new Dictionary());
         }));
     }
 
@@ -92,11 +92,11 @@ public class TestAnalysisSPILoader : LuceneTestCase
     {
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            TokenFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
+            TokenFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary());
         }));
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            TokenFilterFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
+            TokenFilterFactory.ForName("!(**#$U*#$*", new Dictionary());
         }));
     }
 
@@ -135,11 +135,11 @@ public class TestAnalysisSPILoader : LuceneTestCase
     {
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            CharFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
+            CharFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary());
         }));
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            CharFilterFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
+            CharFilterFactory.ForName("!(**#$U*#$*", new Dictionary());
         }));
     }
 

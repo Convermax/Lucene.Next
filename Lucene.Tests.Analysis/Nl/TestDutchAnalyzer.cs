@@ -27,90 +27,90 @@ public class TestDutchAnalyzer : BaseTokenStreamTestCase
     public virtual void TestWithSnowballExamples()
     {
         Check("lichaamsziek", "lichaamsziek");
-        Check("lichamelijk", "licham");
-        Check("lichamelijke", "licham");
-        Check("lichamelijkheden", "licham");
-        Check("lichamen", "licham");
+        Check("lichamelijk", "lichamelijk");
+        Check("lichamelijke", "lichamelijk");
+        Check("lichamelijkheden", "lichamelijk");
+        Check("lichamen", "lichaam");
         Check("lichere", "licher");
         Check("licht", "licht");
         Check("lichtbeeld", "lichtbeeld");
         Check("lichtbruin", "lichtbruin");
-        Check("lichtdoorlatende", "lichtdoorlat");
+        Check("lichtdoorlatende", "lichtdoorlaat");
         Check("lichte", "licht");
         Check("lichten", "licht");
-        Check("lichtende", "lichtend");
-        Check("lichtenvoorde", "lichtenvoord");
+        Check("lichtende", "licht");
+        Check("lichtenvoorde", "lichtenvoor");
         Check("lichter", "lichter");
         Check("lichtere", "lichter");
         Check("lichters", "lichter");
-        Check("lichtgevoeligheid", "lichtgevoel");
-        Check("lichtgewicht", "lichtgewicht");
+        Check("lichtgevoeligheid", "lichtvoel");
+        Check("lichtgewicht", "lichtwicht");
         Check("lichtgrijs", "lichtgrijs");
-        Check("lichthoeveelheid", "lichthoevel");
-        Check("lichtintensiteit", "lichtintensiteit");
-        Check("lichtje", "lichtj");
-        Check("lichtjes", "lichtjes");
+        Check("lichthoeveelheid", "lichthoeveel");
+        Check("lichtintensiteit", "lichtintens");
+        Check("lichtje", "licht");
+        Check("lichtjes", "licht");
         Check("lichtkranten", "lichtkrant");
-        Check("lichtkring", "lichtkring");
-        Check("lichtkringen", "lichtkring");
-        Check("lichtregelsystemen", "lichtregelsystem");
-        Check("lichtste", "lichtst");
-        Check("lichtstromende", "lichtstrom");
+        Check("lichtkring", "lichtkr");
+        Check("lichtkringen", "lichtkr");
+        Check("lichtregelsystemen", "lichtrelsysteem");
+        Check("lichtste", "licht");
+        Check("lichtstromende", "lichtstroom");
         Check("lichtte", "licht");
         Check("lichtten", "licht");
-        Check("lichttoetreding", "lichttoetred");
-        Check("lichtverontreinigde", "lichtverontreinigd");
-        Check("lichtzinnige", "lichtzinn");
+        Check("lichttoetreding", "lichttoetreed");
+        Check("lichtverontreinigde", "lichtverontrein");
+        Check("lichtzinnige", "lichtzin");
         Check("lid", "lid");
         Check("lidia", "lidia");
         Check("lidmaatschap", "lidmaatschap");
-        Check("lidstaten", "lidstat");
-        Check("lidvereniging", "lidveren");
-        Check("opgingen", "opging");
-        Check("opglanzing", "opglanz");
-        Check("opglanzingen", "opglanz");
+        Check("lidstaten", "lidstaat");
+        Check("lidvereniging", "lidvereen");
+        Check("opgingen", "opg");
+        Check("opglanzing", "opglans");
+        Check("opglanzingen", "opglans");
         Check("opglimlachten", "opglimlacht");
         Check("opglimpen", "opglimp");
         Check("opglimpende", "opglimp");
         Check("opglimping", "opglimp");
         Check("opglimpingen", "opglimp");
-        Check("opgraven", "opgrav");
-        Check("opgrijnzen", "opgrijnz");
-        Check("opgrijzende", "opgrijz");
+        Check("opgraven", "opgraaf");
+        Check("opgrijnzen", "opgrijns");
+        Check("opgrijzende", "opgrijs");
         Check("opgroeien", "opgroei");
-        Check("opgroeiende", "opgroei");
-        Check("opgroeiplaats", "opgroeiplat");
-        Check("ophaal", "ophal");
+        Check("opgroeiende", "opgroeiend");
+        Check("opgroeiplaats", "opgroeiplaats");
+        Check("ophaal", "ophaal");
         Check("ophaaldienst", "ophaaldienst");
         Check("ophaalkosten", "ophaalkost");
-        Check("ophaalsystemen", "ophaalsystem");
+        Check("ophaalsystemen", "ophaalsysteem");
         Check("ophaalt", "ophaalt");
         Check("ophaaltruck", "ophaaltruck");
-        Check("ophalen", "ophal");
-        Check("ophalend", "ophal");
+        Check("ophalen", "ophaal");
+        Check("ophalend", "ophaal");
         Check("ophalers", "ophaler");
         Check("ophef", "ophef");
-        Check("opheldering", "ophelder");
-        Check("ophemelde", "ophemeld");
-        Check("ophemelen", "ophemel");
-        Check("opheusden", "opheusd");
+        Check("opheldering", "opheldeer");
+        Check("ophemelde", "ophemel");
+        Check("ophemelen", "ophemeel");
+        Check("opheusden", "opheus");
         Check("ophief", "ophief");
         Check("ophield", "ophield");
-        Check("ophieven", "ophiev");
+        Check("ophieven", "ophief");
         Check("ophoepelt", "ophoepelt");
-        Check("ophoog", "ophog");
+        Check("ophoog", "ophoog");
         Check("ophoogzand", "ophoogzand");
-        Check("ophopen", "ophop");
-        Check("ophoping", "ophop");
+        Check("ophopen", "ophoop");
+        Check("ophoping", "ophoop");
         Check("ophouden", "ophoud");
     }
 
     public virtual void TestSnowballCorrectness()
     {
         Analyzer a = new DutchAnalyzer();
-        CheckOneTerm(a, "opheffen", "opheff");
-        CheckOneTerm(a, "opheffende", "opheff");
-        CheckOneTerm(a, "opheffing", "opheff");
+        CheckOneTerm(a, "opheffen", "ophef");
+        CheckOneTerm(a, "opheffende", "ophef");
+        CheckOneTerm(a, "opheffing", "ophef");
         a.Dispose();
     }
 
@@ -118,9 +118,9 @@ public class TestDutchAnalyzer : BaseTokenStreamTestCase
     {
         Analyzer a = new DutchAnalyzer();
         CheckOneTerm(a, "lichaamsziek", "lichaamsziek");
-        CheckOneTerm(a, "lichamelijk", "licham");
-        CheckOneTerm(a, "lichamelijke", "licham");
-        CheckOneTerm(a, "lichamelijkheden", "licham");
+        CheckOneTerm(a, "lichamelijk", "lichamelijk");
+        CheckOneTerm(a, "lichamelijke", "lichamelijk");
+        CheckOneTerm(a, "lichamelijkheden", "lichamelijk");
         a.Dispose();
     }
 
@@ -129,10 +129,10 @@ public class TestDutchAnalyzer : BaseTokenStreamTestCase
         CharArraySet set = new CharArraySet(1, true);
         set.Add("lichamelijk");
         DutchAnalyzer a = new DutchAnalyzer(CharArraySet.EMPTY_SET, set);
-        AssertAnalyzesTo(a, "lichamelijk lichamelijke", new string[] { "lichamelijk", "licham" });
+        AssertAnalyzesTo(a, "lichamelijk lichamelijke", new string[] { "lichamelijk", "lichamelijk" });
         a.Dispose();
         a = new DutchAnalyzer(CharArraySet.EMPTY_SET, set);
-        AssertAnalyzesTo(a, "lichamelijk lichamelijke", new string[] { "lichamelijk", "licham" });
+        AssertAnalyzesTo(a, "lichamelijk lichamelijke", new string[] { "lichamelijk", "lichamelijk" });
         a.Dispose();
     }
 

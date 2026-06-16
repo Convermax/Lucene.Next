@@ -67,11 +67,11 @@ public class TestLongValuesSource : LuceneTestCase
     {
         LongValuesSource onefield = LongValuesSource.FromLongField("onefield");
         // sort decreasing
-        TopDocs results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(onefield.GetSortField(true)));
+        TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(true)));
         FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
         AssertEquals(LEAST_LONG_VALUE, first.fields[0]);
         // sort increasing
-        results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(onefield.GetSortField(false)));
+        results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(false)));
         first = (FieldDoc)(results.scoreDocs[0]);
         AssertEquals(0L, first.fields[0]);
     }
@@ -80,23 +80,21 @@ public class TestLongValuesSource : LuceneTestCase
     {
         LongValuesSource onefield = LongValuesSource.FromLongField("onefield");
         // sort decreasing, missing last
-        SortField oneFieldSort = onefield.GetSortField(true);
-        oneFieldSort.SetMissingValue(long.MinValue);
-        TopDocs results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(oneFieldSort));
+        SortField oneFieldSort = onefield.GetSortField(true, long.MinValue);
+        TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
         FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
         AssertEquals(LEAST_LONG_VALUE, first.fields[0]);
         // sort increasing, missing last
-        oneFieldSort = onefield.GetSortField(false);
-        oneFieldSort.SetMissingValue(long.MaxValue);
-        results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(oneFieldSort));
+        oneFieldSort = onefield.GetSortField(false, long.MaxValue);
+        results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
         first = (FieldDoc)(results.scoreDocs[0]);
         AssertEquals(LEAST_LONG_VALUE, first.fields[0]);
     }
 
     public virtual void TestSimpleFieldEquivalences()
     {
-        CheckSorts(new MatchAllDocsQuery(), new Sort(new SortField("int", SortField.Type.INT, Random().NextBoolean())));
-        CheckSorts(new MatchAllDocsQuery(), new Sort(new SortField("long", SortField.Type.LONG, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("int", SortField.Type.INT, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("long", SortField.Type.LONG, Random().NextBoolean())));
     }
 
     public virtual void TestHashCodeAndEquals()
@@ -115,7 +113,7 @@ public class TestLongValuesSource : LuceneTestCase
         for (int i = 0; i < n; i++)
         {
             Sort sort = RandomSort();
-            CheckSorts(new MatchAllDocsQuery(), sort);
+            CheckSorts(MatchAllDocsQuery.INSTANCE, sort);
             CheckSorts(new TermQuery(new Term("english", "one")), sort);
         }
     }
@@ -134,7 +132,7 @@ public class TestLongValuesSource : LuceneTestCase
             new SortField("int", SortField.Type.INT, reversed),
             new SortField("long", SortField.Type.LONG, reversed)
         };
-        Collections.Shuffle(Arrays.AsList(fields), Random());
+        Collections.Shuffle(DummyArrays.AsList(fields), Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
         return new Sort(ArrayUtil.CopyOfSubArray(fields, 0, numSorts));
     }

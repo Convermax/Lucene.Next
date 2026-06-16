@@ -46,26 +46,22 @@ public class TestFunctionRangeQuery : FunctionTestSetup
         indexReader.Dispose();
     }
 
-    [Test]
     public virtual void TestRangeInt()
     {
         DoTestRange(INT_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestRangeIntMultiValued()
     {
         DoTestRange(INT_MV_MAX_VALUESOURCE);
         DoTestRange(INT_MV_MIN_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestRangeFloat()
     {
         DoTestRange(FLOAT_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestRangeFloatMultiValued()
     {
         DoTestRange(FLOAT_MV_MAX_VALUESOURCE);
@@ -82,13 +78,11 @@ public class TestFunctionRangeQuery : FunctionTestSetup
         ExpectScores(scoreDocs, 4, 3);
     }
 
-    [Test]
     public virtual void TestDeleted()
     {
         DoTestDeleted(INT_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestDeletedMultiValued()
     {
         DoTestDeleted(INT_MV_MAX_VALUESOURCE);
@@ -120,7 +114,6 @@ public class TestFunctionRangeQuery : FunctionTestSetup
         }
     }
 
-    [Test]
     public virtual void TestExplain()
     {
         Query rangeQuery = new FunctionRangeQuery(INT_VALUESOURCE, 2, 2, true, true);
@@ -130,7 +123,6 @@ public class TestFunctionRangeQuery : FunctionTestSetup
         AssertEquals("2.0 = frange(int(" + INT_FIELD + ")):[2 TO 2]\n" + "  2.0 = int(" + INT_FIELD + ")=2\n", explain.ToString());
     }
 
-    [Test]
     public virtual void TestExplainMultiValued()
     {
         Query rangeQuery = new FunctionRangeQuery(INT_MV_MIN_VALUESOURCE, 2, 2, true, true);
@@ -140,7 +132,6 @@ public class TestFunctionRangeQuery : FunctionTestSetup
         AssertEquals("2.0 = frange(int(" + INT_FIELD_MV_MIN + ",MIN)):[2 TO 2]\n" + "  2.0 = int(" + INT_FIELD_MV_MIN + ",MIN)=2\n", explain.ToString());
     }
 
-    [Test]
     public virtual void TestTwoRangeQueries()
     {
         Query rq1 = new FunctionRangeQuery(INT_VALUESOURCE, 2, 4, true, true);

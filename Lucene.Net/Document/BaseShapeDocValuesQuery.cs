@@ -125,7 +125,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
     }
 
     /// <summary>
-    /// compute the cost of the query; overrideable
+    /// compute the cost of the query; overridable
     /// </summary>
     protected virtual float MatchCost()
     {

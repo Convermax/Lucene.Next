@@ -636,7 +636,7 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        byte[][][] docValuesArray = docValues.ToArray(new byte[docValues.Count][][]);
+        byte[][][] docValuesArray = docValues.ToArray<byte[][][]>();
         int[] docIDsArray = new int[docIDs.Count];
         for (int i = 0; i < docIDsArray.Length; i++)
         {
@@ -821,7 +821,7 @@ public class TestBKD : LuceneTestCase
                     Random().NextBytes(queryMin[dim]);
                     queryMax[dim] = new byte[numBytesPerDim];
                     Random().NextBytes(queryMax[dim]);
-                    if (Arrays.CompareUnsigned(queryMin[dim], 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                    if (DummyArrays.CompareUnsigned(queryMin[dim], 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                     {
                         byte[] x = queryMin[dim];
                         queryMin[dim] = queryMax[dim];
@@ -836,7 +836,7 @@ public class TestBKD : LuceneTestCase
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
                         byte[] x = docValues[ord][dim];
-                        if (Arrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                        if (DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                         {
                             matches = false;
                             break;
@@ -1001,7 +1001,7 @@ public class TestBKD : LuceneTestCase
             // System.out.println("visit check docID=" + docID);
             for (int dim = 0; dim < config.NumIndexDims(); dim++)
             {
-                if (Arrays.CompareUnsigned(packedValue, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMin[dim], 0, config.BytesPerDim()) < 0 || DummyArrays.CompareUnsigned(packedValue, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMax[dim], 0, config.BytesPerDim()) > 0)
+                if (DummyArrays.CompareUnsigned(packedValue, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMin[dim], 0, config.BytesPerDim()) < 0 || DummyArrays.CompareUnsigned(packedValue, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMax[dim], 0, config.BytesPerDim()) > 0)
                 {
                     // System.out.println("  no");
                     return;
@@ -1044,11 +1044,11 @@ public class TestBKD : LuceneTestCase
             bool crosses = false;
             for (int dim = 0; dim < config.NumIndexDims(); dim++)
             {
-                if (Arrays.CompareUnsigned(maxPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMin[dim], 0, config.BytesPerDim()) < 0 || DummyArrays.CompareUnsigned(minPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMax[dim], 0, config.BytesPerDim()) > 0)
+                if (DummyArrays.CompareUnsigned(maxPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMin[dim], 0, config.BytesPerDim()) < 0 || DummyArrays.CompareUnsigned(minPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMax[dim], 0, config.BytesPerDim()) > 0)
                 {
                     return Relation.CELL_OUTSIDE_QUERY;
                 }
-                else if (Arrays.CompareUnsigned(minPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMin[dim], 0, config.BytesPerDim()) < 0 || DummyArrays.CompareUnsigned(maxPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMax[dim], 0, config.BytesPerDim()) > 0)
+                else if (DummyArrays.CompareUnsigned(minPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMin[dim], 0, config.BytesPerDim()) < 0 || DummyArrays.CompareUnsigned(maxPacked, dim * config.BytesPerDim(), dim * config.BytesPerDim() + config.BytesPerDim(), queryMax[dim], 0, config.BytesPerDim()) > 0)
                 {
                     crosses = true;
                 }
@@ -1369,6 +1369,8 @@ public class TestBKD : LuceneTestCase
         }
     }
 
+    // TODO: can this use less docs?
+    [Nightly]
     public virtual void Test2DLongOrdsOffline()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -1517,7 +1519,7 @@ public class TestBKD : LuceneTestCase
                 {
                     Random().NextBytes(pointValue);
                 }
-                while (Arrays.Equals(pointValue, uniquePointValue));
+                while (DummyArrays.Equals(pointValue, uniquePointValue));
                 w.Add(pointValue, i);
             }
         }
@@ -1591,7 +1593,7 @@ public class TestBKD : LuceneTestCase
 
         public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            if (Arrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, maxPackedValue, 0, numBytesPerDim) > 0 || DummyArrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, minPackedValue, 0, numBytesPerDim) < 0)
+            if (DummyArrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, maxPackedValue, 0, numBytesPerDim) > 0 || DummyArrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, minPackedValue, 0, numBytesPerDim) < 0)
             {
                 return Relation.CELL_OUTSIDE_QUERY;
             }

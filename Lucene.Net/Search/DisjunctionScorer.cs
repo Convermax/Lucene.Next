@@ -23,33 +23,26 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal abstract class DisjunctionScorer : Scorer
 {
+    private readonly int numClauses;
     private readonly bool needsScores;
-    private readonly DisiPriorityQueue subScorers;
-    private readonly DocIdSetIterator approximation;
+    private readonly DisjunctionDISIApproximation approximation;
     private readonly TwoPhase twoPhase;
-    protected DisjunctionScorer(IList<Scorer> subScorers, ScoreMode scoreMode)
+    protected DisjunctionScorer(IList<Scorer> subScorers, ScoreMode scoreMode, long leadCost)
     {
         if (subScorers.Count <= 1)
         {
             throw new ArgumentException("There must be at least 2 subScorers");
         }
 
-        this.subScorers = new DisiPriorityQueue(subScorers.Count);
-        foreach (Scorer scorer in subScorers)
-        {
-            DisiWrapper w = new DisiWrapper(scorer);
-            this.subScorers.Add(w);
-        }
-
+        this.numClauses = subScorers.Count;
         this.needsScores = scoreMode != ScoreMode.COMPLETE_NO_SCORES;
-        this.approximation = new DisjunctionDISIApproximation(this.subScorers);
         bool hasApproximation = false;
         float sumMatchCost = 0;
         long sumApproxCost = 0;
-        // Compute matchCost as the average over the matchCost of the subScorers.
-        // This is weighted by the cost, which is an expected number of matching documents.
-        foreach (DisiWrapper w in this.subScorers)
+        IList<DisiWrapper> wrappers = new List();
+        foreach (Scorer scorer in subScorers)
         {
+            DisiWrapper w = new DisiWrapper(scorer, false);
             long costWeight = (w.cost <= 1) ? 1 : w.cost;
             sumApproxCost += costWeight;
             if (w.twoPhaseView != null)
@@ -57,8 +50,11 @@ internal abstract class DisjunctionScorer : Scorer
                 hasApproximation = true;
                 sumMatchCost += w.matchCost * costWeight;
             }
+
+            wrappers.Add(w);
         }
 
+        this.approximation = new DisjunctionDISIApproximation(wrappers, leadCost);
         if (hasApproximation == false)
         {
             // no sub scorer supports approximations
@@ -98,15 +94,7 @@ internal abstract class DisjunctionScorer : Scorer
         private TwoPhase(DocIdSetIterator approximation, float matchCost) : base(approximation)
         {
             this.matchCost = matchCost;
-            unverifiedMatches = new AnonymousPriorityQueue(this.subScorers.Count);
-        }
-
-        private sealed class AnonymousPriorityQueue : PriorityQueue<DisiWrapper>
-        {
-            protected override bool LessThan(DisiWrapper a, DisiWrapper b)
-            {
-                return a.matchCost < b.matchCost;
-            }
+            unverifiedMatches = PriorityQueue.UsingComparator(this.pclass.numClauses, FloatComparator.Comparing(((d) => d.matchCost)));
         }
 
         internal virtual DisiWrapper GetSubMatches()
@@ -122,14 +110,30 @@ internal abstract class DisjunctionScorer : Scorer
             }
 
             unverifiedMatches.Clear();
+            if (!(AssertVerifiedMatchesApproximationDocID()))
+                Debug.Fail("AssertVerifiedMatchesApproximationDocID()");
             return verifiedMatches;
+        }
+
+        private bool AssertVerifiedMatchesApproximationDocID()
+        {
+            int docID = this.pclass.DocID();
+            for (DisiWrapper w = verifiedMatches; w != null; w = w.next)
+            {
+                if (w.doc != docID)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public override bool Matches()
         {
             verifiedMatches = null;
             unverifiedMatches.Clear();
-            for (DisiWrapper w = this.pclass.subScorers.TopList(); w != null;)
+            for (DisiWrapper w = this.approximation.TopList(); w != null;)
             {
                 DisiWrapper next = w.next;
                 if (w.twoPhaseView == null)
@@ -182,14 +186,14 @@ internal abstract class DisjunctionScorer : Scorer
 
     public override int DocID()
     {
-        return subScorers.Top().doc;
+        return approximation.DocID();
     }
 
     internal virtual DisiWrapper GetSubMatches()
     {
         if (twoPhase == null)
         {
-            return subScorers.TopList();
+            return approximation.TopList();
         }
         else
         {

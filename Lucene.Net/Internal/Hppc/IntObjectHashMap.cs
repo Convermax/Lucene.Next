@@ -1,4 +1,4 @@
-using Lucene.Internal.Hppc;
+using static Lucene.Internal.Hppc.HashContainers;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -522,7 +522,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
         private int slot;
         public EntryIterator()
         {
-            cursor = new IntObjectCursor<VType>();
+            cursor = new IntObjectCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
             slot = seed & this.pclass.mask;
@@ -693,18 +693,6 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
         public int Size()
         {
             return this.Count();
-        }
-
-        public VType[] ToArray()
-        {
-            VType[] array = (VType[])(new object[Size()]);
-            int i = 0;
-            foreach (ObjectCursor<VType> cursor in this)
-            {
-                array[i++] = cursor.value;
-            }
-
-            return array;
         }
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
@@ -1022,7 +1010,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
         return GetEnumerator();
     }
 
-    public Lucene.Index.PointValues this[int key]
+    public System.Collections.Generic.IList<Lucene.Misc.Document.LazyDocument.LazyField> this[int key]
     {
         get
         {

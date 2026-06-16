@@ -111,11 +111,10 @@ public class MultiFieldQueryParser : QueryParser
 
     private Query ApplySlop(Query q, int slop)
     {
-        if (q is PhraseQuery)
+        if (q is PhraseQuery pq)
         {
             PhraseQuery.Builder builder = new PhraseQuery.Builder();
             builder.SetSlop(slop);
-            PhraseQuery pq = (PhraseQuery)(q);
             org.apache.lucene.index.Term[] terms = pq.GetTerms();
             int[] positions = pq.GetPositions();
             for (int i = 0; i < terms.Length; ++i)
@@ -125,9 +124,8 @@ public class MultiFieldQueryParser : QueryParser
 
             q = builder.Build();
         }
-        else if (q is MultiPhraseQuery)
+        else if (q is MultiPhraseQuery mpq)
         {
-            MultiPhraseQuery mpq = (MultiPhraseQuery)(q);
             if (slop != mpq.GetSlop())
             {
                 q = new MultiPhraseQuery.Builder(mpq).SetSlop(slop).Build();
@@ -169,9 +167,9 @@ public class MultiFieldQueryParser : QueryParser
                 Query q = base.GetFieldQuery(fields[i], queryText, quoted);
                 if (q != null)
                 {
-                    if (q is BooleanQuery)
+                    if (q is BooleanQuery bq)
                     {
-                        maxTerms = Math.Max(maxTerms, ((BooleanQuery)(q)).Clauses().Count);
+                        maxTerms = Math.Max(maxTerms, bq.Clauses().Count);
                     }
                     else
                     {
@@ -190,9 +188,9 @@ public class MultiFieldQueryParser : QueryParser
                     if (fieldQueries[i] != null)
                     {
                         Query q = null;
-                        if (fieldQueries[i] is BooleanQuery)
+                        if (fieldQueries[i] is BooleanQuery bq)
                         {
-                            IList<BooleanClause> nestedClauses = ((BooleanQuery)(fieldQueries[i])).Clauses();
+                            IList<BooleanClause> nestedClauses = bq.Clauses();
                             if (termNum < nestedClauses.Count)
                             {
                                 q = nestedClauses[termNum].Query();
@@ -396,15 +394,13 @@ public class MultiFieldQueryParser : QueryParser
     /// 
     /// <p>Usage:
     /// 
-    /// <pre class="prettyprint">
-    /// <code>
+    /// <pre><code class="language-java">
     /// String[] fields = {"filename", "contents", "description"};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse("query", fields, flags, analyzer);
-    /// </code>
-    /// </pre>
+    /// </code></pre>
     /// 
     /// <p>The code above would construct a query:
     /// 
@@ -445,16 +441,14 @@ public class MultiFieldQueryParser : QueryParser
     /// 
     /// <p>Usage:
     /// 
-    /// <pre class="prettyprint">
-    /// <code>
+    /// <pre><code class="language-java">
     /// String[] query = {"query1", "query2", "query3"};
     /// String[] fields = {"filename", "contents", "description"};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
-    /// </code>
-    /// </pre>
+    /// </code></pre>
     /// 
     /// <p>The code above would construct a query:
     /// 

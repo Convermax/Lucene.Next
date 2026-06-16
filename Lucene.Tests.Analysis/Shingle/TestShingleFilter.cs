@@ -54,7 +54,13 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "word",
         "word"
     };
-    public static Token[] testTokenWithHoles;
+    public static readonly Token[] testTokenWithHoles = new Token[]
+    {
+        CreateToken("please", 0, 6),
+        CreateToken("divide", 7, 13),
+        CreateToken("sentence", 19, 27, 2),
+        CreateToken("shingles", 33, 39, 2)
+    };
     public static readonly Token[] BI_GRAM_TOKENS = new Token[]
     {
         CreateToken("please", 0, 6),
@@ -1190,18 +1196,6 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         "shingle",
         "shingle"
     };
-    public override void SetUp()
-    {
-        base.SetUp();
-        testTokenWithHoles = new Token[]
-        {
-            CreateToken("please", 0, 6),
-            CreateToken("divide", 7, 13),
-            CreateToken("sentence", 19, 27, 2),
-            CreateToken("shingles", 33, 39, 2)
-        };
-    }
-
     /*
      * Class under test for void ShingleFilter(TokenStream, int)
      */

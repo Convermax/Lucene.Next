@@ -55,7 +55,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
         PriorityQueue<ScoreTerm> stQueue = new PriorityQueue();
         CollectTerms(indexSearcher.GetIndexReader(), query, new AnonymousTermCollector());
         B b = GetTopLevelBuilder();
-        ScoreTerm[] scoreTerms = stQueue.ToArray(new ScoreTerm[stQueue.Count()]);
+        ScoreTerm[] scoreTerms = stQueue.ToArray<ScoreTerm[]>();
         ArrayUtil.TimSort(scoreTerms, ((st1, st2) => st1.bytes.Get().CompareTo(st2.bytes.Get())));
         foreach (ScoreTerm st in scoreTerms)
         {

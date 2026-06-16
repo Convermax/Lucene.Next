@@ -132,22 +132,18 @@ public abstract class Directory : IDisposable
     /// </summary>
     public virtual void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
     {
-        bool success = false;
         try
         {
             using (IndexInput @is = from.OpenInput(src, IOContext.READONCE))
             using (Lucene.Store.IndexOutput os = CreateOutput(dest, context))
             {
                 os.CopyBytes(@is, @is.Length());
-                success = true;
             }
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.DeleteFilesIgnoringExceptions(this, dest);
-            }
+            IOUtils.DeleteFilesSuppressingExceptions(t, this, dest);
+            throw t;
         }
     }
 

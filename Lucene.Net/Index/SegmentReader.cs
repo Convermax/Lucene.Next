@@ -29,7 +29,7 @@ public sealed class SegmentReader : CodecReader
 {
     private readonly SegmentCommitInfo si;
     // this is the original SI that IW uses internally but it's mutated behind the scenes
-    // and we don't want this SI to be used for anything. Yet, IW needs this to do maintainance
+    // and we don't want this SI to be used for anything. Yet, IW needs this to do maintenance
     // and lookup pooled readers etc.
     private readonly SegmentCommitInfo originalSi;
     private readonly LeafMetaData metaData;
@@ -62,7 +62,6 @@ public sealed class SegmentReader : CodecReader
         this.isNRT = false;
         core = new SegmentCoreReaders(si.info.dir, si, context);
         segDocValues = new SegmentDocValues();
-        bool success = false;
         Codec codec = si.info.GetCodec();
         try
         {
@@ -83,19 +82,16 @@ public sealed class SegmentReader : CodecReader
             docValuesProducer = InitDocValuesProducer();
             if (!(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
                 Debug.Fail("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
             // With lock-less commits, it's entirely possible (and
             // fine) to hit a FileNotFound exception above.  In
             // this case, we want to explicitly close any subset
             // of things that were opened so that we don't have to
             // wait for a GC to do so.
-            if (!success)
-            {
-                DoClose();
-            }
+            DoClose();
+            throw t;
         }
     }
 
@@ -127,19 +123,15 @@ public sealed class SegmentReader : CodecReader
         this.core = sr.core;
         core.IncRef();
         this.segDocValues = sr.segDocValues;
-        bool success = false;
         try
         {
             fieldInfos = InitFieldInfos();
             docValuesProducer = InitDocValuesProducer();
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                DoClose();
-            }
+            DoClose();
+            throw t;
         }
     }
 
@@ -225,9 +217,9 @@ public sealed class SegmentReader : CodecReader
         }
         finally
         {
-            if (docValuesProducer is SegmentDocValuesProducer)
+            if (docValuesProducer is SegmentDocValuesProducer sdvp)
             {
-                segDocValues.DecRef(((SegmentDocValuesProducer)(docValuesProducer)).dvGens);
+                segDocValues.DecRef(sdvp.dvGens);
             }
             else if (docValuesProducer != null)
             {

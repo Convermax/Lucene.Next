@@ -560,7 +560,7 @@ public sealed class UnicodeUtil
 
                     break;
                 }
-                catch (IndexOutOfBoundsException ex)
+                catch (IndexOutOfBoundsException _)
                 {
                     int newlen = (int)((Math.Ceil((double)(codePoints.Length) * (w + 2) / (r - offset + 1))));
                     char[] temp = new char[newlen];

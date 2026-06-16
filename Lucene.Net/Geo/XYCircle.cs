@@ -88,9 +88,11 @@ public sealed class XYCircle : XYGeometry
     {
         if (this == o)
             return true;
-        if (!(o is XYCircle))
+        if (!(o is XYCircle circle))
+        {
             return false;
-        XYCircle circle = (XYCircle)(o);
+        }
+
         return Float.Compare(x, circle.x) == 0 && Float.Compare(y, circle.y) == 0 && Float.Compare(radius, circle.radius) == 0;
     }
 

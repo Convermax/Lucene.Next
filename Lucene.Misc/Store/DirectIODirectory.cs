@@ -1,4 +1,4 @@
-using Lucene;
+using Lucene.Store;
 using static Lucene.Store.IOContext;
 using J2N;
 using J2N.IO;
@@ -63,7 +63,7 @@ public class DirectIODirectory : FilterDirectory
             Type clazz = Class.ForName("com.sun.nio.file.ExtendedOpenOption").AsSubclass(typeof(OpenOption));
             option = DummyArrays.Stream(clazz.GetEnumConstants()).Filter(((e) => e.ToString().EqualsIgnoreCase("DIRECT"))).FindFirst().OrElse(null);
         }
-        catch (Exception e)
+        catch (Exception _)
         {
             option = null;
         }
@@ -113,7 +113,7 @@ public class DirectIODirectory : FilterDirectory
 
     /// <summary>
     /// Determines if direct IO should be used for a file. By default this tests if it is a merge
-    /// context and if the merge or file length extends the minimum size (see {@link
+    /// context and if the merge or file length exceeds the minimum size (see {@link
     /// #DEFAULT_MIN_BYTES_DIRECT}). Subclasses may override method to enforce direct IO for specific
     /// file types.
     /// </summary>
@@ -182,8 +182,8 @@ public class DirectIODirectory : FilterDirectory
         /// bypassing OS buffer
         /// </summary>
         /// <exception cref = "UnsupportedOperationException">if the JDK does not support Direct I/O</exception>
-        /// <exception cref = "IOException">if the operating system or filesystem does not support support Direct I/O
-        ///     or a sufficient equivalent.</exception>
+        /// <exception cref = "IOException">if the operating system or filesystem does not support Direct I/O or a
+        ///     sufficient equivalent.</exception>
         public DirectIOIndexOutput(System.IO.DirectoryInfo path, string name, int blockSize, int bufferSize) : base("DirectIOIndexOutput(path=\"" + path.ToString() + "\")", name)
         {
             channel = FileChannel.Open(path, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW, GetDirectOpenOption());
@@ -270,8 +270,11 @@ public class DirectIODirectory : FilterDirectory
         private readonly ByteBuffer buffer;
         private readonly FileChannel channel;
         private readonly int blockSize;
+        private readonly long offset;
+        private readonly long length;
+        // clones and slices are not closable
+        private readonly bool isClosable;
         private bool isOpen;
-        private bool isClone;
         private long filePos;
         /// <summary>
         /// Creates a new instance of DirectIOIndexInput for reading index input with direct IO bypassing
@@ -282,45 +285,55 @@ public class DirectIODirectory : FilterDirectory
         ///     or a sufficient equivalent.</exception>
         public DirectIOIndexInput(System.IO.DirectoryInfo path, int blockSize, int bufferSize) : base("DirectIOIndexInput(path=\"" + path + "\")")
         {
-            this.blockSize = blockSize;
             this.channel = FileChannel.Open(path, StandardOpenOption.READ, GetDirectOpenOption());
-            this.buffer = ByteBuffer.AllocateDirect(bufferSize + blockSize - 1).AlignedSlice(blockSize);
-            isOpen = true;
-            isClone = false;
-            filePos = -bufferSize;
+            this.blockSize = blockSize;
+            this.buffer = AllocateBuffer(bufferSize, blockSize);
+            this.isOpen = true;
+            this.isClosable = true;
+            this.length = channel.Count();
+            this.offset = 0L;
+            this.filePos = -bufferSize;
+            this.buffer.Limit(0);
+        }
+
+        // for clone/slice
+        private DirectIOIndexInput(string description, DirectIOIndexInput other, long offset, long length) : base(description)
+        {
+            Objects.CheckFromIndexSize(offset, length, other.channel.Count);
+            int bufferSize = other.buffer.Capacity();
+            this.buffer = AllocateBuffer(bufferSize, other.blockSize);
+            this.blockSize = other.blockSize;
+            this.channel = other.channel;
+            this.isOpen = true;
+            this.isClosable = false;
+            this.length = length;
+            this.offset = offset;
+            this.filePos = -bufferSize;
             buffer.Limit(0);
         }
 
-        // for clone
-        private DirectIOIndexInput(DirectIOIndexInput other) : base(other.ToString())
+        private static ByteBuffer AllocateBuffer(int bufferSize, int blockSize)
         {
-            this.channel = other.channel;
-            this.blockSize = other.blockSize;
-            int bufferSize = other.buffer.Capacity();
-            this.buffer = ByteBuffer.AllocateDirect(bufferSize + blockSize - 1).AlignedSlice(blockSize);
-            isOpen = true;
-            isClone = true;
-            filePos = -bufferSize;
-            buffer.Limit(0);
-            Seek(other.GetFilePointer());
+            return ByteBuffer.AllocateDirect(bufferSize + blockSize - 1).AlignedSlice(blockSize).Order(LITTLE_ENDIAN);
         }
 
         public override void Dispose()
         {
-            if (isOpen && !isClone)
+            if (isOpen && isClosable)
             {
                 channel.Dispose();
+                isOpen = false;
             }
         }
 
         public override long GetFilePointer()
         {
-            long filePointer = filePos + buffer.Position();
+            long filePointer = filePos + buffer.Position() - offset;
             // opening the input and immediately calling getFilePointer without calling readX (and thus
             // refill) first,
             // will result in negative value equal to bufferSize being returned,
             // due to the initialization method filePos = -bufferSize used in constructor.
-            if (!(filePointer == -buffer.Capacity() || filePointer >= 0))
+            if (!(filePointer == -buffer.Capacity() - offset || filePointer >= 0))
                 Debug.Fail("filePointer should either be initial value equal to negative buffer capacity, or larger than or equal to 0");
             return Math.Max(filePointer, 0);
         }
@@ -329,27 +342,36 @@ public class DirectIODirectory : FilterDirectory
         {
             if (pos != GetFilePointer())
             {
-                long alignedPos = pos - (pos % blockSize);
-                filePos = alignedPos - buffer.Capacity();
-                int delta = (int)((pos - alignedPos));
-                Refill(delta);
-                buffer.Position(delta);
+                long absolutePos = pos + offset;
+                if (absolutePos >= filePos && absolutePos <= filePos + buffer.Limit())
+                {
+                    // the new position is within the existing buffer
+                    buffer.Position(Math.ToIntExact(absolutePos - filePos));
+                }
+                else
+                {
+                    // do an actual seek/read
+                    SeekInternal(pos);
+                }
             }
 
             if (!(pos == GetFilePointer()))
                 Debug.Fail("pos==GetFilePointer()");
         }
 
+        private void SeekInternal(long pos)
+        {
+            long absPos = pos + offset;
+            long alignedPos = absPos - (absPos % blockSize);
+            filePos = alignedPos - buffer.Capacity();
+            int delta = (int)((absPos - alignedPos));
+            Refill(delta);
+            buffer.Position(delta);
+        }
+
         public override long Length()
         {
-            try
-            {
-                return channel.Count();
-            }
-            catch (System.IO.IOException ioe)
-            {
-                throw new System.IO.IOException(ioe);
-            }
+            return length;
         }
 
         public override byte ReadByte()
@@ -362,12 +384,48 @@ public class DirectIODirectory : FilterDirectory
             return buffer.Get();
         }
 
+        public override short ReadShort()
+        {
+            if (buffer.Remaining() >= sizeof(short))
+            {
+                return buffer.GetShort();
+            }
+            else
+            {
+                return base.ReadShort();
+            }
+        }
+
+        public override int ReadInt()
+        {
+            if (buffer.Remaining() >= sizeof(int))
+            {
+                return buffer.GetInt();
+            }
+            else
+            {
+                return base.ReadInt();
+            }
+        }
+
+        public override long ReadLong()
+        {
+            if (buffer.Remaining() >= sizeof(long) )
+            {
+                return buffer.GetLong();
+            }
+            else
+            {
+                return base.ReadLong();
+            }
+        }
+
         private void Refill(int bytesToRead)
         {
             filePos += buffer.Capacity();
             // BaseDirectoryTestCase#testSeekPastEOF test for consecutive read past EOF,
             // hence throwing EOFException early to maintain buffer state (position in particular)
-            if (filePos > channel.Count()() || (channel.Count()() - filePos < bytesToRead))
+            if (filePos > offset + length || ((offset + length) - filePos < bytesToRead))
             {
                 throw new System.IO.EndOfStreamException("read past EOF: " + this);
             }
@@ -409,11 +467,85 @@ public class DirectIODirectory : FilterDirectory
             }
         }
 
+        public override void ReadInts(int[] dst, int offset, int len)
+        {
+            int remainingDst = len;
+            while (remainingDst > 0)
+            {
+                int cnt = Math.Min(buffer.Remaining() / sizeof(int), remainingDst);
+                buffer.AsIntBuffer().Get(dst, offset + len - remainingDst, cnt);
+                buffer.Position(buffer.Position() + sizeof(int) * cnt);
+                remainingDst -= cnt;
+                if (remainingDst > 0)
+                {
+                    if (buffer.HasRemaining())
+                    {
+                        dst[offset + len - remainingDst] = ReadInt();
+                        --remainingDst;
+                    }
+                    else
+                    {
+                        Refill(remainingDst * sizeof(int));
+                    }
+                }
+            }
+        }
+
+        public override void ReadFloats(float[] dst, int offset, int len)
+        {
+            int remainingDst = len;
+            while (remainingDst > 0)
+            {
+                int cnt = Math.Min(buffer.Remaining() / sizeof(float), remainingDst);
+                buffer.AsFloatBuffer().Get(dst, offset + len - remainingDst, cnt);
+                buffer.Position(buffer.Position() + sizeof(float) * cnt);
+                remainingDst -= cnt;
+                if (remainingDst > 0)
+                {
+                    if (buffer.HasRemaining())
+                    {
+                        dst[offset + len - remainingDst] = Float.IntBitsToFloat(ReadInt());
+                        --remainingDst;
+                    }
+                    else
+                    {
+                        Refill(remainingDst * sizeof(float));
+                    }
+                }
+            }
+        }
+
+        public override void ReadLongs(long[] dst, int offset, int len)
+        {
+            int remainingDst = len;
+            while (remainingDst > 0)
+            {
+                int cnt = Math.Min(buffer.Remaining() / sizeof(long) , remainingDst);
+                buffer.AsLongBuffer().Get(dst, offset + len - remainingDst, cnt);
+                buffer.Position(buffer.Position() + sizeof(long)  * cnt);
+                remainingDst -= cnt;
+                if (remainingDst > 0)
+                {
+                    if (buffer.HasRemaining())
+                    {
+                        dst[offset + len - remainingDst] = ReadLong();
+                        --remainingDst;
+                    }
+                    else
+                    {
+                        Refill(remainingDst * sizeof(long) );
+                    }
+                }
+            }
+        }
+
         public override DirectIOIndexInput Clone()
         {
             try
             {
-                return new DirectIOIndexInput(this);
+                var clone = new DirectIOIndexInput("clone:" + this, this, offset, length);
+                clone.SeekInternal(GetFilePointer());
+                return clone;
             }
             catch (System.IO.IOException ioe)
             {
@@ -423,8 +555,14 @@ public class DirectIODirectory : FilterDirectory
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            // TODO: is this the right thing to do?
-            return BufferedIndexInput.Wrap(sliceDescription, this, offset, length);
+            if ((length | offset) < 0 || length > this.length - offset)
+            {
+                throw new ArgumentException("slice() " + sliceDescription + " out of bounds: " + this);
+            }
+
+            var slice = new DirectIOIndexInput(sliceDescription, this, this.offset + offset, length);
+            slice.SeekInternal(0L);
+            return slice;
         }
     }
 }

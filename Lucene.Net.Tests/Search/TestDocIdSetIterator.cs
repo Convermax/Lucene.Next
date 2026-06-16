@@ -1,5 +1,6 @@
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,6 +25,18 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestDocIdSetIterator : LuceneTestCase
 {
+    public virtual void TestEmpty()
+    {
+        DocIdSetIterator disi = DocIdSetIterator.Empty();
+        AssertEquals(-1, disi.DocID());
+        AssertEquals(NO_MORE_DOCS, disi.NextDoc());
+        AssertEquals(NO_MORE_DOCS, disi.DocID());
+        disi = DocIdSetIterator.Empty();
+        AssertEquals(-1, disi.DocID());
+        AssertEquals(NO_MORE_DOCS, disi.Advance(42));
+        AssertEquals(NO_MORE_DOCS, disi.DocID());
+    }
+
     public virtual void TestRangeBasic()
     {
         DocIdSetIterator disi = DocIdSetIterator.Range(5, 8);
@@ -42,7 +55,7 @@ public class TestDocIdSetIterator : LuceneTestCase
         }));
     }
 
-    public virtual void TestInvalidMin()
+    public virtual void TestInvalidRangeMin()
     {
         ExpectThrows(typeof(ArgumentException), (() =>
         {
@@ -50,7 +63,7 @@ public class TestDocIdSetIterator : LuceneTestCase
         }));
     }
 
-    public virtual void TestEmpty()
+    public virtual void TestEmptyRange()
     {
         ExpectThrows(typeof(ArgumentException), (() =>
         {
@@ -58,7 +71,7 @@ public class TestDocIdSetIterator : LuceneTestCase
         }));
     }
 
-    public virtual void TestAdvance()
+    public virtual void TestRangeAdvance()
     {
         DocIdSetIterator disi = DocIdSetIterator.Range(5, 20);
         AssertEquals(-1, disi.DocID());
@@ -67,5 +80,86 @@ public class TestDocIdSetIterator : LuceneTestCase
         AssertEquals(18, disi.NextDoc());
         AssertEquals(19, disi.NextDoc());
         AssertEquals(NO_MORE_DOCS, disi.NextDoc());
+    }
+
+    public virtual void TestIntoBitset()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            int max = 1 + Random().NextInt(500);
+            DocIdSetIterator expectedDisi;
+            DocIdSetIterator actualDisi;
+            if ((i & 1) == 0)
+            {
+                int min = Random().NextInt(max);
+                expectedDisi = DocIdSetIterator.Range(min, max);
+                actualDisi = DocIdSetIterator.Range(min, max);
+            }
+            else
+            {
+                expectedDisi = DocIdSetIterator.All(max);
+                actualDisi = DocIdSetIterator.All(max);
+            }
+
+            FixedBitSet expected = new FixedBitSet(max * 2);
+            FixedBitSet actual = new FixedBitSet(max * 2);
+            int doc = -1;
+            expectedDisi.NextDoc();
+            actualDisi.NextDoc();
+            while (doc != NO_MORE_DOCS)
+            {
+                int r = Random().NextInt(3);
+                switch (r)
+                {
+                    case 0:
+                    {
+                        expectedDisi.NextDoc();
+                        actualDisi.NextDoc();
+                    }
+
+                    case 1:
+                    {
+                        int jump = expectedDisi.DocID() + Random().NextInt(5);
+                        expectedDisi.Advance(jump);
+                        actualDisi.Advance(jump);
+                    }
+
+                    case 2:
+                    {
+                        expected.Clear();
+                        actual.Clear();
+                        int upTo = Random().NextBoolean() ? expectedDisi.DocID() - 1 : expectedDisi.DocID() + Random().NextInt(5);
+                        int offset = expectedDisi.DocID() - Random().NextInt(max);
+                        // use the default impl of intoBitSet
+                        new FilterDocIdSetIterator(expectedDisi).IntoBitSet(upTo, expected, offset);
+                        actualDisi.IntoBitSet(upTo, actual, offset);
+                        AssertArrayEquals(expected.GetBits(), actual.GetBits());
+                    }
+                }
+
+                AssertEquals(expectedDisi.DocID(), actualDisi.DocID());
+                doc = expectedDisi.DocID();
+            }
+        }
+    }
+
+    public virtual void TestDocIDRunEndAll()
+    {
+        DocIdSetIterator it = DocIdSetIterator.All(13);
+        AssertEquals(0, it.NextDoc());
+        AssertEquals(13, it.DocIDRunEnd());
+        AssertEquals(10, it.Advance(10));
+        AssertEquals(13, it.DocIDRunEnd());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(13));
+    }
+
+    public virtual void TestDocIDRunEndRange()
+    {
+        DocIdSetIterator it = DocIdSetIterator.Range(4, 13);
+        AssertEquals(4, it.NextDoc());
+        AssertEquals(13, it.DocIDRunEnd());
+        AssertEquals(10, it.Advance(10));
+        AssertEquals(13, it.DocIDRunEnd());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.Advance(13));
     }
 }

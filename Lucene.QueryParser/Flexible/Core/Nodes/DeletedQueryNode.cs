@@ -40,7 +40,6 @@ public class DeletedQueryNode : QueryNodeImpl
 
     public override QueryNode CloneTree()
     {
-        DeletedQueryNode clone = (DeletedQueryNode)(base.CloneTree());
-        return clone;
+        return base.CloneTree();
     }
 }

@@ -50,20 +50,24 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
 
     public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
     {
-        return new Lucene90DocValuesConsumer(state, skipIndexIntervalSize, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION);
+        return new Lucene90DocValuesConsumer(state, skipIndexIntervalSize, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION, SKIP_INDEX_CODEC, SKIP_INDEX_EXTENSION);
     }
 
     public override DocValuesProducer FieldsProducer(SegmentReadState state)
     {
-        return new Lucene90DocValuesProducer(state, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION);
+        return new Lucene90DocValuesProducer(state, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION, SKIP_INDEX_CODEC, SKIP_INDEX_EXTENSION);
     }
 
     internal static readonly string DATA_CODEC = "Lucene90DocValuesData";
     internal static readonly string DATA_EXTENSION = "dvd";
     internal static readonly string META_CODEC = "Lucene90DocValuesMetadata";
     internal static readonly string META_EXTENSION = "dvm";
+    internal static readonly string SKIP_INDEX_CODEC = "Lucene90DocValuesSkipIndex";
+    internal static readonly string SKIP_INDEX_EXTENSION = "dvs";
     internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
+    internal static readonly int VERSION_SKIPPER_SEPARATE_FILE = 1;
+    internal static readonly int VERSION_SKIPPER_MAX_VALUE_COUNT = 2;
+    internal static readonly int VERSION_CURRENT = VERSION_SKIPPER_MAX_VALUE_COUNT;
     // indicates docvalues type
     internal static readonly byte NUMERIC = 0;
     internal static readonly byte BINARY = 1;

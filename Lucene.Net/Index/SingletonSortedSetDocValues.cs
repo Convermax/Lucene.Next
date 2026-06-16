@@ -99,6 +99,16 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
         return false;
     }
 
+    public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        @in.IntoBitSet(upTo, bitSet, offset);
+    }
+
+    public override int DocIDRunEnd()
+    {
+        return @in.DocIDRunEnd();
+    }
+
     public override BytesRef LookupOrd(long ord)
     {
         // cast is ok: single-valued cannot exceed int.MaxValue

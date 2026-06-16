@@ -153,12 +153,12 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         {
             @in = dir.OpenInput("foo", IOContext.DEFAULT);
         }
-        catch (System.IO.FileNotFoundException fnfe)
+        catch (System.IO.FileNotFoundException _)
         {
             // ok
             changed = true;
         }
-        catch (FileNotFoundException fnfe)
+        catch (FileNotFoundException _)
         {
             // ok
             changed = true;
@@ -173,7 +173,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
                 {
                     x = @in.ReadInt();
                 }
-                catch (System.IO.EndOfStreamException eofe)
+                catch (System.IO.EndOfStreamException _)
                 {
                     changed = true;
                     break;

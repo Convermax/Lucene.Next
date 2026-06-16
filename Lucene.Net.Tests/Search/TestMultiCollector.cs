@@ -130,7 +130,7 @@ public class TestMultiCollector : LuceneTestCase
                 collectors.Add(new TerminateAfterCollector(collector, terminateAfter));
             }
 
-            searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager());
+            searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager());
             foreach (KeyValuePair<DummyTotalHitCountCollector, int> expectedCount in expectedCounts.EntrySet())
             {
                 AssertEquals(expectedCount.GetValue().IntValue(), expectedCount.GetKey().GetTotalHits());
@@ -164,7 +164,7 @@ public class TestMultiCollector : LuceneTestCase
         collector2 = new SetScorerCollector(collector2, setScorerCalled2);
         collector1 = new TerminateAfterCollector(collector1, 1);
         collector2 = new TerminateAfterCollector(collector2, 2);
-        Scorable scorer = new Score();
+        Scorable scorer = new SimpleScorable();
         IList<Collector> collectors = DummyArrays.AsList(collector1, collector2);
         Collections.Shuffle(collectors, Random());
         Collector collector = MultiCollector.Wrap(collectors);
@@ -332,7 +332,6 @@ public class TestMultiCollector : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestNullCollectors()
     {
         // Tests that the collector rejects all null collectors.
@@ -347,10 +346,9 @@ public class TestMultiCollector : LuceneTestCase
         LeafCollector ac = c.GetLeafCollector(null);
         ac.Collect(1);
         c.GetLeafCollector(null);
-        c.GetLeafCollector(null).SetScorer(new Score());
+        c.GetLeafCollector(null).SetScorer(new SimpleScorable());
     }
 
-    [Test]
     public virtual void TestSingleCollector()
     {
         // Tests that if a single Collector is input, it is returned (and not MultiCollector).
@@ -359,7 +357,6 @@ public class TestMultiCollector : LuceneTestCase
         AssertSame(dc, MultiCollector.Wrap(dc, null));
     }
 
-    [Test]
     public virtual void TestCollector()
     {
         // Tests that the collector delegates calls to input collectors properly.
@@ -374,7 +371,7 @@ public class TestMultiCollector : LuceneTestCase
         LeafCollector ac = c.GetLeafCollector(null);
         ac.Collect(1);
         ac = c.GetLeafCollector(null);
-        ac.SetScorer(new Score());
+        ac.SetScorer(new SimpleScorable());
         foreach (DummyCollector dc in dcs)
         {
             AssertTrue(dc.collectCalled);
@@ -427,22 +424,26 @@ public class TestMultiCollector : LuceneTestCase
         Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        if (TEST_ASSERTS_ENABLED)
         {
-            Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(ScoreCachingWrappingScorer)).GetLeafCollector(ctx).SetScorer(new Score());
-        }));
+            ExpectThrows(typeof(InvalidOperationException), (() =>
+            {
+                Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(ScoreCachingWrappingScorer)).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
+            }));
+        }
+
         // no collector needs scores => no caching
-        Collector c1 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(Score));
-        Collector c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(Score));
-        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new Score());
+        Collector c1 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        Collector c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // only one collector needs scores => no caching
-        c1 = Collector(ScoreMode.COMPLETE, typeof(Score));
-        c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(Score));
-        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new Score());
+        c1 = Collector(ScoreMode.COMPLETE, typeof(SimpleScorable));
+        c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // several collectors need scores => caching
         c1 = Collector(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
         c2 = Collector(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
-        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new Score());
+        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
     }
@@ -457,10 +458,10 @@ public class TestMultiCollector : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         Collector c1 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         Collector c2 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
-        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new Score());
+        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         c1 = Collector(ScoreMode.TOP_SCORES, typeof(ScoreCachingWrappingScorer));
         c2 = Collector(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
-        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new Score());
+        MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
     }
@@ -521,7 +522,7 @@ public class TestMultiCollector : LuceneTestCase
         DummyCollector c2 = new TerminatingDummyCollector(2, ScoreMode.COMPLETE);
         Collector mc = MultiCollector.Wrap(c1, c2);
         LeafCollector lc = mc.GetLeafCollector(ctx);
-        lc.SetScorer(new Score());
+        lc.SetScorer(new SimpleScorable());
         // OK
         lc.Collect(0);
         AssertTrue("c1's collect should be called", c1.collectCalled);
@@ -567,21 +568,21 @@ public class TestMultiCollector : LuceneTestCase
         LeafCollector lc = mc.GetLeafCollector(ctx);
         AssertFalse(c1.setScorerCalled);
         AssertFalse(c2.setScorerCalled);
-        lc.SetScorer(new Score());
+        lc.SetScorer(new SimpleScorable());
         AssertTrue(c1.setScorerCalled);
         AssertTrue(c2.setScorerCalled);
         c1.setScorerCalled = false;
         c2.setScorerCalled = false;
         // OK
         lc.Collect(0);
-        lc.SetScorer(new Score());
+        lc.SetScorer(new SimpleScorable());
         AssertTrue(c1.setScorerCalled);
         AssertTrue(c2.setScorerCalled);
         c1.setScorerCalled = false;
         c2.setScorerCalled = false;
         // OK, but c1 should terminate
         lc.Collect(1);
-        lc.SetScorer(new Score());
+        lc.SetScorer(new SimpleScorable());
         AssertFalse(c1.setScorerCalled);
         AssertTrue(c2.setScorerCalled);
         c2.setScorerCalled = false;
@@ -589,7 +590,7 @@ public class TestMultiCollector : LuceneTestCase
         {
             lc.Collect(2);
         }));
-        lc.SetScorer(new Score());
+        lc.SetScorer(new SimpleScorable());
         AssertFalse(c1.setScorerCalled);
         AssertFalse(c2.setScorerCalled);
         reader.Dispose();

@@ -33,7 +33,7 @@ public class TestDoc : LuceneTestCase
 {
     private System.IO.DirectoryInfo workDir;
     private System.IO.DirectoryInfo indexDir;
-    private LinkedList<System.IO.DirectoryInfo> files;
+    private Collection<System.IO.DirectoryInfo> files;
     /// <summary>
     /// Set the test case. This test case needs a few text files created in the current working
     /// directory.
@@ -50,7 +50,7 @@ public class TestDoc : LuceneTestCase
         indexDir = CreateTempDir("testIndex");
         Lucene.Store.Directory directory = NewFSDirectory(indexDir);
         directory.Dispose();
-        files = new LinkedList();
+        files = new List();
         files.Add(CreateOutput("test.txt", "This is the first test file"));
         files.Add(CreateOutput("test2.txt", "This is the second test file"));
     }
@@ -156,14 +156,15 @@ public class TestDoc : LuceneTestCase
 
     private SegmentCommitInfo Merge(Lucene.Store.Directory dir, SegmentCommitInfo si1, SegmentCommitInfo si2, string merged, bool useCompoundFile)
     {
-        Lucene.Store.IOContext context = NewIOContext(Random(), new Lucene.Store.IOContext(new MergeInfo(-1, -1, false, -1)));
+        Lucene.Store.IOContext context = NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1)));
         SegmentReader r1 = new SegmentReader(si1, Version.LATEST.major, context);
         SegmentReader r2 = new SegmentReader(si2, Version.LATEST.major, context);
         Codec codec = Codec.GetDefault();
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.info.dir);
         Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
-        SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.GetDefault(), trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService());
+        SegmentMerger merger = new SegmentMerger(DummyArrays.AsList(r1, r2), si, InfoStream.GetDefault(), trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService());
         merger.Merge();
+        merger.CleanupMerge();
         r1.Dispose();
         r2.Dispose();
         si.SetFiles(new HashSet(trackingDir.GetCreatedFiles()));

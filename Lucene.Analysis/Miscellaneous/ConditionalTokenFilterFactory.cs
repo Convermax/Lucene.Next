@@ -75,9 +75,9 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
             return;
         foreach (TokenFilterFactory factory in innerFilters)
         {
-            if (factory is ResourceLoaderAware)
+            if (factory is ResourceLoaderAware rla)
             {
-                ((ResourceLoaderAware)(factory)).Inform(loader);
+                rla.Inform(loader);
             }
         }
 

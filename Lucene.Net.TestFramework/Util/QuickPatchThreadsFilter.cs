@@ -1,4 +1,3 @@
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,30 +22,9 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Util;
 public class QuickPatchThreadsFilter : ThreadFilter
 {
-    internal static readonly bool isJ9;
-    static QuickPatchThreadsFilter()
-    {
-        isJ9 = Constants.JAVA_VENDOR.StartsWith("IBM");
-    }
-
+    private static readonly IsSystemThread @delegate = new IsSystemThread();
     public virtual bool Reject(ThreadWrapper t)
     {
-        if (isJ9)
-        {
-            // LUCENE-6518
-            if ("ClassCache Reaper".Equals(t.GetName()))
-            {
-                return true;
-            }
-
-            // LUCENE-4736
-            StackTraceElement[] stack = t.GetStackTrace();
-            if (stack.Length > 0 && stack[stack.Length - 1].GetClassName().Equals("java.util.Timer$TimerImpl"))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return @delegate.Test(t);
     }
 }

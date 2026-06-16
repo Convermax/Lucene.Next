@@ -27,7 +27,6 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Core.Builders;
 public class TestQueryTreeBuilder : LuceneTestCase
 {
-    [Test]
     public virtual void TestSetFieldBuilder()
     {
         QueryTreeBuilder qtb = new QueryTreeBuilder();

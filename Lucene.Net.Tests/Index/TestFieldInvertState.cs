@@ -46,7 +46,7 @@ public class TestFieldInvertState : LuceneTestCase
             return 1;
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }

@@ -1,7 +1,8 @@
 using static Lucene.Search.DocIdSetIterator;
+using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
-using Lucene.Codecs.Perfield;
 using Lucene.Index;
+using Lucene.Internal.Hppc;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -33,12 +34,12 @@ public class HnswUtil
     }
 
     /*
-     For each level, check rooted components from previous level nodes, which are entry
-     points with the goal that each node should be reachable from *some* entry point.  For each entry
-     point, compute a spanning tree, recording the nodes in a single shared bitset.
-     
-     Also record a bitset marking nodes that are not full to be used when reconnecting in order to
-     limit the search to include non-full nodes only.
+     * For each level, check rooted components from previous level nodes, which are entry
+     * points with the goal that each node should be reachable from *some* entry point.  For each entry
+     * point, compute a spanning tree, recording the nodes in a single shared bitset.
+     *
+     * Also record a bitset marking nodes that are not full to be used when reconnecting in order to
+     * limit the search to include non-full nodes only.
      */
     /// <summary>
     /// Returns true if every node on every level is reachable from node 0.
@@ -94,7 +95,7 @@ public class HnswUtil
         // System.out.println("components level=" + level);
         if (level == hnsw.NumLevels() - 1)
         {
-            entryPoints = new HnswGraph.ArrayNodesIterator(new int[] { hnsw.EntryNode() }, 1);
+            entryPoints = new HnswGraph.ArrayNodesIterator(new int[] { hnsw.EntryNode() });
         }
         else
         {
@@ -118,10 +119,14 @@ public class HnswUtil
             entryPoint = connectedNodes.NextSetBit(0);
         }
 
-        components.Add(new Component(entryPoint, total));
+        if (total > 0)
+        {
+            components.Add(new Component(entryPoint, total));
+        }
+
         if (level == 0)
         {
-            int nextClear = NextClearBit(connectedNodes, 0);
+            int nextClear = connectedNodes.NextClearBit(0);
             while (nextClear != NO_MORE_DOCS)
             {
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
@@ -129,7 +134,7 @@ public class HnswUtil
                     Debug.Fail("component.Count>0");
                 components.Add(component);
                 total += component.Count();
-                nextClear = NextClearBit(connectedNodes, component.Start());
+                nextClear = connectedNodes.NextClearBit(component.Start());
             }
         }
         else
@@ -144,6 +149,8 @@ public class HnswUtil
                 }
 
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
+                if (!(component.Start() == nextClear))
+                    Debug.Fail("component.Start()==nextClear");
                 if (!(component.Count() > 0))
                     Debug.Fail("component.Count>0");
                 components.Add(component);
@@ -172,6 +179,12 @@ public class HnswUtil
     {
         // Start at entry point and search all nodes on this level
         // System.out.println("markRooted level=" + level + " entryPoint=" + entryPoint);
+        if (connectedNodes[entryPoint])
+        {
+            return new Component(entryPoint, 0);
+        }
+
+        IntHashSet nodesInStack = new IntHashSet();
         Deque<int> stack = new ArrayDeque();
         stack.Push(entryPoint);
         int count = 0;
@@ -191,7 +204,11 @@ public class HnswUtil
             while ((friendOrd = hnswGraph.NextNeighbor()) != NO_MORE_DOCS)
             {
                 ++friendCount;
-                stack.Push(friendOrd);
+                if (connectedNodes[friendOrd] == false && nodesInStack.Contains(friendOrd) == false)
+                {
+                    stack.Push(friendOrd);
+                    nodesInStack.Add(friendOrd);
+                }
             }
 
             if (friendCount < maxConn && notFullyConnected != null)
@@ -201,43 +218,6 @@ public class HnswUtil
         }
 
         return new Component(entryPoint, count);
-    }
-
-    private static int NextClearBit(FixedBitSet bits, int index)
-    {
-        // Does not depend on the ghost bits being clear!
-        long[] barray = bits.GetBits();
-        if (!(index >= 0 && index < bits.Length()))
-            Debug.Fail("index=" + index + ", numBits=" + bits.Length());
-        int i = index >> 6;
-        // skip all the bits to the right of index
-        long word = ~(barray[i] >> index);
-        int next = NO_MORE_DOCS;
-        if (word != 0)
-        {
-            next = index + Long.NumberOfTrailingZeros(word);
-        }
-        else
-        {
-            while (++i < barray.Length)
-            {
-                word = ~barray[i];
-                if (word != 0)
-                {
-                    next = (i << 6) + Long.NumberOfTrailingZeros(word);
-                    break;
-                }
-            }
-        }
-
-        if (next >= bits.Length())
-        {
-            return NO_MORE_DOCS;
-        }
-        else
-        {
-            return next;
-        }
     }
 
     /// <summary>
@@ -252,10 +232,18 @@ public class HnswUtil
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             CodecReader codecReader = (CodecReader)(FilterLeafReader.Unwrap(ctx.Reader()));
-            HnswGraph graph = ((HnswGraphProvider)(((PerFieldKnnVectorsFormat.FieldsReader)(codecReader.GetVectorReader())).GetFieldReader(vectorField))).GetGraph(vectorField);
-            if (IsRooted(graph) == false)
+            KnnVectorsReader vectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(vectorField);
+            if (vectorsReader is HnswGraphProvider hgp)
             {
-                return false;
+                HnswGraph graph = hgp.GetGraph(vectorField);
+                if (IsRooted(graph) == false)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                throw new ArgumentException("not a graph: " + vectorsReader);
             }
         }
 

@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Store;
+using Lucene.Util;
 using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
@@ -27,7 +28,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 {
     internal readonly int vectorByteSize;
     internal readonly MemorySegmentAccessInput input;
-    internal readonly MemorySegment query;
+    internal readonly byte[] query;
     internal byte[] scratch;
     /// <summary>
     /// Return an optional whose value, if present, is the scorer. Otherwise, an empty optional is
@@ -56,7 +57,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
     {
         this.input = input;
         this.vectorByteSize = values.GetVectorByteLength();
-        this.query = MemorySegment.OfArray(queryVector);
+        this.query = queryVector;
     }
 
     internal MemorySegment GetSegment(int ord)
@@ -103,7 +104,16 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            float raw = PanamaVectorUtilSupport.Cosine(query, GetSegment(node));
+            float raw;
+            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            {
+                raw = NativeVectorUtilSupport.Cosine(query, GetSegment(node));
+            }
+            else
+            {
+                raw = PanamaVectorUtilSupport.Cosine(query, GetSegment(node));
+            }
+
             return (1 + raw) / 2;
         }
     }
@@ -118,8 +128,17 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
         {
             CheckOrdinal(node);
             // divide by 2 * 2^14 (maximum absolute value of product of 2 signed bytes) * len
-            float raw = PanamaVectorUtilSupport.DotProduct(query, GetSegment(node));
-            return 0.5F + raw / (float)((query.ByteSize() * (1 << 15)));
+            float raw;
+            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            {
+                raw = NativeVectorUtilSupport.DotProduct(query, GetSegment(node));
+            }
+            else
+            {
+                raw = PanamaVectorUtilSupport.DotProduct(query, GetSegment(node));
+            }
+
+            return 0.5F + raw / (float)((query.Length * (1 << 15)));
         }
     }
 
@@ -132,7 +151,16 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            float raw = PanamaVectorUtilSupport.SquareDistance(query, GetSegment(node));
+            float raw;
+            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            {
+                raw = NativeVectorUtilSupport.SquareDistance(query, GetSegment(node));
+            }
+            else
+            {
+                raw = PanamaVectorUtilSupport.SquareDistance(query, GetSegment(node));
+            }
+
             return 1 / (1F + raw);
         }
     }
@@ -146,7 +174,16 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            float raw = PanamaVectorUtilSupport.DotProduct(query, GetSegment(node));
+            float raw;
+            if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+            {
+                raw = NativeVectorUtilSupport.DotProduct(query, GetSegment(node));
+            }
+            else
+            {
+                raw = PanamaVectorUtilSupport.DotProduct(query, GetSegment(node));
+            }
+
             if (raw < 0)
             {
                 return 1 / (1 + -1 * raw);

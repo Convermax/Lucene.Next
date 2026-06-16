@@ -1,11 +1,13 @@
 using Lucene.Document;
 using static Lucene.Document.Field;
 using Lucene.Index;
+using static Lucene.Search.IndexSearcher;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -129,22 +131,37 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         for (int i = 0; i < iters; ++i)
         {
             CreateRandomIndex(false);
-            int maxSegmentSize = 0;
-            foreach (LeafReaderContext ctx in reader.Leaves())
-            {
-                maxSegmentSize = Math.Max(ctx.Reader().NumDocs(), maxSegmentSize);
-            }
-
             for (int j = 0; j < iters; ++j)
             {
                 IndexSearcher searcher = NewSearcher(reader);
+                int maxSliceSize = 0;
+                foreach (LeafSlice slice in searcher.GetSlices())
+                {
+                    // number of live docs in the slice
+                    int numDocs = 0;
+                    foreach (LeafReaderContextPartition partition in slice.partitions)
+                    {
+                        Bits liveDocs = partition.ctx.Reader().GetLiveDocs();
+                        int maxDoc = Math.Min(partition.maxDocId, partition.ctx.Reader().MaxDoc());
+                        for (int doc = partition.minDocId; doc < maxDoc; ++doc)
+                        {
+                            if (liveDocs == null || liveDocs[doc])
+                            {
+                                numDocs++;
+                            }
+                        }
+                    }
+
+                    maxSliceSize = Math.Max(maxSliceSize, numDocs);
+                }
+
                 int numHits = TestUtil.NextInt(Random(), 1, numDocs);
                 FieldDoc after;
                 if (paging)
                 {
                     if (!(searcher.GetIndexReader().NumDocs() > 0))
                         Debug.Fail("searcher.GetIndexReader().NumDocs()>0");
-                    TopFieldDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+                    TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
                     after = (FieldDoc)(td.scoreDocs[td.scoreDocs.Length - 1]);
                 }
                 else
@@ -161,13 +178,13 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
                 }
                 else
                 {
-                    query = new MatchAllDocsQuery();
+                    query = MatchAllDocsQuery.INSTANCE;
                 }
 
                 TopDocs td1 = searcher.Search(query, manager1);
                 TopDocs td2 = searcher.Search(query, manager2);
                 AssertNotEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td1.totalHits.Relation());
-                if (paging == false && maxSegmentSize > numHits && query is MatchAllDocsQuery)
+                if (paging == false && maxSliceSize > numHits && query is MatchAllDocsQuery)
                 {
                     // Make sure that we sometimes early terminate
                     AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td2.totalHits.Relation());

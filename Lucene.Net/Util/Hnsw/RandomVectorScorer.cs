@@ -31,6 +31,27 @@ public interface RandomVectorScorer
     /// <returns>the computed score</returns>
     float Score(int node);
     /// <summary>
+    /// Score a list of numNodes and store the results in the scores array.
+    /// 
+    /// <p>This may be more efficient than calling {@link #score(int)} for each node.
+    /// </summary>
+    /// <param name = "nodes">array of nodes to score.</param>
+    /// <param name = "scores">output array of scores corresponding to each node.</param>
+    /// <param name = "numNodes">number of nodes to score. Must not exceed length of nodes or scores arrays.</param>
+    /// <returns>the maximum scored value of any node, or Float.NEGATIVE_INFINITY if numNodes == 0.</returns>
+    float BulkScore(int[] nodes, float[] scores, int numNodes)
+    {
+        float max = Float.NEGATIVE_INFINITY;
+        for (int i = 0; i < numNodes; i++)
+        {
+            scores[i] = Score(nodes[i]);
+            max = Math.Max(max, scores[i]);
+        }
+
+        return max;
+    }
+
+    /// <summary>
     /// </summary>
     /// <returns>the maximum possible ordinal for this scorer</returns>
     int MaxOrd();
@@ -57,7 +78,7 @@ public interface RandomVectorScorer
     /// <summary>
     /// Creates a default scorer for random access vectors.
     /// </summary>
-    internal abstract class AbstractRandomVectorScorer : RandomVectorScorer
+    internal abstract class AbstractRandomVectorScorer : RandomVectorScorer, HasKnnVectorValues
     {
         private readonly KnnVectorValues values;
         /// <summary>
@@ -82,6 +103,11 @@ public interface RandomVectorScorer
         public virtual Bits GetAcceptOrds(Bits acceptDocs)
         {
             return values.GetAcceptOrds(acceptDocs);
+        }
+
+        public virtual KnnVectorValues Values()
+        {
+            return values;
         }
 
         public abstract float Score(int node);

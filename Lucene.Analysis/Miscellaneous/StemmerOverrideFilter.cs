@@ -98,7 +98,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// Creates a new {@link StemmerOverrideMap}
         /// </summary>
         /// <param name = "fst">the fst to lookup the overrides</param>
-        /// <param name = "ignoreCase">if the keys case should be ingored</param>
+        /// <param name = "ignoreCase">if the keys case should be ignored</param>
         public StemmerOverrideMap(FST<BytesRef> fst, bool ignoreCase)
         {
             this.fst = fst;

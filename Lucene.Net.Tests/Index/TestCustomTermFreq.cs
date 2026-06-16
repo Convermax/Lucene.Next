@@ -69,26 +69,70 @@ public class TestCustomTermFreq : LuceneTestCase
 
     public virtual void TestSingletonTermsOneDoc()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            FieldType fieldType = GetTermDocFieldType();
+            Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 42, 128 }), fieldType);
+            doc.Add(field);
+            w.AddDocument(doc);
+            using (IndexReader r = DirectoryReader.Open(w))
+            {
+                PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
+                AssertNotNull(postings);
+                AssertEquals(0, postings.NextDoc());
+                AssertEquals(128, postings.Freq());
+                AssertEquals(NO_MORE_DOCS, postings.NextDoc());
+                postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
+                AssertNotNull(postings);
+                AssertEquals(0, postings.NextDoc());
+                AssertEquals(42, postings.Freq());
+                AssertEquals(NO_MORE_DOCS, postings.NextDoc());
+            }
+        }
+    }
+
+    public virtual void TestRepeatedTerms()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            FieldType fieldType = GetTermDocFieldType();
+            Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "foo" }, new int[] { 42, 128 }), fieldType);
+            doc.Add(field);
+            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            AssertEquals("Document update skipped due to duplicate termdoc term", e.GetMessage());
+            TermsHashPerField.DuplicateTermException dte = (TermsHashPerField.DuplicateTermException)(e.GetCause());
+            AssertEquals("field 'field' has duplicate term 'foo'", dte.GetMessage());
+            // ensure IndexWriter remains open and doc was skipped
+            field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo" }, new int[] { 42 }), fieldType);
+            Lucene.Document.Document okDoc = new Lucene.Document.Document();
+            okDoc.Add(field);
+            w.AddDocument(okDoc);
+            using (IndexReader r = DirectoryReader.Open(w))
+            {
+                AssertEquals(1, r.NumDocs());
+            }
+        }
+    }
+
+    private static FieldType GetTermDocFieldType()
+    {
+        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
+        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+        return fieldType;
+    }
+
+    private static FieldType GetLegacyFieldType()
+    {
+        // It is possible to store custom term frequencies in fields that are *not* labeled as term-doc
+        // fields. These will sum term frequencies rather than counts and have more places where they
+        // may overflow these aggregates.
         FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
         fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 42, 128 }), fieldType);
-        doc.Add(field);
-        w.AddDocument(doc);
-        IndexReader r = DirectoryReader.Open(w);
-        PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
-        AssertNotNull(postings);
-        AssertEquals(0, postings.NextDoc());
-        AssertEquals(128, postings.Freq());
-        AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-        postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
-        AssertNotNull(postings);
-        AssertEquals(0, postings.NextDoc());
-        AssertEquals(42, postings.Freq());
-        AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-        IOUtils.Dispose(r, w, dir);
+        return fieldType;
     }
 
     public virtual void TestSingletonTermsTwoDocs()
@@ -96,8 +140,7 @@ public class TestCustomTermFreq : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType fieldType = GetTermDocFieldType();
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 42, 128 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
@@ -125,26 +168,29 @@ public class TestCustomTermFreq : LuceneTestCase
 
     public virtual void TestRepeatTermsOneDoc()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
-        doc.Add(field);
-        w.AddDocument(doc);
-        IndexReader r = DirectoryReader.Open(w);
-        PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
-        AssertNotNull(postings);
-        AssertEquals(0, postings.NextDoc());
-        AssertEquals(228, postings.Freq());
-        AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-        postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
-        AssertNotNull(postings);
-        AssertEquals(0, postings.NextDoc());
-        AssertEquals(59, postings.Freq());
-        AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-        IOUtils.Dispose(r, w, dir);
+        // With legacy field type, we sum the individual term freqs
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            FieldType fieldType = GetLegacyFieldType();
+            Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
+            doc.Add(field);
+            w.AddDocument(doc);
+            using (IndexReader r = DirectoryReader.Open(w))
+            {
+                PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
+                AssertNotNull(postings);
+                AssertEquals(0, postings.NextDoc());
+                AssertEquals(228, postings.Freq());
+                AssertEquals(NO_MORE_DOCS, postings.NextDoc());
+                postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
+                AssertNotNull(postings);
+                AssertEquals(0, postings.NextDoc());
+                AssertEquals(59, postings.Freq());
+                AssertEquals(NO_MORE_DOCS, postings.NextDoc());
+            }
+        }
     }
 
     public virtual void TestRepeatTermsTwoDocs()
@@ -152,13 +198,11 @@ public class TestCustomTermFreq : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType fieldType = GetLegacyFieldType();
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 50, 60, 70, 80 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
@@ -185,13 +229,11 @@ public class TestCustomTermFreq : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
+        FieldType fieldType = GetLegacyFieldType();
+        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar", "baz" }, new int[] { 42, 128, 17, 100, 99 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 50, 60, 70, 80 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
@@ -202,6 +244,31 @@ public class TestCustomTermFreq : LuceneTestCase
         AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
         AssertEquals(368, termsEnum.TotalTermFreq());
         IOUtils.Dispose(r, w, dir);
+    }
+
+    public virtual void TestTotalTermFreqTermDoc()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            FieldType fieldType = GetTermDocFieldType();
+            Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 42, 128 }), fieldType);
+            doc.Add(field);
+            w.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 50, 60 }), fieldType);
+            doc.Add(field);
+            w.AddDocument(doc);
+            using (IndexReader r = DirectoryReader.Open(w))
+            {
+                Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+                AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
+                AssertEquals(92, termsEnum.TotalTermFreq());
+                AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
+                AssertEquals(188, termsEnum.TotalTermFreq());
+            }
+        }
     }
 
     // you can't index proximity with custom term freqs:
@@ -261,13 +328,46 @@ public class TestCustomTermFreq : LuceneTestCase
         IOUtils.Dispose(r, w, dir);
     }
 
+    public virtual void TestNoOverflowInt()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
+        {
+            // Using the termdoc field type enables us to store large term frequencies that would
+            // otherwise overflow totalTermFreq
+            FieldType fieldType = GetTermDocFieldType();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
+            Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 3, int.MaxValue }), fieldType);
+            doc2.Add(field);
+            w.AddDocument(doc2);
+            using (IndexReader r = DirectoryReader.Open(w))
+            {
+                AssertEquals(1, r.NumDocs());
+                Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+                AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
+                AssertEquals(3, termsEnum.TotalTermFreq());
+                PostingsEnum postings = termsEnum.Postings(null);
+                AssertNotNull(postings);
+                AssertEquals(0, postings.NextDoc());
+                AssertEquals(3, postings.Freq());
+                AssertEquals(NO_MORE_DOCS, postings.NextDoc());
+                AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
+                AssertEquals(int.MaxValue, termsEnum.TotalTermFreq());
+                postings = termsEnum.Postings(null);
+                AssertNotNull(postings);
+                AssertEquals(0, postings.NextDoc());
+                AssertEquals(int.MaxValue, postings.Freq());
+                AssertEquals(NO_MORE_DOCS, postings.NextDoc());
+            }
+        }
+    }
+
     public virtual void TestInvalidTermVectorPositions()
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType fieldType = GetTermDocFieldType();
         fieldType.SetStoreTermVectors(true);
         fieldType.SetStoreTermVectorPositions(true);
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
@@ -285,8 +385,7 @@ public class TestCustomTermFreq : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType fieldType = GetTermDocFieldType();
         fieldType.SetStoreTermVectors(true);
         fieldType.SetStoreTermVectorOffsets(true);
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
@@ -304,49 +403,48 @@ public class TestCustomTermFreq : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FieldType fieldType = GetTermDocFieldType();
         fieldType.SetStoreTermVectors(true);
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
+        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 42, 128 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 50, 60, 70, 80 }), fieldType);
+        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+        field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 50, 60 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
         Fields fields = r.TermVectors()[0];
         Lucene.Index.TermsEnum termsEnum = fields.Terms("field").GetEnumerator();
         AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
-        AssertEquals(228, termsEnum.TotalTermFreq());
+        AssertEquals(128, termsEnum.TotalTermFreq());
         PostingsEnum postings = termsEnum.Postings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(228, postings.Freq());
+        AssertEquals(128, postings.Freq());
         AssertEquals(NO_MORE_DOCS, postings.NextDoc());
         AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
-        AssertEquals(59, termsEnum.TotalTermFreq());
+        AssertEquals(42, termsEnum.TotalTermFreq());
         postings = termsEnum.Postings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(59, postings.Freq());
+        AssertEquals(42, postings.Freq());
         AssertEquals(NO_MORE_DOCS, postings.NextDoc());
         fields = r.TermVectors()[1];
         termsEnum = fields.Terms("field").GetEnumerator();
         AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
-        AssertEquals(140, termsEnum.TotalTermFreq());
+        AssertEquals(60, termsEnum.TotalTermFreq());
         postings = termsEnum.Postings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(140, postings.Freq());
+        AssertEquals(60, postings.Freq());
         AssertEquals(NO_MORE_DOCS, postings.NextDoc());
         AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
-        AssertEquals(120, termsEnum.TotalTermFreq());
+        AssertEquals(50, termsEnum.TotalTermFreq());
         postings = termsEnum.Postings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(120, postings.Freq());
+        AssertEquals(50, postings.Freq());
         AssertEquals(NO_MORE_DOCS, postings.NextDoc());
         IOUtils.Dispose(r, w, dir);
     }
@@ -368,7 +466,7 @@ public class TestCustomTermFreq : LuceneTestCase
             return 1;
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -381,16 +479,15 @@ public class TestCustomTermFreq : LuceneTestCase
         iwc.SetSimilarity(NeverForgetsSimilarity.INSTANCE);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
-        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
+        FieldType fieldType = GetTermDocFieldType();
+        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 42, 128 }), fieldType);
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.INSTANCE.lastState;
-        AssertEquals(228, fis.GetMaxTermFrequency());
+        AssertEquals(128, fis.GetMaxTermFrequency());
         AssertEquals(2, fis.GetUniqueTermCount());
         AssertEquals(0, fis.GetNumOverlap());
-        AssertEquals(287, fis.GetLength());
+        AssertEquals(2, fis.GetLength());
         IOUtils.Dispose(w, dir);
     }
 }

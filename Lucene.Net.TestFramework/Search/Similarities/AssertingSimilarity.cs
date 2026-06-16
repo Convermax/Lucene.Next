@@ -60,22 +60,22 @@ public class AssertingSimilarity : Similarity
         return norm;
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         if (!(boost >= 0))
             Debug.Fail("boost>=0");
-        if (!(collectionStats != null))
-            Debug.Fail("collectionStats!=null");
+        if (!(fieldStats != null))
+            Debug.Fail("fieldStats!=null");
         if (!(termStats.Length > 0))
             Debug.Fail("termStats.length>0");
-        foreach (TermStatistics term in termStats)
+        foreach (TermStats term in termStats)
         {
             if (!(term != null))
                 Debug.Fail("term!=null");
         }
 
         // TODO: check that TermStats is in bounds with respect to collection? e.g. docFreq <= maxDoc
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = @delegate.Scorer(boost, collectionStats, termStats);
+        Lucene.Search.Similarities.Similarity.SimScorer scorer = @delegate.Scorer(boost, fieldStats, termStats);
         if (!(scorer != null))
             Debug.Fail("scorer!=null");
         return new AssertingSimScorer(scorer, boost);
@@ -126,6 +126,42 @@ public class AssertingSimilarity : Similarity
             if (!(explanation.GetValue().FloatValue() == @delegate.Score(freq.GetValue().FloatValue(), norm)))
                 Debug.Fail("explanation.GetValue().FloatValue()==@delegate.Score(freq.GetValue().FloatValue(),norm)");
             return explanation;
+        }
+
+        public override BulkSimScorer AsBulkSimScorer()
+        {
+            BulkSimScorer bulkScorer = @delegate.AsBulkSimScorer();
+            return new AnonymousBulkSimScorer(bulkScorer);
+        }
+
+        private sealed class AnonymousBulkSimScorer : BulkSimScorer
+        {
+            public void Score(int size, float[] freqs, long[] norms, float[] scores)
+            {
+                for (int i = 0; i < size; ++i)
+                {
+                    if (!(freqs[i] > 0))
+                        Debug.Fail("freqs[i]>0");
+                    if (!(norms[i] != 0))
+                        Debug.Fail("norms[i]!=0");
+                }
+
+                bulkScorer.Score(size, freqs, norms, scores);
+                for (int i = 0; i < size; ++i)
+                {
+                    float score = scores[i];
+                    if (!(Float.IsFinite(score)))
+                        Debug.Fail("Float.IsFinite(score)");
+                    if (!(score >= 0))
+                        Debug.Fail("score>=0");
+                }
+            }
+
+            private readonly BulkSimScorer bulkScorer;
+            public AnonymousBulkSimScorer(BulkSimScorer bulkScorer)
+            {
+                this.bulkScorer = bulkScorer;
+            }
         }
     }
 

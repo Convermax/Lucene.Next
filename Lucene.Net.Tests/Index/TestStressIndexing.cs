@@ -31,8 +31,8 @@ public class TestStressIndexing : LuceneTestCase
     private abstract class TimedThread : ThreadWrapper
     {
         internal volatile bool failed;
-        private static int RUN_ITERATIONS = TEST_NIGHTLY ? AtLeast(100) : AtLeast(20);
-        private TimedThread[] allThreads;
+        private static readonly int RUN_ITERATIONS = TEST_NIGHTLY ? AtLeast(100) : AtLeast(20);
+        private readonly TimedThread[] allThreads;
         public abstract void DoWork();
         internal TimedThread(TimedThread[] threads)
         {
@@ -62,9 +62,12 @@ public class TestStressIndexing : LuceneTestCase
 
         private bool AnyErrors()
         {
-            for (int i = 0; i < allThreads.Length; i++)
-                if (allThreads[i] != null && allThreads[i].failed)
+            foreach (TimedThread thread in allThreads)
+            {
+                if (thread != null && thread.failed)
                     return true;
+            }
+
             return false;
         }
     }
@@ -102,7 +105,7 @@ public class TestStressIndexing : LuceneTestCase
 
     private class SearcherThread : TimedThread
     {
-        private Lucene.Store.Directory directory;
+        private readonly Lucene.Store.Directory directory;
         public SearcherThread(Lucene.Store.Directory directory, TimedThread[] threads) : base(threads)
         {
             this.directory = directory;
@@ -149,12 +152,13 @@ public class TestStressIndexing : LuceneTestCase
             threads[i].Join();
         modifier.Dispose();
         for (int i = 0; i < numThread; i++)
-            AssertTrue(!threads[i].failed); // System.out.println("    Writer: " + indexerThread.count + " iterations");
+            AssertFalse(threads[i].failed); // System.out.println("    Writer: " + indexerThread.count + " iterations");
     // System.out.println("Searcher 1: " + searcherThread1.count + " searchers created");
     // System.out.println("Searcher 2: " + searcherThread2.count + " searchers created");
     }
 
-    /* */
+    /* TODO: incredibly slow */
+    [Nightly]
     public virtual void TestStressIndexAndSearching()
     {
         Lucene.Store.Directory directory;

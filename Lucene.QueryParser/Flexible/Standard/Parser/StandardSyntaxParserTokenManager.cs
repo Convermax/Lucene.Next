@@ -23,14 +23,10 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Standard.Parser;
 public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
 {
-    /// <summary>
-    /// Debug output.
-    /// </summary>
-     // (debugStream omitted).
-    /// <summary>
-    /// Set debug output.
-    /// </summary>
-     // (setDebugStream omitted).
+    // Debug output.
+    // (debugStream omitted).
+    // Set debug output.
+    // (setDebugStream omitted).
     private int JjStopStringLiteralDfa_2(int pos, long active0)
     {
         switch (pos)
@@ -2678,6 +2674,9 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
         SwitchTo(lexState);
     }
 
+    /// <summary>
+    /// Reinitialise parser.
+    /// </summary>
     public virtual void ReInit(CharStream stream)
     {
         jjmatchedPos = jjnewStateCnt = 0;

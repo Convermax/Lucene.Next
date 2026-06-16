@@ -58,6 +58,6 @@ public abstract class CharFilter : System.IO.TextReader
     public int CorrectOffset(int currentOff)
     {
         int corrected = Correct(currentOff);
-        return (input is CharFilter) ? ((CharFilter)(input)).CorrectOffset(corrected) : corrected;
+        return (input is CharFilter charFilter) ? charFilter.CorrectOffset(corrected) : corrected;
     }
 }

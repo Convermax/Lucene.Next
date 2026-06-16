@@ -395,11 +395,23 @@ public class Dictionary
             }
             else if ("REP".Equals(firstWord))
             {
-                int count = ParseNum(reader, line);
-                for (int i = 0; i < count; i++)
+                if (TolerateRepRuleCountMismatches())
                 {
-                    string[] parts = SplitBySpace(reader, reader.ReadLine(), 3, int.MaxValue);
-                    repTable.Add(new RepEntry(parts[1], parts[2]));
+                    string[] parts = SplitBySpace(reader, line, 2, int.MaxValue);
+                    // ignore REP N, as actual N may be incorrect
+                    if (parts.Length >= 3)
+                    {
+                        repTable.Add(new RepEntry(parts[1], parts[2]));
+                    }
+                }
+                else
+                {
+                    int count = ParseNum(reader, line);
+                    for (int i = 0; i < count; i++)
+                    {
+                        string[] parts = SplitBySpace(reader, reader.ReadLine(), 3, int.MaxValue);
+                        repTable.Add(new RepEntry(parts[1], parts[2]));
+                    }
                 }
             }
             else if ("MAP".Equals(firstWord))
@@ -835,7 +847,7 @@ public class Dictionary
         {
             numLines = int.Parse(args[3]);
         }
-        catch (NumberFormatException e)
+        catch (NumberFormatException _)
         {
             if (TolerateAffixRuleCountMismatches())
             {
@@ -848,9 +860,21 @@ public class Dictionary
         affixData = ArrayUtil.Grow(affixData, currentAffix * 4 + numLines * 4);
         for (int i = 0; i < numLines; i++)
         {
+            if (TolerateAffixRuleCountMismatches())
+            {
+                // push back line if counts are wrong, with a limit: forgiveness is finite.
+                reader.Mark(256);
+            }
+
             string line = reader.ReadLine();
             if (line == null)
             {
+                if (TolerateAffixRuleCountMismatches())
+                {
+                    // can happen due to rule count mismatches, EOF
+                    return;
+                }
+
                 throw new ParseException("Premature end of rules for " + header, reader.GetLineNumber());
             }
 
@@ -858,6 +882,13 @@ public class Dictionary
             string[] ruleArgs = SplitBySpace(reader, line, 4, int.MaxValue);
             if (!ruleArgs[1].Equals(args[1]))
             {
+                if (TolerateAffixRuleCountMismatches())
+                {
+                    // can happen due to count mismatch: push back what we found
+                    reader.Reset();
+                    return;
+                }
+
                 throw new ParseException("Affix rule mismatch. Header: " + header + "; rule: " + line, reader.GetLineNumber());
             }
 
@@ -950,7 +981,7 @@ public class Dictionary
                 affixArg = new StringBuilder(affixArg).Reverse().ToString();
             }
 
-            affixes.ComputeIfAbsent(affixArg, ((__) => new IntArrayList())).Add(currentAffix);
+            affixes.ComputeIfAbsent(affixArg, ((_) => new IntArrayList())).Add(currentAffix);
             currentAffix++;
         }
     }
@@ -1401,6 +1432,15 @@ public class Dictionary
     }
 
     /// <summary>
+    /// Whether incorrect REP rule counts will be silently ignored. False by default: a {@link
+    /// ParseException} will happen.
+    /// </summary>
+    protected virtual bool TolerateRepRuleCountMismatches()
+    {
+        return false;
+    }
+
+    /// <summary>
     /// Whether duplicate ICONV/OCONV lines should be silently ignored. False by default: an {@link
     /// IllegalStateException} will happen.
     /// </summary>
@@ -1575,7 +1615,7 @@ public class Dictionary
                 int alias = int.Parse(morphData.Trim());
                 morphData = morphAliases[alias - 1];
             }
-            catch (NumberFormatException ignored)
+            catch (NumberFormatException _)
             {
             }
         }
@@ -1931,7 +1971,7 @@ public class Dictionary
         System.IO.DirectoryInfo tmpPath = Paths[tmpDir];
         if (!Files.IsWritable(tmpPath))
         {
-            throw new System.IO.IOException("Temporary path not present or writeable?: " + tmpPath.ToAbsolutePath());
+            throw new System.IO.IOException("Temporary path not present or writable?: " + tmpPath.ToAbsolutePath());
         }
 
         return tmpPath;
@@ -1947,9 +1987,9 @@ public class Dictionary
         internal readonly string[] starting, ending, middle;
         internal Breaks(Collection<string> starting, Collection<string> ending, Collection<string> middle)
         {
-            this.starting = starting.ToArray(new string[0]);
-            this.ending = ending.ToArray(new string[0]);
-            this.middle = middle.ToArray(new string[0]);
+            this.starting = starting.ToArray<String[]>();
+            this.ending = ending.ToArray<String[]>();
+            this.middle = middle.ToArray<String[]>();
         }
 
         internal virtual bool IsNotEmpty()

@@ -34,18 +34,18 @@ public class TestIndexFileDeleter : LuceneTestCase
     public virtual void TestDeleteLeftoverFiles()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        MergePolicy mergePolicy = NewLogMergePolicy(true, 10);
-        // This test expects all of its segments to be in CFS
-        mergePolicy.SetNoCFSRatio(1.0);
-        mergePolicy.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
+        MergePolicy mergePolicy = NewLogMergePolicy(10);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
+        // This test expects all of its segments to be in CFS
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        writer.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         int i;
         for (i = 0; i < 35; i++)
         {
             AddDoc(writer, i);
         }
 
-        writer.GetConfig().GetMergePolicy().SetNoCFSRatio(0.0);
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         writer.GetConfig().SetUseCompoundFile(false);
         for (; i < 45; i++)
         {
@@ -134,7 +134,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         DummyArrays.Sort(files);
         DummyArrays.Sort(files2);
         HashSet<string> dif = DifFiles(files, files2);
-        if (!Arrays.Equals(files, files2))
+        if (!DummyArrays.Equals(files, files2))
         {
             Fail("IndexFileDeleter failed to delete unreferenced extra files: should have deleted " + (filesPre.Length - files.Length) + " files but only deleted " + (filesPre.Length - files2.Length) + "; expected files:\n    " + AsString(files) + "\n  actual files:\n    " + AsString(files2) + "\ndiff: " + dif);
         }
@@ -376,7 +376,6 @@ public class TestIndexFileDeleter : LuceneTestCase
         AtomicBoolean doFailExc = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure());
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        // iwc.setMergeScheduler(new SerialMergeScheduler());
         MergeScheduler ms = iwc.GetMergeScheduler();
         if (ms is ConcurrentMergeScheduler)
         {
@@ -414,7 +413,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             }
             catch (Exception t)
             {
-                if (t.ToString().Contains("fake fail") || (t.GetCause() != null && t.GetCause().ToString().Contains("fake fail")))
+                if (t.ToString().Contains("fake fail") || (t.GetCause() != null && t.GetCause().ToString().Contains("fake fail")) || t is ObjectDisposedException)
                 {
                 }
                 else

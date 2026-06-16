@@ -1,6 +1,7 @@
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Knn;
+using static Lucene.Search.Knn.KnnSearchStrategy;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -29,28 +30,37 @@ public class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
     private readonly float[] target;
     /// <summary>
     /// Search for all (approximate) float vectors above a similarity threshold using {@link
-    /// VectorSimilarityCollector}. If a filter is applied, it traverses as many nodes as the cost of
-    /// the filter, and then falls back to exact search if results are incomplete.
+    /// VectorSimilarityCollector}, with a caller-supplied {@link KnnSearchStrategy}. If a filter is
+    /// applied, it traverses as many nodes as the cost of the filter, and then falls back to exact
+    /// search if results are incomplete.
     /// </summary>
     /// <param name = "field">a field that has been indexed as a {@link KnnFloatVectorField}.</param>
     /// <param name = "target">the target of the search.</param>
-    /// <param name = "traversalSimilarity">(lower) similarity score for graph traversal.</param>
-    /// <param name = "resultSimilarity">(higher) similarity score for result collection.</param>
+    /// <param name = "resultSimilarity">similarity score for result collection.</param>
+    /// <param name = "decay">decay factor for graph traversal buffer.</param>
     /// <param name = "filter">a filter applied before the vector search.</param>
-    public FloatVectorSimilarityQuery(string field, float[] target, float traversalSimilarity, float resultSimilarity, Query filter) : base(field, traversalSimilarity, resultSimilarity, filter)
+    /// <param name = "searchStrategy">the {@link KnnSearchStrategy} to use during graph search. If {@code
+    ///     null}, this query's own default is used: an {@link Hnsw} with {@code
+    ///     filteredSearchThreshold == 0}, which preserves this query's filter handling. Note this
+    ///     differs from {@link Hnsw#DEFAULT}, which uses a threshold of 60. The underlying format may
+    ///     not support all strategies and is free to ignore the requested strategy.</param>
+    public FloatVectorSimilarityQuery(string field, float[] target, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy) : base(field, resultSimilarity, decay, filter, searchStrategy)
     {
         this.target = VectorUtil.CheckFinite(Objects.RequireNonNull(target, "target"));
     }
 
     /// <summary>
     /// Search for all (approximate) float vectors above a similarity threshold using {@link
-    /// VectorSimilarityCollector}.
+    /// VectorSimilarityCollector}, with the default {@link KnnSearchStrategy}. If a filter is applied,
+    /// it traverses as many nodes as the cost of the filter, and then falls back to exact search if
+    /// results are incomplete.
     /// </summary>
     /// <param name = "field">a field that has been indexed as a {@link KnnFloatVectorField}.</param>
     /// <param name = "target">the target of the search.</param>
-    /// <param name = "traversalSimilarity">(lower) similarity score for graph traversal.</param>
-    /// <param name = "resultSimilarity">(higher) similarity score for result collection.</param>
-    public FloatVectorSimilarityQuery(string field, float[] target, float traversalSimilarity, float resultSimilarity) : this(field, target, traversalSimilarity, resultSimilarity, null)
+    /// <param name = "resultSimilarity">similarity score for result collection.</param>
+    /// <param name = "decay">decay factor for graph traversal buffer.</param>
+    /// <param name = "filter">a filter applied before the vector search.</param>
+    public FloatVectorSimilarityQuery(string field, float[] target, float resultSimilarity, float decay, Query filter) : this(field, target, resultSimilarity, decay, filter, DEFAULT_STRATEGY)
     {
     }
 
@@ -63,7 +73,7 @@ public class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
     /// <param name = "target">the target of the search.</param>
     /// <param name = "resultSimilarity">similarity score for result collection.</param>
     /// <param name = "filter">a filter applied before the vector search.</param>
-    public FloatVectorSimilarityQuery(string field, float[] target, float resultSimilarity, Query filter) : this(field, target, resultSimilarity, resultSimilarity, filter)
+    public FloatVectorSimilarityQuery(string field, float[] target, float resultSimilarity, Query filter) : this(field, target, resultSimilarity, DEFAULT_DECAY, filter)
     {
     }
 
@@ -74,7 +84,7 @@ public class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
     /// <param name = "field">a field that has been indexed as a {@link KnnFloatVectorField}.</param>
     /// <param name = "target">the target of the search.</param>
     /// <param name = "resultSimilarity">similarity score for result collection.</param>
-    public FloatVectorSimilarityQuery(string field, float[] target, float resultSimilarity) : this(field, target, resultSimilarity, resultSimilarity, null)
+    public FloatVectorSimilarityQuery(string field, float[] target, float resultSimilarity) : this(field, target, resultSimilarity, null)
     {
     }
 
@@ -89,16 +99,16 @@ public class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
         return vectorValues.Scorer(target);
     }
 
-    protected override TopDocs ApproximateSearch(LeafReaderContext context, Bits acceptDocs, int visitLimit, KnnCollectorManager knnCollectorManager)
+    protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitLimit, KnnCollectorManager knnCollectorManager)
     {
-        KnnCollector collector = knnCollectorManager.NewCollector(visitLimit, context);
+        KnnCollector collector = knnCollectorManager.NewCollector(visitLimit, null, context);
         context.Reader().SearchNearestVectors(field, target, collector, acceptDocs);
         return collector.TopDocs();
     }
 
     public override string ToString(string field)
     {
-        return String.Format(Locale.ROOT, "%s[field=%s target=[%f...] traversalSimilarity=%f resultSimilarity=%f filter=%s]", GetType().GetSimpleName(), field, target[0], traversalSimilarity, resultSimilarity, filter);
+        return String.Format(Locale.ROOT, "%s[field=%s target=[%f...] resultSimilarity=%f decay=%f filter=%s]", GetType().GetSimpleName(), field, target[0], resultSimilarity, decay, filter);
     }
 
     public override bool Equals(object o)

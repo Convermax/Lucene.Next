@@ -145,7 +145,7 @@ public class TestByteBlockPool : LuceneTestCase
         {
             byte[] actual = new byte[expected.Length];
             pool.ReadBytes(position, actual, 0, actual.Length);
-            AssertTrue(Arrays.Equals(expected, actual));
+            AssertTrue(DummyArrays.Equals(expected, actual));
             position += expected.Length;
         }
     }
@@ -162,7 +162,7 @@ public class TestByteBlockPool : LuceneTestCase
             {
                 pool.NextBuffer();
             }
-            catch (ArithmeticException ignored)
+            catch (ArithmeticException _)
             {
                 // The offset overflows on the last attempt to call nextBuffer()
                 throwsException = true;

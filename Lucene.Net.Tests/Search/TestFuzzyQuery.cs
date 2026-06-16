@@ -550,7 +550,7 @@ public class TestFuzzyQuery : LuceneTestCase
             IList<TermAndScore>[] expected = new IList[3];
             for (int ed = 0; ed < 3; ed++)
             {
-                expected[ed] = new List<TermAndScore>();
+                expected[ed] = new List();
             }
 
             foreach (string term in terms)
@@ -751,10 +751,10 @@ public class TestFuzzyQuery : LuceneTestCase
 
     private sealed class AnonymousQueryVisitor : QueryVisitor
     {
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunAutomaton> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
         {
             visited.Set(true);
-            ByteRunAutomaton a = automaton.Get();
+            ByteRunnable a = automaton.Get();
             AssertMatches(a, "blob");
             AssertMatches(a, "bolb");
             AssertMatches(a, "blobby");
@@ -762,13 +762,13 @@ public class TestFuzzyQuery : LuceneTestCase
         }
     }
 
-    private static void AssertMatches(ByteRunAutomaton automaton, string text)
+    private static void AssertMatches(ByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
         AssertTrue(automaton.Run(b.bytes, b.offset, b.length));
     }
 
-    private static void AssertNoMatches(ByteRunAutomaton automaton, string text)
+    private static void AssertNoMatches(ByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
         AssertFalse(automaton.Run(b.bytes, b.offset, b.length));

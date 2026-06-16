@@ -23,7 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestSentinelIntSet : LuceneTestCase
 {
-    [Test]
     public virtual void Test()
     {
         SentinelIntSet set = new SentinelIntSet(10, -1);
@@ -46,7 +45,6 @@ public class TestSentinelIntSet : LuceneTestCase
         AssertEquals(24, set.rehashCount);
     }
 
-    [Test]
     public virtual void TestRandom()
     {
         for (int i = 0; i < 10000; i++)
@@ -54,7 +52,7 @@ public class TestSentinelIntSet : LuceneTestCase
             int initSz = Random().NextInt(20);
             int num = Random().NextInt(30);
             int maxVal = (Random().NextBoolean() ? Random().NextInt(50) : Random().NextInt(int.MaxValue)) + 1;
-            HashSet<int> a = CollectionUtil.NewHashSet(initSz);
+            HashSet<int> a = HashSet.NewHashSet(initSz);
             SentinelIntSet b = new SentinelIntSet(initSz, -1);
             for (int j = 0; j < num; j++)
             {

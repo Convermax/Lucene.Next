@@ -23,9 +23,8 @@ namespace Lucene.Queryparser.Surround.Parser;
 public class TokenMgrError : Exception
 {
     /// <summary>
-    /// The version identifier for this Serializable class.
-    /// Increment only if the <i>serialized</i> form of the
-    /// class changes.
+    /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
+    /// form of the class changes.
     /// </summary>
     private static readonly long serialVersionUID = 1L;
     /*
@@ -48,13 +47,12 @@ public class TokenMgrError : Exception
     /// </summary>
     public static readonly int LOOP_DETECTED = 3;
     /// <summary>
-    /// Indicates the reason why the exception is thrown. It will have
-    /// one of the above 4 values.
+    /// Indicates the reason why the exception is thrown. It will have one of the above 4 values.
     /// </summary>
     internal int errorCode;
     /// <summary>
-    /// Replaces unprintable characters by their escaped (or unicode escaped)
-    /// equivalents in the given string
+    /// Replaces unprintable characters by their escaped (or unicode escaped) equivalents in the given
+    /// string
     /// </summary>
     protected static string AddEscapes(string str)
     {
@@ -108,30 +106,26 @@ public class TokenMgrError : Exception
     }
 
     /// <summary>
-    /// Returns a detailed message for the Error when it is thrown by the
-    /// token manager to indicate a lexical error.
-    /// Parameters :
-    ///    EOFSeen     : indicates if EOF caused the lexical error
-    ///    lexState    : lexical state in which this error occurred
-    ///    errorLine   : line number when the error occurred
-    ///    errorColumn : column number when the error occurred
-    ///    errorAfter  : prefix that was seen before this error occurred
-    ///    curchar     : the offending character
-    /// Note: You can customize the lexical error message by modifying this method.
+    /// Returns a detailed message for the Error when it is thrown by the token manager to indicate a
+    /// lexical error. Parameters : EOFSeen : indicates if EOF caused the lexical error lexState :
+    /// lexical state in which this error occurred errorLine : line number when the error occurred
+    /// errorColumn : column number when the error occurred errorAfter : prefix that was seen before
+    /// this error occurred curchar : the offending character Note: You can customize the lexical error
+    /// message by modifying this method.
     /// </summary>
     protected static string LexicalErr(bool EOFSeen, int lexState, int errorLine, int errorColumn, string errorAfter, int curChar)
     {
-        return ("Lexical error at line " + errorLine + ", column " + errorColumn + ".  Encountered: " + (EOFSeen ? "<EOF>" : ("'" + AddEscapes(String.ValueOf(curChar)) + "' (" + curChar + "),")) + (errorAfter == null || errorAfter.Length() == 0 ? "" : " after prefix \"" + AddEscapes(errorAfter) + "\"")) + (lexState == 0 ? "" : " (in lexical state " + lexState + ")");
+        return ("Lexical error at line " + errorLine + ", column " + errorColumn + ".  Encountered: " + (EOFSeen ? "<EOF>" : ("'" + AddEscapes(String.ValueOf((char)(curChar))) + "' (" + curChar + "),")) + (errorAfter == null || errorAfter.Length() == 0 ? "" : " after prefix \"" + AddEscapes(errorAfter) + "\"")) + (lexState == 0 ? "" : " (in lexical state " + lexState + ")");
     }
 
     /// <summary>
-    /// You can also modify the body of this method to customize your error messages.
-    /// For example, cases like LOOP_DETECTED and INVALID_LEXICAL_STATE are not
-    /// of end-users concern, so you can return something like :
+    /// You can also modify the body of this method to customize your error messages. For example,
+    /// cases like LOOP_DETECTED and INVALID_LEXICAL_STATE are not of end-users concern, so you can
+    /// return something like :
     /// 
-    ///     "Internal Error : Please file a bug report .... "
+    /// <p>"Internal Error : Please file a bug report .... "
     /// 
-    /// from this method for such cases in the release version of your parser.
+    /// <p>from this method for such cases in the release version of your parser.
     /// </summary>
     public virtual string GetMessage()
     {

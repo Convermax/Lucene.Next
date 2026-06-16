@@ -395,7 +395,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestNumber()
     {
-        // The numbers go away because SimpleAnalzyer ignores them
+        // The numbers go away because SimpleAnalyzer ignores them
         AssertMatchNoDocsQuery("3", null);
         AssertQueryEquals("term 1.0 1 2", null, "term");
         AssertQueryEquals("term term1 term2", null, "term term term");
@@ -430,7 +430,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertParseException("term~1.1");
         AssertTrue(GetQuery("term*germ") is WildcardQuery);
         /* Tests to see that wild card terms are (or are not) properly
-         * lower-cased with propery parser configuration
+         * lower-cased with parser configuration
          */
         // First prefix queries:
         // by default, convert to lowercase:
@@ -706,7 +706,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertParseException("XY\\u005");
         // Tests bug LUCENE-800
         AssertQueryEquals("(item:\\\\ item:ABCD\\\\)", a, "item:\\ item:ABCD\\");
-        // unmatched closing paranthesis
+        // unmatched closing parenthesis
         AssertParseException("(item:\\\\ item:ABCD\\\\))");
         AssertQueryEquals("\\*", a, "*");
         // escaped backslash
@@ -927,7 +927,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertEquals(two.Build(), GetQuery("field:/foo/ field:/bar/", qp));
         AssertEquals(two.Build(), GetQuery("/foo/ /bar/", qp));
         qp.SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.ALL, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.ALL, 0, ((_) => null), MultiTermQuery.SCORING_BOOLEAN_REWRITE);
         AssertTrue(GetQuery("/[A-Z][123]/^0.5", qp) is BoostQuery);
         AssertTrue(((BoostQuery)(GetQuery("/[A-Z][123]/^0.5", qp))).GetQuery() is RegexpQuery);
         AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((RegexpQuery)(((BoostQuery)(GetQuery("/[A-Z][123]/^0.5", qp))).GetQuery())).GetRewriteMethod());
@@ -963,7 +963,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     {
         CommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET));
         qp.SetEnablePositionIncrements(true);
-        string qtxt = "\"the words in poisitions pos02578 are stopped in this phrasequery\"";
+        string qtxt = "\"the words in positions pos02578 are stopped in this phrasequery\"";
         //               0         2                      5           7  8
         int[] expectedPositions = new[]
         {
@@ -988,8 +988,8 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public virtual void TestMatchAllDocs()
     {
         CommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
-        AssertEquals(new MatchAllDocsQuery(), GetQuery("*:*", qp));
-        AssertEquals(new MatchAllDocsQuery(), GetQuery("(*:*)", qp));
+        AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery("*:*", qp));
+        AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery("(*:*)", qp));
         BooleanQuery bq = (BooleanQuery)(GetQuery("+*:* -*:*", qp));
         AssertEquals(2, bq.Clauses().Count);
         foreach (BooleanClause clause in bq)
@@ -1235,9 +1235,9 @@ public abstract class QueryParserTestBase : LuceneTestCase
         string oldDefaultField = GetDefaultField();
         SetDefaultField("key");
         CommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random()));
-        AssertEquals(new MatchAllDocsQuery(), GetQuery(new MatchAllDocsQuery().ToString(), qp));
+        AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery(MatchAllDocsQuery.INSTANCE.ToString(), qp));
         // test parsing with non-default boost
-        Query query = new MatchAllDocsQuery();
+        Query query = MatchAllDocsQuery.INSTANCE;
         query = new BoostQuery(query, 2.3F);
         AssertEquals(query, GetQuery(query.ToString(), qp));
         SetDefaultField(oldDefaultField);

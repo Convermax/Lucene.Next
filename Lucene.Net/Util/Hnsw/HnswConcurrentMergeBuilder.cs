@@ -1,5 +1,6 @@
 using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Hnsw.HnswGraphBuilder;
+using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Util;
 using J2N;
@@ -32,15 +33,15 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     private readonly HnswLock hnswLock;
     private InfoStream infoStream = InfoStream.GetDefault();
     private bool frozen;
-    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes)
+    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes)
     {
         this.taskExecutor = taskExecutor;
         AtomicInt32 workProgress = new AtomicInt32(0);
         workers = new ConcurrentMergeWorker[numWorker];
-        hnswLock = new HnswLock(hnsw);
+        hnswLock = new HnswLock();
         for (int i = 0; i < numWorker; i++)
         {
-            workers[i] = new ConcurrentMergeWorker(scorerSupplier.Copy(), M, beamWidth, HnswGraphBuilder.randSeed, hnsw, hnswLock, initializedNodes, workProgress);
+            workers[i] = new ConcurrentMergeWorker(scorerSupplier.Copy(), beamWidth, HnswGraphBuilder.randSeed, hnsw, hnswLock, initializedNodes, workProgress);
         }
     }
 
@@ -51,9 +52,17 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
             throw new InvalidOperationException("graph has already been built");
         }
 
+        long mergeStartTimeNs = DummySystem.NanoTime();
         if (infoStream.IsEnabled(HNSW_COMPONENT))
         {
             infoStream.Message(HNSW_COMPONENT, "build graph from " + maxOrd + " vectors, with " + workers.Length + " workers");
+        }
+
+        AtomicInt64 cumulativeWorkTimeNs = new AtomicInt64();
+        foreach (ConcurrentMergeWorker worker in workers)
+        {
+            worker.SetMergeStartTimeNs(mergeStartTimeNs);
+            worker.SetCumulativeWorkTimeNs(cumulativeWorkTimeNs);
         }
 
         IList<Callable<DummyVoid>> futures = new List();
@@ -68,12 +77,23 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         }
 
         taskExecutor.InvokeAll(futures);
-        Finish();
-        frozen = true;
-        return workers[0].GetCompletedGraph();
+        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        {
+            double wallClockMs = (DummySystem.NanoTime() - mergeStartTimeNs) / 1000000.0;
+            double totalWorkerMs = cumulativeWorkTimeNs.Get() / 1000000.0;
+            double effectiveConcurrency = wallClockMs > 0 ? totalWorkerMs / wallClockMs : 0;
+            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "merge completed: %d vectors, %.2f ms wall clock, %.2f ms cumulative worker time, %.2fx effective concurrency", maxOrd, wallClockMs, totalWorkerMs, effectiveConcurrency));
+        }
+
+        return GetCompletedGraph();
     }
 
     public virtual void AddGraphNode(int node)
+    {
+        throw new NotSupportedException("This builder is for merge only");
+    }
+
+    public virtual void AddGraphNode(int node, IntHashSet eps)
     {
         throw new NotSupportedException("This builder is for merge only");
     }
@@ -127,7 +147,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         private readonly AtomicInt32 workProgress;
         private readonly Lucene.Util.BitSet initializedNodes;
         private int batchSize = DEFAULT_BATCH_SIZE;
-        private ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, M, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
+        private ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
         {
             this.workProgress = workProgress;
             this.initializedNodes = initializedNodes;
@@ -195,17 +215,21 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
 
         internal override void GraphSeek(HnswGraph graph, int level, int targetNode)
         {
-            using (HnswLock.LockedRow rowLock = hnswLock.Read(level, targetNode))
+            Lucene.Store.Lock @lock = hnswLock.Read(level, targetNode);
+            try
             {
-                NeighborArray neighborArray = rowLock.Row();
+                NeighborArray neighborArray = ((OnHeapHnswGraph)(graph)).GetNeighbors(level, targetNode);
                 if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Count())
                 {
                     nodeBuffer = new int[neighborArray.Count()];
                 }
 
                 size = neighborArray.Count();
-                if (size >= 0)
-                    Array.Copy(neighborArray.Nodes(), 0, nodeBuffer, 0, size);
+                Array.Copy(neighborArray.Nodes(), 0, nodeBuffer, 0, size);
+            }
+            finally
+            {
+                @lock.Unlock();
             }
 
             upto = -1;

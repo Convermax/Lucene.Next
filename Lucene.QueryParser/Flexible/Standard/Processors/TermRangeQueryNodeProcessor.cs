@@ -37,9 +37,8 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is TermRangeQueryNode)
+        if (node is TermRangeQueryNode termRangeNode)
         {
-            TermRangeQueryNode termRangeNode = (TermRangeQueryNode)(node);
             FieldQueryNode upper = termRangeNode.GetUpperBound();
             FieldQueryNode lower = termRangeNode.GetLowerBound();
             DateTools.Resolution dateRes = null;

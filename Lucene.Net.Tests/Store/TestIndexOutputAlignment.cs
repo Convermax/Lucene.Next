@@ -48,17 +48,17 @@ public class TestIndexOutputAlignment : LuceneTestCase
 
     public virtual void TestInvalidAlignments()
     {
-        AssertInvalidAligment(0);
-        AssertInvalidAligment(-1);
-        AssertInvalidAligment(-2);
-        AssertInvalidAligment(6);
-        AssertInvalidAligment(43);
-        AssertInvalidAligment(int.MinValue);
+        AssertInvalidAlignment(0);
+        AssertInvalidAlignment(-1);
+        AssertInvalidAlignment(-2);
+        AssertInvalidAlignment(6);
+        AssertInvalidAlignment(43);
+        AssertInvalidAlignment(int.MinValue);
         AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(-1L, 1)));
         AssertThrows(typeof(ArithmeticException), (() => IndexOutput.AlignOffset(long.MaxValue, 2)));
     }
 
-    private static void AssertInvalidAligment(int size)
+    private static void AssertInvalidAlignment(int size)
     {
         AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(1L, size)));
     }

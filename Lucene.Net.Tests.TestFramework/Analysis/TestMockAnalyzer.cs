@@ -131,7 +131,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestKeep()
     {
-        CharacterRunAutomaton keepWords = new CharacterRunAutomaton(Operations.Complement(Operations.Union(Arrays.AsList(Automata.MakeString("foo"), Automata.MakeString("bar"))), DEFAULT_DETERMINIZE_WORK_LIMIT));
+        CharacterRunAutomaton keepWords = new CharacterRunAutomaton(Operations.Complement(Operations.Union(DummyArrays.AsList(Automata.MakeString("foo"), Automata.MakeString("bar"))), DEFAULT_DETERMINIZE_WORK_LIMIT));
         Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, keepWords);
         AssertAnalyzesTo(a, "quick foo brown bar bar fox foo", new string[] { "foo", "bar", "bar", "foo" }, new int[] { 2, 2, 1, 2 });
     }

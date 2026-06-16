@@ -276,7 +276,6 @@ public class TestBoolean2 : LuceneTestCase
         CheckHits.CheckEqual(query, hits1, hits2);
     }
 
-    [Test]
     public virtual void TestQueries01()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -290,7 +289,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries02()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -306,7 +304,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries03()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -322,7 +319,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries04()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -336,7 +332,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries05()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -350,7 +345,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries06()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -364,7 +358,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries07()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -377,7 +370,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries08()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -393,7 +385,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestQueries09()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -409,7 +400,6 @@ public class TestBoolean2 : LuceneTestCase
         QueriesTest(query.Build(), expDocNrs);
     }
 
-    [Test]
     public virtual void TestRandomQueries()
     {
         string[] vals = new[]

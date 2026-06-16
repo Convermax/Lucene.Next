@@ -39,7 +39,7 @@ public sealed class ArabicStemFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.length());
+                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length());
                 termAtt.SetLength(newlen);
             }
 

@@ -2,8 +2,10 @@ using static Lucene.Index.VectorSimilarityFunction;
 using Lucene.Codecs.Lucene95;
 using Lucene.Codecs.Lucene99;
 using Lucene.Index;
+using Lucene.Internal.Vectorization;
 using Lucene.Store;
-using Lucene.Tests.Util;
+using Lucene.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,12 +28,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs.Hnsw;
-public class TestFlatVectorScorer : LuceneTestCase
+public class TestFlatVectorScorer : BaseVectorizationTestCase
 {
-    internal static volatile AtomicInt32 count = new AtomicInt32();
-    internal readonly FlatVectorsScorer flatVectorsScorer;
-    internal readonly ThrowingSupplier<Lucene.Store.Directory> newDirectory;
-    public TestFlatVectorScorer(FlatVectorsScorer flatVectorsScorer, ThrowingSupplier<Lucene.Store.Directory> newDirectory)
+    private static readonly AtomicInt32 count = new AtomicInt32();
+    private readonly FlatVectorsScorer flatVectorsScorer;
+    private readonly IOSupplier<Lucene.Store.Directory> newDirectory;
+    public TestFlatVectorScorer(FlatVectorsScorer flatVectorsScorer, IOSupplier<Lucene.Store.Directory> newDirectory)
     {
         this.flatVectorsScorer = flatVectorsScorer;
         this.newDirectory = newDirectory;
@@ -40,8 +42,8 @@ public class TestFlatVectorScorer : LuceneTestCase
     [ParametersFactory]
     public static IEnumerable<object[]> ParametersFactory()
     {
-        var scorers = List.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
-        var dirs = List.Of(TestFlatVectorScorer.NewDirectory(), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"))));
+        var scorers = List.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
+        var dirs = List.Of(TestFlatVectorScorer.NewDirectory(), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"))), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024)));
         IList<object[]> objs = new List();
         foreach (var scorer in scorers)
         {
@@ -96,9 +98,11 @@ public class TestFlatVectorScorer : LuceneTestCase
             {
                 var vectorValues = ByteVectorValues(4, 3, @in, EUCLIDEAN);
                 var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(EUCLIDEAN, vectorValues);
-                var scorerAgainstOrd0 = ss.Scorer(0);
+                var scorerAgainstOrd0 = ss.Scorer();
+                scorerAgainstOrd0.SetScoringOrdinal(0);
                 var firstScore = scorerAgainstOrd0.Score(1);
-                var scorerAgainstOrd2 = ss.Scorer(2);
+                var scorerAgainstOrd2 = ss.Scorer();
+                scorerAgainstOrd2.SetScoringOrdinal(2);
                 var scoreAgain = scorerAgainstOrd0.Score(1);
                 AssertThat(scoreAgain, EqualTo(firstScore));
             }
@@ -141,9 +145,11 @@ public class TestFlatVectorScorer : LuceneTestCase
             {
                 var vectorValues = FloatVectorValues(4, 3, @in, EUCLIDEAN);
                 var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(EUCLIDEAN, vectorValues);
-                var scorerAgainstOrd0 = ss.Scorer(0);
+                var scorerAgainstOrd0 = ss.Scorer();
+                scorerAgainstOrd0.SetScoringOrdinal(0);
                 var firstScore = scorerAgainstOrd0.Score(1);
-                var scorerAgainstOrd2 = ss.Scorer(2);
+                var scorerAgainstOrd2 = ss.Scorer();
+                scorerAgainstOrd2.SetScoringOrdinal(2);
                 var scoreAgain = scorerAgainstOrd0.Score(1);
                 AssertThat(scoreAgain, EqualTo(firstScore));
             }
@@ -194,6 +200,191 @@ public class TestFlatVectorScorer : LuceneTestCase
         }
     }
 
+    public virtual void TestBulkScorerBytes()
+    {
+        int dims = Random().NextInt(1, 1024);
+        int size = Random().NextInt(2, 255);
+        string fileName = "testBulkScorerBytes";
+        using (Lucene.Store.Directory dir = newDirectory.Get())
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            {
+                for (int i = 0; i < size; i++)
+                {
+                    byte[] ba = RandomByteVector(dims);
+                    @out.WriteBytes(ba, 0, ba.Length);
+                }
+            }
+
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            {
+                if (!(@in.Length() == (long)(dims) * size * sizeof(byte)))
+                    Debug.Fail("@in.Length()==(long)(dims)*size*sizeof(byte)");
+                foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                {
+                    var values = ByteVectorValues(dims, size, @in, sim);
+                    AssertBulkEqualsNonBulk(values, sim);
+                    AssertBulkEqualsNonBulkSupplier(values, sim);
+                    AssertScoresAgainstDefaultFlatScorer(values, sim);
+                }
+            }
+        }
+    }
+
+    // TODO: incredibly slow
+    [Nightly]
+    public virtual void TestBulkScorerFloats()
+    {
+        int dims = Random().NextInt(1, 1024);
+        int size = Random().NextInt(2, 255);
+        string fileName = "testBulkScorerFloats";
+        using (Lucene.Store.Directory dir = newDirectory.Get())
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            {
+                for (int i = 0; i < size; i++)
+                {
+                    byte[] ba = Concat(RandomFloatVector(dims));
+                    @out.WriteBytes(ba, 0, ba.Length);
+                }
+            }
+
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            {
+                if (!(@in.Length() == (long)(dims) * size * sizeof(float)))
+                    Debug.Fail("@in.Length()==(long)(dims)*size*sizeof(float)");
+                foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                {
+                    var values = FloatVectorValues(dims, size, @in, sim);
+                    AssertBulkEqualsNonBulk(values, sim);
+                    AssertBulkEqualsNonBulkSupplier(values, sim);
+                    AssertScoresAgainstDefaultFlatScorer(values, sim);
+                }
+            }
+        }
+    }
+
+    public virtual void TestOnHeapBulkScorerFloats()
+    {
+        int dims = Random().NextInt(1, 1024);
+        int size = Random().NextInt(2, 255);
+        IList<float[]> vectors = new List();
+        for (int i = 0; i < size; i++)
+        {
+            vectors.Add(RandomFloatVector(dims));
+        }
+
+        var values = FloatVectorValues.FromFloats(vectors, dims);
+        foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+        {
+            AssertBulkEqualsNonBulk(values, sim);
+            AssertBulkEqualsNonBulkSupplier(values, sim);
+            AssertScoresAgainstDefaultFlatScorer(values, sim);
+        }
+    }
+
+    internal virtual void AssertBulkEqualsNonBulk(KnnVectorValues values, VectorSimilarityFunction sim)
+    {
+        int dims = values.Dimension();
+        int size = values.Count();
+        float delta = 1E-3F * size;
+        var scorer = values.GetEncoding() == VectorEncoding.BYTE ? flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomByteVector(dims)) : flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomFloatVector(dims));
+        int[] indices = RandomIndices(size);
+        float[] expectedScores = new float[size];
+        float expectedMaxScore = Float.NEGATIVE_INFINITY;
+        for (int i = 0; i < size; i++)
+        {
+            expectedScores[i] = scorer.Score(indices[i]);
+            expectedMaxScore = Math.Max(expectedMaxScore, expectedScores[i]);
+        }
+
+        float[] bulkScores = new float[size];
+        AssertEquals(expectedMaxScore, scorer.BulkScore(indices, bulkScores, size), 0.001);
+        AssertArrayEquals(expectedScores, bulkScores, delta);
+        AssertNoScoreBeyondNumNodes(scorer, size);
+    }
+
+    // score through the supplier/updatableScorer interface
+    internal virtual void AssertBulkEqualsNonBulkSupplier(KnnVectorValues values, VectorSimilarityFunction sim)
+    {
+        int size = values.Count();
+        float delta = 1E-3F * size;
+        var supplier = flatVectorsScorer.GetRandomVectorScorerSupplier(sim, values);
+        foreach (var ss in List.Of(supplier, supplier.Copy()))
+        {
+            var updatableScorer = ss.Scorer();
+            var targetNode = Random().NextInt(size);
+            updatableScorer.SetScoringOrdinal(targetNode);
+            int[] indices = RandomIndices(size);
+            float[] expectedScores = new float[size];
+            for (int i = 0; i < size; i++)
+            {
+                expectedScores[i] = updatableScorer.Score(indices[i]);
+            }
+
+            float[] bulkScores = new float[size];
+            updatableScorer.BulkScore(indices, bulkScores, size);
+            AssertArrayEquals(expectedScores, bulkScores, delta);
+            AssertNoScoreBeyondNumNodes(updatableScorer, size);
+        }
+    }
+
+    // asserts scores against the default scorer.
+    internal virtual void AssertScoresAgainstDefaultFlatScorer(KnnVectorValues values, VectorSimilarityFunction sim)
+    {
+        int size = values.Count();
+        float delta = 1E-3F * size;
+        var targetNode = Random().NextInt(size);
+        int[] indices = RandomIndices(size);
+        var defaultScorer = DefaultFlatVectorScorer.INSTANCE.GetRandomVectorScorerSupplier(sim, values).Scorer();
+        defaultScorer.SetScoringOrdinal(targetNode);
+        float[] expectedScores = new float[size];
+        float expectedMaxScore = Float.NEGATIVE_INFINITY;
+        for (int i = 0; i < size; i++)
+        {
+            expectedScores[i] = defaultScorer.Score(indices[i]);
+            expectedMaxScore = Math.Max(expectedMaxScore, expectedScores[i]);
+        }
+
+        var supplier = flatVectorsScorer.GetRandomVectorScorerSupplier(sim, values);
+        foreach (var ss in List.Of(supplier, supplier.Copy()))
+        {
+            var updatableScorer = ss.Scorer();
+            updatableScorer.SetScoringOrdinal(targetNode);
+            float[] bulkScores = new float[size];
+            AssertEquals(expectedMaxScore, updatableScorer.BulkScore(indices, bulkScores, size), 0.001);
+            AssertArrayEquals(expectedScores, bulkScores, delta);
+        }
+    }
+
+    internal virtual void AssertNoScoreBeyondNumNodes(RandomVectorScorer scorer, int maxSize)
+    {
+        int numNodes = Random().NextInt(0, maxSize);
+        int[] indices = new int[numNodes + 1];
+        float[] bulkScores = new float[numNodes + 1];
+        bulkScores[bulkScores.Length - 1] = Float.NaN;
+        scorer.BulkScore(indices, bulkScores, numNodes);
+        AssertEquals(Float.NaN, bulkScores[bulkScores.Length - 1], 0.0F);
+    }
+
+    internal virtual byte[] RandomByteVector(int dims)
+    {
+        byte[] ba = new byte[dims];
+        Random().NextBytes(ba);
+        return ba;
+    }
+
+    internal virtual float[] RandomFloatVector(int dims)
+    {
+        float[] fa = new float[dims];
+        for (int i = 0; i < dims; ++i)
+        {
+            fa[i] = Random().NextFloat();
+        }
+
+        return fa;
+    }
+
     internal virtual ByteVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
     {
         return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length()), dims, flatVectorsScorer, sim);
@@ -209,7 +400,7 @@ public class TestFlatVectorScorer : LuceneTestCase
     /// </summary>
     public static byte[] Concat(params float[] arrays)
     {
-        var bb = ByteBuffer.Allocate(4).Order(ByteOrder.LITTLE_ENDIAN);
+        var bb = ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian);
         using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
         {
             foreach (var fa in arrays)
@@ -241,13 +432,18 @@ public class TestFlatVectorScorer : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Returns an int[] of the given size with valued from 0 to size shuffled.
+    /// </summary>
+    public static int[] RandomIndices(int size)
+    {
+        IList<int> list = IntStream.Range(0, size).Boxed().Collect(Collectors.ToList());
+        Collections.Shuffle(list, Random());
+        return list.Stream().MapToInt(((i) => i)).ToArray();
+    }
+
     public static void AssertThat<T>(T actual, Matcher<T> matcher)
     {
         MatcherAssert.AssertThat("", actual, matcher);
-    }
-
-    public interface ThrowingSupplier<T>
-    {
-        T Get();
     }
 }

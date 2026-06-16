@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -40,21 +41,42 @@ public sealed class Lucene90PointsFormat : PointsFormat
     /// </summary>
     public static readonly string META_EXTENSION = "kdm";
     internal static readonly int VERSION_START = 0;
-    internal static readonly int VERSION_CURRENT = VERSION_START;
+    internal static readonly int VERSION_BKD_VECTORIZED_BPV24 = 1;
+    internal static readonly int VERSION_CURRENT = VERSION_BKD_VECTORIZED_BPV24;
+    private static readonly Dictionary<int, int> VERSION_TO_BKD_VERSION = Map.Of(VERSION_START, BKDWriter.VERSION_META_FILE, VERSION_BKD_VECTORIZED_BPV24, BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21);
+    private readonly int version;
     /// <summary>
     /// Sole constructor
     /// </summary>
-    public Lucene90PointsFormat()
+    public Lucene90PointsFormat() : this(VERSION_CURRENT)
     {
+    }
+
+    /// <summary>
+    /// Constructor that takes a version. This is used for testing with older versions.
+    /// </summary>
+    internal Lucene90PointsFormat(int version)
+    {
+        if (VERSION_TO_BKD_VERSION.ContainsKey(version) == false)
+        {
+            throw new ArgumentException("Invalid version: " + version);
+        }
+
+        this.version = version;
     }
 
     public override PointsWriter FieldsWriter(SegmentWriteState state)
     {
-        return new Lucene90PointsWriter(state);
+        return new Lucene90PointsWriter(state, version);
     }
 
     public override PointsReader FieldsReader(SegmentReadState state)
     {
         return new Lucene90PointsReader(state);
+    }
+
+    internal static int BkdVersion(int version)
+    {
+        return VERSION_TO_BKD_VERSION[version];
     }
 }

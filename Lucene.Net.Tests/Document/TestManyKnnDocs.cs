@@ -1,3 +1,4 @@
+using static Lucene.Index.VectorSimilarityFunction;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -30,6 +31,30 @@ namespace Lucene.Document;
 [Monster("takes ~10 minutes and needs extra heap, disk space, file handles")]
 public class TestManyKnnDocs : LuceneTestCase
 {
+    public virtual void TestSameVectorIndexedMultipleTimes()
+    {
+        using (Lucene.Store.Directory d = NewDirectory())
+        {
+            float[] vector = new float[16];
+            DummyArrays.Fill(vector, 0.5F);
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            {
+                for (int j = 1; j <= 100000; j++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new KnnFloatVectorField("field", vector, DOT_PRODUCT));
+                    w.AddDocument(doc);
+                    if (j % 1000 == 0)
+                    {
+                        w.Flush();
+                    }
+                }
+
+                w.Commit();
+            }
+        }
+    }
+
     public virtual void TestLargeSegment()
     {
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
@@ -37,13 +62,11 @@ public class TestManyKnnDocs : LuceneTestCase
         // Use a 64MB buffer to create larger initial segments
         iwc.SetRAMBufferSizeMB(64);
         TieredMergePolicy mp = new TieredMergePolicy();
-        // avoid intermediate merges (waste of time with HNSW?)
-        mp.SetMaxMergeAtOnce(256);
         // only merge once at the end when we ask
         mp.SetSegmentsPerTier(256);
         iwc.SetMergePolicy(mp);
         string fieldName = "field";
-        VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
+        VectorSimilarityFunction similarityFunction = DOT_PRODUCT;
         using (Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("ManyKnnVectorDocs")))
         using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {

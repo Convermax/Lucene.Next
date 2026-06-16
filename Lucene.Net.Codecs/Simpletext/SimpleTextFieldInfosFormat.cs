@@ -56,10 +56,8 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
     public override FieldInfos Read(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Lucene.Store.IOContext iocontext)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FIELD_INFOS_EXTENSION);
-        Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName);
         BytesRefBuilder scratch = new BytesRefBuilder();
-        bool success = false;
-        try
+        using (Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
         {
             SimpleTextUtil.ReadLine(input, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), NUMFIELDS)))
@@ -162,20 +160,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
             }
 
             SimpleTextUtil.CheckFooter(input);
-            FieldInfos fieldInfos = new FieldInfos(infos);
-            success = true;
-            return fieldInfos;
-        }
-        finally
-        {
-            if (success)
-            {
-                input.Dispose();
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(input);
-            }
+            return new FieldInfos(infos);
         }
     }
 
@@ -207,10 +192,8 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
     public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FIELD_INFOS_EXTENSION);
-        Lucene.Store.IndexOutput @out = directory.CreateOutput(fileName, context);
         BytesRefBuilder scratch = new BytesRefBuilder();
-        bool success = false;
-        try
+        using (Lucene.Store.IndexOutput @out = directory.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, NUMFIELDS);
             SimpleTextUtil.Write(@out, Convert.ToString(infos.Count), scratch);
@@ -225,8 +208,8 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, INDEXOPTIONS);
                 IndexOptions indexOptions = fi.GetIndexOptions();
-                if (!(indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0 || !fi.HasPayloads()))
-                    Debug.Fail("indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)>=0||!fi.HasPayloads()");
+                if (!(indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) || !fi.HasPayloads()))
+                    Debug.Fail("indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)||!fi.HasPayloads()");
                 SimpleTextUtil.Write(@out, indexOptions.ToString(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, STORETV);
@@ -292,18 +275,6 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
             }
 
             SimpleTextUtil.WriteChecksum(@out, scratch);
-            success = true;
-        }
-        finally
-        {
-            if (success)
-            {
-                @out.Dispose();
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(@out);
-            }
         }
     }
 

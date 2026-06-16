@@ -59,9 +59,6 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Contains the stopwords used with the {@link StopFilter}.
-    /// </summary>
-    /// <summary>
     /// Contains words that should be indexed but not stemmed.
     /// </summary>
     private readonly CharArraySet exclusionSet;

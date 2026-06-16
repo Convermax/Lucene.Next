@@ -35,7 +35,32 @@ internal sealed class MultiSorter
     internal static MergeState.DocMap[] Sort(Sort sort, IList<CodecReader> readers)
     {
         SortField[] fields = sort.GetSort();
-        IndexSorter.ComparableProvider[][] comparables = new IndexSorter.ComparableProvider[fields.Length][];
+        int leafCount = readers.Count;
+        // Per-reader parent bitset (used when index sorting with document blocks). Shared across all
+        // sort fields; null when the reader does not use blocks. A document's sort value is the value
+        // of
+        // the parent (last) document of its block.
+        Lucene.Util.BitSet[] parents = new Lucene.Util.BitSet[leafCount];
+        for (int j = 0; j < leafCount; j++)
+        {
+            CodecReader codecReader = readers[j];
+            FieldInfos fieldInfos = codecReader.GetFieldInfos();
+            LeafMetaData metaData = codecReader.GetMetaData();
+            if (metaData.HasBlocks() && fieldInfos.GetParentField() != null)
+            {
+                NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.GetParentField());
+                if (!(parentDocs != null))
+                    Debug.Fail("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
+                parents[j] = BitSet.Of(parentDocs, codecReader.MaxDoc());
+            }
+
+            if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
+            {
+                throw new Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor(), "IndexingChain");
+            }
+        }
+
+        IndexSorter.ComparableValues[] comparables = new IndexSorter.ComparableValues[fields.Length];
         int[] reverseMuls = new int[fields.Length];
         for (int i = 0; i < fields.Length; i++)
         {
@@ -45,44 +70,29 @@ internal sealed class MultiSorter
                 throw new ArgumentException("Cannot use sort field " + fields[i] + " for index sorting");
             }
 
-            comparables[i] = sorter.GetComparableProviders(readers);
-            for (int j = 0; j < readers.Count; j++)
-            {
-                CodecReader codecReader = readers[j];
-                FieldInfos fieldInfos = codecReader.GetFieldInfos();
-                LeafMetaData metaData = codecReader.GetMetaData();
-                if (metaData.HasBlocks() && fieldInfos.GetParentField() != null)
-                {
-                    NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.GetParentField());
-                    if (!(parentDocs != null))
-                        Debug.Fail("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
-                    Lucene.Util.BitSet parents = BitSet.Of(parentDocs, codecReader.MaxDoc());
-                    IndexSorter.ComparableProvider[] providers = comparables[i];
-                    IndexSorter.ComparableProvider provider = providers[j];
-                    providers[j] = ((docId) => provider.GetAsComparableLong(parents.NextSetBit(docId)));
-                }
-
-                if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
-                {
-                    throw new Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor(), "IndexingChain");
-                }
-            }
-
+            comparables[i] = sorter.GetComparableValues(readers);
             reverseMuls[i] = fields[i].GetReverse() ? -1 : 1;
         }
 
-        int leafCount = readers.Count;
-        PriorityQueue<LeafAndDocID> queue = new AnonymousPriorityQueue(leafCount, comparables, reverseMuls);
+        PriorityQueue<LeafAndDocID> queue = PriorityQueue.UsingComparator(leafCount, ((IComparer<LeafAndDocID>)(((a, b) =>
+        {
+            for (int i = 0; i < comparables.length; i++)
+            {
+                int cmp = comparables[i].Compare(a.readerIndex, b.readerIndex);
+                if (cmp != 0)
+                {
+                    return reverseMuls[i] * cmp;
+                }
+            }
+
+            return 0;
+        }))).ThenComparingInt(((ld) => ld.readerIndex)).ThenComparingInt(((ld) => ld.docID)));
         PackedLongValues.Builder[] builders = new PackedLongValues.Builder[leafCount];
         for (int i = 0; i < leafCount; i++)
         {
             CodecReader reader = readers[i];
-            LeafAndDocID leaf = new LeafAndDocID(i, reader.GetLiveDocs(), reader.MaxDoc(), comparables.Length);
-            for (int j = 0; j < comparables.Length; j++)
-            {
-                leaf.valuesAsComparableLongs[j] = comparables[j][i].GetAsComparableLong(leaf.docID);
-            }
-
+            LeafAndDocID leaf = new LeafAndDocID(i, reader.GetLiveDocs(), reader.MaxDoc());
+            SetComparableValues(comparables, parents[i], i, leaf.docID);
             queue.Add(leaf);
             builders[i] = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         }
@@ -110,11 +120,7 @@ internal sealed class MultiSorter
             top.docID++;
             if (top.docID < top.maxDoc)
             {
-                for (int j = 0; j < comparables.Length; j++)
-                {
-                    top.valuesAsComparableLongs[j] = comparables[j][top.readerIndex].GetAsComparableLong(top.docID);
-                }
-
+                SetComparableValues(comparables, parents[top.readerIndex], top.readerIndex, top.docID);
                 queue.UpdateTop();
             }
             else
@@ -149,38 +155,17 @@ internal sealed class MultiSorter
         return docMaps;
     }
 
-    private sealed class AnonymousPriorityQueue : PriorityQueue<LeafAndDocID>
+    /// <summary>
+    /// Caches, for every sort field, the value of the given document of the given segment so that the
+    /// priority queue can compare it. When the segment uses document blocks, the value of the parent
+    /// (last) document of {@code docID}'s block is used instead.
+    /// </summary>
+    private static void SetComparableValues(IndexSorter.ComparableValues[] comparables, Lucene.Util.BitSet parents, int readerIndex, int docID)
     {
-        public override bool LessThan(LeafAndDocID a, LeafAndDocID b)
+        int effectiveDocID = parents == null ? docID : parents.NextSetBit(docID);
+        foreach (IndexSorter.ComparableValues comparable in comparables)
         {
-            for (int i = 0; i < comparables.length; i++)
-            {
-                int cmp = Long.Compare(a.valuesAsComparableLongs[i], b.valuesAsComparableLongs[i]);
-                if (cmp != 0)
-                {
-                    return reverseMuls[i] * cmp < 0;
-                }
-            }
-
-            // tie-break by docID natural order:
-            if (a.readerIndex != b.readerIndex)
-            {
-                return a.readerIndex < b.readerIndex;
-            }
-            else
-            {
-                return a.docID < b.docID;
-            }
-        }
-
-        private readonly int leafCount;
-        private readonly IndexSorter.ComparableProvider[][] comparables;
-        private readonly int[] reverseMuls;
-        public AnonymousPriorityQueue(int leafCount, IndexSorter.ComparableProvider[][] comparables, int[] reverseMuls) : base(leafCount)
-        {
-            this.leafCount = leafCount;
-            this.comparables = comparables;
-            this.reverseMuls = reverseMuls;
+            comparable.SetTopValue(readerIndex, effectiveDocID);
         }
     }
 
@@ -189,14 +174,12 @@ internal sealed class MultiSorter
         internal readonly int readerIndex;
         internal readonly Bits liveDocs;
         internal readonly int maxDoc;
-        internal readonly long[] valuesAsComparableLongs;
         internal int docID;
-        public LeafAndDocID(int readerIndex, Bits liveDocs, int maxDoc, int numComparables)
+        public LeafAndDocID(int readerIndex, Bits liveDocs, int maxDoc)
         {
             this.readerIndex = readerIndex;
             this.liveDocs = liveDocs;
             this.maxDoc = maxDoc;
-            this.valuesAsComparableLongs = new long[numComparables];
         }
     }
 }

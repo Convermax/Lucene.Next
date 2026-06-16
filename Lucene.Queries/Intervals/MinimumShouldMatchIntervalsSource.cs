@@ -181,24 +181,8 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             this.matchCost = mc;
             this.minShouldMatch = minShouldMatch;
             this.onMatch = onMatch;
-            this.proximityQueue = new AnonymousPriorityQueue(minShouldMatch);
-            this.backgroundQueue = new AnonymousPriorityQueue1(subs.Count);
-        }
-
-        private sealed class AnonymousPriorityQueue : PriorityQueue<IntervalIterator>
-        {
-            protected override bool LessThan(IntervalIterator a, IntervalIterator b)
-            {
-                return a.Start() < b.Start() || (a.Start() == b.Start() && a.End() >= b.End());
-            }
-        }
-
-        private sealed class AnonymousPriorityQueue1 : PriorityQueue<IntervalIterator>
-        {
-            protected override bool LessThan(IntervalIterator a, IntervalIterator b)
-            {
-                return a.End() < b.End() || (a.End() == b.End() && a.Start() >= b.Start());
-            }
+            this.proximityQueue = PriorityQueue.UsingComparator(minShouldMatch, Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.End()).Reversed()));
+            this.backgroundQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(this.pclass.IntervalIterator.End()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).Reversed()));
         }
 
         public override int Start()
@@ -360,6 +344,8 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         {
             return approximation.Cost();
         }
+
+        private readonly MinimumShouldMatchIntervalsSource pclass;
     }
 
     internal class MinimumMatchesIterator : IntervalMatchesIterator

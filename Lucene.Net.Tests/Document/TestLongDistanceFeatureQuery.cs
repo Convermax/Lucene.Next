@@ -47,7 +47,8 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     public virtual void TestBasics()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);
@@ -82,7 +83,8 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     public virtual void TestOverUnderFlow()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);
@@ -125,7 +127,8 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     public virtual void TestMissingValue()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);
@@ -150,7 +153,8 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     public virtual void TestMultiValued()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         foreach (long v in new long[]
         {
@@ -239,7 +243,8 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     public virtual void TestRandom()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LongField field = new LongField("foo", 0L, Store.NO);
         doc.Add(field);

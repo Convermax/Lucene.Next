@@ -208,7 +208,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
     private void WaitApply(HashSet<FrozenBufferedUpdates> waitFor, Lucene.Index.IndexWriter writer)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         int packetCount = waitFor.Count;
         if (waitFor.IsEmpty())
         {
@@ -250,7 +250,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done %d packets; totalDelCount=%d; totBytesUsed=%d; took %.2f msec", packetCount, totalDelCount, bytesUsed.Get(), (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done %d packets; totalDelCount=%d; totBytesUsed=%d; took %.2f msec", packetCount, totalDelCount, bytesUsed.Get(), (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
         }
     }
 
@@ -278,7 +278,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         internal SegmentState(ReadersAndUpdates rld, IOConsumer<ReadersAndUpdates> onClose, SegmentCommitInfo info)
         {
             this.rld = rld;
-            reader = rld.GetReader(IOContext.DEFAULT);
+            reader = rld.GetReader(this.pclass.IOContext.DEFAULT);
             startDelCount = rld.GetDelCount();
             delGen = info.GetBufferedDeletesGen();
             this.onClose = onClose;
@@ -293,6 +293,8 @@ internal sealed class BufferedUpdatesStream : Accountable
         {
             IOUtils.Dispose((() => rld.Release(reader)), (() => onClose.Accept(rld)));
         }
+
+        private readonly BufferedUpdatesStream pclass;
     }
 
     // only for assert

@@ -26,7 +26,6 @@ public class PrefixCodedTerms : Accountable
 {
     private readonly IList<ByteBuffer> content;
     private readonly long size;
-    private long delGen;
     private int lazyHash;
     private PrefixCodedTerms(IList<ByteBuffer> content, long size)
     {
@@ -37,14 +36,6 @@ public class PrefixCodedTerms : Accountable
     public virtual long RamBytesUsed()
     {
         return content.Stream().MapToLong(((buf) => buf.Capacity())).Sum() + 2 * sizeof(long) ;
-    }
-
-    /// <summary>
-    /// Records del gen for this packet.
-    /// </summary>
-    public virtual void SetDelGen(long delGen)
-    {
-        this.delGen = delGen;
     }
 
     /// <summary>
@@ -127,13 +118,11 @@ public class PrefixCodedTerms : Accountable
         internal readonly BytesRefBuilder builder = new BytesRefBuilder();
         internal readonly BytesRef bytes = builder.Get();
         internal readonly long end;
-        internal readonly long delGen;
         internal string field = "";
-        private TermIterator(long delGen, ByteBuffersDataInput input)
+        private TermIterator(ByteBuffersDataInput input)
         {
             this.input = input;
             end = input.Length();
-            this.delGen = delGen;
         }
 
         public override BytesRef Next()
@@ -183,15 +172,6 @@ public class PrefixCodedTerms : Accountable
         {
             return field;
         }
-
-        // Copied from parent-class because javadoc doesn't do it for some reason
-        /// <summary>
-        /// Del gen of the current term.
-        /// </summary>
-        public override long DelGen()
-        {
-            return delGen;
-        }
     }
 
     /// <summary>
@@ -199,7 +179,7 @@ public class PrefixCodedTerms : Accountable
     /// </summary>
     public virtual Lucene.Index.PrefixCodedTerms.TermIterator GetEnumerator()
     {
-        return new Lucene.Index.PrefixCodedTerms.TermIterator(delGen, new ByteBuffersDataInput(content));
+        return new Lucene.Index.PrefixCodedTerms.TermIterator(new ByteBuffersDataInput(content));
     }
 
     /// <summary>
@@ -220,7 +200,6 @@ public class PrefixCodedTerms : Accountable
                 h = h + 31 * bb.GetHashCode();
             }
 
-            h = 31 * h + (int)((delGen ^ (delGen >>> 32)));
             lazyHash = h;
         }
 
@@ -240,6 +219,6 @@ public class PrefixCodedTerms : Accountable
         }
 
         PrefixCodedTerms other = (PrefixCodedTerms)(obj);
-        return delGen == other.delGen && Size() == other.Count() && this.content.Equals(other.content);
+        return Size() == other.Count() && this.content.Equals(other.content);
     }
 }

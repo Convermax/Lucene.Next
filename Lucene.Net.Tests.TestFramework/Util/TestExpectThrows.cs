@@ -76,7 +76,7 @@ public class TestExpectThrows : LuceneTestCase
 
     /// <summary>
     /// Tests that {@link #expectThrows} behaves correctly when the Runnable contains an assertion that
-    /// does not pass: by allowing that assertion to propogate and <code>FAIL</code> the test.
+    /// does not pass: by allowing that assertion to propagate and <code>FAIL</code> the test.
     /// </summary>
     public virtual void TestNestedFail()
     {
@@ -87,7 +87,7 @@ public class TestExpectThrows : LuceneTestCase
             ExpectThrows(typeof(System.IO.IOException), (() =>
             {
                 ran.GetAndSet(true);
-                Fail("this failure should propogate");
+                Fail("this failure should propagate");
             }));
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
@@ -99,12 +99,12 @@ public class TestExpectThrows : LuceneTestCase
 
         AssertTrue(ran.Get());
         AssertNotNull(caught);
-        AssertEquals("this failure should propogate", caught.GetMessage());
+        AssertEquals("this failure should propagate", caught.GetMessage());
     }
 
     /// <summary>
     /// Tests that {@link #expectThrows} behaves correctly when the Runnable contains an assumption
-    /// that does not pass: by allowing that assumption to propogate and cause the test to <code>SKIP
+    /// that does not pass: by allowing that assumption to propagate and cause the test to <code>SKIP
     /// </code>.
     /// </summary>
     public virtual void TestNestedAssume()
@@ -116,7 +116,7 @@ public class TestExpectThrows : LuceneTestCase
             ExpectThrows(typeof(System.IO.IOException), (() =>
             {
                 ran.GetAndSet(true);
-                AssumeTrue("this assumption should propogate", false);
+                AssumeTrue("this assumption should propagate", false);
             }));
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
@@ -128,7 +128,7 @@ public class TestExpectThrows : LuceneTestCase
 
         AssertTrue(ran.Get());
         AssertNotNull(caught);
-        AssertEquals("this assumption should propogate", caught.GetMessage());
+        AssertEquals("this assumption should propagate", caught.GetMessage());
     }
 
     /// <summary>
@@ -145,7 +145,7 @@ public class TestExpectThrows : LuceneTestCase
             returned = ExpectThrows(typeof(InvalidOperationException), (() =>
             {
                 ran.GetAndSet(true);
-                Fail("this failure should be returned, not propogated");
+                Fail("this failure should be returned, not propagated");
             }));
         }
         catch (InvalidOperationException caught)
@@ -156,7 +156,7 @@ public class TestExpectThrows : LuceneTestCase
 
         AssertTrue(ran.Get());
         AssertNotNull(returned);
-        AssertEquals("this failure should be returned, not propogated", returned.GetMessage());
+        AssertEquals("this failure should be returned, not propagated", returned.GetMessage());
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public class TestExpectThrows : LuceneTestCase
             returned = ExpectThrows(typeof(AssumptionViolatedException), (() =>
             {
                 ran.GetAndSet(true);
-                AssumeTrue("this assumption should be returned, not propogated", false);
+                AssumeTrue("this assumption should be returned, not propagated", false);
             }));
         }
         catch (AssumptionViolatedException caught)
@@ -184,6 +184,6 @@ public class TestExpectThrows : LuceneTestCase
 
         AssertTrue(ran.Get());
         AssertNotNull(returned);
-        AssertEquals("this assumption should be returned, not propogated", returned.GetMessage());
+        AssertEquals("this assumption should be returned, not propagated", returned.GetMessage());
     }
 }

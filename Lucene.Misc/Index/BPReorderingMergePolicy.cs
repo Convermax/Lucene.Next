@@ -1,5 +1,5 @@
 using Lucene.Index;
-using static Lucene.Misc.Index.BPIndexReorderer;
+using static Lucene.Misc.Index.AbstractBPReorderer;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;
@@ -30,7 +30,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     /// Whether a segment has been reordered.
     /// </summary>
     internal static readonly string REORDERED = "bp.reordered";
-    private readonly BPIndexReorderer reorderer;
+    private readonly IndexReorderer reorderer;
     private int minNaturalMergeNumDocs = 1;
     private float minNaturalMergeRatioFromBiggestSegment = 0F;
     /// <summary>
@@ -45,7 +45,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     /// </summary>
     /// <param name = "in">the merge policy to use to compute merges</param>
     /// <param name = "reorderer">the {@link BPIndexReorderer} to use to renumber doc IDs</param>
-    public BPReorderingMergePolicy(MergePolicy @in, BPIndexReorderer reorderer) : base(@in)
+    public BPReorderingMergePolicy(MergePolicy @in, IndexReorderer reorderer) : base(@in)
     {
         this.reorderer = reorderer;
     }
@@ -133,7 +133,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
                 {
                     docMap = this.pclass.reorderer.ComputeDocMap(reader, dir, executor);
                 }
-                catch (NotEnoughRAMException e)
+                catch (NotEnoughRAMException _)
                 {
                 }
             }

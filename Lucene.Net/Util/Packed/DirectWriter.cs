@@ -166,6 +166,17 @@ public sealed class DirectWriter
             Debug.Fail("!finished");
         Flush();
         // add padding bytes for fast io
+        int paddingBytesNeeded = PaddingBytesNeeded(bitsPerValue);
+        for (int i = 0; i < paddingBytesNeeded; i++)
+        {
+            output.WriteByte((byte)(0));
+        }
+
+        finished = true;
+    }
+
+    private static int PaddingBytesNeeded(int bitsPerValue)
+    {
         // for every number of bits per value, we want to be able to read the entire value in a single
         // read e.g. for 20 bits per value, we want to be able to read values using ints so we need
         // 32 - 20 = 12 bits of padding
@@ -192,12 +203,7 @@ public sealed class DirectWriter
         int paddingBytesNeeded = (paddingBitsNeeded + (sizeof(byte) * 8) - 1) / (sizeof(byte) * 8);
         if (!(paddingBytesNeeded <= 3))
             Debug.Fail("paddingBytesNeeded<=3");
-        for (int i = 0; i < paddingBytesNeeded; i++)
-        {
-            output.WriteByte((byte)(0));
-        }
-
-        finished = true;
+        return paddingBytesNeeded;
     }
 
     /// <summary>
@@ -205,12 +211,16 @@ public sealed class DirectWriter
     /// </summary>
     public static DirectWriter GetInstance(Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
     {
+        CheckBitsPerValue(bitsPerValue);
+        return new DirectWriter(output, numValues, bitsPerValue);
+    }
+
+    private static void CheckBitsPerValue(int bitsPerValue)
+    {
         if (Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
         {
             throw new ArgumentException("Unsupported bitsPerValue " + bitsPerValue + ". Did you use bitsRequired?");
         }
-
-        return new DirectWriter(output, numValues, bitsPerValue);
     }
 
     /// <summary>
@@ -273,4 +283,16 @@ public sealed class DirectWriter
         56,
         64
     };
+    /// <summary>
+    /// Returns how many bytes are written for encoding {@code numValues} using {@code bitsPerValue}.
+    /// </summary>
+    /// <param name = "numValues">total number of values</param>
+    /// <param name = "bitsPerValue">the number of bits required per value</param>
+    /// <returns>The amount of bytes written</returns>
+    public static long BytesRequired(long numValues, int bitsPerValue)
+    {
+        CheckBitsPerValue(bitsPerValue);
+        long bytes = (numValues * bitsPerValue + (sizeof(byte) * 8) - 1) / 8;
+        return bytes + PaddingBytesNeeded(bitsPerValue);
+    }
 }

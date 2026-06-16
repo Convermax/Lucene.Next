@@ -32,7 +32,6 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
     internal readonly int maxDoc;
     internal Lucene90NormsConsumer(SegmentWriteState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension)
     {
-        bool success = false;
         try
         {
             string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
@@ -42,49 +41,44 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             meta = state.directory.CreateOutput(metaName, state.context);
             CodecUtil.WriteIndexHeader(meta, metaCodec, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             maxDoc = state.segmentInfo.MaxDoc();
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 
     public override void Dispose()
     {
-        bool success = false;
         try
         {
-            if (meta != null)
+            try
             {
-                // write EOF marker
-                meta.WriteInt(-1);
-                // write checksum
-                CodecUtil.WriteFooter(meta);
+                if (meta != null)
+                {
+                    // write EOF marker
+                    meta.WriteInt(-1);
+                    // write checksum
+                    CodecUtil.WriteFooter(meta);
+                }
+
+                if (data != null)
+                {
+                    // write checksum
+                    CodecUtil.WriteFooter(data);
+                }
+            }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, data, meta);
+                throw t;
             }
 
-            if (data != null)
-            {
-                // write checksum
-                CodecUtil.WriteFooter(data);
-            }
-
-            success = true;
+            IOUtils.Dispose(data, meta);
         }
         finally
         {
-            if (success)
-            {
-                IOUtils.Dispose(data, meta);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(data, meta);
-            }
-
             meta = data = null;
         }
     }

@@ -131,9 +131,8 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         if (!(Valid(_output, true)))
             Debug.Fail("Valid(_output,true)");
         long prefix = (long)(_prefix);
-        if (_output is long)
+        if (_output is long output)
         {
-            long output = (long)(_output);
             if (prefix == NO_OUTPUT)
             {
                 return output;
@@ -159,9 +158,8 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     {
         if (!(Valid(_output, true)))
             Debug.Fail("Valid(_output,true)");
-        if (_output is long)
+        if (_output is long output)
         {
-            long output = (long)(_output);
             @out.WriteVLong(output << 1);
         }
         else

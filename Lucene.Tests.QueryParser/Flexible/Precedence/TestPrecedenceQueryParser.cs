@@ -255,7 +255,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
 
     public virtual void TestNumber()
     {
-        // The numbers go away because SimpleAnalzyer ignores them
+        // The numbers go away because SimpleAnalyzer ignores them
         AssertMatchNoDocsQuery("3", null);
         AssertQueryEquals("term 1.0 1 2", null, "term");
         AssertQueryEquals("term term1 term2", null, "term term term");
@@ -293,7 +293,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         AssertTrue(GetQuery("term*germ", null) is WildcardQuery);
         /*
          * Tests to see that wild card terms are (or are not) properly lower-cased
-         * with propery parser configuration
+         * with parser configuration
          */
         // First prefix queries:
         // by default, convert to lowercase:

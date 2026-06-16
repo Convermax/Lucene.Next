@@ -208,7 +208,7 @@ public class FilterPath : System.IO.DirectoryInfo, Unwrappable<System.IO.Directo
         return new AnonymousIEnumerator(iterator);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<System.IO.DirectoryInfo>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         public bool HasNext()
         {
@@ -223,37 +223,6 @@ public class FilterPath : System.IO.DirectoryInfo, Unwrappable<System.IO.Directo
         public void Remove()
         {
             iterator.Remove();
-        }
-
-        System.IO.DirectoryInfo System.Collections.Generic.IEnumerator<System.IO.DirectoryInfo>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly IEnumerator<System.IO.DirectoryInfo> iterator;
@@ -321,9 +290,8 @@ public class FilterPath : System.IO.DirectoryInfo, Unwrappable<System.IO.Directo
     /// </summary>
     protected virtual System.IO.DirectoryInfo ToDelegate(System.IO.DirectoryInfo path)
     {
-        if (path is FilterPath)
+        if (path is FilterPath fp)
         {
-            FilterPath fp = (FilterPath)(path);
             if (fp.fileSystem != fileSystem)
             {
                 throw new ProviderMismatchException("mismatch, expected: " + fileSystem.Provider().GetType() + ", got: " + fp.fileSystem.Provider().GetType());

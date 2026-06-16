@@ -149,7 +149,8 @@ public class Test2BTerms : LuceneTestCase
         dir.SetCheckIndexOnClose(false);
         if (true)
         {
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+            w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             MergePolicy mp = w.GetConfig().GetMergePolicy();
             if (mp is LogByteSizeMergePolicy)
             {
@@ -170,9 +171,9 @@ public class Test2BTerms : LuceneTestCase
             System.@out.Println("numDocs=" + numDocs);
             for (int i = 0; i < numDocs; i++)
             {
-                long t0 = System.NanoTime();
+                long t0 = DummySystem.NanoTime();
                 w.AddDocument(doc);
-                System.@out.Println(i + " of " + numDocs + " " + TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms");
+                System.@out.Println(i + " of " + numDocs + " " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms");
             }
 
             savedTerms = ts.savedTerms;
@@ -235,7 +236,7 @@ public class Test2BTerms : LuceneTestCase
         {
             BytesRef term = terms[Random().NextInt(terms.Count)];
             System.@out.Println("TEST: search " + term);
-            long t0 = System.NanoTime();
+            long t0 = DummySystem.NanoTime();
             long count = s.Count(new TermQuery(new Term("field", term)));
             if (count <= 0)
             {
@@ -243,7 +244,7 @@ public class Test2BTerms : LuceneTestCase
                 failed = true;
             }
 
-            System.@out.Println("  took " + TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms");
+            System.@out.Println("  took " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms");
             TermsEnum.SeekStatus result = termsEnum.SeekCeil(term);
             if (result != TermsEnum.SeekStatus.FOUND)
             {

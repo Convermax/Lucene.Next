@@ -158,7 +158,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                             Debug.Fail("@lock!=null");
                     }
                 }
-                catch (System.IO.IOException ex)
+                catch (System.IO.IOException _)
                 {
                 }
 

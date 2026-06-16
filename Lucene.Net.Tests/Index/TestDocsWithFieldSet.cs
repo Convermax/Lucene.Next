@@ -65,6 +65,65 @@ public class TestDocsWithFieldSet : LuceneTestCase
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
     }
 
+    public virtual void TestAddRange()
+    {
+        DocsWithFieldSet set = new DocsWithFieldSet();
+        set.AddRange(0, 5);
+        AssertEquals(5, set.Cardinality());
+        DocIdSetIterator it = set.GetEnumerator();
+        for (int i = 0; i < 5; i++)
+        {
+            AssertEquals(i, it.NextDoc());
+        }
+
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+        set.AddRange(10, 13);
+        AssertEquals(8, set.Cardinality());
+        it = set.GetEnumerator();
+        for (int i = 0; i < 5; i++)
+        {
+            AssertEquals(i, it.NextDoc());
+        }
+
+        for (int i = 10; i < 13; i++)
+        {
+            AssertEquals(i, it.NextDoc());
+        }
+
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+    }
+
+    /// <summary>
+    /// Empty ranges must be no-ops and must not regress lastDocId.
+    /// </summary>
+    public virtual void TestAddRangeEmpty()
+    {
+        DocsWithFieldSet set = new DocsWithFieldSet();
+        set.AddRange(0, 0);
+        AssertEquals(0, set.Cardinality());
+        set.AddRange(0, 5);
+        AssertEquals(5, set.Cardinality());
+        // Empty range starting past lastDocId must not regress state, and a subsequent add must still
+        // be ordered relative to the original lastDocId (4), not the empty range's nominal end.
+        set.AddRange(10, 10);
+        AssertEquals(5, set.Cardinality());
+        set.Add(5);
+        AssertEquals(6, set.Cardinality());
+        DocIdSetIterator it = set.GetEnumerator();
+        for (int i = 0; i < 6; i++)
+        {
+            AssertEquals(i, it.NextDoc());
+        }
+
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, it.NextDoc());
+    }
+
+    public virtual void TestAddRangeRejectsInverted()
+    {
+        DocsWithFieldSet set = new DocsWithFieldSet();
+        ExpectThrows(typeof(ArgumentException), (() => set.AddRange(5, 3)));
+    }
+
     public virtual void TestDenseThenSparse()
     {
         int denseCount = Random().NextInt(10000);

@@ -165,7 +165,7 @@ public class TestGeoUtils : LuceneTestCase
         {
             double centerLat = GeoTestUtil.NextLatitude();
             double centerLon = GeoTestUtil.NextLongitude();
-            Rectangle rect = Rectangle.FromPointDistance(centerLat, centerLon, Double.POSITIVE_INFINITY);
+            Rectangle rect = Rectangle.FromPointDistance(centerLat, centerLon, double.PositiveInfinity);
             AssertEquals(-180.0, rect.minLon, 0.0D);
             AssertEquals(180.0, rect.maxLon, 0.0D);
             AssertEquals(-90.0, rect.minLat, 0.0D);

@@ -25,28 +25,38 @@ using Xunit.Abstractions;
 namespace Lucene.Search.Comparators;
 public class TermOrdValComparator : FieldComparator<BytesRef>
 {
-    /* Ords for each slot.
-     @lucene.internal */
+    /*
+     * Ords for each slot.
+     * @lucene.internal
+     */
     internal readonly int[] ords;
-    /* Values for each slot.
-     @lucene.internal */
+    /*
+     * Values for each slot.
+     * @lucene.internal
+     */
     internal readonly BytesRef[] values;
     private readonly BytesRefBuilder[] tempBRs;
-    /* Which reader last copied a value into the slot. When
-     we compare two slots, we just compare-by-ord if the
-     readerGen is the same; else we must compare the
-     values (slower).
-     @lucene.internal */
+    /*
+     * Which reader last copied a value into the slot. When
+     * we compare two slots, we just compare-by-ord if the
+     * readerGen is the same; else we must compare the
+     * values (slower).
+     * @lucene.internal
+     */
     internal readonly int[] readerGen;
-    /* Gen of current reader we are on.
-     @lucene.internal */
+    /*
+     * Gen of current reader we are on.
+     * @lucene.internal
+     */
     internal int currentReaderGen = -1;
     private readonly string field;
     private readonly bool reverse;
     private readonly bool sortMissingLast;
-    /* Bottom value (same as values[bottomSlot] once
-     bottomSlot is set).  Cached for faster compares.
-     @lucene.internal */
+    /*
+     * Bottom value (same as values[bottomSlot] once
+     * bottomSlot is set).  Cached for faster compares.
+     * @lucene.internal
+     */
     internal BytesRef bottomValue;
     /* Bottom slot, or -1 if queue isn't full yet */
     internal int bottomSlot = -1;
@@ -175,7 +185,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         return val1.CompareTo(val2);
     }
 
-    private class TermOrdValLeafComparator : LeafFieldComparator
+    internal class TermOrdValLeafComparator : LeafFieldComparator
     {
         /* Current reader's doc ord/values. */
         internal readonly SortedDocValues termsIndex;
@@ -189,7 +199,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         /// Which ordinal to use for a missing value.
         /// </summary>
         internal readonly int missingOrd;
-        private readonly CompetitiveIterator competitiveIterator;
+        private readonly CompetitiveState competitiveState;
         private readonly bool dense;
         internal TermOrdValLeafComparator(LeafReaderContext context, SortedDocValues values)
         {
@@ -231,6 +241,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
 
             bool enableSkipping;
+            Terms terms = null;
+            DocValuesSkipper skipper = null;
             if (this.pclass.canSkipDocuments == false)
             {
                 dense = false;
@@ -249,42 +261,63 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     dense = false;
                     enableSkipping = true;
                 }
-                else if (fieldInfo.GetIndexOptions() == IndexOptions.NONE)
+                else if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
                 {
-                    // No terms index
-                    dense = false;
-                    enableSkipping = false;
+                    terms = context.Reader().Terms(this.pclass.field);
+                    dense = terms != null && terms.GetDocCount() == context.Reader().MaxDoc();
+                    enableSkipping = ShouldEnableSkipping(dense);
+                }
+                else if (fieldInfo.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
+                {
+                    skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
+                    dense = skipper != null && skipper.DocCount() == context.Reader().MaxDoc();
+                    enableSkipping = ShouldEnableSkipping(dense);
                 }
                 else
                 {
-                    Terms terms = context.Reader().Terms(this.pclass.field);
-                    dense = terms != null && terms.GetDocCount() == context.Reader().MaxDoc();
-                    if (dense || this.pclass.topValue != null)
-                    {
-                        enableSkipping = true;
-                    }
-                    else if (this.pclass.reverse == this.pclass.sortMissingLast)
-                    {
-                        // Missing values are always competitive, we can never skip
-                        enableSkipping = false;
-                    }
-                    else
-                    {
-                        enableSkipping = true;
-                    }
+                    dense = false;
+                    enableSkipping = false;
                 }
             }
 
             if (enableSkipping)
             {
-                competitiveIterator = new CompetitiveIterator(context, this.pclass.field, dense, values.TermsEnum());
+                if (terms != null)
+                {
+                    competitiveState = new PostingsBasedCompetitiveState(context, this.pclass.field, dense, values.TermsEnum());
+                }
+                else if (skipper != null)
+                {
+                    competitiveState = new SkipperBasedCompetitiveState(context, skipper);
+                }
+                else
+                {
+                    competitiveState = new EmptyCompetitiveState(context);
+                }
             }
             else
             {
-                competitiveIterator = null;
+                competitiveState = null;
             }
 
             UpdateCompetitiveIterator();
+        }
+
+        private bool ShouldEnableSkipping(bool dense)
+        {
+            if (dense || this.pclass.topValue != null)
+            {
+                return true;
+            }
+            else if (this.pclass.reverse == this.pclass.sortMissingLast)
+            {
+                // Missing values are always competitive, we can never skip
+                return false;
+            }
+            else
+            {
+                return true;
+            }
         }
 
         private int GetOrdForDoc(int doc)
@@ -432,7 +465,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
         private void UpdateCompetitiveIterator()
         {
-            if (competitiveIterator == null || this.pclass.hitsThresholdReached == false || this.pclass.bottomSlot == -1)
+            if (competitiveState == null || this.pclass.hitsThresholdReached == false || this.pclass.bottomSlot == -1)
             {
                 return;
             }
@@ -541,12 +574,19 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 Debug.Fail("minOrd>=0");
             if (!(maxOrd < termsIndex.GetValueCount()))
                 Debug.Fail("maxOrd<termsIndex.GetValueCount()");
-            competitiveIterator.Update(minOrd, maxOrd);
+            competitiveState.Update(minOrd, maxOrd);
         }
 
         public virtual DocIdSetIterator CompetitiveIterator()
         {
-            return competitiveIterator;
+            return competitiveState != null ? competitiveState.iterator : null;
+        }
+
+        // package-private for testing
+        internal virtual bool IsSkippingDisabled()
+        {
+            // index-based competitive iterators are never disabled
+            return competitiveState is SkipperBasedCompetitiveState skipperState && skipperState.state == SkipperBasedCompetitiveState.State.DISABLED;
         }
 
         private readonly TermOrdValComparator pclass;
@@ -556,61 +596,60 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     {
     }
 
-    private class CompetitiveIterator : DocIdSetIterator
+    private abstract class CompetitiveState
+    {
+        internal readonly UpdateableDocIdSetIterator iterator;
+        internal CompetitiveState(LeafReaderContext context)
+        {
+            iterator = new UpdateableDocIdSetIterator();
+            iterator.Update(DocIdSetIterator.All(context.Reader().MaxDoc()));
+        }
+
+        internal abstract void Update(int minOrd, int maxOrd);
+    }
+
+    private class EmptyCompetitiveState : CompetitiveState
+    {
+        internal EmptyCompetitiveState(LeafReaderContext context) : base(context)
+        {
+        }
+
+        internal override void Update(int minOrd, int maxOrd)
+        {
+            iterator.Update(DocIdSetIterator.Empty());
+        }
+    }
+
+    private class PostingsBasedCompetitiveState : CompetitiveState
     {
         private static readonly int MAX_TERMS = 1024;
         private readonly LeafReaderContext context;
-        private readonly int maxDoc;
         private readonly string field;
         private readonly bool dense;
         private readonly Lucene.Index.TermsEnum docValuesTerms;
-        private int doc = -1;
         private ArrayDeque<PostingsEnumAndOrd> postings;
         private DocIdSetIterator docsWithField;
         private PriorityQueue<PostingsEnumAndOrd> disjunction;
-        internal CompetitiveIterator(LeafReaderContext context, string field, bool dense, Lucene.Index.TermsEnum docValuesTerms)
+        private readonly DocIdSetIterator disjunctionIterator;
+        internal PostingsBasedCompetitiveState(LeafReaderContext context, string field, bool dense, Lucene.Index.TermsEnum docValuesTerms) : base(context)
         {
             this.context = context;
-            this.maxDoc = context.Reader().MaxDoc();
             this.field = field;
             this.dense = dense;
             this.docValuesTerms = docValuesTerms;
+            this.disjunctionIterator = new AnonymousAbstractDocIdSetIterator(this);
         }
 
-        public override int DocID()
+        private sealed class AnonymousAbstractDocIdSetIterator : AbstractDocIdSetIterator
         {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(DocID() + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            if (target >= maxDoc)
+            public override int NextDoc()
             {
-                return doc = NO_MORE_DOCS;
+                return Advance(doc + 1);
             }
-            else if (disjunction == null)
+
+            public override int Advance(int target)
             {
-                if (docsWithField != null)
-                {
-                    // The field is sparse and we're only interested in documents that have a value.
-                    if (!(dense == false))
-                        Debug.Fail("dense==false");
-                    return doc = docsWithField.Advance(target);
-                }
-                else
-                {
-                    // We haven't started skipping yet
-                    return doc = target;
-                }
-            }
-            else
-            {
-                PostingsEnumAndOrd top = disjunction.Top();
+                PostingsEnumAndOrd top = this.pclass.disjunction.Top();
                 if (top == null)
                 {
                     // priority queue is empty, none of the remaining documents are competitive
@@ -620,23 +659,35 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 while (top.postings.DocID() < target)
                 {
                     top.postings.Advance(target);
-                    top = disjunction.UpdateTop();
+                    top = this.pclass.disjunction.UpdateTop();
                 }
 
-                return doc = top.postings.DocID();
+                return this.doc = top.postings.DocID();
             }
-        }
 
-        public override long Cost()
-        {
-            return context.Reader().MaxDoc();
+            public override long Cost()
+            {
+                long cost = 0;
+                foreach (PostingsEnumAndOrd posting in this.pclass.disjunction)
+                {
+                    cost += posting.postings.Cost();
+                }
+
+                return cost;
+            }
+
+            private readonly PostingsBasedCompetitiveState pclass;
+            public AnonymousAbstractDocIdSetIterator(PostingsBasedCompetitiveState pclass)
+            {
+                this.pclass = pclass;
+            }
         }
 
         /// <summary>
         /// Update this iterator to only match postings whose term has an ordinal between {@code minOrd}
         /// included and {@code maxOrd} included.
         /// </summary>
-        private void Update(int minOrd, int maxOrd)
+        public override void Update(int minOrd, int maxOrd)
         {
             int maxTerms = Math.Min(MAX_TERMS, IndexSearcher.GetMaxClauseCount());
             int size = Math.Max(0, maxOrd - minOrd + 1);
@@ -645,11 +696,13 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 if (dense == false && docsWithField == null)
                 {
                     docsWithField = this.pclass.GetSortedDocValues(context, field);
+                    iterator.Update(docsWithField);
                 }
             }
             else if (postings == null)
             {
                 Init(minOrd, maxOrd);
+                iterator.Update(disjunctionIterator);
             }
             else if (size < postings.Count())
             {
@@ -707,18 +760,137 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
             }
 
-            disjunction = new AnonymousPriorityQueue(size);
+            disjunction = PriorityQueue.UsingLessThan(size, ((a, b) => a.postings.DocID() < b.postings.DocID()));
             disjunction.AddAll(postings);
         }
 
-        private sealed class AnonymousPriorityQueue : PriorityQueue<PostingsEnumAndOrd>
+        private readonly TermOrdValComparator pclass;
+    }
+
+    private class SkipperBasedCompetitiveState : CompetitiveState
+    {
+        private static readonly int WARMUP_BOUNDARY_CROSSINGS = 16;
+        private enum State
         {
-            protected override bool LessThan(PostingsEnumAndOrd a, PostingsEnumAndOrd b)
-            {
-                return a.postings.DocID() < b.postings.DocID();
-            }
+            WARMING,
+            ACTIVE,
+            DISABLED
         }
 
-        private readonly TermOrdValComparator pclass;
+        private readonly DocValuesSkipper skipper;
+        private readonly int maxDoc;
+        private int prevMinOrd = int.MinValue;
+        private int prevMaxOrd = int.MinValue;
+        private State state = State.WARMING;
+        internal SkipperBasedCompetitiveState(LeafReaderContext context, DocValuesSkipper skipper) : base(context)
+        {
+            this.skipper = skipper;
+            this.maxDoc = context.Reader().MaxDoc();
+            this.iterator.Update(DocIdSetIterator.All(maxDoc));
+        }
+
+        public override void Update(int minOrd, int maxOrd)
+        {
+            if (state == State.DISABLED)
+            {
+                return;
+            }
+
+            if (minOrd == prevMinOrd && maxOrd == prevMaxOrd)
+            {
+                return;
+            }
+
+            prevMinOrd = minOrd;
+            prevMaxOrd = maxOrd;
+            iterator.Update(new AdaptiveSkipIterator(new SkipBlockRangeIterator(skipper, minOrd, maxOrd)));
+        }
+
+        /// <summary>
+        /// Wraps a {@link SkipBlockRangeIterator} and monitors whether skipping is effective. Tracks
+        /// block boundary crossings using the skipper's level-0 block end so that within-block advances
+        /// (which always return target) do not dilute the signal. After {@link
+        /// #WARMUP_BOUNDARY_CROSSINGS} boundary crossings with no effective skip observed, the wrapper
+        /// disables itself and becomes a trivial pass-through iterator. If any boundary crossing
+        /// produces an effective skip, the wrapper stops monitoring and continues using the skip
+        /// iterator permanently.
+        /// </summary>
+        private class AdaptiveSkipIterator : AbstractDocIdSetIterator
+        {
+            private readonly SkipBlockRangeIterator @in;
+            private int blockEndDoc = -1;
+            private int boundaryCrossings;
+            internal AdaptiveSkipIterator(SkipBlockRangeIterator @in)
+            {
+                this.@in = @in;
+            }
+
+            public override int NextDoc()
+            {
+                return Advance(doc + 1);
+            }
+
+            public override int Advance(int target)
+            {
+                return doc = this.pclass.state switch
+                {
+                    DISABLED => target,
+                    ACTIVE => @in.Advance(target),
+                    WARMING => (Func<object>)(() =>
+                    {
+                        int result = @in.Advance(target);
+                        if (target > blockEndDoc)
+                        {
+                            blockEndDoc = skipper.MaxDocID(0);
+                            boundaryCrossings++;
+                            if (result > target)
+                            {
+                                // skipping has happened, so switch to permanently active skipping
+                                state = State.ACTIVE;
+                            }
+                            else if (boundaryCrossings >= WARMUP_BOUNDARY_CROSSINGS)
+                            {
+                                // we've crossed a number of block boundaries without any skipping
+                                // happening, so it's not helping.  Switch to no skipping to avoid
+                                // overhead.
+                                state = State.DISABLED;
+                                iterator.Update(DocIdSetIterator.All(maxDoc));
+                            }
+                        }
+
+                        return result;
+                    })()};
+            }
+
+            public override long Cost()
+            {
+                return @in.Cost();
+            }
+
+            public override int DocIDRunEnd()
+            {
+                if (this.pclass.state == State.DISABLED)
+                {
+                    return NO_MORE_DOCS;
+                }
+
+                return @in.DocIDRunEnd();
+            }
+
+            public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+            {
+                if (this.pclass.state == State.DISABLED)
+                {
+                    bitSet[doc - offset] = upTo - offset;
+                    doc = upTo;
+                    return;
+                }
+
+                @in.IntoBitSet(upTo, bitSet, offset);
+                doc = @in.DocID();
+            }
+
+            private readonly SkipperBasedCompetitiveState pclass;
+        }
     }
 }

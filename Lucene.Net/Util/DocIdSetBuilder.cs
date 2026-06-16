@@ -29,35 +29,45 @@ public sealed class DocIdSetBuilder
     /// Utility class to efficiently add many docs in one go.
     /// </summary>
     /// <remarks>@seeDocIdSetBuilder#grow</remarks>
-    public abstract class BulkAdder
+    public interface BulkAdder
     {
-        public abstract void Add(int doc);
-        public virtual void Add(DocIdSetIterator iterator)
-        {
-            int docID;
-            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
-            {
-                Add(docID);
-            }
-        }
+        void Add(int doc);
+        void Add(IntsRef docs);
+        void Add(DocIdSetIterator iterator);
+        void Add(IntsRef docs, int docLowerBoundInclusive);
     }
 
-    private class FixedBitSetAdder : BulkAdder
+    private record FixedBitSetAdder(FixedBitSet bitSet) : BulkAdder
     {
-        internal readonly FixedBitSet bitSet;
-        internal FixedBitSetAdder(FixedBitSet bitSet)
-        {
-            this.bitSet = bitSet;
-        }
-
-        public override void Add(int doc)
+        public virtual void Add(int doc)
         {
             bitSet.Set(doc);
         }
 
-        public override void Add(DocIdSetIterator iterator)
+        public virtual void Add(IntsRef docs)
         {
-            bitSet.Or(iterator);
+            for (int i = docs.offset, to = docs.offset + docs.length; i < to; i++)
+            {
+                bitSet.Set(docs.ints[i]);
+            }
+        }
+
+        public virtual void Add(DocIdSetIterator iterator)
+        {
+            iterator.NextDoc();
+            iterator.IntoBitSet(DocIdSetIterator.NO_MORE_DOCS, bitSet, 0);
+        }
+
+        public virtual void Add(IntsRef docs, int docLowerBoundInclusive)
+        {
+            for (int i = docs.offset, to = docs.offset + docs.length; i < to; i++)
+            {
+                int doc = docs.ints[i];
+                if (doc >= docLowerBoundInclusive)
+                {
+                    bitSet.Set(doc);
+                }
+            }
         }
     }
 
@@ -78,17 +88,41 @@ public sealed class DocIdSetBuilder
         }
     }
 
-    private class BufferAdder : BulkAdder
+    private record BufferAdder(Buffer buffer) : BulkAdder
     {
-        internal readonly Buffer buffer;
-        internal BufferAdder(Buffer buffer)
-        {
-            this.buffer = buffer;
-        }
-
-        public override void Add(int doc)
+        public virtual void Add(int doc)
         {
             buffer.array[buffer.length++] = doc;
+        }
+
+        public virtual void Add(IntsRef docs)
+        {
+            Array.Copy(docs.ints, docs.offset, buffer.array, buffer.length, docs.length);
+            buffer.length += docs.length;
+        }
+
+        public virtual void Add(DocIdSetIterator iterator)
+        {
+            int docID;
+            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                Add(docID);
+            }
+        }
+
+        public virtual void Add(IntsRef docs, int docLowerBoundInclusive)
+        {
+            int index = buffer.length;
+            for (int i = docs.offset, to = docs.offset + docs.length; i < to; i++)
+            {
+                int doc = docs.ints[i];
+                if (doc >= docLowerBoundInclusive)
+                {
+                    buffer.array[index++] = doc;
+                }
+            }
+
+            buffer.length = index;
         }
     }
 
@@ -122,7 +156,7 @@ public sealed class DocIdSetBuilder
     /// Create a {@link DocIdSetBuilder} instance that is optimized for accumulating docs that match
     /// the given {@link PointValues}.
     /// </summary>
-    public DocIdSetBuilder(int maxDoc, PointValues values, string field) : this(maxDoc, values.GetDocCount(), values.Count)
+    public DocIdSetBuilder(int maxDoc, PointValues values) : this(maxDoc, values.GetDocCount(), values.Count)
     {
     }
 

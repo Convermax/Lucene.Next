@@ -34,11 +34,10 @@ public class SlopQueryNodeBuilder : StandardQueryBuilder
     {
         SlopQueryNode phraseSlopNode = (SlopQueryNode)(queryNode);
         Query query = (Query)(phraseSlopNode.GetChild().GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
-        if (query is PhraseQuery)
+        if (query is PhraseQuery pq)
         {
             PhraseQuery.Builder builder = new PhraseQuery.Builder();
             builder.SetSlop(phraseSlopNode.GetValue());
-            PhraseQuery pq = (PhraseQuery)(query);
             org.apache.lucene.index.Term[] terms = pq.GetTerms();
             int[] positions = pq.GetPositions();
             for (int i = 0; i < terms.Length; ++i)

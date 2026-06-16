@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -49,6 +50,12 @@ public sealed class ConstantScoreScorer : Scorer
         public override long Cost()
         {
             return @delegate.Cost();
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            @delegate.IntoBitSet(upTo, bitSet, offset);
+            doc = @delegate.DocID();
         }
     }
 
@@ -153,5 +160,24 @@ public sealed class ConstantScoreScorer : Scorer
     public override float Score()
     {
         return score;
+    }
+
+    public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+    {
+        int batchSize = 64;
+        buffer.GrowNoCopy(batchSize);
+        int size = 0;
+        DocIdSetIterator iterator = GetEnumerator();
+        for (int doc = iterator.DocID(); doc < upTo && size < batchSize; doc = iterator.NextDoc())
+        {
+            if (liveDocs == null || liveDocs[doc])
+            {
+                buffer.docs[size] = doc;
+                ++size;
+            }
+        }
+
+        DummyArrays.Fill(buffer.features, 0, size, score);
+        buffer.size = size;
     }
 }

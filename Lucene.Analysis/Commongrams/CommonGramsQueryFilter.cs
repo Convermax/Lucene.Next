@@ -34,7 +34,7 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     private string previousType;
     private bool exhausted;
     /// <summary>
-    /// Constructs a new CommonGramsQueryFilter based on the provided CommomGramsFilter
+    /// Constructs a new CommonGramsQueryFilter based on the provided CommonGramsFilter
     /// </summary>
     /// <param name = "input">CommonGramsFilter the QueryFilter will use</param>
     public CommonGramsQueryFilter(CommonGramsFilter input) : base(input)

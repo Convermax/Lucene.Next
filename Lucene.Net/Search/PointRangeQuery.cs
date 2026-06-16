@@ -32,6 +32,7 @@ public abstract class PointRangeQuery : Query
     internal readonly int bytesPerDim;
     internal readonly byte[] lowerPoint;
     internal readonly byte[] upperPoint;
+    internal readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
     /// <summary>
     /// Expert: create a multidimensional range query for point values.
     /// </summary>
@@ -69,6 +70,7 @@ public abstract class PointRangeQuery : Query
         this.bytesPerDim = lowerPoint.Length / numDims;
         this.lowerPoint = lowerPoint;
         this.upperPoint = upperPoint;
+        this.comparator = ArrayUtil.GetUnsignedComparator(bytesPerDim);
     }
 
     /// <summary>
@@ -104,7 +106,7 @@ public abstract class PointRangeQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new AnonymousConstantScoreWeight(this, boost, this);
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
@@ -127,10 +129,7 @@ public abstract class PointRangeQuery : Query
 
         public void Visit(IntsRef @ref)
         {
-            for (int i = @ref.offset; i < @ref.offset + @ref.length; i++)
-            {
-                adder.Add(@ref.ints[i]);
-            }
+            adder.Add(@ref);
         }
 
         public void Visit(int docID, byte[] packedValue)
@@ -151,12 +150,14 @@ public abstract class PointRangeQuery : Query
 
         public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relate(minPackedValue, maxPackedValue);
+            return this.pclass.Relate(minPackedValue, maxPackedValue);
         }
 
+        private readonly AnonymousConstantScoreWeight pclass;
         private readonly DocIdSetBuilder result;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
         {
+            this.pclass = pclass;
             this.result = result;
         }
     }
@@ -165,24 +166,24 @@ public abstract class PointRangeQuery : Query
     {
         public void Visit(int docID)
         {
-            result.Clear(docID);
-            cost[0]--;
+            result.Set(docID);
+            cost[0]++;
         }
 
         public void Visit(DocIdSetIterator iterator)
         {
-            result.AndNot(iterator);
-            cost[0] = Math.Max(0, cost[0] - iterator.Cost());
+            result.Or(iterator);
+            cost[0] += iterator.Cost();
         }
 
         public void Visit(IntsRef @ref)
         {
-            for (int i = @ref.offset; i < @ref.offset + @ref.length; i++)
+            for (int i = @ref.offset, to = @ref.offset + @ref.length; i < to; i++)
             {
-                result.Clear(@ref.ints[i]);
+                result.Set(@ref.ints[i]);
             }
 
-            cost[0] -= @ref.length;
+            cost[0] += @ref.length;
         }
 
         public void Visit(int docID, byte[] packedValue)
@@ -203,7 +204,7 @@ public abstract class PointRangeQuery : Query
 
         public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            Lucene.Index.PointValues.Relation relation = Relate(minPackedValue, maxPackedValue);
+            Lucene.Index.PointValues.Relation relation = this.pclass.Relate(minPackedValue, maxPackedValue);
             switch (relation)
             {
                 case CELL_INSIDE_QUERY:
@@ -219,40 +220,23 @@ public abstract class PointRangeQuery : Query
             }
         }
 
+        private readonly AnonymousConstantScoreWeight pclass;
         private readonly FixedBitSet result;
         private readonly long[] cost;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(FixedBitSet result, long[] cost)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor1(AnonymousConstantScoreWeight pclass, FixedBitSet result, long[] cost)
         {
+            this.pclass = pclass;
             this.result = result;
             this.cost = cost;
         }
     }
 
-    private sealed class AnonymousScorerSupplier : ScorerSupplier
+    private sealed class AnonymousConstantScoreScorerSupplier : ConstantScoreScorerSupplier
     {
-        public override Scorer Get(long leadCost)
-        {
-            return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
-        }
-
-        public override long Cost()
-        {
-            return reader.MaxDoc();
-        }
-
-        private readonly LeafReader reader;
-        public AnonymousScorerSupplier(LeafReader reader)
-        {
-            this.reader = reader;
-        }
-    }
-
-    private sealed class AnonymousScorerSupplier1 : ScorerSupplier
-    {
-        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
         internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
         internal long cost = -1;
-        public override Scorer Get(long leadCost)
+        public override DocIdSetIterator GetEnumerator(long leadCost)
         {
             if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Count() && Cost() > reader.MaxDoc() / 2)
             {
@@ -260,19 +244,16 @@ public abstract class PointRangeQuery : Query
                 // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the range
                 FixedBitSet result = new FixedBitSet(reader.MaxDoc());
-                result[0] = reader.MaxDoc();
-                long[] cost = new long[]
-                {
-                    reader.MaxDoc()
-                };
+                long[] cost = new long[1];
                 values.Intersect(GetInverseIntersectVisitor(result, cost));
-                DocIdSetIterator iterator = new BitSetIterator(result, cost[0]);
-                return new ConstantScoreScorer(Score(), scoreMode, iterator);
+                // Flip the bit set and cost
+                result.Flip(0, reader.MaxDoc());
+                cost[0] = Math.Max(0, reader.MaxDoc() - cost[0]);
+                return new BitSetIterator(result, cost[0]);
             }
 
             values.Intersect(visitor);
-            DocIdSetIterator iterator = result.Build().GetEnumerator();
-            return new ConstantScoreScorer(Score(), scoreMode, iterator);
+            return result.Build().GetEnumerator();
         }
 
         public override long Cost()
@@ -288,12 +269,14 @@ public abstract class PointRangeQuery : Query
             return cost;
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly float score;
+        private readonly Lucene.Search.ScoreMode scoreMode;
+        private readonly int maxDoc;
         private readonly LeafReader reader;
         private readonly PointValues values;
-        public AnonymousScorerSupplier1(AnonymousConstantScoreWeight pclass, LeafReader reader, PointValues values)
+        public AnonymousConstantScoreScorerSupplier(float score, Lucene.Search.ScoreMode scoreMode, int maxDoc, LeafReader reader, PointValues values) : base(score, scoreMode, maxDoc)
         {
-            this.pclass = pclass;
+            this.scoreMode = scoreMode;
             this.reader = reader;
             this.values = values;
         }
@@ -333,19 +316,18 @@ public abstract class PointRangeQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
         private bool Matches(byte[] packedValue)
         {
             int offset = 0;
             for (int dim = 0; dim < this.pclass.numDims; dim++, offset += this.pclass.bytesPerDim)
             {
-                if (comparator.Compare(packedValue, offset, this.pclass.lowerPoint, offset) < 0)
+                if (this.pclass.comparator.Compare(packedValue, offset, this.pclass.lowerPoint, offset) < 0)
                 {
                     // Doc's value is too low, in this dimension
                     return false;
                 }
 
-                if (comparator.Compare(packedValue, offset, this.pclass.upperPoint, offset) > 0)
+                if (this.pclass.comparator.Compare(packedValue, offset, this.pclass.upperPoint, offset) > 0)
                 {
                     // Doc's value is too high, in this dimension
                     return false;
@@ -355,69 +337,24 @@ public abstract class PointRangeQuery : Query
             return true;
         }
 
-        private Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
-        {
-            bool crosses = false;
-            int offset = 0;
-            for (int dim = 0; dim < this.pclass.numDims; dim++, offset += this.pclass.bytesPerDim)
-            {
-                if (comparator.Compare(minPackedValue, offset, this.pclass.upperPoint, offset) > 0 || comparator.Compare(maxPackedValue, offset, this.pclass.lowerPoint, offset) < 0)
-                {
-                    return Relation.CELL_OUTSIDE_QUERY;
-                }
-
-                crosses |= comparator.Compare(minPackedValue, offset, this.pclass.lowerPoint, offset) < 0 || comparator.Compare(maxPackedValue, offset, this.pclass.upperPoint, offset) > 0;
-            }
-
-            if (crosses)
-            {
-                return Relation.CELL_CROSSES_QUERY;
-            }
-            else
-            {
-                return Relation.CELL_INSIDE_QUERY;
-            }
-        }
-
         private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor(result);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result);
         }
 
         /// <summary>
-        /// Create a visitor that clears documents that do NOT match the range.
+        /// Create a visitor that sets documents that do NOT match the range.
         /// </summary>
         private Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(result, cost);
-        }
-
-        private bool CheckValidPointValues(PointValues values)
-        {
-            if (values == null)
-            {
-                // No docs in this segment/field indexed any points
-                return false;
-            }
-
-            if (values.GetNumIndexDimensions() != this.pclass.numDims)
-            {
-                throw new ArgumentException("field=\"" + this.pclass.field + "\" was indexed with numIndexDimensions=" + values.GetNumIndexDimensions() + " but this query has numDims=" + this.pclass.numDims);
-            }
-
-            if (this.pclass.bytesPerDim != values.GetBytesPerDimension())
-            {
-                throw new ArgumentException("field=\"" + this.pclass.field + "\" was indexed with bytesPerDim=" + values.GetBytesPerDimension() + " but this query has bytesPerDim=" + this.pclass.bytesPerDim);
-            }
-
-            return true;
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(this, result, cost);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             LeafReader reader = context.Reader();
             PointValues values = reader.GetPointValues(this.pclass.field);
-            if (CheckValidPointValues(values) == false)
+            if (this.pclass.CheckValidPointValues(values) == false)
             {
                 return null;
             }
@@ -433,7 +370,7 @@ public abstract class PointRangeQuery : Query
                 for (int i = 0; i < this.pclass.numDims; ++i)
                 {
                     int offset = i * this.pclass.bytesPerDim;
-                    if (comparator.Compare(this.pclass.lowerPoint, offset, fieldPackedUpper, offset) > 0 || comparator.Compare(this.pclass.upperPoint, offset, fieldPackedLower, offset) < 0)
+                    if (this.pclass.comparator.Compare(this.pclass.lowerPoint, offset, fieldPackedUpper, offset) > 0 || this.pclass.comparator.Compare(this.pclass.upperPoint, offset, fieldPackedLower, offset) < 0)
                     {
                         // If this query is a required clause of a boolean query, then returning null here
                         // will help make sure that we don't call ScorerSupplier#get on other required clauses
@@ -453,7 +390,7 @@ public abstract class PointRangeQuery : Query
                 for (int i = 0; i < this.pclass.numDims; ++i)
                 {
                     int offset = i * this.pclass.bytesPerDim;
-                    if (comparator.Compare(this.pclass.lowerPoint, offset, fieldPackedLower, offset) > 0 || comparator.Compare(this.pclass.upperPoint, offset, fieldPackedUpper, offset) < 0)
+                    if (this.pclass.comparator.Compare(this.pclass.lowerPoint, offset, fieldPackedLower, offset) > 0 || this.pclass.comparator.Compare(this.pclass.upperPoint, offset, fieldPackedUpper, offset) < 0)
                     {
                         allDocsMatch = false;
                         break;
@@ -468,11 +405,11 @@ public abstract class PointRangeQuery : Query
             if (allDocsMatch)
             {
                 // all docs have a value and all points are within bounds, so everything matches
-                return new AnonymousScorerSupplier(reader);
+                return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, reader.MaxDoc());
             }
             else
             {
-                return new AnonymousScorerSupplier1(this, reader, values);
+                return new AnonymousConstantScoreScorerSupplier(Score(), scoreMode, reader.MaxDoc(), reader, values);
             }
         }
 
@@ -480,14 +417,14 @@ public abstract class PointRangeQuery : Query
         {
             LeafReader reader = context.Reader();
             PointValues values = reader.GetPointValues(this.pclass.field);
-            if (CheckValidPointValues(values) == false)
+            if (this.pclass.CheckValidPointValues(values) == false)
             {
                 return 0;
             }
 
             if (reader.HasDeletions() == false)
             {
-                if (Relate(values.GetMinPackedValue(), values.GetMaxPackedValue()) == Relation.CELL_INSIDE_QUERY)
+                if (this.pclass.Relate(values.GetMinPackedValue(), values.GetMaxPackedValue()) == Relation.CELL_INSIDE_QUERY)
                 {
                     return values.GetDocCount();
                 }
@@ -577,10 +514,12 @@ public abstract class PointRangeQuery : Query
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly PointRangeQuery pclass;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, PointRangeQuery pclass) : base(query, boost)
+        private readonly ScoreMode scoreMode;
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, PointRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -666,4 +605,120 @@ public abstract class PointRangeQuery : Query
     /// <param name = "value">single value, never null</param>
     /// <returns>human readable value for debugging</returns>
     protected abstract string ToString(int dimension, byte[] value);
+    public override Query Rewrite(IndexSearcher searcher)
+    {
+        IndexReader reader = searcher.GetIndexReader();
+        foreach (LeafReaderContext leaf in reader.Leaves())
+        {
+            CheckValidPointValues(leaf.Reader().GetPointValues(field));
+        }
+
+        // fetch the global min/max packed values across all segments
+        byte[] globalMinPacked = PointValues.GetMinPackedValue(reader, GetField());
+        byte[] globalMaxPacked = PointValues.GetMaxPackedValue(reader, GetField());
+        if (globalMinPacked == null || globalMaxPacked == null)
+        {
+            return MatchNoDocsQuery.INSTANCE;
+        }
+
+        return Relate(globalMinPacked, globalMaxPacked) switch
+        {
+            CELL_INSIDE_QUERY => (Func<object>)(() =>
+            {
+                if (CanRewriteToMatchAllQuery(reader))
+                {
+                    return MatchAllDocsQuery.INSTANCE;
+                }
+                else if (CanRewriteToFieldExistsQuery(reader))
+                {
+                    return new FieldExistsQuery(field);
+                }
+                else
+                {
+                    return base.Rewrite(searcher);
+                }
+            })(),
+            CELL_OUTSIDE_QUERY => MatchNoDocsQuery.INSTANCE,
+            CELL_CROSSES_QUERY => base.Rewrite(searcher)};
+    }
+
+    private bool CanRewriteToMatchAllQuery(IndexReader reader)
+    {
+        foreach (LeafReaderContext context in reader.Leaves())
+        {
+            LeafReader leaf = context.Reader();
+            PointValues values = leaf.GetPointValues(field);
+            if (values == null || values.GetDocCount() != leaf.MaxDoc())
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool CanRewriteToFieldExistsQuery(IndexReader reader)
+    {
+        foreach (LeafReaderContext leaf in reader.Leaves())
+        {
+            FieldInfo info = leaf.Reader().GetFieldInfos().FieldInfo(field);
+            if (info != null && info.GetDocValuesType() == DocValuesType.NONE && !info.HasNorms() && info.GetVectorDimension() == 0)
+            {
+                // Can't use a FieldExistsQuery on this segment, so return false
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
+    {
+        bool crosses = false;
+        int offset = 0;
+        for (int dim = 0; dim < numDims; dim++, offset += bytesPerDim)
+        {
+            if (comparator.Compare(minPackedValue, offset, upperPoint, offset) > 0 || comparator.Compare(maxPackedValue, offset, lowerPoint, offset) < 0)
+            {
+                return Relation.CELL_OUTSIDE_QUERY;
+            }
+
+            // Evaluate crosses only when false. Still need to iterate through
+            // all the dimensions to ensure, none of them is completely outside
+            if (crosses == false)
+            {
+                crosses = comparator.Compare(minPackedValue, offset, lowerPoint, offset) < 0 || comparator.Compare(maxPackedValue, offset, upperPoint, offset) > 0;
+            }
+        }
+
+        if (crosses)
+        {
+            return Relation.CELL_CROSSES_QUERY;
+        }
+        else
+        {
+            return Relation.CELL_INSIDE_QUERY;
+        }
+    }
+
+    private bool CheckValidPointValues(PointValues values)
+    {
+        if (values == null)
+        {
+            // No docs in this segment/field indexed any points
+            return false;
+        }
+
+        if (values.GetNumIndexDimensions() != numDims)
+        {
+            throw new ArgumentException("field=\"" + field + "\" was indexed with numIndexDimensions=" + values.GetNumIndexDimensions() + " but this query has numDims=" + numDims);
+        }
+
+        if (bytesPerDim != values.GetBytesPerDimension())
+        {
+            throw new ArgumentException("field=\"" + field + "\" was indexed with bytesPerDim=" + values.GetBytesPerDimension() + " but this query has bytesPerDim=" + bytesPerDim);
+        }
+
+        return true;
+    }
 }

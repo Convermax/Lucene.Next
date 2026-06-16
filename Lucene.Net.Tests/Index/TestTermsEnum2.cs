@@ -141,7 +141,7 @@ public class TestTermsEnum2 : LuceneTestCase
     /// <summary>
     /// mixes up seek and next for all terms
     /// </summary>
-    public virtual void TestSeekingAndNexting()
+    public virtual void TestSeekAndNext()
     {
         for (int i = 0; i < numIterations; i++)
         {

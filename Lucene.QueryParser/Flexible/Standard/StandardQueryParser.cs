@@ -45,10 +45,10 @@ public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfigura
     /// Constructs a {@link StandardQueryParser} object and sets an {@link Analyzer} to it. The same
     /// as:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// StandardQueryParser qp = new StandardQueryParser();
     /// qp.getQueryConfigHandler().setAnalyzer(analyzer);
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     /// <param name = "analyzer">the analyzer to be used by this query parser helper</param>
     public StandardQueryParser(Analyzer analyzer) : this()

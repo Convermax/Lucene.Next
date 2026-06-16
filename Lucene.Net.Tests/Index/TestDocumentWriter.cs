@@ -403,6 +403,11 @@ public class TestDocumentWriter : LuceneTestCase
         {
             return InvertableType.BINARY;
         }
+
+        public Lucene.Index.IndexableFieldType FieldType()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual void TestIndexBinaryValueWithoutTokenStream()
@@ -540,7 +545,7 @@ public class TestDocumentWriter : LuceneTestCase
                 {
                     Terms terms = leafReader.Terms("field");
                     AssertEquals(1, terms.GetSumDocFreq());
-                    if (ft.IndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0)
+                    if (ft.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
                     {
                         AssertEquals(2, terms.GetSumTotalTermFreq());
                     }
@@ -553,7 +558,7 @@ public class TestDocumentWriter : LuceneTestCase
                     AssertTrue(termsEnum.SeekExact(new BytesRef("a")));
                     PostingsEnum pe = termsEnum.Postings(null, PostingsEnum.ALL);
                     AssertEquals(0, pe.NextDoc());
-                    if (ft.IndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0)
+                    if (ft.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
                     {
                         AssertEquals(2, pe.Freq());
                     }
@@ -585,10 +590,5 @@ public class TestDocumentWriter : LuceneTestCase
                 }
             }
         }
-    }
-
-    public Lucene.Index.IndexableFieldType FieldType()
-    {
-        throw new NotImplementedException();
     }
 }

@@ -1,4 +1,4 @@
-using Lucene.Analysis.Wikipedia;
+using static Lucene.Analysis.Wikipedia.WikipediaTokenizer;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
@@ -85,7 +85,7 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
         untoks.Add(WikipediaTokenizer.CATEGORY);
         untoks.Add(WikipediaTokenizer.ITALICS);
         string test = "[[Category:a b c d]] [[Category:e f g]] [[link here]] [[link there]] ''italics here'' something ''more italics'' [[Category:h   i   j]]";
-        // should output all the indivual tokens plus the untokenized tokens as well.  Untokenized
+        // should output all the individual tokens plus the untokenized tokens as well.  Untokenized
         // tokens
         WikipediaTokenizer tf = new WikipediaTokenizer(NewAttributeFactory(), WikipediaTokenizer.BOTH, untoks);
         tf.SetReader(new System.IO.StringReader(test));

@@ -85,9 +85,9 @@ public class SlopQueryNode : QueryNodeImpl, FieldableNode
     public virtual CharSequence GetField()
     {
         QueryNode child = GetChild();
-        if (child is FieldableNode)
+        if (child is FieldableNode fieldableNode)
         {
-            return ((FieldableNode)(child)).GetField();
+            return fieldableNode.GetField();
         }
 
         return null;
@@ -96,9 +96,9 @@ public class SlopQueryNode : QueryNodeImpl, FieldableNode
     public virtual void SetField(CharSequence fieldName)
     {
         QueryNode child = GetChild();
-        if (child is FieldableNode)
+        if (child is FieldableNode fieldableNode)
         {
-            ((FieldableNode)(child)).SetField(fieldName);
+            fieldableNode.SetField(fieldName);
         }
     }
 }

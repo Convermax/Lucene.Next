@@ -1,4 +1,4 @@
-using Lucene.Internal.Hppc;
+using static Lucene.Internal.Hppc.HashContainers;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -612,7 +612,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     public sealed class KeysContainer : IntContainer
     {
-        public override IEnumerator<IntCursor> GetEnumerator()
+        public override override IEnumerator<IntCursor> GetEnumerator()
         {
             return new KeysIterator();
         }
@@ -690,7 +690,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     private sealed class ValuesContainer : IntContainer
     {
-        public override IEnumerator<IntCursor> GetEnumerator()
+        public override override IEnumerator<IntCursor> GetEnumerator()
         {
             return new ValuesIterator();
         }

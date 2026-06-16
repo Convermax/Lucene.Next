@@ -62,12 +62,14 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     private Collection<FieldMetadata> WriteSingleSegment(Fields fields, NormsProducer normsProducer, STBlockWriter blockWriter, IndexDictionary.Builder dictionaryBuilder)
     {
         IList<FieldMetadata> fieldMetadataList = CreateFieldMetadataList(new FieldsIterator(fields, fieldInfos), maxDoc);
-        TermIteratorQueue<FieldTerms> fieldTermsQueue = CreateFieldTermsQueue(fields, fieldMetadataList);
+        PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<FieldTerms>> fieldTermsQueue = CreateFieldTermsQueue(fields, fieldMetadataList);
         IList<Lucene.Index.PrefixCodedTerms.TermIterator<FieldTerms>> groupedFieldTerms = new List(fieldTermsQueue.Count);
         IList<FieldMetadataTermState> termStates = new List(fieldTermsQueue.Count);
         while (fieldTermsQueue.Count() != 0)
         {
-            Lucene.Index.PrefixCodedTerms.TermIterator<FieldTerms> topFieldTerms = fieldTermsQueue.PopTerms();
+            Lucene.Index.PrefixCodedTerms.TermIterator<FieldTerms> topFieldTerms = fieldTermsQueue.Pop();
+            if (!(topFieldTerms != null && topFieldTerms.term != null))
+                Debug.Fail("topFieldTerms!=null&&topFieldTerms.term!=null");
             BytesRef term = BytesRef.DeepCopyOf(topFieldTerms.term);
             GroupByTerm(fieldTermsQueue, topFieldTerms, groupedFieldTerms);
             WritePostingLines(term, groupedFieldTerms, normsProducer, termStates);
@@ -91,9 +93,9 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         return fieldMetadataList;
     }
 
-    private TermIteratorQueue<FieldTerms> CreateFieldTermsQueue(Fields fields, IList<FieldMetadata> fieldMetadataList)
+    private PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<FieldTerms>> CreateFieldTermsQueue(Fields fields, IList<FieldMetadata> fieldMetadataList)
     {
-        TermIteratorQueue<FieldTerms> fieldQueue = new TermIteratorQueue(fieldMetadataList.Count);
+        PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<FieldTerms>> fieldQueue = PriorityQueue.UsingComparator(fieldMetadataList.Count, Comparator.NaturalOrder());
         foreach (FieldMetadata fieldMetadata in fieldMetadataList)
         {
             Terms terms = fields.Terms(fieldMetadata.GetFieldInfo().name);
@@ -111,7 +113,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         return fieldQueue;
     }
 
-    private void GroupByTerm<T>(TermIteratorQueue<T> termIteratorQueue, Lucene.Index.PrefixCodedTerms.TermIterator<T> topTermIterator, IList<Lucene.Index.PrefixCodedTerms.TermIterator<T>> groupedTermIterators)
+    private void GroupByTerm<T>(PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<T>> termIteratorQueue, Lucene.Index.PrefixCodedTerms.TermIterator<T> topTermIterator, IList<Lucene.Index.PrefixCodedTerms.TermIterator<T>> groupedTermIterators)
     {
         groupedTermIterators.Clear();
         groupedTermIterators.Add(topTermIterator);
@@ -145,7 +147,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         }
     }
 
-    private void NextTermForIterators<T>(IList<Lucene.Index.PrefixCodedTerms.TermIterator<T>> termIterators, TermIteratorQueue<T> termIteratorQueue)
+    private void NextTermForIterators<T>(IList<Lucene.Index.PrefixCodedTerms.TermIterator<T>> termIterators, PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<T>> termIteratorQueue)
     {
         foreach (Lucene.Index.PrefixCodedTerms.TermIterator<T> termIterator in termIterators)
         {
@@ -232,14 +234,16 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     {
         IList<FieldMetadata> fieldMetadataList = CreateFieldMetadataList(mergeState.mergeFieldInfos.GetEnumerator(), mergeState.segmentInfo.MaxDoc());
         Dictionary<string, MergingFieldTerms> fieldTermsMap = CreateMergingFieldTermsMap(fieldMetadataList, mergeState.fieldsProducers.Length);
-        TermIteratorQueue<SegmentTerms> segmentTermsQueue = CreateSegmentTermsQueue(segmentTermsList);
+        PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms>> segmentTermsQueue = CreateSegmentTermsQueue(segmentTermsList);
         IList<Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms>> groupedSegmentTerms = new List(segmentTermsList.Count);
-        Dictionary<string, IList<SegmentPostings>> fieldPostingsMap = CollectionUtil.NewHashMap(mergeState.fieldInfos.Length);
+        Dictionary<string, IList<SegmentPostings>> fieldPostingsMap = HashMap.NewHashMap(mergeState.fieldInfos.Length);
         IList<MergingFieldTerms> groupedFieldTerms = new List(mergeState.fieldInfos.Length);
         IList<FieldMetadataTermState> termStates = new List(mergeState.fieldInfos.Length);
         while (segmentTermsQueue.Count() != 0)
         {
-            Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms> topSegmentTerms = segmentTermsQueue.PopTerms();
+            Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms> topSegmentTerms = segmentTermsQueue.Pop();
+            if (!(topSegmentTerms != null && topSegmentTerms.term != null))
+                Debug.Fail("topSegmentTerms!=null&&topSegmentTerms.term!=null");
             BytesRef term = BytesRef.DeepCopyOf(topSegmentTerms.term);
             GroupByTerm(segmentTermsQueue, topSegmentTerms, groupedSegmentTerms);
             CombineSegmentsFields(groupedSegmentTerms, fieldPostingsMap);
@@ -254,7 +258,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 
     private Dictionary<string, MergingFieldTerms> CreateMergingFieldTermsMap(IList<FieldMetadata> fieldMetadataList, int numSegments)
     {
-        Dictionary<string, MergingFieldTerms> fieldTermsMap = CollectionUtil.NewHashMap(fieldMetadataList.Count);
+        Dictionary<string, MergingFieldTerms> fieldTermsMap = HashMap.NewHashMap(fieldMetadataList.Count);
         foreach (FieldMetadata fieldMetadata in fieldMetadataList)
         {
             FieldInfo fieldInfo = fieldMetadata.GetFieldInfo();
@@ -264,9 +268,9 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         return fieldTermsMap;
     }
 
-    private TermIteratorQueue<SegmentTerms> CreateSegmentTermsQueue(IList<Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms>> segmentTermsList)
+    private PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms>> CreateSegmentTermsQueue(IList<Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms>> segmentTermsList)
     {
-        TermIteratorQueue<SegmentTerms> segmentQueue = new TermIteratorQueue(segmentTermsList.Count);
+        PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms>> segmentQueue = PriorityQueue.UsingComparator(segmentTermsList.Count, Comparator.NaturalOrder());
         foreach (Lucene.Index.PrefixCodedTerms.TermIterator<SegmentTerms> segmentTerms in segmentTermsList)
         {
             if (segmentTerms.NextTerm())
@@ -287,7 +291,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
             SegmentTerms segmentTerms = (SegmentTerms)(segmentTermIterator);
             foreach (KeyValuePair<string, BlockTermState> fieldTermState in segmentTerms.fieldTermStatesMap.EntrySet())
             {
-                IList<SegmentPostings> segmentPostingsList = fieldPostingsMap.ComputeIfAbsent(fieldTermState.GetKey(), ((k) => new List(groupedSegmentTerms.Count)));
+                IList<SegmentPostings> segmentPostingsList = fieldPostingsMap.ComputeIfAbsent(fieldTermState.GetKey(), ((_) => new List(groupedSegmentTerms.Count)));
                 segmentPostingsList.Add(new SegmentPostings(segmentTerms.segmentIndex, fieldTermState.GetValue(), segmentTerms.mergingBlockReader, segmentTerms.docMap));
             }
         }
@@ -335,28 +339,6 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         internal PostingsEnum GetPostings(string fieldName, PostingsEnum reuse, int flags)
         {
             return mergingBlockReader.Postings(fieldName, termState, reuse, flags);
-        }
-    }
-
-    private class TermIteratorQueue<T> : PriorityQueue<Lucene.Index.PrefixCodedTerms.TermIterator<T>>
-    {
-        internal TermIteratorQueue(int numFields) : base(numFields)
-        {
-        }
-
-        protected override bool LessThan(Lucene.Index.PrefixCodedTerms.TermIterator<T> a, Lucene.Index.PrefixCodedTerms.TermIterator<T> b)
-        {
-            return a.CompareTo(b) < 0;
-        }
-
-        internal virtual Lucene.Index.PrefixCodedTerms.TermIterator<T> PopTerms()
-        {
-            Lucene.Index.PrefixCodedTerms.TermIterator<T> topTerms = Pop();
-            if (!(topTerms != null))
-                Debug.Fail("topTerms!=null");
-            if (!(topTerms.term != null))
-                Debug.Fail("topTerms.term!=null");
-            return topTerms;
         }
     }
 

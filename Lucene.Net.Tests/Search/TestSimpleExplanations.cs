@@ -37,12 +37,12 @@ public class TestSimpleExplanations : BaseExplanationTestCase
 
     public virtual void TestMA1()
     {
-        Qtest(new MatchAllDocsQuery(), new int[] { 0, 1, 2, 3 });
+        Qtest(MatchAllDocsQuery.INSTANCE, new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestMA2()
     {
-        Query q = new MatchAllDocsQuery();
+        Query q = MatchAllDocsQuery.INSTANCE;
         Qtest(new BoostQuery(q, 1000), new int[] { 0, 1, 2, 3 });
     }
 
@@ -108,25 +108,25 @@ public class TestSimpleExplanations : BaseExplanationTestCase
 
     public virtual void TestDMQ1()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w5"))), 0.0F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w5"))), 0.0F);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestDMQ2()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w5"))), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term(FIELD, "w1")), new TermQuery(new Term(FIELD, "w5"))), 0.5F);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestDMQ3()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "QQ")), new TermQuery(new Term(FIELD, "w5"))), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term(FIELD, "QQ")), new TermQuery(new Term(FIELD, "w5"))), 0.5F);
         Qtest(q, new int[] { 0 });
     }
 
     public virtual void TestDMQ4()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term(FIELD, "QQ")), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term(FIELD, "QQ")), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
         Qtest(q, new int[] { 2, 3 });
     }
 
@@ -135,7 +135,7 @@ public class TestSimpleExplanations : BaseExplanationTestCase
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
         booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
         booleanQuery.Add(new TermQuery(new Term(FIELD, "QQ")), BooleanClause.Occur.MUST_NOT);
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(booleanQuery.Build(), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(booleanQuery.Build(), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
         Qtest(q, new int[] { 2, 3 });
     }
 
@@ -144,7 +144,7 @@ public class TestSimpleExplanations : BaseExplanationTestCase
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
         booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.MUST_NOT);
         booleanQuery.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.SHOULD);
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(booleanQuery.Build(), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(booleanQuery.Build(), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
 
@@ -153,7 +153,7 @@ public class TestSimpleExplanations : BaseExplanationTestCase
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
         booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.MUST_NOT);
         booleanQuery.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.SHOULD);
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(booleanQuery.Build(), new TermQuery(new Term(FIELD, "w2"))), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(booleanQuery.Build(), new TermQuery(new Term(FIELD, "w2"))), 0.5F);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
 
@@ -164,7 +164,7 @@ public class TestSimpleExplanations : BaseExplanationTestCase
         TermQuery boostedQuery = new TermQuery(new Term(FIELD, "w5"));
         booleanQuery.Add(new BoostQuery(boostedQuery, 100), BooleanClause.Occur.SHOULD);
         TermQuery xxBoostedQuery = new TermQuery(new Term(FIELD, "xx"));
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(booleanQuery.Build(), new BoostQuery(xxBoostedQuery, 100000)), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(booleanQuery.Build(), new BoostQuery(xxBoostedQuery, 100000)), 0.5F);
         Qtest(q, new int[] { 0, 2, 3 });
     }
 
@@ -175,7 +175,7 @@ public class TestSimpleExplanations : BaseExplanationTestCase
         TermQuery boostedQuery = new TermQuery(new Term(FIELD, "w5"));
         booleanQuery.Add(new BoostQuery(boostedQuery, 100), BooleanClause.Occur.SHOULD);
         TermQuery xxBoostedQuery = new TermQuery(new Term(FIELD, "xx"));
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(booleanQuery.Build(), new BoostQuery(xxBoostedQuery, 0)), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(booleanQuery.Build(), new BoostQuery(xxBoostedQuery, 0)), 0.5F);
         Qtest(q, new int[] { 0, 2, 3 });
     }
 
@@ -670,7 +670,6 @@ public class TestSimpleExplanations : BaseExplanationTestCase
         Qtest(query, new int[] { 0, 1, 2, 3 });
     }
 
-    [Test]
     public virtual void TestEquality()
     {
         Explanation e1 = Explanation.Match(1F, "an explanation");

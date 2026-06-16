@@ -1,15 +1,16 @@
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
-using Lucene.Codecs.Perfield;
 using Lucene.Document;
 using static Lucene.Index.CheckIndex.Status;
 using static Lucene.Index.PointValues;
+using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
 using static Lucene.Util.ArrayUtil;
 using Lucene.Util.Automaton;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -207,6 +208,10 @@ public sealed class CheckIndex : IDisposable
             /// Status of vectors
             /// </summary>
             public VectorValuesStatus vectorValuesStatus;
+            /// <summary>
+            /// Status of HNSW graph
+            /// </summary>
+            public HnswGraphsStatus hnswGraphsStatus;
             /// <summary>
             /// Status of soft deletes
             /// </summary>
@@ -446,6 +451,45 @@ public sealed class CheckIndex : IDisposable
         }
 
         /// <summary>
+        /// Status from testing a single HNSW graph
+        /// </summary>
+        public sealed class HnswGraphStatus
+        {
+            internal HnswGraphStatus()
+            {
+            }
+
+            /// <summary>
+            /// Number of nodes at each level
+            /// </summary>
+            public IList<int> numNodesAtLevel;
+            /// <summary>
+            /// Connectedness at each level represented as a fraction
+            /// </summary>
+            public IList<string> connectednessAtLevel;
+        }
+
+        /// <summary>
+        /// Status from testing all HNSW graphs
+        /// </summary>
+        public sealed class HnswGraphsStatus
+        {
+            internal HnswGraphsStatus()
+            {
+                this.hnswGraphsStatusByField = new Dictionary();
+            }
+
+            /// <summary>
+            /// Status of the HNSW graph keyed with field name
+            /// </summary>
+            public Dictionary<string, HnswGraphStatus> hnswGraphsStatusByField;
+            /// <summary>
+            /// Exception thrown during term index test (null on success)
+            /// </summary>
+            public Exception error;
+        }
+
+        /// <summary>
         /// Status from testing index sort
         /// </summary>
         public sealed class IndexSortStatus
@@ -663,7 +707,7 @@ public sealed class CheckIndex : IDisposable
     public Status CheckIndex(IList<string> onlySegments, ExecutorService executorService)
     {
         EnsureOpen();
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status result = new Status();
         result.dir = dir;
         string[] files = dir.ListAll();
@@ -963,7 +1007,7 @@ public sealed class CheckIndex : IDisposable
             Msg(infoStream, "No problems were detected with this index.\n");
         }
 
-        Msg(infoStream, String.Format(Locale.ROOT, "Took %.3f sec total.", NsToSec(System.NanoTime() - startNS)));
+        Msg(infoStream, String.Format(Locale.ROOT, "Took %.3f sec total.", NsToSec(DummySystem.NanoTime() - startNS)));
         return result;
     }
 
@@ -1076,17 +1120,17 @@ public sealed class CheckIndex : IDisposable
                 segInfoStat.deletionsGen = info.GetDelGen();
             }
 
-            long startOpenReaderNS = System.NanoTime();
+            long startOpenReaderNS = DummySystem.NanoTime();
             if (infoStream != null)
                 infoStream.Print("    test: open reader.........");
             reader = new SegmentReader(info, sis.GetIndexCreatedVersionMajor(), IOContext.DEFAULT);
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(System.NanoTime() - startOpenReaderNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(DummySystem.NanoTime() - startOpenReaderNS)));
             segInfoStat.openReaderPassed = true;
-            long startIntegrityNS = System.NanoTime();
+            long startIntegrityNS = DummySystem.NanoTime();
             if (infoStream != null)
                 infoStream.Print("    test: check integrity.....");
             reader.CheckIntegrity();
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(System.NanoTime() - startIntegrityNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(DummySystem.NanoTime() - startIntegrityNS)));
             if (reader.MaxDoc() != info.info.MaxDoc())
             {
                 throw new CheckIndexException("SegmentReader.maxDoc() " + reader.MaxDoc() + " != SegmentInfo.maxDoc " + info.info.MaxDoc());
@@ -1139,6 +1183,8 @@ public sealed class CheckIndex : IDisposable
                 segInfoStat.pointsStatus = TestPoints(reader, infoStream, failFast);
                 // Test FloatVectorValues and ByteVectorValues
                 segInfoStat.vectorValuesStatus = TestVectors(reader, infoStream, failFast);
+                // Test HNSW graph
+                segInfoStat.hnswGraphsStatus = TestHnswGraphs(reader, infoStream, failFast);
                 // Test Index Sort
                 if (indexSort != null)
                 {
@@ -1237,7 +1283,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.IndexSortStatus TestSort(CodecReader reader, Sort sort, System.IO.Stream infoStream, bool failFast)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status.IndexSortStatus status = new Status.IndexSortStatus();
         if (sort != null)
         {
@@ -1301,7 +1347,7 @@ public sealed class CheckIndex : IDisposable
                     prevDoc = nextDoc;
                 }
 
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(System.NanoTime() - startNS)));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(DummySystem.NanoTime() - startNS)));
             }
             catch (Exception e)
             {
@@ -1327,7 +1373,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.LiveDocStatus TestLiveDocs(CodecReader reader, System.IO.Stream infoStream, bool failFast)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status.LiveDocStatus status = new Status.LiveDocStatus();
         try
         {
@@ -1343,15 +1389,7 @@ public sealed class CheckIndex : IDisposable
                 }
                 else
                 {
-                    int numLive = 0;
-                    for (int j = 0; j < liveDocs.Length(); j++)
-                    {
-                        if (liveDocs[j])
-                        {
-                            numLive++;
-                        }
-                    }
-
+                    int numLive = BitsCardinality(liveDocs);
                     if (numLive != numDocs)
                     {
                         throw new CheckIndexException("liveDocs count mismatch: info=" + numDocs + ", vs bits=" + numLive);
@@ -1359,7 +1397,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 status.numDeleted = reader.NumDeletedDocs();
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [%d deleted docs] [took %.3f sec]", status.numDeleted, NsToSec(System.NanoTime() - startNS)));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [%d deleted docs] [took %.3f sec]", status.numDeleted, NsToSec(DummySystem.NanoTime() - startNS)));
             }
             else
             {
@@ -1376,7 +1414,7 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", (NsToSec(System.NanoTime() - startNS))));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", (NsToSec(DummySystem.NanoTime() - startNS))));
             }
         }
         catch (Exception e)
@@ -1398,11 +1436,38 @@ public sealed class CheckIndex : IDisposable
     }
 
     /// <summary>
+    /// Returns the cardinality of the given {@code Bits}.
+    /// 
+    /// <p>This method processes bits in batches of 1024 using {@link Bits#applyMask} and {@link
+    /// FixedBitSet#cardinality}, which is faster than checking bits one by one.
+    /// </summary>
+    internal static int BitsCardinality(Bits bits)
+    {
+        int cardinality = 0;
+        FixedBitSet copy = new FixedBitSet(1024);
+        for (int offset = 0; offset < bits.Length(); offset += copy.Length())
+        {
+            int numBitsToCopy = Math.Min(bits.Length() - offset, copy.Length());
+            copy[0] = copy.Length();
+            if (numBitsToCopy < copy.Length())
+            {
+                // Clear ghost bits
+                copy.Clear(numBitsToCopy, copy.Length());
+            }
+
+            bits.ApplyMask(copy, offset);
+            cardinality += copy.Cardinality();
+        }
+
+        return cardinality;
+    }
+
+    /// <summary>
     /// Test field infos.
     /// </summary>
     public static Status.FieldInfoStatus TestFieldInfos(CodecReader reader, System.IO.Stream infoStream, bool failFast)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status.FieldInfoStatus status = new Status.FieldInfoStatus();
         try
         {
@@ -1418,7 +1483,7 @@ public sealed class CheckIndex : IDisposable
                 f.CheckConsistency();
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", fieldInfos.Count, NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", fieldInfos.Count, NsToSec(DummySystem.NanoTime() - startNS)));
             status.totFields = fieldInfos.Count();
         }
         catch (Exception e)
@@ -1444,7 +1509,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.FieldNormStatus TestFieldNorms(CodecReader reader, System.IO.Stream infoStream, bool failFast)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status.FieldNormStatus status = new Status.FieldNormStatus();
         try
         {
@@ -1465,11 +1530,12 @@ public sealed class CheckIndex : IDisposable
                 if (info.HasNorms())
                 {
                     CheckNumericDocValues(info.name, normsReader.GetNorms(info), normsReader.GetNorms(info));
+                    CheckBulkFetchNumericDocValues(info.name, normsReader.GetNorms(info), normsReader.GetNorms(info), reader.MaxDoc());
                     ++status.totFields;
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", status.totFields, NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", status.totFields, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -1499,7 +1565,7 @@ public sealed class CheckIndex : IDisposable
         long startNS;
         if (doPrint)
         {
-            startNS = System.NanoTime();
+            startNS = DummySystem.NanoTime();
         }
         else
         {
@@ -1509,6 +1575,7 @@ public sealed class CheckIndex : IDisposable
         Status.TermIndexStatus status = new Status.TermIndexStatus();
         int computedFieldCount = 0;
         PostingsEnum postings = null;
+        PostingsEnum bulkPostings = null;
         string lastField = null;
         foreach (string field in fields)
         {
@@ -1596,7 +1663,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             // term vectors cannot omit TF:
-            bool expectedHasFreqs = (isVectors || fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0);
+            bool expectedHasFreqs = (isVectors || fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS));
             if (hasFreqs != expectedHasFreqs)
             {
                 throw new CheckIndexException("field \"" + field + "\" should have hasFreqs=" + expectedHasFreqs + " but got " + hasFreqs);
@@ -1604,7 +1671,7 @@ public sealed class CheckIndex : IDisposable
 
             if (isVectors == false)
             {
-                bool expectedHasPositions = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+                bool expectedHasPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
                 if (hasPositions != expectedHasPositions)
                 {
                     throw new CheckIndexException("field \"" + field + "\" should have hasPositions=" + expectedHasPositions + " but got " + hasPositions);
@@ -1616,7 +1683,7 @@ public sealed class CheckIndex : IDisposable
                     throw new CheckIndexException("field \"" + field + "\" should have hasPayloads=" + expectedHasPayloads + " but got " + hasPayloads);
                 }
 
-                bool expectedHasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+                bool expectedHasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                 if (hasOffsets != expectedHasOffsets)
                 {
                     throw new CheckIndexException("field \"" + field + "\" should have hasOffsets=" + expectedHasOffsets + " but got " + hasOffsets);
@@ -1686,6 +1753,10 @@ public sealed class CheckIndex : IDisposable
 
                 sumDocFreq += docFreq;
                 postings = termsEnum.Postings(postings, PostingsEnum.ALL);
+                bulkPostings = termsEnum.Postings(bulkPostings, PostingsEnum.ALL);
+                bulkPostings.NextDoc();
+                DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
+                int bufferIndex = 0;
                 if (hasFreqs == false)
                 {
                     if (termsEnum.TotalTermFreq() != termsEnum.DocFreq())
@@ -1701,7 +1772,7 @@ public sealed class CheckIndex : IDisposable
                     {
                         ord = termsEnum.Ord();
                     }
-                    catch (NotSupportedException uoe)
+                    catch (NotSupportedException _)
                     {
                         hasOrd = false;
                     }
@@ -1735,6 +1806,28 @@ public sealed class CheckIndex : IDisposable
                         throw new CheckIndexException("term " + term + ": doc " + doc + ": freq " + freq + " is out of bounds");
                     }
 
+                    if (bufferIndex == buffer.size)
+                    {
+                        bulkPostings.NextPostings((int)(Math.Min(int.MaxValue, bulkPostings.DocID() + 64L)), buffer);
+                        bufferIndex = 0;
+                    }
+
+                    if (bufferIndex >= buffer.size)
+                    {
+                        throw new CheckIndexException("Doc " + doc + " not found by PostingsEnum#nextPostings");
+                    }
+
+                    if (doc != buffer.docs[bufferIndex])
+                    {
+                        throw new CheckIndexException("PostingsEnum#nextPostings returns " + buffer.docs[bufferIndex] + " as next doc while PostingsEnum#nextDoc returns " + doc);
+                    }
+
+                    if (freq != buffer.features[bufferIndex])
+                    {
+                        throw new CheckIndexException("PostingsEnum#nextPostings returns " + buffer.features[bufferIndex] + " as term freq while PostingsEnum#freq returns " + freq);
+                    }
+
+                    bufferIndex++;
                     if (hasFreqs == false)
                     {
                         // When a field didn't index freq, it must
@@ -2008,10 +2101,24 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
-                // Checking score blocks is heavy, we only do it on long postings lists, on every 1024th
-                // term or if slow checks are enabled.
+                // Checking score blocks and doc ID runs is heavy, we only do it on long postings lists, on
+                // every 1024th term or if slow checks are enabled.
                 if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS || docFreq > 1024 || (status.termCount + status.delTermCount) % 1024 == 0)
                 {
+                    postings = termsEnum.Postings(postings, PostingsEnum.NONE);
+                    CheckDocIDRuns(postings);
+                    if (hasFreqs)
+                    {
+                        postings = termsEnum.Postings(postings, PostingsEnum.FREQS);
+                        CheckDocIDRuns(postings);
+                    }
+
+                    if (hasPositions)
+                    {
+                        postings = termsEnum.Postings(postings, PostingsEnum.POSITIONS);
+                        CheckDocIDRuns(postings);
+                    }
+
                     // First check max scores and block uptos
                     // But only if slow checks are enabled since we visit all docs
                     if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
@@ -2043,8 +2150,8 @@ public sealed class CheckIndex : IDisposable
                                 Impacts impacts = impactsEnum.GetImpacts();
                                 CheckImpacts(impacts, doc);
                                 max = impacts.GetDocIdUpTo(0);
-                                IList<Lucene.Index.Impact> impacts0 = impacts.GetImpacts(0);
-                                maxFreq = impacts0[impacts0.Count - 1].freq;
+                                FreqAndNormBuffer impacts0 = impacts.GetImpacts(0);
+                                maxFreq = impacts0.freqs[impacts0.size - 1];
                             }
 
                             if (impactsEnum.Freq() > maxFreq)
@@ -2088,8 +2195,8 @@ public sealed class CheckIndex : IDisposable
                             {
                                 if (impacts.GetDocIdUpTo(impactsLevel) >= max)
                                 {
-                                    IList<Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
-                                    maxFreq = perLevelImpacts[perLevelImpacts.Count - 1].freq;
+                                    FreqAndNormBuffer perLevelImpacts = impacts.GetImpacts(impactsLevel);
+                                    maxFreq = perLevelImpacts.freqs[perLevelImpacts.size - 1];
                                     break;
                                 }
                             }
@@ -2131,8 +2238,8 @@ public sealed class CheckIndex : IDisposable
                             {
                                 if (impacts.GetDocIdUpTo(impactsLevel) >= max)
                                 {
-                                    IList<Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
-                                    maxFreq = perLevelImpacts[perLevelImpacts.Count - 1].freq;
+                                    FreqAndNormBuffer perLevelImpacts = impacts.GetImpacts(impactsLevel);
+                                    maxFreq = perLevelImpacts.freqs[perLevelImpacts.size - 1];
                                     break;
                                 }
                             }
@@ -2324,7 +2431,7 @@ public sealed class CheckIndex : IDisposable
 
                 // Test Terms#intersect
                 // An automaton that should match a good number of terms
-                Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(Arrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
+                Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(DummyArrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
                 BytesRef startTerm = null;
                 CheckTermsIntersect(terms, automaton, startTerm);
                 startTerm = new BytesRef();
@@ -2354,7 +2461,7 @@ public sealed class CheckIndex : IDisposable
 
         if (doPrint)
         {
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d terms; %d terms/docs pairs; %d tokens] [took %.3f sec]", status.termCount, status.totFreq, status.totPos, NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d terms; %d terms/docs pairs; %d tokens] [took %.3f sec]", status.termCount, status.totFreq, status.totPos, NsToSec(DummySystem.NanoTime() - startNS)));
         }
 
         if (verbose && status.blockTreeStats != null && infoStream != null && status.termCount > 0)
@@ -2417,6 +2524,37 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
+    private static void CheckDocIDRuns(DocIdSetIterator iterator)
+    {
+        int prevDoc = -1;
+        int runEnd = 0;
+        for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
+        {
+            if (prevDoc + 1 < runEnd && doc != prevDoc + 1)
+            {
+                throw new CheckIndexException("Run end is " + runEnd + " but next doc after " + prevDoc + " is " + doc);
+            }
+
+            int newRunEnd = iterator.DocIDRunEnd();
+            if (newRunEnd <= doc)
+            {
+                throw new CheckIndexException("Run end " + newRunEnd + " is <= doc ID " + doc);
+            }
+
+            if (newRunEnd > runEnd)
+            {
+                runEnd = newRunEnd;
+            }
+
+            prevDoc = doc;
+        }
+
+        if (runEnd != prevDoc + 1)
+        {
+            throw new CheckIndexException("Run end is " + runEnd + " but last doc is " + prevDoc);
+        }
+    }
+
     /// <summary>
     /// For use in tests only.
     /// </summary>
@@ -2447,56 +2585,70 @@ public sealed class CheckIndex : IDisposable
 
         for (int impactsLevel = 0; impactsLevel < numLevels; ++impactsLevel)
         {
-            IList<Lucene.Index.Impact> perLevelImpacts = impacts.GetImpacts(impactsLevel);
-            if (perLevelImpacts.IsEmpty())
+            FreqAndNormBuffer perLevelImpacts = impacts.GetImpacts(impactsLevel);
+            if (perLevelImpacts.size <= 0)
             {
                 throw new CheckIndexException("Got empty list of impacts on level " + impactsLevel);
             }
 
-            Lucene.Index.Impact first = perLevelImpacts[0];
-            if (first.freq < 1)
+            int firstFreq = perLevelImpacts.freqs[0];
+            long firstNorm = perLevelImpacts.norms[0];
+            if (perLevelImpacts.freqs[0] < 1)
             {
-                throw new CheckIndexException("First impact had a freq <= 0: " + first);
+                throw new CheckIndexException("First impact had a freq <= 0: " + firstFreq);
             }
 
-            if (first.norm == 0)
+            if (perLevelImpacts.norms[0] == 0)
             {
-                throw new CheckIndexException("First impact had a norm == 0: " + first);
+                throw new CheckIndexException("First impact had a norm == 0: " + firstNorm);
             }
 
             // Impacts must be in increasing order of norm AND freq
-            Lucene.Index.Impact previous = first;
-            for (int i = 1; i < perLevelImpacts.Count; ++i)
+            int prevFreq = firstFreq;
+            long prevNorm = firstNorm;
+            for (int i = 1; i < perLevelImpacts.size; ++i)
             {
-                Lucene.Index.Impact impact = perLevelImpacts[i];
-                if (impact.freq <= previous.freq || Long.CompareUnsigned(impact.norm, previous.norm) <= 0)
+                int freq = perLevelImpacts.freqs[i];
+                long norm = perLevelImpacts.norms[i];
+                if (freq <= prevFreq || Long.CompareUnsigned(norm, prevNorm) <= 0)
                 {
-                    throw new CheckIndexException("Impacts are not ordered or contain dups, got " + previous + " then " + impact);
+                    throw new CheckIndexException("Impacts are not ordered or contain dups, got (" + prevFreq + "," + prevNorm + ") then (" + freq + "," + norm + ")");
                 }
             }
 
             if (impactsLevel > 0)
             {
                 // Make sure that impacts at level N trigger better scores than an impactsLevel N-1
-                IEnumerator<Lucene.Index.Impact> previousIt = impacts.GetImpacts(impactsLevel - 1).GetEnumerator();
-                previous = previousIt.Next();
-                IEnumerator<Lucene.Index.Impact> it = perLevelImpacts.GetEnumerator();
-                Lucene.Index.Impact impact = it.Next();
-                while (previousIt.HasNext())
+                int size = perLevelImpacts.size;
+                int[] freqs = ArrayUtil.CopyOfSubArray(perLevelImpacts.freqs, 0, size);
+                long[] norms = ArrayUtil.CopyOfSubArray(perLevelImpacts.norms, 0, size);
+                perLevelImpacts = impacts.GetImpacts(impactsLevel - 1);
+                int prevSize = perLevelImpacts.size;
+                int[] prevFreqs = ArrayUtil.CopyOfSubArray(perLevelImpacts.freqs, 0, prevSize);
+                long[] prevNorms = ArrayUtil.CopyOfSubArray(perLevelImpacts.norms, 0, prevSize);
+                int prevIndex = 0;
+                int freq = freqs[0];
+                long norm = norms[0];
+                int index = 1;
+                while (prevIndex < prevSize)
                 {
-                    previous = previousIt.Next();
-                    if (previous.freq <= impact.freq && Long.CompareUnsigned(previous.norm, impact.norm) >= 0)
+                    prevFreq = prevFreqs[prevIndex];
+                    prevNorm = prevNorms[prevIndex];
+                    prevIndex++;
+                    if (prevFreq <= freq && Long.CompareUnsigned(prevNorm, norm) >= 0)
                     {
                         // previous triggers a lower score than the current impact, all good
                         continue;
                     }
 
-                    if (it.HasNext() == false)
+                    if (index >= size)
                     {
-                        throw new CheckIndexException("Found impact " + previous + " on level " + (impactsLevel - 1) + " but no impact on level " + impactsLevel + " triggers a better score: " + perLevelImpacts);
+                        throw new CheckIndexException("Found impact (" + prevFreq + "," + prevNorm + ")" + " on level " + (impactsLevel - 1) + " but no impact on level " + impactsLevel + " triggers a better score: freqs=" + DummyArrays.ToString(freqs) + " norms=" + DummyArrays.ToString(norms));
                     }
 
-                    impact = it.Next();
+                    freq = freqs[index];
+                    norm = norms[index];
+                    index++;
                 }
             }
         }
@@ -2574,7 +2726,7 @@ public sealed class CheckIndex : IDisposable
             infoStream.Print("    test: points..............");
         }
 
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         Status.PointsStatus status = new Status.PointsStatus();
         try
@@ -2635,7 +2787,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields, %d points] [took %.3f sec]", status.totalValueFields, status.totalValuePoints, NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields, %d points] [took %.3f sec]", status.totalValueFields, status.totalValuePoints, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -2665,7 +2817,7 @@ public sealed class CheckIndex : IDisposable
             infoStream.Print("    test: vectors.............");
         }
 
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         Status.VectorValuesStatus status = new Status.VectorValuesStatus();
         try
@@ -2704,7 +2856,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields, %d vectors] [took %.3f sec]", status.totalKnnVectorFields, status.totalVectorValues, NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields, %d vectors] [took %.3f sec]", status.totalKnnVectorFields, status.totalVectorValues, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -2724,14 +2876,173 @@ public sealed class CheckIndex : IDisposable
         return status;
     }
 
+    /// <summary>
+    /// Test the HNSW graph.
+    /// </summary>
+    public static Status.HnswGraphsStatus TestHnswGraphs(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    {
+        if (infoStream != null)
+        {
+            infoStream.Print("    test: hnsw graphs.........");
+        }
+
+        long startNS = DummySystem.NanoTime();
+        Status.HnswGraphsStatus status = new Status.HnswGraphsStatus();
+        KnnVectorsReader vectorsReader = reader.GetVectorReader();
+        FieldInfos fieldInfos = reader.GetFieldInfos();
+        try
+        {
+            if (fieldInfos.HasVectorValues())
+            {
+                foreach (FieldInfo fieldInfo in fieldInfos)
+                {
+                    if (fieldInfo.HasVectorValues())
+                    {
+                        KnnVectorsReader fieldReader = vectorsReader.UnwrapReaderForField(fieldInfo.name);
+                        if (fieldReader is HnswGraphProvider graphProvider)
+                        {
+                            HnswGraph hnswGraph = graphProvider.GetGraph(fieldInfo.name);
+                            TestHnswGraph(hnswGraph, fieldInfo.name, status);
+                        }
+                    }
+                }
+            }
+
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", status.hnswGraphsStatusByField.Count, NsToSec(DummySystem.NanoTime() - startNS)));
+            PrintHnswInfo(infoStream, status.hnswGraphsStatusByField);
+        }
+        catch (Exception e)
+        {
+            if (failFast)
+            {
+                throw IOUtils.RethrowAlways(e);
+            }
+
+            Msg(infoStream, "ERROR: " + e);
+            status.error = e;
+            if (infoStream != null)
+            {
+                e.PrintStackTrace(infoStream);
+            }
+        }
+
+        return status;
+    }
+
+    private static void PrintHnswInfo(System.IO.Stream infoStream, Dictionary<string, CheckIndex.Status.HnswGraphStatus> fieldsStatus)
+    {
+        foreach (KeyValuePair<string, CheckIndex.Status.HnswGraphStatus> entry in fieldsStatus.EntrySet())
+        {
+            string fieldName = entry.GetKey();
+            CheckIndex.Status.HnswGraphStatus status = entry.GetValue();
+            Msg(infoStream, "      hnsw field name: " + fieldName);
+            int numLevels = Math.Min(status.numNodesAtLevel.Count, status.connectednessAtLevel.Count);
+            for (int level = numLevels - 1; level >= 0; level--)
+            {
+                int numNodes = status.numNodesAtLevel[level];
+                string connectedness = status.connectednessAtLevel[level];
+                Msg(infoStream, String.Format(Locale.ROOT, "        level %d: %d nodes, %s connected", level, numNodes, connectedness));
+            }
+        }
+    }
+
+    private static void TestHnswGraph(HnswGraph hnswGraph, string fieldName, Status.HnswGraphsStatus status)
+    {
+        if (hnswGraph != null)
+        {
+            status.hnswGraphsStatusByField.Put(fieldName, new Status.HnswGraphStatus());
+            int numLevels = hnswGraph.NumLevels();
+            status.hnswGraphsStatusByField[fieldName].numNodesAtLevel = new List(Collections.NCopies(numLevels, null));
+            status.hnswGraphsStatusByField[fieldName].connectednessAtLevel = new List(Collections.NCopies(numLevels, null));
+            // Perform checks on each level of the HNSW graph
+            for (int level = numLevels - 1; level >= 0; level--)
+            {
+                // Collect BitSet of all nodes on this level
+                Lucene.Util.BitSet nodesOnThisLevel = new FixedBitSet(hnswGraph.Count);
+                HnswGraph.NodesIterator nodesIterator = hnswGraph.GetNodesOnLevel(level);
+                while (nodesIterator.HasNext())
+                {
+                    nodesOnThisLevel.Set(nodesIterator.NextInt());
+                }
+
+                nodesIterator = hnswGraph.GetNodesOnLevel(level);
+                // Perform checks on each node on the level
+                while (nodesIterator.HasNext())
+                {
+                    int node = nodesIterator.NextInt();
+                    if (node < 0 || node > hnswGraph.Count() - 1)
+                    {
+                        throw new CheckIndexException("Field \"" + fieldName + "\" has node: " + node + " not in the expected range [0, " + (hnswGraph.Count() - 1) + "]");
+                    }
+
+                    // Perform checks on the node's neighbors
+                    hnswGraph.Seek(level, node);
+                    int nbr, lastNeighbor = -1, firstNeighbor = -1;
+                    while ((nbr = hnswGraph.NextNeighbor()) != NO_MORE_DOCS)
+                    {
+                        if (!nodesOnThisLevel[nbr])
+                        {
+                            throw new CheckIndexException("Field \"" + fieldName + "\" has node: " + node + " with a neighbor " + nbr + " which is not on its level (" + level + ")");
+                        }
+
+                        if (firstNeighbor == -1)
+                        {
+                            firstNeighbor = nbr;
+                        }
+
+                        if (nbr < lastNeighbor)
+                        {
+                            throw new CheckIndexException("Field \"" + fieldName + "\" has neighbors out of order for node " + node + ": " + nbr + "<" + lastNeighbor + " 1st=" + firstNeighbor);
+                        }
+                        else if (nbr == lastNeighbor)
+                        {
+                            throw new CheckIndexException("Field \"" + fieldName + "\" has repeated neighbors of node " + node + " with value " + nbr);
+                        }
+
+                        lastNeighbor = nbr;
+                    }
+                }
+
+                int numNodesOnLayer = nodesIterator.Count();
+                status.hnswGraphsStatusByField[fieldName].numNodesAtLevel[level] = numNodesOnLayer;
+                // Evaluate connectedness at this level by measuring the number of nodes reachable from the
+                // entry point
+                IntIntHashMap connectedNodes = GetConnectedNodesOnLevel(hnswGraph, numNodesOnLayer, level);
+                status.hnswGraphsStatusByField[fieldName].connectednessAtLevel[level] = connectedNodes.Count() + "/" + numNodesOnLayer;
+            }
+        }
+    }
+
+    private static IntIntHashMap GetConnectedNodesOnLevel(HnswGraph hnswGraph, int numNodesOnLayer, int level)
+    {
+        IntIntHashMap connectedNodes = new IntIntHashMap(numNodesOnLayer);
+        int entryPoint = hnswGraph.EntryNode();
+        Deque<int> stack = new ArrayDeque();
+        stack.Push(entryPoint);
+        while (!stack.IsEmpty())
+        {
+            int node = stack.Pop();
+            if (connectedNodes.ContainsKey(node))
+            {
+                continue;
+            }
+
+            connectedNodes.Put(node, 1);
+            hnswGraph.Seek(level, node);
+            int friendOrd;
+            while ((friendOrd = hnswGraph.NextNeighbor()) != NO_MORE_DOCS)
+            {
+                stack.Push(friendOrd);
+            }
+        }
+
+        return connectedNodes;
+    }
+
     private static bool VectorsReaderSupportsSearch(CodecReader codecReader, string fieldName)
     {
         KnnVectorsReader vectorsReader = codecReader.GetVectorReader();
-        if (vectorsReader is PerFieldKnnVectorsFormat.FieldsReader perFieldReader)
-        {
-            vectorsReader = perFieldReader.GetFieldReader(fieldName);
-        }
-
+        vectorsReader = vectorsReader.UnwrapReaderForField(fieldName);
         return (vectorsReader is FlatVectorsReader) == false;
     }
 
@@ -2747,7 +3058,7 @@ public sealed class CheckIndex : IDisposable
                 KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
                 if (VectorsReaderSupportsSearch(codecReader, fieldInfo.name))
                 {
-                    codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, null);
+                    codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, AcceptDocs.FromLiveDocs(null, codecReader.MaxDoc()));
                     TopDocs docs = collector.TopDocs();
                     if (docs.scoreDocs.Length == 0)
                     {
@@ -2784,7 +3095,7 @@ public sealed class CheckIndex : IDisposable
             if (supportsSearch && values.OrdToDoc(count) % everyNdoc == 0)
             {
                 KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
-                codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, null);
+                codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, AcceptDocs.FromLiveDocs(null, codecReader.MaxDoc()));
                 TopDocs docs = collector.TopDocs();
                 if (docs.scoreDocs.Length == 0)
                 {
@@ -3032,7 +3343,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.StoredFieldStatus TestStoredFields(CodecReader reader, System.IO.Stream infoStream, bool failFast)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status.StoredFieldStatus status = new Status.StoredFieldStatus();
         try
         {
@@ -3069,7 +3380,7 @@ public sealed class CheckIndex : IDisposable
                 throw new CheckIndexException("docCount=" + status.docCount + " but saw " + status.docCount + " undeleted docs");
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d total field count; avg %.1f fields per doc] [took %.3f sec]", status.totFields, (((float)(status.totFields)) / status.docCount), NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d total field count; avg %.1f fields per doc] [took %.3f sec]", status.totFields, (((float)(status.totFields)) / status.docCount), NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -3094,7 +3405,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.DocValuesStatus TestDocValues(CodecReader reader, System.IO.Stream infoStream, bool failFast)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status.DocValuesStatus status = new Status.DocValuesStatus();
         try
         {
@@ -3114,11 +3425,11 @@ public sealed class CheckIndex : IDisposable
                 if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
                 {
                     status.totalValueFields++;
-                    CheckDocValues(fieldInfo, dvReader, status);
+                    CheckDocValues(fieldInfo, reader.MaxDoc(), dvReader, status);
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d docvalues fields; %d BINARY; %d NUMERIC; %d SORTED; %d SORTED_NUMERIC; %d SORTED_SET; %d SKIPPING INDEX] [took %.3f sec]", status.totalValueFields, status.totalBinaryFields, status.totalNumericFields, status.totalSortedFields, status.totalSortedNumericFields, status.totalSortedSetFields, status.totalSkippingIndex, NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d docvalues fields; %d BINARY; %d NUMERIC; %d SORTED; %d SORTED_NUMERIC; %d SORTED_SET; %d SKIPPING INDEX] [took %.3f sec]", status.totalValueFields, status.totalBinaryFields, status.totalNumericFields, status.totalSortedFields, status.totalSortedNumericFields, status.totalSortedSetFields, status.totalSkippingIndex, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -3138,18 +3449,6 @@ public sealed class CheckIndex : IDisposable
         return status;
     }
 
-    private interface DocValuesIteratorSupplier
-    {
-        DocValuesIterator Get(FieldInfo fi);
-        Lucene.Index.DocValuesIterator this[Lucene.Index.FieldInfo fi]
-        {
-            get
-            {
-                return Get(fi);
-            }
-        }
-    }
-
     private static void CheckDocValueSkipper(FieldInfo fi, DocValuesSkipper skipper)
     {
         string fieldName = fi.name;
@@ -3161,6 +3460,16 @@ public sealed class CheckIndex : IDisposable
         if (skipper.DocCount() > 0 && skipper.MinValue() > skipper.MaxValue())
         {
             throw new CheckIndexException("skipper dv iterator for field: " + fieldName + " reports wrong global value range, got  " + skipper.MinValue() + " > " + skipper.MaxValue());
+        }
+
+        if (skipper.MaxValueCount() < -1)
+        {
+            throw new CheckIndexException("skipper dv iterator for field: " + fieldName + " reports invalid maxValueCount, got " + skipper.MaxValueCount());
+        }
+
+        if (skipper.DocCount() == 0 && skipper.MaxValueCount() != 0)
+        {
+            throw new CheckIndexException("skipper dv iterator for field: " + fieldName + " reports maxValueCount for an empty field, got " + skipper.MaxValueCount());
         }
 
         int docCount = 0;
@@ -3212,12 +3521,12 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private static void CheckDVIterator(FieldInfo fi, DocValuesIteratorSupplier producer)
+    private static void CheckDVIterator(FieldInfo fi, IOFunction<FieldInfo, DocValuesIterator> producer)
     {
         string field = fi.name;
         // Check advance
-        DocValuesIterator it1 = producer[fi];
-        DocValuesIterator it2 = producer[fi];
+        DocValuesIterator it1 = producer.Apply(fi);
+        DocValuesIterator it2 = producer.Apply(fi);
         int i = 0;
         for (int doc = it1.NextDoc();; doc = it1.NextDoc())
         {
@@ -3252,8 +3561,8 @@ public sealed class CheckIndex : IDisposable
         }
 
         // Check advanceExact
-        it1 = producer[fi];
-        it2 = producer[fi];
+        it1 = producer.Apply(fi);
+        it2 = producer.Apply(fi);
         i = 0;
         int lastDoc = -1;
         for (int doc = it1.NextDoc(); doc != NO_MORE_DOCS; doc = it1.NextDoc())
@@ -3551,7 +3860,47 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private static void CheckDocValues(FieldInfo fi, DocValuesProducer dvReader, Lucene.Index.CheckIndex.Status.DocValuesStatus status)
+    private static void CheckBulkFetchNumericDocValues(string fieldName, NumericDocValues ndv, NumericDocValues ndv2, int maxDoc)
+    {
+        int[] docs = new int[16];
+        long[] values = new long[16];
+        for (int doc = -1; doc < maxDoc;)
+        {
+            int size = 0;
+            for (int j = 0; j < docs.Length; ++j)
+            {
+                doc += 1 + (j & 0x03);
+                if (doc >= maxDoc)
+                {
+                    break;
+                }
+
+                docs[size++] = doc;
+            }
+
+            long defaultValue = 42L;
+            ndv.LongValues(size, docs, values, defaultValue);
+            for (int j = 0; j < size; ++j)
+            {
+                long expected;
+                if (ndv2.AdvanceExact(docs[j]))
+                {
+                    expected = ndv2.LongValue();
+                }
+                else
+                {
+                    expected = defaultValue;
+                }
+
+                if (values[j] != expected)
+                {
+                    throw new CheckIndexException("#longValues reports different value: " + values[j] + " != " + expected);
+                }
+            }
+        }
+    }
+
+    private static void CheckDocValues(FieldInfo fi, int maxDoc, DocValuesProducer dvReader, Lucene.Index.CheckIndex.Status.DocValuesStatus status)
     {
         if (fi.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
@@ -3585,6 +3934,7 @@ public sealed class CheckIndex : IDisposable
                 status.totalNumericFields++;
                 CheckDVIterator(fi, dvReader.GetNumeric());
                 CheckNumericDocValues(fi.name, dvReader.GetNumeric(fi), dvReader.GetNumeric(fi));
+                CheckBulkFetchNumericDocValues(fi.name, dvReader.GetNumeric(fi), dvReader.GetNumeric(fi), maxDoc);
                 break;
             case NONE:
             default:
@@ -3606,7 +3956,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.TermVectorStatus TestTermVectors(CodecReader reader, System.IO.Stream infoStream, bool verbose, int level, bool failFast)
     {
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         Status.TermVectorStatus status = new Status.TermVectorStatus();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         try
@@ -3679,7 +4029,7 @@ public sealed class CheckIndex : IDisposable
                             {
                                 Terms terms = tfv.Terms(field);
                                 Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
-                                bool postingsHasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+                                bool postingsHasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
                                 bool postingsHasPayload = fieldInfo.HasPayloads();
                                 bool vectorsHasPayload = terms.HasPayloads();
                                 if (postingsFields == null)
@@ -3822,7 +4172,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             float vectorAvg = status.docCount == 0 ? 0 : status.totVectors / (float)(status.docCount);
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d total term vector count; avg %.1f term/freq vector fields per doc] [took %.3f sec]", status.totVectors, vectorAvg, NsToSec(System.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d total term vector count; avg %.1f term/freq vector fields per doc] [took %.3f sec]", status.totVectors, vectorAvg, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -4081,26 +4431,9 @@ public sealed class CheckIndex : IDisposable
                 Level.CheckIfLevelInBounds(level);
                 opts.level = level;
             }
-            else if ("-fast".Equals(arg))
-            {
-                // Deprecated. Remove in Lucene 11.
-                System.err.Println("-fast is deprecated, use '-level 1' for explicitly verifying file checksums only. This is also now the default " + "behaviour!");
-            }
-            else if ("-slow".Equals(arg))
-            {
-                // Deprecated. Remove in Lucene 11.
-                System.err.Println("-slow is deprecated, use '-level 3' instead for slow checks");
-                opts.level = Level.MIN_LEVEL_FOR_SLOW_CHECKS;
-            }
             else if ("-exorcise".Equals(arg))
             {
                 opts.doExorcise = true;
-            }
-            else if ("-crossCheckTermVectors".Equals(arg))
-            {
-                // Deprecated. Remove in Lucene 11.
-                System.err.Println("-crossCheckTermVectors is deprecated, use '-level 3' instead");
-                opts.level = Level.MAX_VALUE;
             }
             else if (arg.Equals("-verbose"))
             {

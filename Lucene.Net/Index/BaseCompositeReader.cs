@@ -55,7 +55,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
 
         this.subReaders = subReaders;
         this.subReadersSorter = subReadersSorter;
-        this.subReadersList = Collections.UnmodifiableList(Arrays.AsList(subReaders));
+        this.subReadersList = Collections.UnmodifiableList(DummyArrays.AsList(subReaders));
         // build starts array
         starts = new int[subReaders.Length + 1];
         long maxDoc = 0;
@@ -65,7 +65,6 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             IndexReader r = subReaders[i];
             // compute maxDocs
             maxDoc += r.MaxDoc();
-            r.RegisterParentReader(this);
         }
 
         if (maxDoc > IndexWriter.GetActualMaxDocs())

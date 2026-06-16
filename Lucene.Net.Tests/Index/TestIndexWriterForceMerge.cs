@@ -199,7 +199,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
             if (info.info.GetUseCompoundFile())
             {
-                using (Lucene.Store.Directory cfs = info.info.GetCodec().CompoundFormat().GetCompoundReader(dir, info.info, IOContext.DEFAULT))
+                using (Lucene.Store.Directory cfs = info.info.GetCodec().CompoundFormat().GetCompoundReader(dir, info.info))
                 {
                     foreach (string file in cfs.ListAll())
                     {

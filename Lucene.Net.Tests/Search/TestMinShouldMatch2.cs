@@ -156,7 +156,8 @@ public class TestMinShouldMatch2 : LuceneTestCase
             case SCORER:
                 return weight.Scorer(reader.GetContext());
             case BULK_SCORER:
-                BulkScorer bulkScorer = weight.OptionalBulkScorer(reader.GetContext());
+                ScorerSupplier ss = weight.ScorerSupplier(reader.GetContext());
+                BulkScorer bulkScorer = ss.BulkScorer();
                 if (bulkScorer == null)
                 {
                     if (weight.Scorer(reader.GetContext()) != null)
@@ -273,10 +274,10 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestNextAllTerms()
     {
         IList<string> termsList = new List();
-        termsList.AddAll(Arrays.AsList(commonTerms));
-        termsList.AddAll(Arrays.AsList(mediumTerms));
-        termsList.AddAll(Arrays.AsList(rareTerms));
-        string[] terms = termsList.ToArray(new string[0]);
+        termsList.AddAll(DummyArrays.AsList(commonTerms));
+        termsList.AddAll(DummyArrays.AsList(mediumTerms));
+        termsList.AddAll(DummyArrays.AsList(rareTerms));
+        string[] terms = termsList.ToArray<String[]>();
         for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
         {
             Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
@@ -294,10 +295,10 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestAdvanceAllTerms()
     {
         IList<string> termsList = new List();
-        termsList.AddAll(Arrays.AsList(commonTerms));
-        termsList.AddAll(Arrays.AsList(mediumTerms));
-        termsList.AddAll(Arrays.AsList(rareTerms));
-        string[] terms = termsList.ToArray(new string[0]);
+        termsList.AddAll(DummyArrays.AsList(commonTerms));
+        termsList.AddAll(DummyArrays.AsList(mediumTerms));
+        termsList.AddAll(DummyArrays.AsList(rareTerms));
+        string[] terms = termsList.ToArray<String[]>();
         for (int amount = 25; amount < 200; amount += 25)
         {
             for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
@@ -318,13 +319,13 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestNextVaryingNumberOfTerms()
     {
         IList<string> termsList = new List();
-        termsList.AddAll(Arrays.AsList(commonTerms));
-        termsList.AddAll(Arrays.AsList(mediumTerms));
-        termsList.AddAll(Arrays.AsList(rareTerms));
+        termsList.AddAll(DummyArrays.AsList(commonTerms));
+        termsList.AddAll(DummyArrays.AsList(mediumTerms));
+        termsList.AddAll(DummyArrays.AsList(rareTerms));
         Collections.Shuffle(termsList, Random());
         for (int numTerms = 2; numTerms <= termsList.Count; numTerms++)
         {
-            string[] terms = termsList.SubList(0, numTerms).ToArray(new string[0]);
+            string[] terms = termsList.SubList(0, numTerms).ToArray<String[]>();
             for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
             {
                 Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
@@ -344,15 +345,15 @@ public class TestMinShouldMatch2 : LuceneTestCase
     public virtual void TestAdvanceVaryingNumberOfTerms()
     {
         IList<string> termsList = new List();
-        termsList.AddAll(Arrays.AsList(commonTerms));
-        termsList.AddAll(Arrays.AsList(mediumTerms));
-        termsList.AddAll(Arrays.AsList(rareTerms));
+        termsList.AddAll(DummyArrays.AsList(commonTerms));
+        termsList.AddAll(DummyArrays.AsList(mediumTerms));
+        termsList.AddAll(DummyArrays.AsList(rareTerms));
         Collections.Shuffle(termsList, Random());
         for (int amount = 25; amount < 200; amount += 25)
         {
             for (int numTerms = 2; numTerms <= termsList.Count; numTerms++)
             {
-                string[] terms = termsList.SubList(0, numTerms).ToArray(new string[0]);
+                string[] terms = termsList.SubList(0, numTerms).ToArray<String[]>();
                 for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
                 {
                     Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
@@ -379,7 +380,8 @@ public class TestMinShouldMatch2 : LuceneTestCase
         internal readonly SortedSetDocValues dv;
         internal readonly int maxDoc;
         internal readonly HashSet<long> ords = new HashSet();
-        internal readonly LeafSimScorer[] sims;
+        internal readonly Lucene.Search.Similarities.Similarity.SimScorer[] sims;
+        internal readonly NumericDocValues norms;
         internal readonly int minNrShouldMatch;
         internal double score = Float.NaN;
         internal SlowMinShouldMatchScorer(BooleanWeight weight, LeafReader reader, IndexSearcher searcher)
@@ -388,7 +390,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
             this.maxDoc = reader.MaxDoc();
             BooleanQuery bq = (BooleanQuery)(weight.GetQuery());
             this.minNrShouldMatch = bq.GetMinimumNumberShouldMatch();
-            this.sims = new LeafSimScorer[(int)(dv.GetValueCount())];
+            this.sims = new Lucene.Search.Similarities.Similarity.SimScorer[(int)(dv.GetValueCount())];
             foreach (BooleanClause clause in bq.Clauses())
             {
                 if (!(!clause.IsProhibited()))
@@ -404,10 +406,11 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     if (!(success))
                         Debug.Fail("success");
                     TermStates ts = TermStates.Build(searcher, term, true);
-                    Lucene.Search.Similarities.Similarity.SimScorer w = weight.similarity.Scorer(1F, searcher.CollectionStatistics("field"), searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq()));
-                    sims[(int)(ord)] = new LeafSimScorer(w, reader, "field", true);
+                    sims[(int)(ord)] = weight.similarity.Scorer(1F, searcher.FieldStats("field"), searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
                 }
             }
+
+            norms = reader.GetNormValues("field");
         }
 
         public override float Score()
@@ -453,13 +456,19 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     }
 
                     long ord;
+                    long norm = 1L;
+                    if (this.pclass.norms != null && this.pclass.norms.AdvanceExact(this.pclass.currentDoc))
+                    {
+                        norm = this.pclass.norms.LongValue();
+                    }
+
                     for (int i = 0; i < this.pclass.dv.DocValueCount(); i++)
                     {
                         ord = this.pclass.dv.NextOrd();
                         if (this.pclass.ords.Contains(ord))
                         {
                             this.pclass.currentMatched++;
-                            this.pclass.score += this.pclass.sims[(int)(ord)].Score(this.pclass.currentDoc, 1);
+                            this.pclass.score += this.pclass.sims[(int)(ord)].Score(1, norm);
                         }
                     }
 

@@ -83,6 +83,8 @@ public class TestTermInSetQuery : LuceneTestCase
         dir.Dispose();
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestDuel()
     {
         int iters = AtLeast(2);
@@ -309,11 +311,11 @@ public class TestTermInSetQuery : LuceneTestCase
 
         TermInSetQuery tq1 = new TermInSetQuery("thing", List.Of(NewBytesRef("apple")));
         TermInSetQuery tq2 = new TermInSetQuery("thing", List.Of(NewBytesRef("orange")));
-        AssertFalse(tq1.GetHashCode() == tq2.GetHashCode());
+        AssertNotEquals(tq1.GetHashCode(), tq2.GetHashCode());
         // different fields with the same term should have differing hashcodes
         tq1 = new TermInSetQuery("thing", List.Of(NewBytesRef("apple")));
         tq2 = new TermInSetQuery("thing2", List.Of(NewBytesRef("apple")));
-        AssertFalse(tq1.GetHashCode() == tq2.GetHashCode());
+        AssertNotEquals(tq1.GetHashCode(), tq2.GetHashCode());
     }
 
     public virtual void TestSimpleEquals()
@@ -512,7 +514,7 @@ public class TestTermInSetQuery : LuceneTestCase
             AssertEquals(new Term("field", NewBytesRef("term1")), terms[0]);
         }
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunAutomaton> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
         {
             Fail("Singleton TermInSetQuery should not try to build ByteRunAutomaton");
         }
@@ -525,9 +527,9 @@ public class TestTermInSetQuery : LuceneTestCase
             Fail("TermInSetQuery with multiple terms should build automaton");
         }
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunAutomaton> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
         {
-            ByteRunAutomaton a = automaton.Get();
+            ByteRunnable a = automaton.Get();
             BytesRef test = NewBytesRef("nonmatching");
             AssertFalse(a.Run(test.bytes, test.offset, test.length));
             foreach (BytesRef term in terms)

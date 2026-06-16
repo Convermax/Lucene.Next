@@ -1,4 +1,6 @@
+using Lucene.Index;
 using Lucene.Search;
+using static Lucene.Search.Similarities.Similarity;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,7 +26,8 @@ namespace Lucene.Queries.Spans;
 public class SpanScorer : Scorer
 {
     protected readonly Spans spans;
-    protected readonly LeafSimScorer docScorer;
+    protected readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+    protected readonly NumericDocValues norms;
     /// <summary>
     /// accumulated sloppy freq (computed in setFreqCurrentDoc)
     /// </summary>
@@ -34,10 +37,11 @@ public class SpanScorer : Scorer
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public SpanScorer(Spans spans, LeafSimScorer docScorer)
+    public SpanScorer(Spans spans, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms)
     {
         this.spans = Objects.RequireNonNull(spans);
-        this.docScorer = docScorer;
+        this.scorer = scorer;
+        this.norms = norms;
     }
 
     /// <summary>
@@ -69,9 +73,15 @@ public class SpanScorer : Scorer
     /// </summary>
     protected virtual float ScoreCurrentDoc()
     {
-        if (!(docScorer != null))
+        if (!(scorer != null))
             Debug.Fail(GetType() + " has a null docScorer!");
-        return docScorer.Score(DocID(), freq);
+        long norm = 1L;
+        if (norms != null && norms.AdvanceExact(DocID()))
+        {
+            norm = norms.LongValue();
+        }
+
+        return scorer.Score(freq, norm);
     }
 
     /// <summary>
@@ -104,7 +114,7 @@ public class SpanScorer : Scorer
             // endPos="+endPos;
             if (!((startPos != prevStartPos) || (endPos >= prevEndPos)))
                 Debug.Fail("decreased endPos=" + endPos);
-            if (docScorer == null)
+            if (scorer == null)
             {
                 // scores not required, break out here
                 freq = 1;

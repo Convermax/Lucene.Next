@@ -1,3 +1,5 @@
+using Lucene.Index;
+using static Lucene.Search.Similarities.Similarity;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,15 +29,17 @@ internal class PhraseScorer : Scorer
     internal readonly MaxScoreCache maxScoreCache;
     internal readonly PhraseMatcher matcher;
     internal readonly ScoreMode scoreMode;
-    private readonly LeafSimScorer simScorer;
+    private readonly Lucene.Search.Similarities.Similarity.SimScorer simScorer;
+    private readonly NumericDocValues norms;
     internal readonly float matchCost;
     private float minCompetitiveScore = 0;
     private float freq = 0;
-    internal PhraseScorer(PhraseMatcher matcher, ScoreMode scoreMode, LeafSimScorer simScorer)
+    internal PhraseScorer(PhraseMatcher matcher, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer simScorer, NumericDocValues norms)
     {
         this.matcher = matcher;
         this.scoreMode = scoreMode;
         this.simScorer = simScorer;
+        this.norms = norms;
         this.matchCost = matcher.GetMatchCost();
         this.approximation = matcher.Approximation();
         this.impactsApproximation = matcher.ImpactsApproximation();
@@ -51,17 +55,23 @@ internal class PhraseScorer : Scorer
     {
         public override bool Matches()
         {
-            this.pclass.matcher.Reset();
             if (this.pclass.scoreMode == ScoreMode.TOP_SCORES && this.pclass.minCompetitiveScore > 0)
             {
                 float maxFreq = this.pclass.matcher.MaxFreq();
-                if (this.pclass.simScorer.Score(this.pclass.DocID(), maxFreq) < this.pclass.minCompetitiveScore)
+                long norm = 1L;
+                if (this.pclass.norms != null && this.pclass.norms.AdvanceExact(this.pclass.DocID()))
+                {
+                    norm = this.pclass.norms.LongValue();
+                }
+
+                if (this.pclass.simScorer.Score(maxFreq, norm) < this.pclass.minCompetitiveScore)
                 {
                     // The maximum score we could get is less than the min competitive score
                     return false;
                 }
             }
 
+            this.pclass.matcher.ResetPositions();
             this.pclass.freq = 0;
             return this.pclass.matcher.NextMatch();
         }
@@ -96,7 +106,13 @@ internal class PhraseScorer : Scorer
             }
         }
 
-        return simScorer.Score(DocID(), freq);
+        long norm = 1L;
+        if (norms != null && norms.AdvanceExact(DocID()))
+        {
+            norm = norms.LongValue();
+        }
+
+        return simScorer.Score(freq, norm);
     }
 
     public override DocIdSetIterator GetEnumerator()

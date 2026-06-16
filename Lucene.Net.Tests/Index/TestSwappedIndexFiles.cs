@@ -1,7 +1,6 @@
 using Lucene.Document;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
-using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using static Lucene.Tests.Util.LuceneTestCase;
@@ -57,15 +56,15 @@ public class TestSwappedIndexFiles : LuceneTestCase
         if (useCFS == false)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetMergePolicy().SetNoCFSRatio(0.0);
+            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         }
         else
         {
             conf.SetUseCompoundFile(true);
-            conf.GetMergePolicy().SetNoCFSRatio(1.0);
+            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
         }
 
-        RandomIndexWriter w = new RandomIndexWriter(random, dir, conf);
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf);
         w.AddDocument(doc);
         w.Dispose();
     }
@@ -116,9 +115,9 @@ public class TestSwappedIndexFiles : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
+            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
         }
     }
 }

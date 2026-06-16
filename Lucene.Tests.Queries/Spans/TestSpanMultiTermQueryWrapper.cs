@@ -203,7 +203,6 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         AssertEquals(0, searcher.Count(spanFirst));
     }
 
-    [Test]
     public virtual void TestWrappedQueryIsNotModified()
     {
         PrefixQuery pq = new PrefixQuery(new Term("field", "test"));

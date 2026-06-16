@@ -23,120 +23,121 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class GroupVIntUtil
 {
-    // the maximum length of a single group-varint is 4 integers + 1 byte flag.
-    public static readonly int MAX_LENGTH_PER_GROUP = 17;
-    // we use long array instead of int array to make negative integer to be read as positive long.
-    private static readonly long[] MASKS = new long[]
+    // the maximum length of a single group-varint is 1 byte flag and 4 integers.
+    public static readonly int MAX_LENGTH_PER_GROUP = sizeof(byte) + 4 * sizeof(int);
+    private static readonly int[] INT_MASKS = new int[]
     {
-        0xFFL,
-        0xFFFFL,
-        0xFFFFFFL,
-        0xFFFFFFFFL
+        0xFF,
+        0xFFFF,
+        0xFFFFFF,
+        ~0
     };
     /// <summary>
-    /// Read all the group varints, including the tail vints. we need a long[] because this is what
-    /// postings are using, all longs are actually required to be integers.
+    /// Read all the group varints, including the tail vints.
     /// </summary>
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "limit">the number of int values to read.</param>
     /// <remarks>@lucene.experimental</remarks>
-    public static void ReadGroupVInts(Lucene.Store.DataInput @in, long[] dst, int limit)
+    public static void ReadGroupVInts(Lucene.Store.DataInput @in, int[] dst, int limit)
     {
         int i;
         for (i = 0; i <= limit - 4; i += 4)
         {
-            @in.ReadGroupVInt(dst, i);
+            ReadGroupVInt(@in, dst, i);
         }
 
         for (; i < limit; ++i)
         {
-            dst[i] = @in.ReadVInt() & 0xFFFFFFFFL;
+            dst[i] = @in.ReadVInt();
         }
     }
 
     /// <summary>
     /// Default implementation of read single group, for optimal performance, you should use {@link
-    /// GroupVIntUtil#readGroupVInts(DataInput, long[], int)} instead.
+    /// GroupVIntUtil#readGroupVInts(DataInput, int[], int)} instead.
     /// </summary>
     /// <param name = "in">the input to use to read data.</param>
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "offset">the offset in the array to start storing ints.</param>
-    public static void ReadGroupVInt(Lucene.Store.DataInput @in, long[] dst, int offset)
+    private static void ReadGroupVInt(Lucene.Store.DataInput @in, int[] dst, int offset)
     {
         int flag = @in.ReadByte() & 0xFF;
         int n1Minus1 = flag >> 6;
         int n2Minus1 = (flag >> 4) & 0x03;
         int n3Minus1 = (flag >> 2) & 0x03;
         int n4Minus1 = flag & 0x03;
-        dst[offset] = ReadLongInGroup(@in, n1Minus1);
-        dst[offset + 1] = ReadLongInGroup(@in, n2Minus1);
-        dst[offset + 2] = ReadLongInGroup(@in, n3Minus1);
-        dst[offset + 3] = ReadLongInGroup(@in, n4Minus1);
+        // if our DataInput implements RandomAccessInput for absolute access and IndexInput for seeking,
+        // we use a branch-less implementation:
+        if (@in is RandomAccessInput rin && @in is IndexInput iin)
+        {
+            long pos = iin.GetFilePointer();
+            if (iin.Length() - pos >= 4 * sizeof(int))
+            {
+                dst[offset] = rin.ReadInt(pos) & INT_MASKS[n1Minus1];
+                pos += 1 + n1Minus1;
+                dst[offset + 1] = rin.ReadInt(pos) & INT_MASKS[n2Minus1];
+                pos += 1 + n2Minus1;
+                dst[offset + 2] = rin.ReadInt(pos) & INT_MASKS[n3Minus1];
+                pos += 1 + n3Minus1;
+                dst[offset + 3] = rin.ReadInt(pos) & INT_MASKS[n4Minus1];
+                pos += 1 + n4Minus1;
+                iin.Seek(pos);
+                return;
+            }
+        }
+
+        // fall-through: default impl
+        dst[offset] = ReadIntInGroup(@in, n1Minus1);
+        dst[offset + 1] = ReadIntInGroup(@in, n2Minus1);
+        dst[offset + 2] = ReadIntInGroup(@in, n3Minus1);
+        dst[offset + 3] = ReadIntInGroup(@in, n4Minus1);
     }
 
-    private static long ReadLongInGroup(Lucene.Store.DataInput @in, int numBytesMinus1)
+    /// <summary>
+    /// DO not use! Only visible for benchmarking purposes!
+    /// </summary>
+    public static void ReadGroupVInts $Baseline(Lucene.Store.DataInput @in, int[] dst, int limit)
+    {
+        int i;
+        for (i = 0; i <= limit - 4; i += 4)
+        {
+            ReadGroupVInt $
+            Baseline(@in, dst, i);
+        }
+
+        for (; i < limit; ++i)
+        {
+            dst[i] = @in.ReadVInt();
+        }
+    }
+
+    private static void ReadGroupVInt $Baseline(Lucene.Store.DataInput @in, int[] dst, int offset)
+    {
+        int flag = @in.ReadByte() & 0xFF;
+        int n1Minus1 = flag >> 6;
+        int n2Minus1 = (flag >> 4) & 0x03;
+        int n3Minus1 = (flag >> 2) & 0x03;
+        int n4Minus1 = flag & 0x03;
+        dst[offset] = ReadIntInGroup(@in, n1Minus1);
+        dst[offset + 1] = ReadIntInGroup(@in, n2Minus1);
+        dst[offset + 2] = ReadIntInGroup(@in, n3Minus1);
+        dst[offset + 3] = ReadIntInGroup(@in, n4Minus1);
+    }
+
+    private static int ReadIntInGroup(Lucene.Store.DataInput @in, int numBytesMinus1)
     {
         switch (numBytesMinus1)
         {
             case 0:
-                return @in.ReadByte() & 0xFFL;
+                return @in.ReadByte() & 0xFF;
             case 1:
-                return @in.ReadShort() & 0xFFFFL;
+                return @in.ReadShort() & 0xFFFF;
             case 2:
-                return (@in.ReadShort() & 0xFFFFL) | ((@in.ReadByte() & 0xFFL) << 16);
+                return (@in.ReadShort() & 0xFFFF) | ((@in.ReadByte() & 0xFF) << 16);
             default:
-                return @in.ReadInt() & 0xFFFFFFFFL;
+                return @in.ReadInt();
                 break;
         }
-    }
-
-    /// <summary>
-    /// Provides an abstraction for read int values, so that decoding logic can be reused in different
-    /// DataInput.
-    /// </summary>
-    public interface IntReader
-    {
-        int Read(long v);
-    }
-
-    /// <summary>
-    /// Faster implementation of read single group, It read values from the buffer that would not cross
-    /// boundaries.
-    /// </summary>
-    /// <param name = "in">the input to use to read data.</param>
-    /// <param name = "remaining">the number of remaining bytes allowed to read for current block/segment.</param>
-    /// <param name = "reader">the supplier of read int.</param>
-    /// <param name = "pos">the start pos to read from the reader.</param>
-    /// <param name = "dst">the array to read ints into.</param>
-    /// <param name = "offset">the offset in the array to start storing ints.</param>
-    /// <returns>the number of bytes read excluding the flag. this indicates the number of positions
-    ///     should to be increased for caller, it is 0 or positive number and less than {@link
-    ///     #MAX_LENGTH_PER_GROUP}</returns>
-    public static int ReadGroupVInt(Lucene.Store.DataInput @in, long remaining, IntReader reader, long pos, long[] dst, int offset)
-    {
-        if (remaining < MAX_LENGTH_PER_GROUP)
-        {
-            ReadGroupVInt(@in, dst, offset);
-            return 0;
-        }
-
-        int flag = @in.ReadByte() & 0xFF;
-        // exclude the flag bytes, the position has updated via readByte().
-        long posStart = ++pos;
-        int n1Minus1 = flag >> 6;
-        int n2Minus1 = (flag >> 4) & 0x03;
-        int n3Minus1 = (flag >> 2) & 0x03;
-        int n4Minus1 = flag & 0x03;
-        // This code path has fewer conditionals and tends to be significantly faster in benchmarks
-        dst[offset] = reader.Read(pos) & MASKS[n1Minus1];
-        pos += 1 + n1Minus1;
-        dst[offset + 1] = reader.Read(pos) & MASKS[n2Minus1];
-        pos += 1 + n2Minus1;
-        dst[offset + 2] = reader.Read(pos) & MASKS[n3Minus1];
-        pos += 1 + n3Minus1;
-        dst[offset + 3] = reader.Read(pos) & MASKS[n4Minus1];
-        pos += 1 + n4Minus1;
-        return (int)((pos - posStart));
     }
 
     private static int NumBytes(int v)
@@ -159,6 +160,88 @@ public sealed class GroupVIntUtil
     /// The implementation for group-varint encoding, It uses a maximum of {@link
     /// #MAX_LENGTH_PER_GROUP} bytes scratch buffer.
     /// </summary>
+    public static void WriteGroupVInts(Lucene.Store.DataOutput @out, byte[] scratch, int[] values, int limit)
+    {
+        int readPos = 0;
+        // encode each group
+        while ((limit - readPos) >= 4)
+        {
+            int writePos = 0;
+            int n1Minus1 = NumBytes(values[readPos]) - 1;
+            int n2Minus1 = NumBytes(values[readPos + 1]) - 1;
+            int n3Minus1 = NumBytes(values[readPos + 2]) - 1;
+            int n4Minus1 = NumBytes(values[readPos + 3]) - 1;
+            int flag = (n1Minus1 << 6) | (n2Minus1 << 4) | (n3Minus1 << 2) | (n4Minus1);
+            scratch[writePos++] = (byte)(flag);
+            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            writePos += n1Minus1 + 1;
+            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            writePos += n2Minus1 + 1;
+            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            writePos += n3Minus1 + 1;
+            BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
+            writePos += n4Minus1 + 1;
+            @out.WriteBytes(scratch, writePos);
+        }
+
+        // tail vints
+        for (; readPos < limit; readPos++)
+        {
+            @out.WriteVInt(values[readPos]);
+        }
+    }
+
+    /// <summary>
+    /// Read all the group varints, including the tail vints to a long[].
+    /// </summary>
+    /// <param name = "dst">the array to read ints into.</param>
+    /// <param name = "limit">the number of int values to read.</param>
+    /// <remarks>
+    /// @lucene.experimental
+    /// @deprecatedOnly for backwards codecs
+    /// </remarks>
+    [Obsolete("Obsolete")]
+    public static void ReadGroupVInts(Lucene.Store.DataInput @in, long[] dst, int limit)
+    {
+        int i;
+        for (i = 0; i <= limit - 4; i += 4)
+        {
+            ReadGroupVInt(@in, dst, i);
+        }
+
+        for (; i < limit; ++i)
+        {
+            dst[i] = @in.ReadVInt() & 0xFFFFFFFFL;
+        }
+    }
+
+    /// <summary>
+    /// Default implementation of read single group, for optimal performance, you should use {@link
+    /// GroupVIntUtil#readGroupVInts(DataInput, long[], int)} instead.
+    /// </summary>
+    /// <param name = "in">the input to use to read data.</param>
+    /// <param name = "dst">the array to read ints into.</param>
+    /// <param name = "offset">the offset in the array to start storing ints.</param>
+    /// <remarks>@deprecatedOnly for backwards codecs</remarks>
+    [Obsolete("Obsolete")]
+    public static void ReadGroupVInt(Lucene.Store.DataInput @in, long[] dst, int offset)
+    {
+        int flag = @in.ReadByte() & 0xFF;
+        int n1Minus1 = flag >> 6;
+        int n2Minus1 = (flag >> 4) & 0x03;
+        int n3Minus1 = (flag >> 2) & 0x03;
+        int n4Minus1 = flag & 0x03;
+        dst[offset] = ReadIntInGroup(@in, n1Minus1) & 0xFFFFFFFFL;
+        dst[offset + 1] = ReadIntInGroup(@in, n2Minus1) & 0xFFFFFFFFL;
+        dst[offset + 2] = ReadIntInGroup(@in, n3Minus1) & 0xFFFFFFFFL;
+        dst[offset + 3] = ReadIntInGroup(@in, n4Minus1) & 0xFFFFFFFFL;
+    }
+
+    /// <summary>
+    /// The implementation for group-varint encoding, It uses a maximum of {@link
+    /// #MAX_LENGTH_PER_GROUP} bytes scratch buffer.
+    /// </summary>
+    [Obsolete("Obsolete")]
     public static void WriteGroupVInts(Lucene.Store.DataOutput @out, byte[] scratch, long[] values, int limit)
     {
         int readPos = 0;

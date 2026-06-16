@@ -119,8 +119,11 @@ public class Automaton : Accountable, TransitionAccessor
 
     /// <summary>
     /// Returns accept states. If the bit is set then that state is an accept state.
+    /// 
+    /// <p>expert: Use {@link #isAccept(int)} instead, unless you really need to scan bits.
     /// </summary>
-    internal virtual Lucene.Util.BitSet GetAcceptStates()
+    /// <remarks>@lucene.internal This method signature may change in the future</remarks>
+    public virtual Lucene.Util.BitSet GetAcceptStates()
     {
         return isAccept;
     }
@@ -850,6 +853,36 @@ public class Automaton : Accountable, TransitionAccessor
         }
 
         return destState;
+    }
+
+    public override int GetHashCode()
+    {
+        int result = 1;
+        result = 31 * result + nextState;
+        result = 31 * result + nextTransition;
+        result = 31 * result + (deterministic ? 1231 : 1237);
+        result = 31 * result + isAccept.GetHashCode();
+        for (int i = 0; i < nextState; i++)
+        {
+            result = 31 * result + states[i];
+        }
+
+        for (int i = 0; i < nextTransition; i++)
+        {
+            result = 31 * result + transitions[i];
+        }
+
+        return result;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (this == obj)
+            return true;
+        if (obj == null || GetType() != obj.GetType())
+            return false;
+        Lucene.Util.Automaton.Automaton other = (Lucene.Util.Automaton.Automaton)(obj);
+        return nextState == other.nextState && nextTransition == other.nextTransition && deterministic == other.deterministic && isAccept.Equals(other.isAccept) && DummyArrays.Equals(states, 0, nextState, other.states, 0, other.nextState) && DummyArrays.Equals(transitions, 0, nextTransition, other.transitions, 0, other.nextTransition);
     }
 
     /// <summary>

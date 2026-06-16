@@ -1,5 +1,4 @@
 using Lucene.Index;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,73 +23,21 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public sealed class MatchAllDocsQuery : Query
 {
+    /// <summary>
+    /// A singleton instance
+    /// </summary>
+    public static readonly MatchAllDocsQuery INSTANCE = new MatchAllDocsQuery();
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <remarks>@deprecatedUse {@link MatchAllDocsQuery#INSTANCE}</remarks>
+    public MatchAllDocsQuery() : base()
+    {
+    }
+
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new AnonymousConstantScoreWeight(this, boost);
-    }
-
-    private sealed class AnonymousBulkScorer : BulkScorer
-    {
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
-        {
-            max = Math.Min(max, maxDoc);
-            Score scorer = new Score();
-            scorer.score = score;
-            collector.SetScorer(scorer);
-            for (int doc = min; doc < max; ++doc)
-            {
-                if (acceptDocs == null || acceptDocs[doc])
-                {
-                    collector.Collect(doc);
-                }
-            }
-
-            return max == maxDoc ? DocIdSetIterator.NO_MORE_DOCS : max;
-        }
-
-        public override long Cost()
-        {
-            return maxDoc;
-        }
-
-        private readonly int maxDoc;
-        private readonly float score;
-        public AnonymousBulkScorer(int maxDoc, float score)
-        {
-            this.maxDoc = maxDoc;
-            this.score = score;
-        }
-    }
-
-    private sealed class AnonymousScorerSupplier : ScorerSupplier
-    {
-        public override Scorer Get(long leadCost)
-        {
-            return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.All(context.Reader().MaxDoc()));
-        }
-
-        public override BulkScorer BulkScorer()
-        {
-            if (scoreMode.IsExhaustive() == false)
-            {
-                return base.BulkScorer();
-            }
-
-            float score = Score();
-            int maxDoc = context.Reader().MaxDoc();
-            return new AnonymousBulkScorer(maxDoc, score);
-        }
-
-        public override long Cost()
-        {
-            return context.Reader().MaxDoc();
-        }
-
-        private readonly LeafReaderContext context;
-        public AnonymousScorerSupplier(LeafReaderContext context)
-        {
-            this.context = context;
-        }
+        return new AnonymousConstantScoreWeight(this, boost, scoreMode);
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
@@ -102,7 +49,7 @@ public sealed class MatchAllDocsQuery : Query
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            return new AnonymousScorerSupplier(context);
+            return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, context.Reader().MaxDoc());
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -113,6 +60,15 @@ public sealed class MatchAllDocsQuery : Query
         public override int Count(LeafReaderContext context)
         {
             return context.Reader().NumDocs();
+        }
+
+        private readonly Lucene.Search.Query query;
+        private readonly float boost;
+        private readonly ScoreMode scoreMode;
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, ScoreMode scoreMode) : base(query, boost)
+        {
+            this.boost = boost;
+            this.scoreMode = scoreMode;
         }
     }
 

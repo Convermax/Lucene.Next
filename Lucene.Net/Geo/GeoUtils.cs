@@ -91,29 +91,6 @@ public sealed class GeoUtils
         }
     }
 
-    // some sloppyish stuff, do we really need this to be done in a sloppy way?
-    // unless it is performance sensitive, we should try to remove.
-    private static readonly double PIO2 = Math.PI / 2D;
-    /// <summary>
-    /// Returns the trigonometric sine of an angle converted as a cos operation.
-    /// 
-    /// <p>Note that this is not quite right... e.g. sin(0) != 0
-    /// 
-    /// <p>Special cases:
-    /// 
-    /// <ul>
-    ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
-    /// </ul>
-    /// </summary>
-    /// <param name = "a">an angle, in radians.</param>
-    /// <returns>the sine of the argument.</returns>
-    /// <remarks>@seeMath#sin(double)</remarks>
-     // TODO: deprecate/remove this? at least its no longer public.
-    public static double SloppySin(double a)
-    {
-        return Cos(a - PIO2);
-    }
-
     /// <summary>
     /// binary search to find the exact sortKey needed to match the specified radius any sort key lte
     /// this is a query match.
@@ -121,14 +98,14 @@ public sealed class GeoUtils
     public static double DistanceQuerySortKey(double radius)
     {
         // effectively infinite
-        if (radius >= HaversinMeters(Double.MaxValue))
+        if (radius >= HaversinMeters(double.MaxValue))
         {
-            return HaversinMeters(Double.MaxValue);
+            return HaversinMeters(double.MaxValue);
         }
 
         // this is a search through non-negative long space only
         long lo = 0;
-        long hi = BitConverter.DoubleToRawInt64Bits(Double.MaxValue);
+        long hi = BitConversion.DoubleToRawInt64Bits(double.MaxValue);
         while (lo <= hi)
         {
             long mid = (lo + hi) >>> 1;
@@ -265,14 +242,14 @@ public sealed class GeoUtils
     }
 
     /// <summary>
-    /// used to define the orientation of 3 points -1 = Clockwise 0 = Colinear 1 = Counter-clockwise
+    /// used to define the orientation of 3 points -1 = Clockwise 0 = Collinear 1 = Counter-clockwise
     /// </summary>
     public enum WindingOrder
     {
         // CW(-1)
         CW,
-        // COLINEAR(0)
-        COLINEAR,
+        // COLLINEAR(0)
+        COLLINEAR,
         // CCW(1)
         CCW
     // --------------------
@@ -287,8 +264,8 @@ public sealed class GeoUtils
     // public static WindingOrder fromSign(final int sign) {
     //     if (sign == CW.sign)
     //         return CW;
-    //     if (sign == COLINEAR.sign)
-    //         return COLINEAR;
+    //     if (sign == COLLINEAR.sign)
+    //         return COLLINEAR;
     //     if (sign == CCW.sign)
     //         return CCW;
     //     throw new IllegalArgumentException("Invalid WindingOrder sign: " + sign);

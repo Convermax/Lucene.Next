@@ -190,10 +190,154 @@ public abstract class StringHelper
         return Murmurhash3_x86_32(bytes.bytes, bytes.offset, bytes.length, seed);
     }
 
+    /// <summary>
+    /// Generates 128-bit hash from the byte array with the given offset, length and seed.
+    /// 
+    /// <p>The code is adopted from Apache Commons (<a 
+    ///href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</a>)
+    /// </summary>
+    /// <param name = "data">The input byte array</param>
+    /// <param name = "offset">The first element of array</param>
+    /// <param name = "length">The length of array</param>
+    /// <param name = "seed">The initial seed value</param>
+    /// <returns>The 128-bit hash (2 longs)</returns>
+    public static long[] Murmurhash3_x64_128(byte[] data, int offset, int length, int seed)
+    {
+        // Use an unsigned 32-bit integer as the seed
+        return Murmurhash3_x64_128(data, offset, length, seed & 0xFFFFFFFFL);
+    }
+
+    private static long[] Murmurhash3_x64_128(byte[] data, int offset, int length, long seed)
+    {
+        long h1 = seed;
+        long h2 = seed;
+        int nblocks = length >> 4;
+        // Constants for 128-bit variant
+        long C1 = 0x87c37b91114253d5L;
+        long C2 = 0x4cf5ad432745937fL;
+        int R1 = 31;
+        int R2 = 27;
+        int R3 = 33;
+        int M = 5;
+        int N1 = 0x52dce729;
+        int N2 = 0x38495ab5;
+        // body
+        for (int i = 0; i < nblocks; i++)
+        {
+            int index = offset + (i << 4);
+            long k1 = (long)(BitUtil.VH_LE_LONG.Get(data, index));
+            long k2 = (long)(BitUtil.VH_LE_LONG.Get(data, index + 8));
+            // mix functions for k1
+            k1 *= C1;
+            k1 = Long.RotateLeft(k1, R1);
+            k1 *= C2;
+            h1 ^= k1;
+            h1 = Long.RotateLeft(h1, R2);
+            h1 += h2;
+            h1 = h1 * M + N1;
+            // mix functions for k2
+            k2 *= C2;
+            k2 = Long.RotateLeft(k2, R3);
+            k2 *= C1;
+            h2 ^= k2;
+            h2 = Long.RotateLeft(h2, R1);
+            h2 += h1;
+            h2 = h2 * M + N2;
+        }
+
+        // tail
+        long k1 = 0;
+        long k2 = 0;
+        int index = offset + (nblocks << 4);
+        switch (length & 0x0F)
+        {
+            case 15:
+                k2 ^= ((long)(data[index + 14]) & 0xff) << 48;
+            case 14:
+                k2 ^= ((long)(data[index + 13]) & 0xff) << 40;
+            case 13:
+                k2 ^= ((long)(data[index + 12]) & 0xff) << 32;
+            case 12:
+                k2 ^= ((long)(data[index + 11]) & 0xff) << 24;
+            case 11:
+                k2 ^= ((long)(data[index + 10]) & 0xff) << 16;
+            case 10:
+                k2 ^= ((long)(data[index + 9]) & 0xff) << 8;
+            case 9:
+                k2 ^= data[index + 8] & 0xff;
+                k2 *= C2;
+                k2 = Long.RotateLeft(k2, R3);
+                k2 *= C1;
+                h2 ^= k2;
+            case 8:
+                k1 ^= ((long)(data[index + 7]) & 0xff) << 56;
+            case 7:
+                k1 ^= ((long)(data[index + 6]) & 0xff) << 48;
+            case 6:
+                k1 ^= ((long)(data[index + 5]) & 0xff) << 40;
+            case 5:
+                k1 ^= ((long)(data[index + 4]) & 0xff) << 32;
+            case 4:
+                k1 ^= ((long)(data[index + 3]) & 0xff) << 24;
+            case 3:
+                k1 ^= ((long)(data[index + 2]) & 0xff) << 16;
+            case 2:
+                k1 ^= ((long)(data[index + 1]) & 0xff) << 8;
+            case 1:
+                k1 ^= data[index] & 0xff;
+                k1 *= C1;
+                k1 = Long.RotateLeft(k1, R1);
+                k1 *= C2;
+                h1 ^= k1;
+        }
+
+        // finalization
+        h1 ^= length;
+        h2 ^= length;
+        h1 += h2;
+        h2 += h1;
+        h1 = Fmix64(h1);
+        h2 = Fmix64(h2);
+        h1 += h2;
+        h2 += h1;
+        return new long[]
+        {
+            h1,
+            h2
+        };
+    }
+
+    /// <summary>
+    /// Performs the final avalanche mix step of the 64-bit hash function.
+    /// </summary>
+    /// <param name = "hash">The current hash</param>
+    /// <returns>The final hash</returns>
+    private static long Fmix64(long hash)
+    {
+        hash ^= (hash >>> 33);
+        hash *= 0xff51afd7ed558ccdL;
+        hash ^= (hash >>> 33);
+        hash *= 0xc4ceb9fe1a85ec53L;
+        hash ^= (hash >>> 33);
+        return hash;
+    }
+
+    /// <summary>
+    /// Generates 128-bit hash from the byte array with the given offset, length and seed.
+    /// 
+    /// <p>The code is adopted from Apache Commons (<a 
+    ///href="https://commons.apache.org/proper/commons-codec/jacoco/org.apache.commons.codec.digest/MurmurHash3.java.html">link</a>)
+    /// </summary>
+    /// <param name = "data">The input data</param>
+    /// <returns>The 128-bit hash (2 longs)</returns>
+    public static long[] Murmurhash3_x64_128(BytesRef data)
+    {
+        return Murmurhash3_x64_128(data.bytes, data.offset, data.length, 104729);
+    }
+
     // Holds 128 bit unsigned value:
-    private static BigInteger nextId;
+    private static readonly AtomicReference<BigInteger> nextId;
     private static readonly BigInteger mask128;
-    private static readonly object idLock = new object ();
     static StringHelper()
     {
         // 128 bit unsigned mask
@@ -227,11 +371,11 @@ public abstract class StringHelper
                     x1 = @is.ReadLong();
                 }
             }
-            catch (Exception unavailable)
+            catch (Exception _)
             {
                 // may not be available on this platform
                 // fall back to lower quality randomness from 3 different sources:
-                x0 = System.NanoTime();
+                x0 = DummySystem.NanoTime();
                 x1 = (long)(typeof(StringHelper).GetHashCode()) << 32;
                 StringBuilder sb = new StringBuilder();
                 // Properties can vary across JVM instances:
@@ -246,7 +390,7 @@ public abstract class StringHelper
 
                     x1 |= sb.ToString().GetHashCode();
                 }
-                catch (SecurityException notallowed)
+                catch (SecurityException _)
                 {
                     // getting Properties requires wildcard read-write: may not be allowed
                     x1 |= typeof(StringBuffer).GetHashCode();
@@ -275,8 +419,8 @@ public abstract class StringHelper
         // First make unsigned versions of x0, x1:
         BigInteger unsignedX0 = BigInteger.ValueOf(x0).And(mask64);
         BigInteger unsignedX1 = BigInteger.ValueOf(x1).And(mask64);
-        // Concatentate bits of x0 and x1, as unsigned 128 bit integer:
-        nextId = unsignedX0.ShiftLeft(64).Or(unsignedX1);
+        // Concatenate bits of x0 and x1, as unsigned 128 bit integer:
+        nextId = new AtomicReference(unsignedX0.ShiftLeft(64).Or(unsignedX1));
     }
 
     /// <summary>
@@ -288,13 +432,8 @@ public abstract class StringHelper
     /// </summary>
     public static byte[] RandomId()
     {
-        byte[] bits;
-        lock (idLock)
-        {
-            bits = nextId.ToByteArray();
-            nextId = nextId.Add(BigInteger.ONE).And(mask128);
-        }
-
+        BigInteger next = nextId.GetAndUpdate(((n) => n.Add(BigInteger.ONE).And(mask128)));
+        byte[] bits = next.ToByteArray();
         // toByteArray() always returns a sign bit, so it may require an extra byte (always zero)
         if (bits.Length > ID_LENGTH)
         {
@@ -328,7 +467,7 @@ public abstract class StringHelper
         else
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append(new BigInteger(1, id).ToString(Character.MAX_RADIX));
+            sb.Append(HexFormat.Of().FormatHex(id));
             if (id.Length != ID_LENGTH)
             {
                 sb.Append(" (INVALID FORMAT)");

@@ -54,11 +54,6 @@ public class BitDocIdSet : DocIdSet
         return new BitSetIterator(set, cost);
     }
 
-    public override Lucene.Util.BitSet Bits()
-    {
-        return set;
-    }
-
     public override long RamBytesUsed()
     {
         return BASE_RAM_BYTES_USED + set.RamBytesUsed();

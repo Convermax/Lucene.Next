@@ -90,7 +90,7 @@ public class TestMaxTermFrequency : LuceneTestCase
 
         expected.Add(max);
         Collections.Shuffle(terms, Random());
-        return DummyArrays.ToString(terms.ToArray(new string[terms.Count]));
+        return DummyArrays.ToString(terms.ToArray<String[]>());
     }
 
     /// <summary>
@@ -103,7 +103,7 @@ public class TestMaxTermFrequency : LuceneTestCase
             return state.GetMaxTermFrequency();
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
         }

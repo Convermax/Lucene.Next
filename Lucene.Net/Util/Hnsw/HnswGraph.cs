@@ -25,6 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Hnsw;
 public abstract class HnswGraph
 {
+    public static readonly int UNKNOWN_MAX_CONN = -1;
     /// <summary>
     /// Sole constructor
     /// </summary>
@@ -63,6 +64,10 @@ public abstract class HnswGraph
     /// </summary>
     public abstract int NumLevels();
     /// <summary>
+    /// returns M, the maximum number of connections for a node.
+    /// </summary>
+    public abstract int MaxConn();
+    /// <summary>
     /// Returns graph's entry point on the top level *
     /// </summary>
     public abstract int EntryNode();
@@ -73,10 +78,11 @@ public abstract class HnswGraph
     /// <param name = "level">level for which to get all nodes</param>
     /// <returns>an iterator over nodes where {@code nextInt} returns a next node on the level</returns>
     public abstract Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level);
+    public abstract int NeighborCount();
     /// <summary>
     /// Empty graph value
     /// </summary>
-    public static HnswGraph EMPTY = new AnonymousHnswGraph();
+    public static readonly HnswGraph EMPTY = new AnonymousHnswGraph();
     private sealed class AnonymousHnswGraph : HnswGraph
     {
         public override int NextNeighbor()
@@ -103,10 +109,38 @@ public abstract class HnswGraph
             return 0;
         }
 
+        public override int NeighborCount()
+        {
+            return 0;
+        }
+
+        public override int MaxConn()
+        {
+            return UNKNOWN_MAX_CONN;
+        }
+
         public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
-            return ArrayNodesIterator.EMPTY;
+            return DenseNodesIterator.EMPTY;
         }
+    }
+
+    public virtual Lucene.Util.Hnsw.HnswGraph.NodesIterator GetSortedNodes(int level)
+    {
+        if (level == 0)
+        {
+            return new DenseNodesIterator(Size());
+        }
+
+        Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = GetNodesOnLevel(level);
+        int[] sortedNodes = new int[nodesOnLevel.Count()];
+        for (int n = 0; nodesOnLevel.HasNext(); n++)
+        {
+            sortedNodes[n] = nodesOnLevel.NextInt();
+        }
+
+        DummyArrays.Sort(sortedNodes);
+        return new ArrayNodesIterator(sortedNodes);
     }
 
     /// <summary>
@@ -139,17 +173,6 @@ public abstract class HnswGraph
         /// <param name = "dest">where to put the integers</param>
         /// <returns>The number of integers written to `dest`</returns>
         public abstract int Consume(int[] dest);
-        public static int[] GetSortedNodes(Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel)
-        {
-            int[] sortedNodes = new int[nodesOnLevel.Count()];
-            for (int n = 0; nodesOnLevel.HasNext(); n++)
-            {
-                sortedNodes[n] = nodesOnLevel.NextInt();
-            }
-
-            DummyArrays.Sort(sortedNodes);
-            return sortedNodes;
-        }
     }
 
     /// <summary>
@@ -157,27 +180,21 @@ public abstract class HnswGraph
     /// </summary>
     public class ArrayNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
     {
-        internal static Lucene.Util.Hnsw.HnswGraph.NodesIterator EMPTY = new ArrayNodesIterator(0);
         private readonly int[] nodes;
         private int cur = 0;
         /// <summary>
-        /// Constructor for iterator based on integer array representing nodes
+        /// Normal constructor
         /// </summary>
-        public ArrayNodesIterator(int[] nodes, int size) : base(size)
+        public ArrayNodesIterator(int[] nodes) : this(nodes, nodes.Length)
         {
-            if (!(nodes != null))
-                Debug.Fail("nodes!=null");
-            if (!(size <= nodes.Length))
-                Debug.Fail("size<=nodes.length");
-            this.nodes = nodes;
         }
 
         /// <summary>
-        /// Constructor for iterator based on the size
+        /// Constructor that allows overriding size, used only for back-compat
         /// </summary>
-        public ArrayNodesIterator(int size) : base(size)
+        public ArrayNodesIterator(int[] nodes, int size) : base(size)
         {
-            this.nodes = null;
+            this.nodes = nodes;
         }
 
         public override int Consume(int[] dest)
@@ -188,16 +205,6 @@ public abstract class HnswGraph
             }
 
             int numToCopy = Math.Min(size - cur, dest.Length);
-            if (nodes == null)
-            {
-                for (int i = 0; i < numToCopy; i++)
-                {
-                    dest[i] = cur + i;
-                }
-
-                return numToCopy;
-            }
-
             Array.Copy(nodes, cur, dest, 0, numToCopy);
             cur += numToCopy;
             return numToCopy;
@@ -210,14 +217,53 @@ public abstract class HnswGraph
                 throw new NoSuchElementException();
             }
 
-            if (nodes == null)
+            return nodes[cur++];
+        }
+
+        public virtual bool HasNext()
+        {
+            return cur < size;
+        }
+    }
+
+    /// <summary>
+    /// NodesIterator that enumerates [0, size)
+    /// </summary>
+    public class DenseNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
+    {
+        private static readonly Lucene.Util.Hnsw.HnswGraph.NodesIterator EMPTY = new DenseNodesIterator(0);
+        private int cur = 0;
+        /// <summary>
+        /// Sole constructor
+        /// </summary>
+        public DenseNodesIterator(int size) : base(size)
+        {
+        }
+
+        public override int Consume(int[] dest)
+        {
+            if (HasNext() == false)
             {
-                return cur++;
+                throw new NoSuchElementException();
             }
-            else
+
+            int numToCopy = Math.Min(size - cur, dest.Length);
+            for (int i = 0; i < numToCopy; i++)
             {
-                return nodes[cur++];
+                dest[i] = cur + i;
             }
+
+            return numToCopy;
+        }
+
+        public virtual int NextInt()
+        {
+            if (HasNext() == false)
+            {
+                throw new NoSuchElementException();
+            }
+
+            return cur++;
         }
 
         public virtual bool HasNext()

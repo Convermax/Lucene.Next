@@ -1,6 +1,7 @@
-using Lucene;
+using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using J2N;
@@ -108,7 +109,7 @@ public class TestDirectIODirectory : BaseDirectoryTestCase
 
     public virtual void TestReadPastEOFShouldThrowEOFExceptionWithEmptyFile()
     {
-        // fileSize needs to be 0 to test this condition. Do not randomized.
+        // fileSize needs to be 0 to test this condition. Do not randomize.
         int fileSize = 0;
         using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testReadPastEOF")))
         {
@@ -173,15 +174,49 @@ public class TestDirectIODirectory : BaseDirectoryTestCase
             long smallSize = Random().NextInt(Math.ToIntExact(DirectIODirectory.DEFAULT_MIN_BYTES_DIRECT));
             int numDocs = Random().NextInt(1000);
             AssertFalse(dir.UseDirectIO("dummy", IOContext.DEFAULT, OptionalLong.Empty()));
-            AssertTrue(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Empty()));
-            AssertFalse(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Empty()));
-            AssertTrue(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Of(largeSize)));
-            AssertFalse(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Of(smallSize)));
-            AssertFalse(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Of(largeSize)));
-            AssertFalse(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Of(smallSize)));
-            AssertFalse(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new FlushInfo(numDocs, largeSize)), OptionalLong.Empty()));
-            AssertFalse(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new FlushInfo(numDocs, smallSize)), OptionalLong.Empty()));
-            AssertFalse(dir.UseDirectIO("dummy", new Lucene.Store.IOContext(new FlushInfo(numDocs, largeSize)), OptionalLong.Of(largeSize)));
+            AssertTrue(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Empty()));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Empty()));
+            AssertTrue(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Of(largeSize)));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Of(smallSize)));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, smallSize, true, -1)), OptionalLong.Of(largeSize)));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Merge(new MergeInfo(numDocs, largeSize, true, -1)), OptionalLong.Of(smallSize)));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Flush(new FlushInfo(numDocs, largeSize)), OptionalLong.Empty()));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Flush(new FlushInfo(numDocs, smallSize)), OptionalLong.Empty()));
+            AssertFalse(dir.UseDirectIO("dummy", IOContext.Flush(new FlushInfo(numDocs, largeSize)), OptionalLong.Of(largeSize)));
+        }
+    }
+
+    // Ping-pong seeks should be really fast, since the position should be within buffer.
+    // The test should complete within sub-second times, not minutes.
+    public virtual void TestSeekSmall()
+    {
+        System.IO.DirectoryInfo tmpDir = CreateTempDir("testSeekSmall");
+        using (Lucene.Store.Directory dir = GetDirectory(tmpDir))
+        {
+            int len = AtLeast(100);
+            using (Lucene.Store.IndexOutput o = dir.CreateOutput("out", NewIOContext(Random())))
+            {
+                byte[] b = new byte[len];
+                for (int i = 0; i < len; i++)
+                {
+                    b[i] = (byte)(i);
+                }
+
+                o.WriteBytes(b, 0, len);
+            }
+
+            using (IndexInput @in = dir.OpenInput("out", NewIOContext(Random())))
+            {
+                for (int i = 0; i < 100000; i++)
+                {
+                    @in.Seek(2);
+                    AssertEquals(2, @in.ReadByte());
+                    @in.Seek(1);
+                    AssertEquals(1, @in.ReadByte());
+                    @in.Seek(0);
+                    AssertEquals(0, @in.ReadByte());
+                }
+            }
         }
     }
 }

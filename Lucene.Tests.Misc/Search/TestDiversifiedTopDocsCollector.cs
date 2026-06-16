@@ -48,8 +48,8 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         // any one artist.
         int requiredMaxHitsPerArtist = 2;
         int numberOfTracksOnCompilation = 10;
-        DiversifiedTopDocsCollector tdc = DoDiversifiedSearch(numberOfTracksOnCompilation, requiredMaxHitsPerArtist);
-        ScoreDoc[] sd = tdc.TopDocs(0).scoreDocs;
+        TopDocs results = DoDiversifiedSearch(numberOfTracksOnCompilation, requiredMaxHitsPerArtist);
+        ScoreDoc[] sd = results.scoreDocs;
         AssertEquals(numberOfTracksOnCompilation, sd.Length);
         AssertTrue(GetMaxNumRecordsPerArtist(sd) <= requiredMaxHitsPerArtist);
     }
@@ -60,8 +60,8 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         int numberOfCompilations = 2;
         int requiredMaxHitsPerArtist = 1;
         // Volume 2 of our hits compilation - start at position 10
-        DiversifiedTopDocsCollector tdc = DoDiversifiedSearch(numberOfTracksPerCompilation * numberOfCompilations, requiredMaxHitsPerArtist);
-        ScoreDoc[] volume2 = tdc.TopDocs(numberOfTracksPerCompilation, numberOfTracksPerCompilation).scoreDocs;
+        TopDocs td = DoDiversifiedSearch(numberOfTracksPerCompilation * numberOfCompilations, requiredMaxHitsPerArtist);
+        ScoreDoc[] volume2 = ArrayUtil.CopyOfSubArray(td.scoreDocs, numberOfTracksPerCompilation, numberOfTracksPerCompilation * numberOfCompilations);
         AssertEquals(numberOfTracksPerCompilation, volume2.Length);
         AssertTrue(GetMaxNumRecordsPerArtist(volume2) <= requiredMaxHitsPerArtist);
     }
@@ -69,35 +69,55 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
     public virtual void TestInvalidArguments()
     {
         int numResults = 5;
-        DiversifiedTopDocsCollector tdc = DoDiversifiedSearch(numResults, 15);
-        // start < 0
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
-        {
-            tdc.TopDocs(-1);
-        }));
-        AssertEquals("Expected value of starting position is between 0 and 5, got -1", expected.GetMessage());
-        // start > pq.size()
+        // Create an empty collector to exercise topDocs() argument validation
+        DiversifiedTopDocsCollector tdc = new HashedDocValuesDiversifiedCollector(numResults, 15, "artist");
+        // start < 0 throws
+        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => tdc.TopDocs(-1)));
+        AssertEquals("Expected value of starting position is between 0 and 0, got -1", expected.GetMessage());
+        // start > pq.size() (pq is empty; any positive start is out of range)
         AssertEquals(0, tdc.TopDocs(numResults + 1).scoreDocs.Length);
-        // start == pq.size()
-        AssertEquals(0, tdc.TopDocs(numResults).scoreDocs.Length);
+        // start == pq.size() == 0
+        AssertEquals(0, tdc.TopDocs(0).scoreDocs.Length);
         // howMany < 0
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
-        {
-            tdc.TopDocs(0, -1);
-        }));
+        expected = ExpectThrows(typeof(ArgumentException), (() => tdc.TopDocs(0, -1)));
         AssertEquals("Number of hits requested must be greater than 0 but value was -1", expected.GetMessage());
         // howMany == 0
         AssertEquals(0, tdc.TopDocs(0, 0).scoreDocs.Length);
+        // Verify start == pq.size() returns empty with a non-empty collector
+        HashedDocValuesDiversifiedCollector populated = new HashedDocValuesDiversifiedCollector(numResults, 15, "artist");
+        Weight w = searcher.CreateWeight(searcher.Rewrite(GetTestQuery()), ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            LeafCollector lc = populated.GetLeafCollector(ctx);
+            BulkScorer bs = w.BulkScorer(ctx);
+            if (bs != null)
+            {
+                bs.Score(lc, ctx.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+
+        int collectedCount = populated.TopDocs().scoreDocs.Length;
+        AssertTrue(collectedCount > 0);
+        AssertEquals(0, populated.TopDocs(collectedCount).scoreDocs.Length);
     }
 
     // Diversifying collector that looks up de-dup keys using SortedDocValues
     // from a top-level Reader
     private sealed class DocValuesDiversifiedCollector : DiversifiedTopDocsCollector
     {
-        private readonly SortedDocValues sdv;
-        public DocValuesDiversifiedCollector(int size, int maxHitsPerKey, SortedDocValues sdv) : base(size, maxHitsPerKey)
+        private SortedDocValues sdv;
+        public DocValuesDiversifiedCollector(int size, int maxHitsPerKey) : base(size, maxHitsPerKey)
         {
-            this.sdv = sdv;
+        }
+
+        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        {
+            if (sdv == null)
+            {
+                sdv = MultiDocValues.GetSortedValues(ReaderUtil.GetTopLevelContext(context).Reader(), "artist");
+            }
+
+            return base.GetLeafCollector(context);
         }
 
         protected override NumericDocValues GetKeys(LeafReaderContext context)
@@ -294,7 +314,6 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
     private Lucene.Store.Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
-    private SortedDocValues artistDocValues;
     internal class Record
     {
         internal string year;
@@ -317,7 +336,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         }
     }
 
-    private DiversifiedTopDocsCollector DoDiversifiedSearch(int numResults, int maxResultsPerArtist)
+    private TopDocs DoDiversifiedSearch(int numResults, int maxResultsPerArtist)
     {
         // Alternate between implementations used for key lookups
         if (Random().NextBoolean())
@@ -332,18 +351,30 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         }
     }
 
-    private DiversifiedTopDocsCollector DoFuzzyDiversifiedSearch(int numResults, int maxResultsPerArtist)
+    private TopDocs DoFuzzyDiversifiedSearch(int numResults, int maxResultsPerArtist)
     {
-        DiversifiedTopDocsCollector tdc = new HashedDocValuesDiversifiedCollector(numResults, maxResultsPerArtist, "artist");
-        searcher.Search(GetTestQuery(), tdc);
-        return tdc;
+        return searcher.Search(GetTestQuery(), new AnonymousDiversifiedTopDocsCollectorManager(numResults, maxResultsPerArtist));
     }
 
-    private DiversifiedTopDocsCollector DoAccurateDiversifiedSearch(int numResults, int maxResultsPerArtist)
+    private sealed class AnonymousDiversifiedTopDocsCollectorManager : DiversifiedTopDocsCollectorManager<HashedDocValuesDiversifiedCollector>
     {
-        DiversifiedTopDocsCollector tdc = new DocValuesDiversifiedCollector(numResults, maxResultsPerArtist, artistDocValues);
-        searcher.Search(GetTestQuery(), tdc);
-        return tdc;
+        public override HashedDocValuesDiversifiedCollector NewCollector()
+        {
+            return new HashedDocValuesDiversifiedCollector(numResults, maxResultsPerArtist, "artist");
+        }
+    }
+
+    private TopDocs DoAccurateDiversifiedSearch(int numResults, int maxResultsPerArtist)
+    {
+        return searcher.Search(GetTestQuery(), new AnonymousDiversifiedTopDocsCollectorManager1(numResults, maxResultsPerArtist));
+    }
+
+    private sealed class AnonymousDiversifiedTopDocsCollectorManager1 : DiversifiedTopDocsCollectorManager<DocValuesDiversifiedCollector>
+    {
+        public override DocValuesDiversifiedCollector NewCollector()
+        {
+            return new DocValuesDiversifiedCollector(numResults, maxResultsPerArtist);
+        }
     }
 
     private Query GetTestQuery()
@@ -401,7 +432,6 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         reader = writer.GetReader();
         writer.Dispose();
         searcher = NewSearcher(reader);
-        artistDocValues = MultiDocValues.GetSortedValues(reader, "artist");
     }
 
     public override void TearDown()
@@ -461,7 +491,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
 
         public override int GetHashCode()
         {
-            int h = this.pclass.GetType().GetHashCode();
+            int h = GetType().GetHashCode();
             h = 31 * h + query.GetHashCode();
             h = 31 * h + scoreField.GetHashCode();
             return h;
@@ -572,7 +602,5 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
                 this.inner = inner;
             }
         }
-
-        private readonly TestDiversifiedTopDocsCollector pclass;
     }
 }

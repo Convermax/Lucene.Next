@@ -36,7 +36,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         ByteWritesTrackingDirectoryWrapper dir = new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());
         int expectedFlushBytes = Random().NextInt(100);
         int expectedMergeBytes = Random().NextInt(100);
-        Lucene.Store.IndexOutput output = dir.CreateOutput("write", new Lucene.Store.IOContext(new FlushInfo(10, expectedFlushBytes)));
+        Lucene.Store.IndexOutput output = dir.CreateOutput("write", IOContext.Flush(new FlushInfo(10, expectedFlushBytes)));
         byte[] flushBytesArr = new byte[expectedFlushBytes];
         for (int i = 0; i < expectedFlushBytes; i++)
         {
@@ -48,7 +48,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         AssertEquals(0, dir.GetMergedBytes());
         output.Dispose();
         // now merge bytes
-        output = dir.CreateOutput("merge", new Lucene.Store.IOContext(new MergeInfo(10, expectedMergeBytes, false, 2)));
+        output = dir.CreateOutput("merge", IOContext.Merge(new MergeInfo(10, expectedMergeBytes, false, 2)));
         byte[] mergeBytesArr = new byte[expectedMergeBytes];
         for (int i = 0; i < expectedMergeBytes; i++)
         {
@@ -68,7 +68,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         ByteWritesTrackingDirectoryWrapper dir = new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory(), true);
         int expectedFlushBytes = Random().NextInt(100);
         int expectedMergeBytes = Random().NextInt(100);
-        Lucene.Store.IndexOutput output = dir.CreateTempOutput("temp", "write", new Lucene.Store.IOContext(new FlushInfo(10, expectedFlushBytes)));
+        Lucene.Store.IndexOutput output = dir.CreateTempOutput("temp", "write", IOContext.Flush(new FlushInfo(10, expectedFlushBytes)));
         byte[] flushBytesArr = new byte[expectedFlushBytes];
         for (int i = 0; i < expectedFlushBytes; i++)
         {
@@ -80,7 +80,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         AssertEquals(0, dir.GetMergedBytes());
         output.Dispose();
         // now merge bytes
-        output = dir.CreateTempOutput("temp", "merge", new Lucene.Store.IOContext(new MergeInfo(10, expectedMergeBytes, false, 2)));
+        output = dir.CreateTempOutput("temp", "merge", IOContext.Merge(new MergeInfo(10, expectedMergeBytes, false, 2)));
         byte[] mergeBytesArr = new byte[expectedMergeBytes];
         for (int i = 0; i < expectedMergeBytes; i++)
         {

@@ -147,14 +147,14 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
     }
 
     // source => type
-    private static Regex typePattern = Pattern.Compile("(.*)\\s*=>\\s*(.*)\\s*$");
+    private static readonly Regex TYPE_PATTERN = Pattern.Compile("(.*)\\s*=>\\s*(.*)\\s*$");
     // parses a list of MappingCharFilter style rules into a custom byte[] type table
     private byte[] ParseTypes(IList<string> rules)
     {
         SortedDictionary<Character, byte> typeMap = new TreeMap();
         foreach (string rule in rules)
         {
-            Matcher m = typePattern.Matcher(rule);
+            Matcher m = TYPE_PATTERN.Matcher(rule);
             if (!m.Find())
                 throw new ArgumentException("Invalid Mapping Rule : [" + rule + "]");
             string lhs = ParseString(m.Group(1).Trim());

@@ -1,3 +1,4 @@
+using Lucene.Internal.Hppc;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -29,16 +30,20 @@ public interface HnswBuilder
     /// <param name = "maxOrd">The maximum ordinal (excluded) of the nodes to be added.</param>
     OnHeapHnswGraph Build(int maxOrd);
     /// <summary>
-    /// Inserts a doc with vector value to the graph
+    /// Inserts a doc with a vector value to the graph
     /// </summary>
     void AddGraphNode(int node);
+    /// <summary>
+    /// Inserts a doc with a vector value to the graph, searching on level 0 with provided entry points
+    /// </summary>
+    void AddGraphNode(int node, IntHashSet eps);
     /// <summary>
     /// Set info-stream to output debugging information
     /// </summary>
     void SetInfoStream(InfoStream infoStream);
     OnHeapHnswGraph GetGraph();
     /// <summary>
-    /// Once this method is called no further updates to the graph are accepted (addGraphNode will
+    /// Once this method is called, no further updates to the graph are accepted (addGraphNode will
     /// throw IllegalStateException). Final modifications to the graph (eg patching up disconnected
     /// components, re-ordering node ids for better delta compression) may be triggered, so callers
     /// should expect this call to take some time.

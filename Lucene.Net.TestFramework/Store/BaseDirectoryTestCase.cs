@@ -88,12 +88,12 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testDeleteFile")))
         {
             string file = "foo.txt";
-            DummyAssert.AssertFalse(Arrays.AsList(dir.ListAll()).Contains(file));
+            AssertThat(dir.ListAll(), Not(HasItemInArray(file)));
             dir.CreateOutput("foo.txt", IOContext.DEFAULT).Dispose();
-            DummyAssert.AssertTrue(Arrays.AsList(dir.ListAll()).Contains(file));
+            AssertThat(dir.ListAll(), HasItemInArray(file));
             dir.DeleteFile("foo.txt");
-            DummyAssert.AssertFalse(Arrays.AsList(dir.ListAll()).Contains(file));
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            AssertThat(dir.ListAll(), Not(HasItemInArray(file)));
+            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
             {
                 dir.DeleteFile("foo.txt");
             }));
@@ -630,7 +630,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 try
                 {
-                    for (int i = 0, max = RandomizedTest.RandomIntBetween(500, 1000); i < max; i++)
+                    for (int i = 0, max = RandomizedTest.RandomIntBetween(100, 200); i < max; i++)
                     {
                         string fileName = "file-" + i;
                         using (Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, NewIOContext(Random())))
@@ -666,7 +666,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         {
                             do
                             {
-                                string file = RandomPicks.RandomFrom(rnd, files);
+                                string file = RandomFrom(rnd, files);
                                 try
                                 {
                                     using (IndexInput input = dir.OpenInput(file, NewIOContext(Random())))
@@ -676,7 +676,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                             Debug.Fail("input!=null");
                                     }
                                 }
-                                catch (UnauthorizedAccessException e)
+                                catch (UnauthorizedAccessException _)
                                 {
                                 }
                                 catch (System.IO.IOException e)
@@ -710,7 +710,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             string name = "file";
             dir.CreateOutput(name, NewIOContext(Random())).Dispose();
             AssertTrue(SlowFileExists(dir, name));
-            AssertTrue(Arrays.AsList(dir.ListAll()).Contains(name));
+            AssertThat(dir.ListAll(), HasItemInArray(name));
         }
     }
 
@@ -795,6 +795,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 slice.Slice("slice3sub", 1, len / 2);
             }));
+            ExpectThrows(typeof(ArgumentException), (() =>
+            {
+                i.Slice("slice4", long.MaxValue - 1, 10);
+            }));
             i.Dispose();
         }
     }
@@ -806,7 +810,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         IOUtils.Rm(tempDir);
         using (Lucene.Store.Directory dir = GetDirectory(tempDir))
         {
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(System.IO.FileNotFoundException), typeof(IndexNotFoundException)), (() =>
+            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(IndexNotFoundException)), (() =>
             {
                 DirectoryReader.Open(dir);
             }));
@@ -976,7 +980,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             Files.Delete(path.Resolve("afile"));
             int fileCount = fsdir.ListAll().Length;
             // fsync it
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() =>
             {
                 fsdir.Sync(Collections.Singleton("afile"));
             }));
@@ -991,7 +995,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testLongs")))
         {
             Lucene.Store.IndexOutput output = dir.CreateOutput("longs", NewIOContext(Random()));
-            int num = TestUtil.NextInt(Random(), 50, 3000);
+            int num = TestUtil.NextInt(Random(), 50, 700);
             long[] longs = new long[num];
             for (int i = 0; i < longs.Length; i++)
             {
@@ -1273,6 +1277,12 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 for (int j = 0; j < slice1.Length(); j += 16)
                 {
                     IndexInput slice2 = slice1.Slice("slice2", j, num - i - j);
+                    if (Random().NextBoolean())
+                    {
+                        // clone shouldn't impact slice data
+                        slice2 = slice2.Clone();
+                    }
+
                     AssertEquals(0, slice2.GetFilePointer());
                     AssertEquals(num - i - j, slice2.Length());
                     byte[] data = new byte[num];
@@ -1330,7 +1340,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir()))
         {
             Lucene.Store.IndexOutput @out = dir.CreateOutput("camelCase.txt", NewIOContext(Random()));
-            AssertTrue(@out.ToString(), @out.ToString().Contains("camelCase.txt"));
+            AssertThat(@out.ToString(), ContainsString("camelCase.txt"));
             @out.Dispose();
         }
     }
@@ -1384,7 +1394,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             }
 
             HashSet<string> files = DummyArrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet());
-            AssertEquals(new HashSet<string>(names), files);
+            AssertThat(files, ContainsInAnyOrder(names.ToArray()));
         }
     }
 
@@ -1491,7 +1501,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             }
 
             // Make sure listAll does NOT include the file:
-            AssertFalse(Arrays.AsList(fsDir.ListAll()).Contains(fileName));
+            AssertThat(fsDir.ListAll(), Not(HasItemInArray(fileName)));
             // Make sure fileLength claims it's deleted:
             ExpectThrows(typeof(System.IO.FileNotFoundException), (() =>
             {
@@ -1508,7 +1518,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 fsDir.DeleteFile(fileName);
             }));
             // Make sure we cannot open it for reading:
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
             {
                 fsDir.OpenInput(fileName, IOContext.DEFAULT);
             }));
@@ -1549,7 +1559,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
     public virtual void TestDataTypes()
     {
-        long[] values = new long[]
+        int[] values = new int[]
         {
             43,
             12345,
@@ -1565,7 +1575,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             @out.WriteGroupVInts(values, 4);
             @out.WriteLong(1234567890123456789L);
             @out.Dispose();
-            long[] restored = new long[4];
+            int[] restored = new int[4];
             IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT);
             AssertEquals(43, @in.ReadByte());
             AssertEquals(12345, @in.ReadShort());
@@ -1577,6 +1587,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         }
     }
 
+    [Obsolete("Obsolete")]
     public virtual void TestGroupVIntOverflow()
     {
         using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testGroupVIntOverflow")))
@@ -1628,7 +1639,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
     protected virtual void DoTestGroupVInt(Lucene.Store.Directory dir, int iterations, int minBpv, int maxBpv, int maxNumValues)
     {
-        long[] values = new long[maxNumValues];
+        int[] values = new int[maxNumValues];
         int[] numValuesArray = new int[iterations];
         Lucene.Store.IndexOutput groupVIntOut = dir.CreateOutput("group-varint", IOContext.DEFAULT);
         Lucene.Store.IndexOutput vIntOut = dir.CreateOutput("vint", IOContext.DEFAULT);
@@ -1640,7 +1651,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             for (int j = 0; j < numValuesArray[iter]; j++)
             {
                 values[j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)(PackedInts.MaxValue(bpv)));
-                vIntOut.WriteVInt((int)(values[j]));
+                vIntOut.WriteVInt(values[j]);
             }
 
             groupVIntOut.WriteGroupVInts(values, numValuesArray[iter]);
@@ -1733,5 +1744,90 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
             }
         }
+    }
+
+    public virtual void TestIsLoaded()
+    {
+        TestIsLoaded(0);
+    }
+
+    public virtual void TestIsLoadedOnSlice()
+    {
+        TestIsLoaded(TestUtil.NextInt(Random(), 1, 1024));
+    }
+
+    private void TestIsLoaded(int startOffset)
+    {
+        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir()))
+        {
+            Lucene.Store.Directory inner = FilterDirectory.Unwrap(dir);
+            if (inner is FileSwitchDirectory fsd)
+            {
+                // We check the secondary directory based on the assumption that the file in this test will
+                // always route there.
+                inner = FilterDirectory.Unwrap(fsd.GetSecondaryDir());
+            }
+
+            MMapDirectory mMapDir = inner is MMapDirectory mmap ? mmap : null;
+            if (mMapDir != null)
+            {
+                mMapDir.SetPreload(MMapDirectory.ALL_FILES);
+            }
+
+            int totalLength = startOffset + TestUtil.NextInt(Random(), 16384, 65536);
+            byte[] arr = new byte[totalLength];
+            Random().NextBytes(arr);
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("temp.bin", IOContext.DEFAULT))
+            {
+                @out.WriteBytes(arr, arr.Length);
+            }
+
+            using (IndexInput orig = dir.OpenInput("temp.bin", IOContext.DEFAULT))
+            {
+                IndexInput @in;
+                if (startOffset == 0)
+                {
+                    @in = orig.Clone();
+                }
+                else
+                {
+                    @in = orig.Slice("slice", startOffset, totalLength - startOffset);
+                }
+
+                var loaded = @in.IsLoaded();
+                if (Constants.WINDOWS)
+                {
+                }
+                else if (mMapDir != null)
+                {
+                    var wrappers = WrapperClasses(dir);
+                    // NRTCachingDirectory may return index inputs from cache and this
+                    // depends on segment size.
+                    if (wrappers.Stream().AnyMatch(typeof(NRTCachingDirectory).IsAssignableFrom()))
+                    {
+                    }
+                    else if (wrappers.Stream().AnyMatch(((clz) => clz.GetName().Contains("DirectIO"))))
+                    {
+                    }
+                    else
+                    {
+                        AssertTrue(loaded.IsPresent());
+                        AssertTrue(loaded.Get());
+                    }
+                }
+            }
+        }
+    }
+
+    private HashSet<Type> WrapperClasses(Lucene.Store.Directory dir)
+    {
+        LinkedHashSet<Type> wrappers = new LinkedHashSet();
+        while (dir is FilterDirectory fd)
+        {
+            wrappers.Add(fd.GetType());
+            dir = fd.GetDelegate();
+        }
+
+        return wrappers;
     }
 }

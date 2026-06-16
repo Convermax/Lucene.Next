@@ -45,6 +45,15 @@ public abstract class KnnVectorValues
     }
 
     /// <summary>
+    /// Prefetches the provided ordinals
+    /// </summary>
+    /// <param name = "ordsToPrefetch">a list of ordinals to prefetch</param>
+    /// <param name = "numOrds">number of ords to prefetch from ordsToPrefetch array</param>
+    public virtual void Prefetch(int[] ordsToPrefetch, int numOrds)
+    {
+    }
+
+    /// <summary>
     /// Creates a new copy of this {@link KnnVectorValues}. This is helpful when you need to access
     /// different values at once, to avoid overwriting the underlying vector returned.
     /// </summary>

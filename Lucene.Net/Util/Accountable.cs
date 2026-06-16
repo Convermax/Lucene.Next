@@ -23,7 +23,10 @@ namespace Lucene.Util;
 public interface Accountable
 {
     /// <summary>
-    /// Return the memory usage of this object in bytes. Negative values are illegal.
+    /// Returns an estimate of the JVM heap memory used by this object in bytes. The method name uses
+    /// "ram" for historical reasons; only JVM heap memory should be reported. Off-heap resources such
+    /// as memory-mapped files or native direct buffers should not be included. Negative values are
+    /// illegal.
     /// </summary>
     long RamBytesUsed();
     /// <summary>

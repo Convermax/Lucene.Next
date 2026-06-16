@@ -67,7 +67,7 @@ public class TestCircle : LuceneTestCase
     {
         ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            new Circle(43.5, 45.23, Double.POSITIVE_INFINITY);
+            new Circle(43.5, 45.23, double.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("radiusMeters: 'Infinity' is invalid"));
     }

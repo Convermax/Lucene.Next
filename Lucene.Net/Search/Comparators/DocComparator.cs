@@ -78,8 +78,7 @@ public class DocComparator : FieldComparator<int>
         private readonly int docBase;
         private readonly int minDoc;
         private readonly int maxDoc;
-        // iterator that starts from topValue
-        private DocIdSetIterator competitiveIterator;
+        private readonly UpdateableDocIdSetIterator competitiveIterator; // iterator that starts from topValue
         public DocLeafComparator(LeafReaderContext context)
         {
             this.docBase = context.docBase;
@@ -91,7 +90,8 @@ public class DocComparator : FieldComparator<int>
                 // with the same docID.
                 this.minDoc = this.pclass.topValue;
                 this.maxDoc = context.Reader().MaxDoc();
-                this.competitiveIterator = DocIdSetIterator.All(maxDoc);
+                this.competitiveIterator = new UpdateableDocIdSetIterator();
+                this.competitiveIterator.Update(DocIdSetIterator.All(maxDoc));
             }
             else
             {
@@ -133,44 +133,7 @@ public class DocComparator : FieldComparator<int>
 
         public virtual DocIdSetIterator CompetitiveIterator()
         {
-            if (this.pclass.enableSkipping == false)
-            {
-                return null;
-            }
-            else
-            {
-                return new AnonymousDocIdSetIterator(this);
-            }
-        }
-
-        private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
-        {
-            private int docID = this.pclass.competitiveIterator.DocID();
-            public override int NextDoc()
-            {
-                return Advance(docID + 1);
-            }
-
-            public override int DocID()
-            {
-                return docID;
-            }
-
-            public override long Cost()
-            {
-                return this.pclass.competitiveIterator.Cost();
-            }
-
-            public override int Advance(int target)
-            {
-                return docID = this.pclass.competitiveIterator.Advance(target);
-            }
-
-            private readonly DocLeafComparator pclass;
-            public AnonymousDocIdSetIterator(DocLeafComparator pclass)
-            {
-                this.pclass = pclass;
-            }
+            return competitiveIterator;
         }
 
         public virtual void SetHitsThresholdReached()
@@ -189,7 +152,7 @@ public class DocComparator : FieldComparator<int>
                 // Currently early termination on _doc is also implemented in TopFieldCollector, but this
                 // will be removed
                 // once all bulk scores uses collectors' iterators
-                competitiveIterator = DocIdSetIterator.Empty();
+                competitiveIterator.Update(DocIdSetIterator.Empty());
             }
             else if (this.pclass.topValueSet)
             {
@@ -197,12 +160,14 @@ public class DocComparator : FieldComparator<int>
                 if (docBase + maxDoc <= minDoc)
                 {
                     // skip this segment
-                    competitiveIterator = DocIdSetIterator.Empty();
+                    competitiveIterator.Update(DocIdSetIterator.Empty());
                 }
                 else
                 {
                     int segmentMinDoc = Math.Max(competitiveIterator.DocID(), minDoc - docBase);
-                    competitiveIterator = new MinDocIterator(segmentMinDoc, maxDoc);
+                    // The competitive iterator may not be positioned yet.
+                    segmentMinDoc = Math.Max(0, segmentMinDoc);
+                    competitiveIterator.Update(DocIdSetIterator.Range(segmentMinDoc, maxDoc));
                 }
             }
         }

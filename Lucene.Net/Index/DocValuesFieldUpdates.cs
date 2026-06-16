@@ -175,7 +175,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
             return subs[0];
         }
 
-        PriorityQueue<IEnumerator> queue = new AnonymousPriorityQueue(subs.Length);
+        // sort by smaller docID, then larger delGen
+        PriorityQueue<IEnumerator> queue = PriorityQueue.UsingComparator(subs.Length, Comparator.ComparingInt(IEnumerator.DocID()).ThenComparing(Comparator.ComparingLong(IEnumerator.DelGen()).Reversed()));
         foreach (IEnumerator sub in subs)
         {
             if (sub.NextDoc() != NO_MORE_DOCS)
@@ -190,25 +191,6 @@ internal abstract class DocValuesFieldUpdates : Accountable
         }
 
         return new AnonymousIEnumerator(queue);
-    }
-
-    private sealed class AnonymousPriorityQueue : PriorityQueue<IEnumerator>
-    {
-        protected override bool LessThan(IEnumerator a, IEnumerator b)
-        {
-            // sort by smaller docID
-            int cmp = Integer.Compare(a.DocID(), b.DocID());
-            if (cmp == 0)
-            {
-                // then by larger delGen
-                cmp = Long.Compare(b.DelGen(), a.DelGen());
-                // delGens are unique across our subs:
-                if (!(cmp != 0))
-                    Debug.Fail("cmp!=0");
-            }
-
-            return cmp < 0;
-        }
     }
 
     private sealed class AnonymousIEnumerator : IEnumerator
@@ -272,8 +254,10 @@ internal abstract class DocValuesFieldUpdates : Accountable
             return queue.Top().HasValue();
         }
 
-        private readonly PriorityQueue<IEnumerator> queue;
-        public AnonymousIEnumerator(PriorityQueue<IEnumerator> queue)
+        private readonly // sort by smaller docID, then larger delGen
+        PriorityQueue<IEnumerator> queue;
+        public AnonymousIEnumerator(// sort by smaller docID, then larger delGen
+        PriorityQueue<IEnumerator> queue)
         {
             this.queue = queue;
         }
@@ -585,129 +569,5 @@ internal abstract class DocValuesFieldUpdates : Accountable
         {
             return hasValue;
         }
-    }
-
-    internal abstract class SingleValueDocValuesFieldUpdates : DocValuesFieldUpdates
-    {
-        private readonly Lucene.Util.BitSet bitSet;
-        private Lucene.Util.BitSet hasNoValue;
-        private bool hasAtLeastOneValue;
-        protected SingleValueDocValuesFieldUpdates(int maxDoc, long delGen, string field, DocValuesType type) : base(maxDoc, delGen, field, type)
-        {
-            this.bitSet = new SparseFixedBitSet(maxDoc);
-        }
-
-        internal override void Add(int doc, long value)
-        {
-            if (!(LongValue() == value))
-                Debug.Fail("LongValue()==value");
-            bitSet.Set(doc);
-            this.hasAtLeastOneValue = true;
-            if (hasNoValue != null)
-            {
-                hasNoValue.Clear(doc);
-            }
-        }
-
-        internal override void Add(int doc, BytesRef value)
-        {
-            if (!(BinaryValue().Equals(value)))
-                Debug.Fail("BinaryValue().Equals(value)");
-            bitSet.Set(doc);
-            this.hasAtLeastOneValue = true;
-            if (hasNoValue != null)
-            {
-                hasNoValue.Clear(doc);
-            }
-        }
-
-        internal override void Reset(int doc)
-        {
-            lock (this)
-            {
-                bitSet.Set(doc);
-                this.hasAtLeastOneValue = true;
-                if (hasNoValue == null)
-                {
-                    hasNoValue = new SparseFixedBitSet(maxDoc);
-                }
-
-                hasNoValue.Set(doc);
-            }
-        }
-
-        internal override void Add(int docId, IEnumerator iterator)
-        {
-            throw new NotSupportedException();
-        }
-
-        protected abstract BytesRef BinaryValue();
-        protected abstract long LongValue();
-        internal override bool Any()
-        {
-            lock (this)
-            {
-                return base.Any() || hasAtLeastOneValue;
-            }
-        }
-
-        public override long RamBytesUsed()
-        {
-            return base.RamBytesUsed() + bitSet.RamBytesUsed() + (hasNoValue == null ? 0 : hasNoValue.RamBytesUsed());
-        }
-
-        internal override IEnumerator GetEnumerator()
-        {
-            BitSetIterator iterator = new BitSetIterator(bitSet, maxDoc);
-            return new AnonymousIEnumerator1(this, iterator);
-        }
-
-        private sealed class AnonymousIEnumerator1 : DocValuesFieldUpdates.Iterator
-        {
-            public override int DocID()
-            {
-                return iterator.DocID();
-            }
-
-            public override int NextDoc()
-            {
-                return iterator.NextDoc();
-            }
-
-            internal override long LongValue()
-            {
-                return this.LongValue();
-            }
-
-            internal override BytesRef BinaryValue()
-            {
-                return this.BinaryValue();
-            }
-
-            internal override long DelGen()
-            {
-                return this.pclass.pclass.delGen;
-            }
-
-            internal override bool HasValue()
-            {
-                if (this.pclass.hasNoValue != null)
-                {
-                    return this.pclass.hasNoValue[DocID()] == false;
-                }
-
-                return true;
-            }
-
-            private readonly SingleValueDocValuesFieldUpdates pclass;
-            private readonly BitSetIterator iterator;
-            public AnonymousIEnumerator1(SingleValueDocValuesFieldUpdates pclass, BitSetIterator iterator)
-            {
-                this.pclass = pclass;
-                this.iterator = iterator;
-            }
-        }
-
-        private readonly DocValuesFieldUpdates pclass;
     }
 }

@@ -376,7 +376,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
         AssertEquals(new BytesRef("a b e"), analyzer.Normalize("dummy", "À B é"));
     }
 
-    public virtual void TestNormalizationWithMultiplCharFilters()
+    public virtual void TestNormalizationWithMultipleCharFilters()
     {
         CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory), Collections.EmptyMap()).AddCharFilter(typeof(MappingCharFilterFactory), new Dictionary(Collections.SingletonMap("mapping", "org/apache/lucene/analysis/custom/mapping1.txt"))).AddCharFilter(typeof(MappingCharFilterFactory), new Dictionary(Collections.SingletonMap("mapping", "org/apache/lucene/analysis/custom/mapping2.txt"))).Build();
         AssertEquals(new BytesRef("e f c"), analyzer.Normalize("dummy", "a b c"));

@@ -53,9 +53,9 @@ public class FlagsAttributeImpl : AttributeImpl, Lucene.Analysis.Tokenattributes
             return true;
         }
 
-        if (other is FlagsAttributeImpl)
+        if (other is FlagsAttributeImpl fai)
         {
-            return ((FlagsAttributeImpl)(other)).flags == flags;
+            return fai.flags == flags;
         }
 
         return false;

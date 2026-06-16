@@ -159,6 +159,11 @@ internal sealed class LatLonPointDistanceQuery : Query
             adder.Add(docID);
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            adder.Add(@ref);
+        }
+
         public void Visit(DocIdSetIterator iterator)
         {
             adder.Add(iterator);
@@ -198,6 +203,16 @@ internal sealed class LatLonPointDistanceQuery : Query
         {
             result.Clear(docID);
             cost[0]--;
+        }
+
+        public void Visit(IntsRef @ref)
+        {
+            for (int i = 0; i < @ref.length; i++)
+            {
+                result.Clear(@ref.ints[@ref.offset + i]);
+            }
+
+            cost[0] = Math.Max(0, cost[0] - @ref.length);
         }
 
         public void Visit(DocIdSetIterator iterator)
@@ -276,7 +291,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
             LatLonPoint.CheckCompatible(fieldInfo);
             // matching docids
-            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
             Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
             return new AnonymousScorerSupplier(values, reader, visitor, result);
         }

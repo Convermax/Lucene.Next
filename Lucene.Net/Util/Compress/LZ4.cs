@@ -102,10 +102,13 @@ public sealed class LZ4
                 break;
             }
 
-            // matchs
+            // matches
             int matchDec = compressed.ReadShort() & 0xFFFF;
-            if (!(matchDec > 0))
-                Debug.Fail("matchDec>0");
+            if (matchDec == 0)
+            {
+                throw new System.IO.IOException("offset 0 is invalid");
+            }
+
             int matchLen = token & 0x0F;
             if (matchLen == 0x0F)
             {
@@ -306,7 +309,7 @@ public sealed class LZ4
     }
 
     /// <summary>
-    /// Simple lossy {@link HashTable} that only stores the last ocurrence for each hash on {@code
+    /// Simple lossy {@link HashTable} that only stores the last occurrence for each hash on {@code
     /// 2^14} bytes of memory.
     /// </summary>
     public sealed class FastCompressionHashTable : Lucene.Util.Compress.LZ4.HashTable

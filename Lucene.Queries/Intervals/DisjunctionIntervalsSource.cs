@@ -177,7 +177,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
             this.approximation = new DisjunctionDISIApproximation(disiQueue);
             this.iterators = iterators;
-            this.intervalQueue = new AnonymousPriorityQueue(iterators.Count);
+            this.intervalQueue = PriorityQueue.UsingComparator(iterators.Count, Comparator.ComparingInt(this.pclass.IntervalIterator.End()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).Reversed()));
             float costsum = 0;
             foreach (IntervalIterator it in iterators)
             {
@@ -185,14 +185,6 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             }
 
             this.matchCost = costsum;
-        }
-
-        private sealed class AnonymousPriorityQueue : PriorityQueue
-        {
-            protected bool LessThan(IntervalIterator a, IntervalIterator b)
-            {
-                return a.End() < b.End() || (a.End() == b.End() && a.Start() >= b.Start());
-            }
         }
 
         public override float MatchCost()
@@ -302,6 +294,8 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         {
             return approximation.Cost();
         }
+
+        private readonly DisjunctionIntervalsSource pclass;
     }
 
     private static readonly IntervalIterator EMPTY = new AnonymousIntervalIterator();

@@ -38,9 +38,9 @@ public abstract class QueryVisitor
     /// </summary>
     /// <param name = "query">the leaf query</param>
     /// <param name = "field">the field queried against</param>
-    /// <param name = "automaton">a supplier for an automaton defining which terms match</param>
+    /// <param name = "automaton">a supplier for a runnable automaton defining which terms match</param>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual void ConsumeTermsMatching(Query query, string field, Func<ByteRunAutomaton> automaton)
+    public virtual void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
     {
         // default impl for backward compatibility
         VisitLeaf(query);
@@ -96,7 +96,7 @@ public abstract class QueryVisitor
     {
         public override void ConsumeTerms(Query query, params Term[] terms)
         {
-            termSet.AddAll(Arrays.AsList(terms));
+            termSet.AddAll(DummyArrays.AsList(terms));
         }
 
         private readonly HashSet<Term> termSet;
@@ -109,5 +109,12 @@ public abstract class QueryVisitor
     /// <summary>
     /// A QueryVisitor implementation that does nothing
     /// </summary>
-    public static readonly QueryVisitor EMPTY_VISITOR = new QueryVisitor();
+    public static readonly QueryVisitor EMPTY_VISITOR = new AnonymousQueryVisitor1();
+    private sealed class AnonymousQueryVisitor1 : QueryVisitor
+    {
+        public override bool AcceptField(string field)
+        {
+            return false;
+        }
+    }
 }

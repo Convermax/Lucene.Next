@@ -1,3 +1,4 @@
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -33,6 +34,33 @@ public interface Bits
     /// Returns the number of bits in this set
     /// </summary>
     int Length();
+    /// <summary>
+    /// Apply this {@code Bits} instance to the given {@link FixedBitSet}, which starts at the given
+    /// {@code offset}.
+    /// 
+    /// <p>This should behave the same way as the default implementation, which does the following:
+    /// 
+    /// <pre><code class="language-java">
+    /// for (int i = bitSet.nextSetBit(0);
+    ///     i != DocIdSetIterator.NO_MORE_DOCS;
+    ///     i = i + 1 >= bitSet.length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.nextSetBit(i + 1)) {
+    ///   if (get(offset + i) == false) {
+    ///     bitSet.clear(i);
+    ///   }
+    /// }
+    /// </code></pre>
+    /// </summary>
+    void ApplyMask(FixedBitSet bitSet, int offset)
+    {
+        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NO_MORE_DOCS; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NO_MORE_DOCS : bitSet.NextSetBit(i + 1))
+        {
+            if (Get(offset + i) == false)
+            {
+                bitSet.Clear(i);
+            }
+        }
+    }
+
     internal Bits[] EMPTY_ARRAY = new Bits[0];
     /// <summary>
     /// Bits impl of the specified length with all bits set.

@@ -167,7 +167,8 @@ public class TestConstantScoreScorer : LuceneTestCase
         internal TestConstantScoreScorerIndex()
         {
             directory = NewDirectory();
-            writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+            writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+            writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
             foreach (string VALUE in VALUES)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();

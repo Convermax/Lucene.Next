@@ -27,19 +27,19 @@ public class TestBoostQuery : LuceneTestCase
 {
     public virtual void TestValidation()
     {
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => new BoostQuery(new MatchAllDocsQuery(), -3)));
+        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => new BoostQuery(MatchAllDocsQuery.INSTANCE, -3)));
         AssertEquals("boost must be a positive float, got -3.0", e.GetMessage());
-        e = ExpectThrows(typeof(ArgumentException), (() => new BoostQuery(new MatchAllDocsQuery(), -0F)));
+        e = ExpectThrows(typeof(ArgumentException), (() => new BoostQuery(MatchAllDocsQuery.INSTANCE, -0F)));
         AssertEquals("boost must be a positive float, got -0.0", e.GetMessage());
-        e = ExpectThrows(typeof(ArgumentException), (() => new BoostQuery(new MatchAllDocsQuery(), Float.NaN)));
+        e = ExpectThrows(typeof(ArgumentException), (() => new BoostQuery(MatchAllDocsQuery.INSTANCE, Float.NaN)));
         AssertEquals("boost must be a positive float, got NaN", e.GetMessage());
     }
 
     public virtual void TestEquals()
     {
         float boost = Random().NextFloat() * 3;
-        BoostQuery q1 = new BoostQuery(new MatchAllDocsQuery(), boost);
-        BoostQuery q2 = new BoostQuery(new MatchAllDocsQuery(), boost);
+        BoostQuery q1 = new BoostQuery(MatchAllDocsQuery.INSTANCE, boost);
+        BoostQuery q2 = new BoostQuery(MatchAllDocsQuery.INSTANCE, boost);
         AssertEquals(q1, q2);
         AssertEquals(q1.GetBoost(), q2.GetBoost(), 0F);
         float boost2 = boost;
@@ -48,9 +48,9 @@ public class TestBoostQuery : LuceneTestCase
             boost2 = Random().NextFloat() * 3;
         }
 
-        BoostQuery q3 = new BoostQuery(new MatchAllDocsQuery(), boost2);
+        BoostQuery q3 = new BoostQuery(MatchAllDocsQuery.INSTANCE, boost2);
         AssertFalse(q1.Equals(q3));
-        AssertFalse(q1.GetHashCode() == q3.GetHashCode());
+        AssertNotEquals(q3.GetHashCode(), q1.GetHashCode());
     }
 
     public virtual void TestToString()
@@ -67,19 +67,19 @@ public class TestBoostQuery : LuceneTestCase
         Query q = new BoostQuery(new PhraseQuery("foo", "bar"), 2);
         AssertEquals(new BoostQuery(new TermQuery(new Term("foo", "bar")), 2), searcher.Rewrite(q));
         // boosts are merged
-        q = new BoostQuery(new BoostQuery(new MatchAllDocsQuery(), 3), 2);
-        AssertEquals(new BoostQuery(new MatchAllDocsQuery(), 6), searcher.Rewrite(q));
+        q = new BoostQuery(new BoostQuery(MatchAllDocsQuery.INSTANCE, 3), 2);
+        AssertEquals(new BoostQuery(MatchAllDocsQuery.INSTANCE, 6), searcher.Rewrite(q));
         // scores are not computed when the boost is 0
-        q = new BoostQuery(new MatchAllDocsQuery(), 0);
-        AssertEquals(new BoostQuery(new ConstantScoreQuery(new MatchAllDocsQuery()), 0), searcher.Rewrite(q));
+        q = new BoostQuery(MatchAllDocsQuery.INSTANCE, 0);
+        AssertEquals(new BoostQuery(new ConstantScoreQuery(MatchAllDocsQuery.INSTANCE), 0), searcher.Rewrite(q));
     }
 
     public virtual void TestRewriteBubblesUpMatchNoDocsQuery()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        Query query = new BoostQuery(new MatchNoDocsQuery(), 2F);
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
-        query = new BoostQuery(new MatchNoDocsQuery(), 0F);
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        Query query = new BoostQuery(MatchNoDocsQuery.INSTANCE, 2F);
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
+        query = new BoostQuery(MatchNoDocsQuery.INSTANCE, 0F);
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
     }
 }

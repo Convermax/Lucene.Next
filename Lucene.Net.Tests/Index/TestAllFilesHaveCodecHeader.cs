@@ -56,7 +56,7 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
         }
 
         riw.Dispose();
-        CheckHeaders(dir, new Dictionary<string, string>());
+        CheckHeaders(dir, new Dictionary());
         dir.Dispose();
     }
 
@@ -74,7 +74,7 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
 
             if (si.info.GetUseCompoundFile())
             {
-                using (Lucene.Store.Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info, NewIOContext(Random())))
+                using (Lucene.Store.Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info))
                 {
                     foreach (string cfsFile in cfsDir.ListAll())
                     {

@@ -100,10 +100,12 @@ internal class RepeatingIntervalsSource : IntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is RepeatingIntervalsSource == false)
-            return false;
-        RepeatingIntervalsSource o = (RepeatingIntervalsSource)(other);
-        return Objects.Equals(this.@in, o.@in) && this.childCount == o.childCount;
+        if (other is RepeatingIntervalsSource o)
+        {
+            return Objects.Equals(this.@in, o.@in) && this.childCount == o.childCount;
+        }
+
+        return false;
     }
 
     public override string ToString()

@@ -52,6 +52,30 @@ public class TestIOUtils : LuceneTestCase
     // actually deletes file2
     }
 
+    public virtual void TestCloseExposesErrors()
+    {
+        IDisposable exceptionClose = (() =>
+        {
+            throw new System.IO.IOException("IO");
+        });
+        IDisposable errorClose = (() =>
+        {
+            throw new IOError(new System.IO.IOException("IOERR"));
+        });
+        Exception ex = new Exception("Ex");
+        IOUtils.CloseWhileSuppressingExceptions(ex, exceptionClose);
+        AssertThat(ex.GetSuppressed(), ArrayContaining(InstanceOf(typeof(System.IO.IOException))));
+        Exception topErr = new Exception("Err");
+        Exception thrown = ExpectThrows(typeof(Exception), (() => IOUtils.CloseWhileSuppressingExceptions(topErr, exceptionClose, errorClose)));
+        AssertThat(thrown, SameInstance(topErr));
+        AssertThat(thrown.GetSuppressed(), ArrayContainingInAnyOrder(InstanceOf(typeof(System.IO.IOException)), InstanceOf(typeof(IOError))));
+        // the IOError takes precedence, and is thrown in preference to the Exception
+        Exception suppressedEx = new Exception("Ex");
+        thrown = ExpectThrows(typeof(IOError), (() => IOUtils.CloseWhileSuppressingExceptions(suppressedEx, exceptionClose, errorClose)));
+        AssertThat(thrown.GetSuppressed(), ArrayContaining(suppressedEx));
+        AssertThat(thrown.GetSuppressed()[0].GetSuppressed(), ArrayContaining(InstanceOf(typeof(System.IO.IOException))));
+    }
+
     public virtual void TestDeleteFileIfExists()
     {
         System.IO.DirectoryInfo dir = CreateTempDir();
@@ -147,7 +171,7 @@ public class TestIOUtils : LuceneTestCase
     public virtual void TestApplyToAll()
     {
         List<int> closed = new List();
-        Exception runtimeException = ExpectThrows(typeof(Exception), (() => IOUtils.ApplyToAll(Arrays.AsList(1, 2), ((i) =>
+        Exception runtimeException = ExpectThrows(typeof(Exception), (() => IOUtils.ApplyToAll(DummyArrays.AsList(1, 2), ((i) =>
         {
             closed.Add(i);
             throw new Exception("" + i);

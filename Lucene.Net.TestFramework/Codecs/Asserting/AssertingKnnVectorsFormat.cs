@@ -2,6 +2,7 @@ using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
@@ -49,6 +50,11 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         return KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS;
     }
 
+    public virtual string ToString()
+    {
+        return "AssertingKnnVectorsFormat{" + "delegate=" + @delegate + '}';
+    }
+
     internal class AssertingKnnVectorsWriter : KnnVectorsWriter
     {
         internal readonly KnnVectorsWriter @delegate;
@@ -69,13 +75,13 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             @delegate.Flush(maxDoc, sortMap);
         }
 
-        public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+        public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
         {
             if (!(fieldInfo != null))
                 Debug.Fail("fieldInfo!=null");
             if (!(mergeState != null))
                 Debug.Fail("mergeState!=null");
-            @delegate.MergeOneField(fieldInfo, mergeState);
+            return @delegate.MergeOneField(fieldInfo, mergeState);
         }
 
         public override void Finish()
@@ -94,11 +100,16 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         }
     }
 
-    internal class AssertingKnnVectorsReader : KnnVectorsReader, HnswGraphProvider
+    /// <summary>
+    /// Wraps a AssertingKnnVectorsReader providing additional assertions.
+    /// </summary>
+    public class AssertingKnnVectorsReader : KnnVectorsReader, HnswGraphProvider
     {
-        internal readonly KnnVectorsReader @delegate;
-        internal readonly FieldInfos fis;
-        internal AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
+        public readonly KnnVectorsReader @delegate;
+        private readonly FieldInfos fis;
+        private readonly AtomicInt32 mergeInstanceCount = new AtomicInt32();
+        private readonly AtomicInt32 finishMergeCount = new AtomicInt32();
+        private AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
         {
             if (!(@delegate != null))
                 Debug.Fail("@delegate!=null");
@@ -145,31 +156,114 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             return values;
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
                 Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
+            acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
                 Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
+            acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);
+        }
+
+        public override KnnVectorsReader GetMergeInstance()
+        {
+            var mergeVectorsReader = @delegate.GetMergeInstance();
+            if (!(mergeVectorsReader != null))
+                Debug.Fail("mergeVectorsReader!=null");
+            mergeInstanceCount.IncrementAndGet();
+            AtomicInt32 parentMergeFinishCount = this.finishMergeCount;
+            return new AnonymousAssertingKnnVectorsReader(mergeVectorsReader, this.fis, parentMergeFinishCount);
+        }
+
+        private sealed class AnonymousAssertingKnnVectorsReader : AssertingKnnVectorsReader
+        {
+            private bool finished;
+            public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+            {
+                if (!(false))
+                    Debug.Fail("This instance should only be used for merging");
+            }
+
+            public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+            {
+                if (!(false))
+                    Debug.Fail("This instance should only be used for merging");
+            }
+
+            public override KnnVectorsReader GetMergeInstance()
+            {
+                // merging from a merge instance it not allowed
+                if (!(false))
+                    Debug.Fail("false");
+                return null;
+            }
+
+            public override void FinishMerge()
+            {
+                if (!(!finished))
+                    Debug.Fail("Merging already finished");
+                finished = true;
+                @delegate.FinishMerge();
+                parentMergeFinishCount.IncrementAndGet();
+            }
+
+            public override void Dispose()
+            {
+                // closing the merge instance it not allowed
+                if (!(false))
+                    Debug.Fail("false");
+            }
+
+            private readonly Lucene.Codecs.KnnVectorsReader mergeVectorsReader;
+            private readonly Lucene.Index.FieldInfos fis;
+            private readonly AtomicInt32 parentMergeFinishCount;
+            public AnonymousAssertingKnnVectorsReader(Lucene.Codecs.KnnVectorsReader mergeVectorsReader, Lucene.Index.FieldInfos fis, AtomicInt32 parentMergeFinishCount) : base(mergeVectorsReader, fis)
+            {
+                this.mergeVectorsReader = mergeVectorsReader;
+                this.parentMergeFinishCount = parentMergeFinishCount;
+            }
+        }
+
+        public override void FinishMerge()
+        {
+            // can only finish merge on the merge instance
+            if (!(false))
+                Debug.Fail("false");
+        }
+
+        public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+        {
+            return @delegate.GetOffHeapByteSize(fieldInfo);
         }
 
         public override void Dispose()
         {
             @delegate.Dispose();
+            // impls should be able to handle multiple closes
             @delegate.Dispose();
+            if (!(mergeInstanceCount.Get() == finishMergeCount.Get()))
+                Debug.Fail("mergeInstanceCount.Get()==finishMergeCount.Get()");
         }
 
         public virtual HnswGraph GetGraph(string field)
         {
-            return ((HnswGraphProvider)(@delegate)).GetGraph(field);
+            if (@delegate is HnswGraphProvider)
+            {
+                return ((HnswGraphProvider)(@delegate)).GetGraph(field);
+            }
+            else
+            {
+                return null;
+            }
         }
     }
 }

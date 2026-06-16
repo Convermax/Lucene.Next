@@ -277,14 +277,28 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 SoftDeletesDirectoryReaderWrapper wrapped = new SoftDeletesDirectoryReaderWrapper(reader, softDeletesField);
+                int expectedNumDeletes = 0;
+                for (int i = 0; i < wrapped.Leaves().Count; i++)
+                {
+                    expectedNumDeletes += wrapped.Leaves()[i].Reader().NumDeletedDocs();
+                }
+
                 AssertEquals(numDocs, wrapped.NumDocs());
-                AssertEquals(numDeletes, wrapped.NumDeletedDocs());
+                AssertEquals(expectedNumDeletes, wrapped.NumDeletedDocs());
             }
 
             writer.GetConfig().SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchNoDocsQuery.New(), mergePolicy));
             writer.ForceMerge(1);
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
+                foreach (LeafReaderContext leafContext in reader.Leaves())
+                {
+                    AssertThat(leafContext.Reader(), InstanceOf(typeof(SegmentReader)));
+                    SegmentReader segmentReader = (SegmentReader)(leafContext.Reader());
+                    AssertNull(segmentReader.GetLiveDocs());
+                    AssertNull(segmentReader.GetHardLiveDocs());
+                }
+
                 SoftDeletesDirectoryReaderWrapper wrapped = new SoftDeletesDirectoryReaderWrapper(reader, softDeletesField);
                 AssertEquals(numDocs, wrapped.NumDocs());
                 AssertEquals(0, wrapped.NumDeletedDocs());

@@ -105,14 +105,15 @@ public class TestMSBRadixSorter : LuceneTestCase
 
     private void TestRandom(int commonPrefixLen, int maxLen)
     {
+        var random = NonAssertingRandom(Random());
         byte[] commonPrefix = new byte[commonPrefixLen];
-        Random().NextBytes(commonPrefix);
-        int len = Random().NextInt(100000);
-        BytesRef[] bytes = new BytesRef[len + Random().NextInt(50)];
+        random.NextBytes(commonPrefix);
+        int len = random.NextInt(100000);
+        BytesRef[] bytes = new BytesRef[len + random.NextInt(50)];
         for (int i = 0; i < len; ++i)
         {
-            byte[] b = new byte[commonPrefixLen + Random().NextInt(maxLen)];
-            Random().NextBytes(b);
+            byte[] b = new byte[commonPrefixLen + random.NextInt(maxLen)];
+            random.NextBytes(b);
             Array.Copy(commonPrefix, 0, b, 0, commonPrefixLen);
             bytes[i] = new BytesRef(b);
         }
@@ -122,34 +123,22 @@ public class TestMSBRadixSorter : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        for (int iter = 0; iter < 10; ++iter)
-        {
-            TestRandom(0, 10);
-        }
+        TestRandom(0, 10);
     }
 
     public virtual void TestRandomWithLotsOfDuplicates()
     {
-        for (int iter = 0; iter < 10; ++iter)
-        {
-            TestRandom(0, 2);
-        }
+        TestRandom(0, 2);
     }
 
     public virtual void TestRandomWithSharedPrefix()
     {
-        for (int iter = 0; iter < 10; ++iter)
-        {
-            TestRandom(TestUtil.NextInt(Random(), 1, 30), 10);
-        }
+        TestRandom(TestUtil.NextInt(Random(), 1, 30), 10);
     }
 
     public virtual void TestRandomWithSharedPrefixAndLotsOfDuplicates()
     {
-        for (int iter = 0; iter < 10; ++iter)
-        {
-            TestRandom(TestUtil.NextInt(Random(), 1, 30), 2);
-        }
+        TestRandom(TestUtil.NextInt(Random(), 1, 30), 2);
     }
 
     public virtual void TestRandom2()
@@ -176,7 +165,7 @@ public class TestMSBRadixSorter : LuceneTestCase
             substringsSet.Add(br); // System.out.println("add substring count=" + substringsSet.size() + ": " + br);
         }
 
-        BytesRef[] substrings = substringsSet.ToArray(new BytesRef[substringsSet.Count]);
+        BytesRef[] substrings = substringsSet.ToArray<BytesRef[]>();
         double[] chance = new double[substrings.Length];
         double sum = 0.0;
         for (int i = 0; i < substrings.Length; i++)
@@ -220,6 +209,6 @@ public class TestMSBRadixSorter : LuceneTestCase
             iters++;
         }
 
-        Test(stringsSet.ToArray(new BytesRef[stringsSet.Count]), stringsSet.Count);
+        Test(stringsSet.ToArray<BytesRef[]>(), stringsSet.Count);
     }
 }

@@ -139,7 +139,7 @@ public class SpanTermQuery : SpanQuery
             termsEnum.SeekExact(this.pclass.term.Bytes(), state);
             PostingsEnum postings = termsEnum.Postings(null, requiredPostings.GetRequiredPostings());
             float positionsCost = TermPositionsCost(termsEnum) * PHRASE_TO_SPAN_TERM_POSITIONS_COST;
-            return new TermSpans(GetSimScorer(context), postings, this.pclass.term, positionsCost);
+            return new TermSpans(postings, this.pclass.term, positionsCost);
         }
 
         private readonly SpanTermQuery pclass;

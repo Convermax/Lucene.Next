@@ -35,7 +35,7 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
 
     private sealed class AnonymousRewritingWeight : RewritingWeight
     {
-        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms)
+        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
             DocIdSetBuilder builder = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
             PostingsEnum docs = null;

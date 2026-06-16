@@ -58,7 +58,6 @@ public class TestHunspellRepositoryTestCases
         return names.Stream().Map(((s) => new object[] { s, tests.Resolve(s) })).ToList();
     }
 
-    [Test]
     public virtual void Test()
     {
         ThrowingRunnable test = (() => TestSpellChecking.CheckSpellCheckerExpectations(pathPrefix));

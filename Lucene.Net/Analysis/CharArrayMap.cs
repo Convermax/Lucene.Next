@@ -26,7 +26,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     // private only because missing generics
     private static readonly CharArrayMap<object> EMPTY_MAP = new EmptyCharArrayMap();
     private static readonly int INIT_SIZE = 8;
-    private bool ignoreCase;
+    private readonly bool ignoreCase;
     private int count;
     // package private because used in CharArraySet's non Set-conform CharArraySetIterator
     internal char[][] keys;
@@ -103,9 +103,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     public virtual bool ContainsKey(object o)
     {
-        if (o is char[])
+        if (o is char[] text)
         {
-            char[] text = (char[])(o);
             return ContainsKey(text, 0, text.Length);
         }
 
@@ -131,9 +130,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     public virtual V Get(object o)
     {
-        if (o is char[])
+        if (o is char[] text)
         {
-            char[] text = (char[])(o);
             return Get(text, 0, text.Length);
         }
 
@@ -592,7 +590,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public override string ToString()
         {
-            return new StringBuilder().Append(this.pclass.keys[pos]).Append('=').Append((this.pclass.values[pos] == this) ? "(this Map)" : this.pclass.values[pos]).ToString();
+            return String.ValueOf(this.pclass.keys[pos]) + '=' + ((this.pclass.values[pos] == this) ? "(this Map)" : this.pclass.values[pos]);
         }
 
         private readonly CharArrayMap pclass;
@@ -750,7 +748,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// </summary>
     private sealed class EmptyCharArrayMap<V> : UnmodifiableCharArrayMap<V>
     {
-        internal EmptyCharArrayMap() : base(new CharArrayMap<V>(0, false))
+        internal EmptyCharArrayMap() : base(new CharArrayMap(0, false))
         {
         }
 

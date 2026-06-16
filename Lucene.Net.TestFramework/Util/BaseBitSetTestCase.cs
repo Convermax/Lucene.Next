@@ -43,7 +43,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
         }
         else
         {
-            Random random = Random();
+            Random random = NonAssertingRandom(Random());
             for (int i = 0; i < numBitsSet; ++i)
             {
                 while (true)
@@ -484,6 +484,17 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
         public override int NextSetBit(int start, int upperBound)
         {
             int next = bitSet.NextSetBit(start);
+            if (next == -1 || next >= upperBound)
+            {
+                next = DocIdSetIterator.NO_MORE_DOCS;
+            }
+
+            return next;
+        }
+
+        public override int NextClearBit(int start, int upperBound)
+        {
+            int next = bitSet.NextClearBit(start);
             if (next == -1 || next >= upperBound)
             {
                 next = DocIdSetIterator.NO_MORE_DOCS;

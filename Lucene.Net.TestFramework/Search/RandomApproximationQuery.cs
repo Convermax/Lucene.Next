@@ -93,6 +93,11 @@ public class RandomApproximationQuery : Query
 
             return new DefaultScorerSupplier(scorer);
         }
+
+        public override int Count(LeafReaderContext context)
+        {
+            return -1;
+        }
     }
 
     private class RandomApproximationScorer : Scorer
@@ -183,22 +188,26 @@ public class RandomApproximationQuery : Query
         {
             return randomMatchCost;
         }
+
+        public override int DocIDRunEnd()
+        {
+            if (approximation.DocID() == disi.DocID())
+            {
+                return disi.DocIDRunEnd();
+            }
+
+            return base.DocIDRunEnd();
+        }
     }
 
-    private class RandomApproximation : DocIdSetIterator
+    private class RandomApproximation : AbstractDocIdSetIterator
     {
         private readonly Random random;
         private readonly DocIdSetIterator disi;
-        internal int doc = -1;
         public RandomApproximation(Random random, DocIdSetIterator disi)
         {
             this.random = random;
             this.disi = disi;
-        }
-
-        public override int DocID()
-        {
-            return doc;
         }
 
         public override int NextDoc()

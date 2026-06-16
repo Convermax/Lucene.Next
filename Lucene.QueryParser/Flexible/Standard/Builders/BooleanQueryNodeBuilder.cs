@@ -64,9 +64,8 @@ public class BooleanQueryNodeBuilder : StandardQueryBuilder
 
     private static BooleanClause.Occur GetModifierValue(QueryNode node)
     {
-        if (node is ModifierQueryNode)
+        if (node is ModifierQueryNode mNode)
         {
-            ModifierQueryNode mNode = ((ModifierQueryNode)(node));
             switch (mNode.GetModifier())
             {
                 case MOD_REQ:

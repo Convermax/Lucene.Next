@@ -1,6 +1,7 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Compressing;
 using Lucene.Codecs.Lucene90.Compressing;
+using Lucene.Document;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;
@@ -72,6 +73,11 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 
     private static readonly StoredFieldsFormat TEMP_STORED_FIELDS_FORMAT = new Lucene90CompressingStoredFieldsFormat("TempStoredFields", NO_COMPRESSION, 128 * 1024, 1, 10);
     internal TrackingTmpOutputDirectoryWrapper tmpDirectory;
+    /// <summary>
+    /// Tracks whether any stored field value was written; used to skip stored field reads at flush
+    /// time when segments do not contain any stored fields.
+    /// </summary>
+    private bool hasStoredFields;
     internal SortingStoredFieldsConsumer(Codec codec, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info) : base(codec, directory, info)
     {
     }
@@ -85,6 +91,12 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         }
     }
 
+    internal override void WriteField(FieldInfo info, StoredValue value)
+    {
+        base.WriteField(info, value);
+        hasStoredFields = true;
+    }
+
     internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
     {
         base.Flush(state, sortMap);
@@ -94,12 +106,22 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         StoredFieldsWriter sortWriter = codec.StoredFieldsFormat().FieldsWriter(state.directory, state.segmentInfo, state.context);
         try
         {
-            reader.CheckIntegrity();
+            // Don't perform a full integrity check via reader.checkIntegrity() here,
+            // in order to avoid reading the tmp stored field files twice.
+            // The light-weight integrity check via Lucene90CompressingStoredFieldsReader should be
+            // sufficient
+            // in the context of flushing.
             CopyVisitor visitor = new CopyVisitor(sortWriter);
             for (int docID = 0; docID < state.segmentInfo.MaxDoc(); docID++)
             {
                 sortWriter.StartDocument();
-                reader.Document(sortMap == null ? docID : sortMap.NewToOld(docID), visitor);
+                // Skip per-document stored field reads when no stored fields were written,
+                // avoiding unnecessary seeks and reads on the stored fields file.
+                if (hasStoredFields)
+                {
+                    reader.Document(sortMap == null ? docID : sortMap.NewToOld(docID), visitor);
+                }
+
                 sortWriter.FinishDocument();
             }
 
@@ -138,9 +160,9 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
             this.writer = writer;
         }
 
-        public override void BinaryField(FieldInfo fieldInfo, Lucene.Store.DataInput value, int length)
+        public override void BinaryField(FieldInfo fieldInfo, StoredFieldDataInput value)
         {
-            writer.WriteField(fieldInfo, value, length);
+            writer.WriteField(fieldInfo, value);
         }
 
         public override void BinaryField(FieldInfo fieldInfo, byte[] value)

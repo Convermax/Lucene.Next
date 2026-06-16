@@ -207,10 +207,8 @@ public class LatLonDocValuesField : Lucene.Document.Field
     ///     {@code latLonGeometries} is null, empty or contain a null or line geometry.</exception>
     public static Query NewSlowGeometryQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] latLonGeometries)
     {
-        if (queryRelation == ShapeField.QueryRelation.INTERSECTS && latLonGeometries.Length == 1 && latLonGeometries[0] is Rectangle)
+        if (queryRelation == ShapeField.QueryRelation.INTERSECTS && latLonGeometries.Length == 1 && latLonGeometries[0] is Rectangle rect)
         {
-            LatLonGeometry geometry = latLonGeometries[0];
-            Rectangle rect = (Rectangle)(geometry);
             return NewSlowBoxQuery(field, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
         }
 

@@ -134,7 +134,7 @@ public abstract class Weight : SegmentCacheable
     /// Helper method that delegates to {@link #scorerSupplier(LeafReaderContext)}. It is implemented
     /// as
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// ScorerSupplier scorerSupplier = scorerSupplier(context);
     /// if (scorerSupplier == null) {
     ///   // No docs match
@@ -143,7 +143,7 @@ public abstract class Weight : SegmentCacheable
     /// 
     /// scorerSupplier.setTopLevelScoringClause();
     /// return scorerSupplier.bulkScorer();
-    /// </pre>
+    /// </code></pre>
     /// 
     /// A bulk scorer for the same {@link LeafReaderContext} instance may be requested multiple times
     /// as part of a single search call.
@@ -219,14 +219,16 @@ public abstract class Weight : SegmentCacheable
         /// </summary>
         public DefaultBulkScorer(Scorer scorer)
         {
-            if (scorer == null)
-            {
-                throw new NullReferenceException();
-            }
-
-            this.scorer = scorer;
-            this.iterator = scorer.GetEnumerator();
+            this.scorer = Objects.RequireNonNull(scorer);
             this.twoPhase = scorer.TwoPhaseIterator();
+            if (twoPhase == null)
+            {
+                this.iterator = scorer.GetEnumerator();
+            }
+            else
+            {
+                this.iterator = twoPhase.Approximation();
+            }
         }
 
         public override long Cost()
@@ -237,26 +239,7 @@ public abstract class Weight : SegmentCacheable
         public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
         {
             collector.SetScorer(scorer);
-            DocIdSetIterator scorerIterator = twoPhase == null ? iterator : twoPhase.Approximation();
             DocIdSetIterator competitiveIterator = collector.CompetitiveIterator();
-            if (competitiveIterator == null && scorerIterator.DocID() == -1 && min == 0 && max == DocIdSetIterator.NO_MORE_DOCS)
-            {
-                ScoreAll(collector, scorerIterator, twoPhase, acceptDocs);
-                return DocIdSetIterator.NO_MORE_DOCS;
-            }
-            else
-            {
-                return ScoreRange(collector, scorerIterator, twoPhase, competitiveIterator, acceptDocs, min, max);
-            }
-        }
-
-        /// <summary>
-        /// Specialized method to bulk-score a range of hits; we separate this from {@link #scoreAll} to
-        /// help out hotspot. See <a 
-        ///href="https://issues.apache.org/jira/browse/LUCENE-5487">LUCENE-5487</a>
-        /// </summary>
-        internal static int ScoreRange(LeafCollector collector, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, DocIdSetIterator competitiveIterator, Bits acceptDocs, int min, int max)
-        {
             if (competitiveIterator != null)
             {
                 if (competitiveIterator.DocID() > min)
@@ -267,91 +250,115 @@ public abstract class Weight : SegmentCacheable
                 }
             }
 
-            int doc = iterator.DocID();
-            if (doc < min)
+            if (iterator.DocID() < min)
             {
-                if (doc == min - 1)
+                if (iterator.DocID() == min - 1)
                 {
-                    doc = iterator.NextDoc();
+                    iterator.NextDoc();
                 }
                 else
                 {
-                    doc = iterator.Advance(min);
+                    iterator.Advance(min);
                 }
             }
 
+            // These various specializations help save some null checks in a hot loop, but as importantly
+            // if not more importantly, they help reduce the polymorphism of calls sites to nextDoc() and
+            // collect() because only a subset of collectors produce a competitive iterator, and the set
+            // of implementing classes for two-phase approximations is smaller than the set of doc id set
+            // iterator implementations.
             if (twoPhase == null && competitiveIterator == null)
             {
                 // Optimize simple iterators with collectors that can't skip
-                while (doc < max)
-                {
-                    if (acceptDocs == null || acceptDocs[doc])
-                    {
-                        collector.Collect(doc);
-                    }
-
-                    doc = iterator.NextDoc();
-                }
+                ScoreIterator(collector, acceptDocs, iterator, max);
+            }
+            else if (competitiveIterator == null)
+            {
+                ScoreTwoPhaseIterator(collector, acceptDocs, iterator, twoPhase, max);
+            }
+            else if (twoPhase == null)
+            {
+                ScoreCompetitiveIterator(collector, acceptDocs, iterator, competitiveIterator, max);
             }
             else
             {
-                while (doc < max)
-                {
-                    if (competitiveIterator != null)
-                    {
-                        if (!(competitiveIterator.DocID() <= doc))
-                            Debug.Fail("competitiveIterator.DocID()<=doc");
-                        if (competitiveIterator.DocID() < doc)
-                        {
-                            competitiveIterator.Advance(doc);
-                        }
-
-                        if (competitiveIterator.DocID() != doc)
-                        {
-                            doc = iterator.Advance(competitiveIterator.DocID());
-                            continue;
-                        }
-                    }
-
-                    if ((acceptDocs == null || acceptDocs[doc]) && (twoPhase == null || twoPhase.Matches()))
-                    {
-                        collector.Collect(doc);
-                    }
-
-                    doc = iterator.NextDoc();
-                }
+                ScoreTwoPhaseOrCompetitiveIterator(collector, acceptDocs, iterator, twoPhase, competitiveIterator, max);
             }
 
-            return doc;
+            return iterator.DocID();
         }
 
-        /// <summary>
-        /// Specialized method to bulk-score all hits; we separate this from {@link #scoreRange} to help
-        /// out hotspot. See <a href="https://issues.apache.org/jira/browse/LUCENE-5487">LUCENE-5487</a>
-        /// </summary>
-        internal static void ScoreAll(LeafCollector collector, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, Bits acceptDocs)
+        private static void ScoreIterator(LeafCollector collector, Bits acceptDocs, DocIdSetIterator iterator, int max)
         {
-            if (twoPhase == null)
+            for (int doc = iterator.DocID(); doc < max; doc = iterator.NextDoc())
             {
-                for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
+                if (acceptDocs == null || acceptDocs[doc])
                 {
-                    if (acceptDocs == null || acceptDocs[doc])
-                    {
-                        collector.Collect(doc);
-                    }
+                    collector.Collect(doc);
                 }
             }
-            else
+        }
+
+        private static void ScoreTwoPhaseIterator(LeafCollector collector, Bits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, int max)
+        {
+            for (int doc = iterator.DocID(); doc < max; doc = iterator.NextDoc())
             {
-                // The scorer has an approximation, so run the approximation first, then check acceptDocs,
-                // then confirm
-                for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
+                if ((acceptDocs == null || acceptDocs[doc]) && twoPhase.Matches())
                 {
-                    if ((acceptDocs == null || acceptDocs[doc]) && twoPhase.Matches())
+                    collector.Collect(doc);
+                }
+            }
+        }
+
+        private static void ScoreCompetitiveIterator(LeafCollector collector, Bits acceptDocs, DocIdSetIterator iterator, DocIdSetIterator competitiveIterator, int max)
+        {
+            for (int doc = iterator.DocID(); doc < max;)
+            {
+                // invariant
+                if (!(competitiveIterator.DocID() <= doc))
+                    Debug.Fail("competitiveIterator.DocID()<=doc");
+                if (competitiveIterator.DocID() < doc)
+                {
+                    int competitiveNext = competitiveIterator.Advance(doc);
+                    if (competitiveNext != doc)
                     {
-                        collector.Collect(doc);
+                        doc = iterator.Advance(competitiveNext);
+                        continue;
                     }
                 }
+
+                if ((acceptDocs == null || acceptDocs[doc]))
+                {
+                    collector.Collect(doc);
+                }
+
+                doc = iterator.NextDoc();
+            }
+        }
+
+        private static void ScoreTwoPhaseOrCompetitiveIterator(LeafCollector collector, Bits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, DocIdSetIterator competitiveIterator, int max)
+        {
+            for (int doc = iterator.DocID(); doc < max;)
+            {
+                // invariant
+                if (!(competitiveIterator.DocID() <= doc))
+                    Debug.Fail("competitiveIterator.DocID()<=doc");
+                if (competitiveIterator.DocID() < doc)
+                {
+                    int competitiveNext = competitiveIterator.Advance(doc);
+                    if (competitiveNext != doc)
+                    {
+                        doc = iterator.Advance(competitiveNext);
+                        continue;
+                    }
+                }
+
+                if ((acceptDocs == null || acceptDocs[doc]) && twoPhase.Matches())
+                {
+                    collector.Collect(doc);
+                }
+
+                doc = iterator.NextDoc();
             }
         }
     }

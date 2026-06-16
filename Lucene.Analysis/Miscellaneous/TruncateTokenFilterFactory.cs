@@ -1,4 +1,5 @@
 using Lucene.Analysis;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,16 +29,36 @@ public class TruncateTokenFilterFactory : TokenFilterFactory
     /// </summary>
     public static readonly string NAME = "truncate";
     public static readonly string PREFIX_LENGTH_KEY = "prefixLength";
-    private readonly int prefixLength;
+    public static readonly string TRUNCATE_AFTER_CODEPOINTS_KEY = "truncateAfterCodePoints";
+    public static readonly string TRUNCATE_AFTER_CHARS_KEY = "truncateAfterChars";
+    private readonly int truncateAfter;
+    private readonly Func<TokenStream, int, TruncateTokenFilter> factory;
     public TruncateTokenFilterFactory(Dictionary<string, string> args) : base(args)
     {
-        prefixLength = int.Parse(Get(args, PREFIX_LENGTH_KEY, "5"));
-        if (prefixLength < 1)
-            throw new ArgumentException(PREFIX_LENGTH_KEY + " parameter must be a positive number: " + prefixLength);
+        Dictionary<string, Func<TokenStream, int, TruncateTokenFilter>> paramMapping = Map.Of(TRUNCATE_AFTER_CODEPOINTS_KEY, TruncateTokenFilter.TruncateAfterCodePoints(), TRUNCATE_AFTER_CHARS_KEY, TruncateTokenFilter.TruncateAfterChars(), PREFIX_LENGTH_KEY, this.LegacyPrefixLengthFactory());
+        var avail = paramMapping.KeySet().Stream().Filter(args.ContainsKey()).ToList();
+        if (avail.Count() > 1)
+        {
+            throw new ArgumentException("Can only give one of the following parameters: " + paramMapping.KeySet());
+        }
+
+        string param = avail.Stream().FindFirst().OrElse(PREFIX_LENGTH_KEY);
+        this.truncateAfter = GetInt(args, param, 5);
+        this.factory = paramMapping[param];
+        if (truncateAfter < 1)
+        {
+            throw new ArgumentException(param + " parameter must be a positive number: " + truncateAfter);
+        }
+
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameter(s): " + args);
         }
+    }
+
+    private TruncateTokenFilter LegacyPrefixLengthFactory(TokenStream input, int prefixChars)
+    {
+        return (luceneMatchVersion.OnOrAfter(Version.LUCENE_10_5_0)) ? TruncateTokenFilter.TruncateAfterCodePoints(input, prefixChars) : TruncateTokenFilter.TruncateAfterChars(input, prefixChars);
     }
 
     /// <summary>
@@ -50,6 +71,6 @@ public class TruncateTokenFilterFactory : TokenFilterFactory
 
     public override TokenStream Create(TokenStream input)
     {
-        return new TruncateTokenFilter(input, prefixLength);
+        return factory.Apply(input, truncateAfter);
     }
 }

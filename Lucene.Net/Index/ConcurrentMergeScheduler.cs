@@ -54,7 +54,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// How many {@link MergeThread}s have kicked off (this is use to name them).
     /// </summary>
-    protected int mergeThreadCount;
+    protected int mergeThreadCounter;
     /// <summary>
     /// Floor for IO write rate limit (we will never go any lower than this)
     /// </summary>
@@ -80,7 +80,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// true if we should rate-limit writes for each merge
     /// </summary>
     private bool doAutoIOThrottle = false;
-    private double forceMergeMBPerSec = Double.POSITIVE_INFINITY;
+    private double forceMergeMBPerSec = double.PositiveInfinity;
     /// <summary>
     /// The executor provided for intra-merge parallelization
     /// </summary>
@@ -145,7 +145,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Sets max merges and threads to proper defaults for rotational or non-rotational storage.
     /// </summary>
-    /// <param name = "spins">true to set defaults best for traditional rotatational storage (spinning disks),
+    /// <param name = "spins">true to set defaults best for traditional rotational storage (spinning disks),
     ///     else false (e.g. for solid-state disks)</param>
     public virtual void SetDefaultMaxMergesAndThreads(bool spins)
     {
@@ -169,7 +169,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                         coreCount = int.Parse(value);
                     }
                 }
-                catch (Exception ignored)
+                catch (Exception _)
                 {
                 }
 
@@ -181,7 +181,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     /// <summary>
     /// Set the per-merge IO throttle rate for forced merges (default: {@code
-    /// Double.POSITIVE_INFINITY}).
+    /// double.PositiveInfinity}).
     /// </summary>
     public virtual void SetForceMergeMBPerSec(double v)
     {
@@ -244,7 +244,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     /// <summary>
     /// Returns the currently set per-merge IO writes rate limit, if {@link #enableAutoIOThrottle} was
-    /// called, else {@code Double.POSITIVE_INFINITY}.
+    /// called, else {@code double.PositiveInfinity}.
     /// </summary>
     public virtual double GetIORateLimitMBPerSec()
     {
@@ -256,7 +256,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             }
             else
             {
-                return Double.POSITIVE_INFINITY;
+                return double.PositiveInfinity;
             }
         }
     }
@@ -407,7 +407,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 }
             }
 
-            long now = System.NanoTime();
+            long now = DummySystem.NanoTime();
             StringBuilder message;
             if (Verbose())
             {
@@ -436,12 +436,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 }
                 else if (doAutoIOThrottle == false)
                 {
-                    newMBPerSec = Double.POSITIVE_INFINITY;
+                    newMBPerSec = double.PositiveInfinity;
                 }
                 else if (merge.estimatedMergeBytes < MIN_BIG_MERGE_MB * 1024 * 1024)
                 {
                     // Don't rate limit small merges:
-                    newMBPerSec = Double.POSITIVE_INFINITY;
+                    newMBPerSec = double.PositiveInfinity;
                 }
                 else
                 {
@@ -469,7 +469,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                         }
                         else if (curMBPerSec == 0.0)
                         {
-                            if (newMBPerSec == Double.POSITIVE_INFINITY)
+                            if (newMBPerSec == double.PositiveInfinity)
                             {
                                 message.Append("  now resume");
                             }
@@ -524,7 +524,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         {
             return "stopped";
         }
-        else if (mbPerSec == Double.POSITIVE_INFINITY)
+        else if (mbPerSec == double.PositiveInfinity)
         {
             return "unlimited";
         }
@@ -582,7 +582,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     {
                         toSync.Join();
                     }
-                    catch (InterruptedException ie)
+                    catch (InterruptedException _)
                     {
                         // ignore this Exception, we will retry until all threads are dead
                         interrupted = true;
@@ -672,7 +672,6 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     return;
                 }
 
-                bool success = false;
                 try
                 {
                     // OK to spawn a new merge thread to handle this
@@ -687,14 +686,11 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
                     newMergeThread.Start();
                     UpdateMergeThreads();
-                    success = true;
                 }
-                finally
+                catch (Exception t)
                 {
-                    if (!success)
-                    {
-                        mergeSource.OnMergeFinished(merge);
-                    }
+                    mergeSource.OnMergeFinished(merge);
+                    throw t;
                 }
             }
         }
@@ -783,12 +779,16 @@ public class ConcurrentMergeScheduler : MergeScheduler
         {
             MergeThread thread = new MergeThread(mergeSource, merge);
             thread.SetDaemon(true);
-            thread.SetName("Lucene Merge Thread #" + mergeThreadCount++);
+            thread.SetName("Lucene Merge Thread #" + mergeThreadCounter++);
             return thread;
         }
     }
 
-    internal virtual void RunOnMergeFinished(MergeSource mergeSource)
+    /// <summary>
+    /// Called when a merge thread finishes.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    protected virtual void RunOnMergeFinished(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge, MergeRateLimiter rateLimiter)
     {
         lock (this)
         {
@@ -802,7 +802,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             {
                 Merge(mergeSource, MergeTrigger.MERGE_FINISHED);
             }
-            catch (ObjectDisposedException ace)
+            catch (ObjectDisposedException _)
             {
             }
             catch (System.IO.IOException ioe)
@@ -814,7 +814,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 RemoveMergeThread();
                 UpdateMergeThreads();
                 // In case we had stalled indexing, we can now wake up
-                // and possibly unstall:
+                // and possibly un-stall:
                 NotifyAll();
             }
         }
@@ -856,10 +856,10 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 this.pclass.DoMerge(mergeSource, merge);
                 if (this.pclass.Verbose())
                 {
-                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s merge segment [%s] done estSize=%.1f MB (written=%.1f MB) runTime=%.1fs (stopped=%.1fs, paused=%.1fs) rate=%s", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(System.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s merge segment [%s] done estSize=%.1f MB (written=%.1f MB) runTime=%.1fs (stopped=%.1fs, paused=%.1fs) rate=%s", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(DummySystem.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
                 }
 
-                this.pclass.RunOnMergeFinished(mergeSource);
+                this.pclass.RunOnMergeFinished(mergeSource, merge, rateLimiter);
                 if (this.pclass.Verbose())
                 {
                     this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s end", this.GetName()));
@@ -962,7 +962,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 return;
             }
 
-            long now = System.NanoTime();
+            long now = DummySystem.NanoTime();
             // Simplistic closed-loop feedback control: if we find any other similarly
             // sized merges running, then we are falling behind, so we bump up the
             // IO throttle, else we lower it:
@@ -1095,7 +1095,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         private readonly ThreadPoolExecutor executor;
         public CachedExecutor()
         {
-            this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.MINUTES, new SynchronousQueue());
+            this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.MINUTES, new SynchronousQueue(), new NamedThreadFactory("CachedExecutor"));
         }
 
         internal virtual void Shutdown()

@@ -153,9 +153,8 @@ public class CharArraySet : AbstractSet<object>
     {
         if (set == EMPTY_SET)
             return EMPTY_SET;
-        if (set is CharArraySet)
+        if (set is CharArraySet source)
         {
-            CharArraySet source = (CharArraySet)(set);
             return new CharArraySet(CharArrayMap.Copy(source.map));
         }
 

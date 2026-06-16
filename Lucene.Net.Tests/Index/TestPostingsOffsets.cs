@@ -279,13 +279,13 @@ public class TestPostingsOffsets : LuceneTestCase
                 Token token = MakeToken(text, posIncr, offset + offIncr, offset + offIncr + tokenOffset);
                 if (!actualTokens.ContainsKey(text))
                 {
-                    actualTokens.Put(text, new Dictionary<int, IList<Token>>());
+                    actualTokens.Put(text, new Dictionary());
                 }
 
                 Dictionary<int, IList<Token>> postingsByDoc = actualTokens[text];
                 if (!postingsByDoc.ContainsKey(docCount))
                 {
-                    postingsByDoc.Put(docCount, new List<Token>());
+                    postingsByDoc.Put(docCount, new List());
                 }
 
                 postingsByDoc[docCount].Add(token);
@@ -298,7 +298,7 @@ public class TestPostingsOffsets : LuceneTestCase
             // postingsByDoc.get(docCount).size() + ")");
             }
 
-            doc.Add(new Lucene.Document.Field("content", new CannedTokenStream(tokens.ToArray(new Token[tokens.Count])), ft));
+            doc.Add(new Lucene.Document.Field("content", new CannedTokenStream(tokens.ToArray<Token[]>()), ft));
             w.AddDocument(doc);
         }
 

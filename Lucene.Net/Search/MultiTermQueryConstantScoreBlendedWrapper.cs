@@ -35,20 +35,12 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
         return new AnonymousRewritingWeight(query, boost, scoreMode, searcher, this);
     }
 
-    private sealed class AnonymousPriorityQueue : PriorityQueue
-    {
-        protected bool LessThan(PostingsEnum a, PostingsEnum b)
-        {
-            return a.Cost() < b.Cost();
-        }
-    }
-
     private sealed class AnonymousRewritingWeight : RewritingWeight
     {
-        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms)
+        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
             DocIdSetBuilder otherTerms = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
-            PriorityQueue<PostingsEnum> highFrequencyTerms = new AnonymousPriorityQueue(collectedTerms.Count);
+            PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue.UsingComparator(collectedTerms.Count, Comparator.ComparingLong(this.pclass.PostingsEnum.Cost()));
             // Handle the already-collected terms:
             PostingsEnum reuse = null;
             if (collectedTerms.IsEmpty() == false)
@@ -106,16 +98,16 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
                 }
             }
             while (termsEnum.Next() != null);
-            DisiPriorityQueue subs = new DisiPriorityQueue(highFrequencyTerms.Count() + 1);
+            IList<DisiWrapper> subs = new List(highFrequencyTerms.Count() + 1);
             foreach (DocIdSetIterator disi in highFrequencyTerms)
             {
                 Scorer s = WrapWithDummyScorer(this, disi);
-                subs.Add(new DisiWrapper(s));
+                subs.Add(new DisiWrapper(s, false));
             }
 
             Scorer s = WrapWithDummyScorer(this, otherTerms.Build().GetEnumerator());
-            subs.Add(new DisiWrapper(s));
-            return new WeightOrDocIdSetIterator(new DisjunctionDISIApproximation(subs));
+            subs.Add(new DisiWrapper(s, false));
+            return new WeightOrDocIdSetIterator(new DisjunctionDISIApproximation(subs, leadCost));
         }
 
         private readonly Lucene.Search.MultiTermQuery query;

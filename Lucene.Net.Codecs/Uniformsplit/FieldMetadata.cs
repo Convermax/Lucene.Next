@@ -226,7 +226,7 @@ public class FieldMetadata
             output.WriteVInt(fieldMetadata.fieldInfo.number);
             output.WriteVLong(fieldMetadata.numTerms);
             output.WriteVLong(fieldMetadata.sumDocFreq);
-            if (fieldMetadata.fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0)
+            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
             {
                 if (!(fieldMetadata.sumTotalTermFreq >= fieldMetadata.sumDocFreq))
                     Debug.Fail("sumTotalFQ: " + fieldMetadata.sumTotalTermFreq + " sumDocFQ: " + fieldMetadata.sumDocFreq);
@@ -266,7 +266,7 @@ public class FieldMetadata
 
             fieldMetadata.sumDocFreq = input.ReadVLong();
             fieldMetadata.sumTotalTermFreq = fieldMetadata.sumDocFreq;
-            if (fieldMetadata.fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0)
+            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
             {
                 fieldMetadata.sumTotalTermFreq += input.ReadVLong();
                 if (fieldMetadata.sumTotalTermFreq < fieldMetadata.sumDocFreq)

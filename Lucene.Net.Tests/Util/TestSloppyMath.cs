@@ -26,18 +26,20 @@ namespace Lucene.Util;
 public class TestSloppyMath : LuceneTestCase
 {
     // accuracy for cos()
-    internal static double COS_DELTA = 1E-15;
+    private static readonly double COS_DELTA = 1E-15;
+    // accuracy for sin()
+    private static readonly double SIN_DELTA = 1E-12;
     // accuracy for asin()
-    internal static double ASIN_DELTA = 1E-7;
+    private static readonly double ASIN_DELTA = 1E-7;
     // accuracy for haversinMeters()
-    internal static double HAVERSIN_DELTA = 38E-2;
+    private static readonly double HAVERSIN_DELTA = 38E-2;
     // accuracy for haversinMeters() for "reasonable" distances (< 1000km)
-    internal static double REASONABLE_HAVERSIN_DELTA = 1E-5;
+    private static readonly double REASONABLE_HAVERSIN_DELTA = 1E-5;
     public virtual void TestCos()
     {
-        AssertTrue(Double.IsNaN(Cos(Double.NaN)));
-        AssertTrue(Double.IsNaN(Cos(Double.NEGATIVE_INFINITY)));
-        AssertTrue(Double.IsNaN(Cos(Double.POSITIVE_INFINITY)));
+        AssertTrue(Double.IsNaN(Cos(double.NaN)));
+        AssertTrue(Double.IsNaN(Cos(double.NegativeInfinity)));
+        AssertTrue(Double.IsNaN(Cos(double.PositiveInfinity)));
         AssertEquals(StrictMath.Cos(1), Cos(1), COS_DELTA);
         AssertEquals(StrictMath.Cos(0), Cos(0), COS_DELTA);
         AssertEquals(StrictMath.Cos(Math.PI / 2), Cos(Math.PI / 2), COS_DELTA);
@@ -48,8 +50,8 @@ public class TestSloppyMath : LuceneTestCase
         AssertEquals(StrictMath.Cos(-Math.PI * 2 / 3), Cos(-Math.PI * 2 / 3), COS_DELTA);
         AssertEquals(StrictMath.Cos(Math.PI / 6), Cos(Math.PI / 6), COS_DELTA);
         AssertEquals(StrictMath.Cos(-Math.PI / 6), Cos(-Math.PI / 6), COS_DELTA);
-        // testing purely random longs is inefficent, as for stupid parameters we just
-        // pass thru to Math.cos() instead of doing some huperduper arg reduction
+        // testing purely random longs is inefficient, as for stupid parameters we just
+        // pass through to Math.cos() instead of doing some superduper arg reduction
         for (int i = 0; i < 10000; i++)
         {
             double d = Random().NextDouble() * SloppyMath.SIN_COS_MAX_VALUE_FOR_INT_MODULO;
@@ -62,9 +64,38 @@ public class TestSloppyMath : LuceneTestCase
         }
     }
 
+    public virtual void TestSin()
+    {
+        AssertTrue(Double.IsNaN(Sin(double.NaN)));
+        AssertTrue(Double.IsNaN(Sin(double.NegativeInfinity)));
+        AssertTrue(Double.IsNaN(Sin(double.PositiveInfinity)));
+        AssertEquals(StrictMath.Sin(1), Sin(1), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(0), Sin(0), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(Math.PI / 2), Sin(Math.PI / 2), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(-Math.PI / 2), Sin(-Math.PI / 2), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(Math.PI / 4), Sin(Math.PI / 4), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(-Math.PI / 4), Sin(-Math.PI / 4), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(Math.PI * 2 / 3), Sin(Math.PI * 2 / 3), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(-Math.PI * 2 / 3), Sin(-Math.PI * 2 / 3), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(Math.PI / 6), Sin(Math.PI / 6), SIN_DELTA);
+        AssertEquals(StrictMath.Sin(-Math.PI / 6), Sin(-Math.PI / 6), SIN_DELTA);
+        // testing purely random longs is inefficient, as for stupid parameters we just
+        // pass through to Math.sin() instead of doing some superduper arg reduction
+        for (int i = 0; i < 10000; i++)
+        {
+            double d = Random().NextDouble() * SloppyMath.SIN_COS_MAX_VALUE_FOR_INT_MODULO;
+            if (Random().NextBoolean())
+            {
+                d = -d;
+            }
+
+            AssertEquals(StrictMath.Sin(d), Sin(d), SIN_DELTA);
+        }
+    }
+
     public virtual void TestAsin()
     {
-        AssertTrue(Double.IsNaN(Asin(Double.NaN)));
+        AssertTrue(Double.IsNaN(Asin(double.NaN)));
         AssertTrue(Double.IsNaN(Asin(2)));
         AssertTrue(Double.IsNaN(Asin(-2)));
         AssertEquals(-Math.PI / 2, Asin(-1), ASIN_DELTA);
@@ -93,10 +124,10 @@ public class TestSloppyMath : LuceneTestCase
 
     public virtual void TestHaversin()
     {
-        AssertTrue(Double.IsNaN(HaversinMeters(1, 1, 1, Double.NaN)));
-        AssertTrue(Double.IsNaN(HaversinMeters(1, 1, Double.NaN, 1)));
-        AssertTrue(Double.IsNaN(HaversinMeters(1, Double.NaN, 1, 1)));
-        AssertTrue(Double.IsNaN(HaversinMeters(Double.NaN, 1, 1, 1)));
+        AssertTrue(Double.IsNaN(HaversinMeters(1, 1, 1, double.NaN)));
+        AssertTrue(Double.IsNaN(HaversinMeters(1, 1, double.NaN, 1)));
+        AssertTrue(Double.IsNaN(HaversinMeters(1, double.NaN, 1, 1)));
+        AssertTrue(Double.IsNaN(HaversinMeters(double.NaN, 1, 1, 1)));
         AssertEquals(0, HaversinMeters(0, 0, 0, 0), 0D);
         AssertEquals(0, HaversinMeters(0, -180, 0, -180), 0D);
         AssertEquals(0, HaversinMeters(0, -180, 0, 180), 0D);

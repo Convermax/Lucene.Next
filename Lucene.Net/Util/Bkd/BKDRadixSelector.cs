@@ -88,9 +88,9 @@ public sealed class BKDRadixSelector
         if (!(partitionSlices.Length > 1))
             Debug.Fail("[partition alices] must be > 1, got " + partitionSlices.Length);
         // If we are on heap then we just select on heap
-        if (points.writer is HeapPointWriter)
+        if (points.writer is HeapPointWriter hpw)
         {
-            byte[] partition = HeapRadixSelect((HeapPointWriter)(points.writer), dim, Math.ToIntExact(from), Math.ToIntExact(to), Math.ToIntExact(partitionPoint), dimCommonPrefix);
+            byte[] partition = HeapRadixSelect(hpw, dim, Math.ToIntExact(from), Math.ToIntExact(to), Math.ToIntExact(partitionPoint), dimCommonPrefix);
             partitionSlices[0] = new PathSlice(points.writer, from, partitionPoint - from);
             partitionSlices[1] = new PathSlice(points.writer, partitionPoint, to - partitionPoint);
             return partition;
@@ -270,9 +270,9 @@ public sealed class BKDRadixSelector
         }
 
         long newPartitionPoint = partitionPoint - from - leftCount;
-        if (deltaPoints is HeapPointWriter)
+        if (deltaPoints is HeapPointWriter hpw)
         {
-            return HeapPartition((HeapPointWriter)(deltaPoints), left, right, dim, 0, (int)(deltaPoints.Count()), Math.ToIntExact(newPartitionPoint), ++commonPrefix);
+            return HeapPartition(hpw, left, right, dim, 0, (int)(deltaPoints.Count()), Math.ToIntExact(newPartitionPoint), ++commonPrefix);
         }
         else
         {
@@ -591,14 +591,14 @@ public sealed class BKDRadixSelector
     private int GetMaxPointsSortInHeap(PointWriter left, PointWriter right)
     {
         int pointsUsed = 0;
-        if (left is HeapPointWriter)
+        if (left is HeapPointWriter hpw)
         {
-            pointsUsed += ((HeapPointWriter)(left)).size;
+            pointsUsed += hpw.size;
         }
 
-        if (right is HeapPointWriter)
+        if (right is HeapPointWriter hpw)
         {
-            pointsUsed += ((HeapPointWriter)(right)).size;
+            pointsUsed += hpw.size;
         }
 
         if (!(maxPointsSortInHeap >= pointsUsed))

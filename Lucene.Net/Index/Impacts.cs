@@ -43,9 +43,9 @@ public abstract class Impacts
     /// <summary>
     /// Return impacts on the given level. These impacts are sorted by increasing frequency and
     /// increasing unsigned norm, and only valid until the doc ID returned by {@link
-    /// #getDocIdUpTo(int)} for the same level, included. The returned list is never empty. NOTE: There
-    /// is no guarantee that these impacts actually appear in postings, only that they trigger scores
-    /// that are greater than or equal to the impacts that actually appear in postings.
+    /// #getDocIdUpTo(int)} for the same level, included. The returned buffer is never empty. NOTE:
+    /// There is no guarantee that these impacts actually appear in postings, only that they trigger
+    /// scores that are greater than or equal to the impacts that actually appear in postings.
     /// </summary>
-    public abstract IList<Lucene.Index.Impact> GetImpacts(int level);
+    public abstract FreqAndNormBuffer GetImpacts(int level);
 }

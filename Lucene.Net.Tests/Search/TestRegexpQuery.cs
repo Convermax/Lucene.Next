@@ -1,4 +1,3 @@
-using static Lucene.Util.Automaton.Operations;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -39,7 +38,7 @@ public class TestRegexpQuery : LuceneTestCase
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(NewTextField(FN, "the quick brown fox jumps over the lazy ??? dog 493432 49344 [foo] 12.3 \\", Field.Store.NO));
+        doc.Add(NewTextField(FN, "the quick brown fox jumps over the lazy ??? dog 493432 49344 [foo] 12.3 \\ ς", Field.Store.NO));
         writer.AddDocument(doc);
         reader = writer.GetReader();
         writer.Dispose();
@@ -66,7 +65,7 @@ public class TestRegexpQuery : LuceneTestCase
 
     private long CaseInsensitiveRegexQueryNrHits(string regex)
     {
-        RegexpQuery query = new RegexpQuery(NewTerm(regex), RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE, RegexpQuery.DEFAULT_PROVIDER, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, Random().NextBoolean());
+        RegexpQuery query = new RegexpQuery(NewTerm(regex), RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE, RegexpQuery.DEFAULT_PROVIDER, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
         return searcher.Count(query);
     }
 
@@ -129,6 +128,8 @@ public class TestRegexpQuery : LuceneTestCase
     {
         AssertEquals(0, RegexQueryNrHits("Quick"));
         AssertEquals(1, CaseInsensitiveRegexQueryNrHits("Quick"));
+        AssertEquals(1, CaseInsensitiveRegexQueryNrHits("Σ"));
+        AssertEquals(1, CaseInsensitiveRegexQueryNrHits("σ"));
     }
 
     public virtual void TestRegexNegatedCharacterClass()
@@ -140,14 +141,14 @@ public class TestRegexpQuery : LuceneTestCase
     public virtual void TestCustomProvider()
     {
         AutomatonProvider myProvider = new AnonymousAutomatonProvider();
-        RegexpQuery query = new RegexpQuery(NewTerm("<quickBrown>"), RegExp.ALL, myProvider, DEFAULT_DETERMINIZE_WORK_LIMIT);
+        RegexpQuery query = new RegexpQuery(NewTerm("<quickBrown>"), RegExp.ALL, 0, myProvider, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
         AssertEquals(1, searcher.Search(query, 5).totalHits.Value());
     }
 
     private sealed class AnonymousAutomatonProvider : AutomatonProvider
     {
         // automaton that matches quick or brown
-        private Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(Arrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
+        private Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(DummyArrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
         public Lucene.Util.Automaton.Automaton GetAutomaton(string name)
         {
             if (name.Equals("quickBrown"))
@@ -165,16 +166,5 @@ public class TestRegexpQuery : LuceneTestCase
     public virtual void TestBacktracking()
     {
         AssertEquals(1, RegexQueryNrHits("4934[314]"));
-    }
-
-    /// <summary>
-    /// Test worst-case for getCommonSuffix optimization
-    /// </summary>
-    public virtual void TestSlowCommonSuffix()
-    {
-        ExpectThrows(typeof(TooComplexToDeterminizeException), (() =>
-        {
-            new RegexpQuery(new Term("stringvalue", "(.*a){2000}"));
-        }));
     }
 }

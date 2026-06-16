@@ -74,7 +74,7 @@ public class TestElevationComparator : LuceneTestCase
         newq.Add(query, BooleanClause.Occur.SHOULD);
         newq.Add(GetElevatedQuery(new string[] { "id", "a", "id", "x" }), BooleanClause.Occur.SHOULD);
         Sort sort = new Sort(new SortField("id", new ElevationComparatorSource(priority), false), new SortField(null, SortField.Type.SCORE, reversed));
-        TopDocs topDocs = searcher.Search(newq.Build(), new TopFieldCollectorManager(sort, 50, null, int.MaxValue, true));
+        TopDocs topDocs = searcher.Search(newq.Build(), new TopFieldCollectorManager(sort, 50, null, int.MaxValue));
         int nDocsReturned = topDocs.scoreDocs.Length;
         AssertEquals(4, nDocsReturned);
         // 0 & 3 were elevated
@@ -90,16 +90,16 @@ public class TestElevationComparator : LuceneTestCase
             AssertEquals(2, topDocs.scoreDocs[2].doc);
             AssertEquals(1, topDocs.scoreDocs[3].doc);
         } /*
-     StoredFields storedFields = searcher.storedFields();
-     for (int i = 0; i < nDocsReturned; i++) {
-      ScoreDoc scoreDoc = topDocs.scoreDocs[i];
-      ids[i] = scoreDoc.doc;
-      scores[i] = scoreDoc.score;
-      documents[i] = storedFields.document(ids[i]);
-      System.out.println("ids[i] = " + ids[i]);
-      System.out.println("documents[i] = " + documents[i]);
-      System.out.println("scores[i] = " + scores[i]);
-    }
+     * StoredFields storedFields = searcher.storedFields();
+     * for (int i = 0; i < nDocsReturned; i++) {
+     *   ScoreDoc scoreDoc = topDocs.scoreDocs[i];
+     *   ids[i] = scoreDoc.doc;
+     *   scores[i] = scoreDoc.score;
+     *   documents[i] = storedFields.document(ids[i]);
+     *   System.out.println("ids[i] = " + ids[i]);
+     *   System.out.println("documents[i] = " + documents[i]);
+     *   System.out.println("scores[i] = " + scores[i]);
+     * }
      */
     }
 
@@ -196,33 +196,33 @@ internal class ElevationComparatorSource : FieldComparatorSource
         }
     }
 
-    private sealed class AnonymousFieldComparator : FieldComparator<int>
+    private sealed class AnonymousFieldComparator : FieldComparator
     {
         private readonly int[] values = new int[numHits];
         internal int bottomVal;
-        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
             return new AnonymousLeafFieldComparator(this, context);
         }
 
-        public override int Compare(int slot1, int slot2)
+        public int Compare(int slot1, int slot2)
         {
             // values will be small enough that there is no overflow concern
             return values[slot2] - values[slot1];
         }
 
-        public override int CompareValues(int first, int second)
+        public int CompareValues(int first, int second)
         {
             // values will be small enough that there is no overflow concern
             return second - first;
         }
 
-        public override void SetTopValue(int value)
+        public void SetTopValue(int value)
         {
             throw new NotSupportedException();
         }
 
-        public override int Value(int slot)
+        public int Value(int slot)
         {
             return Integer.ValueOf(values[slot]);
         }

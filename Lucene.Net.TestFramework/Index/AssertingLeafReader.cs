@@ -2,6 +2,7 @@ using Lucene.Index;
 using static Lucene.Index.PointValues;
 using Lucene.Internal.Tests;
 using Lucene.Search;
+using Lucene.Tests.Search;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using J2N;
@@ -649,6 +650,63 @@ public class AssertingLeafReader : FilterLeafReader
             return payload;
         }
 
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Docs enums", creationThread);
+            if (!(state != DocsEnumState.START))
+                Debug.Fail("intoBitSet() called before nextDoc()/advance()");
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(@in.DocID() >= upTo))
+                Debug.Fail("@in.DocID()>=upTo");
+            if (!(@in.DocID() >= doc))
+                Debug.Fail("@in.DocID()>=doc");
+            doc = @in.DocID();
+            if (doc == DocIdSetIterator.NO_MORE_DOCS)
+            {
+                state = DocsEnumState.FINISHED;
+                positionMax = 0;
+            }
+            else
+            {
+                state = DocsEnumState.ITERATING;
+                positionMax = base.Freq();
+            }
+
+            positionCount = 0;
+        }
+
+        public override int DocIDRunEnd()
+        {
+            AssertThread("Docs enums", creationThread);
+            if (!(state != DocsEnumState.START))
+                Debug.Fail("intoBitSet() called before nextDoc()/advance()");
+            int startDocID = @in.DocID();
+            int endDocID = @in.DocIDRunEnd();
+            if (!(@in.DocID() == startDocID))
+                Debug.Fail("iterator changed docID while running docIDRunEnd()");
+            if (!(endDocID > startDocID))
+                Debug.Fail("endDocID>startDocID");
+            return endDocID;
+        }
+
+        public override void NextPostings(int upTo, DocAndFloatFeatureBuffer buffer)
+        {
+            if (!(state != DocsEnumState.START))
+                Debug.Fail("nextPostings() called before nextDoc()/advance()");
+            @in.NextPostings(upTo, buffer);
+            doc = @in.DocID();
+            if (doc == DocIdSetIterator.NO_MORE_DOCS)
+            {
+                state = DocsEnumState.FINISHED;
+                positionMax = 0;
+            }
+            else
+            {
+                state = DocsEnumState.ITERATING;
+                positionMax = base.Freq();
+            }
+        }
+
         internal virtual void Reset()
         {
             state = DocsEnumState.START;
@@ -768,11 +826,14 @@ public class AssertingLeafReader : FilterLeafReader
             return @in.GetDocIdUpTo(level);
         }
 
-        public override IList<Lucene.Index.Impact> GetImpacts(int level)
+        public override FreqAndNormBuffer GetImpacts(int level)
         {
             if (!(validFor == Math.Max(impactsEnum.DocID(), impactsEnum.lastShallowTarget)))
                 Debug.Fail("Cannot reuse impacts after advancing the iterator");
-            return @in.GetImpacts(level);
+            FreqAndNormBuffer impacts = @in.GetImpacts(level);
+            if (!(impacts.size > 0))
+                Debug.Fail("impacts.size>0");
+            return impacts;
         }
     }
 
@@ -849,6 +910,36 @@ public class AssertingLeafReader : FilterLeafReader
             return exists;
         }
 
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Numeric doc values", creationThread);
+            if (!(exists || DocID() == NO_MORE_DOCS))
+                Debug.Fail("exists||DocID()==NO_MORE_DOCS");
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(offset <= DocID()))
+                Debug.Fail("offset<=DocID()");
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(DocID() >= upTo))
+                Debug.Fail("DocID()>=upTo");
+            lastDocID = DocID();
+        }
+
+        public override int DocIDRunEnd()
+        {
+            AssertThread("Numeric doc values", creationThread);
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
+                Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
+            if (!(exists))
+                Debug.Fail("exists");
+            int nextNonMatchingDocID = @in.DocIDRunEnd();
+            if (!(nextNonMatchingDocID > DocID()))
+                Debug.Fail("nextNonMatchingDocID>DocID()");
+            return nextNonMatchingDocID;
+        }
+
         public override long Cost()
         {
             AssertThread("Numeric doc values", creationThread);
@@ -864,6 +955,30 @@ public class AssertingLeafReader : FilterLeafReader
             if (!(exists))
                 Debug.Fail("exists");
             return @in.LongValue();
+        }
+
+        public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
+        {
+            AssertThread("Numeric doc values", creationThread);
+            if (!(size >= 0))
+                Debug.Fail("size>=0");
+            if (!(size == 0 || docs[0] >= DocID()))
+                Debug.Fail("size==0||docs[0]>=DocID()");
+            if (!(size == 0 || docs[0] >= 0))
+                Debug.Fail("size==0||docs[0]>=0");
+            for (int i = 1; i < size; ++i)
+            {
+                if (!(docs[i] > docs[i - 1]))
+                    Debug.Fail("docs[i]>docs[i-1]");
+            }
+
+            if (!(size == 0 || docs[size - 1] < maxDoc))
+                Debug.Fail("size==0||docs[size-1]<maxDoc");
+            int expectedDocIdOnReturn = size == 0 ? DocID() : docs[size - 1];
+            base.LongValues(size, docs, values, defaultValue);
+            lastDocID = @in.DocID();
+            if (!(lastDocID == expectedDocIdOnReturn))
+                Debug.Fail("lastDocID==expectedDocIdOnReturn");
         }
 
         public override string ToString()
@@ -931,7 +1046,7 @@ public class AssertingLeafReader : FilterLeafReader
 
         public override bool AdvanceExact(int target)
         {
-            AssertThread("Numeric doc values", creationThread);
+            AssertThread("Binary doc values", creationThread);
             if (!(target >= 0))
                 Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
@@ -943,6 +1058,36 @@ public class AssertingLeafReader : FilterLeafReader
                 Debug.Fail("@in.DocID()==target");
             lastDocID = target;
             return exists;
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Binary doc values", creationThread);
+            if (!(exists || DocID() == NO_MORE_DOCS))
+                Debug.Fail("exists||DocID()==NO_MORE_DOCS");
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(offset <= DocID()))
+                Debug.Fail("offset<=DocID()");
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(DocID() >= upTo))
+                Debug.Fail("DocID()>=upTo");
+            lastDocID = DocID();
+        }
+
+        public override int DocIDRunEnd()
+        {
+            AssertThread("Binary doc values", creationThread);
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
+                Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
+            if (!(exists))
+                Debug.Fail("exists");
+            int nextNonMatchingDocID = @in.DocIDRunEnd();
+            if (!(nextNonMatchingDocID > DocID()))
+                Debug.Fail("nextNonMatchingDocID>DocID()");
+            return nextNonMatchingDocID;
         }
 
         public override long Cost()
@@ -1028,7 +1173,7 @@ public class AssertingLeafReader : FilterLeafReader
 
         public override bool AdvanceExact(int target)
         {
-            AssertThread("Numeric doc values", creationThread);
+            AssertThread("Sorted doc values", creationThread);
             if (!(target >= 0))
                 Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
@@ -1040,6 +1185,36 @@ public class AssertingLeafReader : FilterLeafReader
                 Debug.Fail("@in.DocID()==target");
             lastDocID = target;
             return exists;
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Sorted doc values", creationThread);
+            if (!(exists || DocID() == NO_MORE_DOCS))
+                Debug.Fail("exists||DocID()==NO_MORE_DOCS");
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(offset <= DocID()))
+                Debug.Fail("offset<=DocID()");
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(DocID() >= upTo))
+                Debug.Fail("DocID()>=upTo");
+            lastDocID = DocID();
+        }
+
+        public override int DocIDRunEnd()
+        {
+            AssertThread("Sorted doc values", creationThread);
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
+                Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
+            if (!(exists))
+                Debug.Fail("exists");
+            int nextNonMatchingDocID = @in.DocIDRunEnd();
+            if (!(nextNonMatchingDocID > DocID()))
+                Debug.Fail("nextNonMatchingDocID>DocID()");
+            return nextNonMatchingDocID;
         }
 
         public override long Cost()
@@ -1171,7 +1346,7 @@ public class AssertingLeafReader : FilterLeafReader
 
         public override bool AdvanceExact(int target)
         {
-            AssertThread("Numeric doc values", creationThread);
+            AssertThread("Sorted numeric doc values", creationThread);
             if (!(target >= 0))
                 Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
@@ -1184,6 +1359,37 @@ public class AssertingLeafReader : FilterLeafReader
             lastDocID = target;
             valueUpto = 0;
             return exists;
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Sorted numeric doc values", creationThread);
+            if (!(exists || DocID() == NO_MORE_DOCS))
+                Debug.Fail("exists||DocID()==NO_MORE_DOCS");
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(offset <= DocID()))
+                Debug.Fail("offset<=DocID()");
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(DocID() >= upTo))
+                Debug.Fail("DocID()>=upTo");
+            lastDocID = DocID();
+            valueUpto = 0;
+        }
+
+        public override int DocIDRunEnd()
+        {
+            AssertThread("Sorted numeric doc values", creationThread);
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
+                Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
+            if (!(exists))
+                Debug.Fail("exists");
+            int nextNonMatchingDocID = @in.DocIDRunEnd();
+            if (!(nextNonMatchingDocID > DocID()))
+                Debug.Fail("nextNonMatchingDocID>DocID()");
+            return nextNonMatchingDocID;
         }
 
         public override long Cost()
@@ -1296,7 +1502,7 @@ public class AssertingLeafReader : FilterLeafReader
 
         public override bool AdvanceExact(int target)
         {
-            AssertThread("Numeric doc values", creationThread);
+            AssertThread("Sorted numeric doc values", creationThread);
             if (!(target >= 0))
                 Debug.Fail("target>=0");
             if (!(target >= @in.DocID()))
@@ -1309,6 +1515,37 @@ public class AssertingLeafReader : FilterLeafReader
             lastDocID = target;
             ordsRetrieved = 0;
             return exists;
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            AssertThread("Sorted set doc values", creationThread);
+            if (!(exists || DocID() == NO_MORE_DOCS))
+                Debug.Fail("exists||DocID()==NO_MORE_DOCS");
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(offset <= DocID()))
+                Debug.Fail("offset<=DocID()");
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(DocID() >= upTo))
+                Debug.Fail("DocID()>=upTo");
+            lastDocID = DocID();
+            ordsRetrieved = 0;
+        }
+
+        public override int DocIDRunEnd()
+        {
+            AssertThread("Sorted set doc values", creationThread);
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
+                Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
+            if (!(exists))
+                Debug.Fail("exists");
+            int nextNonMatchingDocID = @in.DocIDRunEnd();
+            if (!(nextNonMatchingDocID > DocID()))
+                Debug.Fail("nextNonMatchingDocID>DocID()");
+            return nextNonMatchingDocID;
         }
 
         public override long Cost()
@@ -1428,6 +1665,12 @@ public class AssertingLeafReader : FilterLeafReader
             }
 
             return minDocID;
+        }
+
+        public override int MaxValueCount()
+        {
+            AssertThread("Doc values skipper", creationThread);
+            return @in.MaxValueCount();
         }
 
         public override int MaxDocID(int level)
@@ -1696,9 +1939,9 @@ public class AssertingLeafReader : FilterLeafReader
                 // This doc's packed value should be contained in the last cell passed to compare:
                 for (int dim = 0; dim < numIndexDims; dim++)
                 {
-                    if (!(Arrays.CompareUnsigned(lastMinPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
+                    if (!(DummyArrays.CompareUnsigned(lastMinPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
                         Debug.Fail("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
-                    if (!(Arrays.CompareUnsigned(lastMaxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) >= 0))
+                    if (!(DummyArrays.CompareUnsigned(lastMaxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, packedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) >= 0))
                         Debug.Fail("dim=" + dim + " of " + numDataDims + " value=" + new BytesRef(packedValue));
                 }
 
@@ -1744,8 +1987,8 @@ public class AssertingLeafReader : FilterLeafReader
         {
             for (int dim = 0; dim < numIndexDims; dim++)
             {
-                if (!(Arrays.CompareUnsigned(minPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, maxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
-                    Debug.Fail("Arrays.CompareUnsigned(minPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim,maxPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim)<=0");
+                if (!(DummyArrays.CompareUnsigned(minPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim, maxPackedValue, dim * bytesPerDim, dim * bytesPerDim + bytesPerDim) <= 0))
+                    Debug.Fail("DummyArrays.CompareUnsigned(minPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim,maxPackedValue,dim*bytesPerDim,dim*bytesPerDim+bytesPerDim)<=0");
             }
 
             Array.Copy(maxPackedValue, 0, lastMaxPackedValue, 0, numIndexDims * bytesPerDim);
@@ -1938,7 +2181,14 @@ public class AssertingLeafReader : FilterLeafReader
         {
             if (!(MaxDoc() == liveDocs.Length()))
                 Debug.Fail("MaxDoc()==liveDocs.Length()");
-            liveDocs = new AssertingBits(liveDocs);
+            if (liveDocs is LiveDocs)
+            {
+                liveDocs = new AssertingLiveDocs((LiveDocs)(liveDocs));
+            }
+            else
+            {
+                liveDocs = new AssertingBits(liveDocs);
+            }
         }
         else
         {
@@ -1951,6 +2201,18 @@ public class AssertingLeafReader : FilterLeafReader
         return liveDocs;
     }
 
+    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
+        base.SearchNearestVectors(field, target, knnCollector, acceptDocs);
+    }
+
+    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    {
+        acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
+        base.SearchNearestVectors(field, target, knnCollector, acceptDocs);
+    }
+
     public override CacheHelper GetCoreCacheHelper()
     {
         return @in.GetCoreCacheHelper();
@@ -1959,5 +2221,34 @@ public class AssertingLeafReader : FilterLeafReader
     public override CacheHelper GetReaderCacheHelper()
     {
         return @in.GetReaderCacheHelper();
+    }
+
+    internal class AssertingLiveDocs : AssertingBits, LiveDocs
+    {
+        private readonly LiveDocs liveDocs;
+        internal AssertingLiveDocs(LiveDocs liveDocs) : base(liveDocs)
+        {
+            this.liveDocs = liveDocs;
+        }
+
+        public virtual int DeletedCount()
+        {
+            int count = liveDocs.DeletedCount();
+            if (!(count >= 0))
+                Debug.Fail("count>=0");
+            if (!(count <= Length()))
+                Debug.Fail("count<=Length()");
+            return count;
+        }
+
+        public virtual DocIdSetIterator LiveDocsIterator()
+        {
+            return liveDocs.LiveDocsIterator();
+        }
+
+        public virtual DocIdSetIterator DeletedDocsIterator()
+        {
+            return liveDocs.DeletedDocsIterator();
+        }
     }
 }

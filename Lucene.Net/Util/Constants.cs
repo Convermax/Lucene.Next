@@ -88,20 +88,7 @@ public sealed class Constants
     /// <summary>
     /// True iff running on a 64bit JVM
     /// </summary>
-    public static readonly bool JRE_IS_64BIT = Is64Bit();
-    private static bool Is64Bit()
-    {
-        string datamodel = GetSysProp("sun.arch.data.model");
-        if (datamodel != null)
-        {
-            return datamodel.Contains("64");
-        }
-        else
-        {
-            return (OS_ARCH != null && OS_ARCH.Contains("64"));
-        }
-    }
-
+    public static readonly bool JRE_IS_64BIT = (ValueLayout.ADDRESS.ByteSize() == sizeof(long) );
     /// <summary>
     /// true if FMA likely means a cpu instruction and not BigDecimal logic.
     /// </summary>
@@ -115,13 +102,37 @@ public sealed class Constants
     /// </summary>
     private static readonly bool HAS_SSE4A = HotspotVMOptions["UseXmmI2F"].Map(bool.ValueOf()).OrElse(false);
     /// <summary>
+    /// true for cpu with AVX support at least AVX2.
+    /// </summary>
+    private static readonly bool HAS_AVX2 = HotspotVMOptions["UseAVX"].Map(@int.ValueOf()).OrElse(0) >= 2;
+    /// <summary>
+    /// true for arm cpu with SVE support.
+    /// </summary>
+    private static readonly bool HAS_SVE = HotspotVMOptions["UseSVE"].Map(@int.ValueOf()).OrElse(0) >= 1;
+    /// <summary>
     /// true iff we know VFMA has faster throughput than separate vmul/vadd.
     /// </summary>
     public static readonly bool HAS_FAST_VECTOR_FMA = HasFastVectorFMA();
+    public static readonly bool NATIVE_DOT_PRODUCT_ENABLED = EnableNativeDotProduct();
+    private static bool EnableNativeDotProduct()
+    {
+        return bool.Parse(GetSysProp("lucene.useNativeDotProduct", "false"));
+    }
+
+    public static readonly bool NATIVE_STRICT_MODE = HasNativeStrictModeOn();
+    private static bool HasNativeStrictModeOn()
+    {
+        return bool.Parse(GetSysProp("lucene.useNativeStrict", "false"));
+    }
+
     /// <summary>
     /// true iff we know FMA has faster throughput than separate mul/add.
     /// </summary>
     public static readonly bool HAS_FAST_SCALAR_FMA = HasFastScalarFMA();
+    /// <summary>
+    /// true iff we know Compress and Cast has fast throughput.
+    /// </summary>
+    public static readonly bool HAS_FAST_COMPRESS_MASK_CAST = HasFastCompressMaskCast();
     private static bool HasFastVectorFMA()
     {
         if (HAS_FMA)
@@ -196,48 +207,34 @@ public sealed class Constants
         return false;
     }
 
+    private static bool HasFastCompressMaskCast()
+    {
+        if (OS_ARCH.Equals("aarch64") && HAS_SVE)
+        {
+            return true;
+        }
+
+        if (OS_ARCH.Equals("amd64") && HAS_AVX2)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>
     /// The default {@link ReadAdvice} used for opening index files. It will be {@link
-    /// ReadAdvice#RANDOM} by default, unless set by system property {@code
+    /// ReadAdvice#NORMAL} by default, unless set by system property {@code
     /// org.apache.lucene.store.defaultReadAdvice}.
     /// </summary>
-    public static readonly ReadAdvice DEFAULT_READADVICE = Optional.OfNullable(GetSysProp("org.apache.lucene.store.defaultReadAdvice")).Map(((a) => ReadAdvice.ValueOf(a.ToUpperCase(Locale.ROOT)))).OrElse(ReadAdvice.RANDOM);
+    public static readonly ReadAdvice DEFAULT_READADVICE = Optional.OfNullable(GetSysProp("org.apache.lucene.store.defaultReadAdvice")).Map(((a) => ReadAdvice.ValueOf(a.ToUpperCase(Locale.ROOT)))).OrElse(ReadAdvice.NORMAL);
     private static string GetSysProp(string property)
     {
-        try
-        {
-            return DoPrivileged((() => System.GetProperty(property)));
-        }
-        catch (SecurityException se)
-        {
-            LogSecurityWarning(property);
-            return null;
-        }
+        return System.GetProperty(property);
     }
 
     private static string GetSysProp(string property, string def)
     {
-        try
-        {
-            return DoPrivileged((() => System.GetProperty(property, def)));
-        }
-        catch (SecurityException se)
-        {
-            LogSecurityWarning(property);
-            return def;
-        }
-    }
-
-    private static void LogSecurityWarning(string property)
-    {
-        var log = Logger.GetLogger(typeof(Constants).GetName());
-        log.Warning("SecurityManager prevented access to system property: " + property);
-    }
-
-    // Extracted to a method to be able to apply the SuppressForbidden annotation
-    [SuppressForbidden(reason: "security manager")]
-    private static T DoPrivileged<T>(PrivilegedAction<T> action)
-    {
-        return AccessController.DoPrivileged(action);
+        return System.GetProperty(property, def);
     }
 }

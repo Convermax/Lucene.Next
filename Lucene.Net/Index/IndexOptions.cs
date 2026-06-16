@@ -1,3 +1,4 @@
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -35,7 +36,7 @@ public enum IndexOptions
     DOCS,
     /// <summary>
     /// Only documents and term frequencies are indexed: positions are omitted. This enables normal
-    /// scoring, except Phrase and other positional queries will throw an exception.
+    /// scoring, except {@link PhraseQuery} and other positional queries will throw an exception.
     /// </summary>
     DOCS_AND_FREQS,
     /// <summary>
@@ -47,5 +48,29 @@ public enum IndexOptions
     /// Indexes documents, frequencies, positions and offsets. Character offsets are encoded alongside
     /// the positions.
     /// </summary>
-    DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS
+    DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS,
+    /// <summary>
+    /// Like DOCS_AND_FREQS except the "custom freqs" are treated as scores and do not represent term
+    /// counts. Each term can only occur once per document, so its frequency in that sense is always 1.
+    /// </summary>
+    DOCS_AND_CUSTOM_FREQS
+// --------------------
+// TODO enum body members
+// /**
+//  * Return true if the index format encoding this IndexOptions includes the bits required for the
+//  * other index format. This function provides a partial ordering of the options. The options can't
+//  * be totally ordered because DOCS_AND_FREQS and DOCS_AND_CUSTOM_FREQS, which are encoded using
+//  * the same bits, are treated as distinct options due to their different interpretations.
+//  */
+// public boolean subsumes(IndexOptions other) {
+//     // treat DOCS_AND_CUSTOM_FREQS and DOCS_AND_FREQS for the purpose of subsumes
+//     if (this == DOCS_AND_CUSTOM_FREQS) {
+//         return DOCS_AND_FREQS.subsumes(other);
+//     }
+//     if (other == DOCS_AND_CUSTOM_FREQS) {
+//         return subsumes(DOCS_AND_FREQS);
+//     }
+//     return compareTo(other) >= 0;
+// }
+// --------------------
 }

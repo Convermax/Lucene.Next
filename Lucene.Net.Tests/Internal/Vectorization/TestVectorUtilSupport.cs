@@ -22,7 +22,6 @@ using Xunit.Abstractions;
 namespace Lucene.Internal.Vectorization;
 public class TestVectorUtilSupport : BaseVectorizationTestCase
 {
-    private static readonly double DELTA = 1E-3;
     private static readonly int[] VECTOR_SIZES = new[]
     {
         1,
@@ -49,9 +48,12 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         4098
     };
     private readonly int size;
+    private readonly double delta;
     public TestVectorUtilSupport(int size)
     {
         this.size = size;
+        // scale the delta with the size
+        this.delta = 1E-5 * size;
     }
 
     [ParametersFactory]
@@ -112,6 +114,38 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
     }
 
+    public virtual void TestUint8Vectors()
+    {
+        var a = new byte[size];
+        var b = new byte[size];
+        Random().NextBytes(a);
+        Random().NextBytes(b);
+        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+    }
+
+    public virtual void TestUint8VectorsBoundaries()
+    {
+        var a = new byte[size];
+        var b = new byte[size];
+        DummyArrays.Fill(a, byte.MinValue);
+        DummyArrays.Fill(b, byte.MinValue);
+        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        DummyArrays.Fill(a, byte.MaxValue);
+        DummyArrays.Fill(b, byte.MaxValue);
+        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        DummyArrays.Fill(a, byte.MinValue);
+        DummyArrays.Fill(b, byte.MaxValue);
+        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        DummyArrays.Fill(a, byte.MaxValue);
+        DummyArrays.Fill(b, byte.MinValue);
+        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+    }
+
     public virtual void TestInt4DotProduct()
     {
         AssumeTrue("even sizes only", size % 2 == 0);
@@ -123,9 +157,14 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
             b[i] = (byte)(Random().NextInt(16));
         }
 
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, false, Pack(b), true)));
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(Pack(a), true, b, false)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_PROVIDER.GetVectorUtilSupport().Int4DotProduct(a, false, Pack(b), true));
+        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(a, Pack(b))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(b, Pack(a))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b))));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProduct(a, b));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
     }
 
     public virtual void TestInt4DotProductBoundaries()
@@ -136,15 +175,107 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         DummyArrays.Fill(a, MAX_VALUE);
         DummyArrays.Fill(b, MAX_VALUE);
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, false, Pack(b), true)));
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(Pack(a), true, b, false)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_PROVIDER.GetVectorUtilSupport().Int4DotProduct(a, false, Pack(b), true));
+        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(a, Pack(b))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(b, Pack(a))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b))));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProduct(a, b));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
         byte MIN_VALUE = 0;
         DummyArrays.Fill(a, MIN_VALUE);
         DummyArrays.Fill(b, MIN_VALUE);
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, false, Pack(b), true)));
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(Pack(a), true, b, false)));
-        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_PROVIDER.GetVectorUtilSupport().Int4DotProduct(a, false, Pack(b), true));
+        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(a, Pack(b))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(b, Pack(a))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b))));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProduct(a, b));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
+    }
+
+    public virtual void TestInt4SquareDistance()
+    {
+        AssumeTrue("even sizes only", size % 2 == 0);
+        var a = new byte[size];
+        var b = new byte[size];
+        for (int i = 0; i < size; ++i)
+        {
+            a[i] = (byte)(Random().NextInt(16));
+            b[i] = (byte)(Random().NextInt(16));
+        }
+
+        AssertIntReturningProviders(((p) => p.Int4SquareDistance(a, b)));
+        AssertIntReturningProviders(((p) => p.Int4SquareDistanceSinglePacked(a, Pack(b))));
+        AssertIntReturningProviders(((p) => p.Int4SquareDistanceSinglePacked(b, Pack(a))));
+        AssertIntReturningProviders(((p) => p.Int4SquareDistanceBothPacked(Pack(a), Pack(b))));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4SquareDistance(a, b));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4SquareDistanceSinglePacked(a, Pack(b)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4SquareDistanceSinglePacked(b, Pack(a)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
+    }
+
+    public virtual void TestInt4SquareDistanceBoundaries()
+    {
+        AssumeTrue("even sizes only", size % 2 == 0);
+        byte MAX_VALUE = 15;
+        var a = new byte[size];
+        DummyArrays.Fill(a, MAX_VALUE);
+        byte MIN_VALUE = 0;
+        var b = new byte[size];
+        DummyArrays.Fill(b, MIN_VALUE);
+        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, b)));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(a, Pack(b))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(b, Pack(a))));
+        AssertIntReturningProviders(((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b))));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProduct(a, b));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
+        AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
+    }
+
+    public virtual void TestInt4BitDotProduct()
+    {
+        var binaryQuantized = new byte[size];
+        var int4Quantized = new byte[size * 4];
+        Random().NextBytes(binaryQuantized);
+        Random().NextBytes(int4Quantized);
+        AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
+    }
+
+    public virtual void TestInt4BitDotProductBoundaries()
+    {
+        var binaryQuantized = new byte[size];
+        var int4Quantized = new byte[size * 4];
+        DummyArrays.Fill(binaryQuantized, byte.MaxValue);
+        DummyArrays.Fill(int4Quantized, byte.MaxValue);
+        AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
+        DummyArrays.Fill(binaryQuantized, byte.MinValue);
+        DummyArrays.Fill(int4Quantized, byte.MinValue);
+        AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
+    }
+
+    public virtual void TestInt4DibitDotProduct()
+    {
+        var dibitQuantized = new byte[size];
+        var int4Quantized = new byte[size * 2];
+        Random().NextBytes(dibitQuantized);
+        Random().NextBytes(int4Quantized);
+        AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
+    }
+
+    public virtual void TestInt4DibitDotProductBoundaries()
+    {
+        var dibitQuantized = new byte[size];
+        var int4Quantized = new byte[size * 2];
+        DummyArrays.Fill(dibitQuantized, byte.MaxValue);
+        DummyArrays.Fill(int4Quantized, byte.MaxValue);
+        AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
+        DummyArrays.Fill(dibitQuantized, byte.MinValue);
+        DummyArrays.Fill(int4Quantized, byte.MinValue);
+        AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
     }
 
     internal static byte[] Pack(byte[] unpacked)
@@ -159,13 +290,57 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         return packed;
     }
 
+    public virtual void TestMinMaxScalarQuantize()
+    {
+        Random r = Random();
+        float min = r.NextFloat(-1, 1);
+        float max = r.NextFloat(min, 1);
+        // 8 bit quantization here
+        float divisor = (float)(((1 << 8) - 1));
+        float scale = divisor / (max - min);
+        float alpha = (max - min) / divisor;
+        float[] vector = new float[size];
+        for (int i = 0; i < vector.Length; i++)
+        {
+            vector[i] = (r.NextFloat() * (max - min)) + min;
+        }
+
+        IList<byte[]> outputs = new List();
+        AssertFloatReturningProviders(((p) =>
+        {
+            byte[] output = new byte[size];
+            outputs.Add(output);
+            return p.MinMaxScalarQuantize(vector, output, scale, alpha, min, max);
+        }));
+        // check the outputs are identical
+        for (int o = 1; o < outputs.Count; o++)
+        {
+            AssertArrayEquals(outputs.GetFirst(), outputs[o]);
+        }
+
+        // check recalculation too
+        float newMax = max * 2;
+        float newMin = min / 2;
+        float newScale = divisor / (newMax - newMin);
+        float newAlpha = (newMax - newMin) / divisor;
+        AssertFloatReturningProviders(((p) => p.RecalculateScalarQuantizationOffset(outputs.GetFirst(), alpha, min, newScale, newAlpha, newMin, newMax)));
+    }
+
     private void AssertFloatReturningProviders(ToDoubleFunction<VectorUtilSupport> func)
     {
-        AssertEquals(func.ApplyAsDouble(LUCENE_PROVIDER.GetVectorUtilSupport()), func.ApplyAsDouble(PANAMA_PROVIDER.GetVectorUtilSupport()), DELTA);
+        double luceneProviderResults = func.ApplyAsDouble(LUCENE_PROVIDER.GetVectorUtilSupport());
+        double panamaProviderResults = func.ApplyAsDouble(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport());
+        double delta = Math.Max(this.delta, this.delta * Math.Max(luceneProviderResults, panamaProviderResults));
+        AssertEquals(luceneProviderResults, panamaProviderResults, delta);
     }
 
     private void AssertIntReturningProviders(ToIntFunction<VectorUtilSupport> func)
     {
-        AssertEquals(func.ApplyAsInt(LUCENE_PROVIDER.GetVectorUtilSupport()), func.ApplyAsInt(PANAMA_PROVIDER.GetVectorUtilSupport()));
+        AssertEquals(func.ApplyAsInt(LUCENE_PROVIDER.GetVectorUtilSupport()), func.ApplyAsInt(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport()));
+    }
+
+    private void AssertLongReturningProviders(ToLongFunction<VectorUtilSupport> func)
+    {
+        AssertEquals(func.ApplyAsLong(LUCENE_PROVIDER.GetVectorUtilSupport()), func.ApplyAsLong(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport()));
     }
 }

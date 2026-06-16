@@ -28,6 +28,7 @@ public sealed class MockAnalyzer : Analyzer
     private readonly CharacterRunAutomaton runAutomaton;
     private readonly bool lowerCase;
     private readonly CharacterRunAutomaton filter;
+    private readonly Func<CharSequence, int> customTermFreq;
     private int positionIncrementGap;
     private int offsetGap;
     private readonly Random random;
@@ -41,30 +42,51 @@ public sealed class MockAnalyzer : Analyzer
     /// <param name = "runAutomaton">DFA describing how tokenization should happen (e.g. [a-zA-Z]+)</param>
     /// <param name = "lowerCase">true if the tokenizer should lowercase terms</param>
     /// <param name = "filter">DFA describing how terms should be filtered (set of stopwords, etc)</param>
-    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter) : base(PER_FIELD_REUSE_STRATEGY)
+    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<CharSequence, int> customTermFreq) : base(PER_FIELD_REUSE_STRATEGY)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
         this.random = new Random(random.NextLong());
         this.runAutomaton = runAutomaton;
         this.lowerCase = lowerCase;
         this.filter = filter;
+        this.customTermFreq = customTermFreq;
     }
 
     /// <summary>
-    /// Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton)
-    /// MockAnalyzer(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET, false}).
+    /// Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
+    /// Function) MockAnalyzer(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET, null}).
     /// </summary>
-    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase) : this(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET)
+    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter) : this(random, runAutomaton, lowerCase, filter, null)
+    {
+    }
+
+    /// <summary>
+    /// Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
+    /// Function) MockAnalyzer(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET, null}).
+    /// </summary>
+    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase) : this(random, runAutomaton, lowerCase, MockTokenFilter.EMPTY_STOPSET, null)
+    {
+    }
+
+    /// <summary>
+    /// Create a Whitespace-lowercasing analyzer with no stopwords removal and custom term frequencies.
+    /// 
+    /// <p>Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
+    /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET,
+    /// customTermFreq}).
+    /// </summary>
+    public MockAnalyzer(Random random, Func<CharSequence, int> customTermFreq) : this(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET, customTermFreq)
     {
     }
 
     /// <summary>
     /// Create a Whitespace-lowercasing analyzer with no stopwords removal.
     /// 
-    /// <p>Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton)
-    /// MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET, false}).
+    /// <p>Calls {@link #MockAnalyzer(Random, CharacterRunAutomaton, boolean, CharacterRunAutomaton,
+    /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET,
+    /// null}).
     /// </summary>
-    public MockAnalyzer(Random random) : this(random, MockTokenizer.WHITESPACE, true)
+    public MockAnalyzer(Random random) : this(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET, null)
     {
     }
 
@@ -72,7 +94,8 @@ public sealed class MockAnalyzer : Analyzer
     {
         MockTokenizer tokenizer = new MockTokenizer(runAutomaton, lowerCase, maxTokenLength);
         tokenizer.SetEnableChecks(enableChecks);
-        MockTokenFilter filt = new MockTokenFilter(tokenizer, filter);
+        MockTokenFilter filt;
+        filt = new MockTokenFilter(tokenizer, filter, customTermFreq);
         return new TokenStreamComponents(tokenizer, MaybePayload(filt, fieldName));
     }
 

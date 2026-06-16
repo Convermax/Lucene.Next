@@ -1,5 +1,6 @@
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Codecs;
+using Lucene.Document.Column;
 using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Packed;
@@ -55,6 +56,37 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         docsWithField.Add(docID);
         UpdateBytesUsed();
         lastDocID = docID;
+    }
+
+    internal virtual void AddRepeatValues(int firstDocID, long value, int count)
+    {
+        if (count == 0)
+        {
+            return;
+        }
+
+        if (!(firstDocID > lastDocID))
+            Debug.Fail("firstDocID>lastDocID");
+        pending.Add(value, count);
+        docsWithField.AddRange(firstDocID, firstDocID + count);
+        UpdateBytesUsed();
+        lastDocID = firstDocID + count - 1;
+    }
+
+    internal virtual void AddDenseValues(int firstDocID, LongValuesCursor cursor)
+    {
+        int numValues = cursor.Count();
+        if (numValues == 0)
+        {
+            return;
+        }
+
+        if (!(firstDocID > lastDocID))
+            Debug.Fail("firstDocID>lastDocID");
+        pending.Add(cursor);
+        docsWithField.AddRange(firstDocID, firstDocID + numValues);
+        UpdateBytesUsed();
+        lastDocID = firstDocID + numValues - 1;
     }
 
     private void UpdateBytesUsed()
@@ -204,6 +236,16 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
             return docsWithField.Cost();
         }
 
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            docsWithField.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return docsWithField.DocIDRunEnd();
+        }
+
         public override long LongValue()
         {
             return value;
@@ -265,14 +307,33 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
 
             return cost;
         }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            upTo = Math.Min(upTo, dvs.maxDoc);
+            if (upTo > docID)
+            {
+                if (dvs.docsWithField == null)
+                {
+                    bitSet[docID - offset] = upTo - offset;
+                    docID = upTo;
+                }
+                else
+                {
+                    FixedBitSet.OrRange(dvs.docsWithField, docID, bitSet, docID - offset, upTo - docID);
+                    // set the current doc
+                    docID = upTo < dvs.maxDoc ? dvs.Advance(upTo) : NO_MORE_DOCS;
+                }
+            }
+        }
     }
 
     internal class NumericDVs
     {
         private readonly long[] values;
-        private readonly Lucene.Util.BitSet docsWithField;
+        private readonly FixedBitSet docsWithField;
         private readonly int maxDoc;
-        internal NumericDVs(long[] values, Lucene.Util.BitSet docsWithField)
+        internal NumericDVs(long[] values, FixedBitSet docsWithField)
         {
             this.values = values;
             this.docsWithField = docsWithField;

@@ -303,13 +303,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
     }
 
-    private static readonly double EPSILON = 1E-14;
-    public virtual void TestSetters()
-    {
-        AssertSetters(new LogByteSizeMergePolicy());
-        AssertSetters(new MockMergePolicy());
-    }
-
     // Test basic semantics of merge on commit
     public virtual void TestMergeOnCommit()
     {
@@ -343,7 +336,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         {
             IndexSearcher searcher = new IndexSearcher(reader);
             AssertEquals(5, reader.NumDocs());
-            AssertEquals(5, searcher.Count(new MatchAllDocsQuery()));
+            AssertEquals(5, searcher.Count(MatchAllDocsQuery.INSTANCE));
         }
 
         writerWithMergePolicy.Dispose();
@@ -381,20 +374,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         AssertTrue(eventListener.IsEventsRecorded());
         writerWithMergePolicy.Dispose();
         dir.Dispose();
-    }
-
-    private void AssertSetters(MergePolicy lmp)
-    {
-        lmp.SetMaxCFSSegmentSizeMB(2.0);
-        AssertEquals(2.0, lmp.GetMaxCFSSegmentSizeMB(), EPSILON);
-        lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
-        AssertEquals(long.MaxValue / 1024. / 1024., lmp.GetMaxCFSSegmentSizeMB(), EPSILON * long.MaxValue);
-        lmp.SetMaxCFSSegmentSizeMB(long.MaxValue / 1024. / 1024.);
-        AssertEquals(long.MaxValue / 1024. / 1024., lmp.GetMaxCFSSegmentSizeMB(), EPSILON * long.MaxValue);
-        ExpectThrows(typeof(ArgumentException), (() =>
-        {
-            lmp.SetMaxCFSSegmentSizeMB(-2.0);
-        })); // TODO: Add more checks for other non-double setters!
     }
 
     public virtual void TestCarryOverNewDeletesOnCommit()
@@ -663,15 +642,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                 mergeAndFail.Set(true);
                 try
                 {
-                    using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
-                    {
-                        // make compiler happy and use the reader
-                        AssertNotNull(reader);
-                        Fail();
-                    }
-                }
-                catch (Exception e)
-                {
+                    Exception e = ExpectThrows(typeof(Exception), (() => DirectoryReader.Open(writer)));
                     AssertEquals("boom", e.GetMessage());
                 }
                 finally
@@ -703,11 +674,15 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
     }
 
+    // TODO: tests using stressUpdateSameDocumentWithMergeOnX have resource issues
+    [AwaitsFix(bugUrl: "https://github.com/apache/lucene/issues/14483")]
     public virtual void TestStressUpdateSameDocumentWithMergeOnGetReader()
     {
         StressUpdateSameDocumentWithMergeOnX(true);
     }
 
+    // TODO: tests using stressUpdateSameDocumentWithMergeOnX have resource issues
+    [AwaitsFix(bugUrl: "https://github.com/apache/lucene/issues/14483")]
     public virtual void TestStressUpdateSameDocumentWithMergeOnCommit()
     {
         StressUpdateSameDocumentWithMergeOnX(false);

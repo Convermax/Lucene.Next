@@ -75,6 +75,12 @@ public class OfflineSorter
             this.bytes = (int)(bytes);
         }
 
+        // internal for testing
+        internal static BufferSize Kilobytes(long kb)
+        {
+            return new BufferSize(kb * 1024);
+        }
+
         /// <summary>
         /// Creates a {@link BufferSize} in MB. The given values must be &gt; 0 and &lt; 2048.
         /// </summary>
@@ -274,7 +280,6 @@ public class OfflineSorter
         int[] levelCounts = new int[1];
         // So we can remove any partially written temp files on exception:
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
-        bool success = false;
         try
         {
             using (Lucene.Util.OfflineSorter.ByteSequencesReader @is = GetReader(dir.OpenChecksumInput(inputFileName), inputFileName))
@@ -349,20 +354,18 @@ public class OfflineSorter
                     Debug.Fail("trackingDir.GetCreatedFiles().Count==1&&trackingDir.GetCreatedFiles().Contains(result)");
                 sortInfo.totalTimeMS = System.CurrentTimeMillis() - startMS;
                 CodecUtil.CheckFooter(@is.@in);
-                success = true;
                 return result;
             }
         }
         catch (InterruptedException ie)
         {
+            IOUtils.DeleteFilesSuppressingExceptions(ie, trackingDir, trackingDir.GetCreatedFiles());
             throw new ThreadInterruptedException(ie);
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.DeleteFilesIgnoringExceptions(trackingDir, trackingDir.GetCreatedFiles());
-            }
+            IOUtils.DeleteFilesSuppressingExceptions(t, trackingDir, trackingDir.GetCreatedFiles());
+            throw t;
         }
     }
 
@@ -442,7 +445,6 @@ public class OfflineSorter
             partitionsInRAM.Acquire();
         }
 
-        bool success = false;
         try
         {
             long start = System.CurrentTimeMillis();
@@ -507,15 +509,16 @@ public class OfflineSorter
             }
 
             sortInfo.readTimeMS += System.CurrentTimeMillis() - start;
-            success = true;
             return new Partition(buffer, exhausted);
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false && partitionsInRAM != null)
+            if (partitionsInRAM != null)
             {
                 partitionsInRAM.Release();
             }
+
+            throw t;
         }
     }
 
@@ -690,7 +693,7 @@ public class OfflineSorter
         {
             try
             {
-                using (Lucene.Store.IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", this.pclass.IOContext.DEFAULT))
                 using (ByteSequencesWriter @out = GetWriter(tempFile, part.buffer.Count))
                 {
                     BytesRef spare;
@@ -762,13 +765,13 @@ public class OfflineSorter
                 totalCount += this.pclass.GetPartition(segment).count;
             }
 
-            PriorityQueue<FileAndTop> queue = new AnonymousPriorityQueue(segmentsToMerge.Count, this);
+            PriorityQueue<FileAndTop> queue = PriorityQueue.UsingComparator(segmentsToMerge.Count, Comparator.Comparing(((ft) => ft.current), this.pclass.comparator));
             Lucene.Util.OfflineSorter.ByteSequencesReader[] streams = new Lucene.Util.OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
             string newSegmentName = null;
             long startMS = System.CurrentTimeMillis();
             try
             {
-                using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT), totalCount))
+                using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", this.pclass.IOContext.DEFAULT), totalCount))
                 {
                     newSegmentName = writer.@out.GetName();
                     // Open streams and read the top for each file
@@ -842,22 +845,6 @@ public class OfflineSorter
             return new Partition(newSegmentName, totalCount);
         }
 
-        private sealed class AnonymousPriorityQueue : PriorityQueue
-        {
-            protected bool LessThan(FileAndTop a, FileAndTop b)
-            {
-                return this.pclass.pclass.comparator.Compare(a.current, b.current) < 0;
-            }
-
-            private readonly object arg1;
-            private readonly MergePartitionsTask pclass;
-            public AnonymousPriorityQueue(object arg1, MergePartitionsTask pclass) : base(arg1)
-            {
-                this.pclass = pclass;
-            }
-        }
-
-        private readonly OfflineSorter pclass;
         private readonly OfflineSorter pclass;
     }
 }

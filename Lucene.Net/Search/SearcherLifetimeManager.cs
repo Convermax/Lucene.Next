@@ -38,7 +38,7 @@ public class SearcherLifetimeManager : IDisposable
             searcher.GetIndexReader().IncRef();
             // Use nanoTime not currentTimeMillis since it [in
             // theory] reduces risk from clock shift
-            recordTimeSec = System.NanoTime() / NANOS_PER_SEC;
+            recordTimeSec = DummySystem.NanoTime() / NANOS_PER_SEC;
         }
 
         // Newer searchers are sort before older ones:
@@ -197,7 +197,7 @@ public class SearcherLifetimeManager : IDisposable
 
             Collections.Sort(trackers);
             double lastRecordTimeSec = 0.0;
-            double now = System.NanoTime() / NANOS_PER_SEC;
+            double now = DummySystem.NanoTime() / NANOS_PER_SEC;
             foreach (SearcherTracker tracker in trackers)
             {
                 double ageSec;

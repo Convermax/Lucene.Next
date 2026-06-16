@@ -42,10 +42,10 @@ public sealed class BitUtil
             var prop = System.GetProperty("tests.seed");
             if (prop != null)
             {
-                return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN;
+                return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BIG_ENDIAN;
             }
         }
-        catch (SecurityException se)
+        catch (SecurityException _)
         {
         }
 
@@ -57,27 +57,27 @@ public sealed class BitUtil
     /// {@code short vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, short
     /// val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_SHORT = MethodHandles.ByteArrayViewVarHandle(typeof(short[]), ByteOrder.LITTLE_ENDIAN);
+    public static readonly VarHandle VH_LE_SHORT = MethodHandles.ByteArrayViewVarHandle(typeof(short[]), ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code int} from a byte array. Shape: {@code
     /// int vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, int val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_INT = MethodHandles.ByteArrayViewVarHandle(typeof(int[]), ByteOrder.LITTLE_ENDIAN);
+    public static readonly VarHandle VH_LE_INT = MethodHandles.ByteArrayViewVarHandle(typeof(int[]), ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code long} from a byte array. Shape: {@code
     /// long vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, long val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_LONG = MethodHandles.ByteArrayViewVarHandle(typeof(long[]), ByteOrder.LITTLE_ENDIAN);
+    public static readonly VarHandle VH_LE_LONG = MethodHandles.ByteArrayViewVarHandle(typeof(long[]), ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code float} from a byte array. Shape: {@code
     /// float vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, float val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_FLOAT = MethodHandles.ByteArrayViewVarHandle(typeof(float[]), ByteOrder.LITTLE_ENDIAN);
+    public static readonly VarHandle VH_LE_FLOAT = MethodHandles.ByteArrayViewVarHandle(typeof(float[]), ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write little endian {@code double} from a byte array. Shape: {@code
     /// double vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, double val)}
     /// </summary>
-    public static readonly VarHandle VH_LE_DOUBLE = MethodHandles.ByteArrayViewVarHandle(typeof(double[]), ByteOrder.LITTLE_ENDIAN);
+    public static readonly VarHandle VH_LE_DOUBLE = MethodHandles.ByteArrayViewVarHandle(typeof(double[]), ByteOrder.LittleEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write native endian {@code short} from/to a byte array. Shape:
     /// {@code short vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, short

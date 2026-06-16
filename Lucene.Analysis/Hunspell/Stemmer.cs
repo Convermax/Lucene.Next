@@ -57,7 +57,7 @@ internal sealed class Stemmer
     public IList<CharsRef> Stem(char[] word, int length)
     {
         IList<CharsRef> list = new List();
-        Analyze(word, length, ((stem, formID, morphDataId, outerPrefix, innerPrefix, outerSuffix, innerSuffix) =>
+        Analyze(word, length, ((stem, _, morphDataId, _, _, _, _) =>
         {
             list.Add(NewStem(stem, morphDataId));
             return true;
@@ -94,7 +94,7 @@ internal sealed class Stemmer
         WordCase wordCase = CaseOf(word, length);
         if (wordCase == WordCase.UPPER || wordCase == WordCase.TITLE)
         {
-            CaseVariationProcessor variationProcessor = ((variant, varLength, originalCase) => DoStem(variant, 0, varLength, WordContext.SIMPLE_WORD, processor));
+            CaseVariationProcessor variationProcessor = ((variant, varLength, _) => DoStem(variant, 0, varLength, WordContext.SIMPLE_WORD, processor));
             VaryCase(word, length, wordCase, variationProcessor);
         }
     }

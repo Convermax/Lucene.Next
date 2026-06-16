@@ -172,15 +172,15 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
-            if (indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0 && PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS))
+            if (indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS) && PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS))
             {
                 PostingsEnum inReuse;
                 SortingPostingsEnum wrapReuse;
-                if (reuse != null && reuse is SortingPostingsEnum)
+                if (reuse != null && reuse is SortingPostingsEnum spe)
                 {
                     // if we're asked to reuse the given DocsEnum and it is Sorting, return
                     // the wrapped one, since some Codecs expect it.
-                    wrapReuse = (SortingPostingsEnum)(reuse);
+                    wrapReuse = spe;
                     inReuse = wrapReuse.GetWrapped();
                 }
                 else
@@ -194,19 +194,19 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 // since this code is expected to be used during addIndexes which will
                 // ask for everything. if that assumption changes in the future, we can
                 // factor in whether 'flags' says offsets are not required.
-                bool storePositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-                bool storeOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+                bool storePositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+                bool storeOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                 wrapReuse.Reset(docMap, inDocsAndPositions, storePositions, storeOffsets);
                 return wrapReuse;
             }
 
             PostingsEnum inReuse;
             SortingDocsEnum wrapReuse;
-            if (reuse != null && reuse is SortingDocsEnum)
+            if (reuse != null && reuse is SortingDocsEnum sde)
             {
                 // if we're asked to reuse the given DocsEnum and it is Sorting, return
                 // the wrapped one, since some Codecs expect it.
-                wrapReuse = (SortingDocsEnum)(reuse);
+                wrapReuse = sde;
                 inReuse = wrapReuse.GetWrapped();
             }
             else

@@ -21,13 +21,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public class DocBaseBitSetIterator : DocIdSetIterator
+public class DocBaseBitSetIterator : AbstractDocIdSetIterator
 {
     private readonly FixedBitSet bits;
     private readonly int length;
     private readonly long cost;
     private readonly int docBase;
-    private int doc = -1;
     public DocBaseBitSetIterator(FixedBitSet bits, long cost, int docBase)
     {
         if (cost < 0)
@@ -54,11 +53,6 @@ public class DocBaseBitSetIterator : DocIdSetIterator
     public virtual FixedBitSet GetBitSet()
     {
         return bits;
-    }
-
-    public override int DocID()
-    {
-        return doc;
     }
 
     /// <summary>
@@ -96,5 +90,22 @@ public class DocBaseBitSetIterator : DocIdSetIterator
     public override long Cost()
     {
         return cost;
+    }
+
+    public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        int actualUpto = Math.Min(upTo, length);
+        // The destination bit set may be shorter than this bit set. This is only legal if all bits
+        // beyond offset + bitSet.length() are clear. If not, the below call to `super.intoBitSet` will
+        // throw an exception.
+        actualUpto = MathUtil.UnsignedMin(actualUpto, offset + bitSet.Length());
+        if (actualUpto > doc)
+        {
+            FixedBitSet.OrRange(bits, doc - docBase, bitSet, doc - offset, actualUpto - doc);
+            // set the current doc
+            Advance(actualUpto);
+        }
+
+        base.IntoBitSet(upTo, bitSet, offset);
     }
 }

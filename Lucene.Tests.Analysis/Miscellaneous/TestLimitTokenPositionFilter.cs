@@ -60,7 +60,7 @@ public class TestLimitTokenPositionFilter : BaseTokenStreamTestCase
         }
     }
 
-    public virtual void TestMaxPosition3WithSynomyms()
+    public virtual void TestMaxPosition3WithSynonyms()
     {
         foreach (bool consumeAll in new bool[]
         {
@@ -91,9 +91,11 @@ public class TestLimitTokenPositionFilter : BaseTokenStreamTestCase
         }
     }
 
-    [Test(expected: typeof(ArgumentException))]
     public virtual void TestIllegalArguments()
     {
-        new LimitTokenPositionFilter(WhitespaceMockTokenizer("one two three four five"), 0);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new LimitTokenPositionFilter(WhitespaceMockTokenizer("one two three four five"), 0);
+        }));
     }
 }

@@ -394,14 +394,12 @@ public class TestBytesRefHash : LuceneTestCase
         }
     }
 
-    [Test(expected: typeof(MaxBytesLengthExceededException))]
     public virtual void TestLargeValue()
     {
         int[] sizes = new int[]
         {
             Random().NextInt(5),
-            ByteBlockPool.BYTE_BLOCK_SIZE - 33 + Random().NextInt(31),
-            ByteBlockPool.BYTE_BLOCK_SIZE - 1 + Random().NextInt(37)
+            ByteBlockPool.BYTE_BLOCK_SIZE - 33 + Random().NextInt(31)
         };
         BytesRef @ref = new BytesRef();
         for (int i = 0; i < sizes.Length; i++)
@@ -409,17 +407,13 @@ public class TestBytesRefHash : LuceneTestCase
             @ref.bytes = new byte[sizes[i]];
             @ref.offset = 0;
             @ref.length = sizes[i];
-            try
-            {
-                AssertEquals(i, hash.Add(@ref));
-            }
-            catch (MaxBytesLengthExceededException e)
-            {
-                if (i < sizes.Length - 1)
-                    Fail("unexpected exception at size: " + sizes[i]);
-                throw e;
-            }
+            AssertEquals(i, hash.Add(@ref));
         }
+
+        @ref.bytes = new byte[ByteBlockPool.BYTE_BLOCK_SIZE - 1 + Random().NextInt(37)];
+        @ref.offset = 0;
+        @ref.length = @ref.bytes.Length;
+        ExpectThrows(typeof(MaxBytesLengthExceededException), (() => hash.Add(@ref)));
     }
 
     /// <summary>

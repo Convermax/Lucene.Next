@@ -1,4 +1,8 @@
+using static Lucene.Index.VectorSimilarityFunction;
 using Lucene.Codecs;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -34,7 +38,7 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
     public virtual void TestToString()
     {
         FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
-        string expectedPattern = "Lucene99HnswVectorsFormat(name=Lucene99HnswVectorsFormat, maxConn=10, beamWidth=20, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer=%s()))";
+        string expectedPattern = "Lucene99HnswVectorsFormat(name=Lucene99HnswVectorsFormat, maxConn=10, beamWidth=20, tinySegmentsThreshold=100, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer=%s()))";
         var defaultScorer = Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer");
         var memSegScorer = Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer");
         AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
@@ -57,5 +61,37 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
         ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(512 + 1, 20)));
         ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 3201)));
         ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 100, 1, new SameThreadExecutorService())));
+    }
+
+    public virtual void TestSimpleOffHeapSize()
+    {
+        float[] vector = RandomVector(Random().NextInt(12, 500));
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new KnnFloatVectorField("f", vector, DOT_PRODUCT));
+            w.AddDocument(doc);
+            w.Commit();
+            using (IndexReader reader = DirectoryReader.Open(w))
+            {
+                LeafReader r = GetOnlyLeafReader(reader);
+                if (r is CodecReader codecReader)
+                {
+                    KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
+                    knnVectorsReader = knnVectorsReader.UnwrapReaderForField("f");
+                    var fieldInfo = r.GetFieldInfos().FieldInfo("f");
+                    var offHeap = knnVectorsReader.GetOffHeapByteSize(fieldInfo);
+                    AssertEquals(vector.Length * sizeof(float), (long)(offHeap["vec"]));
+                    AssertNotNull(offHeap["vex"]);
+                    AssertEquals(2, offHeap.Count);
+                }
+            }
+        }
+    }
+
+    protected override bool SupportsFloatVectorFallback()
+    {
+        return false;
     }
 }

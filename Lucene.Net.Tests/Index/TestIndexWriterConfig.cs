@@ -37,7 +37,6 @@ public class TestIndexWriterConfig : LuceneTestCase
     {
     }
 
-    [Test]
     public virtual void TestDefaults()
     {
         Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
@@ -94,7 +93,6 @@ public class TestIndexWriterConfig : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestSettersChaining()
     {
         // Ensures that every setter returns IndexWriterConfig to allow chaining.
@@ -126,7 +124,6 @@ public class TestIndexWriterConfig : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestReuse()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -141,7 +138,6 @@ public class TestIndexWriterConfig : LuceneTestCase
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestOverrideGetters()
     {
         // Test that IndexWriterConfig overrides all getters, so that javadocs
@@ -160,13 +156,12 @@ public class TestIndexWriterConfig : LuceneTestCase
         {
             if (m.GetName().StartsWith("get") && !Modifier.IsStatic(m.GetModifiers()))
             {
-                AssertEquals("method " + m.GetName() + " not overrided by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetDeclaringClass());
+                AssertEquals("method " + m.GetName() + " not overridden by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetDeclaringClass());
                 AssertTrue("method " + m.GetName() + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.GetName()));
             }
         }
     }
 
-    [Test]
     public virtual void TestConstants()
     {
         // Tests that the values of the constants does not change
@@ -178,7 +173,6 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(true, IndexWriterConfig.DEFAULT_USE_COMPOUND_FILE_SYSTEM);
     }
 
-    [Test]
     public virtual void TestToString()
     {
         string str = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).ToString();
@@ -206,7 +200,6 @@ public class TestIndexWriterConfig : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestInvalidValues()
     {
         Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
@@ -274,10 +267,10 @@ public class TestIndexWriterConfig : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMergePolicy(NewLogMergePolicy(true));
+        iwc.SetMergePolicy(NewLogMergePolicy());
         // Start false:
         iwc.SetUseCompoundFile(false);
-        iwc.GetMergePolicy().SetNoCFSRatio(0.0D);
+        iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // Change to true:
         w.GetConfig().SetUseCompoundFile(true);
@@ -293,9 +286,8 @@ public class TestIndexWriterConfig : LuceneTestCase
         w.Commit();
         // no compound files after merge
         AssertFalse("Expected Non-CFS after merge", w.NewestSegment().info.GetUseCompoundFile());
-        MergePolicy lmp = w.GetConfig().GetMergePolicy();
-        lmp.SetNoCFSRatio(1.0);
-        lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        w.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         w.AddDocument(doc);
         w.ForceMerge(1);
         w.Commit();

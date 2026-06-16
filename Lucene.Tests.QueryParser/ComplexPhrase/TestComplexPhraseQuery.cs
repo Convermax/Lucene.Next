@@ -7,6 +7,7 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Queryparser.ComplexPhrase;
-public class TestComplexPhraseQuery : LuceneTestCase
+public class TestComplexPhraseQuery : LuceneTestCaseJupiter
 {
     internal Lucene.Store.Directory rd;
     internal Analyzer analyzer;
@@ -48,6 +49,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
     private IndexReader reader;
     internal string defaultFieldName = "name";
     internal bool inOrder = true;
+    [Test]
     public virtual void TestComplexPhrases()
     {
         // Simple multi-term still works
@@ -83,6 +85,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
         CheckBadQuery("\"jo* \"smith\" \"");
     }
 
+    [Test]
     public virtual void TestSingleTermPhrase()
     {
         CheckMatches("\"joh*\"", "1,2,3,5");
@@ -93,6 +96,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
         CheckMatches("+\"j*hn\" +\"sm*h\"", "1,3");
     }
 
+    [Test]
     public virtual void TestSynonyms()
     {
         CheckMatches("\"dogs\"", "8");
@@ -109,6 +113,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
         CheckMatches("\"dog cigar*\"~2", "7", synonym);
     }
 
+    [Test]
     public virtual void TestUnOrderedProximitySearches()
     {
         inOrder = true;
@@ -163,6 +168,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
         AssertEquals(qString + " missing some matches ", 0, expecteds.Count);
     }
 
+    [Test]
     public virtual void TestFieldedQuery()
     {
         CheckMatches("name:\"john smith\"", "1");
@@ -176,6 +182,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
         CheckMatches("name:\"john smith\"~2 AND role:designer AND id:3", "3");
     }
 
+    [Test]
     public virtual void TestToStringContainsSlop()
     {
         ComplexPhraseQueryParser qp = new ComplexPhraseQueryParser("", analyzer);
@@ -190,6 +197,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
         AssertEquals("Don't show implicit slop of zero", q.ToString(), @string);
     }
 
+    [Test]
     public virtual void TestHashcodeEquals()
     {
         ComplexPhraseQueryParser qp = new ComplexPhraseQueryParser(defaultFieldName, analyzer);
@@ -213,6 +221,7 @@ public class TestComplexPhraseQuery : LuceneTestCase
         AssertTrue(!q2.Equals(q));
     }
 
+    [Test]
     public virtual void TestBoosts()
     {
         // top-level boosts should be preserved, interior boosts are ignored as they don't apply to
@@ -247,9 +256,8 @@ public class TestComplexPhraseQuery : LuceneTestCase
 
     public override void TearDown()
     {
-        reader.Dispose();
-        rd.Dispose();
         base.TearDown();
+        IOUtils.Dispose(reader, rd);
     }
 
     internal class DocData

@@ -1,0 +1,706 @@
+using Lucene.Codecs.Lucene104;
+using Lucene.Document;
+using Lucene.Index;
+using static Lucene.Search.BooleanClause;
+using Lucene.Store;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Search;
+public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
+{
+    // Use enough docs to span at least 4 skip blocks (default skip block size = 4096 docs).
+    private static readonly int DOC_COUNT = 4096 * 4;
+    private Lucene.Store.Directory dir;
+    private Lucene.Index.DirectoryReader reader;
+    private IndexSearcher searcher;
+    private long[] values;
+    public override void SetUp()
+    {
+        base.SetUp();
+        dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        iwc.SetCodec(new Lucene104Codec());
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        values = new long[DOC_COUNT];
+        for (int i = 0; i < DOC_COUNT; i++)
+        {
+            // deterministic: 0..99 repeating
+            values[i] = i % 100;
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NumericDocValuesField.IndexedField("age", values[i]));
+            doc.Add(SortedNumericDocValuesField.IndexedField("multi_age", values[i] - 1000));
+            doc.Add(SortedNumericDocValuesField.IndexedField("multi_age", values[i]));
+            doc.Add(NumericDocValuesField.IndexedField("score", (i * 7L) % 1000));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        reader = DirectoryReader.Open(w);
+        w.Dispose();
+        searcher = new IndexSearcher(reader);
+    }
+
+    public override void TearDown()
+    {
+        reader.Dispose();
+        dir.Dispose();
+        base.TearDown();
+    }
+
+    /// <summary>
+    /// Verifies that SortedNumericDocValuesRangeQuery wires a DocValuesRangeIterator two-phase when
+    /// the field has a skip index and is single-valued.
+    /// </summary>
+    public virtual void TestTwoPhaseIteratorIsWired()
+    {
+        LeafReaderContext ctx = reader.Leaves()[0];
+        // Use a range that won't be rewritten to MatchAll or MatchNone
+        Query q = SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40);
+        Weight weight = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        ScorerSupplier ss = weight.ScorerSupplier(ctx);
+        AssertNotNull("ScorerSupplier must not be null", ss);
+        AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
+        DocIdSetIterator iter = ((ConstantScoreScorerSupplier)(ss)).GetEnumerator(long.MaxValue);
+        TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iter);
+        AssertTrue("Range query on single-valued field with skip index must use a DocValuesRangeIterator," + " but got: " + (twoPhase == null ? iter.GetType() : twoPhase.GetType()).GetSimpleName(), twoPhase is DocValuesRangeIterator);
+    }
+
+    public virtual void TestMultiValuedTwoPhaseIteratorIsWired()
+    {
+        LeafReaderContext ctx = reader.Leaves()[0];
+        Query q = SortedNumericDocValuesField.NewSlowRangeQuery("multi_age", 20, 40);
+        Weight weight = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        ScorerSupplier ss = weight.ScorerSupplier(ctx);
+        AssertNotNull("ScorerSupplier must not be null", ss);
+        AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
+        DocIdSetIterator iter = ((ConstantScoreScorerSupplier)(ss)).GetEnumerator(long.MaxValue);
+        TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iter);
+        AssertTrue("Range query on multi-valued field with skip index must use a DocValuesRangeIterator," + " but got: " + (twoPhase == null ? iter.GetType() : twoPhase.GetType()).GetSimpleName(), twoPhase is DocValuesRangeIterator);
+        AssertEquals(searcher.Count(SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40)), searcher.Count(q));
+    }
+
+    public virtual void TestSingleFieldRangeCorrectness()
+    {
+        // Count expected matches by scanning values[] directly
+        int expected = 0;
+        foreach (long v in values)
+        {
+            if (v >= 20 && v <= 40)
+                expected++;
+        }
+
+        AssertTrue("Should have some matches with controlled data", expected > 0);
+        Query q = SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40);
+        AssertEquals("Single-field count must match linear scan", expected, searcher.Count(q));
+    }
+
+    public virtual void TestMultiFieldRangeCorrectness()
+    {
+        int expectedBoth = 0;
+        for (int i = 0; i < DOC_COUNT; i++)
+        {
+            long age = values[i];
+            long score = (i * 7L) % 1000;
+            if (age >= 20 && age <= 40 && score >= 100 && score <= 500)
+                expectedBoth++;
+        }
+
+        Query ageOnly = SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40);
+        Query scoreOnly = SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500);
+        Query both = new BooleanQuery.Builder().Add(ageOnly, Occur.FILTER).Add(scoreOnly, Occur.FILTER).Build();
+        AssertEquals("Multi-field count must match linear scan", expectedBoth, searcher.Count(both));
+        AssertTrue("Conjunction must be <= age-only count", searcher.Count(both) <= searcher.Count(ageOnly));
+        AssertTrue("Conjunction must be <= score-only count", searcher.Count(both) <= searcher.Count(scoreOnly));
+    }
+
+    public virtual void TestResultsAreRepeatable()
+    {
+        Query q = new BooleanQuery.Builder().Add(SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40), Occur.FILTER).Add(SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500), Occur.FILTER).Build();
+        int count1 = searcher.Count(q);
+        int count2 = searcher.Count(q);
+        AssertEquals("Results must be deterministic", count1, count2);
+    }
+
+    /// <summary>
+    /// Single-field range with a restrictive second clause exercises the single-field bitset path via
+    /// DenseConjunctionBulkScorer. Uses a second range query on a different field as the restrictive
+    /// clause — MatchAllDocsQuery is not used because BooleanQuery rewrites it away.
+    /// </summary>
+    public virtual void TestSingleFieldWithRestrictiveSecondClause()
+    {
+        // age in [20,40] AND score in [0,0]..score=0 only for docs where (i*7)%1000==0, i.e., i=0
+        // matches all
+        Query ageQ = SortedNumericDocValuesField.NewSlowRangeQuery("age", 0, 99);
+        // very restrictive
+        Query scoreQ = SortedNumericDocValuesField.NewSlowRangeQuery("score", 0, 0);
+        int expectedScore0 = 0;
+        for (int i = 0; i < DOC_COUNT; i++)
+        {
+            if ((i * 7L) % 1000 == 0)
+                expectedScore0++;
+        }
+
+        Query combined = new BooleanQuery.Builder().Add(ageQ, Occur.FILTER).Add(scoreQ, Occur.FILTER).Build();
+        AssertEquals("Should match only docs where score=0", expectedScore0, searcher.Count(combined));
+    }
+
+    public virtual void TestIntoBitSetAdvancesWhenUpToIsBlockBoundary()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        DocIdSetIterator approximation = iter.Approximation();
+        AssertEquals(0, approximation.NextDoc());
+        FixedBitSet bitSet = new FixedBitSet(2048);
+        iter.IntoBitSet(128, bitSet, 0);
+        AssertEquals("All docs in the YES block must match", 128, bitSet.Cardinality());
+        AssertTrue("approximation must skip the NO block that starts at the block boundary, but was " + approximation.DocID(), approximation.DocID() >= 512);
+        // Continue filling the bitset in a second window, as DenseConjunctionBulkScorer does.
+        iter.IntoBitSet(2048, bitSet, 0);
+        FixedBitSet expected = new FixedBitSet(2048);
+        values = DocValues(queryMin, queryMax);
+        for (int d = values.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS && d < 2048; d = values.NextDoc())
+        {
+            if (values.LongValue() >= queryMin && values.LongValue() <= queryMax)
+            {
+                expected.Set(d);
+            }
+        }
+
+        FixedBitSet diff = expected.Clone();
+        diff.AndNot(bitSet);
+        AssertEquals("Second intoBitSet window must not miss matching docs", 0, diff.Cardinality());
+    }
+
+    /// <summary>
+    /// Directly tests intoBitSet() against a linear scan reference.
+    /// </summary>
+    public virtual void TestIntoBitSetMatchesLinearScan()
+    {
+        DoTestIntoBitSetMatchesLinearScan(reader);
+    }
+
+    /// <summary>
+    /// Large-scale version — 100 skip blocks
+    /// </summary>
+    [Nightly]
+    public virtual void TestIntoBitSetMatchesLinearScanHuge()
+    {
+        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        {
+            BuildIndex(hugeDir, 4096 * 100);
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            {
+                DoTestIntoBitSetMatchesLinearScan(r);
+            }
+        }
+    }
+
+    private void DoTestIntoBitSetMatchesLinearScan(Lucene.Index.DirectoryReader r)
+    {
+        LeafReaderContext ctx = r.Leaves()[0];
+        int maxDoc = ctx.Reader().MaxDoc();
+        // 4096
+        int windowSize = DenseConjunctionBulkScorer.WINDOW_SIZE;
+        FixedBitSet expected = new FixedBitSet(windowSize);
+        NumericDocValues refValues = ctx.Reader().GetNumericDocValues("age");
+        for (int d = 0; d < Math.Min(maxDoc, windowSize); d++)
+        {
+            if (refValues.AdvanceExact(d) && refValues.LongValue() >= 20 && refValues.LongValue() <= 40)
+            {
+                expected.Set(d);
+            }
+        }
+
+        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        AssertNotNull("Field must have a skip index", skipper);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 20, 40);
+        iter.Approximation().NextDoc();
+        FixedBitSet actual = new FixedBitSet(windowSize);
+        iter.IntoBitSet(Math.Min(maxDoc, windowSize), actual, 0);
+        AssertEquals("intoBitSet must set exactly the same bits as linear scan", expected.Cardinality(), actual.Cardinality());
+        FixedBitSet diff = expected.Clone();
+        diff.Xor(actual);
+        AssertEquals("No bits should differ", 0, diff.Cardinality());
+    }
+
+    /// <summary>
+    /// Tests YES block path — range covers all values, all docs match.
+    /// </summary>
+    public virtual void TestIntoBitSetAllMatchRange()
+    {
+        DoTestIntoBitSetAllMatchRange(reader);
+    }
+
+    [Nightly]
+    public virtual void TestIntoBitSetAllMatchRangeHuge()
+    {
+        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        {
+            BuildIndex(hugeDir, 4096 * 100);
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            {
+                DoTestIntoBitSetAllMatchRange(r);
+            }
+        }
+    }
+
+    private void DoTestIntoBitSetAllMatchRange(Lucene.Index.DirectoryReader r)
+    {
+        LeafReaderContext ctx = r.Leaves()[0];
+        int maxDoc = ctx.Reader().MaxDoc();
+        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        AssertNotNull(skipper);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 0, 99);
+        iter.Approximation().NextDoc();
+        FixedBitSet bitSet = new FixedBitSet(maxDoc);
+        iter.IntoBitSet(maxDoc, bitSet, 0);
+        AssertEquals("All docs should match range [0,99]", maxDoc, bitSet.Cardinality());
+    }
+
+    /// <summary>
+    /// Tests NO block path — range matches nothing.
+    /// </summary>
+    public virtual void TestIntoBitSetNoMatchRange()
+    {
+        DoTestIntoBitSetNoMatchRange(reader);
+    }
+
+    [Nightly]
+    public virtual void TestIntoBitSetNoMatchRangeHuge()
+    {
+        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        {
+            BuildIndex(hugeDir, 4096 * 100);
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            {
+                DoTestIntoBitSetNoMatchRange(r);
+            }
+        }
+    }
+
+    private void DoTestIntoBitSetNoMatchRange(Lucene.Index.DirectoryReader r)
+    {
+        LeafReaderContext ctx = r.Leaves()[0];
+        int maxDoc = ctx.Reader().MaxDoc();
+        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        AssertNotNull(skipper);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 200, 300);
+        iter.Approximation().NextDoc();
+        FixedBitSet bitSet = new FixedBitSet(maxDoc);
+        iter.IntoBitSet(maxDoc, bitSet, 0);
+        AssertEquals("No docs should match out-of-range query", 0, bitSet.Cardinality());
+    }
+
+    /// <summary>
+    /// Tests YES_IF_PRESENT block path — sparse field, only even docs have a value.
+    /// </summary>
+    public virtual void TestIntoBitSetSparseField()
+    {
+        DoTestIntoBitSetSparseField(1000);
+    }
+
+    [Nightly]
+    public virtual void TestIntoBitSetSparseFieldHuge()
+    {
+        DoTestIntoBitSetSparseField(4096 * 20);
+    }
+
+    private void DoTestIntoBitSetSparseField(int numDocs)
+    {
+        using (Lucene.Store.Directory sparseDir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(sparseDir, iwc);
+            IList<int> expectedDocs = new List();
+            for (int i = 0; i < numDocs; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                if (i % 2 == 0)
+                {
+                    // All values within [20, 40] so blocks are YES_IF_PRESENT (not MAYBE)
+                    long val = 20 + (i % 21);
+                    doc.Add(NumericDocValuesField.IndexedField("sparse", val));
+                    expectedDocs.Add(i);
+                }
+
+                w.AddDocument(doc);
+            }
+
+            w.ForceMerge(1);
+            using (Lucene.Index.DirectoryReader sparseReader = DirectoryReader.Open(w))
+            {
+                w.Dispose();
+                LeafReaderContext ctx = sparseReader.Leaves()[0];
+                DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("sparse");
+                NumericDocValues dv = ctx.Reader().GetNumericDocValues("sparse");
+                if (skipper == null)
+                    return;
+                DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 20, 40);
+                iter.Approximation().NextDoc();
+                FixedBitSet bitSet = new FixedBitSet(numDocs);
+                iter.IntoBitSet(numDocs, bitSet, 0);
+                AssertEquals("Sparse field intoBitSet must match expected count", expectedDocs.Count, bitSet.Cardinality());
+                for (int i = 1; i < numDocs; i += 2)
+                {
+                    AssertFalse("Odd doc " + i + " has no value and must not be set", bitSet[i]);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tests nextDoc() and advance() return the same docs as a linear scan.
+    /// </summary>
+    public virtual void TestIterationCorrectness()
+    {
+        DoTestIterationCorrectness(reader);
+    }
+
+    [Nightly]
+    public virtual void TestIterationCorrectnessHuge()
+    {
+        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        {
+            BuildIndex(hugeDir, 4096 * 100);
+            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            {
+                DoTestIterationCorrectness(r);
+            }
+        }
+    }
+
+    private void DoTestIterationCorrectness(Lucene.Index.DirectoryReader r)
+    {
+        LeafReaderContext ctx = r.Leaves()[0];
+        IList<int> expected = new List();
+        NumericDocValues refValues = ctx.Reader().GetNumericDocValues("age");
+        for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
+        {
+            if (refValues.AdvanceExact(d) && refValues.LongValue() >= 20 && refValues.LongValue() <= 40)
+            {
+                expected.Add(d);
+            }
+        }
+
+        AssertTrue("Test requires some matching docs", expected.Count > 0);
+        // Test 1: nextDoc() returns all matching docs in order
+        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        AssertNotNull(skipper);
+        DocIdSetIterator iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
+        IList<int> actual = new List();
+        for (int d = iter.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = iter.NextDoc())
+        {
+            actual.Add(d);
+        }
+
+        AssertEquals("nextDoc() must return same docs as expected", expected, actual);
+        // Test 2: advance() forward through the iterator with random skips.
+        // Uses a single iterator instance and advances forward multiple times,
+        // verifying each advance lands on the correct next matching doc.
+        skipper = ctx.Reader().GetDocValuesSkipper("age");
+        dv = ctx.Reader().GetNumericDocValues("age");
+        iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
+        Random rng = Random();
+        int idx = 0;
+        while (idx < expected.Count)
+        {
+            int target = expected[idx];
+            int doc = iter.Advance(target);
+            AssertEquals("advance(" + target + ") must return the target", target, doc);
+            // Skip forward by a random amount (1-5 matching docs)
+            idx += rng.NextInt(5) + 1;
+        }
+
+        // Test 3: advance() to a non-matching doc lands on the next match.
+        // Picks random targets between consecutive matches and verifies
+        // advance returns the next matching doc after the target.
+        skipper = ctx.Reader().GetDocValuesSkipper("age");
+        dv = ctx.Reader().GetNumericDocValues("age");
+        iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
+        int prevDoc = -1;
+        for (int i = 0; i < expected.Count && i < 20; i++)
+        {
+            int matchDoc = expected[i];
+            if (matchDoc > prevDoc + 1)
+            {
+                // Target a gap between previous position and this match
+                int target = prevDoc + 1 + rng.NextInt(matchDoc - prevDoc - 1);
+                int doc = iter.Advance(target);
+                AssertEquals("advance(" + target + ") must skip to next match at " + matchDoc, matchDoc, doc);
+                prevDoc = doc;
+            }
+            else
+            {
+                prevDoc = matchDoc;
+            }
+        }
+
+        // Test 4: advance() past all docs returns NO_MORE_DOCS
+        skipper = ctx.Reader().GetDocValuesSkipper("age");
+        dv = ctx.Reader().GetNumericDocValues("age");
+        iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
+        int doc = iter.Advance(ctx.Reader().MaxDoc());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, doc);
+    }
+
+    /// <summary>
+    /// Helper: builds an index with {@code numDocs} docs, values = i % 100.
+    /// </summary>
+    private void BuildIndex(Lucene.Store.Directory dir, int numDocs)
+    {
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        {
+            for (int i = 0; i < numDocs; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(NumericDocValuesField.IndexedField("age", i % 100));
+                w.AddDocument(doc);
+            }
+
+            w.ForceMerge(1);
+        }
+    }
+
+    /// <summary>
+    /// Tests the DocValuesRangeIterator iteration and intoBitSet paths using the fake NumericDocValues
+    /// and DocValuesSkipper from BaseDocValuesSkipperTests, which exercises all block types (YES, NO,
+    /// MAYBE, YES_IF_PRESENT) across both dense and sparse regions.
+    /// </summary>
+    public virtual void TestAllBlockTypesWithFakeSkipper()
+    {
+        long queryMin = 10;
+        long queryMax = 20;
+        // Collect expected matching docs by brute-force scan (up to 2048, the skipper's range)
+        IList<int> expected = new List();
+        NumericDocValues refValues = DocValues(queryMin, queryMax);
+        for (int d = refValues.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS && d < 2048; d = refValues.NextDoc())
+        {
+            long v = refValues.LongValue();
+            if (v >= queryMin && v <= queryMax)
+            {
+                expected.Add(d);
+            }
+        }
+
+        AssertTrue("Should have matching docs", expected.Count > 0);
+        // Test nextDoc() through all block types
+        NumericDocValues values = DocValues(queryMin, queryMax);
+        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocIdSetIterator iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax));
+        IList<int> actual = new List();
+        for (int d = iter.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = iter.NextDoc())
+        {
+            actual.Add(d);
+        }
+
+        AssertEquals("Must return same docs across all block types", expected, actual);
+        // Test advance() across block types:
+        // - advance into YES block (docs 0-127)
+        // - advance into NO block, should skip to MAYBE (docs 512+)
+        // - advance into MAYBE block
+        // - advance into YES_IF_PRESENT block (docs 1024+, sparse)
+        // - advance past end
+        values = DocValues(queryMin, queryMax);
+        skipper = DocValuesSkipper(queryMin, queryMax, true);
+        iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax));
+        // advance into YES block — should land exactly on target
+        AssertEquals(50, iter.Advance(50));
+        // advance within same YES block
+        AssertEquals(100, iter.Advance(100));
+        // advance into NO block (128-511) — should skip to first MAYBE match (doc 514)
+        int doc = iter.Advance(200);
+        AssertTrue("advance(200) should skip NO blocks, got " + doc, doc >= 512);
+        AssertTrue("advance(200) result must be in expected", expected.Contains(doc));
+        // advance into sparse region (YES_IF_PRESENT, docs 1024+)
+        doc = iter.Advance(1024);
+        AssertTrue("advance(1024) should find a doc >= 1024, got " + doc, doc >= 1024);
+        AssertTrue("advance(1024) result must be in expected", expected.Contains(doc));
+        // advance past all docs
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iter.Advance(2048));
+        // Test intoBitSet() across all block types
+        values = DocValues(queryMin, queryMax);
+        skipper = DocValuesSkipper(queryMin, queryMax, true);
+        DocValuesRangeIterator rangeIter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
+        int firstDoc = rangeIter.Approximation().NextDoc();
+        FixedBitSet bitSet = new FixedBitSet(2048);
+        rangeIter.IntoBitSet(2048, bitSet, 0);
+        // All expected docs after firstDoc should be set
+        foreach (int expectedDoc in expected)
+        {
+            if (expectedDoc > firstDoc)
+            {
+                AssertTrue("Doc " + expectedDoc + " should be set in bitset", bitSet[expectedDoc]);
+            }
+        }
+
+        // No unexpected docs should be set
+        for (int d = bitSet.NextSetBit(0); d != DocIdSetIterator.NO_MORE_DOCS; d = d + 1 < bitSet.Length() ? bitSet.NextSetBit(d + 1) : DocIdSetIterator.NO_MORE_DOCS)
+        {
+            AssertTrue("Doc " + d + " set in bitset but not in expected", expected.Contains(d));
+        }
+    }
+
+    /// <summary>
+    /// Tests that rangeIntoBitSet (SIMD/fast path) produces the exact same results as per-doc
+    /// evaluation (slow path) across random data with various densities and range selectivities.
+    /// </summary>
+    public virtual void TestRangeIntoBitSetMatchesPerDocEvaluation()
+    {
+        Random rng = Random();
+        for (int iter = 0; iter < 10; iter++)
+        {
+            int numDocs = rng.NextInt(4096, 4096 * 5);
+            long maxValue = rng.NextInt(100, 10000);
+            // Random range selectivity
+            long rangeMin = rng.NextLong(0, maxValue / 2);
+            long rangeMax = rangeMin + rng.NextLong(1, maxValue / 2);
+            using (Lucene.Store.Directory dir = NewDirectory())
+            {
+                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                {
+                    for (int i = 0; i < numDocs; i++)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(NumericDocValuesField.IndexedField("val", rng.NextLong(0, maxValue)));
+                        w.AddDocument(doc);
+                    }
+
+                    w.ForceMerge(1);
+                }
+
+                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                {
+                    LeafReaderContext ctx = reader.Leaves()[0];
+                    // Slow path: per-doc evaluation
+                    FixedBitSet expected = new FixedBitSet(numDocs);
+                    NumericDocValues slowDv = ctx.Reader().GetNumericDocValues("val");
+                    for (int d = 0; d < numDocs; d++)
+                    {
+                        if (slowDv.AdvanceExact(d))
+                        {
+                            long v = slowDv.LongValue();
+                            if (v >= rangeMin && v <= rangeMax)
+                            {
+                                expected.Set(d);
+                            }
+                        }
+                    }
+
+                    // Fast path: rangeIntoBitSet
+                    FixedBitSet actual = new FixedBitSet(numDocs);
+                    NumericDocValues fastDv = ctx.Reader().GetNumericDocValues("val");
+                    fastDv.RangeIntoBitSet(0, numDocs, rangeMin, rangeMax, actual, 0);
+                    AssertEquals("rangeIntoBitSet must match per-doc evaluation (numDocs=" + numDocs + ", range=[" + rangeMin + "," + rangeMax + "])", expected, actual);
+                }
+            }
+        }
+    }
+
+    public virtual void TestSortedNumericRangeIntoBitSetDenseFixedCardinality()
+    {
+        DoTestSortedNumericRangeIntoBitSet(true, true);
+    }
+
+    public virtual void TestSortedNumericRangeIntoBitSetDenseVariableCardinality()
+    {
+        DoTestSortedNumericRangeIntoBitSet(true, false);
+    }
+
+    public virtual void TestSortedNumericRangeIntoBitSetSparseFixedCardinality()
+    {
+        DoTestSortedNumericRangeIntoBitSet(false, true);
+    }
+
+    public virtual void TestSortedNumericRangeIntoBitSetSparseVariableCardinality()
+    {
+        DoTestSortedNumericRangeIntoBitSet(false, false);
+    }
+
+    private void DoTestSortedNumericRangeIntoBitSet(bool dense, bool fixedCardinality)
+    {
+        int numDocs = 4096 * 2;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            {
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (dense || docID % 3 != 0)
+                    {
+                        int valueCount = fixedCardinality ? 4 : 1 + (docID & 3);
+                        long firstValue = (docID * 13L) % 100;
+                        for (int i = 0; i < valueCount; i++)
+                        {
+                            doc.Add(SortedNumericDocValuesField.IndexedField("sn", firstValue + i * 3L));
+                        }
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            {
+                LeafReaderContext ctx = reader.Leaves()[0];
+                FixedBitSet expected = new FixedBitSet(numDocs);
+                var expectedValues = ctx.Reader().GetSortedNumericDocValues("sn");
+                for (int docID = 0; docID < numDocs; docID++)
+                {
+                    if (expectedValues.AdvanceExact(docID))
+                    {
+                        for (int i = 0, count = expectedValues.DocValueCount(); i < count; i++)
+                        {
+                            long value = expectedValues.NextValue();
+                            if (value >= 20)
+                            {
+                                if (value <= 40)
+                                {
+                                    expected.Set(docID);
+                                }
+
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                FixedBitSet actual = new FixedBitSet(numDocs);
+                ctx.Reader().GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, 20, 40, actual, 0);
+                AssertEquals(expected, actual);
+            }
+        }
+    }
+}

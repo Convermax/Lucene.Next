@@ -92,13 +92,13 @@ public class Accountables
     /// </summary>
     public static Collection<Accountable> NamedAccountables(string prefix, Dictionary<object, Accountable> @in)
     {
-        IList<Accountable> resources = new List();
+        IList<Accountable> resources = new List(@in.Count);
         foreach (KeyValuePair<object, Accountable> kv in @in.EntrySet())
         {
             resources.Add(NamedAccountable(prefix + " '" + kv.GetKey() + "'", kv.GetValue()));
         }
 
-        resources.Sort(((o1, o2) => o1.ToString().CompareTo(o2.ToString())));
+        resources.Sort(Comparator.Comparing(@object.ToString()));
         return Collections.UnmodifiableList(resources);
     }
 

@@ -41,12 +41,12 @@ public class MultiSimilarity : Similarity
         return sims[0].ComputeNorm(state);
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Lucene.Search.Similarities.Similarity.SimScorer[] subScorers = new Lucene.Search.Similarities.Similarity.SimScorer[sims.Length];
         for (int i = 0; i < subScorers.Length; i++)
         {
-            subScorers[i] = sims[i].Scorer(boost, collectionStats, termStats);
+            subScorers[i] = sims[i].Scorer(boost, fieldStats, termStats);
         }
 
         return new MultiSimScorer(subScorers);

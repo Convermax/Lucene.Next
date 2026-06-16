@@ -34,8 +34,9 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase
     {
         Lucene.Store.Directory bbDir = new ByteBuffersDirectory();
         using (LineFileDocs docs = new LineFileDocs(Random()))
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(bbDir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(bbDir, new Lucene.Index.IndexWriterConfig().SetUseCompoundFile(false).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec())))
         {
+            w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             int numDocs = AtLeast(10000);
             for (int d = 0; d < numDocs; ++d)
             {
@@ -88,10 +89,10 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase
             }
         }
 
-        AssertTrue(nonNullIOSuppliers > 0);
+        AssertThat(nonNullIOSuppliers, GreaterThan(0));
         long newCount = dir.Count();
-        AssertTrue(newCount - prevCount > 0);
-        AssertTrue(newCount - prevCount < nonNullIOSuppliers);
+        AssertThat(newCount, GreaterThan(prevCount));
+        AssertThat(newCount, LessThan(prevCount + nonNullIOSuppliers));
     }
 
     /// <summary>
@@ -115,7 +116,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase
         }
 
         long newCount = dir.Count();
-        AssertTrue(newCount - prevCount > 0);
-        AssertTrue(newCount - prevCount < docs.Length);
+        AssertThat(newCount, GreaterThan(prevCount));
+        AssertThat(newCount, LessThan(prevCount + docs.Length));
     }
 }

@@ -1,5 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
+using Lucene.Codecs;
 using Lucene.Document;
 using static Lucene.Document.Field;
 using Lucene.Index;
@@ -393,7 +394,7 @@ public class TestPhraseQuery : LuceneTestCase
         QueryUtils.Check(Random(), query, searcher);
         // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
         // assertTrue("ordered scores higher in palindrome",score1+SCORE_COMP_THRESH<score2);
-        // search reveresed in palyndrome, find it twice
+        // search reversed in palyndrome, find it twice
         query = new PhraseQuery(2, "palindrome", "three", "two"); // must be at least two for both ordered and reversed to match
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
@@ -444,7 +445,7 @@ public class TestPhraseQuery : LuceneTestCase
         QueryUtils.Check(Random(), query, searcher);
         // commented out for sloppy-phrase efficiency (issue 736) - see SloppyPhraseScorer.phraseFreq().
         // assertTrue("ordered scores higher in palindrome",score1+SCORE_COMP_THRESH<score2);
-        // search reveresed in palyndrome, find it twice
+        // search reversed in palyndrome, find it twice
         // must be at least four for both ordered and reversed to match
         query = new PhraseQuery(4, "palindrome", "three", "two", "one");
         hits = searcher.Search(query, 1000).scoreDocs;
@@ -648,7 +649,23 @@ public class TestPhraseQuery : LuceneTestCase
         }));
     }
 
-    internal static string[] DOCS = new string[]
+    public virtual void TestPhraseQueryMaxTerms()
+    {
+        PhraseQuery.Builder builder = new PhraseQuery.Builder();
+        int termThreshold = 5;
+        builder.SetMaxTerms(termThreshold);
+        for (int i = 0; i < termThreshold; i++)
+        {
+            builder.Add(new Term("field", "one" + i), i);
+        }
+
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            builder.Add(new Term("field", "three"), termThreshold);
+        }));
+    }
+
+    private static readonly string[] DOCS = new string[]
     {
         "a b c d e f g h",
         "b c b",
@@ -662,7 +679,7 @@ public class TestPhraseQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         string[] docs = ArrayUtil.CopyArray(DOCS);
-        Collections.Shuffle(Arrays.AsList(docs), Random());
+        Collections.Shuffle(DummyArrays.AsList(docs), Random());
         foreach (string value in DOCS)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -726,8 +743,19 @@ public class TestPhraseQuery : LuceneTestCase
         for (int i = 0; i < impacts.Length; ++i)
         {
             AssertEquals(docIdUpTo[i], actual.GetDocIdUpTo(i));
-            AssertEquals(Arrays.AsList(impacts[i]), actual.GetImpacts(i));
+            AssertEquals(DummyArrays.AsList(impacts[i]), CopyOf(actual.GetImpacts(i)));
         }
+    }
+
+    private static IList<Lucene.Index.Impact> CopyOf(FreqAndNormBuffer buffer)
+    {
+        IList<Lucene.Index.Impact> copy = new List();
+        for (int i = 0; i < buffer.size; ++i)
+        {
+            copy.Add(new Lucene.Index.Impact(buffer.freqs[i], buffer.norms[i]));
+        }
+
+        return copy;
     }
 
     private class DummyImpactsEnum : ImpactsEnum
@@ -768,9 +796,11 @@ public class TestPhraseQuery : LuceneTestCase
                 return this.pclass.docIdUpTo[level];
             }
 
-            public override IList<Lucene.Index.Impact> GetImpacts(int level)
+            public override FreqAndNormBuffer GetImpacts(int level)
             {
-                return DummyArrays.AsList(this.pclass.impacts[level]);
+                FreqAndNormBuffer buffer = new FreqAndNormBuffer();
+                DummyArrays.Stream(this.pclass.impacts[level]).ForEach(((impact) => buffer.Add(impact.freq, impact.norm)));
+                return buffer;
             }
 
             private readonly DummyImpactsEnum pclass;
@@ -835,7 +865,7 @@ public class TestPhraseQuery : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             int numTerms = Random().NextInt(1 << Random().NextInt(5));
-            string text = IntStream.Range(0, numTerms).MapToObj(((index) => Random().NextBoolean() ? "a" : Random().NextBoolean() ? "b" : "c")).Collect(Collectors.Joining(" "));
+            string text = IntStream.Range(0, numTerms).MapToObj(((_) => Random().NextBoolean() ? "a" : Random().NextBoolean() ? "b" : "c")).Collect(Collectors.Joining(" "));
             doc.Add(new TextField("foo", text, Store.NO));
             w.AddDocument(doc);
         }

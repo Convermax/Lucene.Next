@@ -51,23 +51,23 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
             AssertTrue(DoubleUlpEquals(value, Math.NextDown(Math.NextDown(value)), 2));
         }
 
-        AssertTrue(DoubleUlpEquals(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, 1));
-        AssertTrue(DoubleUlpEquals(Double.MaxValue, Double.POSITIVE_INFINITY, 1));
-        AssertTrue(DoubleUlpEquals(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, 1));
-        AssertTrue(DoubleUlpEquals(-Double.MaxValue, Double.NEGATIVE_INFINITY, 1));
-        AssertFalse(DoubleUlpEquals(Double.NaN, Double.NaN, 1));
-        AssertFalse(DoubleUlpEquals(Double.NaN, Double.NaN, 0));
-        AssertFalse(DoubleUlpEquals(Double.NaN, 0, 0));
-        AssertFalse(DoubleUlpEquals(0, Double.NaN, 0));
-        AssertFalse(DoubleUlpEquals(Double.NaN, Double.POSITIVE_INFINITY, 0));
-        AssertFalse(DoubleUlpEquals(Double.NaN, Double.NEGATIVE_INFINITY, 0));
+        AssertTrue(DoubleUlpEquals(double.PositiveInfinity, double.PositiveInfinity, 1));
+        AssertTrue(DoubleUlpEquals(double.MaxValue, double.PositiveInfinity, 1));
+        AssertTrue(DoubleUlpEquals(double.NegativeInfinity, double.NegativeInfinity, 1));
+        AssertTrue(DoubleUlpEquals(-double.MaxValue, double.NegativeInfinity, 1));
+        AssertFalse(DoubleUlpEquals(double.NaN, double.NaN, 1));
+        AssertFalse(DoubleUlpEquals(double.NaN, double.NaN, 0));
+        AssertFalse(DoubleUlpEquals(double.NaN, 0, 0));
+        AssertFalse(DoubleUlpEquals(0, double.NaN, 0));
+        AssertFalse(DoubleUlpEquals(double.NaN, double.PositiveInfinity, 0));
+        AssertFalse(DoubleUlpEquals(double.NaN, double.NegativeInfinity, 0));
         // Create a NaN representation 1 ulp above infinity.
         // This hits not equal coverage for binary representations within the ulp but using NaN.
-        double nan = BitConverter.Int64BitsToDouble(BitConverter.DoubleToRawInt64Bits(Double.POSITIVE_INFINITY) + 1);
-        AssertFalse(DoubleUlpEquals(nan, Double.POSITIVE_INFINITY, 1));
-        AssertFalse(DoubleUlpEquals(Double.POSITIVE_INFINITY, nan, 1));
-        AssertFalse(DoubleUlpEquals(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, int.MaxValue));
-        AssertFalse(DoubleUlpEquals(0, Double.MaxValue, int.MaxValue));
+        double nan = BitConverter.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(double.PositiveInfinity) + 1);
+        AssertFalse(DoubleUlpEquals(nan, double.PositiveInfinity, 1));
+        AssertFalse(DoubleUlpEquals(double.PositiveInfinity, nan, 1));
+        AssertFalse(DoubleUlpEquals(double.NegativeInfinity, double.PositiveInfinity, int.MaxValue));
+        AssertFalse(DoubleUlpEquals(0, double.MaxValue, int.MaxValue));
         // Here: f == 5.304989477E-315;
         // it is used to test the maximum ULP distance between two opposite sign numbers.
         double f = BitConverter.Int64BitsToDouble(1L << 30);
@@ -132,7 +132,7 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         // Maximum distance between same sign finite numbers is not possible as the upper
         // limit is NaN. Check that it is not equal to anything.
         float f2 = Float.IntBitsToFloat(int.MaxValue);
-        AssertEquals(Double.NaN, f2, 0);
+        AssertEquals(double.NaN, f2, 0);
         AssertFalse(FloatUlpEquals(f2, float.MaxValue, (short)(32767)));
         AssertFalse(FloatUlpEquals(f2, 0, (short)(32767)));
     }

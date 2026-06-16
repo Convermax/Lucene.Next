@@ -20,9 +20,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public sealed class ImpactsDISI : DocIdSetIterator
+public sealed class ImpactsDISI : FilterDocIdSetIterator
 {
-    private readonly DocIdSetIterator @in;
     private readonly MaxScoreCache maxScoreCache;
     private float minCompetitiveScore = 0;
     private int upTo = DocIdSetIterator.NO_MORE_DOCS;
@@ -32,9 +31,8 @@ public sealed class ImpactsDISI : DocIdSetIterator
     /// </summary>
     /// <param name = "in">the iterator, typically an ImpactsEnum</param>
     /// <param name = "maxScoreCache">the cache of maximum scores, typically computed from the same ImpactsEnum</param>
-    public ImpactsDISI(DocIdSetIterator @in, MaxScoreCache maxScoreCache)
+    public ImpactsDISI(DocIdSetIterator @in, MaxScoreCache maxScoreCache) : base(@in)
     {
-        this.@in = @in;
         this.maxScoreCache = maxScoreCache;
     }
 
@@ -109,6 +107,19 @@ public sealed class ImpactsDISI : DocIdSetIterator
         }
     }
 
+    /// <summary>
+    /// If current doc is not competitive, move to a competitive one.
+    /// </summary>
+    internal void EnsureCompetitive()
+    {
+        int doc = DocID();
+        int advanceTarget = AdvanceTarget(doc);
+        if (advanceTarget != doc)
+        {
+            @in.Advance(advanceTarget);
+        }
+    }
+
     public override int Advance(int target)
     {
         return @in.Advance(AdvanceTarget(target));
@@ -116,16 +127,12 @@ public sealed class ImpactsDISI : DocIdSetIterator
 
     public override int NextDoc()
     {
+        DocIdSetIterator @in = this.@in;
+        if (@in.DocID() < upTo)
+        {
+            return @in.NextDoc();
+        }
+
         return Advance(@in.DocID() + 1);
-    }
-
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
-
-    public override long Cost()
-    {
-        return @in.Cost();
     }
 }

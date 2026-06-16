@@ -62,7 +62,7 @@ public class TestFilterCodecReader : LuceneTestCase
                 Method subClassMethod = subClass.GetDeclaredMethod(superClassMethod.GetName(), superClassMethod.GetParameterTypes());
                 AssertEquals("getReturnType() difference", superClassMethod.GetReturnType(), subClassMethod.GetReturnType());
             }
-            catch (NoSuchMethodException e)
+            catch (NoSuchMethodException _)
             {
                 Fail(subClass + " needs to override '" + superClassMethod + "'");
             }

@@ -27,6 +27,6 @@ public class MatchAllDocsQueryBuilder : QueryBuilder
 {
     public virtual Query GetQuery(Element e)
     {
-        return new MatchAllDocsQuery();
+        return MatchAllDocsQuery.INSTANCE;
     }
 }

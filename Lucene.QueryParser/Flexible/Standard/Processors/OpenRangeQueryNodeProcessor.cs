@@ -36,9 +36,8 @@ public class OpenRangeQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is TermRangeQueryNode)
+        if (node is TermRangeQueryNode rangeNode)
         {
-            TermRangeQueryNode rangeNode = (TermRangeQueryNode)(node);
             FieldQueryNode lowerNode = rangeNode.GetLowerBound();
             FieldQueryNode upperNode = rangeNode.GetUpperBound();
             CharSequence lowerText = lowerNode.GetText();

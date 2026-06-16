@@ -253,7 +253,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.Dispose();
         writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         writer.ForceMerge(1);
-        // Open a reader before closing (commiting) the writer:
+        // Open a reader before closing (committing) the writer:
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         // Reader should see index as multi-seg at this
         // point:
@@ -292,6 +292,8 @@ public class TestIndexWriterCommit : LuceneTestCase
     // LUCENE-2095: make sure with multiple threads commit
     // doesn't return until all changes are in fact in the
     // index
+    // TODO: incredibly slow (can we just use 2 threads?)
+    [Nightly]
     public virtual void TestCommitThreadSafety()
     {
         int NUM_THREADS = 5;

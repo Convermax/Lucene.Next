@@ -231,7 +231,7 @@ public class SimpleWKTShapeParser
             lines.Add(ParseLine(stream));
         }
 
-        return lines.ToArray(new Line[0]);
+        return lines.ToArray<Line[]>();
     }
 
     /// <summary>
@@ -267,7 +267,7 @@ public class SimpleWKTShapeParser
 
         if (holes.IsEmpty() == false)
         {
-            return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray(), holes.ToArray(new Polygon[0]));
+            return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray(), holes.ToArray<Polygon[]>());
         }
 
         return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray());
@@ -291,7 +291,7 @@ public class SimpleWKTShapeParser
             polygons.Add(ParsePolygon(stream));
         }
 
-        return polygons.ToArray(new Polygon[0]);
+        return polygons.ToArray<Polygon[]>();
     }
 
     /// <summary>
@@ -332,7 +332,7 @@ public class SimpleWKTShapeParser
             geometries.Add(ParseGeometry(stream, null));
         }
 
-        return geometries.ToArray(new object[0]);
+        return geometries.ToArray<Object[]>();
     }
 
     /// <summary>
@@ -365,7 +365,7 @@ public class SimpleWKTShapeParser
         {
             if (stream.sval.EqualsIgnoreCase(NAN))
             {
-                return Double.NaN;
+                return double.NaN;
             }
             else
             {
@@ -373,7 +373,7 @@ public class SimpleWKTShapeParser
                 {
                     return Double.ParseDouble(stream.sval);
                 }
-                catch (NumberFormatException e)
+                catch (NumberFormatException _)
                 {
                     throw new ParseException("invalid number found: " + stream.sval, stream.Lineno());
                 }

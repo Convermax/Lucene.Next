@@ -877,8 +877,13 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             // Distance
             float centerX = NextX();
             float centerY = NextY();
-            // So the query can cover at most 50% of the cartesian space:
-            float radius = Random().NextFloat() * float.MaxValue / 2;
+            float radius = 0F;
+            while (radius == 0F)
+            {
+                // So the query can cover at most 50% of the cartesian space:
+                radius = Random().NextFloat() * float.MaxValue / 2;
+            }
+
             if (VERBOSE)
             {
                 DecimalFormat df = new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(Locale.ENGLISH));
@@ -915,12 +920,13 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
                 if (hits[docID] != expected)
                 {
+                    float finalRadius = radius;
                     Action<StringBuilder> explain = ((b) =>
                     {
                         if (Double.IsNaN(xs[id]) == false)
                         {
                             double distance = CartesianDistance(centerX, centerY, xs[id], ys[id]);
-                            b.Append("  centerX=").Append(centerX).Append(" centerY=").Append(centerY).Append(" distance=").Append(distance).Append(" vs radius=").Append(radius);
+                            b.Append("  centerX=").Append(centerX).Append(" centerY=").Append(centerY).Append(" distance=").Append(distance).Append(" vs radius=").Append(finalRadius);
                         }
                     });
                     BuildError(docID, expected, id, xs, ys, query, liveDocs, explain);

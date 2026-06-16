@@ -31,7 +31,6 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestRollingUpdates : LuceneTestCase
 {
-    [Test]
     public virtual void TestRollingUpdates()
     {
         Random random = new Random(Random().NextLong());

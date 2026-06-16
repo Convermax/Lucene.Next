@@ -234,22 +234,22 @@ public class TestFSTDirectAddressing : LuceneTestCase
         using (InputStreamDataInput @in = new InputStreamDataInput(NewInputStream(Paths[fstFilePath])))
         {
             System.@out.Println("Reading FST");
-            long startTimeMs = System.NanoTime();
+            long startTimeMs = DummySystem.NanoTime();
             FST<CharsRef> originalFst = new FST(ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
-            long endTimeMs = System.NanoTime();
+            long endTimeMs = DummySystem.NanoTime();
             System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             foreach (float oversizingFactor in List.Of(0F, 0F, 0F, 1F, 1F, 1F))
             {
                 System.@out.Println("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
-                startTimeMs = System.NanoTime();
+                startTimeMs = DummySystem.NanoTime();
                 FST<CharsRef> fst = Recompile(originalFst, oversizingFactor);
-                endTimeMs = System.NanoTime();
+                endTimeMs = DummySystem.NanoTime();
                 System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
                 System.@out.Println("FST RAM = " + fst.RamBytesUsed() + " B");
                 System.@out.Println("FST enum");
-                startTimeMs = System.NanoTime();
+                startTimeMs = DummySystem.NanoTime();
                 Walk(fst);
-                endTimeMs = System.NanoTime();
+                endTimeMs = DummySystem.NanoTime();
                 System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             }
         }

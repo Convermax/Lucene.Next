@@ -545,7 +545,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 Fail("didn't get expected exception when reset() not called");
             }
         }
-        catch (InvalidOperationException expected)
+        catch (InvalidOperationException _)
         {
         }
         catch (Exception unexpected)
@@ -578,7 +578,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             ts = a.TokenStream("bogus", input);
             Fail("didn't get expected exception when close() not called");
         }
-        catch (InvalidOperationException expected)
+        catch (InvalidOperationException _)
         {
         }
         finally
@@ -944,7 +944,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         ts.End();
         ts.Dispose();
-        // verify reusing is "reproducable" and also get the normal tokenstream sanity checks
+        // verify reusing is "reproducible" and also get the normal tokenstream sanity checks
         if (!tokens.IsEmpty())
         {
             // KWTokenizer (for example) can produce a token
@@ -1067,32 +1067,32 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (typeAtt != null && posIncAtt != null && posLengthAtt != null && offsetAtt != null)
         {
             // offset + pos + posLength + type
-            AssertTokenStreamContents(ts, tokens.ToArray(new string[tokens.Count]), ToIntArray(startOffsets), ToIntArray(endOffsets), types.ToArray(new string[types.Count]), ToIntArray(positions), ToIntArray(positionLengths), text.Length(), graphOffsetsAreCorrect);
+            AssertTokenStreamContents(ts, tokens.ToArray<String[]>(), ToIntArray(startOffsets), ToIntArray(endOffsets), types.ToArray<String[]>(), ToIntArray(positions), ToIntArray(positionLengths), text.Length(), graphOffsetsAreCorrect);
         }
         else if (typeAtt != null && posIncAtt != null && offsetAtt != null)
         {
             // offset + pos + type
-            AssertTokenStreamContents(ts, tokens.ToArray(new string[tokens.Count]), ToIntArray(startOffsets), ToIntArray(endOffsets), types.ToArray(new string[types.Count]), ToIntArray(positions), null, text.Length(), graphOffsetsAreCorrect);
+            AssertTokenStreamContents(ts, tokens.ToArray<String[]>(), ToIntArray(startOffsets), ToIntArray(endOffsets), types.ToArray<String[]>(), ToIntArray(positions), null, text.Length(), graphOffsetsAreCorrect);
         }
         else if (posIncAtt != null && posLengthAtt != null && offsetAtt != null)
         {
             // offset + pos + posLength
-            AssertTokenStreamContents(ts, tokens.ToArray(new string[tokens.Count]), ToIntArray(startOffsets), ToIntArray(endOffsets), null, ToIntArray(positions), ToIntArray(positionLengths), text.Length(), graphOffsetsAreCorrect);
+            AssertTokenStreamContents(ts, tokens.ToArray<String[]>(), ToIntArray(startOffsets), ToIntArray(endOffsets), null, ToIntArray(positions), ToIntArray(positionLengths), text.Length(), graphOffsetsAreCorrect);
         }
         else if (posIncAtt != null && offsetAtt != null)
         {
             // offset + pos
-            AssertTokenStreamContents(ts, tokens.ToArray(new string[tokens.Count]), ToIntArray(startOffsets), ToIntArray(endOffsets), null, ToIntArray(positions), null, text.Length(), graphOffsetsAreCorrect);
+            AssertTokenStreamContents(ts, tokens.ToArray<String[]>(), ToIntArray(startOffsets), ToIntArray(endOffsets), null, ToIntArray(positions), null, text.Length(), graphOffsetsAreCorrect);
         }
         else if (offsetAtt != null)
         {
             // offset
-            AssertTokenStreamContents(ts, tokens.ToArray(new string[tokens.Count]), ToIntArray(startOffsets), ToIntArray(endOffsets), null, null, null, text.Length(), graphOffsetsAreCorrect);
+            AssertTokenStreamContents(ts, tokens.ToArray<String[]>(), ToIntArray(startOffsets), ToIntArray(endOffsets), null, null, null, text.Length(), graphOffsetsAreCorrect);
         }
         else
         {
             // terms only
-            AssertTokenStreamContents(ts, tokens.ToArray(new string[tokens.Count]));
+            AssertTokenStreamContents(ts, tokens.ToArray<String[]>());
         }
 
         a.Normalize("dummy", text);
@@ -1233,7 +1233,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     {
         Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
         HashSet<IntsRef> actualStringPaths = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
-        HashSet<string> expectedStringsSet = new HashSet(Arrays.AsList(expectedStrings));
+        HashSet<string> expectedStringsSet = new HashSet(DummyArrays.AsList(expectedStrings));
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
         HashSet<string> actualStrings = new HashSet();
         foreach (IntsRef ir in actualStringPaths)

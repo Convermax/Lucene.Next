@@ -1,3 +1,4 @@
+using static Lucene.Search.Knn.KnnSearchStrategy.Hnsw;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
@@ -28,7 +29,7 @@ namespace Lucene.Search;
 public class KnnByteVectorQuery : AbstractKnnVectorQuery
 {
     private static readonly TopDocs NO_RESULTS = TopDocsCollector.EMPTY_TOPDOCS;
-    private readonly byte[] target;
+    protected readonly byte[] target;
     /// <summary>
     /// Find the <code>k</code> nearest documents to the target vector according to the vectors in the
     /// given field. <code>target</code> vector.
@@ -50,14 +51,30 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
     /// <param name = "k">the number of documents to find</param>
     /// <param name = "filter">a filter applied before the vector search</param>
     /// <exception cref = "IllegalArgumentException">if <code>k</code> is less than 1</exception>
-    public KnnByteVectorQuery(string field, byte[] target, int k, Query filter) : base(field, k, filter)
+    public KnnByteVectorQuery(string field, byte[] target, int k, Query filter) : this(field, target, k, filter, DEFAULT)
+    {
+    }
+
+    /// <summary>
+    /// Find the <code>k</code> nearest documents to the target vector according to the vectors in the
+    /// given field. <code>target</code> vector.
+    /// </summary>
+    /// <param name = "field">a field that has been indexed as a {@link KnnByteVectorField}.</param>
+    /// <param name = "target">the target of the search</param>
+    /// <param name = "k">the number of documents to find</param>
+    /// <param name = "filter">a filter applied before the vector search</param>
+    /// <param name = "searchStrategy">the search strategy to use. If null, the default strategy will be used.
+    ///     The underlying format may not support all strategies and is free to ignore the requested
+    ///     strategy.</param>
+    /// <remarks>@lucene.experimental</remarks>
+    public KnnByteVectorQuery(string field, byte[] target, int k, Query filter, KnnSearchStrategy searchStrategy) : base(field, k, filter, searchStrategy)
     {
         this.target = Objects.RequireNonNull(target, "target");
     }
 
-    protected override TopDocs ApproximateSearch(LeafReaderContext context, Bits acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
-        KnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, context);
+        KnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, searchStrategy, context);
         LeafReader reader = context.Reader();
         ByteVectorValues byteVectorValues = reader.GetByteVectorValues(field);
         if (byteVectorValues == null)
@@ -91,7 +108,16 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
 
     public override string ToString(string field)
     {
-        return GetType().GetSimpleName() + ":" + this.field + "[" + target[0] + ",...][" + k + "]";
+        StringBuilder buffer = new StringBuilder();
+        buffer.Append(GetType().GetSimpleName() + ":");
+        buffer.Append(this.field + "[" + target[0] + ",...]");
+        buffer.Append("[" + k + "]");
+        if (this.filter != null)
+        {
+            buffer.Append("[" + this.filter + "]");
+        }
+
+        return buffer.ToString();
     }
 
     public override bool Equals(object o)

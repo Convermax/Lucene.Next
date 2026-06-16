@@ -136,7 +136,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     }
 
     /// <summary>
-    /// Called when we first encounter a new term. We must allocate slies to store the postings (vInt
+    /// Called when we first encounter a new term. We must allocate slices to store the postings (vInt
     /// compressed doc/freq/prox), and also the int pointers to where (in our {@link ByteBlockPool}
     /// storage) the postings for this term begin.
     /// </summary>
@@ -193,8 +193,6 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         // term text into textStart address
         // Get the text & hash of this term.
         int termID = bytesHash.Add(termBytes);
-        // System.out.println("add term=" + termBytesRef.utf8ToString() + " doc=" + docState.docID + "
-        // termID=" + termID);
         if (termID >= 0)
         {
             // New posting
@@ -203,7 +201,14 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         }
         else
         {
-            termID = PositionStreamSlice(termID, docID);
+            try
+            {
+                termID = PositionStreamSlice(termID, docID);
+            }
+            catch (DuplicateTermException e)
+            {
+                throw new DuplicateTermException(e.GetMessage() + " '" + termBytes.Utf8ToString() + "'");
+            }
         }
 
         if (doNextCall)
@@ -395,4 +400,10 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     /// Creates a new postings array of the specified size.
     /// </summary>
     internal abstract ParallelPostingsArray CreatePostingsArray(int size);
+    internal class DuplicateTermException : InvalidOperationException
+    {
+        internal DuplicateTermException(string msg) : base(msg)
+        {
+        }
+    }
 }

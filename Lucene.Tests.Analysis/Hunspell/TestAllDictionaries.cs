@@ -53,10 +53,15 @@ public class TestAllDictionaries : LuceneTestCase
         {
             return true;
         }
+
+        protected override bool TolerateRepRuleCountMismatches()
+        {
+            return true;
+        }
     }
 
     /// <summary>
-    /// Hack bais to expose current position.
+    /// Hack ByteArrayInputStream to expose current position.
     /// </summary>
     private class ExposePosition : System.IO.MemoryStream
     {
@@ -95,8 +100,8 @@ public class TestAllDictionaries : LuceneTestCase
                             {
                                 case "SET":
                                 case "FLAG":
-                                    local.ComputeIfAbsent(firstWord, ((k) => new List())).Add(@is.Position());
-                                    global.ComputeIfAbsent(firstWord, ((k) => new List())).Add(@is.Position());
+                                    local.ComputeIfAbsent(firstWord, ((_) => new List())).Add(@is.Position());
+                                    global.ComputeIfAbsent(firstWord, ((_) => new List())).Add(@is.Position());
                                     break;
                             }
                         }
@@ -149,7 +154,7 @@ public class TestAllDictionaries : LuceneTestCase
                     {
                     }));
                 }
-                catch (SuggestionTimeoutException e)
+                catch (SuggestionTimeoutException _)
                 {
                 }
 

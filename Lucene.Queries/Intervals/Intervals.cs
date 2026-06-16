@@ -194,7 +194,7 @@ public sealed class Intervals
     /// <remarks>@seeWildcardQuery for glob format</remarks>
     public static IntervalsSource Wildcard(BytesRef wildcard, int maxExpansions)
     {
-        CompiledAutomaton ca = new CompiledAutomaton(WildcardQuery.ToAutomaton(new Term("", wildcard), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+        CompiledAutomaton ca = new CompiledAutomaton(WildcardQuery.ToAutomaton(new Term("", wildcard)));
         return new MultiTermIntervalsSource(ca, maxExpansions, wildcard.Utf8ToString());
     }
 
@@ -235,8 +235,10 @@ public sealed class Intervals
     /// Return an {@link IntervalsSource} over the disjunction of all terms that fall within the given
     /// range
     /// </summary>
-    /// <param name = "lowerTerm">The term text at the lower end of the range</param>
-    /// <param name = "upperTerm">The term text at the upper end of the range</param>
+    /// <param name = "lowerTerm">The term text at the lower end of the range; can be {@code null} to indicate
+    ///     an open-ended range at this end</param>
+    /// <param name = "upperTerm">The term text at the upper end of the range; can be {@code null} to indicate
+    ///     an open-ended range at this end</param>
     /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range</param>
     /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range</param>
     /// <exception cref = "IllegalStateException">if the range expands to more than {@link #DEFAULT_MAX_EXPANSIONS}
@@ -253,8 +255,10 @@ public sealed class Intervals
     /// <p>WARNING: Setting {@code maxExpansions} to higher than the default value of {@link
     /// #DEFAULT_MAX_EXPANSIONS} can be both slow and memory-intensive
     /// </summary>
-    /// <param name = "lowerTerm">The term text at the lower end of the range</param>
-    /// <param name = "upperTerm">The term text at the upper end of the range</param>
+    /// <param name = "lowerTerm">The term text at the lower end of the range; can be {@code null} to indicate
+    ///     an open-ended range at this end</param>
+    /// <param name = "upperTerm">The term text at the upper end of the range; can be {@code null} to indicate
+    ///     an open-ended range at this end</param>
     /// <param name = "includeLower">If true, the <code>lowerTerm</code> is included in the range</param>
     /// <param name = "includeUpper">If true, the <code>upperTerm</code> is included in the range</param>
     /// <param name = "maxExpansions">the maximum number of terms to expand to</param>
@@ -266,9 +270,9 @@ public sealed class Intervals
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, true, true);
         StringBuilder buffer = new StringBuilder();
         buffer.Append("{");
-        buffer.Append(lowerTerm.Utf8ToString());
+        buffer.Append(lowerTerm == null ? "* " : lowerTerm.Utf8ToString());
         buffer.Append(",");
-        buffer.Append(upperTerm.Utf8ToString());
+        buffer.Append(upperTerm == null ? "*" : upperTerm.Utf8ToString());
         buffer.Append("}");
         return new MultiTermIntervalsSource(ca, maxExpansions, buffer.ToString());
     }

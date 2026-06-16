@@ -70,33 +70,17 @@ public class PKIndexSplitter
 
     public virtual void Split()
     {
-        bool success = false;
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(input);
-        try
+        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(input))
         {
             // pass an individual config in here since one config can not be reused!
             CreateIndex(config1, dir1, reader, docsInFirstIndex, false);
             CreateIndex(config2, dir2, reader, docsInFirstIndex, true);
-            success = true;
-        }
-        finally
-        {
-            if (success)
-            {
-                IOUtils.Dispose(reader);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(reader);
-            }
         }
     }
 
     private void CreateIndex(Lucene.Index.IndexWriterConfig config, Lucene.Store.Directory target, Lucene.Index.DirectoryReader reader, Query preserveFilter, bool negateFilter)
     {
-        bool success = false;
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(target, config);
-        try
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(target, config))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
             searcher.SetQueryCache(null);
@@ -111,18 +95,6 @@ public class PKIndexSplitter
             }
 
             w.AddIndexes(subReaders);
-            success = true;
-        }
-        finally
-        {
-            if (success)
-            {
-                w.Dispose();
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(w);
-            }
         }
     }
 
@@ -135,10 +107,10 @@ public class PKIndexSplitter
             int maxDoc = @in.MaxDoc();
             FixedBitSet bits = new FixedBitSet(maxDoc);
             // ignore livedocs here, as we filter them later:
-            Scorer preverveScorer = preserveWeight.Scorer(context);
-            if (preverveScorer != null)
+            Scorer preserveScorer = preserveWeight.Scorer(context);
+            if (preserveScorer != null)
             {
-                bits.Or(preverveScorer.GetEnumerator());
+                bits.Or(preserveScorer.GetEnumerator());
             }
 
             if (negateFilter)

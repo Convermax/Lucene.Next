@@ -42,7 +42,7 @@ internal class SlowOpeningMockIndexInputWrapper : MockIndexInputWrapper
             {
                 base.Dispose();
             }
-            catch (Exception ignore)
+            catch (Exception _)
             {
             }
 

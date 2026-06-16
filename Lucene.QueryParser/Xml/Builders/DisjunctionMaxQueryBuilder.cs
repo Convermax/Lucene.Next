@@ -40,10 +40,9 @@ public class DisjunctionMaxQueryBuilder : QueryBuilder
         for (int i = 0; i < nlLen; i++)
         {
             Node node = nl.Item(i);
-            if (node is Element)
+            if (node is Element queryElem)
             {
                 // all elements are disjuncts.
-                Element queryElem = (Element)(node);
                 Query q = factory.GetQuery(queryElem);
                 disjuncts.Add(q);
             }

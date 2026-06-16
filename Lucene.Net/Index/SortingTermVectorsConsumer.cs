@@ -66,7 +66,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
     {
         if (writer == null)
         {
-            Lucene.Store.IOContext context = new Lucene.Store.IOContext(new FlushInfo(lastDocID, bytesUsed.Get()));
+            Lucene.Store.IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
             tmpDirectory = new TrackingTmpOutputDirectoryWrapper(directory);
             writer = TEMP_TERM_VECTORS_FORMAT.VectorsWriter(tmpDirectory, info, context);
             lastDocID = 0;

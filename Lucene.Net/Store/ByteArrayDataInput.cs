@@ -127,7 +127,7 @@ public sealed class ByteArrayDataInput : Lucene.Store.DataInput
         {
             return base.ReadVInt();
         }
-        catch (System.IO.IOException e)
+        catch (System.IO.IOException _)
         {
             throw new InvalidOperationException("ByteArrayDataInput#readByte should not throw IOException");
         }
@@ -139,7 +139,7 @@ public sealed class ByteArrayDataInput : Lucene.Store.DataInput
         {
             return base.ReadVLong();
         }
-        catch (System.IO.IOException e)
+        catch (System.IO.IOException _)
         {
             throw new InvalidOperationException("ByteArrayDataInput#readByte should not throw IOException");
         }

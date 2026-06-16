@@ -161,7 +161,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1.0F);
+        DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1.0F);
         BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), BooleanClause.Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), BooleanClause.Occur.MUST_NOT).Add(dismax, BooleanClause.Occur.MUST).Build();
         long actual = RamUsed(bq);
         long estimated = RamUsageEstimator.SizeOfObject(bq);

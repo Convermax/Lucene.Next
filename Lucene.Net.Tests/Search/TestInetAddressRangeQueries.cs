@@ -33,7 +33,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         byte[] bMin = InetAddressPoint.Encode(min);
         IPAddress max = NextInetaddress();
         byte[] bMax = InetAddressPoint.Encode(max);
-        if (Arrays.CompareUnsigned(bMin, 0, bMin.Length, bMax, 0, bMin.Length) > 0)
+        if (DummyArrays.CompareUnsigned(bMin, 0, bMin.Length, bMax, 0, bMin.Length) > 0)
         {
             return new IpRange(max, min);
         }
@@ -156,7 +156,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         {
             IPAddress v = (IPAddress)(val);
             byte[] e = InetAddressPoint.Encode(v);
-            if (Arrays.CompareUnsigned(min, 0, e.Length, e, 0, e.Length) < 0)
+            if (DummyArrays.CompareUnsigned(min, 0, e.Length, e, 0, e.Length) < 0)
             {
                 max = e;
                 maxAddress = v;
@@ -177,7 +177,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         {
             IPAddress v = (IPAddress)(val);
             byte[] e = InetAddressPoint.Encode(v);
-            if (Arrays.CompareUnsigned(max, 0, e.Length, e, 0, e.Length) > 0)
+            if (DummyArrays.CompareUnsigned(max, 0, e.Length, e, 0, e.Length) > 0)
             {
                 min = e;
                 minAddress = v;

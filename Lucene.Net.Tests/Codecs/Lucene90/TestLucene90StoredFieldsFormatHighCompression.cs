@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Codecs.Lucene100;
+using Lucene.Codecs.Lucene104;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -30,7 +30,7 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
 {
     protected override Codec GetCodec()
     {
-        return new Lucene100Codec(Lucene100Codec.Mode.BEST_COMPRESSION);
+        return new Lucene104Codec(Lucene104Codec.Mode.BEST_COMPRESSION);
     }
 
     /// <summary>
@@ -42,7 +42,7 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
         for (int i = 0; i < 10; i++)
         {
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetCodec(new Lucene100Codec(RandomPicks.RandomFrom(Random(), Lucene100Codec.Mode.Values())));
+            iwc.SetCodec(new Lucene104Codec(RandomPicks.RandomFrom(Random(), Lucene104Codec.Mode.Values())));
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StoredField("field1", "value1"));
@@ -76,7 +76,7 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
     {
         ExpectThrows(typeof(NullReferenceException), (() =>
         {
-            new Lucene100Codec(null);
+            new Lucene104Codec(null);
         }));
         ExpectThrows(typeof(NullReferenceException), (() =>
         {

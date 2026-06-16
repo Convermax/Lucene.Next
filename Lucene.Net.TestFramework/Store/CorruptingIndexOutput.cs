@@ -52,7 +52,7 @@ public class CorruptingIndexOutput : FilterIndexOutput
 
     protected virtual void CorruptFile()
     {
-        // Now corrupt the specfied byte:
+        // Now corrupt the specified byte:
         string newTempName;
         using (Lucene.Store.IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
         using (IndexInput @in = dir.OpenInput(@out.GetName(), IOContext.DEFAULT))

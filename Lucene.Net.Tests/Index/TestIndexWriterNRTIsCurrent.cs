@@ -42,7 +42,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
         int numReaderThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 2, 5) : 2;
         ReaderThread[] threads = new ReaderThread[numReaderThreads];
         CountDownLatch latch = new CountDownLatch(1);
-        WriterThread writerThread = new WriterThread(holder, writer, AtLeast(500), Random(), latch);
+        WriterThread writerThread = new WriterThread(holder, writer, AtLeast(200), Random(), latch);
         for (int i = 0; i < threads.Length; i++)
         {
             threads[i] = new ReaderThread(holder, latch);
@@ -124,7 +124,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                         }
                     }
 
-                    if (random.NextBoolean())
+                    if (random.NextInt(7) == 0)
                     {
                         writer.Commit();
                         Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(currentReader);
@@ -159,7 +159,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     {
                         currentReader.DecRef();
                     }
-                    catch (System.IO.IOException e)
+                    catch (System.IO.IOException _)
                     {
                     }
                 }

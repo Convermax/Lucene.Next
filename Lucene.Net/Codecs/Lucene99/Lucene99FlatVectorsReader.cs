@@ -3,7 +3,9 @@ using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene95;
 using Lucene.Index;
+using Lucene.Internal.Hppc;
 using Lucene.Store;
+using static Lucene.Store.IOContext;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
 using J2N;
@@ -31,23 +33,36 @@ namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
-    private readonly Dictionary<string, FieldEntry> fields = new Dictionary();
+    private readonly IntObjectHashMap<FieldEntry> fields = new IntObjectHashMap();
+    private readonly FlatVectorsScorer vectorScorer;
     private readonly IndexInput vectorData;
-    public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer) : base(scorer)
+    private readonly FieldInfos fieldInfos;
+    private readonly Lucene.Store.IOContext dataContext;
+    public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer) : this(state, scorer, DataAccessHint.RANDOM)
+    {
+    }
+
+    /// <summary>
+    /// Creates a Lucene99FlatVectorsReader.
+    /// </summary>
+    /// <param name = "state">the segment read state</param>
+    /// <param name = "scorer">the flat vectors scorer</param>
+    /// <param name = "accessHint">a data access hint, or null</param>
+    public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer, DataAccessHint accessHint)
     {
         int versionMeta = ReadMetadata(state);
-        bool success = false;
+        this.vectorScorer = scorer;
+        this.fieldInfos = state.fieldInfos;
+        FileOpenHint[] hints = Stream.Of(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, accessHint).Filter(Objects.NonNull()).ToArray<FileOpenHint[]>();
+        dataContext = state.context.WithHints(hints);
         try
         {
-            vectorData = OpenDataInput(state, versionMeta, Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, state.context.WithReadAdvice(ReadAdvice.RANDOM));
-            success = true;
+            vectorData = OpenDataInput(state, versionMeta, Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, dataContext);
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 
@@ -80,7 +95,6 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     {
         string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
         IndexInput @in = state.directory.OpenInput(fileName, context);
-        bool success = false;
         try
         {
             int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99FlatVectorsFormat.VERSION_START, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
@@ -90,15 +104,12 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             }
 
             CodecUtil.RetrieveChecksum(@in);
-            success = true;
             return @in;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(@in);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @in);
+            throw t;
         }
     }
 
@@ -113,13 +124,19 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             }
 
             FieldEntry fieldEntry = FieldEntry.Create(meta, info);
-            fields.Put(info.name, fieldEntry);
+            fields.Put(info.number, fieldEntry);
         }
     }
 
     public override long RamBytesUsed()
     {
-        return Lucene99FlatVectorsReader.SHALLOW_SIZE + RamUsageEstimator.SizeOfMap(fields, RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldEntry)));
+        return Lucene99FlatVectorsReader.SHALLOW_SIZE + fields.RamBytesUsed();
+    }
+
+    public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+    {
+        FieldEntry entry = GetFieldEntryOrThrow(fieldInfo.name);
+        return Map.Of(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, entry.VectorDataLength());
     }
 
     public override void CheckIntegrity()
@@ -127,58 +144,70 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         CodecUtil.ChecksumEntireFile(vectorData);
     }
 
-    public override FloatVectorValues GetFloatVectorValues(string field)
+    public override FlatVectorsReader GetMergeInstance()
     {
-        FieldEntry fieldEntry = fields[field];
-        if (fieldEntry == null)
+        // Update the read advice since vectors are guaranteed to be accessed sequentially for merge
+        vectorData.UpdateIOContext(dataContext.WithHints(DataAccessHint.SEQUENTIAL));
+        return this;
+    }
+
+    private FieldEntry GetFieldEntryOrThrow(string field)
+    {
+        FieldInfo info = fieldInfos.FieldInfo(field);
+        FieldEntry entry;
+        if (info == null || (entry = fields[info.number]) == null)
         {
             throw new ArgumentException("field=\"" + field + "\" not found");
         }
 
-        if (fieldEntry.vectorEncoding != VectorEncoding.FLOAT32)
+        return entry;
+    }
+
+    private FieldEntry GetFieldEntry(string field, VectorEncoding expectedEncoding)
+    {
+        FieldEntry fieldEntry = GetFieldEntryOrThrow(field);
+        if (fieldEntry.vectorEncoding != expectedEncoding)
         {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding + " expected: " + VectorEncoding.FLOAT32);
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding + " expected: " + expectedEncoding);
         }
 
+        return fieldEntry;
+    }
+
+    public override FloatVectorValues GetFloatVectorValues(string field)
+    {
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT32);
         return OffHeapFloatVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData);
     }
 
     public override ByteVectorValues GetByteVectorValues(string field)
     {
-        FieldEntry fieldEntry = fields[field];
-        if (fieldEntry == null)
-        {
-            throw new ArgumentException("field=\"" + field + "\" not found");
-        }
-
-        if (fieldEntry.vectorEncoding != VectorEncoding.BYTE)
-        {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding + " expected: " + VectorEncoding.BYTE);
-        }
-
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
         return OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData);
+    }
+
+    public override FlatVectorsScorer GetFlatVectorScorer(string field)
+    {
+        return vectorScorer;
     }
 
     public override RandomVectorScorer GetRandomVectorScorer(string field, float[] target)
     {
-        FieldEntry fieldEntry = fields[field];
-        if (fieldEntry == null || fieldEntry.vectorEncoding != VectorEncoding.FLOAT32)
-        {
-            return null;
-        }
-
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT32);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapFloatVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
     public override RandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
     {
-        FieldEntry fieldEntry = fields[field];
-        if (fieldEntry == null || fieldEntry.vectorEncoding != VectorEncoding.BYTE)
-        {
-            return null;
-        }
-
+        FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
+    }
+
+    public override void FinishMerge()
+    {
+        // This makes sure that the access pattern hint is reverted back since HNSW implementation
+        // needs it
+        vectorData.UpdateIOContext(dataContext);
     }
 
     public override void Dispose()

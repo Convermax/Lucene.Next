@@ -74,7 +74,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
                     w.Commit();
                 }
             }
-            catch (Exception t)
+            catch (Exception _)
             {
                 done.Set(true); // System.out.println("commit exc:");
             // t.printStackTrace(System.out);
@@ -118,7 +118,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
                     r.Dispose();
                 }
             }
-            catch (Exception t)
+            catch (Exception _)
             {
                 done.Set(true); // System.out.println("nrt exc:");
             // t.printStackTrace(System.out);

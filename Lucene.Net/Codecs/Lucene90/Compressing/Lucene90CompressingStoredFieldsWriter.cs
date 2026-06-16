@@ -95,7 +95,6 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         this.numStoredFields = new int[16];
         this.endOffsets = new int[16];
         this.numBufferedDocs = 0;
-        bool success = false;
         try
         {
             metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, META_EXTENSION), context);
@@ -108,14 +107,11 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 Debug.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
             indexWriter = new FieldsIndexWriter(directory, segment, segmentSuffix, INDEX_EXTENSION, INDEX_CODEC_NAME, si.GetId(), blockShift, context);
             metaStream.WriteVInt(chunkSize);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(metaStream, fieldsStream, indexWriter);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, metaStream, fieldsStream, indexWriter);
+            throw t;
         }
     }
 
@@ -278,13 +274,14 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         bufferedDocs.WriteBytes(value.bytes, value.offset, value.length);
     }
 
-    public override void WriteField(FieldInfo info, Lucene.Store.DataInput value, int length)
+    public override void WriteField(FieldInfo info, StoredFieldDataInput value)
     {
+        int length = value.GetLength();
         ++numStoredFieldsInDoc;
         long infoAndBits = (((long)(info.number)) << TYPE_BITS) | BYTE_ARR;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteVInt(length);
-        bufferedDocs.CopyBytes(value, length);
+        bufferedDocs.CopyBytes(value.GetDataInput(), length);
     }
 
     public override void WriteField(FieldInfo info, string value)
@@ -498,7 +495,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         {
             v = bool.Parse(System.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
-        catch (SecurityException ignored)
+        catch (SecurityException _)
         {
         }
 

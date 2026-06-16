@@ -39,8 +39,8 @@ public class TestSegmentCacheables : LuceneTestCase
 
     public virtual void TestMultipleDocValuesDelegates()
     {
-        SegmentCacheable seg = ((ctx) => true);
-        SegmentCacheable non = ((ctx) => false);
+        SegmentCacheable seg = ((_) => true);
+        SegmentCacheable non = ((_) => false);
         SegmentCacheable dv1 = ((ctx) => DocValues.IsCacheable(ctx, "field1"));
         SegmentCacheable dv2 = ((ctx) => DocValues.IsCacheable(ctx, "field2"));
         SegmentCacheable dv3 = ((ctx) => DocValues.IsCacheable(ctx, "field3"));

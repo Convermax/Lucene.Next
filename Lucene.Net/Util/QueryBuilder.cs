@@ -134,9 +134,9 @@ public class QueryBuilder
         }
 
         Query query = CreateFieldQuery(analyzer, BooleanClause.Occur.SHOULD, field, queryText, false, 0);
-        if (query is BooleanQuery)
+        if (query is BooleanQuery bq)
         {
-            query = AddMinShouldMatchToBoolean((BooleanQuery)(query), fraction);
+            query = AddMinShouldMatchToBoolean(bq, fraction);
         }
 
         return query;
@@ -506,11 +506,11 @@ public class QueryBuilder
             {
                 if (enablePositionIncrements)
                 {
-                    mpqb.Add(multiTerms.ToArray(new Term[0]), position);
+                    mpqb.Add(multiTerms.ToArray<Term[]>(), position);
                 }
                 else
                 {
-                    mpqb.Add(multiTerms.ToArray(new Term[0]));
+                    mpqb.Add(multiTerms.ToArray<Term[]>());
                 }
 
                 multiTerms.Clear();
@@ -522,11 +522,11 @@ public class QueryBuilder
 
         if (enablePositionIncrements)
         {
-            mpqb.Add(multiTerms.ToArray(new Term[0]), position);
+            mpqb.Add(multiTerms.ToArray<Term[]>(), position);
         }
         else
         {
-            mpqb.Add(multiTerms.ToArray(new Term[0]));
+            mpqb.Add(multiTerms.ToArray<Term[]>());
         }
 
         return mpqb.Build();

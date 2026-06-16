@@ -81,6 +81,8 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         dir.Dispose();
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestUseIndexForSelectiveMultiValueQueries()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -175,5 +177,36 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
+    }
+
+    public virtual void TestQueryMatchesAllOrNone()
+    {
+        var config = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+        {
+            int numDocs = TestUtil.NextInt(Random(), 1, 100);
+            for (int i = 0; i < numDocs; ++i)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new LongPoint("f2", i));
+                doc.Add(new SortedNumericDocValuesField("f2", i));
+                w.AddDocument(doc);
+            }
+
+            w.ForceMerge(1);
+            using (IndexReader reader = DirectoryReader.Open(w))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                // range with all docs
+                IndexOrDocValuesQuery query = new IndexOrDocValuesQuery(LongPoint.NewRangeQuery("f2", 0, numDocs), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 0, numDocs));
+                QueryUtils.Check(Random(), query, searcher);
+                AssertSame(typeof(MatchAllDocsQuery), query.Rewrite(searcher).GetType());
+                // range with no docs
+                query = new IndexOrDocValuesQuery(LongPoint.NewRangeQuery("f2", numDocs + 1, numDocs + 200), SortedNumericDocValuesField.NewSlowRangeQuery("f2", numDocs + 1, numDocs + 200));
+                QueryUtils.Check(Random(), query, searcher);
+                AssertSame(typeof(MatchNoDocsQuery), query.Rewrite(searcher).GetType());
+            }
+        }
     }
 }

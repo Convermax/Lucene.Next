@@ -101,7 +101,7 @@ internal sealed class Disjunctions
         IList<IntervalsSource> split = new List();
         if (singletons.Count > 0)
         {
-            split.Add(Intervals.Or(singletons.ToArray(new IntervalsSource[0])));
+            split.Add(Intervals.Or(singletons.ToArray<IntervalsSource[]>()));
         }
 
         split.AddAll(nonSingletons);

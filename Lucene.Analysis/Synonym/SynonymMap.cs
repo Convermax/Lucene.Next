@@ -255,7 +255,7 @@ public class SynonymMap
 
             byte[] spare = new byte[5];
             HashSet<CharsRef> keys = workingSet.KeySet();
-            CharsRef[] sortedKeys = keys.ToArray(new CharsRef[keys.Count]);
+            CharsRef[] sortedKeys = keys.ToArray<CharsRef[]>();
             DummyArrays.Sort(sortedKeys, CharsRef.GetUTF16SortedAsUTF8Comparator());
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
             // System.out.println("fmap.build");

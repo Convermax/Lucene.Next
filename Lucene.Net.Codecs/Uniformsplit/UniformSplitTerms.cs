@@ -100,17 +100,17 @@ public class UniformSplitTerms : Terms
 
     public override bool HasFreqs()
     {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
     }
 
     public override bool HasOffsets()
     {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
     }
 
     public override bool HasPositions()
     {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
     }
 
     public override bool HasPayloads()

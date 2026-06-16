@@ -116,7 +116,7 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         Scorer s = new SimpleScorer();
-        TopDocsCollector<ScoreDoc> tdc = new TopScoreDocCollectorManager(scores.Length, null, int.MaxValue, false).NewCollector();
+        TopDocsCollector<ScoreDoc> tdc = new TopScoreDocCollectorManager(scores.Length, null, int.MaxValue).NewCollector();
         Collector c = new PositiveScoresOnlyCollector(tdc);
         LeafCollector ac = c.GetLeafCollector(ir.Leaves()[0]);
         ac.SetScorer(s);

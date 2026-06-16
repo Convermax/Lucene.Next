@@ -1,8 +1,8 @@
+using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using Lucene.Codecs;
 using Lucene.Codecs.Blocktreeords;
-using Lucene.Codecs.Lucene100;
+using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene90;
-using Lucene.Codecs.Lucene912;
 using Lucene.Codecs.Lucene99;
 using Lucene.Codecs.Perfield;
 using Lucene.Document;
@@ -130,7 +130,7 @@ public sealed class TestUtil
                     iterator.Remove();
                     throw new InvalidOperationException("broken iterator (supports remove): " + iterator);
                 }
-                catch (NotSupportedException expected)
+                catch (NotSupportedException _)
                 {
                 }
             }
@@ -143,7 +143,7 @@ public sealed class TestUtil
             iterator.Next();
             throw new InvalidOperationException("broken iterator (allows next() when hasNext==false) " + iterator);
         }
-        catch (NoSuchElementException expected)
+        catch (NoSuchElementException _)
         {
         }
     }
@@ -170,7 +170,7 @@ public sealed class TestUtil
                 iterator.Remove();
                 throw new InvalidOperationException("broken iterator (supports remove): " + iterator);
             }
-            catch (NotSupportedException expected)
+            catch (NotSupportedException _)
             {
             }
         }
@@ -180,7 +180,7 @@ public sealed class TestUtil
             iterator.Next();
             throw new InvalidOperationException("broken iterator (allows next() when hasNext==false) " + iterator);
         }
-        catch (NoSuchElementException expected)
+        catch (NoSuchElementException _)
         {
         }
     }
@@ -192,7 +192,7 @@ public sealed class TestUtil
     public static void CheckReadOnly<T>(Collection<T> coll)
     {
         int size = 0;
-        foreach (T t in coll)
+        foreach (T _ in coll)
         {
             size += 1;
         }
@@ -209,7 +209,7 @@ public sealed class TestUtil
                 coll.Remove(coll.GetEnumerator().Next());
                 throw new InvalidOperationException("broken collection (supports remove): " + coll);
             }
-            catch (NotSupportedException e)
+            catch (NotSupportedException _)
             {
             }
         }
@@ -219,7 +219,7 @@ public sealed class TestUtil
             coll.Add(null);
             throw new InvalidOperationException("broken collection (supports add): " + coll);
         }
-        catch (NotSupportedException e)
+        catch (NotSupportedException _)
         {
         }
 
@@ -228,7 +228,7 @@ public sealed class TestUtil
             coll.AddAll(Collections.Singleton(null));
             throw new InvalidOperationException("broken collection (supports addAll): " + coll);
         }
-        catch (NotSupportedException e)
+        catch (NotSupportedException _)
         {
         }
 
@@ -280,7 +280,7 @@ public sealed class TestUtil
             checker.SetInfoStream(new System.IO.Stream(output, false, UTF_8), false);
             if (concurrent)
             {
-                checker.SetThreadCount(RandomizedTest.RandomIntBetween(2, 5));
+                checker.SetThreadCount(RandomNumbers.RandomIntBetween(LuceneTestCase.Random(), 2, 5));
             }
             else
             {
@@ -483,8 +483,8 @@ public sealed class TestUtil
     ///     {@code x} and {@code y}.</returns>
     public static bool DoubleUlpEquals(double x, double y, int maxUlps)
     {
-        long xInt = BitConverter.DoubleToRawInt64Bits(x);
-        long yInt = BitConverter.DoubleToRawInt64Bits(y);
+        long xInt = BitConversion.DoubleToRawInt64Bits(x);
+        long yInt = BitConversion.DoubleToRawInt64Bits(y);
         if ((xInt ^ yInt) < 0)
         {
             // Numbers have opposite signs, take care of overflow.
@@ -1746,12 +1746,54 @@ public sealed class TestUtil
     }
 
     /// <summary>
+    /// Return a Codec that can read any of the default codecs and formats, but always writes in the
+    /// specified format.
+    /// </summary>
+    public static Codec AlwaysKnnVectorsFormat(KnnVectorsFormat format)
+    {
+        // TODO: we really need for knn vectors impls etc to announce themselves
+        // (and maybe their params, too) to infostream on flush and merge.
+        // otherwise in a real debugging situation we won't know whats going on!
+        if (LuceneTestCase.VERBOSE)
+        {
+            System.@out.Println("TestUtil: forcing knn vectors format to:" + format);
+        }
+
+        return new AnonymousAssertingCodec2(format);
+    }
+
+    private sealed class AnonymousAssertingCodec2 : AssertingCodec
+    {
+        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
+        {
+            return format;
+        }
+
+        private readonly KnnVectorsFormat format;
+        public AnonymousAssertingCodec2(KnnVectorsFormat format)
+        {
+            this.format = format;
+        }
+    }
+
+    /// <summary>
     /// Returns the actual default codec (e.g. LuceneMNCodec) for this version of Lucene. This may be
     /// different from {@link Codec#getDefault()} because that is randomized.
     /// </summary>
     public static Codec GetDefaultCodec()
     {
-        return new Lucene100Codec();
+        return new Lucene104Codec();
+    }
+
+    /// <summary>
+    /// Returns the actual default codec (e.g. LuceneMNCodec) for this version of Lucene. This may be
+    /// different from {@link Codec#getDefault()} because that is randomized.
+    /// </summary>
+    public static Codec GetDefaultCodec(bool shouldUseCfs)
+    {
+        Codec codec = GetDefaultCodec();
+        codec.CompoundFormat().SetShouldUseCompoundFile(shouldUseCfs);
+        return codec;
     }
 
     /// <summary>
@@ -1760,7 +1802,7 @@ public sealed class TestUtil
     /// </summary>
     public static PostingsFormat GetDefaultPostingsFormat()
     {
-        return new Lucene912PostingsFormat();
+        return new Lucene104PostingsFormat();
     }
 
     /// <summary>
@@ -1770,7 +1812,7 @@ public sealed class TestUtil
     /// <remarks>@lucene.internal this may disappear at any time</remarks>
     public static PostingsFormat GetDefaultPostingsFormat(int minItemsPerBlock, int maxItemsPerBlock)
     {
-        return new Lucene912PostingsFormat(minItemsPerBlock, maxItemsPerBlock);
+        return new Lucene104PostingsFormat(minItemsPerBlock, maxItemsPerBlock);
     }
 
     /// <summary>
@@ -1855,7 +1897,7 @@ public sealed class TestUtil
     /// </summary>
     public static KnnVectorsFormat GetDefaultKnnVectorsFormat()
     {
-        return new Lucene99HnswVectorsFormat();
+        return new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0);
     }
 
     public static bool AnyFilesExceptWriteLock(Lucene.Store.Directory dir)
@@ -1882,7 +1924,7 @@ public sealed class TestUtil
             }
         }
 
-        writer.AddIndexes(leaves.ToArray(new CodecReader[0]));
+        writer.AddIndexes(leaves.ToArray<CodecReader[]>());
     }
 
     /// <summary>
@@ -1892,16 +1934,13 @@ public sealed class TestUtil
     {
         // keep number of open files lowish
         MergePolicy mp = w.GetConfig().GetMergePolicy();
-        mp.SetNoCFSRatio(1.0);
-        if (mp is LogMergePolicy)
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        if (mp is LogMergePolicy lmp)
         {
-            LogMergePolicy lmp = (LogMergePolicy)(mp);
             lmp.SetMergeFactor(Math.Min(5, lmp.GetMergeFactor()));
         }
-        else if (mp is TieredMergePolicy)
+        else if (mp is TieredMergePolicy tmp)
         {
-            TieredMergePolicy tmp = (TieredMergePolicy)(mp);
-            tmp.SetMaxMergeAtOnce(Math.Min(5, tmp.GetMaxMergeAtOnce()));
             tmp.SetSegmentsPerTier(Math.Min(5, tmp.GetSegmentsPerTier()));
         }
 
@@ -1934,33 +1973,33 @@ public sealed class TestUtil
         {
             if (actual.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
             {
-                DummyAssert.AssertEquals("wrong total hits", expected.totalHits.Value(), actual.totalHits.Value());
+                AssertThat("wrong total hits", actual.totalHits.Value(), EqualTo(expected.totalHits.Value()));
             }
             else
             {
-                DummyAssert.AssertTrue("wrong total hits", expected.totalHits.Value() >= actual.totalHits.Value());
+                AssertThat("wrong total hits", actual.totalHits.Value(), LessThanOrEqualTo(expected.totalHits.Value()));
             }
         }
         else if (actual.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
         {
-            DummyAssert.AssertTrue("wrong total hits", expected.totalHits.Value() <= actual.totalHits.Value());
+            AssertThat("wrong total hits", actual.totalHits.Value(), GreaterThanOrEqualTo(expected.totalHits.Value()));
         }
 
-        DummyAssert.AssertEquals("wrong hit count", expected.scoreDocs.Length, actual.scoreDocs.Length);
+        AssertThat("wrong hit count", actual.scoreDocs, ArrayWithSize(expected.scoreDocs.Length));
         for (int hitIDX = 0; hitIDX < expected.scoreDocs.Length; hitIDX++)
         {
             ScoreDoc expectedSD = expected.scoreDocs[hitIDX];
             ScoreDoc actualSD = actual.scoreDocs[hitIDX];
-            DummyAssert.AssertEquals("wrong hit docID", expectedSD.doc, actualSD.doc);
+            AssertThat("wrong hit docID", actualSD.doc, EqualTo(expectedSD.doc));
             DummyAssert.AssertEquals("wrong hit score", expectedSD.score, actualSD.score, 0.0);
             if (expectedSD is FieldDoc)
             {
-                DummyAssert.AssertTrue(actualSD is FieldDoc);
+                AssertThat(actualSD, InstanceOf(typeof(FieldDoc)));
                 DummyAssert.AssertArrayEquals("wrong sort field values", ((FieldDoc)(expectedSD)).fields, ((FieldDoc)(actualSD)).fields);
             }
             else
             {
-                DummyAssert.AssertFalse(actualSD is FieldDoc);
+                AssertThat(actualSD, Not(InstanceOf(typeof(FieldDoc))));
             }
         }
     }
@@ -2141,7 +2180,7 @@ public sealed class TestUtil
                 {
                     replacement = p.Matcher(nonBmpString).ReplaceAll("_");
                 }
-                catch (StringIndexOutOfBoundsException jdkBug)
+                catch (StringIndexOutOfBoundsException _)
                 {
                     System.@out.Println("WARNING: your jdk is buggy!");
                     System.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
@@ -2154,7 +2193,7 @@ public sealed class TestUtil
                     return p;
                 }
             }
-            catch (PatternSyntaxException ignored)
+            catch (PatternSyntaxException _)
             {
             }
         }
@@ -2197,6 +2236,7 @@ public sealed class TestUtil
 
     public static string RandomSubString(Random random, int wordLength, bool simple)
     {
+        random = LuceneTestCase.NonAssertingRandom(random);
         if (wordLength == 0)
         {
             return "";
@@ -2278,14 +2318,14 @@ public sealed class TestUtil
             {
                 return br.Utf8ToString() + " " + br;
             }
-            catch (InvalidOperationException t)
+            catch (InvalidOperationException _)
             {
                 // If BytesRef isn't actually UTF8, or it's e.g. a
                 // prefix of UTF8 that ends mid-unicode-char, we
                 // fall back to hex:
                 return br.ToString();
             }
-            catch (ArgumentException t)
+            catch (ArgumentException _)
             {
                 // If BytesRef isn't actually UTF8, or it's e.g. a
                 // prefix of UTF8 that ends mid-unicode-char, we

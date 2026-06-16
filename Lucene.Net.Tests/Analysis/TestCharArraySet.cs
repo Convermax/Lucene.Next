@@ -88,7 +88,7 @@ public class TestCharArraySet : LuceneTestCase
         };
         char[] findme = "xthisy".ToCharArray();
         CharArraySet set = new CharArraySet(10, true);
-        set.AddAll(Arrays.AsList(words));
+        set.AddAll(DummyArrays.AsList(words));
         AssertTrue(set.Contains(findme, 1, 4));
         AssertTrue(set.Contains(new string (findme, 1, 4)));
         // test unmodifiable
@@ -116,7 +116,7 @@ public class TestCharArraySet : LuceneTestCase
     public virtual void TestClear()
     {
         CharArraySet set = new CharArraySet(10, true);
-        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        set.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         AssertEquals("Not all words added", TEST_STOP_WORDS.Length, set.Count);
         set.Clear();
         AssertEquals("not empty", 0, set.Count);
@@ -125,7 +125,7 @@ public class TestCharArraySet : LuceneTestCase
             AssertFalse(set.Contains(testStopWord));
         }
 
-        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        set.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         AssertEquals("Not all words added", TEST_STOP_WORDS.Length, set.Count);
         foreach (string testStopWord in TEST_STOP_WORDS)
         {
@@ -137,7 +137,7 @@ public class TestCharArraySet : LuceneTestCase
     public virtual void TestModifyOnUnmodifiable()
     {
         CharArraySet set = new CharArraySet(10, true);
-        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        set.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         int size = set.Count();
         CharArraySet unmodifiableSet = CharArraySet.UnmodifiableSet(set);
         AssertEquals("Set size changed due to unmodifiableSet call", size, unmodifiableSet.Count);
@@ -163,11 +163,11 @@ public class TestCharArraySet : LuceneTestCase
         // current key (now a char[]) on a Set<String> would not hit any element of the CAS and therefor
         // never call
         // remove() on the iterator
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.RemoveAll(new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), true))));
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.RemoveAll(new CharArraySet(DummyArrays.AsList(TEST_STOP_WORDS), true))));
         AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.RetainAll(new CharArraySet(Arrays.AsList(NOT_IN_SET), true))));
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.RetainAll(new CharArraySet(DummyArrays.AsList(NOT_IN_SET), true))));
         AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.AddAll(Arrays.AsList(NOT_IN_SET))));
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.AddAll(DummyArrays.AsList(NOT_IN_SET))));
         AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
         foreach (string testStopWord in TEST_STOP_WORDS)
         {
@@ -179,7 +179,7 @@ public class TestCharArraySet : LuceneTestCase
     public virtual void TestUnmodifiableSet()
     {
         CharArraySet set = new CharArraySet(10, true);
-        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        set.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         set.Add(1);
         int size = set.Count();
         set = CharArraySet.UnmodifiableSet(set);
@@ -213,7 +213,7 @@ public class TestCharArraySet : LuceneTestCase
             "𐑄𐑄cde",
             "a𐑄b"
         };
-        CharArraySet set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), true);
+        CharArraySet set = new CharArraySet(DummyArrays.AsList(TEST_STOP_WORDS), true);
         Collections.AddAll(set, upperArr);
         for (int i = 0; i < upperArr.Length; i++)
         {
@@ -221,7 +221,7 @@ public class TestCharArraySet : LuceneTestCase
             AssertTrue(String.Format(Locale.ROOT, missing, lowerArr[i]), set.Contains(lowerArr[i]));
         }
 
-        set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), false);
+        set = new CharArraySet(DummyArrays.AsList(TEST_STOP_WORDS), false);
         Collections.AddAll(set, upperArr);
         for (int i = 0; i < upperArr.Length; i++)
         {
@@ -248,7 +248,7 @@ public class TestCharArraySet : LuceneTestCase
             "\ud800efg",
             "\ud800𐑄b"
         };
-        CharArraySet set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), true);
+        CharArraySet set = new CharArraySet(DummyArrays.AsList(TEST_STOP_WORDS), true);
         Collections.AddAll(set, upperArr);
         for (int i = 0; i < upperArr.Length; i++)
         {
@@ -256,7 +256,7 @@ public class TestCharArraySet : LuceneTestCase
             AssertTrue(String.Format(Locale.ROOT, missing, lowerArr[i]), set.Contains(lowerArr[i]));
         }
 
-        set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), false);
+        set = new CharArraySet(DummyArrays.AsList(TEST_STOP_WORDS), false);
         Collections.AddAll(set, upperArr);
         for (int i = 0; i < upperArr.Length; i++)
         {
@@ -276,9 +276,9 @@ public class TestCharArraySet : LuceneTestCase
             stopwordsUpper.Add(@string.ToUpperCase(Locale.ROOT));
         }
 
-        setIgnoreCase.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setIgnoreCase.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         setIgnoreCase.Add(1);
-        setCaseSensitive.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setCaseSensitive.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         setCaseSensitive.Add(1);
         CharArraySet copy = CharArraySet.Copy(setIgnoreCase);
         CharArraySet copyCaseSens = CharArraySet.Copy(setCaseSensitive);
@@ -325,9 +325,9 @@ public class TestCharArraySet : LuceneTestCase
             stopwordsUpper.Add(@string.ToUpperCase(Locale.ROOT));
         }
 
-        setIgnoreCase.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setIgnoreCase.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         setIgnoreCase.Add(1);
-        setCaseSensitive.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setCaseSensitive.AddAll(DummyArrays.AsList(TEST_STOP_WORDS));
         setCaseSensitive.Add(1);
         CharArraySet copy = CharArraySet.Copy(setIgnoreCase);
         CharArraySet copyCaseSens = CharArraySet.Copy(setCaseSensitive);
@@ -372,7 +372,7 @@ public class TestCharArraySet : LuceneTestCase
             stopwordsUpper.Add(@string.ToUpperCase(Locale.ROOT));
         }
 
-        HashSet<string> set = new HashSet(Arrays.AsList(TEST_STOP_WORDS));
+        HashSet<string> set = new HashSet(DummyArrays.AsList(TEST_STOP_WORDS));
         CharArraySet copy = CharArraySet.Copy(set);
         AssertEquals(set.Count, copy.Count);
         AssertEquals(set.Count, copy.Count);

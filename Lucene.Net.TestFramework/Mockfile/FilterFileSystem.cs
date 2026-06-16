@@ -92,7 +92,7 @@ public class FilterFileSystem : FileSystem
         });
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<System.IO.DirectoryInfo>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         public bool HasNext()
         {
@@ -107,37 +107,6 @@ public class FilterFileSystem : FileSystem
         public void Remove()
         {
             iterator.Remove();
-        }
-
-        System.IO.DirectoryInfo System.Collections.Generic.IEnumerator<System.IO.DirectoryInfo>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly FilterFileSystem pclass;
@@ -159,7 +128,7 @@ public class FilterFileSystem : FileSystem
         });
     }
 
-    private sealed class AnonymousIEnumerator1 : IEnumerator<FileStore>
+    private sealed class AnonymousIEnumerator1 : IEnumerator
     {
         public bool HasNext()
         {
@@ -174,37 +143,6 @@ public class FilterFileSystem : FileSystem
         public void Remove()
         {
             iterator.Remove();
-        }
-
-        System.FileStore System.Collections.Generic.IEnumerator<System.FileStore>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly FilterFileSystem pclass;

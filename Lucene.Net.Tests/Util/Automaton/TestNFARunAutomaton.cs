@@ -126,6 +126,8 @@ public class TestNFARunAutomaton : LuceneTestCase
         }
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestRandomAutomatonQuery()
     {
         int docNum = 50;
@@ -196,7 +198,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 }
                 else
                 {
-                    a = Operations.Union(a, Automata.MakeString(term));
+                    a = Operations.Union(List.Of(a, Automata.MakeString(term)));
                 }
             }
 

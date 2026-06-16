@@ -78,13 +78,12 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
     private QueryNode ApplyModifier(QueryNode node, ModifierQueryNode.Modifier mod)
     {
         // check if modifier is not already defined and is default
-        if (!(node is ModifierQueryNode))
+        if (!(node is ModifierQueryNode modNode))
         {
             return new ModifierQueryNode(node, mod);
         }
         else
         {
-            ModifierQueryNode modNode = (ModifierQueryNode)(node);
             if (modNode.GetModifier() == ModifierQueryNode.Modifier.MOD_NONE)
             {
                 return new ModifierQueryNode(modNode.GetChild(), mod);

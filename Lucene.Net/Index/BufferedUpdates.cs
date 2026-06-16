@@ -109,7 +109,7 @@ internal class BufferedUpdates : Accountable
 
     internal virtual void AddNumericUpdate(Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate update, int docIDUpto)
     {
-        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((k) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
+        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
         if (update.hasValue)
         {
             buffer.AddUpdate(update.term, update.GetValue(), docIDUpto);
@@ -124,7 +124,7 @@ internal class BufferedUpdates : Accountable
 
     internal virtual void AddBinaryUpdate(Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate update, int docIDUpto)
     {
-        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((k) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
+        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
         if (update.hasValue)
         {
             buffer.AddUpdate(update.term, update.GetValue(), docIDUpto);
@@ -195,7 +195,7 @@ internal class BufferedUpdates : Accountable
         /// <param name = "value">The newest doc id of the deleted term.</param>
         internal virtual void Put(Term term, int value)
         {
-            BytesRefIntMap hash = deleteTerms.ComputeIfAbsent(term.field, ((k) =>
+            BytesRefIntMap hash = deleteTerms.ComputeIfAbsent(term.field, ((_) =>
             {
                 bytesUsed.AddAndGet(RamUsageEstimator.SizeOf(term.field));
                 return new BytesRefIntMap(pool, bytesUsed);
@@ -295,7 +295,7 @@ internal class BufferedUpdates : Accountable
 
     private class BytesRefIntMap
     {
-        private static readonly long INIT_RAM_BYTES = RamUsageEstimator.ShallowSizeOf(typeof(BytesRefIntMap)) + RamUsageEstimator.ShallowSizeOf(typeof(BytesRefHash)) + RamUsageEstimator.SizeOf(new int[BytesRefHash.DEFAULT_CAPACITY]);
+        private static readonly long INIT_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefIntMap)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.SizeOf(new int[BytesRefHash.DEFAULT_CAPACITY]);
         private readonly Counter counter;
         private readonly BytesRefHash bytesRefHash;
         private int[] values;
@@ -353,6 +353,14 @@ internal class BufferedUpdates : Accountable
             }
 
             return values[e];
+        }
+
+        public int this[Lucene.Util.BytesRef key]
+        {
+            get
+            {
+                return Get(key);
+            }
         }
     }
 }

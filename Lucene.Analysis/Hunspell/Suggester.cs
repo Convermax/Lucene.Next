@@ -108,8 +108,8 @@ public class Suggester
     /// <summary>
     /// </summary>
     /// <param name = "word">the misspelled word to calculate suggestions for</param>
-    /// <param name = "timeLimitMs">the duration limit in milliseconds after which the computation is interruped
-    ///     by an exception</param>
+    /// <param name = "timeLimitMs">the duration limit in milliseconds after which the computation is
+    ///     interrupted by an exception</param>
     /// <param name = "checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
     ///     generation by throwing an exception</param>
     /// <exception cref = "SuggestionTimeoutException">if the computation takes too long. Use {@link
@@ -179,7 +179,7 @@ public class Suggester
         {
             if (context == COMPOUND_BEGIN && originalCase == null)
             {
-                return compoundCache.ComputeIfAbsent(new string (chars, offset, length), ((__) => Optional.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
+                return compoundCache.ComputeIfAbsent(new string (chars, offset, length), ((_) => Optional.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
             }
 
             return base.FindStem(chars, offset, length, originalCase, context);

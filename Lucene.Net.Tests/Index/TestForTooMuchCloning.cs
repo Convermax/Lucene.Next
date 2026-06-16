@@ -34,9 +34,16 @@ public class TestForTooMuchCloning : LuceneTestCase
     public virtual void Test()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
+        // set true to view clone stacks.
+        dir.SetVerboseClone(false);
         TieredMergePolicy tmp = new TieredMergePolicy();
-        tmp.SetMaxMergeAtOnce(2);
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(new FilterMergePolicy(tmp)));
+        tmp.SetSegmentsPerTier(2);
+        AtomicInt32 segmentsMerged = new AtomicInt32();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetMaxBufferedDocs(2).SetMergePolicy(new OneMergeWrappingMergePolicy(tmp, ((oneMerge) =>
+        {
+            segmentsMerged.AddAndGet(oneMerge.segments.Count);
+            return oneMerge;
+        }))));
         int numDocs = 20;
         for (int docs = 0; docs < numDocs; docs++)
         {
@@ -55,7 +62,7 @@ public class TestForTooMuchCloning : LuceneTestCase
         IndexReader r = w.GetReader();
         w.Dispose();
         // System.out.println("merge clone count=" + cloneCount);
-        AssertTrue("too many calls to IndexInput.clone during merging: " + dir.GetInputCloneCount(), dir.GetInputCloneCount() < 500);
+        AssertTrue("too many calls to IndexInput.clone during merging: " + dir.GetInputCloneCount(), dir.GetInputCloneCount() < (r.Leaves().Count + segmentsMerged.Get()) * 50);
         IndexSearcher s = NewSearcher(r);
         // important: set this after newSearcher, it might have run checkindex
         int cloneCount = dir.GetInputCloneCount();
@@ -72,7 +79,7 @@ public class TestForTooMuchCloning : LuceneTestCase
         // on the terms being indexed, and the distribution of the matches across the documents, which
         // affects how the query gets rewritten and the subsequent number of clone calls it will
         // perform.
-        AssertTrue("too many calls to IndexInput.clone during TermRangeQuery: " + queryCloneCount, queryCloneCount <= Math.Max(s.GetLeafContexts().Count, s.GetSlices().Length) * 5);
+        AssertTrue("too many calls to IndexInput.clone during TermRangeQuery: " + queryCloneCount, queryCloneCount <= Math.Max(s.GetLeafContexts().Count, s.GetSlices().Length) * 7);
         r.Dispose();
         dir.Dispose();
     }

@@ -20,15 +20,56 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class PriorityQueue<T> : IEnumerable<T>
+public class PriorityQueue<T> : IEnumerable<T>
 {
-    private int size = 0;
+    /// <summary>
+    /// Represents a {@code < } operation , which  is  less  prescriptive  than { @ link  Comparator }
+    /// </summary>
+    public interface LessThan<T>
+    {
+        bool LessThan(T a, T b);
+    }
+
+    /// <summary>
+    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
+    /// </summary>
+    public static PriorityQueue<T> UsingLessThan<T>(int maxSize, LessThan<T> lessThan)
+    {
+        return new PriorityQueue(maxSize, lessThan);
+    }
+
+    /// <summary>
+    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
+    /// </summary>
+    public static PriorityQueue<T> UsingLessThan<T>(int maxSize, Func<T> sentinelObjectSupplier, LessThan<T> lessThan)
+    {
+        return new PriorityQueue(maxSize, lessThan, sentinelObjectSupplier);
+    }
+
+    /// <summary>
+    /// Create a {@code PriorityQueue} that orders elements using the specified {@code comparator}
+    /// </summary>
+    public static PriorityQueue<T> UsingComparator<T>(int maxSize, IComparer<T> comparator)
+    {
+        return new PriorityQueue(maxSize, ((a, b) => comparator.Compare(a, b) < 0));
+    }
+
+    /// <summary>
+    /// Create a {@code PriorityQueue} that orders elements using the specified {@code comparator}
+    /// </summary>
+    public static PriorityQueue<T> UsingComparator<T>(int maxSize, Func<T> sentinelObjectSupplier, IComparer<T> comparator)
+    {
+        return new PriorityQueue(maxSize, ((a, b) => comparator.Compare(a, b) < 0), sentinelObjectSupplier);
+    }
+
+    protected int size = 0;
     private readonly int maxSize;
     private readonly T[] heap;
+    private readonly LessThan<T> lessThan;
     /// <summary>
-    /// Create an empty priority queue of the configured size.
+    /// Create an empty priority queue of the configured size using the specified {@link LessThan}.
     /// </summary>
-    public PriorityQueue(int maxSize) : this(maxSize, (() => null))
+    public PriorityQueue(int maxSize, LessThan<T> lessThan) : this(maxSize, lessThan, (() => null))
     {
     }
 
@@ -46,8 +87,8 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
     /// <p>If this method is extended to return a non-null value, then the following usage pattern is
     /// recommended:
     /// 
-    /// <pre class="prettyprint">
-    /// PriorityQueue&lt;MyObject&gt; pq = new MyQueue&lt;MyObject&gt;(numHits);
+    /// <pre><code class="language-java">
+    /// PriorityQueue&lt;MyObject&gt; pq = new PriorityQueue&lt;MyObject&gt;(numHits, lessThan);
     /// // save the 'top' element, which is guaranteed to not be null.
     /// MyObject pqTop = pq.top();
     /// &lt;...&gt;
@@ -55,14 +96,14 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
     /// // you've verified it is better), it is as simple as:
     /// pqTop.change().
     /// pqTop = pq.updateTop();
-    /// </pre>
+    /// </code></pre>
     /// 
     /// <b>NOTE:</b> the given supplier will be called {@code maxSize} times, relying on a new object
     /// to be returned and will not check if it's null again. Therefore you should ensure any call to
     /// this method creates a new instance and behaves consistently, e.g., it cannot return null if it
-    /// previously returned non-null and all returned instances must {@link #lessThan compare equal}.
+    /// previously returned non-null and all returned instances must {@link LessThan compare equal}.
     /// </summary>
-    public PriorityQueue(int maxSize, Func<T> sentinelObjectSupplier)
+    public PriorityQueue(int maxSize, LessThan<T> lessThan, Func<T> sentinelObjectSupplier)
     {
         int heapSize;
         if (0 == maxSize)
@@ -87,6 +128,7 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
         T[] h = (T[])(new object[heapSize]);
         this.heap = h;
         this.maxSize = maxSize;
+        this.lessThan = lessThan;
         // If sentinel objects are supported, populate the queue with them
         T sentinel = sentinelObjectSupplier.Get();
         if (sentinel != null)
@@ -107,37 +149,70 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
     /// faster.
     /// 
     /// <p>If one tries to add more objects than the maxSize passed in the constructor, an {@link
-    /// ArrayIndexOutOfBoundsException} is thrown.
+    /// ArrayIndexOutOfBoundsException} is thrown. Which may result in parts of elements added into the
+    /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
+    /// {@link #updateTop(Object)} with remaining elements, it should skip(continue) consumed elements
+    /// with the delta size of queue.
     /// </summary>
     public virtual void AddAll(Collection<T> elements)
     {
-        if (this.size + elements.Count > this.maxSize)
-        {
-            throw new IndexOutOfBoundsException("Cannot add " + elements.Count + " elements to a queue with remaining capacity: " + (maxSize - size));
-        }
-
         // Heap with size S always takes first S elements of the array,
         // and thus it's safe to fill array further - no actual non-sentinel value will be overwritten.
-        IEnumerator<T> iterator = elements.GetEnumerator();
-        while (iterator.HasNext())
+        try
         {
-            this.heap[size + 1] = iterator.Next();
-            this.size++;
+            foreach (T element in elements)
+            {
+                this.heap[size + 1] = element;
+                this.size++;
+            }
         }
-
-        // The loop goes down to 1 as heap is 1-based not 0-based.
-        for (int i = (size >>> 1); i >= 1; i--)
+        finally
         {
-            DownHeap(i);
+            // The loop goes down to 1 as heap is 1-based not 0-based.
+            for (int i = (size >>> 1); i >= 1; i--)
+            {
+                DownHeap(i);
+            }
         }
     }
 
     /// <summary>
-    /// Determines the ordering of objects in this priority queue. Subclasses must define this one
-    /// method.
+    /// Adds all elements of the stream into the queue. This method should be preferred over calling
+    /// {@link #add(Object)} in loop if all elements are known in advance as it builds queue faster.
+    /// 
+    /// <p>If one needs to map or filter element in the iteration of elements in this method, call this
+    /// method with elements wrapped by {@link Stream#map(Function)} or {@link
+    /// Stream#filter(Predicate)}, etc. In these cases, this method should be preferred over calling
+    /// {@link #addAll(Collection)}.
+    /// 
+    /// <p>If one tries to add more objects than the maxSize passed in the constructor, an {@link
+    /// ArrayIndexOutOfBoundsException} is thrown. Which may result in parts of elements added into the
+    /// queue, but the heap is still stay in correct state. In this case, if caller wants to readd or
+    /// {@link #updateTop(Object)} with remaining elements, it should use a new stream, and use {@link
+    /// Stream#skip(long)} to skip consumed elements with the delta size of queue.
     /// </summary>
-    /// <returns><code>true</code> iff parameter <code>a</code> is less than parameter <code>b</code>.</returns>
-    protected abstract bool LessThan(T a, T b);
+    public virtual void AddAll(Stream<T> elements)
+    {
+        // Heap with size S always takes first S elements of the array,
+        // and thus it's safe to fill array further - no actual non-sentinel value will be overwritten.
+        try
+        {
+            elements.ForEachOrdered(((element) =>
+            {
+                this.heap[size + 1] = element;
+                this.size++;
+            }));
+        }
+        finally
+        {
+            // The loop goes down to 1 as heap is 1-based not 0-based.
+            for (int i = (size >>> 1); i >= 1; i--)
+            {
+                DownHeap(i);
+            }
+        }
+    }
+
     /// <summary>
     /// Adds an Object to a PriorityQueue in log(size) time. If one tries to add more objects than
     /// maxSize from initialize an {@link ArrayIndexOutOfBoundsException} is thrown.
@@ -167,7 +242,7 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
             Add(element);
             return null;
         }
-        else if (size > 0 && LessThan(heap[1], element))
+        else if (size > 0 && lessThan.LessThan(heap[1], element))
         {
             T ret = heap[1];
             heap[1] = element;
@@ -219,18 +294,18 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
     /// Should be called when the Object at top changes values. Still log(n) worst case, but it's at
     /// least twice as fast to
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// pq.top().change();
     /// pq.updateTop();
-    /// </pre>
+    /// </code></pre>
     /// 
     /// instead of
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// o = pq.pop();
     /// o.change();
     /// pq.push(o);
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     /// <returns>the new 'top' element.</returns>
     public T UpdateTop()
@@ -261,51 +336,47 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public void Clear()
     {
-        for (int i = 0; i <= size; i++)
-        {
-            heap[i] = null;
-        }
-
+        DummyArrays.Fill(heap, 0, size + 1, null);
         size = 0;
     }
 
     /// <summary>
-    /// Removes an existing element currently stored in the PriorityQueue. Cost is linear with the size
-    /// of the queue. (A specialization of PriorityQueue which tracks element positions would provide a
-    /// constant remove time but the trade-off would be extra cost to all additions/insertions)
+    /// Moves the contents of this queue into a new array created by {@code newArray}, lowest items
+    /// first
     /// </summary>
-    public bool Remove(T element)
+    public virtual T[] DrainToArrayLowestFirst(IntFunction<T[]> newArray)
     {
-        for (int i = 1; i <= size; i++)
+        T[] array = newArray.Apply(size);
+        for (int i = 0; i < array.Length; i++)
         {
-            if (heap[i] == element)
-            {
-                heap[i] = heap[size];
-                // permit GC of objects
-                heap[size] = null;
-                size--;
-                if (i <= size)
-                {
-                    if (!UpHeap(i))
-                    {
-                        DownHeap(i);
-                    }
-                }
-
-                return true;
-            }
+            array[i] = Pop();
         }
 
-        return false;
+        return array;
     }
 
-    private bool UpHeap(int origPos)
+    /// <summary>
+    /// Moves the contents of this queue into a new array created by {@code newArray}, highest items
+    /// first
+    /// </summary>
+    public virtual T[] DrainToArrayHighestFirst(IntFunction<T[]> newArray)
+    {
+        T[] array = newArray.Apply(size);
+        for (int i = array.Length - 1; i >= 0; i--)
+        {
+            array[i] = Pop();
+        }
+
+        return array;
+    }
+
+    protected virtual bool UpHeap(int origPos)
     {
         int i = origPos;
         // save bottom node
         T node = heap[i];
         int j = i >>> 1;
-        while (j > 0 && LessThan(node, heap[j]))
+        while (j > 0 && lessThan.LessThan(node, heap[j]))
         {
             // shift parents down
             heap[i] = heap[j];
@@ -318,26 +389,26 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
         return i != origPos;
     }
 
-    private void DownHeap(int i)
+    protected virtual void DownHeap(int i)
     {
         // save top node
         T node = heap[i];
         // find smaller child
         int j = i << 1;
         int k = j + 1;
-        if (k <= size && LessThan(heap[k], heap[j]))
+        if (k <= size && lessThan.LessThan(heap[k], heap[j]))
         {
             j = k;
         }
 
-        while (j <= size && LessThan(heap[j], node))
+        while (j <= size && lessThan.LessThan(heap[j], node))
         {
             // shift up child
             heap[i] = heap[j];
             i = j;
             j = i << 1;
             k = j + 1;
-            if (k <= size && LessThan(heap[k], heap[j]))
+            if (k <= size && lessThan.LessThan(heap[k], heap[j]))
             {
                 j = k;
             }
@@ -361,7 +432,7 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
         return new AnonymousIEnumerator(this);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<T>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal int i = 1;
         public bool HasNext()
@@ -377,37 +448,6 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
             }
 
             return this.pclass.heap[i++];
-        }
-
-        T System.Collections.Generic.IEnumerator<T>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly PriorityQueue pclass;

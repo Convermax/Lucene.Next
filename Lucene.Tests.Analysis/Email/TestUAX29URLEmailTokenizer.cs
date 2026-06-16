@@ -362,7 +362,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
                 }
             }
 
-            urls = urlList.ToArray(new string[0]);
+            urls = urlList.ToArray<String[]>();
         }
         finally
         {
@@ -418,7 +418,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
                 }
             }
 
-            emails = emailList.ToArray(new string[0]);
+            emails = emailList.ToArray<String[]>();
         }
         finally
         {
@@ -437,7 +437,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         // See LUCENE-3880
         BaseTokenStreamTestCase.AssertAnalyzesTo(a, "mailto:test@example.org", new string[] { "mailto", "test@example.org" }, new string[] { "<ALPHANUM>", "<EMAIL>" });
         // TODO: Support full mailto: scheme URIs. See RFC 6068: http://tools.ietf.org/html/rfc6068
-        BaseTokenStreamTestCase.AssertAnalyzesTo(a, "mailto:personA@example.com,personB@example.com?cc=personC@example.com" + "&subject=Subjectivity&body=Corpusivity%20or%20something%20like%20that", new string[] { "mailto", "personA@example.com", ",personB@example.com", "?cc=personC@example.com", "subject", "Subjectivity", "body", "Corpusivity", "20or", "20something", "20like", "20that" }, new string[] { "<ALPHANUM>", "<EMAIL>", "<EMAIL>", "<EMAIL>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>" });
+        BaseTokenStreamTestCase.AssertAnalyzesTo(a, "mailto:personA@example.com,personB@example.com?cc=personC@example.com" + "&subject=Subjectivity&body=Corpusivity%20or%20something%20like%20that", new string[] { "mailto", "personA@example.com", "personB@example.com", "?cc=personC@example.com", "subject", "Subjectivity", "body", "Corpusivity", "20or", "20something", "20like", "20that" }, new string[] { "<ALPHANUM>", "<EMAIL>", "<EMAIL>", "<EMAIL>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>" });
     }
 
     public virtual void TestURLs()
@@ -482,7 +482,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
                 }
             }
 
-            urls = urlList.ToArray(new string[0]);
+            urls = urlList.ToArray<String[]>();
         }
         finally
         {
@@ -671,5 +671,10 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         {
             return new TokenStreamComponents(new UAX29URLEmailTokenizer(NewAttributeFactory()));
         }
+    }
+
+    public virtual void TestEmailTokenization()
+    {
+        BaseTokenStreamTestCase.AssertAnalyzesTo(a, "foo,bar@yahoo.com", new string[] { "foo", "bar@yahoo.com" }, new string[] { "<ALPHANUM>", "<EMAIL>" });
     }
 }

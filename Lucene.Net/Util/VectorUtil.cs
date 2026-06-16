@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class VectorUtil
 {
-    private static readonly float EPSILON = 1E-4F;
+    public static readonly float EPSILON = 1E-4F;
     private static readonly VectorUtilSupport IMPL = VectorizationProvider.GetInstance().GetVectorUtilSupport();
     private VectorUtil()
     {
@@ -42,7 +42,7 @@ public sealed class VectorUtil
 
         float r = IMPL.DotProduct(a, b);
         if (!(Float.IsFinite(r)))
-            Debug.Fail("Float.IsFinite(r)");
+            Debug.Fail("not finite: " + r + " from <" + java.util.Arrays.ToString(a) + "," + java.util.Arrays.ToString(b) + ">");
         return r;
     }
 
@@ -107,6 +107,60 @@ public sealed class VectorUtil
     }
 
     /// <summary>
+    /// Returns the sum of squared differences between two uint4 (values between [0,15]) vectors.
+    /// </summary>
+    public static int Int4SquareDistance(byte[] a, byte[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
+        }
+
+        return IMPL.Int4SquareDistance(a, b);
+    }
+
+    /// <summary>
+    /// Returns the sum of squared differences between two uint4 (values between [0,15]) vectors. The
+    /// second vector is considered "packed" (i.e. every byte representing two values).
+    /// </summary>
+    public static int Int4SquareDistanceSinglePacked(byte[] unpacked, byte[] packed)
+    {
+        if (packed.Length != ((unpacked.Length + 1) >> 1))
+        {
+            throw new ArgumentException("vector dimensions differ: " + unpacked.Length + "!= 2 * " + packed.Length);
+        }
+
+        return IMPL.Int4SquareDistanceSinglePacked(unpacked, packed);
+    }
+
+    /// <summary>
+    /// Returns the sum of squared differences between two uint4 (values between [0,15]) vectors. Both
+    /// vectors are considered "packed" (i.e. every byte representing two values).
+    /// </summary>
+    public static int Int4SquareDistanceBothPacked(byte[] a, byte[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
+        }
+
+        return IMPL.Int4SquareDistanceBothPacked(a, b);
+    }
+
+    /// <summary>
+    /// Returns the sum of squared differences of the two vectors where each byte is unsigned
+    /// </summary>
+    public static int Uint8SquareDistance(byte[] a, byte[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
+        }
+
+        return IMPL.Uint8SquareDistance(a, b);
+    }
+
+    /// <summary>
     /// Modifies the argument to be unit length, dividing by its l2-norm. IllegalArgumentException is
     /// thrown for zero vectors.
     /// </summary>
@@ -119,8 +173,13 @@ public sealed class VectorUtil
 
     public static bool IsUnitVector(float[] v)
     {
-        double l1norm = IMPL.DotProduct(v, v);
-        return Math.Abs(l1norm - 1.0D) <= EPSILON;
+        double squaredNorm = IMPL.DotProduct(v, v);
+        return IsUnitVector(squaredNorm);
+    }
+
+    public static bool IsUnitVector(double squaredNorm)
+    {
+        return Math.Abs(squaredNorm - 1.0D) <= EPSILON;
     }
 
     /// <summary>
@@ -132,32 +191,7 @@ public sealed class VectorUtil
     /// <exception cref = "IllegalArgumentException">when the vector is all zero and throwOnZero is true</exception>
     public static float[] L2normalize(float[] v, bool throwOnZero)
     {
-        double l1norm = IMPL.DotProduct(v, v);
-        if (l1norm == 0)
-        {
-            if (throwOnZero)
-            {
-                throw new ArgumentException("Cannot normalize a zero-length vector");
-            }
-            else
-            {
-                return v;
-            }
-        }
-
-        if (Math.Abs(l1norm - 1.0D) <= EPSILON)
-        {
-            return v;
-        }
-
-        int dim = v.Length;
-        double l2norm = Math.Sqrt(l1norm);
-        for (int i = 0; i < dim; i++)
-        {
-            v[i] /= (float)(l2norm);
-        }
-
-        return v;
+        return IMPL.L2normalize(v, throwOnZero);
     }
 
     /// <summary>
@@ -189,6 +223,28 @@ public sealed class VectorUtil
         return IMPL.DotProduct(a, b);
     }
 
+    /// <summary>
+    /// Dot product over bytes assuming that the values are actually unsigned.
+    /// </summary>
+    /// <param name = "a">uint8 byte vector</param>
+    /// <param name = "b">another uint8 byte vector of the same dimension</param>
+    /// <returns>the value of the dot product of the two vectors</returns>
+    public static int Uint8DotProduct(byte[] a, byte[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
+        }
+
+        return IMPL.Uint8DotProduct(a, b);
+    }
+
+    /// <summary>
+    /// Dot product computed over uint4 (values between [0,15]) bytes.
+    /// </summary>
+    /// <param name = "a">bytes containing a vector</param>
+    /// <param name = "b">bytes containing another vector, of the same dimension</param>
+    /// <returns>the value of the dot product of the two vectors</returns>
     public static int Int4DotProduct(byte[] a, byte[] b)
     {
         if (a.Length != b.Length)
@@ -196,31 +252,84 @@ public sealed class VectorUtil
             throw new ArgumentException("vector dimensions differ: " + a.Length + "!=" + b.Length);
         }
 
-        return IMPL.Int4DotProduct(a, false, b, false);
+        return IMPL.Int4DotProduct(a, b);
     }
 
     /// <summary>
-    /// Dot product computed over int4 (values between [0,15]) bytes. The second vector is considered
+    /// Dot product computed over uint4 (values between [0,15]) bytes. The second vector is considered
     /// "packed" (i.e. every byte representing two values). The following packing is assumed:
     /// 
-    /// <pre class="prettyprint lang-java">
+    /// <pre><code class="language-java">
     ///   packed[0] = (raw[0] * 16) | raw[packed.length];
     ///   packed[1] = (raw[1] * 16) | raw[packed.length + 1];
     ///   ...
     ///   packed[packed.length - 1] = (raw[packed.length - 1] * 16) | raw[2 * packed.length - 1];
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     /// <param name = "unpacked">the unpacked vector, of even length</param>
     /// <param name = "packed">the packed vector, of length {@code (unpacked.length + 1) / 2}</param>
     /// <returns>the value of the dot product of the two vectors</returns>
-    public static int Int4DotProductPacked(byte[] unpacked, byte[] packed)
+    public static int Int4DotProductSinglePacked(byte[] unpacked, byte[] packed)
     {
         if (packed.Length != ((unpacked.Length + 1) >> 1))
         {
-            throw new ArgumentException("vector dimensions differ: " + unpacked.Length + "!= 2 * " + packed.Length);
+            throw new ArgumentException("vector dimensions differ: " + unpacked.Length + " != 2 * " + packed.Length);
         }
 
-        return IMPL.Int4DotProduct(unpacked, false, packed, true);
+        return IMPL.Int4DotProductSinglePacked(unpacked, packed);
+    }
+
+    /// <summary>
+    /// Dot product computed over uint4 (values between [0,15]) bytes. Both vectors are considered
+    /// "packed" (i.e. every byte representing two values).
+    /// </summary>
+    /// <param name = "a">bytes containing a packed vector</param>
+    /// <param name = "b">bytes containing another packed vector, of the same dimension</param>
+    /// <returns>the value of the dot product of the two vectors</returns>
+    public static int Int4DotProductBothPacked(byte[] a, byte[] b)
+    {
+        if (a.Length != b.Length)
+        {
+            throw new ArgumentException("vector dimensions differ: " + a.Length + " != " + b.Length);
+        }
+
+        return IMPL.Int4DotProductBothPacked(a, b);
+    }
+
+    /// <summary>
+    /// Dot product computed over int4 (values between [0,15]) bytes and a binary vector.
+    /// </summary>
+    /// <param name = "q">the int4 query vector</param>
+    /// <param name = "d">the binary document vector</param>
+    /// <returns>the dot product</returns>
+    public static long Int4BitDotProduct(byte[] q, byte[] d)
+    {
+        if (q.Length != d.Length * 4)
+        {
+            throw new ArgumentException("vector dimensions incompatible: " + q.Length + "!= " + 4 + " x " + d.Length);
+        }
+
+        return IMPL.Int4BitDotProduct(q, d);
+    }
+
+    /// <summary>
+    /// Dot product computed over int4 (values between [0,15]) bytes and a dibit (2-bit) vector.
+    /// 
+    /// <p>The int4 query vector is expected to be transposed (4 stripes, each containing one bit plane
+    /// of all dimensions). The dibit document vector is expected to be transposed (2 stripes: lower
+    /// bits first, then upper bits).
+    /// </summary>
+    /// <param name = "q">the int4 query vector (transposed, 4 stripes)</param>
+    /// <param name = "d">the dibit document vector (transposed, 2 stripes)</param>
+    /// <returns>the dot product</returns>
+    public static long Int4DibitDotProduct(byte[] q, byte[] d)
+    {
+        if (q.Length != d.Length * 2)
+        {
+            throw new ArgumentException("vector dimensions incompatible: " + q.Length + "!= " + 2 + " x " + d.Length);
+        }
+
+        return IMPL.Int4DibitDotProduct(q, d);
     }
 
     /// <summary>
@@ -321,6 +430,33 @@ public sealed class VectorUtil
     }
 
     /// <summary>
+    /// Converts a dot product or cosine similarity value to a normalized score in the [0, 1] range.
+    /// 
+    /// <p>This transformation is necessary when consistent non-negative scores are required. It maps
+    /// input values from [-1, 1] to [0, 1] using the formula: (1 + value) / 2. Any result below 0 is
+    /// clamped to 0 for numerical safety.
+    /// </summary>
+    /// <param name = "value">the similarity value (dot product or cosine), typically in the range [-1, 1]</param>
+    /// <returns>a normalized score between 0 and 1</returns>
+    public static float NormalizeToUnitInterval(float value)
+    {
+        return Math.Max((1 + value) / 2, 0);
+    }
+
+    /// <summary>
+    /// Maps a non-negative squared distance to a similarity score in the range (0, 1].
+    /// 
+    /// <p>Uses the transformation: {@code similarity = 1 / (1 + squaredDistance)}. Smaller distances
+    /// yield scores closer to 1; larger distances approach 0.
+    /// </summary>
+    /// <param name = "squaredDistance">squared Euclidean distance (must be ≥ 0)</param>
+    /// <returns>similarity score in (0, 1]</returns>
+    public static float NormalizeDistanceToUnitInterval(float squaredDistance)
+    {
+        return 1.0F / (1.0F + squaredDistance);
+    }
+
+    /// <summary>
     /// Checks if a float vector only has finite components.
     /// </summary>
     /// <param name = "v">bytes containing a vector</param>
@@ -337,5 +473,114 @@ public sealed class VectorUtil
         }
 
         return v;
+    }
+
+    /// <summary>
+    /// Returns true if all dimensions of provided vector are zero, false otherwise.
+    /// </summary>
+    public static bool IsZeroVector(float[] v)
+    {
+        foreach (float value in v)
+        {
+            if (value != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Returns true if all dimensions of provided vector are zero, false otherwise.
+    /// </summary>
+    public static bool IsZeroVector(byte[] v)
+    {
+        foreach (byte value in v)
+        {
+            if (value != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Given an array {@code buffer} that is sorted between indexes {@code 0} inclusive and {@code to}
+    /// exclusive, find the first array index whose value is greater than or equal to {@code target}.
+    /// This index is guaranteed to be at least {@code from}. If there is no such array index, {@code
+    /// to} is returned.
+    /// </summary>
+    public static int FindNextGEQ(int[] buffer, int target, int from, int to)
+    {
+        if (!(IntStream.Range(0, to - 1).NoneMatch(((i) => buffer[i] > buffer[i + 1]))))
+            Debug.Fail("IntStream.Range(0,to-1).NoneMatch(((i)=>buffer[i]>buffer[i+1]))");
+        return IMPL.FindNextGEQ(buffer, target, from, to);
+    }
+
+    /// <summary>
+    /// Scalar quantizes {@code vector}, putting the result into {@code dest}.
+    /// </summary>
+    /// <param name = "vector">the vector to quantize</param>
+    /// <param name = "dest">the destination vector</param>
+    /// <param name = "scale">the scaling factor</param>
+    /// <param name = "alpha">the alpha value</param>
+    /// <param name = "minQuantile">the lower quantile of the distribution</param>
+    /// <param name = "maxQuantile">the upper quantile of the distribution</param>
+    /// <returns>the corrective offset that needs to be applied to the score</returns>
+    public static float MinMaxScalarQuantize(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        if (vector.Length != dest.Length)
+            throw new ArgumentException("source and destination arrays should be the same size");
+        return IMPL.MinMaxScalarQuantize(vector, dest, scale, alpha, minQuantile, maxQuantile);
+    }
+
+    /// <summary>
+    /// Recalculates the offset for {@code vector}.
+    /// </summary>
+    /// <param name = "vector">the vector to quantize</param>
+    /// <param name = "oldAlpha">the previous alpha value</param>
+    /// <param name = "oldMinQuantile">the previous lower quantile</param>
+    /// <param name = "scale">the scaling factor</param>
+    /// <param name = "alpha">the alpha value</param>
+    /// <param name = "minQuantile">the lower quantile of the distribution</param>
+    /// <param name = "maxQuantile">the upper quantile of the distribution</param>
+    /// <returns>the new corrective offset</returns>
+    public static float RecalculateOffset(byte[] vector, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        return IMPL.RecalculateScalarQuantizationOffset(vector, oldAlpha, oldMinQuantile, scale, alpha, minQuantile, maxQuantile);
+    }
+
+    /// <summary>
+    /// filter both {@code docBuffer} and {@code scoreBuffer} with {@code minScoreInclusive}, each
+    /// {@code docBuffer} and {@code scoreBuffer} of the same index forms a pair, pairs with score not
+    /// greater than or equal to {@code minScoreInclusive} will be filtered out from the array.
+    /// </summary>
+    /// <param name = "docBuffer">doc buffer contains docs (or some other value forms a pair with {@code
+    ///     scoreBuffer})</param>
+    /// <param name = "scoreBuffer">score buffer contains scores to be compared with {@code minScoreInclusive}</param>
+    /// <param name = "minScoreInclusive">minimal required score to not be filtered out</param>
+    /// <param name = "upTo">where the filter should end</param>
+    /// <returns>how many pairs left after filter</returns>
+    public static int FilterByScore(int[] docBuffer, double[] scoreBuffer, double minScoreInclusive, int upTo)
+    {
+        if (docBuffer.Length != scoreBuffer.Length || docBuffer.Length < upTo)
+        {
+            throw new ArgumentException("docBuffer and scoreBuffer should keep same length and at least as long as upTo");
+        }
+
+        return IMPL.FilterByScore(docBuffer, scoreBuffer, minScoreInclusive, upTo);
+    }
+
+    /// <summary>
+    /// Expands 64 integers in-place into a 256-element array by extracting individual bytes. Each
+    /// 32-bit integer is split into 4 bytes. Only works on arrays with 256 length.
+    /// </summary>
+    /// <param name = "arr">the array to expand in-place</param>
+    public static void Expand8(int[] arr)
+    {
+        IMPL.Expand8(arr);
     }
 }

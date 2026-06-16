@@ -335,7 +335,7 @@ public sealed class CodecUtil
     {
         byte[] id = new byte[StringHelper.ID_LENGTH];
         @in.ReadBytes(id, 0, id.Length);
-        if (!Arrays.Equals(id, expectedID))
+        if (!DummyArrays.Equals(id, expectedID))
         {
             throw new Lucene.Index.CorruptIndexException("file mismatch, expected id=" + StringHelper.IdToString(expectedID) + ", got=" + StringHelper.IdToString(id), @in);
         }
@@ -423,7 +423,7 @@ public sealed class CodecUtil
     /// 
     /// <p>Example usage:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// try (ChecksumIndexInput input = ...) {
     ///   Throwable priorE = null;
     ///   try {
@@ -434,7 +434,7 @@ public sealed class CodecUtil
     ///     CodecUtil.checkFooter(input, priorE);
     ///   }
     /// }
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     public static void CheckFooter(Lucene.Store.ChecksumIndexInput @in, Exception priorException)
     {

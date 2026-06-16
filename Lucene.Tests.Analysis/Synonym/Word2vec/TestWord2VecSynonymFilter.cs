@@ -39,7 +39,7 @@ public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
         model.AddTermAndVector(new TermAndVector(new BytesRef("f"), new float[] { -1, 10 }));
         Word2VecSynonymProvider synonymProvider = new Word2VecSynonymProvider(model);
         Analyzer a = GetAnalyzer(synonymProvider, maxSynonymPerTerm, minAcceptedSimilarity);
-        AssertAnalyzesTo(a, "pre a post", new string[] { "pre", "a", "d", "e", "c", "b", "post" }, new int[] { 0, 4, 4, 4, 4, 4, 6 }, new int[] { 3, 5, 5, 5, 5, 5, 10 }, new string[] { "word", "word", "SYNONYM", "SYNONYM", "SYNONYM", "SYNONYM", "word" }, new int[] { 1, 1, 0, 0, 0, 0, 1 }, new int[] { 1, 1, 1, 1, 1, 1, 1 }); // posLenghts
+        AssertAnalyzesTo(a, "pre a post", new string[] { "pre", "a", "d", "e", "c", "b", "post" }, new int[] { 0, 4, 4, 4, 4, 4, 6 }, new int[] { 3, 5, 5, 5, 5, 5, 10 }, new string[] { "word", "word", "SYNONYM", "SYNONYM", "SYNONYM", "SYNONYM", "word" }, new int[] { 1, 1, 0, 0, 0, 0, 1 }, new int[] { 1, 1, 1, 1, 1, 1, 1 }); // posLengths
         a.Dispose();
     }
 
@@ -56,7 +56,7 @@ public class TestWord2VecSynonymFilter : BaseTokenStreamTestCase
         model.AddTermAndVector(new TermAndVector(new BytesRef("e"), new float[] { 99, 101 }));
         Word2VecSynonymProvider synonymProvider = new Word2VecSynonymProvider(model);
         Analyzer a = GetAnalyzer(synonymProvider, maxSynonymPerTerm, minAcceptedSimilarity);
-        AssertAnalyzesTo(a, "pre a post", new string[] { "pre", "a", "d", "e", "post" }, new int[] { 0, 4, 4, 4, 6 }, new int[] { 3, 5, 5, 5, 10 }, new string[] { "word", "word", "SYNONYM", "SYNONYM", "word" }, new int[] { 1, 1, 0, 0, 1 }, new int[] { 1, 1, 1, 1, 1 }); // posLenghts
+        AssertAnalyzesTo(a, "pre a post", new string[] { "pre", "a", "d", "e", "post" }, new int[] { 0, 4, 4, 4, 6 }, new int[] { 3, 5, 5, 5, 10 }, new string[] { "word", "word", "SYNONYM", "SYNONYM", "word" }, new int[] { 1, 1, 0, 0, 1 }, new int[] { 1, 1, 1, 1, 1 }); // posLengths
         a.Dispose();
     }
 

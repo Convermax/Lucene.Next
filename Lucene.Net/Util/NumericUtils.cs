@@ -54,8 +54,9 @@ public sealed class NumericUtils
     /// Converts a <code>float</code> value to a sortable signed <code>int</code>. The value is
     /// converted by getting their IEEE 754 floating-point &quot;float format&quot; bit layout and then
     /// some bits are swapped, to be able to compare the result as int. By this the precision is not
-    /// reduced, but the value can easily used as an int. The sort order (including {@link Float#NaN})
-    /// is defined by {@link Float#compareTo}; {@code NaN} is greater than positive infinity.
+    /// reduced, but the value can easily be used as an int. The sort order (including {@link
+    /// Float#NaN}) is defined by {@link Float#compareTo}; {@code NaN} is greater than positive
+    /// infinity.
     /// </summary>
     /// <remarks>@see#sortableIntToFloat</remarks>
     public static int FloatToSortableInt(float value)
@@ -96,12 +97,13 @@ public sealed class NumericUtils
         int start = dim * bytesPerDim;
         int end = start + bytesPerDim;
         int borrow = 0;
-        for (int i = end - 1; i >= start; i--)
+        int i;
+        int limit = start + (bytesPerDim & ~3);
+        for (i = end - 1; i >= limit; i--)
         {
-            int diff = (a[i] & 0xff) - (b[i] & 0xff) - borrow;
+            int diff = (uint)(a[i]) - (uint)(b[i]) - borrow;
             if (diff < 0)
             {
-                diff += 256;
                 borrow = 1;
             }
             else
@@ -110,6 +112,23 @@ public sealed class NumericUtils
             }
 
             result[i - start] = (byte)(diff);
+        }
+
+        for (i -= 3; i >= start; i -= 4)
+        {
+            int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
+            int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
+            long diff = Integer.ToUnsignedLong(aInt) - Integer.ToUnsignedLong(bInt) - borrow;
+            if (diff < 0)
+            {
+                borrow = 1;
+            }
+            else
+            {
+                borrow = 0;
+            }
+
+            BitUtil.VH_BE_INT.Set(result, i - start, (int)(diff));
         }
 
         if (borrow != 0)
@@ -127,12 +146,13 @@ public sealed class NumericUtils
         int start = dim * bytesPerDim;
         int end = start + bytesPerDim;
         int carry = 0;
-        for (int i = end - 1; i >= start; i--)
+        int i;
+        int limit = start + (bytesPerDim & ~3);
+        for (i = end - 1; i >= limit; i--)
         {
-            int digitSum = (a[i] & 0xff) + (b[i] & 0xff) + carry;
-            if (digitSum > 255)
+            int digitSum = (uint)(a[i]) + (uint)(b[i]) + carry;
+            if (digitSum >= 256)
             {
-                digitSum -= 256;
                 carry = 1;
             }
             else
@@ -141,6 +161,23 @@ public sealed class NumericUtils
             }
 
             result[i - start] = (byte)(digitSum);
+        }
+
+        for (i -= 3; i >= start; i -= 4)
+        {
+            int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
+            int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
+            long digitSum = Integer.ToUnsignedLong(aInt) + Integer.ToUnsignedLong(bInt) + carry;
+            if (digitSum >= 0x100000000L)
+            {
+                carry = 1;
+            }
+            else
+            {
+                carry = 0;
+            }
+
+            BitUtil.VH_BE_INT.Set(result, i - start, (int)(digitSum));
         }
 
         if (carry != 0)
@@ -238,8 +275,7 @@ public sealed class NumericUtils
     /// <remarks>@see#bigIntToSortableBytes(BigInteger, int, byte[], int)</remarks>
     public static BigInteger SortableBytesToBigInt(byte[] encoded, int offset, int length)
     {
-        byte[] bigIntBytes = new byte[length];
-        Array.Copy(encoded, offset, bigIntBytes, 0, length);
+        byte[] bigIntBytes = ArrayUtil.CopyOfSubArray(encoded, offset, offset + length);
         // Flip the sign bit back to the original
         bigIntBytes[0] ^= 0x80;
         return new BigInteger(bigIntBytes);

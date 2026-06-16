@@ -283,7 +283,7 @@ public sealed class LongPoint : Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, Collection<long> values)
     {
-        long[] boxed = values.ToArray(new long[0]);
+        long[] boxed = values.ToArray<Long[]>();
         long[] unboxed = new long[boxed.Length];
         for (int i = 0; i < boxed.Length; i++)
         {

@@ -188,7 +188,7 @@ public class TestDirectMonotonic : LuceneTestCase
 
     private void DoTestRandom(bool merging)
     {
-        Random random = Random();
+        Random random = NonAssertingRandom(Random());
         int iters = AtLeast(random, 3);
         for (int iter = 0; iter < iters; ++iter)
         {

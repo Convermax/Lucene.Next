@@ -39,7 +39,7 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     /// If non-null then the filler docs are not empty, and need to be filtered out from queries using
     /// this as both field name &amp; field value
     /// </summary>
-    public static string EXTRA = null;
+    private static string EXTRA = null;
     private static readonly Lucene.Document.Document EMPTY_DOC = new Lucene.Document.Document();
     /// <summary>
     /// Replaces the index created by our superclass with a new one that includes a lot of docs filler
@@ -89,9 +89,9 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     }
 
     /// <summary>
-    /// Adjusts <code>expDocNrs</code> based on the filler docs injected in the index, and if
-    /// neccessary wraps the <code>q</code> in a BooleanQuery that will filter out all filler docs
-    /// using the {@link #EXTRA} field.
+    /// Adjusts <code>expDocNrs</code> based on the filler docs injected in the index, and if necessary
+    /// wraps the <code>q</code> in a BooleanQuery that will filter out all filler docs using the
+    /// {@link #EXTRA} field.
     /// </summary>
     /// <remarks>@see#replaceIndex</remarks>
     public override void Qtest(Query q, int[] expDocNrs)

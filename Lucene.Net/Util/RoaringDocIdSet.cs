@@ -36,6 +36,7 @@ public class RoaringDocIdSet : DocIdSet
         private readonly int maxDoc;
         private readonly DocIdSet[] sets;
         private int cardinality;
+        private int firstDocId;
         private int lastDocId;
         private int currentBlock;
         private int currentBlockCardinality;
@@ -59,7 +60,17 @@ public class RoaringDocIdSet : DocIdSet
         {
             if (!(currentBlockCardinality <= BLOCK_SIZE))
                 Debug.Fail("currentBlockCardinality<=BLOCK_SIZE");
-            if (currentBlockCardinality <= MAX_ARRAY_LENGTH)
+            if (currentBlockCardinality == BLOCK_SIZE)
+            {
+                // all docs in the block
+                sets[currentBlock] = AllDocIdSet.INSTANCE;
+            }
+            else if (currentBlockCardinality > 0 && currentBlockCardinality == lastDocId - firstDocId + 1)
+            {
+                // doc ids are continuous, use range encoding. Even for a unique value it uses less heap.
+                sets[currentBlock] = new RangeDocIdSet((short)(firstDocId), (short)(lastDocId));
+            }
+            else if (currentBlockCardinality <= MAX_ARRAY_LENGTH)
             {
                 // Use sparse encoding
                 if (!(denseBuffer == null))
@@ -123,8 +134,67 @@ public class RoaringDocIdSet : DocIdSet
                 // we went to a different block, let's flush what we buffered and start from fresh
                 Flush();
                 currentBlock = block;
+                firstDocId = docId;
             }
 
+            AppendDocInCurrentBlock(docId, block);
+            return this;
+        }
+
+        /// <summary>
+        /// Add a contiguous half-open range {@code [min, max)} of doc ids. Doc ids must remain in
+        /// non-decreasing order relative to prior {@link #add(int)} calls; {@code min} must be strictly
+        /// greater than the last document added (if any). Equivalent to calling {@link #add(int)} for
+        /// each {@code min <  =  doc   <max } , but  uses  a  more  efficient  implementation  for  dense  ranges.
+        /// </summary>
+        /// <param name = "min">inclusive lower bound (must be {@code >= 0})</param>
+        /// <param name = "max">exclusive upper bound</param>
+        /// <exception cref = "IllegalArgumentException">if {@code min > max}, if {@code min <  =  lastDocId } , or  if / / / { @ code  max } exceeds { @ link # Builder ( int ) maxDoc }  </exception>
+        public virtual Lucene.Search.BooleanQuery.Builder Add(int min, int max)
+        {
+            if (min > max)
+            {
+                throw new ArgumentException("min must be <= max, got min=" + min + " max=" + max);
+            }
+
+            if (min == max)
+            {
+                return this;
+            }
+
+            if (min <= lastDocId)
+            {
+                throw new ArgumentException("Doc ids must be added in-order, got range starting at " + min + " which is <= lastDocID=" + lastDocId);
+            }
+
+            if (max > maxDoc)
+            {
+                throw new ArgumentException("max must be <= maxDoc (" + maxDoc + "), got max=" + max);
+            }
+
+            int doc = min;
+            while (doc < max)
+            {
+                int block = doc >>> 16;
+                int blockEnd = Math.Min(max, (block + 1) << 16);
+                if (block != currentBlock)
+                {
+                    Flush();
+                    currentBlock = block;
+                    firstDocId = doc;
+                }
+
+                AppendRangeInCurrentBlock(doc, blockEnd, block);
+                doc = blockEnd;
+            }
+
+            return this;
+        }
+
+        private void AppendDocInCurrentBlock(int docId, int block)
+        {
+            if (!(docId >= firstDocId))
+                Debug.Fail("docId>=firstDocId");
             if (currentBlockCardinality < MAX_ARRAY_LENGTH)
             {
                 buffer[currentBlockCardinality] = (short)(docId);
@@ -142,12 +212,50 @@ public class RoaringDocIdSet : DocIdSet
                     }
                 }
 
-                denseBuffer.Set(docId & 0xFFFF);
+                denseBuffer.Set(docId - (block << 16));
             }
 
             lastDocId = docId;
             currentBlockCardinality += 1;
-            return this;
+        }
+
+        private void AppendRangeInCurrentBlock(int fromDoc, int toDocExclusive, int block)
+        {
+            if (!(fromDoc >= firstDocId))
+                Debug.Fail("fromDoc>=firstDocId");
+            if (!((fromDoc >>> 16) == block))
+                Debug.Fail("(fromDoc>>>16)==block");
+            if (!((toDocExclusive >>> 16) == block || toDocExclusive == (block + 1) << 16))
+                Debug.Fail("(toDocExclusive>>>16)==block||toDocExclusive==(block+1)<<16");
+            if (!(fromDoc < toDocExclusive))
+                Debug.Fail("fromDoc<toDocExclusive");
+            int span = toDocExclusive - fromDoc;
+            if (currentBlockCardinality + span <= MAX_ARRAY_LENGTH)
+            {
+                for (int d = fromDoc; d < toDocExclusive; d++)
+                {
+                    buffer[currentBlockCardinality++] = (short)(d);
+                }
+
+                lastDocId = toDocExclusive - 1;
+            }
+            else
+            {
+                int offset = block << 16;
+                if (denseBuffer == null)
+                {
+                    int numBits = Math.Min(1 << 16, maxDoc - offset);
+                    denseBuffer = new FixedBitSet(numBits);
+                    for (int i = 0; i < currentBlockCardinality; i++)
+                    {
+                        denseBuffer.Set(buffer[i] & 0xFFFF);
+                    }
+                }
+
+                denseBuffer[fromDoc - offset] = toDocExclusive - offset;
+                lastDocId = toDocExclusive - 1;
+                currentBlockCardinality += span;
+            }
         }
 
         /// <summary>
@@ -173,6 +281,47 @@ public class RoaringDocIdSet : DocIdSet
         }
     }
 
+    private class AllDocIdSet : DocIdSet
+    {
+        private static readonly AllDocIdSet INSTANCE = new AllDocIdSet();
+        private AllDocIdSet()
+        {
+        }
+
+        public override DocIdSetIterator GetEnumerator()
+        {
+            return DocIdSetIterator.Range(0, BLOCK_SIZE);
+        }
+
+        public override long RamBytesUsed()
+        {
+            // we use a static instance
+            return 0;
+        }
+    }
+
+    private class RangeDocIdSet : DocIdSet
+    {
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(RangeDocIdSet));
+        internal readonly short minDocId;
+        internal readonly short maxDocId;
+        private RangeDocIdSet(short minDocId, short maxDocId)
+        {
+            this.minDocId = minDocId;
+            this.maxDocId = maxDocId;
+        }
+
+        public override DocIdSetIterator GetEnumerator()
+        {
+            return DocIdSetIterator.Range(minDocId & 0xFFFF, (maxDocId & 0xFFFF) + 1);
+        }
+
+        public override long RamBytesUsed()
+        {
+            return BASE_RAM_BYTES_USED;
+        }
+    }
+
     /// <summary>
     /// {@link DocIdSet} implementation that can store documents up to 2^16-1 in a short[].
     /// </summary>
@@ -192,14 +341,13 @@ public class RoaringDocIdSet : DocIdSet
 
         public override DocIdSetIterator GetEnumerator()
         {
-            return new AnonymousDocIdSetIterator(this);
+            return new AnonymousAbstractDocIdSetIterator(this);
         }
 
-        private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+        private sealed class AnonymousAbstractDocIdSetIterator : AbstractDocIdSetIterator
         {
             // this is the index of the current document in the array
             internal int i = -1;
-            internal int doc = -1;
             private int DocId(int i)
             {
                 return this.pclass.docIDs[i] & 0xFFFF;
@@ -213,11 +361,6 @@ public class RoaringDocIdSet : DocIdSet
                 }
 
                 return doc = DocId(i);
-            }
-
-            public override int DocID()
-            {
-                return doc;
             }
 
             public override long Cost()
@@ -256,8 +399,37 @@ public class RoaringDocIdSet : DocIdSet
                 }
             }
 
+            public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+            {
+                if (doc >= upTo)
+                {
+                    return;
+                }
+
+                int from = i;
+                Advance(upTo);
+                int to = i;
+                for (int i = from; i < to; ++i)
+                {
+                    bitSet.Set(DocId(i) - offset);
+                }
+            }
+
+            public override int DocIDRunEnd()
+            {
+                int runEnd = doc + 1;
+                int j = i + 1;
+                while (j < this.pclass.docIDs.length && (this.pclass.docIDs[j] & 0xFFFF) == runEnd)
+                {
+                    runEnd++;
+                    j++;
+                }
+
+                return runEnd;
+            }
+
             private readonly ShortArrayDocIdSet pclass;
-            public AnonymousDocIdSetIterator(ShortArrayDocIdSet pclass)
+            public AnonymousAbstractDocIdSetIterator(ShortArrayDocIdSet pclass)
             {
                 this.pclass = pclass;
             }
@@ -298,21 +470,14 @@ public class RoaringDocIdSet : DocIdSet
         return new IEnumerator();
     }
 
-    private class Iterator : DocIdSetIterator
+    private class Iterator : AbstractDocIdSetIterator
     {
         internal int block;
         internal DocIdSetIterator sub;
-        internal int doc;
         internal Iterator()
         {
-            doc = -1;
             block = -1;
             sub = DocIdSetIterator.Empty();
-        }
-
-        public override int DocID()
-        {
-            return doc;
         }
 
         public override int NextDoc()
@@ -374,6 +539,63 @@ public class RoaringDocIdSet : DocIdSet
                     return doc = (block << 16) | subNext;
                 }
             }
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            for (;;)
+            {
+                int subUpto = upTo - (block << 16);
+                if (subUpto < 0)
+                {
+                    break;
+                }
+
+                int subOffset = offset - (block << 16);
+                sub.IntoBitSet(subUpto, bitSet, subOffset);
+                if (sub.DocID() == NO_MORE_DOCS)
+                {
+                    if (FirstDocFromNextBlock() == NO_MORE_DOCS)
+                    {
+                        break;
+                    }
+                }
+                else
+                {
+                    doc = (block << 16) | sub.DocID();
+                    break;
+                }
+            }
+        }
+
+        public override int DocIDRunEnd()
+        {
+            if (!(doc != NO_MORE_DOCS && sub != null))
+                Debug.Fail("doc!=NO_MORE_DOCS&&sub!=null");
+            int b = block;
+            long globalEnd = ((long)(b) << 16) + (long)(sub.DocIDRunEnd());
+            // Merge with the next block when the sub-run ends exactly on a 64K boundary and the next
+            // block's first doc is the immediate successor (local doc 0).
+            while (globalEnd == ((long)((b + 1)) << 16) && globalEnd < (long)(int.MaxValue))
+            {
+                int nb = b + 1;
+                if (nb >= this.pclass.docIdSets.length || this.pclass.docIdSets[nb] == null)
+                {
+                    break;
+                }
+
+                DocIdSetIterator nextIt = this.pclass.docIdSets[nb].GetEnumerator();
+                int first = nextIt.NextDoc();
+                if (first != 0)
+                {
+                    break;
+                }
+
+                b = nb;
+                globalEnd = ((long)(b) << 16) + (long)(nextIt.DocIDRunEnd());
+            }
+
+            return globalEnd >= int.MaxValue ? int.MaxValue : (int)(globalEnd);
         }
 
         public override long Cost()

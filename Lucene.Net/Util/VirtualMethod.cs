@@ -27,7 +27,7 @@ public sealed class VirtualMethod<C>
     private readonly string method;
     private readonly Type[] parameters;
     private readonly ClassValue<int> distanceOfClass = new AnonymousClassValue(this);
-    private sealed class AnonymousClassValue : ClassValue<int>
+    private sealed class AnonymousClassValue : ClassValue
     {
         protected int ComputeValue(Type subclazz)
         {
@@ -102,7 +102,7 @@ public sealed class VirtualMethod<C>
                     clazz.GetDeclaredMethod(method, parameters);
                     overridden = true;
                 }
-                catch (NoSuchMethodException nsme)
+                catch (NoSuchMethodException _)
                 {
                 }
             }

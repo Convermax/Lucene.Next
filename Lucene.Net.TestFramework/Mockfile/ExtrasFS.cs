@@ -55,7 +55,7 @@ public class ExtrasFS : FilterFileSystemProvider
                     Files.CreateFile(target);
                 }
             }
-            catch (Exception ignored)
+            catch (Exception _)
             {
             }
         }

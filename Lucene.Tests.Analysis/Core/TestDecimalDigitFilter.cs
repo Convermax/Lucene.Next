@@ -188,22 +188,22 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
     }
 
     /// <summary>
-    /// returns a psuedo-random codepoint which is a Decimal Digit
+    /// returns a pseudo-random codepoint which is a Decimal Digit
     /// </summary>
     public static int GetRandomDecimalDigit(Random r)
     {
-        int aprox = TestUtil.NextInt(r, 0, DECIMAL_DIGIT_CODEPOINTS.Length() - 1);
-        if (DECIMAL_DIGIT_CODEPOINTS[aprox])
+        int approx = TestUtil.NextInt(r, 0, DECIMAL_DIGIT_CODEPOINTS.Length() - 1);
+        if (DECIMAL_DIGIT_CODEPOINTS[approx])
         {
             // lucky guess
-            if (!(Character.IsDigit(aprox)))
-                Debug.Fail("Character.IsDigit(aprox)");
-            return aprox;
+            if (!(Character.IsDigit(approx)))
+                Debug.Fail("Character.IsDigit(approx)");
+            return approx;
         }
 
         // seek up and down for closest set bit
-        int lower = DECIMAL_DIGIT_CODEPOINTS.PrevSetBit(aprox);
-        int higher = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(aprox);
+        int lower = DECIMAL_DIGIT_CODEPOINTS.PrevSetBit(approx);
+        int higher = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(approx);
         // sanity check edge cases
         if (lower < 0)
         {
@@ -224,7 +224,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         }
 
         // which is closer?
-        int cmp = Integer.Compare(aprox - lower, higher - aprox);
+        int cmp = Integer.Compare(approx - lower, higher - approx);
         if (0 == cmp)
         {
             // dead even, flip a coin

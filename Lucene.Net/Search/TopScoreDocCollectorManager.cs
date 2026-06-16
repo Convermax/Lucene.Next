@@ -24,10 +24,8 @@ public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector
 {
     private readonly int numHits;
     private readonly ScoreDoc after;
-    private readonly HitsThresholdChecker hitsThresholdChecker;
+    private readonly int totalHitsThreshold;
     private readonly MaxScoreAccumulator minScoreAcc;
-    private readonly bool supportsConcurrency;
-    private bool collectorCreated;
     /// <summary>
     /// Creates a new {@link TopScoreDocCollectorManager} given the number of hits to collect and the
     /// number of hits to count accurately.
@@ -48,24 +46,12 @@ public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector
     ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
     ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
     ///     count accurate, but this will also make query processing slower.</param>
-    /// <param name = "supportsConcurrency">to use thread-safe and slower internal states for count tracking.</param>
-    public TopScoreDocCollectorManager(int numHits, ScoreDoc after, int totalHitsThreshold, bool supportsConcurrency)
+    /// <remarks>
+    /// @deprecatedUse {@link #TopScoreDocCollectorManager(int, ScoreDoc, int)}, the
+    ///     supportsConcurrency parameter is now a no-op.
+    /// </remarks>
+    public TopScoreDocCollectorManager(int numHits, ScoreDoc after, int totalHitsThreshold, bool supportsConcurrency) : this(numHits, after, totalHitsThreshold)
     {
-        if (totalHitsThreshold < 0)
-        {
-            throw new ArgumentException("totalHitsThreshold must be >= 0, got " + totalHitsThreshold);
-        }
-
-        if (numHits <= 0)
-        {
-            throw new ArgumentException("numHits must be > 0; please use TotalHitCountCollectorManager if you just need the total hit count");
-        }
-
-        this.numHits = numHits;
-        this.after = after;
-        this.supportsConcurrency = supportsConcurrency;
-        this.hitsThresholdChecker = supportsConcurrency ? HitsThresholdChecker.CreateShared(Math.Max(totalHitsThreshold, numHits)) : HitsThresholdChecker.Create(Math.Max(totalHitsThreshold, numHits));
-        this.minScoreAcc = supportsConcurrency ? new MaxScoreAccumulator() : null;
     }
 
     /// <summary>
@@ -88,8 +74,22 @@ public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector
     ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
     ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
     ///     count accurate, but this will also make query processing slower.</param>
-    public TopScoreDocCollectorManager(int numHits, ScoreDoc after, int totalHitsThreshold) : this(numHits, after, totalHitsThreshold, true)
+    public TopScoreDocCollectorManager(int numHits, ScoreDoc after, int totalHitsThreshold)
     {
+        if (totalHitsThreshold < 0)
+        {
+            throw new ArgumentException("totalHitsThreshold must be >= 0, got " + totalHitsThreshold);
+        }
+
+        if (numHits <= 0)
+        {
+            throw new ArgumentException("numHits must be > 0; please use TotalHitCountCollectorManager if you just need the total hit count");
+        }
+
+        this.numHits = numHits;
+        this.after = after;
+        this.totalHitsThreshold = Math.Max(totalHitsThreshold, numHits);
+        this.minScoreAcc = totalHitsThreshold != int.MaxValue ? new MaxScoreAccumulator() : null;
     }
 
     /// <summary>
@@ -117,23 +117,7 @@ public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector
 
     public virtual TopScoreDocCollector NewCollector()
     {
-        if (collectorCreated && supportsConcurrency == false)
-        {
-            throw new InvalidOperationException("This TopScoreDocCollectorManager was created without concurrency (supportsConcurrency=false), but multiple collectors are being created");
-        }
-        else
-        {
-            collectorCreated = true;
-        }
-
-        if (after == null)
-        {
-            return new TopScoreDocCollector.SimpleTopScoreDocCollector(numHits, hitsThresholdChecker, minScoreAcc);
-        }
-        else
-        {
-            return new TopScoreDocCollector.PagingTopScoreDocCollector(numHits, after, hitsThresholdChecker, minScoreAcc);
-        }
+        return new TopScoreDocCollector(numHits, after, totalHitsThreshold, minScoreAcc);
     }
 
     public virtual TopDocs Reduce(Collection<TopScoreDocCollector> collectors)

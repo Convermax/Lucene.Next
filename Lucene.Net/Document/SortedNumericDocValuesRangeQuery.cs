@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
+using static Lucene.Search.NumericFieldStats;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,16 +23,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Document;
-internal sealed class SortedNumericDocValuesRangeQuery : Query
+internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQuery
 {
-    private readonly string field;
-    private readonly long lowerValue;
-    private readonly long upperValue;
-    internal SortedNumericDocValuesRangeQuery(string field, long lowerValue, long upperValue)
+    internal SortedNumericDocValuesRangeQuery(string field, long lowerValue, long upperValue) : base(field, lowerValue, upperValue)
     {
-        this.field = Objects.RequireNonNull(field);
-        this.lowerValue = lowerValue;
-        this.upperValue = upperValue;
     }
 
     public override bool Equals(object obj)
@@ -78,7 +73,21 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
 
         if (lowerValue > upperValue)
         {
-            return new MatchNoDocsQuery();
+            return MatchNoDocsQuery.INSTANCE;
+        }
+
+        Stats stats = NumericFieldStats.GetStats(indexSearcher.GetIndexReader(), field);
+        if (stats != null)
+        {
+            if (lowerValue > stats.Max() || upperValue < stats.Min())
+            {
+                return MatchNoDocsQuery.INSTANCE;
+            }
+
+            if (lowerValue <= stats.Min() && upperValue >= stats.Max() && stats.DocCount() == indexSearcher.GetIndexReader().MaxDoc())
+            {
+                return MatchAllDocsQuery.INSTANCE;
+            }
         }
 
         return base.Rewrite(indexSearcher);
@@ -89,66 +98,50 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
         return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
-    private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
+    private sealed class AnonymousSortedSkipperScorerSupplier : SortedSkipperScorerSupplier
     {
-        public override bool Matches()
+        protected override long GetLowerValue()
         {
-            long value = singleton.LongValue();
-            return value >= this.pclass.lowerValue && value <= this.pclass.upperValue;
+            return this.pclass.lowerValue;
         }
 
-        public override float MatchCost()
+        protected override long GetUpperValue()
         {
-            // 2 comparisons
-            return 2;
+            return this.pclass.upperValue;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator singleton;
-        private readonly AnonymousConstantScoreWeight pclass;
-        private readonly NumericDocValues singleton;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator singleton, AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(singleton)
+        protected override int NextDoc(int startDocId, LongPredicate predicate)
         {
-            this.singleton = singleton;
-            this.pclass = pclass;
-            this.singleton = singleton;
-        }
-    }
-
-    private sealed class AnonymousTwoPhaseIterator1 : TwoPhaseIterator
-    {
-        public override bool Matches()
-        {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            int doc = singleton.DocID();
+            if (startDocId > doc)
             {
-                long value = values.NextValue();
-                if (value < this.pclass.lowerValue)
-                {
-                    continue;
-                }
-
-                // Values are sorted, so the first value that is >= lowerValue is our best
-                // candidate
-                return value <= this.pclass.upperValue;
+                doc = singleton.Advance(startDocId);
             }
 
-            // all values were < lowerValue
-            return false;
+            for (; doc < DocIdSetIterator.NO_MORE_DOCS; doc = singleton.NextDoc())
+            {
+                if (predicate.Test(singleton.LongValue()))
+                {
+                    break;
+                }
+            }
+
+            return doc;
         }
 
-        public override float MatchCost()
-        {
-            // 2 comparisons
-            return 2;
-        }
-
-        private readonly Lucene.Search.DocIdSetIterator values;
+        private readonly Lucene.Index.DocValuesSkipper skipper;
+        private readonly Lucene.Search.SortField sortField;
+        private readonly float score;
+        private readonly Lucene.Search.ScoreMode scoreMode;
         private readonly AnonymousConstantScoreWeight pclass;
-        private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
+        private readonly NumericDocValues singleton;
+        public AnonymousSortedSkipperScorerSupplier(Lucene.Index.DocValuesSkipper skipper, Lucene.Search.SortField sortField, float score, Lucene.Search.ScoreMode scoreMode, AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(skipper, sortField, score, scoreMode)
         {
-            this.values = values;
+            this.skipper = skipper;
+            this.sortField = sortField;
+            this.scoreMode = scoreMode;
             this.pclass = pclass;
-            this.values = values;
+            this.singleton = singleton;
         }
     }
 
@@ -166,49 +159,76 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
                 return null;
             }
 
+            int maxDoc = context.Reader().MaxDoc();
+            int count = DocCountIgnoringDeletes(context);
+            if (count == 0)
+            {
+                return null;
+            }
+            else if (count == maxDoc)
+            {
+                return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, maxDoc);
+            }
+
+            SortedNumericDocValues values = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
+            NumericDocValues singleton = DocValues.UnwrapSingleton(values);
+            DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
+            SortField primarySortField;
+            if (singleton != null)
+            {
+                if (skipper != null && (primarySortField = this.pclass.DensePrimarySort(context.Reader(), skipper)) != null)
+                {
+                    return GetScorerSupplierFromDensePrimarySort(singleton, skipper, primarySortField);
+                }
+
+                // A single two-phase iterator covers every density: its approximation rides the skipper
+                // (no over-scan), its intoBitSet bulk-evaluates dense blocks, and YES runs collect as
+                // ranges. The bulk scorer unwraps it and picks the right strategy from there.
+                return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(singleton, skipper, this.pclass.lowerValue, this.pclass.upperValue)), Score(), scoreMode, maxDoc);
+            }
+
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(values, skipper, this.pclass.lowerValue, this.pclass.upperValue)), Score(), scoreMode, maxDoc);
+        }
+
+        public override int Count(LeafReaderContext context)
+        {
+            int maxDoc = context.Reader().MaxDoc();
+            int cnt = DocCountIgnoringDeletes(context);
+            if (cnt == maxDoc)
+            {
+                // Return LeafReader#numDocs that accounts for deleted documents as well
+                return context.Reader().NumDocs();
+            }
+
+            return cnt;
+        }
+
+        /* Returns
+         * # docs within the query range ignoring any deleted documents
+         * -1 if # docs cannot be determined efficiently
+         */
+        private int DocCountIgnoringDeletes(LeafReaderContext context)
+        {
             DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
             if (skipper != null)
             {
                 if (skipper.MinValue() > this.pclass.upperValue || skipper.MaxValue() < this.pclass.lowerValue)
                 {
-                    return null;
+                    return 0;
                 }
 
                 if (skipper.DocCount() == context.Reader().MaxDoc() && skipper.MinValue() >= this.pclass.lowerValue && skipper.MaxValue() <= this.pclass.upperValue)
                 {
-                    var scorer = new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.All(skipper.DocCount()));
-                    return new DefaultScorerSupplier(scorer);
+                    return context.Reader().MaxDoc();
                 }
             }
 
-            SortedNumericDocValues values = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
-            NumericDocValues singleton = DocValues.UnwrapSingleton(values);
-            TwoPhaseIterator iterator;
-            if (singleton != null)
-            {
-                if (skipper != null)
-                {
-                    DocIdSetIterator psIterator = this.pclass.GetDocIdSetIteratorOrNullForPrimarySort(context.Reader(), singleton, skipper);
-                    if (psIterator != null)
-                    {
-                        return new DefaultScorerSupplier(new ConstantScoreScorer(Score(), scoreMode, psIterator));
-                    }
-                }
+            return -1;
+        }
 
-                iterator = new AnonymousTwoPhaseIterator(singleton, this, singleton);
-            }
-            else
-            {
-                iterator = new AnonymousTwoPhaseIterator1(values, this, values);
-            }
-
-            if (skipper != null)
-            {
-                iterator = new DocValuesRangeIterator(iterator, skipper, this.pclass.lowerValue, this.pclass.upperValue, false);
-            }
-
-            var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);
-            return new DefaultScorerSupplier(scorer);
+        private ScorerSupplier GetScorerSupplierFromDensePrimarySort(NumericDocValues singleton, DocValuesSkipper skipper, SortField sortField)
+        {
+            return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, this, singleton);
         }
 
         private readonly Lucene.Search.Query query;
@@ -223,7 +243,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
         }
     }
 
-    private DocIdSetIterator GetDocIdSetIteratorOrNullForPrimarySort(LeafReader reader, NumericDocValues numericDocValues, DocValuesSkipper skipper)
+    private SortField DensePrimarySort(LeafReader reader, DocValuesSkipper skipper)
     {
         if (skipper.DocCount() != reader.MaxDoc())
         {
@@ -236,72 +256,6 @@ internal sealed class SortedNumericDocValuesRangeQuery : Query
             return null;
         }
 
-        int minDocID;
-        int maxDocID;
-        if (indexSort.GetSort()[0].GetReverse())
-        {
-            if (skipper.MaxValue() <= upperValue)
-            {
-                minDocID = 0;
-            }
-            else
-            {
-                skipper.Advance(long.MinValue, upperValue);
-                minDocID = NextDoc(skipper.MinDocID(0), numericDocValues, ((l) => l <= upperValue));
-            }
-
-            if (skipper.MinValue() >= lowerValue)
-            {
-                maxDocID = skipper.DocCount();
-            }
-            else
-            {
-                skipper.Advance(long.MinValue, lowerValue);
-                maxDocID = NextDoc(skipper.MinDocID(0), numericDocValues, ((l) => l < lowerValue));
-            }
-        }
-        else
-        {
-            if (skipper.MinValue() >= lowerValue)
-            {
-                minDocID = 0;
-            }
-            else
-            {
-                skipper.Advance(lowerValue, long.MaxValue);
-                minDocID = NextDoc(skipper.MinDocID(0), numericDocValues, ((l) => l >= lowerValue));
-            }
-
-            if (skipper.MaxValue() <= upperValue)
-            {
-                maxDocID = skipper.DocCount();
-            }
-            else
-            {
-                skipper.Advance(upperValue, long.MaxValue);
-                maxDocID = NextDoc(skipper.MinDocID(0), numericDocValues, ((l) => l > upperValue));
-            }
-        }
-
-        return minDocID == maxDocID ? DocIdSetIterator.Empty() : DocIdSetIterator.Range(minDocID, maxDocID);
-    }
-
-    private static int NextDoc(int startDoc, NumericDocValues docValues, LongPredicate predicate)
-    {
-        int doc = docValues.DocID();
-        if (startDoc > doc)
-        {
-            doc = docValues.Advance(startDoc);
-        }
-
-        for (; doc < DocIdSetIterator.NO_MORE_DOCS; doc = docValues.NextDoc())
-        {
-            if (predicate.Test(docValues.LongValue()))
-            {
-                break;
-            }
-        }
-
-        return doc;
+        return indexSort.GetSort()[0];
     }
 }

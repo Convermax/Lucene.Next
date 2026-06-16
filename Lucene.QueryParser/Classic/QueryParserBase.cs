@@ -1,4 +1,3 @@
-using static Lucene.Util.Automaton.Operations;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -67,7 +66,6 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     // maps field names to date resolutions
     internal Dictionary<string, DateTools.Resolution> fieldToDateResolution = null;
     internal bool autoGeneratePhraseQueries;
-    internal int determinizeWorkLimit = DEFAULT_DETERMINIZE_WORK_LIMIT;
     // So the generated QueryParser(CharStream) won't error out
     protected QueryParserBase() : base(null)
     {
@@ -342,24 +340,6 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         return resolution;
     }
 
-    /// <summary>
-    /// </summary>
-    /// <param name = "determinizeWorkLimit">the maximum effort that determinizing a regexp query can spend. If
-    ///     the query requires more effort, a TooComplexToDeterminizeException is thrown.</param>
-    public virtual void SetDeterminizeWorkLimit(int determinizeWorkLimit)
-    {
-        this.determinizeWorkLimit = determinizeWorkLimit;
-    }
-
-    /// <summary>
-    /// </summary>
-    /// <returns>the maximum effort that determinizing a regexp query can spend. If the query requires
-    ///     more effort, a TooComplexToDeterminizeException is thrown.</returns>
-    public virtual int GetDeterminizeWorkLimit()
-    {
-        return determinizeWorkLimit;
-    }
-
     protected virtual void AddClause(IList<BooleanClause> clauses, int conj, int mods, Query q)
     {
         bool required, prohibited;
@@ -435,10 +415,10 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         }
 
         bool allNestedTermQueries = false;
-        if (q is BooleanQuery)
+        if (q is BooleanQuery bq)
         {
             allNestedTermQueries = true;
-            foreach (BooleanClause clause in ((BooleanQuery)(q)).Clauses())
+            foreach (BooleanClause clause in bq.Clauses())
             {
                 if (!(clause.Query() is TermQuery))
                 {
@@ -455,9 +435,9 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         else
         {
             BooleanClause.Occur occur = @operator == OR_OPERATOR ? BooleanClause.Occur.SHOULD : BooleanClause.Occur.MUST;
-            if (q is BooleanQuery)
+            if (q is BooleanQuery bq)
             {
-                foreach (BooleanClause clause in ((BooleanQuery)(q)).Clauses())
+                foreach (BooleanClause clause in bq.Clauses())
                 {
                     clauses.Add(NewBooleanClause(clause.Query(), occur));
                 }
@@ -497,13 +477,12 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     protected virtual Query GetFieldQuery(string field, string queryText, int slop)
     {
         Query query = GetFieldQuery(field, queryText, true);
-        if (query is PhraseQuery)
+        if (query is PhraseQuery pq)
         {
-            query = AddSlopToPhrase((PhraseQuery)(query), slop);
+            query = AddSlopToPhrase(pq, slop);
         }
-        else if (query is MultiPhraseQuery)
+        else if (query is MultiPhraseQuery mpq)
         {
-            MultiPhraseQuery mpq = (MultiPhraseQuery)(query);
             if (slop != mpq.GetSlop())
             {
                 query = new MultiPhraseQuery.Builder(mpq).SetSlop(slop).Build();
@@ -597,7 +576,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <returns>new RegexpQuery instance</returns>
     protected virtual Query NewRegexpQuery(Term regexp)
     {
-        return new RegexpQuery(regexp, RegExp.ALL, 0, RegexpQuery.DEFAULT_PROVIDER, determinizeWorkLimit, multiTermRewriteMethod);
+        return new RegexpQuery(regexp, RegExp.ALL, 0, RegexpQuery.DEFAULT_PROVIDER, multiTermRewriteMethod);
     }
 
     /// <summary>
@@ -655,7 +634,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <returns>new MatchAllDocsQuery instance</returns>
     protected virtual Query NewMatchAllDocsQuery()
     {
-        return new MatchAllDocsQuery();
+        return MatchAllDocsQuery.INSTANCE;
     }
 
     /// <summary>
@@ -665,7 +644,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <returns>new WildcardQuery instance</returns>
     protected virtual Query NewWildcardQuery(Term t)
     {
-        return new WildcardQuery(t, determinizeWorkLimit, multiTermRewriteMethod);
+        return new WildcardQuery(t, multiTermRewriteMethod);
     }
 
     /// <summary>

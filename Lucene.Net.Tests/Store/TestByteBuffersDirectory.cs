@@ -39,7 +39,6 @@ public class TestByteBuffersDirectory : BaseDirectoryTestCase
         return implSupplier.Get();
     }
 
-    [Test]
     public virtual void TestBuildIndex()
     {
         using (Lucene.Store.Directory dir = GetDirectory(null))

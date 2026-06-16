@@ -40,9 +40,9 @@ public sealed class SlowCodecReaderWrapper
     /// </summary>
     public static CodecReader Wrap(LeafReader reader)
     {
-        if (reader is CodecReader)
+        if (reader is CodecReader cr)
         {
-            return (CodecReader)(reader);
+            return cr;
         }
         else
         {
@@ -193,18 +193,44 @@ public sealed class SlowCodecReaderWrapper
             return reader.GetByteVectorValues(field);
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }
 
         public override void CheckIntegrity()
         {
+        }
+
+        public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+        {
+            SegmentReader segmentReader = SegmentReader(reader);
+            var vectorsReader = segmentReader.GetVectorReader();
+            vectorsReader = vectorsReader.UnwrapReaderForField(fieldInfo.name);
+            return vectorsReader.GetOffHeapByteSize(fieldInfo);
+        }
+
+        internal static SegmentReader SegmentReader(LeafReader reader)
+        {
+            if (reader is SegmentReader sr)
+            {
+                return sr;
+            }
+            else if (reader is FilterLeafReader fReader)
+            {
+                return SegmentReader(FilterLeafReader.Unwrap(fReader));
+            }
+            else if (reader is FilterCodecReader fReader)
+            {
+                return SegmentReader(FilterCodecReader.Unwrap(fReader));
+            }
+
+            throw new InvalidOperationException("unexpected reader [" + reader + "]");
         }
 
         public override void Dispose()

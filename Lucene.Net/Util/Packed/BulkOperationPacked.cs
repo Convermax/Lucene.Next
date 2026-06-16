@@ -66,22 +66,22 @@ internal class BulkOperationPacked : BulkOperation
             Debug.Fail("longValueCount*bitsPerValue==64*longBlockCount");
     }
 
-    public override int LongBlockCount()
+    public override override int LongBlockCount()
     {
         return longBlockCount;
     }
 
-    public override int LongValueCount()
+    public override override int LongValueCount()
     {
         return longValueCount;
     }
 
-    public override int ByteBlockCount()
+    public override override int ByteBlockCount()
     {
         return byteBlockCount;
     }
 
-    public override int ByteValueCount()
+    public override override int ByteValueCount()
     {
         return byteValueCount;
     }

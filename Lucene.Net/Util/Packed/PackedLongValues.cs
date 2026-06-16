@@ -1,4 +1,5 @@
 using static Lucene.Util.Packed.PackedInts;
+using Lucene.Document.Column;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -195,8 +196,6 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
 
             return result;
         }
-
-        private readonly PackedLongValues pclass;
     }
 
     /// <summary>
@@ -268,9 +267,64 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
                 throw new InvalidOperationException("Cannot be reused after build()");
             }
 
+            PackIfFull();
+            pending[pendingOff++] = l;
+            size += 1;
+            return this;
+        }
+
+        /// <summary>
+        /// Add {@code count} copies of {@code value} in bulk.
+        /// </summary>
+        public virtual Lucene.Search.BooleanQuery.Builder Add(long value, int count)
+        {
+            if (pending == null)
+            {
+                throw new InvalidOperationException("Cannot be reused after build()");
+            }
+
+            while (count > 0)
+            {
+                PackIfFull();
+                int toFill = Math.Min(count, pending.Length - pendingOff);
+                DummyArrays.Fill(pending, pendingOff, pendingOff + toFill, value);
+                pendingOff += toFill;
+                count -= toFill;
+                size += toFill;
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// Add all values produced by the given {@link LongValuesCursor} in bulk. The cursor's {@link
+        /// LongValuesCursor#size()} is used as the bounds: exactly that many values are pulled.
+        /// </summary>
+        public virtual Lucene.Search.BooleanQuery.Builder Add(LongValuesCursor cursor)
+        {
+            if (pending == null)
+            {
+                throw new InvalidOperationException("Cannot be reused after build()");
+            }
+
+            int remaining = cursor.Count();
+            while (remaining > 0)
+            {
+                PackIfFull();
+                int toFill = Math.Min(remaining, pending.Length - pendingOff);
+                cursor.FillDocValues(pending, pendingOff, toFill);
+                pendingOff += toFill;
+                remaining -= toFill;
+                size += toFill;
+            }
+
+            return this;
+        }
+
+        private void PackIfFull()
+        {
             if (pendingOff == pending.Length)
             {
-                // check size
                 if (values.Length == valuesOff)
                 {
                     int newLength = ArrayUtil.Oversize(valuesOff + 1, 8);
@@ -279,10 +333,6 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
 
                 Pack();
             }
-
-            pending[pendingOff++] = l;
-            size += 1;
-            return this;
         }
 
         internal void Finish()

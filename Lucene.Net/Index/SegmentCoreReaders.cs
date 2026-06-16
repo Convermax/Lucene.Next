@@ -50,96 +50,95 @@ internal sealed class SegmentCoreReaders
     internal SegmentCoreReaders(Lucene.Store.Directory dir, SegmentCommitInfo si, Lucene.Store.IOContext context)
     {
         Codec codec = si.info.GetCodec();
-        Lucene.Store.Directory cfsDir; // confusing name: if (cfs) it's the cfsdir, otherwise it's the segment's directory.
-        bool success = false;
+        // confusing name: if (cfs) it's the cfsdir, otherwise it's the segment's directory:
+        Lucene.Store.Directory cfsDir;
         try
         {
-            if (si.info.GetUseCompoundFile())
+            try
             {
-                cfsDir = cfsReader = codec.CompoundFormat().GetCompoundReader(dir, si.info, context);
-            }
-            else
-            {
-                cfsReader = null;
-                cfsDir = dir;
-            }
+                if (si.info.GetUseCompoundFile())
+                {
+                    cfsDir = cfsReader = codec.CompoundFormat().GetCompoundReader(dir, si.info);
+                }
+                else
+                {
+                    cfsReader = null;
+                    cfsDir = dir;
+                }
 
-            segment = si.info.name;
-            coreFieldInfos = codec.FieldInfosFormat().Read(cfsDir, si.info, "", context);
-            SegmentReadState segmentReadState = new SegmentReadState(cfsDir, si.info, coreFieldInfos, context);
-            if (coreFieldInfos.HasPostings())
-            {
-                PostingsFormat format = codec.PostingsFormat();
-                // Ask codec for its Fields
-                fields = format.FieldsProducer(segmentReadState);
-                if (!(fields != null))
-                    Debug.Fail("fields!=null");
-            }
-            else
-            {
-                fields = null;
-            }
+                segment = si.info.name;
+                coreFieldInfos = codec.FieldInfosFormat().Read(cfsDir, si.info, "", context);
+                SegmentReadState segmentReadState = new SegmentReadState(cfsDir, si.info, coreFieldInfos, context);
+                if (coreFieldInfos.HasPostings())
+                {
+                    PostingsFormat format = codec.PostingsFormat();
+                    // Ask codec for its Fields
+                    fields = format.FieldsProducer(segmentReadState);
+                    if (!(fields != null))
+                        Debug.Fail("fields!=null");
+                }
+                else
+                {
+                    fields = null;
+                }
 
-            if (coreFieldInfos.HasNorms())
-            {
-                normsProducer = codec.NormsFormat().NormsProducer(segmentReadState);
-                if (!(normsProducer != null))
-                    Debug.Fail("normsProducer!=null");
-            }
-            else
-            {
-                normsProducer = null;
-            }
+                if (coreFieldInfos.HasNorms())
+                {
+                    normsProducer = codec.NormsFormat().NormsProducer(segmentReadState);
+                    if (!(normsProducer != null))
+                        Debug.Fail("normsProducer!=null");
+                }
+                else
+                {
+                    normsProducer = null;
+                }
 
-            fieldsReaderOrig = si.info.GetCodec().StoredFieldsFormat().FieldsReader(cfsDir, si.info, coreFieldInfos, context);
-            if (coreFieldInfos.HasTermVectors())
-            {
-                // open term vector files only as needed
-                termVectorsReaderOrig = si.info.GetCodec().TermVectorsFormat().VectorsReader(cfsDir, si.info, coreFieldInfos, context);
-            }
-            else
-            {
-                termVectorsReaderOrig = null;
-            }
+                fieldsReaderOrig = si.info.GetCodec().StoredFieldsFormat().FieldsReader(cfsDir, si.info, coreFieldInfos, context);
+                if (coreFieldInfos.HasTermVectors())
+                {
+                    // open term vector files only as needed
+                    termVectorsReaderOrig = si.info.GetCodec().TermVectorsFormat().VectorsReader(cfsDir, si.info, coreFieldInfos, context);
+                }
+                else
+                {
+                    termVectorsReaderOrig = null;
+                }
 
-            if (coreFieldInfos.HasPointValues())
-            {
-                pointsReader = codec.PointsFormat().FieldsReader(segmentReadState);
-            }
-            else
-            {
-                pointsReader = null;
-            }
+                if (coreFieldInfos.HasPointValues())
+                {
+                    pointsReader = codec.PointsFormat().FieldsReader(segmentReadState);
+                }
+                else
+                {
+                    pointsReader = null;
+                }
 
-            if (coreFieldInfos.HasVectorValues())
-            {
-                knnVectorsReader = codec.KnnVectorsFormat().FieldsReader(segmentReadState);
+                if (coreFieldInfos.HasVectorValues())
+                {
+                    knnVectorsReader = codec.KnnVectorsFormat().FieldsReader(segmentReadState);
+                }
+                else
+                {
+                    knnVectorsReader = null;
+                }
             }
-            else
+            catch (System.IO.EndOfStreamException e)
             {
-                knnVectorsReader = null;
+                throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
             }
-
-            success = true;
+            catch (FileNotFoundException e)
+            {
+                throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
+            }
+            catch (System.IO.FileNotFoundException e)
+            {
+                throw new Lucene.Index.CorruptIndexException("Problem reading index.", e.GetFile(), e);
+            }
         }
-        catch (System.IO.EndOfStreamException e)
+        catch (Exception t)
         {
-            throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
-        }
-        catch (FileNotFoundException e)
-        {
-            throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
-        }
-        catch (System.IO.FileNotFoundException e)
-        {
-            throw new Lucene.Index.CorruptIndexException("Problem reading index.", e.GetFile(), e);
-        }
-        finally
-        {
-            if (!success)
-            {
-                DecRef();
-            }
+            DecRef();
+            throw t;
         }
     }
 
@@ -166,7 +165,7 @@ internal sealed class SegmentCoreReaders
     {
         if (@ref.DecrementAndGet() == 0)
         {
-            using (IDisposable finalizer = this.NotifyCoreClosedListeners())
+            using (IDisposable _ = this.NotifyCoreClosedListeners())
             {
                 IOUtils.Dispose(fields, termVectorsReaderOrig, fieldsReaderOrig, cfsReader, normsProducer, pointsReader, knnVectorsReader);
             }

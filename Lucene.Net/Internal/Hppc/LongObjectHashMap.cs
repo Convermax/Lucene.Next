@@ -1,4 +1,4 @@
-using Lucene.Internal.Hppc;
+using static Lucene.Internal.Hppc.HashContainers;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -522,7 +522,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
         private int slot;
         public EntryIterator()
         {
-            cursor = new LongObjectCursor<VType>();
+            cursor = new LongObjectCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
             slot = seed & this.pclass.mask;
@@ -556,17 +556,17 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             return Done();
         }
 
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
         public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
         public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -695,18 +695,6 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
         public int Size()
         {
             return this.Count();
-        }
-
-        public VType[] ToArray()
-        {
-            VType[] array = (VType[])(new object[Size()]);
-            int i = 0;
-            foreach (ObjectCursor<VType> cursor in this)
-            {
-                array[i++] = cursor.value;
-            }
-
-            return array;
         }
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
@@ -1026,7 +1014,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
         return GetEnumerator();
     }
 
-    public object this[long key]
+    public Lucene.Util.PriorityQueue<Lucene.Misc.Search.DiversifiedTopDocsCollector.ScoreDocKey> this[long key]
     {
         get
         {

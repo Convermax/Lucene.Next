@@ -132,7 +132,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                             doc2.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
                             try
                             {
-                                iw.AddDocuments(Arrays.AsList(doc, doc2));
+                                iw.AddDocuments(DummyArrays.AsList(doc, doc2));
                                 // we made it, sometimes delete our docs
                                 if (Random().NextBoolean())
                                 {

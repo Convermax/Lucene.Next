@@ -50,9 +50,8 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
         while (sqi.HasNext())
         {
             object leq = sqi.Next();
-            if (leq is DistanceSubQuery)
+            if (leq is DistanceSubQuery dsq)
             {
-                DistanceSubQuery dsq = (DistanceSubQuery)(leq);
                 string m = dsq.DistanceSubQueryNotAllowed();
                 if (m != null)
                 {
@@ -93,7 +92,7 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
                     sncf.Clear();
                 }
 
-                return new MatchNoDocsQuery();
+                return MatchNoDocsQuery.INSTANCE;
             }
 
             spanClauses[qi] = sncf.MakeSpanClause();

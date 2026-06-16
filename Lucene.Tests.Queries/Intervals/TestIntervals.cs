@@ -184,7 +184,7 @@ public class TestIntervals : LuceneTestCase
         public override void ConsumeTerms(Query query, params Term[] terms)
         {
             visitedSources[0]++;
-            actualTerms.AddAll(Arrays.Stream(terms).Map(Term.Text()).ToList());
+            actualTerms.AddAll(Arrays.Stream(terms).Map(this.pclass.Term.Text()).ToList());
         }
 
         public override void VisitLeaf(Query query)
@@ -826,6 +826,25 @@ public class TestIntervals : LuceneTestCase
         CheckVisits(source, 1);
     }
 
+    public virtual void TestOpenEndedRange()
+    {
+        {
+            IntervalsSource source = Intervals.Range(new BytesRef("porridge"), null, false, false);
+            CheckIntervals(source, "field1", 5, new int[][] { new[] { 3, 3 }, new[] { 9, 9, 10, 10, 14, 14, 18, 18, 22, 22, 26, 26, 27, 27 }, new[] { 9, 9, 10, 10, 11, 11, 14, 14, 18, 18, 22, 22, 26, 26 }, new[] { 8, 8 }, new[] { 9, 9, 10, 10, 12, 12, 14, 14, 18, 18, 21, 21 }, new[] { } });
+            MatchesIterator mi = GetMatches(source, 3, "field1");
+            AssertNotNull(mi);
+            AssertMatch(mi, 8, 8, 37, 41);
+        }
+
+        {
+            IntervalsSource source = Intervals.Range(null, new BytesRef("anyone"), false, true);
+            CheckIntervals(source, "field1", 1, new int[][] { new[] { 4, 4 }, new[] { }, new[] { }, new[] { }, new[] { }, new[] { } });
+            MatchesIterator mi = GetMatches(source, 0, "field1");
+            AssertNotNull(mi);
+            AssertMatch(mi, 4, 4, 23, 29);
+        }
+    }
+
     public virtual void TestWrappedFilters()
     {
         IntervalsSource source = Intervals.Or(Intervals.Term("nine"), Intervals.Maxgaps(1, Intervals.Or(Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("hot")), Intervals.Ordered(Intervals.Term("pease"), Intervals.Term("cold")))));
@@ -846,7 +865,7 @@ public class TestIntervals : LuceneTestCase
                 s.Intervals("field1", ctx);
             }
         }));
-        AssertEquals("Automaton [\\p(.)*\\e] expanded to too many terms (limit 1)", e.GetMessage());
+        AssertEquals("Automaton [p(.)*e] expanded to too many terms (limit 1)", e.GetMessage());
         CheckVisits(source, 1);
     }
 

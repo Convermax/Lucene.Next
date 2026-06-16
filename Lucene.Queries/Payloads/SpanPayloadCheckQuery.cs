@@ -114,9 +114,9 @@ public class SpanPayloadCheckQuery : SpanQuery
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
         Query matchRewritten = match.Rewrite(indexSearcher);
-        if (match != matchRewritten && matchRewritten is SpanQuery)
+        if (match != matchRewritten && matchRewritten is SpanQuery sq)
         {
-            return new SpanPayloadCheckQuery((SpanQuery)(matchRewritten), payloadToMatch, payloadType, operation);
+            return new SpanPayloadCheckQuery(sq, payloadToMatch, payloadType, operation);
         }
 
         return base.Rewrite(indexSearcher);
@@ -195,8 +195,8 @@ public class SpanPayloadCheckQuery : SpanQuery
                 return null;
             }
 
-            LeafSimScorer docScorer = GetSimScorer(context);
-            var scorer = new SpanScorer(spans, docScorer);
+            NumericDocValues norms = context.Reader().GetNormValues(field);
+            var scorer = new SpanScorer(spans, GetSimScorer(), norms);
             return new DefaultScorerSupplier(scorer);
         }
 

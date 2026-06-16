@@ -155,7 +155,8 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), ramDir, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
-        IndexSearcher searcher = NewSearcher(reader);
+        // Disable assertions as the collector expects a PhraseScorer, not an asserting wrapper.
+        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), false);
         Result result = searcher.Search(query, new MaxFreqCollectorManager());
         AssertEquals("slop: " + slop + "  query: " + query + "  doc: " + doc + "  Wrong number of hits", expectedNumResults, result.totalHits);
         // QueryUtils.check(query,searcher);
@@ -217,7 +218,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         internal Scorer scorer;
         public override void SetScorer(Scorable scorer)
         {
-            this.scorer = (Scorer)(AssertingScorable.Unwrap(scorer));
+            this.scorer = (Scorer)(scorer);
         }
 
         public override void Collect(int doc)
@@ -253,7 +254,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         internal Scorer scorer;
         public override void SetScorer(Scorable scorer)
         {
-            this.scorer = (Scorer)(AssertingScorable.Unwrap(scorer));
+            this.scorer = (Scorer)(scorer);
         }
 
         public override void Collect(int doc)
@@ -328,7 +329,8 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();
-        IndexSearcher @is = NewSearcher(ir);
+        // Disable assertions as the collector expects a PhraseScorer, not an asserting wrapper.
+        IndexSearcher @is = NewSearcher(ir, Random().NextBoolean(), false);
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.Add(new Term("lyrics", "drug"), 1);
         builder.Add(new Term("lyrics", "drug"), 3);
@@ -351,7 +353,8 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();
-        IndexSearcher @is = NewSearcher(ir);
+        // Disable assertions as the collector expects a PhraseScorer, not an asserting wrapper.
+        IndexSearcher @is = NewSearcher(ir, Random().NextBoolean(), false);
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.Add(new Term("lyrics", "drug"), 1);
         builder.Add(new Term("lyrics", "drug"), 4);

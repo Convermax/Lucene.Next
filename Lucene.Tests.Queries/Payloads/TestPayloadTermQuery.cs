@@ -37,7 +37,7 @@ public class TestPayloadTermQuery : LuceneTestCase
 {
     private static IndexSearcher searcher;
     private static IndexReader reader;
-    private static Similarity similarity = new BoostingSimilarity();
+    private static readonly Similarity similarity = new BoostingSimilarity();
     private static readonly byte[] payloadField = new byte[]
     {
         1

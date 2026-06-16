@@ -25,7 +25,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// <summary>
     /// Default minimum segment size. @see setMinMergeMB
     /// </summary>
-    public static readonly double DEFAULT_MIN_MERGE_MB = 1.6;
+    public static readonly double DEFAULT_MIN_MERGE_MB = 16;
     /// <summary>
     /// Default maximum segment size. A segment of this size or larger will never be merged. @see
     /// setMaxMergeMB

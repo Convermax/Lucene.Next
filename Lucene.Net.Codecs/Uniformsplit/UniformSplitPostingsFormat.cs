@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Index;
 using Lucene.Util;
 using J2N;
@@ -87,39 +87,29 @@ public class UniformSplitPostingsFormat : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        PostingsWriterBase postingsWriter = new Lucene912PostingsWriter(state);
-        bool success = false;
+        PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state);
         try
         {
-            FieldsConsumer termsWriter = CreateUniformSplitTermsWriter(postingsWriter, state, targetNumBlockLines, deltaNumLines, blockEncoder);
-            success = true;
-            return termsWriter;
+            return CreateUniformSplitTermsWriter(postingsWriter, state, targetNumBlockLines, deltaNumLines, blockEncoder);
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(postingsWriter);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, postingsWriter);
+            throw t;
         }
     }
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        PostingsReaderBase postingsReader = new Lucene912PostingsReader(state);
-        bool success = false;
+        PostingsReaderBase postingsReader = new Lucene104PostingsReader(state);
         try
         {
-            FieldsProducer termsReader = CreateUniformSplitTermsReader(postingsReader, state, blockDecoder);
-            success = true;
-            return termsReader;
+            return CreateUniformSplitTermsReader(postingsReader, state, blockDecoder);
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(postingsReader);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, postingsReader);
+            throw t;
         }
     }
 

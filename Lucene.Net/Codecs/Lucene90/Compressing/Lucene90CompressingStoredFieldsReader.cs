@@ -83,7 +83,6 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     {
         this.compressionMode = compressionMode;
         string segment = si.name;
-        bool success = false;
         fieldInfos = fn;
         numDocs = si.MaxDoc();
         string fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION);
@@ -91,7 +90,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         try
         {
             // Open the data file
-            fieldsStream = d.OpenInput(fieldsStreamFN, context.WithReadAdvice(ReadAdvice.RANDOM));
+            fieldsStream = d.OpenInput(fieldsStreamFN, context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM));
             version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
                 Debug.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
@@ -136,25 +135,24 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
             CodecUtil.CheckFooter(metaIn, null);
             metaIn.Dispose();
-            success = true;
         }
         catch (Exception t)
         {
-            if (metaIn != null)
+            try
             {
-                CodecUtil.CheckFooter(metaIn, t);
-                throw new InvalidOperationException("unreachable");
+                if (metaIn != null)
+                {
+                    CodecUtil.CheckFooter(metaIn, t);
+                    throw new InvalidOperationException("unreachable");
+                }
+                else
+                {
+                    throw t;
+                }
             }
-            else
+            finally
             {
-                throw t;
-            }
-        }
-        finally
-        {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this, metaIn);
+                IOUtils.CloseWhileSuppressingExceptions(t, this, metaIn);
             }
         }
     }
@@ -188,7 +186,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         {
             case BYTE_ARR:
                 int length = @in.ReadVInt();
-                visitor.BinaryField(info, @in, length);
+                visitor.BinaryField(info, new StoredFieldDataInput(@in, length));
                 break;
             case STRING:
                 visitor.StringField(info, @in.ReadString());
@@ -386,23 +384,19 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         /// </summary>
         internal virtual void Reset(int docID)
         {
-            bool success = false;
             try
             {
                 DoReset(docID);
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (success == false)
-                {
-                    // if the read failed, set chunkDocs to 0 so that it does not
-                    // contain any docs anymore and is not reused. This should help
-                    // get consistent exceptions when trying to get several
-                    // documents which are in the same corrupted block since it will
-                    // force the header to be decoded again
-                    chunkDocs = 0;
-                }
+                // if the read failed, set chunkDocs to 0 so that it does not
+                // contain any docs anymore and is not reused. This should help
+                // get consistent exceptions when trying to get several
+                // documents which are in the same corrupted block since it will
+                // force the header to be decoded again
+                chunkDocs = 0;
+                throw t;
             }
         }
 

@@ -43,31 +43,26 @@ public class TestCheckIndex : BaseTestCheckIndex
         base.TearDown();
     }
 
-    [Test]
     public virtual void TestDeletedDocs()
     {
         TestDeletedDocs(directory);
     }
 
-    [Test]
     public virtual void TestChecksumsOnly()
     {
         TestChecksumsOnly(directory);
     }
 
-    [Test]
     public virtual void TestChecksumsOnlyVerbose()
     {
         TestChecksumsOnlyVerbose(directory);
     }
 
-    [Test]
     public virtual void TestObtainsLock()
     {
         TestObtainsLock(directory);
     }
 
-    [Test]
     public virtual void TestCheckIndexAllValid()
     {
         using (Lucene.Store.Directory dir = NewDirectory())

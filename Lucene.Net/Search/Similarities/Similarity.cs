@@ -105,20 +105,35 @@ public abstract class Similarity
     }
 
     /// <summary>
-    /// Compute any collection-level weight (e.g. IDF, average document length, etc) needed for scoring
-    /// a query.
+    /// Computes the weight for a query term based on how many times it appears in the query. This is
+    /// used during query rewriting to compute the boost for duplicate query terms.
+    /// 
+    /// <p>The default implementation returns {@code queryTermFrequency} as a float, which preserves
+    /// the existing linear boost behavior. Subclasses may override this to apply saturation (e.g.
+    /// BM25's k3 parameter).
+    /// </summary>
+    /// <param name = "queryTermFrequency">the number of times a term appears in the query</param>
+    /// <returns>the computed weight for this query term frequency</returns>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual float ComputeQueryTermWeight(int queryTermFrequency)
+    {
+        return (float)(queryTermFrequency);
+    }
+
+    /// <summary>
+    /// Compute any field-level weight (e.g. IDF, average document length, etc) needed for scoring a
+    /// query.
     /// </summary>
     /// <param name = "boost">a multiplicative factor to apply to the produces scores</param>
-    /// <param name = "collectionStats">collection-level statistics, such as the number of tokens in the
-    ///     collection.</param>
+    /// <param name = "fieldStats">field-level statistics, such as the number of tokens in the field.</param>
     /// <param name = "termStats">term-level statistics, such as the document frequency of a term across the
-    ///     collection.</param>
+    ///     field.</param>
     /// <returns>SimWeight object with the information this Similarity needs to score a query.</returns>
-    public abstract Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats);
+    public abstract Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats);
     /// <summary>
-    /// Stores the weight for a query across the indexed collection. This abstract implementation is
-    /// empty; descendants of {@code Similarity} should subclass {@code SimWeight} and define the
-    /// statistics they require in the subclass. Examples include idf, average field length, etc.
+    /// Stores the weight for a query across the indexed field. This abstract implementation is empty;
+    /// descendants of {@code Similarity} should subclass {@code SimWeight} and define the statistics
+    /// they require in the subclass. Examples include idf, average field length, etc.
     /// </summary>
     public abstract class SimScorer
     {
@@ -150,6 +165,17 @@ public abstract class Similarity
         /// <returns>document's score</returns>
         public abstract float Score(float freq, long norm);
         /// <summary>
+        /// Return a {@link BulkSimScorer} that produces the exact same scores as this {@link SimScorer}
+        /// but is more efficient at bulk-computing scores.
+        /// 
+        /// <p><b>NOTE</b>: The returned instance is not thread-safe.
+        /// </summary>
+        public virtual BulkSimScorer AsBulkSimScorer()
+        {
+            return new DefaultBulkSimScorer(this);
+        }
+
+        /// <summary>
         /// Explain the score for a single document
         /// </summary>
         /// <param name = "freq">Explanation of how the sloppy term frequency was computed</param>
@@ -159,6 +185,43 @@ public abstract class Similarity
         public virtual Explanation Explain(Explanation freq, long norm)
         {
             return Explanation.Match(Score(freq.GetValue().FloatValue(), norm), "score(freq=" + freq.GetValue() + "), with freq of:", Collections.Singleton(freq));
+        }
+    }
+
+    /// <summary>
+    /// Specialization of {@link SimScorer} for bulk-computation of scores.
+    /// </summary>
+    public interface BulkSimScorer
+    {
+        /// <summary>
+        /// Bulk computation of scores. For each index {@code i} in [0, size), scores[i] is computed as
+        /// score(freqs[i], norms[i]). The default implementation does the following:
+        /// 
+        /// <pre><code class="language-java">
+        /// for (int i = 0; i &lt; size; ++i) {
+        ///   scores[i] = score(freqs[i], norms[i]);
+        /// }
+        /// </code></pre>
+        /// 
+        /// <p><b>NOTE</b>: It is legal to pass the same {@code freqs} and {@code scores} arrays.
+        /// </summary>
+        void Score(int size, float[] freqs, long[] norms, float[] scores);
+    }
+
+    private class DefaultBulkSimScorer : BulkSimScorer
+    {
+        private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+        internal DefaultBulkSimScorer(Lucene.Search.Similarities.Similarity.SimScorer scorer)
+        {
+            this.scorer = Objects.RequireNonNull(scorer);
+        }
+
+        public virtual void Score(int size, float[] freqs, long[] norms, float[] scores)
+        {
+            for (int i = 0; i < size; ++i)
+            {
+                scores[i] = scorer.Score(freqs[i], norms[i]);
+            }
         }
     }
 }

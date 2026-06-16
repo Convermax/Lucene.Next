@@ -91,7 +91,6 @@ public class TestHunspell : LuceneTestCase
         AssertEquals(Collections.EmptyList(), noLimit.Suggest(word.Substring(0, 5), timeLimitMs));
     }
 
-    [Test]
     public virtual void TestStemmingApi()
     {
         Hunspell hunspell = LoadNoTimeout("simple");
@@ -99,7 +98,6 @@ public class TestHunspell : LuceneTestCase
         AssertEquals(Collections.SingletonList("foo"), hunspell.GetRoots("foo"));
     }
 
-    [Test]
     public virtual void TestAnalysisApi()
     {
         Hunspell hunspell = LoadNoTimeout("base");
@@ -108,7 +106,6 @@ public class TestHunspell : LuceneTestCase
         CheckAffixedWord(word, "create", List.Of("A"), List.Of("D"));
     }
 
-    [Test]
     public virtual void TestAnalysisSeveralSuffixes()
     {
         Hunspell hunspell = LoadNoTimeout("needaffix5");
@@ -116,21 +113,18 @@ public class TestHunspell : LuceneTestCase
         CheckAffixedWord(word, "foo", List.Of("C"), List.Of("B", "A"));
     }
 
-    [Test]
     public virtual void TestAnalysisFlagLong()
     {
         AffixedWord word = LoadNoTimeout("flaglong").AnalyzeSimpleWord("foos")[0];
         CheckAffixedWord(word, "foo", List.Of(), List.Of("Y1"));
     }
 
-    [Test]
     public virtual void TestAnalysisFlagNum()
     {
         AffixedWord word = LoadNoTimeout("flagnum").AnalyzeSimpleWord("foos")[0];
         CheckAffixedWord(word, "foo", List.Of(), List.Of("65000"));
     }
 
-    [Test]
     public virtual void TestAnalysisMorphData()
     {
         IList<AffixedWord> words = LoadNoTimeout("morphdata").AnalyzeSimpleWord("works");
@@ -166,7 +160,6 @@ public class TestHunspell : LuceneTestCase
         }));
     }
 
-    [Test]
     public virtual void TestExpandRootApi()
     {
         Hunspell h = LoadNoTimeout("base");
@@ -195,7 +188,6 @@ public class TestHunspell : LuceneTestCase
         AssertEquals(Set.Of("form", "forms"), nonExistentRoot.Stream().Map(((w) => w.GetWord())).Collect(Collectors.ToSet()));
     }
 
-    [Test]
     public virtual void TestCompressingApi()
     {
         Hunspell h = LoadNoTimeout("base");
@@ -215,7 +207,6 @@ public class TestHunspell : LuceneTestCase
         CheckCompression(LoadNoTimeout("compress"), "toEdit=[], toAdd=[form/X], extra=[forms]", "form", "formx");
     }
 
-    [Test]
     public virtual void TestCompressingIsMinimal()
     {
         Hunspell h = LoadNoTimeout("compress");
@@ -228,7 +219,6 @@ public class TestHunspell : LuceneTestCase
         AssertEquals("toEdit=[], toAdd=[f/abc], extra=[]", fAbc.InternalsToString());
     }
 
-    [Test]
     public virtual void TestCompressingIsFastOnLargeUnrelatedWordSets()
     {
         Hunspell h = LoadNoTimeout("compress");
@@ -250,7 +240,6 @@ public class TestHunspell : LuceneTestCase
         CheckCompression(h, "toEdit=[], toAdd=[a, b, c, d, e, f, g, h, i, j, k, l], extra=[]", letters);
     }
 
-    [Test]
     public virtual void TestCompressingWithProhibition()
     {
         WordFormGenerator gen = new WordFormGenerator(LoadNoTimeout("compress").dictionary);
@@ -267,7 +256,6 @@ public class TestHunspell : LuceneTestCase
         AssertEquals(expected, h.Compress(List.Of(words)).InternalsToString());
     }
 
-    [Test]
     public virtual void TestSuggestionOrderStabilityOnDictionaryEditing()
     {
         string original = "some_word";

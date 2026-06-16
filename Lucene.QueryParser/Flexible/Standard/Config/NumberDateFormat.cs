@@ -43,7 +43,7 @@ public class NumberDateFormat : NumberFormat
         return dateFormat.Format(new Date(number), toAppendTo, pos);
     }
 
-    public virtual Number Parse(string source, ParsePosition parsePosition)
+    public override Number Parse(string source, ParsePosition parsePosition)
     {
         Date date = dateFormat.Parse(source, parsePosition);
         return (date == null) ? null : date.GetTime();

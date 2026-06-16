@@ -28,8 +28,6 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
 {
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (!(vectorValues is ByteVectorValues))
-            Debug.Fail("vectorValuesisByteVectorValues");
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
             return new BitRandomVectorScorerSupplier(byteVectorValues);
@@ -45,8 +43,6 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
-        if (!(vectorValues is ByteVectorValues))
-            Debug.Fail("vectorValuesisByteVectorValues");
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
             return new BitRandomVectorScorer(byteVectorValues, target);
@@ -55,7 +51,7 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
         throw new ArgumentException("vectorValues must be an instance of ByteVectorValues");
     }
 
-    internal class BitRandomVectorScorer : RandomVectorScorer
+    internal class BitRandomVectorScorer : UpdateableRandomVectorScorer, HasKnnVectorValues
     {
         private readonly ByteVectorValues vectorValues;
         private readonly int bitDimensions;
@@ -77,6 +73,11 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
             return vectorValues.Count();
         }
 
+        public virtual void SetScoringOrdinal(int node)
+        {
+            Array.Copy(vectorValues.VectorValue(node), 0, query, 0, query.Length);
+        }
+
         public virtual int OrdToDoc(int ord)
         {
             return vectorValues.OrdToDoc(ord);
@@ -86,29 +87,32 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
         {
             return vectorValues.GetAcceptOrds(acceptDocs);
         }
+
+        public virtual KnnVectorValues Values()
+        {
+            return vectorValues;
+        }
     }
 
     internal class BitRandomVectorScorerSupplier : RandomVectorScorerSupplier
     {
         protected readonly ByteVectorValues vectorValues;
-        protected readonly ByteVectorValues vectorValues1;
-        protected readonly ByteVectorValues vectorValues2;
+        protected readonly ByteVectorValues targetVectors;
         public BitRandomVectorScorerSupplier(ByteVectorValues vectorValues)
         {
             this.vectorValues = vectorValues;
-            this.vectorValues1 = vectorValues.Copy();
-            this.vectorValues2 = vectorValues.Copy();
+            this.targetVectors = vectorValues.Copy();
         }
 
-        public virtual RandomVectorScorer Scorer(int ord)
+        public virtual UpdateableRandomVectorScorer Scorer()
         {
-            byte[] query = vectorValues1.VectorValue(ord);
-            return new BitRandomVectorScorer(vectorValues2, query);
+            byte[] query = new byte[vectorValues.Dimension()];
+            return new BitRandomVectorScorer(vectorValues, query);
         }
 
         public virtual RandomVectorScorerSupplier Copy()
         {
-            return new BitRandomVectorScorerSupplier(vectorValues.Copy());
+            return new BitRandomVectorScorerSupplier(vectorValues);
         }
     }
 

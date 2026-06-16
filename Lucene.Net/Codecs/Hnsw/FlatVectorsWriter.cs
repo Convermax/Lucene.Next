@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
-using Lucene.Util.Hnsw;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -52,14 +52,11 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     /// <returns>a writer for the field</returns>
     /// <exception cref = "IOException">if an I/O error occurs when adding the field</exception>
     public abstract override FlatFieldVectorsWriter<object> AddField(FieldInfo fieldInfo);
-    /// <summary>
-    /// Write the field for merging, providing a scorer over the newly merged flat vectors. This way
-    /// any additional merging logic can be implemented by the user of this class.
-    /// </summary>
-    /// <param name = "fieldInfo">fieldInfo of the field to merge</param>
-    /// <param name = "mergeState">mergeState of the segments to merge</param>
-    /// <returns>a scorer over the newly merged flat vectors, which should be closed as it holds a
-    ///     temporary file handle to read over the newly merged vectors</returns>
-    /// <exception cref = "IOException">if an I/O error occurs when merging</exception>
-    public abstract CloseableRandomVectorScorerSupplier MergeOneFieldToIndex(FieldInfo fieldInfo, MergeState mergeState);
+    public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+    {
+        MergeOneFlatVectorField(fieldInfo, mergeState);
+        return null;
+    }
+
+    public abstract void MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState);
 }

@@ -26,6 +26,21 @@ namespace Lucene.Index;
 public abstract class MergePolicy
 {
     /// <summary>
+    /// Enum representing the unit of measurement used by a merge policy for segment size.
+    /// </summary>
+    public enum SizeUnit
+    {
+        /// <summary>
+        /// Size measured in bytes
+        /// </summary>
+        BYTES,
+        /// <summary>
+        /// Size measured in document count
+        /// </summary>
+        DOCS
+    }
+
+    /// <summary>
     /// Progress and state for an executing merge. This class encapsulates the logic to pause and
     /// resume the merge thread or to abort the merge entirely.
     /// </summary>
@@ -110,7 +125,7 @@ public abstract class MergePolicy
         ///     condition</param>
         public virtual void PauseNanos(long pauseNanos, PauseReason reason, Func<boolean> condition)
         {
-            long start = System.NanoTime();
+            long start = DummySystem.NanoTime();
             AtomicInt64 timeUpdate = pauseTimesNS[reason];
             pauseLock.Lock();
             try
@@ -123,7 +138,7 @@ public abstract class MergePolicy
             finally
             {
                 pauseLock.Unlock();
-                timeUpdate.AddAndGet(System.NanoTime() - start);
+                timeUpdate.AddAndGet(DummySystem.NanoTime() - start);
             }
         }
 
@@ -482,11 +497,11 @@ public abstract class MergePolicy
             {
                 throw new ThreadInterruptedException(e);
             }
-            catch (ExecutionException e)
+            catch (ExecutionException _)
             {
                 return false;
             }
-            catch (TimeoutException e)
+            catch (TimeoutException _)
             {
                 return false;
             }
@@ -579,21 +594,17 @@ public abstract class MergePolicy
             merges.Add(merge);
         }
 
-        // TODO: deprecate me (dir is never used!  and is sometimes difficult to provide!)
         /// <summary>
-        /// Returns a description of the merges in this specification.
+        /// Returns a description of the merges in this specification
         /// </summary>
+        /// <remarks>
+        /// @deprecatedUse {@link #toString()} instead. The {@code Directory} parameter is ignored and
+        ///     will be removed in a future release.
+        /// </remarks>
+        [Obsolete("Obsolete")]
         public virtual string SegString(Lucene.Store.Directory dir)
         {
-            StringBuilder b = new StringBuilder();
-            b.Append("MergeSpec:\n");
-            int count = merges.Count;
-            for (int i = 0; i < count; i++)
-            {
-                b.Append("  ").Append(1 + i).Append(": ").Append(merges[i].SegString());
-            }
-
-            return b.ToString();
+            return ToString();
         }
 
         public override string ToString()
@@ -629,11 +640,11 @@ public abstract class MergePolicy
             {
                 throw new ThreadInterruptedException(e);
             }
-            catch (ExecutionException e)
+            catch (ExecutionException _)
             {
                 return false;
             }
-            catch (OperationCanceledException e)
+            catch (OperationCanceledException _)
             {
                 return false;
             }
@@ -654,11 +665,11 @@ public abstract class MergePolicy
             {
                 throw new ThreadInterruptedException(e);
             }
-            catch (ExecutionException e)
+            catch (ExecutionException _)
             {
                 return false;
             }
-            catch (TimeoutException e)
+            catch (TimeoutException _)
             {
                 return false;
             }
@@ -707,38 +718,20 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Default ratio for compound file system usage. Set to <code>1.0</code>, always use compound file
-    /// system.
-    /// </summary>
-    protected static readonly double DEFAULT_NO_CFS_RATIO = 1.0;
-    /// <summary>
-    /// Default max segment size in order to use compound file system. Set to {@link Long#MAX_VALUE}.
-    /// </summary>
-    protected static readonly long DEFAULT_MAX_CFS_SEGMENT_SIZE = long.MaxValue;
-    /// <summary>
-    /// If the size of the merge segment exceeds this ratio of the total index size then it will remain
-    /// in non-compound format
-    /// </summary>
-    protected double noCFSRatio;
-    /// <summary>
-    /// If the size of the merged segment exceeds this value then it will not use compound file format.
-    /// </summary>
-    protected long maxCFSSegmentSize;
-    /// <summary>
     /// Creates a new merge policy instance.
     /// </summary>
-    protected MergePolicy() : this(DEFAULT_NO_CFS_RATIO, DEFAULT_MAX_CFS_SEGMENT_SIZE)
+    protected MergePolicy()
     {
     }
 
     /// <summary>
-    /// Creates a new merge policy instance with default settings for noCFSRatio and maxCFSSegmentSize.
-    /// This ctor should be used by subclasses using different defaults than the {@link MergePolicy}
+    /// Returns the unit of measurement used by this merge policy for segment size. This is used to
+    /// determine which threshold to apply when deciding whether to use compound files.
     /// </summary>
-    protected MergePolicy(double defaultNoCFSRatio, long defaultMaxCFSSegmentSize)
+    /// <returns>the size unit (BYTES or DOCS)</returns>
+    public virtual SizeUnit GetSizeUnit()
     {
-        this.noCFSRatio = defaultNoCFSRatio;
-        this.maxCFSSegmentSize = defaultMaxCFSSegmentSize;
+        return SizeUnit.BYTES;
     }
 
     /// <summary>
@@ -847,41 +840,8 @@ public abstract class MergePolicy
     }
 
     /// <summary>
-    /// Returns true if a new segment (regardless of its origin) should use the compound file format.
-    /// The default implementation returns <code>true</code> iff the size of the given mergedInfo is
-    /// less or equal to {@link #getMaxCFSSegmentSizeMB()} and the size is less or equal to the
-    /// TotalIndexSize * {@link #getNoCFSRatio()} otherwise <code>false</code>.
-    /// </summary>
-    public virtual bool UseCompoundFile(SegmentInfos infos, SegmentCommitInfo mergedInfo, MergeContext mergeContext)
-    {
-        if (GetNoCFSRatio() == 0.0)
-        {
-            return false;
-        }
-
-        long mergedInfoSize = Size(mergedInfo, mergeContext);
-        if (mergedInfoSize > maxCFSSegmentSize)
-        {
-            return false;
-        }
-
-        if (GetNoCFSRatio() >= 1.0)
-        {
-            return true;
-        }
-
-        long totalSize = 0;
-        foreach (SegmentCommitInfo info in infos)
-        {
-            totalSize += Size(info, mergeContext);
-        }
-
-        return mergedInfoSize <= GetNoCFSRatio() * totalSize;
-    }
-
-    /// <summary>
     /// Return the byte size of the provided {@link SegmentCommitInfo}, prorated by percentage of
-    /// non-deleted documents is set.
+    /// non-deleted documents.
     /// </summary>
     protected virtual long Size(SegmentCommitInfo info, MergeContext mergeContext)
     {
@@ -927,59 +887,11 @@ public abstract class MergePolicy
         int delCount = mergeContext.NumDeletesToMerge(info);
         if (!(AssertDelCount(delCount, info)))
             Debug.Fail("AssertDelCount(delCount,info)");
-        return delCount == 0 && UseCompoundFile(infos, info, mergeContext) == info.info.GetUseCompoundFile();
+        return delCount == 0 && info.info.GetCodec().CompoundFormat().UseCompoundFile(Size(info, mergeContext), this) == info.info.GetUseCompoundFile();
     }
 
     /// <summary>
-    /// Returns current {@code noCFSRatio}.
-    /// </summary>
-    /// <remarks>@see#setNoCFSRatio</remarks>
-    public virtual double GetNoCFSRatio()
-    {
-        return noCFSRatio;
-    }
-
-    /// <summary>
-    /// If a merged segment will be more than this percentage of the total size of the index, leave the
-    /// segment as non-compound file even if compound file is enabled. Set to 1.0 to always use CFS
-    /// regardless of merge size.
-    /// </summary>
-    public virtual void SetNoCFSRatio(double noCFSRatio)
-    {
-        if (noCFSRatio < 0.0 || noCFSRatio > 1.0)
-        {
-            throw new ArgumentException("noCFSRatio must be 0.0 to 1.0 inclusive; got " + noCFSRatio);
-        }
-
-        this.noCFSRatio = noCFSRatio;
-    }
-
-    /// <summary>
-    /// Returns the largest size allowed for a compound file segment
-    /// </summary>
-    public virtual double GetMaxCFSSegmentSizeMB()
-    {
-        return maxCFSSegmentSize / 1024. / 1024.;
-    }
-
-    /// <summary>
-    /// If a merged segment will be more than this value, leave the segment as non-compound file even
-    /// if compound file is enabled. Set this to Double.POSITIVE_INFINITY (default) and noCFSRatio to
-    /// 1.0 to always use CFS regardless of merge size.
-    /// </summary>
-    public virtual void SetMaxCFSSegmentSizeMB(double v)
-    {
-        if (v < 0.0)
-        {
-            throw new ArgumentException("maxCFSSegmentSizeMB must be >=0 (got " + v + ")");
-        }
-
-        v *= 1024 * 1024;
-        this.maxCFSSegmentSize = v > long.MaxValue ? long.MaxValue : (long)(v);
-    }
-
-    /// <summary>
-    /// Returns true if the segment represented by the given CodecReader should be keep even if it's
+    /// Returns true if the segment represented by the given CodecReader should be kept even if it's
     /// fully deleted. This is useful for testing of for instance if the merge policy implements
     /// retention policies for soft deletes.
     /// </summary>
@@ -1091,6 +1003,100 @@ public abstract class MergePolicy
 
             this.codecReader = reader;
             this.hardLiveDocs = hardLiveDocs;
+        }
+    }
+
+    /// <summary>
+    /// Observer for merge operations returned by {@link IndexWriter#forceMergeDeletes(boolean)}.
+    /// Provides methods to query merge status and wait for completion.
+    /// 
+    /// <p>When no merges are needed, {@link #numMerges()} returns 0. In this case, {@link #await()}
+    /// returns {@code true} immediately since there is nothing to wait for.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public sealed class MergeObserver
+    {
+        private readonly MergePolicy.MergeSpecification spec;
+        internal MergeObserver(MergePolicy.MergeSpecification spec)
+        {
+            this.spec = spec;
+        }
+
+        /// <summary>
+        /// Returns the number of merges in this specification.
+        /// </summary>
+        /// <returns>number of merges, or 0 if no merges were scheduled</returns>
+        public int NumMerges()
+        {
+            return spec == null ? 0 : spec.merges.Count;
+        }
+
+        /// <summary>
+        /// Returns the number of completed merges in this specification. Useful for tracking merge
+        /// progress: {@code numCompletedMerges() / numMerges()}.
+        /// </summary>
+        /// <returns>number of completed merges</returns>
+        public int NumCompletedMerges()
+        {
+            if (spec == null)
+            {
+                return 0;
+            }
+
+            int completed = 0;
+            foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
+            {
+                if (merge.mergeCompleted.IsDone())
+                {
+                    completed++;
+                }
+            }
+
+            return completed;
+        }
+
+        /// <summary>
+        /// Waits for all merges in this specification to complete. Returns immediately if no merges were
+        /// scheduled.
+        /// </summary>
+        /// <returns>{@code true} if all merges completed successfully or no merges were needed, {@code
+        ///     false} on error</returns>
+        public bool Await()
+        {
+            return spec == null || spec.Await();
+        }
+
+        /// <summary>
+        /// Waits for all merges in this specification to complete, with timeout. Returns immediately if
+        /// no merges were scheduled.
+        /// </summary>
+        /// <param name = "timeout">maximum time to wait</param>
+        /// <param name = "unit">time unit for timeout</param>
+        /// <returns>{@code true} if all merges completed within timeout or no merges were needed, {@code
+        ///     false} on timeout or error</returns>
+        public bool Await(long timeout, TimeUnit unit)
+        {
+            return spec == null || spec.Await(timeout, unit);
+        }
+
+        /// <summary>
+        /// Returns a {@link CompletableFuture} that completes when all merges finish. Returns an
+        /// already-completed future if no merges were scheduled.
+        /// </summary>
+        /// <returns>future that completes when merges finish</returns>
+        public CompletableFuture<DummyVoid> AwaitAsync()
+        {
+            return spec == null ? CompletableFuture.CompletedFuture(null) : spec.GetMergeCompletedFutures();
+        }
+
+        public override string ToString()
+        {
+            if (spec == null)
+            {
+                return "MergeObserver: no merges";
+            }
+
+            return String.Format(Locale.ROOT, "MergeObserver: %d merges\n%s", NumMerges(), spec.ToString());
         }
     }
 }

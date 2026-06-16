@@ -165,7 +165,7 @@ public class TestRegexpRandom2 : LuceneTestCase
     protected virtual void AssertSame(string regexp)
     {
         RegexpQuery smart = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE);
-        RegexpQuery nfaQuery = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, RegexpQuery.DEFAULT_PROVIDER, 0, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE, false);
+        RegexpQuery nfaQuery = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, RegexpQuery.DEFAULT_PROVIDER, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE);
         DumbRegexpQuery dumb = new DumbRegexpQuery(new Term(fieldName, regexp), RegExp.NONE);
         TopDocs smartDocs = searcher1.Search(smart, 25);
         TopDocs dumbDocs = searcher2.Search(dumb, 25);

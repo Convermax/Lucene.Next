@@ -424,6 +424,40 @@ public class TestIndexedDISI : LuceneTestCase
         }
     }
 
+    public virtual void TestDenseBitSizeLessThanBlockSize()
+    {
+        byte denseRankPower = (byte)((Random().NextInt(7) + 7));
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            // initialize a maxDoc that is less than IndexedDISI.BLOCK_SIZE
+            int maxDoc = Random().NextInt(4096 * 2, 65536);
+            FixedBitSet set = new FixedBitSet(maxDoc);
+            for (int i = 0; i < maxDoc; i += 2)
+            {
+                // Set every other to ensure dense
+                set.Set(i);
+            }
+
+            // this should always be 0 given that maxDoc < BLOCK_SIZE
+            int jumpTableEntryCount;
+            long length;
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            {
+                jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, set.Cardinality()), @out, denseRankPower);
+                length = @out.GetFilePointer();
+                AssertTrue("jumpTableEntryCount should be 0 for dense bitsets with size < BLOCK_SIZE", 0 == jumpTableEntryCount);
+            }
+
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            {
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableEntryCount, denseRankPower, set.Cardinality());
+                FixedBitSet disiSet = new FixedBitSet(maxDoc);
+                // This would throw IOOB if bitset size is not handled correctly as per #14882
+                disiSet.Or(disi);
+            }
+        }
+    }
+
     public virtual void TestIllegalDenseRankPower()
     {
         // Legal values
@@ -518,6 +552,7 @@ public class TestIndexedDISI : LuceneTestCase
         }
     }
 
+    [Nightly]
     public virtual void TestRandom()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -608,6 +643,44 @@ public class TestIndexedDISI : LuceneTestCase
             }
         }
 
+        foreach (int step in new int[]
+        {
+            100,
+            1000,
+            10000,
+            100000
+        }
+
+        )
+        {
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            {
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
+                BitSetIterator disi2 = new BitSetIterator(set, cardinality);
+                int disi2length = set.length();
+                AssertIntoBitsetRandomized(disi, disi2, disi2length, step);
+            }
+        }
+
+        foreach (int step in new int[]
+        {
+            100,
+            1000,
+            10000,
+            100000
+        }
+
+        )
+        {
+            using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
+            {
+                IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
+                BitSetIterator disi2 = new BitSetIterator(set, cardinality);
+                int disi2length = set.length();
+                AssertDocIDRunEndRandomized(disi, disi2, disi2length, step);
+            }
+        }
+
         dir.DeleteFile("foo");
     }
 
@@ -638,6 +711,80 @@ public class TestIndexedDISI : LuceneTestCase
                 // while-loop
                 AssertEquals(index, disi.Index());
                 target = doc;
+            }
+        }
+    }
+
+    private void AssertIntoBitsetRandomized(IndexedDISI disi, BitSetIterator disi2, int disi2length, int step)
+    {
+        int index = -1;
+        FixedBitSet set1 = new FixedBitSet(step);
+        FixedBitSet set2 = new FixedBitSet(step);
+        for (int upTo = 0; upTo < disi2length;)
+        {
+            int lastUpTo = upTo;
+            upTo += TestUtil.NextInt(Random(), 0, step);
+            int offset = TestUtil.NextInt(Random(), lastUpTo, upTo);
+            if (disi.DocID() < offset)
+            {
+                disi.Advance(offset);
+            }
+
+            int doc = disi2.DocID();
+            while (doc < offset)
+            {
+                index++;
+                doc = disi2.NextDoc();
+            }
+
+            while (doc < upTo)
+            {
+                set2.Set(doc - offset);
+                index++;
+                doc = disi2.NextDoc();
+            }
+
+            disi.IntoBitSet(upTo, set1, offset);
+            AssertEquals(index, disi.Index());
+            AssertEquals(disi2.DocID(), disi.DocID());
+            BitSetIterator expected = new BitSetIterator(set2, set2.Cardinality());
+            BitSetIterator actual = new BitSetIterator(set1, set1.Cardinality());
+            for (int expectedDoc = expected.NextDoc(); expectedDoc != DocIdSetIterator.NO_MORE_DOCS; expectedDoc = expected.NextDoc())
+            {
+                int actualDoc = actual.NextDoc();
+                // plus offset for better message.
+                AssertEquals(expectedDoc + offset, actualDoc + offset);
+            }
+
+            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, actual.NextDoc());
+            if (disi2.DocID() != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                AssertEquals(disi2.NextDoc(), disi.NextDoc());
+                AssertEquals(++index, disi.Index());
+            }
+
+            set1.Clear();
+            set2.Clear();
+        }
+    }
+
+    private void AssertDocIDRunEndRandomized(IndexedDISI disi, BitSetIterator disi2, int disi2length, int step)
+    {
+        for (int target = 0; target < disi2length;)
+        {
+            target += TestUtil.NextInt(Random(), 0, step);
+            if (disi.DocID() < target)
+            {
+                disi.Advance(target);
+                disi2.Advance(target);
+                AssertEquals(disi2.DocID(), disi.DocID());
+                int end = disi.DocIDRunEnd();
+                AssertNotEquals(0, end);
+                for (int it = disi.DocID(); it != DocIdSetIterator.NO_MORE_DOCS && it + 1 < end; it++)
+                {
+                    AssertEquals(it + 1, disi.NextDoc());
+                    AssertEquals(it + 1, disi2.NextDoc());
+                }
             }
         }
     }

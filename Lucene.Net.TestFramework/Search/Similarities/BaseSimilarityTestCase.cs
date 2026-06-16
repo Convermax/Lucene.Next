@@ -4,6 +4,7 @@ using Lucene.Search;
 using Lucene.Search.Similarities;
 using static Lucene.Search.Similarities.Similarity;
 using Lucene.Store;
+using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
@@ -39,11 +40,30 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     {
         // with norms
         DIR = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), DIR);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
         fieldType.SetOmitNorms(true);
-        doc.Add(NewField("field", "value", fieldType));
+        if (Random().NextBoolean())
+        {
+            fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        }
+        else
+        {
+            fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+        }
+
+        IndexableField field = NewField("field", "value", fieldType);
+        RandomIndexWriter writer;
+        if (field.FieldType().IndexOptions() == IndexOptions.DOCS_AND_CUSTOM_FREQS)
+        {
+            writer = new RandomIndexWriter(Random(), DIR, new MockAnalyzer(Random(), ((_) => Random().NextBoolean() ? 100 : int.MaxValue)));
+        }
+        else
+        {
+            writer = new RandomIndexWriter(Random(), DIR);
+        }
+
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(field);
         writer.AddDocument(doc);
         READER = GetOnlyLeafReader(writer.GetReader());
         writer.Dispose();
@@ -67,7 +87,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     /// <summary>
     /// returns a random corpus that is at least possible given the norm value for a single document.
     /// </summary>
-    internal static CollectionStatistics NewCorpus(Random random, int norm)
+    internal static FieldStats NewCorpus(Random random, int norm)
     {
         // lower bound of tokens in the collection (you produced this norm somehow)
         int lowerBound;
@@ -134,7 +154,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         {
             upperBound = Math.Min(MAXTOKENS_FORTESTING, Math.MultiplyExact(docCount, int.MaxValue));
         }
-        catch (ArithmeticException overflow)
+        catch (ArithmeticException _)
         {
             upperBound = MAXTOKENS_FORTESTING;
         }
@@ -179,14 +199,14 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 break;
         }
 
-        return new CollectionStatistics("field", maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
+        return new FieldStats("field", maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
     }
 
     private static readonly BytesRef TERM = new BytesRef("term");
     /// <summary>
     /// returns new random term, that fits within the bounds of the corpus
     /// </summary>
-    internal static TermStatistics NewTerm(Random random, CollectionStatistics corpus)
+    internal static TermStats NewTerm(Random random, FieldStats corpus)
     {
         long docFreq;
         switch (random.NextInt(3))
@@ -212,7 +232,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         {
             upperBound = Math.Min(corpus.SumTotalTermFreq(), Math.MultiplyExact(docFreq, int.MaxValue));
         }
-        catch (ArithmeticException overflow)
+        catch (ArithmeticException _)
         {
             upperBound = corpus.SumTotalTermFreq();
         }
@@ -241,7 +261,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             }
         }
 
-        return new TermStatistics(TERM, docFreq, totalTermFreq);
+        return new TermStats(TERM, docFreq, totalTermFreq);
     }
 
     /// <summary>
@@ -280,10 +300,10 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 // for each norm value...
                 for (int k = 1; k < 256; k++)
                 {
-                    CollectionStatistics corpus = NewCorpus(random, k);
+                    FieldStats corpus = NewCorpus(random, k);
                     for (int l = 0; l < 10; l++)
                     {
-                        TermStatistics term = NewTerm(random, corpus);
+                        TermStats term = NewTerm(random, corpus);
                         float freq;
                         if (term.TotalTermFreq() == term.DocFreq())
                         {
@@ -388,7 +408,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     /// runs for a single test case, so that if you hit a test failure you can write a reproducer just
     /// for that scenario
     /// </summary>
-    private static void DoTestScoring(Similarity similarity, CollectionStatistics corpus, TermStatistics term, float boost, float freq, int norm)
+    private static void DoTestScoring(Similarity similarity, FieldStats corpus, TermStats term, float boost, float freq, int norm)
     {
         bool success = false;
         Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(boost, corpus, term);
@@ -494,7 +514,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             // non-decreasing as terms get rarer]
             if (term.DocFreq() > 1 && freq < term.TotalTermFreq())
             {
-                TermStatistics prevTerm = new TermStatistics(term.Term(), term.DocFreq() - 1, term.TotalTermFreq() - 1);
+                TermStats prevTerm = new TermStats(term.Term(), term.DocFreq() - 1, term.TotalTermFreq() - 1);
                 Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
                 float prevTermScore = prevTermScorer.Score(freq, norm);
                 // check that score isn't infinite or negative
@@ -544,6 +564,46 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
                 System.@out.Println("freq=" + freq);
             }
+        }
+    }
+
+    public virtual void TestBulkScore()
+    {
+        Random random = Random();
+        Similarity similarity = GetSimilarity(random);
+        FieldStats corpus = NewCorpus(random, 1);
+        TermStats term = NewTerm(random, corpus);
+        Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(Random().NextFloat(5F), corpus, term);
+        BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
+        int freqUpperBound = Math.ToIntExact(Math.Min(term.TotalTermFreq() - term.DocFreq() + 1, int.MaxValue));
+        float[] freqs = new float[0];
+        long[] norms = new long[0];
+        float[] scores = new float[0];
+        int iters = AtLeast(3);
+        for (int iter = 0; iter < iters; ++iter)
+        {
+            int size = TestUtil.NextInt(random, 0, 200);
+            if (size > freqs.Length)
+            {
+                freqs = new float[ArrayUtil.Oversize(size, sizeof(float))];
+                norms = new long[freqs.Length];
+                scores = new float[freqs.Length];
+            }
+
+            for (int i = 0; i < size; ++i)
+            {
+                freqs[i] = TestUtil.NextInt(random, 1, freqUpperBound);
+                norms[i] = TestUtil.NextLong(random, 1, 255);
+            }
+
+            float[] expectedScores = new float[size];
+            for (int i = 0; i < size; ++i)
+            {
+                expectedScores[i] = scorer.Score(freqs[i], norms[i]);
+            }
+
+            bulkScorer.Score(size, freqs, norms, scores);
+            AssertArrayEquals(expectedScores, ArrayUtil.CopyOfSubArray(scores, 0, size), 0F);
         }
     }
 }

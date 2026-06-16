@@ -26,6 +26,7 @@ public class BM25Similarity : Similarity
 {
     private readonly float k1;
     private readonly float b;
+    private readonly float k3;
     /// <summary>
     /// BM25 with the supplied parameter values.
     /// </summary>
@@ -33,9 +34,13 @@ public class BM25Similarity : Similarity
     /// <param name = "b">Controls to what degree document length normalizes tf values.</param>
     /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
     ///     are discounted from the document's length.</param>
-    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative, or if {@code b} is not
-    ///     within the range {@code [0..1]}</exception>
-    public BM25Similarity(float k1, float b, bool discountOverlaps) : base(discountOverlaps)
+    /// <param name = "k3">Controls query-side term frequency saturation. When duplicate terms appear in a
+    ///     query, their boost is computed as ((k3 + 1) * qtf) / (k3 + qtf) instead of linear summing.
+    ///     A negative value disables saturation (linear behavior). Common values are 7 or 8.</param>
+    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative</exception>
+    /// <exception cref = "IllegalArgumentException">if {@code b} is not within the range {@code [0..1]}</exception>
+    /// <exception cref = "IllegalArgumentException">if {@code k3} is NaN or infinite</exception>
+    public BM25Similarity(float k1, float b, bool discountOverlaps, float k3) : base(discountOverlaps)
     {
         if (Float.IsFinite(k1) == false || k1 < 0)
         {
@@ -47,8 +52,27 @@ public class BM25Similarity : Similarity
             throw new ArgumentException("illegal b value: " + b + ", must be between 0 and 1");
         }
 
+        if (Float.IsNaN(k3) || Float.IsInfinite(k3))
+        {
+            throw new ArgumentException("illegal k3 value: " + k3 + ", must be a finite value (negative to disable)");
+        }
+
         this.k1 = k1;
         this.b = b;
+        this.k3 = k3;
+    }
+
+    /// <summary>
+    /// BM25 with the supplied parameter values.
+    /// </summary>
+    /// <param name = "k1">Controls non-linear term frequency normalization (saturation).</param>
+    /// <param name = "b">Controls to what degree document length normalizes tf values.</param>
+    /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
+    ///     are discounted from the document's length.</param>
+    /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative, or if {@code b} is not
+    ///     within the range {@code [0..1]}</exception>
+    public BM25Similarity(float k1, float b, bool discountOverlaps) : this(k1, b, discountOverlaps, -1F)
+    {
     }
 
     /// <summary>
@@ -58,7 +82,7 @@ public class BM25Similarity : Similarity
     /// <param name = "b">Controls to what degree document length normalizes tf values.</param>
     /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative, or if {@code b} is not
     ///     within the range {@code [0..1]}</exception>
-    public BM25Similarity(float k1, float b) : this(k1, b, true)
+    public BM25Similarity(float k1, float b) : this(k1, b, true, -1F)
     {
     }
 
@@ -74,7 +98,7 @@ public class BM25Similarity : Similarity
     /// </summary>
     /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
     ///     are discounted from the document's length.</param>
-    public BM25Similarity(bool discountOverlaps) : this(1.2F, 0.75F, discountOverlaps)
+    public BM25Similarity(bool discountOverlaps) : this(1.2F, 0.75F, discountOverlaps, -1F)
     {
     }
 
@@ -87,8 +111,23 @@ public class BM25Similarity : Similarity
     ///   <li>{@code discountOverlaps = true}
     /// </ul>
     /// </summary>
-    public BM25Similarity() : this(1.2F, 0.75F, true)
+    public BM25Similarity() : this(1.2F, 0.75F, true, -1F)
     {
+    }
+
+    /// <summary>
+    /// Computes the query-term weight using BM25's k3 saturation formula: ((k3 + 1) * qtf) / (k3 +
+    /// qtf). When k3 is negative (disabled), falls back to linear weighting where the weight equals
+    /// the query term frequency.
+    /// </summary>
+    public override float ComputeQueryTermWeight(int queryTermFrequency)
+    {
+        if (k3 < 0)
+        {
+            return (float)(queryTermFrequency);
+        }
+
+        return ((k3 + 1F) * queryTermFrequency) / (k3 + queryTermFrequency);
     }
 
     /// <summary>
@@ -102,9 +141,9 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// The default implementation computes the average as <code>sumTotalTermFreq / docCount</code>
     /// </summary>
-    protected virtual float AvgFieldLength(CollectionStatistics collectionStats)
+    protected virtual float AvgFieldLength(FieldStats fieldStats)
     {
-        return (float)((collectionStats.SumTotalTermFreq() / (double)(collectionStats.DocCount())));
+        return (float)((fieldStats.SumTotalTermFreq() / (double)(fieldStats.DocCount())));
     }
 
     /// <summary>
@@ -124,24 +163,24 @@ public class BM25Similarity : Similarity
     /// 
     /// <p>The default implementation uses:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// idf(docFreq, docCount);
-    /// </pre>
+    /// </code></pre>
     /// 
-    /// Note that {@link CollectionStatistics#docCount()} is used instead of {@link
+    /// Note that {@link FieldStats#docCount()} is used instead of {@link
     /// org.apache.lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
-    /// TermStatistics#docFreq()} is used, and when the latter is inaccurate, so is {@link
-    /// CollectionStatistics#docCount()}, and in the same direction. In addition, {@link
-    /// CollectionStatistics#docCount()} does not skew when fields are sparse.
+    /// TermStats#docFreq()} is used, and when the latter is inaccurate, so is {@link
+    /// FieldStats#docCount()}, and in the same direction. In addition, {@link FieldStats#docCount()}
+    /// does not skew when fields are sparse.
     /// </summary>
-    /// <param name = "collectionStats">collection-level statistics</param>
+    /// <param name = "fieldStats">field-level statistics</param>
     /// <param name = "termStats">term-level statistics for the term</param>
     /// <returns>an Explain object that includes both an idf score factor and an explanation for the
     ///     term.</returns>
-    public virtual Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics termStats)
+    public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
         long df = termStats.DocFreq();
-        long docCount = collectionStats.DocCount();
+        long docCount = fieldStats.DocCount();
         float idf = Idf(df, docCount);
         return Explanation.Match(idf, "idf, computed as log(1 + (N - n + 0.5) / (n + 0.5)) from:", Explanation.Match(df, "n, number of documents containing term"), Explanation.Match(docCount, "N, total number of documents with field"));
     }
@@ -151,18 +190,18 @@ public class BM25Similarity : Similarity
     /// 
     /// <p>The default implementation sums the idf factor for each term in the phrase.
     /// </summary>
-    /// <param name = "collectionStats">collection-level statistics</param>
+    /// <param name = "fieldStats">field-level statistics</param>
     /// <param name = "termStats">term-level statistics for the terms in the phrase</param>
     /// <returns>an Explain object that includes both an idf score factor for the phrase and an
     ///     explanation for each term.</returns>
-    public virtual Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] termStats)
+    public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats[] termStats)
     {
         // sum into a double before casting into a float
         double idf = 0D;
         IList<Explanation> details = new List();
-        foreach (TermStatistics stat in termStats)
+        foreach (TermStats stat in termStats)
         {
-            Explanation idfExplain = IdfExplain(collectionStats, stat);
+            Explanation idfExplain = IdfExplain(fieldStats, stat);
             details.Add(idfExplain);
             idf += idfExplain.GetValue().FloatValue();
         }
@@ -170,10 +209,10 @@ public class BM25Similarity : Similarity
         return Explanation.Match((float)(idf), "idf, sum of:", details);
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
-        Explanation idf = termStats.Length == 1 ? IdfExplain(collectionStats, termStats[0]) : IdfExplain(collectionStats, termStats);
-        float avgdl = AvgFieldLength(collectionStats);
+        Explanation idf = termStats.Length == 1 ? IdfExplain(fieldStats, termStats[0]) : IdfExplain(fieldStats, termStats);
+        float avgdl = AvgFieldLength(fieldStats);
         float[] cache = new float[256];
         for (int i = 0; i < cache.Length; i++)
         {
@@ -184,7 +223,7 @@ public class BM25Similarity : Similarity
     }
 
     /// <summary>
-    /// Collection statistics for the BM25 model.
+    /// Field statistics for the BM25 model.
     /// </summary>
     private class BM25Scorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
@@ -227,7 +266,7 @@ public class BM25Similarity : Similarity
             this.weight = boost * idf.GetValue().FloatValue();
         }
 
-        public override float Score(float freq, long encodedNorm)
+        private float DoScore(float freq, float normInverse)
         {
             // In order to guarantee monotonicity with both freq and norm without
             // promoting to doubles, we rewrite freq / (freq + norm) to
@@ -238,8 +277,47 @@ public class BM25Similarity : Similarity
             // x -> 1 + x and x -> 1 - 1/x.
             // Finally we expand weight * (1 - 1 / (1 + freq * 1/norm)) to
             // weight - weight / (1 + freq * 1/norm), which runs slightly faster.
-            float normInverse = cache[((byte)(encodedNorm)) & 0xFF];
             return weight - weight / (1F + freq * normInverse);
+        }
+
+        public override float Score(float freq, long encodedNorm)
+        {
+            float normInverse = cache[((byte)(encodedNorm)) & 0xFF];
+            return DoScore(freq, normInverse);
+        }
+
+        public override BulkSimScorer AsBulkSimScorer()
+        {
+            return new AnonymousBulkSimScorer(this);
+        }
+
+        private sealed class AnonymousBulkSimScorer : BulkSimScorer
+        {
+            private float[] normInverses = new float[0];
+            public void Score(int size, float[] freqs, long[] norms, float[] scores)
+            {
+                if (normInverses.Length < size)
+                {
+                    normInverses = new float[ArrayUtil.Oversize(size, sizeof(float))];
+                }
+
+                for (int i = 0; i < size; ++i)
+                {
+                    normInverses[i] = this.pclass.cache[((byte)(norms[i])) & 0xFF];
+                }
+
+                // This loop auto-vectorizes.
+                for (int i = 0; i < size; ++i)
+                {
+                    scores[i] = this.pclass.DoScore(freqs[i], normInverses[i]);
+                }
+            }
+
+            private readonly BM25Scorer pclass;
+            public AnonymousBulkSimScorer(BM25Scorer pclass)
+            {
+                this.pclass = pclass;
+            }
         }
 
         public override Explanation Explain(Explanation freq, long encodedNorm)
@@ -291,7 +369,7 @@ public class BM25Similarity : Similarity
 
     public override string ToString()
     {
-        return "BM25(k1=" + k1 + ",b=" + b + ")";
+        return "BM25(k1=" + k1 + ",b=" + b + (k3 >= 0 ? ",k3=" + k3 : "") + ")";
     }
 
     /// <summary>
@@ -310,5 +388,14 @@ public class BM25Similarity : Similarity
     public float GetB()
     {
         return b;
+    }
+
+    /// <summary>
+    /// Returns the <code>k3</code> parameter for query-side term frequency saturation. A negative
+    /// value means saturation is disabled.
+    /// </summary>
+    public float GetK3()
+    {
+        return k3;
     }
 }

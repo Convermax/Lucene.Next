@@ -44,7 +44,7 @@ public sealed class IOUtils
     /// <param name = "objects">objects to call <code>close()</code> on</param>
     public static void Dispose(params IDisposable[] objects)
     {
-        Dispose(Arrays.AsList(objects));
+        Dispose(DummyArrays.AsList(objects));
     }
 
     /// <summary>
@@ -76,17 +76,66 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s, suppressing all thrown exceptions. Some of the <code>
+    /// Closes all given <code>Closeable</code>s, suppressing all thrown Throwables in {@code ex}. Some
+    /// of the <code>
+    /// Closeable</code>s may be null, they are ignored.
+    /// </summary>
+    /// <param name = "objects">objects to call <code>close()</code> on</param>
+    public static void CloseWhileSuppressingExceptions(Exception ex, params IDisposable[] objects)
+    {
+        CloseWhileSuppressingExceptions(ex, DummyArrays.AsList(objects));
+    }
+
+    /// <summary>
+    /// Closes all given <code>Closeable</code>s, suppressing all thrown Throwables in {@code ex}. Even
+    /// if a {@link Error} is thrown all given closeable are closed.
+    /// </summary>
+    /// <remarks>@see#closeWhileHandlingException(Closeable...)</remarks>
+    public static void CloseWhileSuppressingExceptions(Exception ex, IEnumerable<IDisposable> objects)
+    {
+        Exception firstError = ex is Exception err ? err : null;
+        foreach (IDisposable @object in objects)
+        {
+            try
+            {
+                if (@object != null)
+                {
+                    @object.Dispose();
+                }
+            }
+            catch (Exception e)
+            {
+                if (firstError == null && e is Exception err)
+                {
+                    // don't try and suppress it - this Error should be the thing that is thrown
+                    firstError = err;
+                    firstError.AddSuppressed(ex);
+                }
+                else
+                {
+                    ex.AddSuppressed(e);
+                }
+            }
+        }
+
+        if (firstError != null)
+        {
+            throw firstError;
+        }
+    }
+
+    /// <summary>
+    /// Closes all given <code>Closeable</code>s, ignoring all thrown exceptions. Some of the <code>
     /// Closeable</code>s may be null, they are ignored.
     /// </summary>
     /// <param name = "objects">objects to call <code>close()</code> on</param>
     public static void CloseWhileHandlingException(params IDisposable[] objects)
     {
-        CloseWhileHandlingException(Arrays.AsList(objects));
+        CloseWhileHandlingException(DummyArrays.AsList(objects));
     }
 
     /// <summary>
-    /// Closes all given <code>Closeable</code>s, suppressing all thrown non {@link Error} exceptions.
+    /// Closes all given <code>Closeable</code>s, ignoring all thrown non {@link Error} exceptions.
     /// Even if a {@link Error} is thrown all given closeable are closed.
     /// </summary>
     /// <remarks>@see#closeWhileHandlingException(Closeable...)</remarks>
@@ -164,7 +213,7 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Deletes all given files, suppressing all thrown IOExceptions.
+    /// Deletes all given files, ignoring all thrown Throwables.
     /// 
     /// <p>Note that the files should not be null.
     /// </summary>
@@ -176,15 +225,65 @@ public sealed class IOUtils
             {
                 dir.DeleteFile(name);
             }
-            catch (Exception ignored)
+            catch (Exception _)
             {
             }
         }
     }
 
+    /// <summary>
+    /// Deletes all given files, ignoring all thrown Throwables.
+    /// 
+    /// <p>Note that the files should not be null.
+    /// </summary>
     public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, params string[] files)
     {
         DeleteFilesIgnoringExceptions(dir, DummyArrays.AsList(files));
+    }
+
+    /// <summary>
+    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
+    /// 
+    /// <p>Note that the files should not be null.
+    /// </summary>
+    public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, Collection<string> files)
+    {
+        Exception firstError = ex is Exception err ? err : null;
+        foreach (string name in files)
+        {
+            try
+            {
+                dir.DeleteFile(name);
+            }
+            catch (Exception d)
+            {
+                if (firstError == null && d is Exception err)
+                {
+                    // don't try and suppress it - this Error should be the thing that is thrown
+                    firstError = err;
+                    firstError.AddSuppressed(ex);
+                }
+                else
+                {
+                    ex.AddSuppressed(d);
+                }
+            }
+        }
+
+        if (firstError != null)
+        {
+            throw firstError;
+        }
+    }
+
+    /// <summary>
+    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
+    /// 
+    /// <p>Note that the files should not be null.
+    /// </summary>
+    public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, params string[] files)
+    {
+        DeleteFilesSuppressingExceptions(ex, dir, DummyArrays.AsList(files));
     }
 
     /// <summary>
@@ -219,17 +318,17 @@ public sealed class IOUtils
     }
 
     /// <summary>
-    /// Deletes all given files, suppressing all thrown IOExceptions.
+    /// Deletes all given files, ignoring all thrown Throwables.
     /// 
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
     public static void DeleteFilesIgnoringExceptions(params System.IO.DirectoryInfo[] files)
     {
-        DeleteFilesIgnoringExceptions(Arrays.AsList(files));
+        DeleteFilesIgnoringExceptions(DummyArrays.AsList(files));
     }
 
     /// <summary>
-    /// Deletes all given files, suppressing all thrown IOExceptions.
+    /// Deletes all given files, ignoring all thrown Throwables.
     /// 
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
@@ -243,8 +342,41 @@ public sealed class IOUtils
                 {
                     Files.Delete(name);
                 }
-                catch (Exception ignored)
+                catch (Exception _)
                 {
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
+    /// 
+    /// <p>Some of the files may be null, if so they are ignored.
+    /// </summary>
+    public static void DeleteFilesSuppressingExceptions(Exception ex, params System.IO.DirectoryInfo[] files)
+    {
+        DeleteFilesSuppressingExceptions(ex, DummyArrays.AsList(files));
+    }
+
+    /// <summary>
+    /// Deletes all given files, suppressing all thrown Throwables in {@code ex}.
+    /// 
+    /// <p>Some of the files may be null, if so they are ignored.
+    /// </summary>
+    public static void DeleteFilesSuppressingExceptions(Exception ex, Collection<System.IO.DirectoryInfo> files)
+    {
+        foreach (System.IO.DirectoryInfo name in files)
+        {
+            if (name != null)
+            {
+                try
+                {
+                    Files.Delete(name);
+                }
+                catch (Exception d)
+                {
+                    ex.AddSuppressed(d);
                 }
             }
         }
@@ -258,7 +390,7 @@ public sealed class IOUtils
     /// <param name = "files">files to delete</param>
     public static void DeleteFilesIfExist(params System.IO.DirectoryInfo[] files)
     {
-        DeleteFilesIfExist(Arrays.AsList(files));
+        DeleteFilesIfExist(DummyArrays.AsList(files));
     }
 
     /// <summary>
@@ -298,7 +430,7 @@ public sealed class IOUtils
     ///     directories) cannot be removed.</exception>
     public static void Rm(params System.IO.DirectoryInfo[] locations)
     {
-        LinkedHashMap<System.IO.DirectoryInfo, Exception> unremoved = Rm(new LinkedHashMap<System.IO.DirectoryInfo, Exception>(), locations);
+        LinkedHashMap<System.IO.DirectoryInfo, Exception> unremoved = Rm(new LinkedHashMap(), locations);
         if (!unremoved.IsEmpty())
         {
             StringBuilder b = new StringBuilder("Could not remove the following files (in the order of attempts):\n");

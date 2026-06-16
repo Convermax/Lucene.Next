@@ -51,6 +51,8 @@ public class TestBlockMaxConjunction : LuceneTestCase
         return query;
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestRandom()
     {
         Lucene.Store.Directory dir = NewDirectory();

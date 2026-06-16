@@ -1,5 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
+using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -1046,7 +1047,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             {
                 actual = Operations.Determinize(actual, 50000);
             }
-            catch (TooComplexToDeterminizeException tctde)
+            catch (TooComplexToDeterminizeException _)
             {
                 // Unfortunately the syns can easily create difficult-to-determinize graphs:
                 AssertTrue(ApproxEquals(actual, expected));
@@ -1057,7 +1058,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             {
                 expected = Operations.Determinize(expected, 50000);
             }
-            catch (TooComplexToDeterminizeException tctde)
+            catch (TooComplexToDeterminizeException _)
             {
                 // Unfortunately the syns can easily create difficult-to-determinize graphs:
                 AssertTrue(ApproxEquals(actual, expected));
@@ -1302,7 +1303,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         int state = a.CreateState();
         while (ts.IncrementToken())
         {
-            if (!(termAtt.Length() == 1))
+            if (!(termAtt.length() == 1))
                 Debug.Fail("termAtt.Length()==1");
             char c = termAtt.CharAt(0);
             int posInc = posIncAtt.GetPositionIncrement();

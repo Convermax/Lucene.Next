@@ -128,7 +128,7 @@ public class MinHashFilter : TokenFilter
                 string current = new string (termAttribute.Buffer(), 0, termAttribute.length());
                 for (int i = 0; i < hashCount; i++)
                 {
-                    byte[] bytes = current.GetBytes("UTF-16LE");
+                    byte[] bytes = current.GetBytes(StandardCharsets.UTF_16LE);
                     LongPair hash = new LongPair();
                     Murmurhash3_x64_128(bytes, 0, bytes.Length, 0, hash);
                     LongPair rehashed = CombineOrdered(hash, GetIntHash(i));

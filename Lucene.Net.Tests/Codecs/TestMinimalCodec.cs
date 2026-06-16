@@ -46,8 +46,8 @@ public class TestMinimalCodec : LuceneTestCase
             {
                 // Avoid using MockMP as it randomly enables compound file creation
                 writerConfig.SetMergePolicy(NewMergePolicy(Random(), false));
-                writerConfig.GetMergePolicy().SetNoCFSRatio(0.0);
-                writerConfig.GetMergePolicy().SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
+                writerConfig.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+                writerConfig.GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
             }
 
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, writerConfig))
@@ -105,7 +105,7 @@ public class TestMinimalCodec : LuceneTestCase
 
         public override CompoundFormat CompoundFormat()
         {
-            throw new NotSupportedException();
+            return wrappedCodec.CompoundFormat();
         }
 
         public override LiveDocsFormat LiveDocsFormat()

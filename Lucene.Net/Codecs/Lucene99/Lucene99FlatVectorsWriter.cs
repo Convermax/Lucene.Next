@@ -6,7 +6,6 @@ using Lucene.Codecs.Lucene95;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
-using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,55 +30,81 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 {
-    private static readonly long SHALLLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsWriter));
+    private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
     private readonly Lucene.Store.IndexOutput meta, vectorData;
-    private readonly IList<FieldWriter<object>> fields = new List();
+    private readonly IOFunction<FieldInfo, FlatFieldVectorsWriter<object>> fieldWriterFactory;
+    private record FieldData(FlatFieldVectorsWriter<object> fieldWriter, FieldInfo fieldInfo)
+    {
+    }
+
+    private readonly IList<FieldData> fields = new List();
     private bool finished;
-    public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer) : base(scorer)
+    /// <summary>
+    /// Constructs a writer that uses the default factory to build per-field vector storage. This
+    /// default factory creates instances of {@link FlatFieldVectorsWriter} that store vector data as a
+    /// List of on-heap arrays, one per-vector (see {@code DefaultFieldWriter}).
+    /// </summary>
+    /// <param name = "state">the segment write state</param>
+    /// <param name = "scorer">the flat vectors scorer used to score vectors at index-build time</param>
+    public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer) : this(state, scorer, DefaultFieldWriter.Create())
+    {
+    }
+
+    /// <summary>
+    /// Constructs a writer that uses the supplied {@code strategyFactory} to build per-field vector
+    /// storage. The factory is consulted on every {@link #addField(FieldInfo)} call and returns a
+    /// user-defined {@link FlatFieldVectorsWriter}.
+    /// 
+    /// <p>Note: the strategy is only consulted during indexing (i.e. via {@link #addField(FieldInfo)}
+    /// and the subsequent {@link #flush}). Merges write directly to the new segment via {@link
+    /// #mergeOneFlatVectorField} and do not go through the strategy.
+    /// </summary>
+    /// <param name = "state">the segment write state</param>
+    /// <param name = "scorer">the flat vectors scorer used to score vectors at index-build time</param>
+    /// <param name = "strategyFactory">the per-field storage factory; receives the {@link FieldInfo} for the
+    ///     field being added and returns the {@link FlatFieldVectorsWriter} that will back it</param>
+    public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer, IOFunction<FieldInfo, FlatFieldVectorsWriter<object>> strategyFactory) : base(scorer)
     {
         segmentWriteState = state;
+        fieldWriterFactory = strategyFactory;
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.META_EXTENSION);
         string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION);
-        bool success = false;
         try
         {
             meta = state.directory.CreateOutput(metaFileName, state.context);
             vectorData = state.directory.CreateOutput(vectorDataFileName, state.context);
             CodecUtil.WriteIndexHeader(meta, Lucene99FlatVectorsFormat.META_CODEC_NAME, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             CodecUtil.WriteIndexHeader(vectorData, Lucene99FlatVectorsFormat.VECTOR_DATA_CODEC_NAME, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 
     public override FlatFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
     {
-        FieldWriter<object> newField = FieldWriter.Create(fieldInfo);
-        fields.Add(newField);
-        return newField;
+        var newFieldWriter = fieldWriterFactory.Apply(fieldInfo);
+        fields.Add(new FieldData(newFieldWriter, fieldInfo));
+        return newFieldWriter;
     }
 
     public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
-        foreach (FieldWriter<object> field in fields)
+        foreach (var field in fields)
         {
             if (sortMap == null)
             {
-                WriteField(field, maxDoc);
+                WriteField(field.FieldWriter(), field.FieldInfo(), maxDoc);
             }
             else
             {
-                WriteSortingField(field, maxDoc, sortMap);
+                WriteSortingField(field.FieldWriter(), field.FieldInfo(), maxDoc, sortMap);
             }
 
-            field.Finish();
+            field.FieldWriter().Finish();
         }
     }
 
@@ -106,149 +131,115 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     public override long RamBytesUsed()
     {
-        long total = SHALLLOW_RAM_BYTES_USED;
-        foreach (FieldWriter<object> field in fields)
+        long total = SHALLOW_RAM_BYTES_USED;
+        foreach (var field in fields)
         {
-            total += field.RamBytesUsed();
+            total += field.FieldWriter().RamBytesUsed();
         }
 
         return total;
     }
 
-    private void WriteField(FieldWriter<object> fieldData, int maxDoc)
+    private static long AlignOutput(Lucene.Store.IndexOutput output, VectorEncoding encoding)
+    {
+        return output.AlignFilePointer(encoding switch
+        {
+            BYTE => sizeof(float),
+            FLOAT32 => 64
+        });
+    }
+
+    private void WriteField(FlatFieldVectorsWriter<object> fieldWriter, FieldInfo fieldInfo, int maxDoc)
     {
         // write vector values
-        long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
-        switch (fieldData.fieldInfo.GetVectorEncoding())
+        VectorEncoding encoding = fieldInfo.GetVectorEncoding();
+        long vectorDataOffset = AlignOutput(vectorData, encoding);
+        switch (encoding)
         {
             case BYTE:
-                WriteByteVectors(fieldData);
+                WriteByteVectors(fieldWriter);
             case FLOAT32:
-                WriteFloat32Vectors(fieldData);
+                WriteFloat32Vectors(fieldWriter, fieldInfo);
         }
 
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
-        WriteMeta(fieldData.fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, fieldData.docsWithField);
+        WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, fieldWriter.GetDocsWithFieldSet());
     }
 
-    private void WriteFloat32Vectors(FieldWriter<object> fieldData)
+    private void WriteFloat32Vectors(FlatFieldVectorsWriter<object> fieldWriter, FieldInfo fieldInfo)
     {
-        ByteBuffer buffer = ByteBuffer.Allocate(fieldData.dim * sizeof(float)).Order(ByteOrder.LITTLE_ENDIAN);
-        foreach (object v in fieldData.vectors)
+        ByteBuffer buffer = ByteBuffer.Allocate(fieldInfo.GetVectorDimension() * sizeof(float)).Order(ByteOrder.LittleEndian);
+        foreach (object v in fieldWriter.GetVectors())
         {
             buffer.AsFloatBuffer().Put((float[])(v));
             vectorData.WriteBytes(buffer.Array(), buffer.Array().length);
         }
     }
 
-    private void WriteByteVectors(FieldWriter<object> fieldData)
+    private void WriteByteVectors(FlatFieldVectorsWriter<object> fieldWriter)
     {
-        foreach (object v in fieldData.vectors)
+        foreach (object v in fieldWriter.GetVectors())
         {
             byte[] vector = (byte[])(v);
             vectorData.WriteBytes(vector, vector.Length);
         }
     }
 
-    private void WriteSortingField(FieldWriter<object> fieldData, int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteSortingField(FlatFieldVectorsWriter<object> fieldWriter, FieldInfo fieldInfo, int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
+        var docsWithFieldSet = fieldWriter.GetDocsWithFieldSet();
         // new ord to old ord
-        int[] ordMap = new int[fieldData.docsWithField.Cardinality()];
+        int[] ordMap = new int[docsWithFieldSet.Cardinality()];
         DocsWithFieldSet newDocsWithField = new DocsWithFieldSet();
-        MapOldOrdToNewOrd(fieldData.docsWithField, sortMap, null, ordMap, newDocsWithField);
+        MapOldOrdToNewOrd(docsWithFieldSet, sortMap, null, ordMap, newDocsWithField);
         // write vector values
-        long vectorDataOffset = fieldData.fieldInfo.GetVectorEncoding() switch
+        VectorEncoding encoding = fieldInfo.GetVectorEncoding();
+        long vectorDataOffset = AlignOutput(vectorData, encoding);
+        switch (encoding)
         {
-            BYTE => WriteSortedByteVectors(fieldData, ordMap),
-            FLOAT32 => WriteSortedFloat32Vectors(fieldData, ordMap)};
+            case BYTE:
+                WriteSortedByteVectors(fieldWriter, ordMap);
+            case FLOAT32:
+                WriteSortedFloat32Vectors(fieldWriter, fieldInfo, ordMap);
+        }
+
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
-        WriteMeta(fieldData.fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, newDocsWithField);
+        WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, newDocsWithField);
     }
 
-    private long WriteSortedFloat32Vectors(FieldWriter<object> fieldData, int[] ordMap)
+    private void WriteSortedFloat32Vectors(FlatFieldVectorsWriter<object> fieldWriter, FieldInfo fieldInfo, int[] ordMap)
     {
-        long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
-        ByteBuffer buffer = ByteBuffer.Allocate(fieldData.dim * sizeof(float)).Order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer buffer = ByteBuffer.Allocate(fieldInfo.GetVectorDimension() * sizeof(float)).Order(ByteOrder.LittleEndian);
         foreach (int ordinal in ordMap)
         {
-            float[] vector = (float[])(fieldData.vectors[ordinal]);
+            float[] vector = (float[])(fieldWriter.GetVectors()[ordinal]);
             buffer.AsFloatBuffer().Put(vector);
             vectorData.WriteBytes(buffer.Array(), buffer.Array().length);
         }
-
-        return vectorDataOffset;
     }
 
-    private long WriteSortedByteVectors(FieldWriter<object> fieldData, int[] ordMap)
+    private void WriteSortedByteVectors(FlatFieldVectorsWriter<object> fieldWriter, int[] ordMap)
     {
-        long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
         foreach (int ordinal in ordMap)
         {
-            byte[] vector = (byte[])(fieldData.vectors[ordinal]);
+            byte[] vector = (byte[])(fieldWriter.GetVectors()[ordinal]);
             vectorData.WriteBytes(vector, vector.Length);
         }
-
-        return vectorDataOffset;
     }
 
-    public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+    public override void MergeOneFlatVectorField(FieldInfo fieldInfo, MergeState mergeState)
     {
         // Since we know we will not be searching for additional indexing, we can just write the
-        // the vectors directly to the new segment.
-        long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
+        // vectors directly to the new segment.
+        VectorEncoding encoding = fieldInfo.GetVectorEncoding();
+        long vectorDataOffset = AlignOutput(vectorData, encoding);
         // No need to use temporary file as we don't have to re-open for reading
-        DocsWithFieldSet docsWithField = fieldInfo.GetVectorEncoding() switch
+        DocsWithFieldSet docsWithField = encoding switch
         {
             BYTE => WriteByteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState)),
             FLOAT32 => WriteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState))};
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
         WriteMeta(fieldInfo, segmentWriteState.segmentInfo.MaxDoc(), vectorDataOffset, vectorDataLength, docsWithField);
-    }
-
-    public override CloseableRandomVectorScorerSupplier MergeOneFieldToIndex(FieldInfo fieldInfo, MergeState mergeState)
-    {
-        long vectorDataOffset = vectorData.AlignFilePointer(sizeof(float));
-        Lucene.Store.IndexOutput tempVectorData = segmentWriteState.directory.CreateTempOutput(vectorData.GetName(), "temp", segmentWriteState.context);
-        IndexInput vectorDataInput = null;
-        bool success = false;
-        try
-        {
-            // write the vector data to a temporary file
-            DocsWithFieldSet docsWithField = fieldInfo.GetVectorEncoding() switch
-            {
-                BYTE => WriteByteVectorData(tempVectorData, KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState)),
-                FLOAT32 => WriteVectorData(tempVectorData, KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState))};
-            CodecUtil.WriteFooter(tempVectorData);
-            IOUtils.Dispose(tempVectorData);
-            // This temp file will be accessed in a random-access fashion to construct the HNSW graph.
-            // Note: don't use the context from the state, which is a flush/merge context, not expecting
-            // to perform random reads.
-            vectorDataInput = segmentWriteState.directory.OpenInput(tempVectorData.GetName(), IOContext.DEFAULT.WithReadAdvice(ReadAdvice.RANDOM));
-            // copy the temporary file vectors to the actual data file
-            vectorData.CopyBytes(vectorDataInput, vectorDataInput.Length() - CodecUtil.FooterLength());
-            CodecUtil.RetrieveChecksum(vectorDataInput);
-            long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
-            WriteMeta(fieldInfo, segmentWriteState.segmentInfo.MaxDoc(), vectorDataOffset, vectorDataLength, docsWithField);
-            success = true;
-            IndexInput finalVectorDataInput = vectorDataInput;
-            RandomVectorScorerSupplier randomVectorScorerSupplier = fieldInfo.GetVectorEncoding() switch
-            {
-                BYTE => vectorsScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), new OffHeapByteVectorValues.DenseOffHeapVectorValues(fieldInfo.GetVectorDimension(), docsWithField.Cardinality(), finalVectorDataInput, fieldInfo.GetVectorDimension() * sizeof(byte), vectorsScorer, fieldInfo.GetVectorSimilarityFunction())),
-                FLOAT32 => vectorsScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), new OffHeapFloatVectorValues.DenseOffHeapVectorValues(fieldInfo.GetVectorDimension(), docsWithField.Cardinality(), finalVectorDataInput, fieldInfo.GetVectorDimension() * sizeof(float), vectorsScorer, fieldInfo.GetVectorSimilarityFunction()))};
-            return new FlatCloseableRandomVectorScorerSupplier((() =>
-            {
-                IOUtils.Dispose(finalVectorDataInput);
-                segmentWriteState.directory.DeleteFile(tempVectorData.GetName());
-            }), docsWithField.Cardinality(), randomVectorScorerSupplier);
-        }
-        finally
-        {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(vectorDataInput, tempVectorData);
-                IOUtils.DeleteFilesIgnoringExceptions(segmentWriteState.directory, tempVectorData.GetName());
-            }
-        }
     }
 
     private void WriteMeta(FieldInfo field, int maxDoc, long vectorDataOffset, long vectorDataLength, DocsWithFieldSet docsWithField)
@@ -292,7 +283,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteVectorData(Lucene.Store.IndexOutput output, FloatVectorValues floatVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        ByteBuffer buffer = ByteBuffer.Allocate(floatVectorValues.Dimension() * VectorEncoding.FLOAT32.byteSize).Order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer buffer = ByteBuffer.Allocate(floatVectorValues.Dimension() * VectorEncoding.FLOAT32.byteSize).Order(ByteOrder.LittleEndian);
         KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
         for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
         {
@@ -311,44 +302,64 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         IOUtils.Dispose(meta, vectorData);
     }
 
-    private abstract class FieldWriter<T> : FlatFieldVectorsWriter<T>
+    /// <summary>
+    /// Default {@link FlatFieldVectorsWriter} implementation: stores vectors on-heap in an {@link
+    /// ArrayList}, copying each value via {@link #copyValue} on {@link #addValue}. This is the
+    /// implementation used when {@link Lucene99FlatVectorsWriter} is constructed without a strategy
+    /// factory.
+    /// </summary>
+    private abstract class DefaultFieldWriter<T> : FlatFieldVectorsWriter<T>
     {
-        private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldWriter));
+        private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DefaultFieldWriter));
         private readonly FieldInfo fieldInfo;
-        private readonly int dim;
         private readonly DocsWithFieldSet docsWithField;
         private readonly IList<T> vectors;
         private bool finished;
         private int lastDocID = -1;
-        internal static FieldWriter<object> Create(FieldInfo fieldInfo)
+        private static FlatFieldVectorsWriter<object> Create(FieldInfo fieldInfo)
         {
             int dim = fieldInfo.GetVectorDimension();
             return fieldInfo.GetVectorEncoding() switch
             {
-                BYTE => new AnonymousFieldWriter(fieldInfo),
-                FLOAT32 => new AnonymousFieldWriter1(fieldInfo)};
+                BYTE => new AnonymousDefaultFieldWriter(fieldInfo, dim),
+                FLOAT32 => new AnonymousDefaultFieldWriter1(fieldInfo, dim)};
         }
 
-        private sealed class AnonymousFieldWriter : Lucene99FlatVectorsWriter.FieldWriter<byte[]>
+        private sealed class AnonymousDefaultFieldWriter : DefaultFieldWriter<byte[]>
         {
             public override byte[] CopyValue(byte[] value)
             {
                 return ArrayUtil.CopyOfSubArray(value, 0, dim);
             }
+
+            private readonly Lucene.Index.FieldInfo fieldInfo;
+            private readonly int dim;
+            public AnonymousDefaultFieldWriter(Lucene.Index.FieldInfo fieldInfo, int dim) : base(fieldInfo)
+            {
+                this.fieldInfo = fieldInfo;
+                this.dim = dim;
+            }
         }
 
-        private sealed class AnonymousFieldWriter1 : Lucene99FlatVectorsWriter.FieldWriter<float[]>
+        private sealed class AnonymousDefaultFieldWriter1 : DefaultFieldWriter<float[]>
         {
             public override float[] CopyValue(float[] value)
             {
                 return ArrayUtil.CopyOfSubArray(value, 0, dim);
             }
+
+            private readonly Lucene.Index.FieldInfo fieldInfo;
+            private readonly int dim;
+            public AnonymousDefaultFieldWriter1(Lucene.Index.FieldInfo fieldInfo, int dim) : base(fieldInfo)
+            {
+                this.fieldInfo = fieldInfo;
+                this.dim = dim;
+            }
         }
 
-        internal FieldWriter(FieldInfo fieldInfo) : base()
+        internal DefaultFieldWriter(FieldInfo fieldInfo) : base()
         {
             this.fieldInfo = fieldInfo;
-            this.dim = fieldInfo.GetVectorDimension();
             this.docsWithField = new DocsWithFieldSet();
             vectors = new List();
         }
@@ -404,39 +415,6 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         public override bool IsFinished()
         {
             return finished;
-        }
-    }
-
-    internal sealed class FlatCloseableRandomVectorScorerSupplier : CloseableRandomVectorScorerSupplier
-    {
-        private readonly RandomVectorScorerSupplier supplier;
-        private readonly IDisposable onClose;
-        private readonly int numVectors;
-        internal FlatCloseableRandomVectorScorerSupplier(IDisposable onClose, int numVectors, RandomVectorScorerSupplier supplier)
-        {
-            this.onClose = onClose;
-            this.supplier = supplier;
-            this.numVectors = numVectors;
-        }
-
-        public RandomVectorScorer Scorer(int ord)
-        {
-            return supplier.Scorer(ord);
-        }
-
-        public RandomVectorScorerSupplier Copy()
-        {
-            return supplier.Copy();
-        }
-
-        public void Dispose()
-        {
-            onClose.Dispose();
-        }
-
-        public int TotalVectorCount()
-        {
-            return numVectors;
         }
     }
 }

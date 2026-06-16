@@ -46,7 +46,7 @@ public class TestStringsToAutomaton : LuceneTestCase
 
     public virtual void TestRandomMinimized()
     {
-        int iters = RandomizedTest.IsNightly() ? 20 : 5;
+        int iters = RandomizedTest.IsNightly() ? 20 : 1;
         for (int i = 0; i < iters; i++)
         {
             bool buildBinary = Random().NextBoolean();

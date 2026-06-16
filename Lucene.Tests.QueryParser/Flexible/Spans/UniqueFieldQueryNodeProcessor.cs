@@ -33,9 +33,8 @@ public class UniqueFieldQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PreProcessNode(QueryNode node)
     {
-        if (node is FieldableNode)
+        if (node is FieldableNode fieldNode)
         {
-            FieldableNode fieldNode = (FieldableNode)(node);
             QueryConfigHandler queryConfig = GetQueryConfigHandler();
             if (queryConfig == null)
             {

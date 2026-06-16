@@ -102,7 +102,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_DIAG)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_DIAG)");
             int numDiag = int.Parse(ReadString(SI_NUM_DIAG.length, scratch));
-            Dictionary<string, string> diagnostics = CollectionUtil.NewHashMap(numDiag);
+            Dictionary<string, string> diagnostics = HashMap.NewHashMap(numDiag);
             for (int i = 0; i < numDiag; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
@@ -120,7 +120,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_ATT)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_ATT)");
             int numAtt = int.Parse(ReadString(SI_NUM_ATT.length, scratch));
-            Dictionary<string, string> attributes = CollectionUtil.NewHashMap(numAtt);
+            Dictionary<string, string> attributes = HashMap.NewHashMap(numAtt);
             for (int i = 0; i < numAtt; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
@@ -138,7 +138,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             if (!(StringHelper.StartsWith(scratch.Get(), SI_NUM_FILES)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_NUM_FILES)");
             int numFiles = int.Parse(ReadString(SI_NUM_FILES.length, scratch));
-            HashSet<string> files = CollectionUtil.NewHashSet(numFiles);
+            HashSet<string> files = HashSet.NewHashSet(numFiles);
             for (int i = 0; i < numFiles; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
@@ -152,7 +152,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             if (!(StringHelper.StartsWith(scratch.Get(), SI_ID)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SI_ID)");
             byte[] id = SimpleTextUtil.FromBytesRefString(ReadString(SI_ID.length, scratch)).bytes;
-            if (!Arrays.Equals(segmentID, id))
+            if (!DummyArrays.Equals(segmentID, id))
             {
                 throw new Lucene.Index.CorruptIndexException("file mismatch, expected: " + StringHelper.IdToString(segmentID) + ", got: " + StringHelper.IdToString(id), input);
             }

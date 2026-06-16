@@ -34,7 +34,7 @@ public sealed class ArabicNormalizationFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            int newlen = normalizer.Normalize(termAtt.Buffer(), termAtt.length());
+            int newlen = normalizer.Normalize(termAtt.Buffer(), termAtt.Length());
             termAtt.SetLength(newlen);
             return true;
         }

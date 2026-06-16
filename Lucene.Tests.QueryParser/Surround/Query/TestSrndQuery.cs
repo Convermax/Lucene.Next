@@ -36,7 +36,6 @@ public class TestSrndQuery : LuceneTestCase
         QueryUtils.CheckEqual(lq1, lq2);
     }
 
-    [Test]
     public virtual void TestHashEquals()
     {
         // grab some sample queries from Test02Boolean and Test03Distance and

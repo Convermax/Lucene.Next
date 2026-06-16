@@ -163,11 +163,11 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             @in.WriteField(info, value);
         }
 
-        public override void WriteField(FieldInfo info, Lucene.Store.DataInput value, int length)
+        public override void WriteField(FieldInfo info, StoredFieldDataInput value)
         {
             if (!(docStatus == Status.STARTED))
                 Debug.Fail("docStatus==Status.STARTED");
-            @in.WriteField(info, value, length);
+            @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, string value)

@@ -25,7 +25,7 @@ internal sealed class XYPointSortField : SortField
 {
     internal readonly float x;
     internal readonly float y;
-    internal XYPointSortField(string field, float x, float y) : base(field, Type.CUSTOM)
+    internal XYPointSortField(string field, float x, float y) : base(field, Type.CUSTOM, false, double.PositiveInfinity)
     {
         if (field == null)
         {
@@ -34,7 +34,6 @@ internal sealed class XYPointSortField : SortField
 
         this.x = x;
         this.y = y;
-        SetMissingValue(Double.POSITIVE_INFINITY);
     }
 
     public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
@@ -45,16 +44,6 @@ internal sealed class XYPointSortField : SortField
     public override double GetMissingValue()
     {
         return (double)(base.GetMissingValue());
-    }
-
-    public override void SetMissingValue(object missingValue)
-    {
-        if (Double.ValueOf(Double.POSITIVE_INFINITY).Equals(missingValue) == false)
-        {
-            throw new ArgumentException("Missing value can only be Double.POSITIVE_INFINITY (missing values last), but got " + missingValue);
-        }
-
-        this.missingValue = missingValue;
     }
 
     public override int GetHashCode()
@@ -94,7 +83,7 @@ internal sealed class XYPointSortField : SortField
         builder.Append(x);
         builder.Append(" y=");
         builder.Append(y);
-        if (Double.POSITIVE_INFINITY != GetMissingValue())
+        if (double.PositiveInfinity != GetMissingValue())
         {
             builder.Append(" missingValue=").Append(GetMissingValue());
         }

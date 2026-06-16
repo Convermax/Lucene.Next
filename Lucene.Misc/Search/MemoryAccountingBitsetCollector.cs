@@ -30,6 +30,8 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
     internal FixedBitSet bitSet = new FixedBitSet(0);
     internal int length = 0;
     internal int docBase = 0;
+    internal int minDocBase = int.MaxValue;
+    internal int maxDocEnd = 0;
     public MemoryAccountingBitsetCollector(CollectorMemoryTracker tracker)
     {
         this.tracker = tracker;
@@ -38,7 +40,11 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
 
     protected override void DoSetNextReader(LeafReaderContext context)
     {
-        length += context.Reader().MaxDoc();
+        docBase = context.docBase;
+        int docEnd = docBase + context.Reader().MaxDoc();
+        minDocBase = Math.Min(minDocBase, docBase);
+        maxDocEnd = Math.Max(maxDocEnd, docEnd);
+        length = maxDocEnd - minDocBase;
         FixedBitSet newBitSet = FixedBitSet.EnsureCapacity(bitSet, length);
         if (newBitSet != bitSet)
         {
@@ -49,11 +55,21 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
 
     public override void Collect(int doc)
     {
-        bitSet.Set(docBase + doc);
+        bitSet.Set(docBase - minDocBase + doc);
     }
 
     public override ScoreMode ScoreMode()
     {
         return ScoreMode.COMPLETE_NO_SCORES;
+    }
+
+    internal virtual int GetMinDocBase()
+    {
+        return minDocBase;
+    }
+
+    internal virtual int GetMaxDocEnd()
+    {
+        return maxDocEnd;
     }
 }

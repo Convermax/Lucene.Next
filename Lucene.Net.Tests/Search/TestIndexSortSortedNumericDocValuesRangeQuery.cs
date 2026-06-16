@@ -38,14 +38,14 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             bool reverse = Random().NextBoolean();
-            SortField sortField = new SortedNumericSortField("dv", SortField.Type.LONG, reverse);
             bool enableMissingValue = Random().NextBoolean();
+            long missingValue = null;
             if (enableMissingValue)
             {
-                long missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
-                sortField.SetMissingValue(missingValue);
+                missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
             }
 
+            SortField sortField = new SortedNumericSortField("dv", SortField.Type.LONG, reverse, SortedNumericSelector.Type.MIN, missingValue);
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
@@ -76,6 +76,61 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
                 long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
                 long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
                 Query q1 = LongPoint.NewRangeQuery("idx", min, max);
+                Query q2 = CreateQuery("dv", min, max);
+                AssertSameHits(searcher, q1, q2, false);
+            }
+
+            reader.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestSameHitsAsPointRangeQueryIntSort()
+    {
+        int iters = AtLeast(10);
+        for (int iter = 0; iter < iters; ++iter)
+        {
+            Lucene.Store.Directory dir = NewDirectory();
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            bool reverse = Random().NextBoolean();
+            bool enableMissingValue = Random().NextBoolean();
+            int missingValue = null;
+            if (enableMissingValue)
+            {
+                missingValue = Random().NextBoolean() ? TestUtil.NextInt(Random(), -100, 10000) : (Random().NextBoolean() ? int.MinValue : int.MaxValue);
+            }
+
+            SortField sortField = new SortedNumericSortField("dv", SortField.Type.INT, reverse, SortedNumericSelector.Type.MIN, missingValue);
+            iwc.SetIndexSort(new Sort(sortField));
+            RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
+            int numDocs = AtLeast(100);
+            for (int i = 0; i < numDocs; ++i)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                int numValues = TestUtil.NextInt(Random(), 0, 1);
+                for (int j = 0; j < numValues; ++j)
+                {
+                    int value = TestUtil.NextInt(Random(), -100, 10000);
+                    doc.Add(new SortedNumericDocValuesField("dv", value));
+                    doc.Add(new IntPoint("idx", value));
+                }
+
+                iw.AddDocument(doc);
+            }
+
+            if (Random().NextBoolean())
+            {
+                iw.DeleteDocuments(IntPoint.NewRangeQuery("idx", 0, 10));
+            }
+
+            IndexReader reader = iw.GetReader();
+            IndexSearcher searcher = NewSearcher(reader);
+            iw.Dispose();
+            for (int i = 0; i < 100; ++i)
+            {
+                int min = Random().NextBoolean() ? int.MinValue : TestUtil.NextInt(Random(), -100, 10000);
+                int max = Random().NextBoolean() ? int.MaxValue : TestUtil.NextInt(Random(), -100, 10000);
+                Query q1 = IntPoint.NewRangeQuery("idx", min, max);
                 Query q2 = CreateQuery("dv", min, max);
                 AssertSameHits(searcher, q1, q2, false);
             }
@@ -270,8 +325,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG);
-        sortField.SetMissingValue(Random().NextLong());
+        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG, false, SortedNumericSelector.Type.MIN, Random().NextLong());
         iwc.SetIndexSort(new Sort(sortField));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.AddDocument(CreateDocument("field", -80));
@@ -334,7 +388,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         AssertNotEquals(query, rewrittenQuery);
         MatcherAssert.AssertThat(rewrittenQuery, InstanceOf(typeof(IndexSortSortedNumericDocValuesRangeQuery)));
         IndexSortSortedNumericDocValuesRangeQuery rangeQuery = (IndexSortSortedNumericDocValuesRangeQuery)(rewrittenQuery);
-        AssertEquals(new MatchNoDocsQuery(), rangeQuery.GetFallbackQuery());
+        AssertEquals(MatchNoDocsQuery.INSTANCE, rangeQuery.GetFallbackQuery());
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -441,7 +495,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         // we use an unrealistic query that exposes its own Weight#count
-        Query fallbackQuery = new MatchNoDocsQuery();
+        Query fallbackQuery = MatchNoDocsQuery.INSTANCE;
         // the index is not sorted on this field, the fallback query is used
         Query query = new IndexSortSortedNumericDocValuesRangeQuery("another", 1, 42, fallbackQuery);
         Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1.0F);
@@ -462,14 +516,14 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG);
             bool enableMissingValue = Random().NextBoolean();
+            long missingValue = null;
             if (enableMissingValue)
             {
-                long missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
-                sortField.SetMissingValue(missingValue);
+                missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
             }
 
+            SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG, false, SortedNumericSelector.Type.MIN, missingValue);
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
@@ -523,11 +577,10 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG);
         bool useLower = Random().NextBoolean();
         long lowerValue = 1;
         long upperValue = 100;
-        sortField.SetMissingValue(useLower ? lowerValue : upperValue);
+        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG, false, SortedNumericSelector.Type.MIN, useLower ? lowerValue : upperValue);
         Sort indexSort = new Sort(sortField);
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);

@@ -23,7 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestFilterWeight : LuceneTestCase
 {
-    [Test]
     public virtual void TestDeclaredMethodsOverridden()
     {
         Type subClass = typeof(FilterWeight);
@@ -39,30 +38,12 @@ public class TestFilterWeight : LuceneTestCase
                 continue;
             if (Modifier.IsStatic(modifiers))
                 continue;
-            if (Arrays.AsList("bulkScorer", "count").Contains(superClassMethod.GetName()))
-            {
-                try
-                {
-                    Method subClassMethod = subClass.GetDeclaredMethod(superClassMethod.GetName(), superClassMethod.GetParameterTypes());
-                    Fail(subClass + " must not override\n'" + superClassMethod + "'" + " but it does override\n'" + subClassMethod + "'");
-                }
-                catch (NoSuchMethodException e)
-                {
-                    /* FilterWeight must not override the bulkScorer method
-                     * since as of July 2016 not all deriving classes use the
-                     * {code}return in.bulkScorer(content);{code}
-                     * implementation that FilterWeight.bulkScorer would use.
-                     */
-                    continue;
-                }
-            }
-
             try
             {
                 Method subClassMethod = subClass.GetDeclaredMethod(superClassMethod.GetName(), superClassMethod.GetParameterTypes());
                 AssertEquals("getReturnType() difference", superClassMethod.GetReturnType(), subClassMethod.GetReturnType());
             }
-            catch (NoSuchMethodException e)
+            catch (NoSuchMethodException _)
             {
                 Fail(subClass + " needs to override '" + superClassMethod + "'");
             }

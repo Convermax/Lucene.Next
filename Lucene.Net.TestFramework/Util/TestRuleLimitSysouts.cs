@@ -59,13 +59,13 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     private static readonly System.IO.Stream capturedSystemOut;
     private static readonly System.IO.Stream capturedSystemErr;
     private static readonly AtomicInt64 hardLimit;
-    /// <summary>
-    /// We capture system output and error streams as early as possible because certain components
-    /// (like the Java logging system) steal these references and never refresh them.
-    /// 
-    /// <p>Also, for this exact reason, we cannot change delegate streams for every suite. This isn't
-    /// as elegant as it should be, but there's no workaround for this.
-    /// </summary>
+    /*
+     * We capture system output and error streams as early as possible because certain components
+     * (like the Java logging system) steal these references and never refresh them.
+     *
+     * <p>Also, for this exact reason, we cannot change delegate streams for every suite. This isn't
+     * as elegant as it should be, but there's no workaround for this.
+     */
     static TestRuleLimitSysouts()
     {
         System.IO.Stream sout = System.@out;
@@ -106,7 +106,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// <summary>
     /// Test failures from any tests or rules before.
     /// </summary>
-    private readonly TestRuleMarkFailure failureMarker;
+    private readonly SuiteFailureState failureMarker;
     public interface LimitPredicate
     {
         void Check(long before, long after);
@@ -166,20 +166,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate.Check(before, after);
         }
 
-        public override long Length
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool CanWrite
+        public override bool CanRead
         {
             get
             {
@@ -200,7 +187,12 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             throw new NotImplementedException();
         }
 
-        public override bool CanRead
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool CanWrite
         {
             get
             {
@@ -216,6 +208,14 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
+        public override long Length
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
         public override long Position
         {
             get
@@ -224,13 +224,13 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
+        public override void SetLength(long value)
         {
             throw new NotImplementedException();
         }
     }
 
-    public TestRuleLimitSysouts(TestRuleMarkFailure failureMarker)
+    public TestRuleLimitSysouts(SuiteFailureState failureMarker)
     {
         this.failureMarker = failureMarker;
     }

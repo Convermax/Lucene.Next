@@ -1,4 +1,4 @@
-using static Lucene.Search.DisiPriorityQueue;
+using static Lucene.Search.DisiPriorityQueueN;
 using static Lucene.Search.ScorerUtil;
 using Lucene.Util;
 using J2N;
@@ -114,8 +114,8 @@ internal sealed class WANDScorer : Scorer
     internal DisiWrapper lead;
     // current doc ID of the leads
     internal int doc;
-    // sum of the max scores of scorers in 'lead'
-    internal long leadMaxScore;
+    // score of the leads
+    internal double leadScore;
     // priority queue of scorers that are too advanced compared to the current
     // doc. Ordered by doc ID.
     internal readonly DisiPriorityQueue head;
@@ -131,7 +131,8 @@ internal sealed class WANDScorer : Scorer
     internal readonly int minShouldMatch;
     internal int freq;
     internal readonly ScoreMode scoreMode;
-    internal WANDScorer(Collection<Scorer> scorers, int minShouldMatch, ScoreMode scoreMode)
+    internal readonly long leadCost;
+    internal WANDScorer(Collection<Scorer> scorers, int minShouldMatch, ScoreMode scoreMode, long leadCost)
     {
         if (minShouldMatch >= scorers.Count)
         {
@@ -147,7 +148,7 @@ internal sealed class WANDScorer : Scorer
         // will be computed on the first call to nextDoc/advance
         this.upTo = -1;
         this.scoreMode = scoreMode;
-        head = new DisiPriorityQueue(scorers.Count);
+        head = DisiPriorityQueue.OfMaxSize(scorers.Count);
         // there can be at most num_scorers - 1 scorers beyond the current position
         tail = new DisiWrapper[scorers.Count];
         if (this.scoreMode == ScoreMode.TOP_SCORES)
@@ -178,10 +179,16 @@ internal sealed class WANDScorer : Scorer
 
         foreach (Scorer scorer in scorers)
         {
-            AddLead(new DisiWrapper(scorer));
+            // Ideally we would pass true when scoreMode == TOP_SCORES and false otherwise, but this would
+            // break the optimization as there could then be 3 different impls of DocIdSetIterator
+            // (ImpactsEnum, PostingsEnum and <Else>). So we pass true to favor disjunctions sorted by
+            // descending score as opposed to non-scoring disjunctions whose minShouldMatch is greater
+            // than 1.
+            AddUnpositionedLead(new DisiWrapper(scorer, true));
         }
 
         this.cost = CostWithMinShouldMatch(scorers.Stream().Map(Scorer.GetEnumerator()).MapToLong(DocIdSetIterator.Cost()), scorers.Count, minShouldMatch);
+        this.leadCost = leadCost;
     }
 
     // returns a boolean so that it can be called from assert
@@ -200,16 +207,25 @@ internal sealed class WANDScorer : Scorer
 
             if (!(maxScoreSum == tailMaxScore))
                 Debug.Fail(maxScoreSum + " " + tailMaxScore);
-            maxScoreSum = 0;
+            IList<float> leadScores = new List();
             for (DisiWrapper w = lead; w != null; w = w.next)
             {
                 if (!(w.doc == doc))
                     Debug.Fail("w.doc==doc");
-                maxScoreSum = Math.AddExact(maxScoreSum, w.scaledMaxScore);
+                leadScores.Add(w.scorable.Score());
             }
 
-            if (!(maxScoreSum == leadMaxScore))
-                Debug.Fail(maxScoreSum + " " + leadMaxScore);
+            // Make sure to recompute the sum in the same order to get the same floating point rounding
+            // errors.
+            Collections.Reverse(leadScores);
+            double recomputedLeadScore = 0;
+            foreach (float score in leadScores)
+            {
+                recomputedLeadScore += score;
+            }
+
+            if (!(recomputedLeadScore == leadScore))
+                Debug.Fail("recomputedLeadScore==leadScore");
             if (!(minCompetitiveScore == 0 || tailMaxScore < minCompetitiveScore || tailSize < minShouldMatch))
                 Debug.Fail("minCompetitiveScore==0||tailMaxScore<minCompetitiveScore||tailSize<minShouldMatch");
             if (!(doc <= upTo))
@@ -218,8 +234,17 @@ internal sealed class WANDScorer : Scorer
 
         foreach (DisiWrapper w in head)
         {
-            if (!(w.doc > doc))
-                Debug.Fail("w.doc>doc");
+            if (lead == null)
+            {
+                // After calling advance() but before matches()
+                if (!(w.doc >= doc))
+                    Debug.Fail("w.doc>=doc");
+            }
+            else
+            {
+                if (!(w.doc > doc))
+                    Debug.Fail("w.doc>doc");
+            }
         }
 
         return true;
@@ -276,23 +301,27 @@ internal sealed class WANDScorer : Scorer
 
         public override int Advance(int target)
         {
-            if (!(this.pclass.EnsureConsistent()))
-                Debug.Fail("EnsureConsistent()");
             this.pclass.// Move 'lead' iterators back to the tail
             PushBackLeads(target);
-            this.pclass.// Advance 'head' as well
-            AdvanceHead(target);
-            this.pclass.// Pop the new 'lead' from 'head'
-            MoveToNextCandidate(target);
-            if (this.pclass.doc == DocIdSetIterator.NO_MORE_DOCS)
+            // Make sure `head` is also on or beyond `target`
+            DisiWrapper headTop = this.pclass.AdvanceHead(target);
+            if (this.pclass.scoreMode == ScoreMode.TOP_SCORES && (headTop == null || headTop.doc > this.pclass.upTo))
             {
-                return DocIdSetIterator.NO_MORE_DOCS;
+                this.pclass.// Update score bounds if necessary
+                MoveToNextBlock(target);
+                if (!(this.pclass.upTo >= target))
+                    Debug.Fail("upTo>=target");
+                headTop = this.pclass.head.Top();
             }
 
-            if (!(this.pclass.EnsureConsistent()))
-                Debug.Fail("EnsureConsistent()");
-            // Advance to the next possible match
-            return this.pclass.DoNextCompetitiveCandidate();
+            if (headTop == null)
+            {
+                return this.pclass.doc = DocIdSetIterator.NO_MORE_DOCS;
+            }
+            else
+            {
+                return this.pclass.doc = headTop.doc;
+            }
         }
 
         public override long Cost()
@@ -311,20 +340,40 @@ internal sealed class WANDScorer : Scorer
     {
         public override bool Matches()
         {
-            while (this.pclass.leadMaxScore < this.pclass.minCompetitiveScore || this.pclass.freq < this.pclass.minShouldMatch)
+            if (!(this.pclass.lead == null))
+                Debug.Fail("lead==null");
+            this.pclass.MoveToNextCandidate();
+            long scaledLeadScore = 0;
+            if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
             {
-                if (this.pclass.leadMaxScore + this.pclass.tailMaxScore < this.pclass.minCompetitiveScore || this.pclass.freq + this.pclass.tailSize < this.pclass.minShouldMatch)
+                scaledLeadScore = ScaleMaxScore((float)(MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS)), this.pclass.scalingFactor);
+            }
+
+            while (scaledLeadScore < this.pclass.minCompetitiveScore || this.pclass.freq < this.pclass.minShouldMatch)
+            {
+                if (!(this.pclass.EnsureConsistent()))
+                    Debug.Fail("EnsureConsistent()");
+                if (scaledLeadScore + this.pclass.tailMaxScore < this.pclass.minCompetitiveScore || this.pclass.freq + this.pclass.tailSize < this.pclass.minShouldMatch)
                 {
                     return false;
                 }
                 else
                 {
-                    this.pclass.// a match on doc is still possible, try to
+                    // a match on doc is still possible, try to
                     // advance scorers from the tail
-                    AdvanceTail();
+                    DisiWrapper prevLead = this.pclass.lead;
+                    this.pclass.AdvanceTail();
+                    if (this.pclass.scoreMode == ScoreMode.TOP_SCORES && this.pclass.lead != prevLead)
+                    {
+                        if (!(prevLead == this.pclass.lead.next))
+                            Debug.Fail("prevLead==lead.next");
+                        scaledLeadScore = ScaleMaxScore((float)(MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS)), this.pclass.scalingFactor);
+                    }
                 }
             }
 
+            if (!(this.pclass.EnsureConsistent()))
+                Debug.Fail("EnsureConsistent()");
             return true;
         }
 
@@ -350,7 +399,22 @@ internal sealed class WANDScorer : Scorer
     {
         lead.next = this.lead;
         this.lead = lead;
-        leadMaxScore += lead.scaledMaxScore;
+        freq += 1;
+        if (scoreMode == ScoreMode.TOP_SCORES)
+        {
+            leadScore += lead.scorable.Score();
+        }
+    }
+
+    /// <summary>
+    /// Add a disi to the linked list of leads.
+    /// </summary>
+    private void AddUnpositionedLead(DisiWrapper lead)
+    {
+        if (!(lead.doc == -1))
+            Debug.Fail("lead.doc==-1");
+        lead.next = this.lead;
+        this.lead = lead;
         freq += 1;
     }
 
@@ -370,13 +434,12 @@ internal sealed class WANDScorer : Scorer
         }
 
         lead = null;
-        leadMaxScore = 0;
     }
 
     /// <summary>
     /// Make sure all disis in 'head' are on or after 'target'.
     /// </summary>
-    private void AdvanceHead(int target)
+    private DisiWrapper AdvanceHead(int target)
     {
         DisiWrapper headTop = head.Top();
         while (headTop != null && headTop.doc < target)
@@ -393,6 +456,8 @@ internal sealed class WANDScorer : Scorer
                 headTop = head.Top();
             }
         }
+
+        return headTop;
     }
 
     private void AdvanceTail(DisiWrapper disi)
@@ -420,31 +485,44 @@ internal sealed class WANDScorer : Scorer
 
     private void UpdateMaxScores(int target)
     {
-        if (head.Count() == 0)
+        int newUpTo = DocIdSetIterator.NO_MORE_DOCS;
+        // If we have entries in 'head', we treat them all as leads and take the minimum of their next
+        // block boundaries as a next boundary.
+        // We don't take entries in 'tail' into account on purpose: 'tail' is supposed to contain the
+        // least score contributors, and taking them into account might not move the boundary fast
+        // enough, so we'll waste CPU re-computing the next boundary all the time.
+        // Likewise, we ignore clauses whose cost is greater than the lead cost to avoid recomputing
+        // per-window max scores over and over again. In the event when this makes us compute upTo as
+        // NO_MORE_DOCS, this scorer will effectively implement WAND rather than block-max WAND.
+        foreach (DisiWrapper w in head)
         {
-            // If the head is empty we use the greatest score contributor as a lead
-            // like for conjunctions.
-            upTo = tail[0].scorer.AdvanceShallow(target);
-        }
-        else
-        {
-            // If we still have entries in 'head', we treat them all as leads and
-            // take the minimum of their next block boundaries as a next boundary.
-            // We don't take entries in 'tail' into account on purpose: 'tail' is
-            // supposed to contain the least score contributors, and taking them
-            // into account might not move the boundary fast enough, so we'll waste
-            // CPU re-computing the next boundary all the time.
-            int newUpTo = DocIdSetIterator.NO_MORE_DOCS;
-            foreach (DisiWrapper w in head)
+            if (w.doc <= newUpTo && w.cost <= leadCost)
             {
-                if (w.doc <= newUpTo)
-                {
-                    newUpTo = Math.Min(w.scorer.AdvanceShallow(w.doc), newUpTo);
-                    w.scaledMaxScore = ScaleMaxScore(w.scorer.GetMaxScore(newUpTo), scalingFactor);
-                }
+                newUpTo = Math.Min(w.scorer.AdvanceShallow(w.doc), newUpTo);
             }
+        }
 
-            upTo = newUpTo;
+        // Only look at the tail if none of the `head` clauses had a block we could reuse and if its
+        // cost is less than or equal to the lead cost.
+        if (newUpTo == DocIdSetIterator.NO_MORE_DOCS && tailSize > 0 && tail[0].cost <= leadCost)
+        {
+            newUpTo = tail[0].scorer.AdvanceShallow(target);
+            // upTo must be on or after the least `head` doc
+            DisiWrapper headTop = head.Top();
+            if (headTop != null)
+            {
+                newUpTo = Math.Max(newUpTo, headTop.doc);
+            }
+        }
+
+        upTo = newUpTo;
+        // Now update the max scores of clauses that are before upTo.
+        foreach (DisiWrapper w in head)
+        {
+            if (w.doc <= upTo)
+            {
+                w.scaledMaxScore = ScaleMaxScore(w.scorer.GetMaxScore(newUpTo), scalingFactor);
+            }
         }
 
         tailMaxScore = 0;
@@ -472,7 +550,7 @@ internal sealed class WANDScorer : Scorer
     /// Update {@code upTo} and maximum scores of sub scorers so that {@code upTo} is greater than or
     /// equal to the next candidate after {@code target}, i.e. the top of `head`.
     /// </summary>
-    private void UpdateMaxScoresIfNecessary(int target)
+    private void MoveToNextBlock(int target)
     {
         if (!(lead == null))
             Debug.Fail("lead==null");
@@ -502,8 +580,8 @@ internal sealed class WANDScorer : Scorer
             }
         }
 
-        if (!((head.Count()() == 0 && upTo == DocIdSetIterator.NO_MORE_DOCS) || (head.Count()() > 0 && head.Top().doc <= upTo)))
-            Debug.Fail("(head.Count==0&&upTo==DocIdSetIterator.NO_MORE_DOCS)||(head.Count>0&&head.Top().doc<=upTo)");
+        if (!(head.Count() == 0 || head.Top().doc <= upTo))
+            Debug.Fail("head.Count==0||head.Top().doc<=upTo");
         if (!(upTo >= target))
             Debug.Fail("upTo>=target");
     }
@@ -512,57 +590,24 @@ internal sealed class WANDScorer : Scorer
     /// Set 'doc' to the next potential match, and move all disis of 'head' that are on this doc into
     /// 'lead'.
     /// </summary>
-    private void MoveToNextCandidate(int target)
+    private void MoveToNextCandidate()
     {
-        if (scoreMode == ScoreMode.TOP_SCORES)
-        {
-            // Update score bounds if necessary so
-            UpdateMaxScoresIfNecessary(target);
-            if (!(upTo >= target))
-                Debug.Fail("upTo>=target");
-            // updateMaxScores tries to move forward until a block with matches is found
-            // so if the head is empty it means there are no matches at all anymore
-            if (head.Count() == 0)
-            {
-                if (!(upTo == DocIdSetIterator.NO_MORE_DOCS))
-                    Debug.Fail("upTo==DocIdSetIterator.NO_MORE_DOCS");
-                doc = DocIdSetIterator.NO_MORE_DOCS;
-                return;
-            }
-        }
-
         // The top of `head` defines the next potential match
         // pop all documents which are on this doc
         lead = head.Pop();
+        if (!(doc == lead.doc))
+            Debug.Fail("doc==lead.doc");
         lead.next = null;
-        leadMaxScore = lead.scaledMaxScore;
         freq = 1;
-        doc = lead.doc;
+        if (scoreMode == ScoreMode.TOP_SCORES)
+        {
+            leadScore = lead.scorable.Score();
+        }
+
         while (head.Count() > 0 && head.Top().doc == doc)
         {
             AddLead(head.Pop());
         }
-    }
-
-    /// <summary>
-    /// Move iterators to the tail until there is a potential match.
-    /// </summary>
-    private int DoNextCompetitiveCandidate()
-    {
-        while (leadMaxScore + tailMaxScore < minCompetitiveScore || freq + tailSize < minShouldMatch)
-        {
-            // no match on doc is possible, move to the next potential match
-            PushBackLeads(doc + 1);
-            MoveToNextCandidate(doc + 1);
-            if (!(EnsureConsistent()))
-                Debug.Fail("EnsureConsistent()");
-            if (doc == DocIdSetIterator.NO_MORE_DOCS)
-            {
-                break;
-            }
-        }
-
-        return doc;
     }
 
     /// <summary>
@@ -590,13 +635,17 @@ internal sealed class WANDScorer : Scorer
     {
         // we need to know about all matches
         AdvanceAllTail();
-        double score = 0;
-        for (DisiWrapper s = lead; s != null; s = s.next)
+        double leadScore = this.leadScore;
+        if (scoreMode != ScoreMode.TOP_SCORES)
         {
-            score += s.scorer.Score();
+            // With TOP_SCORES, the score was already computed on the fly.
+            for (DisiWrapper s = lead; s != null; s = s.next)
+            {
+                leadScore += s.scorable.Score();
+            }
         }
 
-        return (float)(score);
+        return (float)(leadScore);
     }
 
     public override int AdvanceShallow(int target)

@@ -35,6 +35,6 @@ public class TestClassLoaderUtils : LuceneTestCase
 
     private bool CheckNoPerms(ClassLoader parent, ClassLoader child)
     {
-        return RunWithRestrictedPermissions((() => ClassLoaderUtils.IsParentClassLoader(parent, child)));
+        return ClassLoaderUtils.IsParentClassLoader(parent, child);
     }
 }

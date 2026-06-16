@@ -179,7 +179,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         return total;
     }
 
-    public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+    public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
         switch (fieldInfo.GetVectorEncoding())
         {
@@ -192,6 +192,8 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 WriteField(fieldInfo, byteVectorValues, mergeState.segmentInfo.MaxDoc());
                 break;
         }
+
+        return null;
     }
 
     /// <summary>
@@ -239,7 +241,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 return 0;
             }
 
-            return docsWithField.RamBytesUsed() + vectors.Count * (long)((RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER)) + vectors.Count * (long)(dim) * sizeof(float);
+            return docsWithField.RamBytesUsed() + vectors.Count * (long)((RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER)) + vectors.Count * (long)(dim) * fieldInfo.GetVectorEncoding().byteSize;
         }
     }
 

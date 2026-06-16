@@ -1,4 +1,5 @@
 using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene99;
 using Lucene.Store;
 using J2N;
 using J2N.IO;
@@ -40,8 +41,23 @@ internal sealed class DefaultVectorizationProvider : VectorizationProvider
         return DefaultFlatVectorScorer.INSTANCE;
     }
 
+    public override FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
+    {
+        return new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.INSTANCE);
+    }
+
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
     {
         return new PostingDecodingUtil(input);
+    }
+
+    public override DocValuesRangeSupport GetDocValuesRangeSupport()
+    {
+        return DefaultDocValuesRangeSupport.INSTANCE;
+    }
+
+    public override DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
+    {
+        return DefaultDocValuesBulkDecodeSupport.INSTANCE;
     }
 }

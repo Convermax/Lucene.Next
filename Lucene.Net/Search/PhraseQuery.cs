@@ -1,4 +1,4 @@
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Search.Similarities;
@@ -34,6 +34,7 @@ public class PhraseQuery : Query
     public class Builder
     {
         private int slop;
+        private int maxTerms;
         private readonly IList<Term> terms;
         private readonly IntArrayList positions;
         /// <summary>
@@ -42,6 +43,7 @@ public class PhraseQuery : Query
         public Builder()
         {
             slop = 0;
+            maxTerms = -1;
             terms = new List();
             positions = new IntArrayList();
         }
@@ -53,6 +55,19 @@ public class PhraseQuery : Query
         public virtual Lucene.Search.BooleanQuery.Builder SetSlop(int slop)
         {
             this.slop = slop;
+            return this;
+        }
+
+        /// <summary>
+        /// Set the maximum number of terms allowed in the phrase query. This helps prevent excessive
+        /// memory usage for very long phrases.
+        /// 
+        /// <p>If the number of terms added via {@link #add(Term)} or {@link #add(Term, int)} exceeds
+        /// this threshold, an {@link IllegalArgumentException} will be thrown.
+        /// </summary>
+        public virtual Lucene.Search.BooleanQuery.Builder SetMaxTerms(int maxTerms)
+        {
+            this.maxTerms = maxTerms;
             return this;
         }
 
@@ -94,6 +109,11 @@ public class PhraseQuery : Query
                 throw new ArgumentException("All terms must be on the same field, got " + term.Field() + " and " + terms[0].Field());
             }
 
+            if (maxTerms > 0 && terms.Count >= maxTerms)
+            {
+                throw new ArgumentException("The current number of terms is " + terms.Count + ", which exceeds the limit of " + maxTerms);
+            }
+
             terms.Add(term);
             positions.Add(position);
             return this;
@@ -104,7 +124,7 @@ public class PhraseQuery : Query
         /// </summary>
         public virtual PhraseQuery Build()
         {
-            Term[] terms = this.terms.ToArray(new Term[0]);
+            Term[] terms = this.terms.ToArray<Term[]>();
             return new PhraseQuery(slop, terms, positions.ToArray());
         }
     }
@@ -362,7 +382,7 @@ public class PhraseQuery : Query
             nTerms = terms == null ? 0 : terms.Count;
             if (nTerms > 0)
             {
-                Term[] terms2 = terms.ToArray(new Term[0]);
+                Term[] terms2 = terms.ToArray<Term[]>();
                 if (nTerms > 1)
                 {
                     DummyArrays.Sort(terms2);
@@ -436,19 +456,18 @@ public class PhraseQuery : Query
     /// <summary>
     /// A guess of the average number of simple operations for the initial seek and buffer refill per
     /// document for the positions of a term. See also {@link
-    /// Lucene912PostingsReader.BlockImpactsPostingsEnum#nextPosition()}.
+    /// Lucene104PostingsReader.BlockPostingsEnum#nextPosition()}.
     /// 
     /// <p>Aside: Instead of being constant this could depend among others on {@link
-    /// Lucene912PostingsFormat#BLOCK_SIZE}, {@link TermsEnum#docFreq()}, {@link
+    /// Lucene104PostingsFormat#BLOCK_SIZE}, {@link TermsEnum#docFreq()}, {@link
     /// TermsEnum#totalTermFreq()}, {@link DocIdSetIterator#cost()} (expected number of matching docs),
     /// {@link LeafReader#maxDoc()} (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
     /// </summary>
-    private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 128;
+    private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 256;
     /// <summary>
-    /// Number of simple operations in {@link
-    /// Lucene912PostingsReader.BlockImpactsPostingsEnum#nextPosition()} when no seek or buffer refill
-    /// is done.
+    /// Number of simple operations in {@link Lucene104PostingsReader.BlockPostingsEnum#nextPosition()}
+    /// when no seek or buffer refill is done.
     /// </summary>
     private static readonly int TERM_OPS_PER_POS = 7;
     /// <summary>
@@ -488,7 +507,7 @@ public class PhraseQuery : Query
             }
 
             states = new TermStates[this.pclass.terms.length];
-            TermStatistics[] termStats = new TermStatistics[this.pclass.terms.length];
+            TermStats[] termStats = new TermStats[this.pclass.terms.length];
             int termUpTo = 0;
             for (int i = 0; i < this.pclass.terms.length; i++)
             {
@@ -499,14 +518,14 @@ public class PhraseQuery : Query
                     TermStates ts = states[i];
                     if (ts.DocFreq() > 0)
                     {
-                        termStats[termUpTo++] = searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq());
+                        termStats[termUpTo++] = searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq());
                     }
                 }
             }
 
             if (termUpTo > 0)
             {
-                return similarity.Scorer(boost, searcher.CollectionStatistics(field), ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo));
+                return similarity.Scorer(boost, searcher.FieldStats(field), ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo));
             }
             else
             {

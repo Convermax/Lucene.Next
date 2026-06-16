@@ -33,10 +33,12 @@ public sealed class MockTokenFilter : TokenFilter
     /// <summary>
     /// Set of common english stopwords
     /// </summary>
-    public static readonly CharacterRunAutomaton ENGLISH_STOPSET = new CharacterRunAutomaton(Operations.Determinize(Operations.Union(Arrays.AsList(MakeString("a"), MakeString("an"), MakeString("and"), MakeString("are"), MakeString("as"), MakeString("at"), MakeString("be"), MakeString("but"), MakeString("by"), MakeString("for"), MakeString("if"), MakeString("in"), MakeString("into"), MakeString("is"), MakeString("it"), MakeString("no"), MakeString("not"), MakeString("of"), MakeString("on"), MakeString("or"), MakeString("such"), MakeString("that"), MakeString("the"), MakeString("their"), MakeString("then"), MakeString("there"), MakeString("these"), MakeString("they"), MakeString("this"), MakeString("to"), MakeString("was"), MakeString("will"), MakeString("with"))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+    public static readonly CharacterRunAutomaton ENGLISH_STOPSET = new CharacterRunAutomaton(Operations.Determinize(Operations.Union(DummyArrays.AsList(MakeString("a"), MakeString("an"), MakeString("and"), MakeString("are"), MakeString("as"), MakeString("at"), MakeString("be"), MakeString("but"), MakeString("by"), MakeString("for"), MakeString("if"), MakeString("in"), MakeString("into"), MakeString("is"), MakeString("it"), MakeString("no"), MakeString("not"), MakeString("of"), MakeString("on"), MakeString("or"), MakeString("such"), MakeString("that"), MakeString("the"), MakeString("their"), MakeString("then"), MakeString("there"), MakeString("these"), MakeString("they"), MakeString("this"), MakeString("to"), MakeString("was"), MakeString("will"), MakeString("with"))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
     private readonly CharacterRunAutomaton filter;
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly TermFrequencyAttribute termFreqAtt;
+    private readonly Func<CharSequence, int> customTermFreq;
     private int skippedPositions;
     /// <summary>
     /// Create a new MockTokenFilter.
@@ -46,6 +48,31 @@ public sealed class MockTokenFilter : TokenFilter
     public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter) : base(input)
     {
         this.filter = filter;
+        termFreqAtt = null;
+        customTermFreq = null;
+        posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    }
+
+    /// <summary>
+    /// Create a new MockTokenFilter that will generate custom term frequencies.
+    /// </summary>
+    /// <param name = "input">TokenStream to filter</param>
+    /// <param name = "filter">DFA representing the terms that should be removed.</param>
+    /// <param name = "customTermFreq">optional method mapping term to score</param>
+    public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter, Func<CharSequence, int> customTermFreq) : base(input)
+    {
+        this.filter = filter;
+        this.customTermFreq = customTermFreq;
+        if (customTermFreq != null)
+        {
+            posIncrAtt = null;
+            termFreqAtt = AddAttribute(typeof(TermFrequencyAttribute));
+        }
+        else
+        {
+            posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+            termFreqAtt = null;
+        }
     }
 
     public override bool IncrementToken()
@@ -58,11 +85,23 @@ public sealed class MockTokenFilter : TokenFilter
         {
             if (!filter.Run(termAtt.Buffer(), 0, termAtt.length()))
             {
-                posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+                if (termFreqAtt != null)
+                {
+                    termFreqAtt.SetTermFrequency(customTermFreq.Apply(termAtt));
+                }
+
+                if (posIncrAtt != null)
+                {
+                    posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+                }
+
                 return true;
             }
 
-            skippedPositions += posIncrAtt.GetPositionIncrement();
+            if (posIncrAtt != null)
+            {
+                skippedPositions += posIncrAtt.GetPositionIncrement();
+            }
         }
 
         // reached EOS -- return false
@@ -72,7 +111,10 @@ public sealed class MockTokenFilter : TokenFilter
     public override void End()
     {
         base.End();
-        posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+        if (posIncrAtt != null)
+        {
+            posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+        }
     }
 
     public override void Reset()

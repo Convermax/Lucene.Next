@@ -51,7 +51,7 @@ public class NeighborQueue
     // --------------------
     }
 
-    private readonly LongHeap heap;
+    private readonly TernaryLongHeap heap;
     private readonly Order order;
     // Used to track the number of neighbors visited during a single graph traversal
     private int visitedCount;
@@ -59,7 +59,7 @@ public class NeighborQueue
     private bool incomplete;
     public NeighborQueue(int initialSize, bool maxHeap)
     {
-        this.heap = new LongHeap(initialSize);
+        this.heap = new TernaryLongHeap(initialSize);
         this.order = maxHeap ? Order.MAX_HEAP : Order.MIN_HEAP;
     }
 
@@ -96,21 +96,19 @@ public class NeighborQueue
 
     /// <summary>
     /// Encodes the node ID and its similarity score as long, preserving the Lucene tie-breaking rule
-    /// that when two scores are equals, the smaller node ID must win.
+    /// that when two scores are equal, the smaller node ID must win.
     /// 
     /// <p>The most significant 32 bits represent the float score, encoded as a sortable int.
     /// 
-    /// <p>The less significant 32 bits represent the node ID.
+    /// <p>The least significant 32 bits represent the node ID.
     /// 
     /// <p>The bits representing the node ID are complemented to guarantee the win for the smaller node
     /// Id.
     /// 
-    /// <p>The AND with 0xFFFFFFFFL (a long with first 32 bit as 1) is necessary to obtain a long that
-    /// has
-    /// 
-    /// <p>The most significant 32 bits to 0
-    /// 
-    /// <p>The less significant 32 bits represent the node ID.
+    /// <p>The AND with 0xFFFFFFFFL (a long with first 32 bits as 1) is necessary to obtain a long that
+    /// has:
+    /// <li>The most significant 32 bits set to 0
+    /// <li>The least significant 32 bits represent the node ID.
     /// </summary>
     /// <param name = "node">the node ID</param>
     /// <param name = "score">the node score</param>

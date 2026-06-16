@@ -114,9 +114,8 @@ public class MappedMultiFields : Lucene.Index.FilterLeafReader.FilterFields
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
             MappingMultiPostingsEnum mappingDocsAndPositionsEnum;
-            if (reuse is MappingMultiPostingsEnum)
+            if (reuse is MappingMultiPostingsEnum postings)
             {
-                MappingMultiPostingsEnum postings = (MappingMultiPostingsEnum)(reuse);
                 if (postings.field.Equals(this.field))
                 {
                     mappingDocsAndPositionsEnum = postings;

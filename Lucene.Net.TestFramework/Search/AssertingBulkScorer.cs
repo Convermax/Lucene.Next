@@ -22,29 +22,27 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Search;
-internal sealed class AssertingBulkScorer : BulkScorer
+public sealed class AssertingBulkScorer : BulkScorer
 {
-    public static BulkScorer Wrap(Random random, BulkScorer other, int maxDoc, ScoreMode scoreMode)
+    public static BulkScorer Wrap(Random random, BulkScorer other, int maxDoc)
     {
         if (other == null || other is AssertingBulkScorer)
         {
             return other;
         }
 
-        return new AssertingBulkScorer(random, other, maxDoc, scoreMode);
+        return new AssertingBulkScorer(random, other, maxDoc);
     }
 
     internal readonly Random random;
     internal readonly BulkScorer @in;
     internal readonly int maxDoc;
-    internal readonly ScoreMode scoreMode;
     internal int max = 0;
-    private AssertingBulkScorer(Random random, BulkScorer @in, int maxDoc, ScoreMode scoreMode)
+    private AssertingBulkScorer(Random random, BulkScorer @in, int maxDoc)
     {
         this.random = random;
         this.@in = @in;
         this.maxDoc = maxDoc;
-        this.scoreMode = scoreMode;
     }
 
     public BulkScorer GetIn()

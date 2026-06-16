@@ -1,3 +1,4 @@
+using static Lucene.Geo.GeoUtils;
 using Lucene.Geo;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -556,7 +557,7 @@ public class GeoTestUtil
                 {
                     return CreateRegularPolygon(NextLatitude(), NextLongitude(), radiusMeters, gons);
                 }
-                catch (ArgumentException iae)
+                catch (ArgumentException _)
                 {
                 }
             }
@@ -704,7 +705,7 @@ public class GeoTestUtil
     /// </summary>
     private static Random Random()
     {
-        return RandomizedContext.Current().GetRandom();
+        return LuceneTestCase.NonAssertingRandom(LuceneTestCase.Random());
     }
 
     /// <summary>
@@ -723,7 +724,7 @@ public class GeoTestUtil
         {
             if (o is Polygon[])
             {
-                flattened.AddAll(Arrays.AsList((Polygon[])(o)));
+                flattened.AddAll(DummyArrays.AsList((Polygon[])(o)));
             }
             else
             {
@@ -732,10 +733,10 @@ public class GeoTestUtil
         }
 
         // first compute bounding area of all the objects
-        double minLat = Double.POSITIVE_INFINITY;
-        double maxLat = Double.NEGATIVE_INFINITY;
-        double minLon = Double.POSITIVE_INFINITY;
-        double maxLon = Double.NEGATIVE_INFINITY;
+        double minLat = double.PositiveInfinity;
+        double maxLat = double.NegativeInfinity;
+        double minLon = double.PositiveInfinity;
+        double maxLon = double.NegativeInfinity;
         foreach (object o in flattened)
         {
             Rectangle r;
@@ -768,9 +769,8 @@ public class GeoTestUtil
         foreach (object o in flattened)
         {
             // tostring
-            if (o is double[])
+            if (o is double[] point)
             {
-                double[] point = (double[])(o);
                 sb.Append("<!-- point: ");
                 sb.Append(point[0]).Append(',').Append(point[1]);
                 sb.Append(" -->\n");
@@ -791,9 +791,8 @@ public class GeoTestUtil
                 style = "fill:lightskyblue;stroke:black;stroke-width:0.2%;stroke-dasharray:0.5%,1%;";
                 opacity = "0.3";
             }
-            else if (o is double[])
+            else if (o is double[] point)
             {
-                double[] point = (double[])(o);
                 gon = BoxPolygon(new Rectangle(Math.Max(-90, point[0] - pointY), Math.Min(90, point[0] + pointY), Math.Max(-180, point[1] - pointX), Math.Min(180, point[1] + pointX)));
                 style = "fill:red;stroke:red;stroke-width:0.1%;";
                 opacity = "0.7";
@@ -898,20 +897,20 @@ public class GeoTestUtil
         bool c = false;
         int i, j;
         int nvert = polyLats.Length;
-        double[] verty = polyLats;
-        double[] vertx = polyLons;
+        double[] vertY = polyLats;
+        double[] vertX = polyLons;
         double testy = latitude;
         double testx = longitude;
         for (i = 0, j = 1; j < nvert; ++i, ++j)
         {
-            if (testy == verty[j] && testy == verty[i] || ((testy <= verty[j] && testy >= verty[i]) != (testy >= verty[j] && testy <= verty[i])))
+            if (testy == vertY[j] && testy == vertY[i] || ((testy <= vertY[j] && testy >= vertY[i]) != (testy >= vertY[j] && testy <= vertY[i])))
             {
-                if ((testx == vertx[j] && testx == vertx[i]) || ((testx <= vertx[j] && testx >= vertx[i]) != (testx >= vertx[j] && testx <= vertx[i]) && GeoUtils.Orient(vertx[i], verty[i], vertx[j], verty[j], testx, testy) == 0))
+                if ((testx == vertX[j] && testx == vertX[i]) || ((testx <= vertX[j] && testx >= vertX[i]) != (testx >= vertX[j] && testx <= vertX[i]) && GeoUtils.Orient(vertX[i], vertY[i], vertX[j], vertY[j], testx, testy) == 0))
                 {
                     // return true if point is on boundary
                     return true;
                 }
-                else if (((verty[i] > testy) != (verty[j] > testy)) && (testx < (vertx[j] - vertx[i]) * (testy - verty[i]) / (verty[j] - verty[i]) + vertx[i]))
+                else if (((vertY[i] > testy) != (vertY[j] > testy)) && (testx < (vertX[j] - vertX[i]) * (testy - vertY[i]) / (vertY[j] - vertY[i]) + vertX[i]))
                 {
                     c = !c;
                 }
@@ -931,7 +930,7 @@ public class GeoTestUtil
 
     private class Loader
     {
-        internal static Loader LOADER = new Loader();
+        internal static readonly Loader LOADER = new Loader();
         internal virtual string ReadShape(string name)
         {
             System.IO.Stream @is = GetType().GetResourceAsStream(name);

@@ -40,7 +40,7 @@ public sealed class EmojiTokenizationTestUnicode_12_1
         }
     }
 
-    private static string[] TESTS = new string[]
+    private static readonly string[] TESTS = new string[]
     {
         "1F600                                      ; fully-qualified     # 😀 E2.0 grinning face",
         "😀",

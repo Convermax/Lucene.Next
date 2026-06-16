@@ -164,7 +164,7 @@ public class TestCommonTermsQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, LuceneTestCase.NewIndexWriterConfig(analyzer).SetMergePolicy(LuceneTestCase.NewMergePolicy(Random(), false)));
         string[] docs = new string[]
         {
             "this is the end of the world right",
@@ -305,7 +305,6 @@ public class TestCommonTermsQuery : LuceneTestCase
         }));
     }
 
-    [Test]
     public virtual void TestExtend()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -377,8 +376,9 @@ public class TestCommonTermsQuery : LuceneTestCase
         LeafReader wrapper = GetOnlyLeafReader(reader);
         string field = "body";
         Terms terms = wrapper.Terms(field);
-        PriorityQueue<TermAndFreq> lowFreqQueue = new AnonymousPriorityQueue(5);
-        PriorityQueue<TermAndFreq> highFreqQueue = new AnonymousPriorityQueue1(5);
+        IComparer<TermAndFreq> compareFreq = Comparator.ComparingInt(((tf) => tf.freq));
+        PriorityQueue<TermAndFreq> lowFreqQueue = PriorityQueue.UsingComparator(5, compareFreq.Reversed());
+        PriorityQueue<TermAndFreq> highFreqQueue = PriorityQueue.UsingComparator(5, compareFreq);
         try
         {
             Lucene.Index.TermsEnum iterator = terms.GetEnumerator();
@@ -459,22 +459,6 @@ public class TestCommonTermsQuery : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousPriorityQueue : PriorityQueue<TestCommonTermsQuery.TermAndFreq>
-    {
-        protected override bool LessThan(TermAndFreq a, TermAndFreq b)
-        {
-            return a.freq > b.freq;
-        }
-    }
-
-    private sealed class AnonymousPriorityQueue1 : PriorityQueue<TestCommonTermsQuery.TermAndFreq>
-    {
-        protected override bool LessThan(TermAndFreq a, TermAndFreq b)
-        {
-            return a.freq < b.freq;
-        }
-    }
-
     private static IList<TermAndFreq> QueueToList(PriorityQueue<TermAndFreq> queue)
     {
         IList<TermAndFreq> terms = new List();
@@ -498,7 +482,7 @@ public class TestCommonTermsQuery : LuceneTestCase
     }
 
     /// <summary>
-    /// populates a writer with random stuff. this must be fully reproducable with the seed!
+    /// populates a writer with random stuff. this must be fully reproducible with the seed!
     /// </summary>
     public static void CreateRandomIndex(int numdocs, RandomIndexWriter writer, long seed)
     {

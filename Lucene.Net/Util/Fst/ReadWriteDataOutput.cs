@@ -62,8 +62,8 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
     {
         frozen = true;
         // this operation is costly, so we want to compute it once and cache
-        this.byteBuffers = dataOutput.ToWriteableBufferList();
-        // ensure the ByteBuffer internal array is accessible. The call to toWriteableBufferList() above
+        this.byteBuffers = dataOutput.ToWritableBufferList();
+        // ensure the ByteBuffer internal array is accessible. The call to toWritableBufferList() above
         // would ensure that it is accessible.
         if (!(byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())))
             Debug.Fail("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");

@@ -46,7 +46,7 @@ internal sealed class HotspotVMOptions
     static HotspotVMOptions()
     {
         bool isHotspot = false;
-        Func<string, Optional<string>> accessor = ((name) => Optional.Empty());
+        Func<string, Optional<string>> accessor = ((_) => Optional.Empty());
         try
         {
             Type beanClazz = Class.ForName(HOTSPOT_BEAN_CLASS);
@@ -65,18 +65,18 @@ internal sealed class HotspotVMOptions
                         object vmOption = getVMOptionMethod.Invoke(hotSpotBean, name);
                         return Optional.Of(getValueMethod.Invoke(vmOption).ToString());
                     }
-                    catch (ReflectiveOperationException e)
+                    catch (ReflectiveOperationException _)
                     {
                         return Optional.Empty();
                     }
-                    catch (Exception e)
+                    catch (Exception _)
                     {
                         return Optional.Empty();
                     }
                 });
             }
         }
-        catch (ReflectiveOperationException e)
+        catch (ReflectiveOperationException _)
         {
             isHotspot = false;
             Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
@@ -92,7 +92,7 @@ internal sealed class HotspotVMOptions
                 log.Warning("Lucene cannot optimize algorithms or calculate object sizes for JVMs that are not based on Hotspot or a compatible implementation.");
             }
         }
-        catch (Exception e)
+        catch (Exception _)
         {
             isHotspot = false;
             Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());

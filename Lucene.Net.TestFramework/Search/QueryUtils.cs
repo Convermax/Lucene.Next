@@ -227,11 +227,11 @@ public class QueryUtils
             return null;
         }
 
-        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
-        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
@@ -376,31 +376,7 @@ public class QueryUtils
             s.Search(q, new AnonymousSimpleCollector());
             if (lastReader[0] != null)
             {
-                // confirm that skipping beyond the last doc, on the
-                // previous reader, hits NO_MORE_DOCS
-                LeafReader previousReader = lastReader[0];
-                IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
-                indexSearcher.SetSimilarity(s.GetSimilarity());
-                Query rewritten = indexSearcher.Rewrite(q);
-                Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
-                LeafReaderContext ctx = previousReader.GetContext();
-                Scorer scorer = w.Scorer(ctx);
-                if (scorer != null)
-                {
-                    DocIdSetIterator iterator = scorer.GetEnumerator();
-                    bool more = false;
-                    Bits liveDocs = lastReader[0].GetLiveDocs();
-                    for (int d = iterator.Advance(lastDoc[0] + 1); d != DocIdSetIterator.NO_MORE_DOCS; d = iterator.NextDoc())
-                    {
-                        if (liveDocs == null || liveDocs[d])
-                        {
-                            more = true;
-                            break;
-                        }
-                    }
-
-                    AssertFalse("query's last doc was " + lastDoc[0] + " but advance(" + (lastDoc[0] + 1) + ") got to " + scorer.DocID(), more);
-                }
+                AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
             }
         }
     }
@@ -483,30 +459,7 @@ public class QueryUtils
             // previous reader, hits NO_MORE_DOCS
             if (lastReader[0] != null)
             {
-                LeafReader previousReader = lastReader[0];
-                IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
-                indexSearcher.SetSimilarity(s.GetSimilarity());
-                Query rewritten = indexSearcher.Rewrite(q);
-                Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
-                LeafReaderContext ctx = (LeafReaderContext)(indexSearcher.GetTopReaderContext());
-                Scorer scorer = w.Scorer(ctx);
-                if (scorer != null)
-                {
-                    DocIdSetIterator iterator = scorer.GetEnumerator();
-                    bool more = false;
-                    Bits liveDocs = context.Reader().GetLiveDocs();
-                    for (int d = iterator.Advance(lastDoc[0] + 1); d != DocIdSetIterator.NO_MORE_DOCS; d = iterator.NextDoc())
-                    {
-                        if (liveDocs == null || liveDocs[d])
-                        {
-                            more = true;
-                            break;
-                        }
-                    }
-
-                    DummyAssert.AssertFalse("query's last doc was " + lastDoc[0] + " but advance(" + (lastDoc[0] + 1) + ") got to " + scorer.DocID(), more);
-                }
-
+                AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], context.Reader().GetLiveDocs());
                 leafPtr++;
             }
 
@@ -538,29 +491,7 @@ public class QueryUtils
         s.Search(q, new AnonymousSimpleCollector1());
         if (lastReader[0] != null)
         {
-            // confirm that skipping beyond the last doc, on the
-            // previous reader, hits NO_MORE_DOCS
-            LeafReader previousReader = lastReader[0];
-            IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
-            indexSearcher.SetSimilarity(s.GetSimilarity());
-            Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
-            Scorer scorer = w.Scorer((LeafReaderContext)(indexSearcher.GetTopReaderContext()));
-            if (scorer != null)
-            {
-                DocIdSetIterator iterator = scorer.GetEnumerator();
-                bool more = false;
-                Bits liveDocs = lastReader[0].GetLiveDocs();
-                for (int d = iterator.Advance(lastDoc[0] + 1); d != DocIdSetIterator.NO_MORE_DOCS; d = iterator.NextDoc())
-                {
-                    if (liveDocs == null || liveDocs[d])
-                    {
-                        more = true;
-                        break;
-                    }
-                }
-
-                AssertFalse("query's last doc was " + lastDoc[0] + " but advance(" + (lastDoc[0] + 1) + ") got to " + scorer.DocID(), more);
-            }
+            AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
         }
     }
 
@@ -613,33 +544,41 @@ public class QueryUtils
             // previous reader, hits NO_MORE_DOCS
             if (lastReader[0] != null)
             {
-                LeafReader previousReader = lastReader[0];
-                IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
-                indexSearcher.SetSimilarity(s.GetSimilarity());
-                Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
-                Scorer scorer = w.Scorer((LeafReaderContext)(indexSearcher.GetTopReaderContext()));
-                if (scorer != null)
-                {
-                    DocIdSetIterator iterator = scorer.GetEnumerator();
-                    bool more = false;
-                    Bits liveDocs = context.Reader().GetLiveDocs();
-                    for (int d = iterator.Advance(lastDoc[0] + 1); d != DocIdSetIterator.NO_MORE_DOCS; d = iterator.NextDoc())
-                    {
-                        if (liveDocs == null || liveDocs[d])
-                        {
-                            more = true;
-                            break;
-                        }
-                    }
-
-                    AssertFalse("query's last doc was " + lastDoc[0] + " but advance(" + (lastDoc[0] + 1) + ") got to " + scorer.DocID(), more);
-                }
-
+                AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], context.Reader().GetLiveDocs());
                 leafPtr++;
             }
 
             lastReader[0] = context.Reader();
             lastDoc[0] = -1;
+        }
+    }
+
+    /// <summary>
+    /// Asserts that the given query's scorer on {@code previousReader} has no more matching live
+    /// documents after {@code lastDoc}. Used to verify segment-boundary correctness.
+    /// </summary>
+    private static void AssertNoPastSegmentEnd(Query q, IndexSearcher s, LeafReader previousReader, int lastDoc, Bits liveDocs)
+    {
+        IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
+        indexSearcher.SetSimilarity(s.GetSimilarity());
+        Query rewritten = indexSearcher.Rewrite(q);
+        Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        LeafReaderContext ctx = (LeafReaderContext)(indexSearcher.GetTopReaderContext());
+        Scorer scorer = w.Scorer(ctx);
+        if (scorer != null)
+        {
+            DocIdSetIterator iterator = scorer.GetEnumerator();
+            bool more = false;
+            for (int d = iterator.Advance(lastDoc + 1); d != DocIdSetIterator.NO_MORE_DOCS; d = iterator.NextDoc())
+            {
+                if (liveDocs == null || liveDocs[d])
+                {
+                    more = true;
+                    break;
+                }
+            }
+
+            AssertFalse("query's last doc was " + lastDoc + " but advance(" + (lastDoc + 1) + ") got to " + scorer.DocID(), more);
         }
     }
 

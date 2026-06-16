@@ -199,7 +199,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         expected.Add(new TermQuery(new Term("field", "foo")), Occur.MUST_NOT);
-        expected.Add(new MatchAllDocsQuery(), Occur.SHOULD);
+        expected.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
         AssertEquals(expected.Build(), Parse("-foo"));
         AssertEquals(expected.Build(), Parse("-(foo)"));
         AssertEquals(expected.Build(), Parse("---foo"));
@@ -248,7 +248,7 @@ public class TestSimpleQueryParser : LuceneTestCase
 
     public virtual void TestGarbageEmpty()
     {
-        MatchNoDocsQuery expected = new MatchNoDocsQuery();
+        MatchNoDocsQuery expected = MatchNoDocsQuery.INSTANCE;
         AssertEquals(expected, Parse(""));
         AssertEquals(expected, Parse("  "));
         AssertEquals(expected, Parse("  "));
@@ -290,7 +290,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
         expected.Add(new TermQuery(new Term("field", "star")), Occur.MUST_NOT);
-        expected.Add(new MatchAllDocsQuery(), Occur.SHOULD);
+        expected.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
         AssertEquals(expected.Build(), Parse("-star"));
         AssertEquals(expected.Build(), Parse("---star"));
         AssertEquals(expected.Build(), Parse("- -star -"));
@@ -424,7 +424,7 @@ public class TestSimpleQueryParser : LuceneTestCase
         inner3.Add(new TermQuery(new Term("field", "strikes")), Occur.MUST);
         inner3.Add(new TermQuery(new Term("field", "back")), Occur.MUST);
         inner4.Add(new TermQuery(new Term("field", "jarjar")), Occur.MUST_NOT);
-        inner4.Add(new MatchAllDocsQuery(), Occur.SHOULD);
+        inner4.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
         inner3.Add(inner4.Build(), Occur.MUST);
         inner2.Add(inner3.Build(), Occur.SHOULD);
         expected.Add(inner1.Build(), Occur.SHOULD);
@@ -658,8 +658,8 @@ public class TestSimpleQueryParser : LuceneTestCase
     public virtual void TestStarBecomesMatchAll()
     {
         Query q = Parse("*");
-        AssertEquals(q, new MatchAllDocsQuery());
+        AssertEquals(q, MatchAllDocsQuery.INSTANCE);
         q = Parse(" *   ");
-        AssertEquals(q, new MatchAllDocsQuery());
+        AssertEquals(q, MatchAllDocsQuery.INSTANCE);
     }
 }

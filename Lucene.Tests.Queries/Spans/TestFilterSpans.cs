@@ -23,7 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Spans;
 public class TestFilterSpans : LuceneTestCase
 {
-    [Test]
     public virtual void TestOverrides()
     {
         // verify that all methods of Spans are overridden by FilterSpans,

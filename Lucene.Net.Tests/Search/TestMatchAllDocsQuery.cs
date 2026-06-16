@@ -45,18 +45,18 @@ public class TestMatchAllDocsQuery : LuceneTestCase
         IndexReader ir = DirectoryReader.Open(iw);
         IndexSearcher @is = NewSearcher(ir);
         ScoreDoc[] hits;
-        hits = @is.Search(new MatchAllDocsQuery(), 1000).scoreDocs;
+        hits = @is.Search(MatchAllDocsQuery.INSTANCE, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
         AssertEquals("one", @is.StoredFields().Document(hits[0].doc)["key"]);
         AssertEquals("two", @is.StoredFields().Document(hits[1].doc)["key"]);
         AssertEquals("three four", @is.StoredFields().Document(hits[2].doc)["key"]);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new MatchAllDocsQuery(), BooleanClause.Occur.MUST);
-        bq.Add(new MatchAllDocsQuery(), BooleanClause.Occur.MUST);
+        bq.Add(MatchAllDocsQuery.INSTANCE, BooleanClause.Occur.MUST);
+        bq.Add(MatchAllDocsQuery.INSTANCE, BooleanClause.Occur.MUST);
         hits = @is.Search(bq.Build(), 1000).scoreDocs;
         AssertEquals(3, hits.Length);
         bq = new BooleanQuery.Builder();
-        bq.Add(new MatchAllDocsQuery(), BooleanClause.Occur.MUST);
+        bq.Add(MatchAllDocsQuery.INSTANCE, BooleanClause.Occur.MUST);
         bq.Add(new TermQuery(new Term("key", "three")), BooleanClause.Occur.MUST);
         hits = @is.Search(bq.Build(), 1000).scoreDocs;
         AssertEquals(1, hits.Length);
@@ -64,7 +64,7 @@ public class TestMatchAllDocsQuery : LuceneTestCase
         ir.Dispose();
         ir = DirectoryReader.Open(iw);
         @is = NewSearcher(ir);
-        hits = @is.Search(new MatchAllDocsQuery(), 1000).scoreDocs;
+        hits = @is.Search(MatchAllDocsQuery.INSTANCE, 1000).scoreDocs;
         AssertEquals(2, hits.Length);
         iw.Dispose();
         ir.Dispose();
@@ -73,8 +73,8 @@ public class TestMatchAllDocsQuery : LuceneTestCase
 
     public virtual void TestEquals()
     {
-        Query q1 = new MatchAllDocsQuery();
-        Query q2 = new MatchAllDocsQuery();
+        Query q1 = MatchAllDocsQuery.INSTANCE;
+        Query q2 = MatchAllDocsQuery.INSTANCE;
         AssertTrue(q1.Equals(q2));
     }
 
@@ -100,12 +100,12 @@ public class TestMatchAllDocsQuery : LuceneTestCase
         IndexSearcher singleThreadedSearcher = NewSearcher(ir, true, true, false);
         int totalHitsThreshold = 200;
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, totalHitsThreshold);
-        TopDocs topDocs = singleThreadedSearcher.Search(new MatchAllDocsQuery(), collectorManager);
+        TopDocs topDocs = singleThreadedSearcher.Search(MatchAllDocsQuery.INSTANCE, collectorManager);
         AssertEquals(totalHitsThreshold + 1, topDocs.totalHits.Value());
         AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
         IndexSearcher @is = NewSearcher(ir);
         collectorManager = new TopScoreDocCollectorManager(10, numDocs);
-        topDocs = @is.Search(new MatchAllDocsQuery(), collectorManager);
+        topDocs = @is.Search(MatchAllDocsQuery.INSTANCE, collectorManager);
         AssertEquals(numDocs, topDocs.totalHits.Value());
         AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
         iw.Dispose();

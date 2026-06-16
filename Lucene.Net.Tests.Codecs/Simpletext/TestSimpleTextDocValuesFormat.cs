@@ -31,12 +31,6 @@ namespace Lucene.Codecs.Simpletext;
 public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
 {
     private readonly Codec codec = new SimpleTextCodec();
-    protected override bool SkipperHasAccurateDocBounds()
-    {
-        // This format always returns minDocID = 0 and maxDocID = maxDoc - 1
-        return false;
-    }
-
     protected override Codec GetCodec()
     {
         return codec;

@@ -35,7 +35,8 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test1D()
     {
         Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
@@ -79,7 +80,8 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test2D()
     {
         Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();

@@ -128,7 +128,7 @@ public class TestWeakIdentityMap : LuceneTestCase
                 AssertTrue("iteratorSize(" + c + ")>=newSize(" + newSize + ")", c >= newSize);
                 size = newSize;
             }
-            catch (InterruptedException ie)
+            catch (InterruptedException _)
             {
             }
 
@@ -212,7 +212,7 @@ public class TestWeakIdentityMap : LuceneTestCase
                 AssertTrue("iteratorSize(" + c + ")>=newSize(" + newSize + ")", c >= newSize);
                 size = newSize;
             }
-            catch (InterruptedException ie)
+            catch (InterruptedException _)
             {
             }
     }

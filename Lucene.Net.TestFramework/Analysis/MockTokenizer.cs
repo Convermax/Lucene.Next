@@ -1,5 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
+using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using J2N;
@@ -83,13 +84,14 @@ public class MockTokenizer : Tokenizer
     private int lastOffset = 0;
     private bool enableChecks = true;
     // evil: but we don't change the behavior with this random, we only switch up how we read
-    private readonly Random random = new Random(RandomizedContext.Current().GetRandom().NextLong());
+    private readonly Random random;
     public MockTokenizer(AttributeFactory factory, CharacterRunAutomaton runAutomaton, bool lowerCase, int maxTokenLength) : base(factory)
     {
         this.runAutomaton = runAutomaton;
         this.lowerCase = lowerCase;
         this.state = 0;
         this.maxTokenLength = maxTokenLength;
+        this.random = new Random(LuceneTestCase.Random().NextLong());
     }
 
     public MockTokenizer(CharacterRunAutomaton runAutomaton, bool lowerCase, int maxTokenLength) : this(BaseTokenStreamTestCase.NewAttributeFactory(), runAutomaton, lowerCase, maxTokenLength)

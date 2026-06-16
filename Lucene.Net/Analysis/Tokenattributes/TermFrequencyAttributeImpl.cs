@@ -63,9 +63,8 @@ public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
             return true;
         }
 
-        if (other is TermFrequencyAttributeImpl)
+        if (other is TermFrequencyAttributeImpl _other)
         {
-            TermFrequencyAttributeImpl _other = (TermFrequencyAttributeImpl)(other);
             return termFrequency == _other.termFrequency;
         }
 

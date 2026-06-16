@@ -205,7 +205,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
     }
 
-    private static readonly long BASE_LIST_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new List<object>());
+    private static readonly long BASE_LIST_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new List());
     public override long RamBytesUsed(object output)
     {
         long bytes = 0;

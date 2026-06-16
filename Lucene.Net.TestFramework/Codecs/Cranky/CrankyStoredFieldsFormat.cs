@@ -158,14 +158,14 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
             @delegate.WriteField(info, value);
         }
 
-        public override void WriteField(FieldInfo info, Lucene.Store.DataInput value, int length)
+        public override void WriteField(FieldInfo info, StoredFieldDataInput value)
         {
             if (random.NextInt(10000) == 0)
             {
                 throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
-            @delegate.WriteField(info, value, length);
+            @delegate.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, string value)

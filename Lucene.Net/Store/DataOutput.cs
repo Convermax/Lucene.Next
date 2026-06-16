@@ -275,7 +275,7 @@ public abstract class DataOutput
         WriteBytes(utf8Result.bytes, utf8Result.offset, utf8Result.length);
     }
 
-    private static int COPY_BUFFER_SIZE = 16384;
+    private static readonly int COPY_BUFFER_SIZE = 16384;
     private byte[] copyBuffer;
     /// <summary>
     /// Copy numBytes bytes from input to ourself.
@@ -342,8 +342,29 @@ public abstract class DataOutput
     /// </summary>
     /// <param name = "values">the values to write</param>
     /// <param name = "limit">the number of values to write.</param>
-    /// <remarks>@lucene.experimental</remarks>
+    /// <remarks>
+    /// @lucene.experimental
+    /// @deprecatedThis method is preserved only for backwards codecs
+    /// </remarks>
+    [Obsolete("Obsolete")]
     public virtual void WriteGroupVInts(long[] values, int limit)
+    {
+        if (groupVIntBytes == null)
+        {
+            groupVIntBytes = new byte[GroupVIntUtil.MAX_LENGTH_PER_GROUP];
+        }
+
+        GroupVIntUtil.WriteGroupVInts(this, groupVIntBytes, values, limit);
+    }
+
+    /// <summary>
+    /// Encode integers using group-varint. It uses {@link DataOutput#writeVInt VInt} to encode tail
+    /// values that are not enough for a group.
+    /// </summary>
+    /// <param name = "values">the values to write</param>
+    /// <param name = "limit">the number of values to write.</param>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual void WriteGroupVInts(int[] values, int limit)
     {
         if (groupVIntBytes == null)
         {

@@ -24,13 +24,16 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 {
+    private static readonly int MAX_WINDOW_SIZE = 65536;
     private readonly Scorer[] scorers;
+    private readonly Scorable[] scorables;
     private readonly DocIdSetIterator[] iterators;
-    private readonly DocIdSetIterator lead1, lead2;
-    private readonly Scorer scorer1, scorer2;
-    private readonly DocAndScore scorable = new DocAndScore();
+    private readonly DocIdSetIterator lead;
+    private readonly SimpleScorable scorable = new SimpleScorable();
     private readonly double[] sumOfOtherClauses;
     private readonly int maxDoc;
+    private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
+    private readonly DocAndScoreAccBuffer docAndScoreAccBuffer = new DocAndScoreAccBuffer();
     internal BlockMaxConjunctionBulkScorer(int maxDoc, IList<Scorer> scorers)
     {
         if (scorers.Count <= 1)
@@ -40,17 +43,11 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 
         this.scorers = scorers.ToArray<Scorer[]>();
         DummyArrays.Sort(this.scorers, Comparator.ComparingLong(((scorer) => scorer.GetEnumerator().Cost())));
-        this.iterators = DummyArrays.Stream(this.scorers).Map(Scorer.GetEnumerator()).ToArray<DocIdSetIterator[]>();
-        lead1 = iterators[0];
-        lead2 = iterators[1];
-        scorer1 = this.scorers[0];
-        scorer2 = this.scorers[1];
+        this.scorables = DummyArrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
+        this.iterators = DummyArrays.Stream(this.scorers).Map(Scorer.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum()).ToArray<DocIdSetIterator[]>();
+        lead = iterators[0];
         this.sumOfOtherClauses = new double[this.scorers.Length];
-        for (int i = 0; i < sumOfOtherClauses.Length; i++)
-        {
-            sumOfOtherClauses[i] = Double.POSITIVE_INFINITY;
-        }
-
+        DummyArrays.Fill(sumOfOtherClauses, double.PositiveInfinity);
         this.maxDoc = maxDoc;
     }
 
@@ -80,26 +77,90 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorable);
-        int windowMin = Math.Max(lead1.DocID(), min);
+        int windowMin = Math.Max(lead.DocID(), min);
+        if (scorable.minCompetitiveScore == 0)
+        {
+            windowMin = ScoreDocFirstUntilDynamicPruning(collector, acceptDocs, min, max);
+        }
+
         while (windowMin < max)
         {
             // Use impacts of the least costly scorer to compute windows
             // NOTE: windowMax is inclusive
             int windowMax = Math.Min(scorers[0].AdvanceShallow(windowMin), max - 1);
-            float maxWindowScore = Float.POSITIVE_INFINITY;
-            if (0 < scorable.minCompetitiveScore)
-            {
-                maxWindowScore = ComputeMaxScore(windowMin, windowMax);
-            }
-
-            ScoreWindow(collector, acceptDocs, windowMin, windowMax + 1, maxWindowScore);
-            windowMin = Math.Max(lead1.DocID(), windowMax + 1);
+            // Ensure the scoring window not too big, this especially works for the default implementation
+            // of `Scorer#advanceShallow` which may return `DocIdSetIterator#NO_MORE_DOCS`.
+            windowMax = MathUtil.UnsignedMin(windowMax, windowMin + MAX_WINDOW_SIZE);
+            float maxWindowScore = ComputeMaxScore(windowMin, windowMax);
+            ScoreWindowScoreFirst(collector, acceptDocs, windowMin, windowMax + 1, maxWindowScore);
+            windowMin = Math.Max(lead.DocID(), windowMax + 1);
         }
 
         return windowMin >= maxDoc ? DocIdSetIterator.NO_MORE_DOCS : windowMin;
     }
 
-    private void ScoreWindow(LeafCollector collector, Bits acceptDocs, int min, int max, float maxWindowScore)
+    /// <summary>
+    /// Score a window of doc IDs by first finding agreement between all iterators and only then
+    /// compute scores and call the collector until dynamic pruning kicks in.
+    /// </summary>
+    private int ScoreDocFirstUntilDynamicPruning(LeafCollector collector, Bits acceptDocs, int min, int max)
+    {
+        int doc = lead.DocID();
+        if (doc < min)
+        {
+            doc = lead.Advance(min);
+        }
+
+        outer:
+            while (doc < max)
+            {
+                if (acceptDocs == null || acceptDocs[doc])
+                {
+                    for (int i = 1; i < iterators.Length; ++i)
+                    {
+                        DocIdSetIterator iterator = iterators[i];
+                        int otherDoc = iterator.DocID();
+                        if (otherDoc < doc)
+                        {
+                            otherDoc = iterator.Advance(doc);
+                        }
+
+                        if (doc != otherDoc)
+                        {
+                            doc = lead.Advance(otherDoc);
+                            continue;
+                        }
+                    }
+
+                    double score = 0;
+                    foreach (Scorable scorable in scorables)
+                    {
+                        score += scorable.Score();
+                    }
+
+                    scorable.score = (float)(score);
+                    collector.Collect(doc);
+                    if (scorable.minCompetitiveScore > 0)
+                    {
+                        return lead.NextDoc();
+                    }
+                }
+
+                doc = lead.NextDoc();
+            }
+
+        return doc;
+    }
+
+    /// <summary>
+    /// Score a window of doc IDs by computing matches and scores on the lead costly clause, then
+    /// iterate other clauses one by one to remove documents that do not match and increase the global
+    /// score by the score of the current clause. This is often faster when a minimum competitive score
+    /// is set, as score computations can be more efficient (e.g. thanks to vectorization) and because
+    /// we can skip advancing other clauses if the global score so far is not high enough for a doc to
+    /// have a chance of being competitive.
+    /// </summary>
+    private void ScoreWindowScoreFirst(LeafCollector collector, Bits acceptDocs, int min, int max, float maxWindowScore)
     {
         if (maxWindowScore < scorable.minCompetitiveScore)
         {
@@ -107,130 +168,53 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             return;
         }
 
-        if (lead1.DocID() < min)
+        if (lead.DocID() < min)
         {
-            lead1.Advance(min);
+            lead.Advance(min);
         }
 
-        double sumOfOtherMaxScoresAt1 = sumOfOtherClauses[1];
-        advanceHead:
-            for (int doc = lead1.DocID(); doc < max;)
+        if (lead.DocID() >= max)
+        {
+            return;
+        }
+
+        for (scorers[0].NextDocsAndScores(max, acceptDocs, docAndScoreBuffer); docAndScoreBuffer.size > 0; scorers[0].NextDocsAndScores(max, acceptDocs, docAndScoreBuffer))
+        {
+            docAndScoreAccBuffer.CopyFrom(docAndScoreBuffer);
+            for (int i = 1; i < scorers.Length; ++i)
             {
-                if (acceptDocs != null && acceptDocs[doc] == false)
+                double sumOfOtherClause = sumOfOtherClauses[i];
+                if (sumOfOtherClause != sumOfOtherClauses[i - 1])
                 {
-                    doc = lead1.NextDoc();
-                    continue;
+                    // two equal consecutive values mean that the first clause always returns a score of zero,
+                    // so we don't need to filter hits by score again.
+                    ScorerUtil.FilterCompetitiveHits(docAndScoreAccBuffer, sumOfOtherClause, scorable.minCompetitiveScore, scorers.Length);
                 }
 
-                // Compute the score as we find more matching clauses, in order to skip advancing other
-                // clauses if the total score has no chance of being competitive. This works well because
-                // computing a score is usually cheaper than decoding a full block of postings and
-                // frequencies.
-                bool hasMinCompetitiveScore = scorable.minCompetitiveScore > 0;
-                double currentScore;
-                if (hasMinCompetitiveScore)
-                {
-                    currentScore = scorer1.Score();
-                }
-                else
-                {
-                    currentScore = 0;
-                }
-
-                // This is the same logic as in the below for loop, specialized for the 2nd least costly
-                // clause. This seems to help the JVM.
-                // First check if we have a chance of having a match based on max scores
-                if (hasMinCompetitiveScore && (float)(MathUtil.SumUpperBound(currentScore + sumOfOtherMaxScoresAt1, scorers.Length)) < scorable.minCompetitiveScore)
-                {
-                    doc = lead1.NextDoc();
-                    continue;
-                }
-
-                // NOTE: lead2 may be on `doc` already if we `continue`d on the previous loop iteration.
-                if (lead2.DocID() < doc)
-                {
-                    int next = lead2.Advance(doc);
-                    if (next != doc)
-                    {
-                        doc = lead1.Advance(next);
-                        continue;
-                    }
-                }
-
-                if (!(lead2.DocID() == doc))
-                    Debug.Fail("lead2.DocID()==doc");
-                if (hasMinCompetitiveScore)
-                {
-                    currentScore += scorer2.Score();
-                }
-
-                for (int i = 2; i < iterators.Length; ++i)
-                {
-                    // First check if we have a chance of having a match based on max scores
-                    if (hasMinCompetitiveScore && (float)(MathUtil.SumUpperBound(currentScore + sumOfOtherClauses[i], scorers.Length)) < scorable.minCompetitiveScore)
-                    {
-                        doc = lead1.NextDoc();
-                        continue;
-                    }
-
-                    // NOTE: these iterators may be on `doc` already if we called `continue advanceHead` on the
-                    // previous loop iteration.
-                    if (iterators[i].DocID() < doc)
-                    {
-                        int next = iterators[i].Advance(doc);
-                        if (next != doc)
-                        {
-                            doc = lead1.Advance(next);
-                            continue;
-                        }
-                    }
-
-                    if (!(iterators[i].DocID() == doc))
-                        Debug.Fail("iterators[i].DocID()==doc");
-                    if (hasMinCompetitiveScore)
-                    {
-                        currentScore += scorers[i].Score();
-                    }
-                }
-
-                if (hasMinCompetitiveScore == false)
-                {
-                    foreach (Scorer scorer in scorers)
-                    {
-                        currentScore += scorer.Score();
-                    }
-                }
-
-                scorable.score = (float)(currentScore);
-                collector.Collect(doc);
-                // The collect() call may have updated the minimum competitive score.
-                if (maxWindowScore < scorable.minCompetitiveScore)
-                {
-                    // no more hits are competitive
-                    return;
-                }
-
-                doc = lead1.NextDoc();
+                ScorerUtil.ApplyRequiredClause(docAndScoreAccBuffer, iterators[i], scorables[i]);
             }
+
+            for (int i = 0; i < docAndScoreAccBuffer.size; ++i)
+            {
+                scorable.score = (float)(docAndScoreAccBuffer.scores[i]);
+                collector.Collect(docAndScoreAccBuffer.docs[i]);
+            }
+        }
+
+        int maxOtherDoc = -1;
+        for (int i = 1; i < iterators.Length; ++i)
+        {
+            maxOtherDoc = Math.Max(iterators[i].DocID(), maxOtherDoc);
+        }
+
+        if (lead.DocID() < maxOtherDoc)
+        {
+            lead.Advance(maxOtherDoc);
+        }
     }
 
     public override long Cost()
     {
-        return lead1.Cost();
-    }
-
-    private class DocAndScore : Scorable
-    {
-        internal float score;
-        internal float minCompetitiveScore;
-        public override float Score()
-        {
-            return score;
-        }
-
-        public override void SetMinCompetitiveScore(float minScore)
-        {
-            this.minCompetitiveScore = minScore;
-        }
+        return lead.Cost();
     }
 }

@@ -111,9 +111,11 @@ public sealed class Sort
     {
         if (this == o)
             return true;
-        if (!(o is Sort))
+        if (!(o is Sort other))
+        {
             return false;
-        Sort other = (Sort)(o);
+        }
+
         return DummyArrays.Equals(this.fields, other.fields);
     }
 

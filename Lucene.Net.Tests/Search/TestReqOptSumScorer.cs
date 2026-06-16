@@ -45,7 +45,8 @@ public class TestReqOptSumScorer : LuceneTestCase
     private void DoTestBasics(Lucene.Search.BooleanClause.Occur reqOccur)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("f", "foo", Store.NO));
         w.AddDocument(doc);

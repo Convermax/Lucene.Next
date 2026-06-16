@@ -1,5 +1,4 @@
 using Lucene.Tests.Util;
-using Lucene.Tests.Util.Automaton;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -39,28 +38,72 @@ public class TestRegExp : LuceneTestCase
         AssertFalse(run.Run("ad"));
     }
 
+    public virtual void TestUnicodeAsciiInsensitiveFlags()
+    {
+        RegExp r;
+        // ASCII behaves appropriately with different flags
+        r = new RegExp("A");
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
+        r = new RegExp("A", RegExp.ALL, RegExp.CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
+        r = new RegExp("A", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
+        r = new RegExp("A", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("a"));
+        // class 1 Unicode characters behaves appropriately with different flags
+        r = new RegExp("Σ");
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        r = new RegExp("σ");
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        r = new RegExp("Σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        r = new RegExp("σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        r = new RegExp("Σ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        r = new RegExp("σ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        r = new RegExp("Σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("σ"));
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        r = new RegExp("σ", RegExp.ALL, RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ς"));
+        // class 2 Unicode characters behaves appropriately with different flags
+        r = new RegExp("ῼ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
+        AssertTrue(new CharacterRunAutomaton(r.ToAutomaton()).Run("ῳ"));
+        r = new RegExp("ῼ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ῼ".ToUpperCase(Locale.ROOT))); // "ΩΙ"
+        // class 3 Unicode characters behaves appropriately with different flags
+        r = new RegExp("ﬗ", RegExp.ALL, RegExp.CASE_INSENSITIVE);
+        AssertFalse(new CharacterRunAutomaton(r.ToAutomaton()).Run("ﬗ".ToUpperCase(Locale.ROOT)));
+    }
+
     // LUCENE-6046
     public virtual void TestRepeatWithEmptyString()
     {
         Lucene.Util.Automaton.Automaton a = new RegExp("[^y]*{1,2}").ToAutomaton();
         // paranoia:
-        AssertTrue(a.ToString().Length() > 0);
+        AssertThat(a, HasToString(Not(EmptyString())));
     }
 
     public virtual void TestRepeatWithEmptyLanguage()
     {
         Lucene.Util.Automaton.Automaton a = new RegExp("#*").ToAutomaton();
         // paranoia:
-        AssertTrue(a.ToString().Length() > 0);
+        AssertThat(a, HasToString(Not(EmptyString())));
         a = new RegExp("#+").ToAutomaton();
-        AssertTrue(a.ToString().Length() > 0);
+        AssertThat(a, HasToString(Not(EmptyString())));
         a = new RegExp("#{2,10}").ToAutomaton();
-        AssertTrue(a.ToString().Length() > 0);
+        AssertThat(a, HasToString(Not(EmptyString())));
         a = new RegExp("#?").ToAutomaton();
-        AssertTrue(a.ToString().Length() > 0);
+        AssertThat(a, HasToString(Not(EmptyString())));
     }
 
     internal bool caseSensitiveQuery = true;
+    internal bool unicodeCaseQuery = true;
     public virtual void TestCoreJavaParity()
     {
         // Generate random doc values and random regular expressions
@@ -68,7 +111,14 @@ public class TestRegExp : LuceneTestCase
         for (int i = 0; i < 1000; i++)
         {
             caseSensitiveQuery = true;
-            CheckRandomExpression(RandomDocValue(1 + Random().NextInt(30)));
+            CheckRandomExpression(RandomDocValue(1 + Random().NextInt(30), false));
+        }
+
+        for (int i = 0; i < 1000; i++)
+        {
+            caseSensitiveQuery = true;
+            unicodeCaseQuery = true;
+            CheckRandomExpression(RandomDocValue(1 + Random().NextInt(30), true));
         }
     }
 
@@ -82,7 +132,7 @@ public class TestRegExp : LuceneTestCase
             {
                 new RegExp(illegalExpression);
             }));
-            AssertTrue(expected.GetMessage().Contains("invalid character class"));
+            AssertThat(expected.GetMessage(), ContainsString("invalid character class"));
         }
     }
 
@@ -103,12 +153,17 @@ public class TestRegExp : LuceneTestCase
         {
             new RegExp("a{99,11}");
         }));
-        AssertTrue(expected.GetMessage().Contains("out of order"));
+        AssertThat(expected.GetMessage(), ContainsString("out of order"));
     }
 
-    internal static string RandomDocValue(int minLength)
+    internal static string RandomDocValue(int minLength, bool includeUnicode)
     {
         string charPalette = "AAAaaaBbbCccc123456 \t";
+        if (includeUnicode)
+        {
+            charPalette += "Σσςῼῳ";
+        }
+
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < minLength; i++)
         {
@@ -143,10 +198,10 @@ public class TestRegExp : LuceneTestCase
         {
             case 0:
                 // OR with random alpha of same length
-                result.Append("(" + replacementPart + "|d" + RandomDocValue(replacementPart.Length()) + ")");
+                result.Append("(" + replacementPart + "|d" + RandomDocValue(replacementPart.Length(), false) + ")");
                 break;
             case 1:
-                // OR with non-existant value
+                // OR with non-existent value
                 result.Append("(" + replacementPart + "|doesnotexist)");
                 break;
             case 2:
@@ -238,10 +293,9 @@ public class TestRegExp : LuceneTestCase
         string regexPattern = result.ToString();
         // Assert our randomly generated regex actually matches the provided raw input using java's
         // expression matcher
-        Regex pattern = caseSensitiveQuery ? Pattern.Compile(regexPattern) : Pattern.Compile(regexPattern, Pattern.CASE_INSENSITIVE);
-        Matcher matcher = pattern.Matcher(docValue);
-        AssertTrue("Java regex " + regexPattern + " did not match doc value " + docValue, matcher.Matches());
-        int matchFlags = caseSensitiveQuery ? 0 : RegExp.ASCII_CASE_INSENSITIVE;
+        Regex pattern = caseSensitiveQuery ? Pattern.Compile(regexPattern) : Pattern.Compile(regexPattern, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        AssertThat(docValue, MatchesRegex(pattern));
+        int matchFlags = caseSensitiveQuery ? 0 : RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE;
         RegExp regex = new RegExp(regexPattern, RegExp.ALL, matchFlags);
         Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         ByteRunAutomaton bytesMatcher = new ByteRunAutomaton(automaton);
@@ -262,18 +316,5 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestRegExpNoStackOverflow()
     {
         new RegExp("(a)|".Repeat(50000) + "(a)");
-    }
-
-    /// <summary>
-    /// Tests the deprecate complement flag. Keep the simple test only, no random tests to let it cause
-    /// us pain.
-    /// </summary>
-    /// <remarks>@deprecatedRemove in Lucene 11</remarks>
-    [Obsolete("Obsolete")]
-    public virtual void TestDeprecatedComplement()
-    {
-        Lucene.Util.Automaton.Automaton expected = Operations.Complement(Automata.MakeString("abcd"), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        Lucene.Util.Automaton.Automaton actual = new RegExp("~(abcd)", RegExp.DEPRECATED_COMPLEMENT).ToAutomaton();
-        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
     }
 }

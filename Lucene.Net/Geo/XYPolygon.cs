@@ -176,7 +176,7 @@ public sealed class XYPolygon : XYGeometry
     }
 
     /// <summary>
-    /// Returns the winding order (CW, COLINEAR, CCW) for the polygon shell
+    /// Returns the winding order (CW, COLLINEAR, CCW) for the polygon shell
     /// </summary>
     public GeoUtils.WindingOrder GetWindingOrder()
     {
@@ -215,13 +215,30 @@ public sealed class XYPolygon : XYGeometry
         if (GetType() != obj.GetType())
             return false;
         XYPolygon other = (XYPolygon)(obj);
-        if (!Arrays.Equals(holes, other.holes))
+        if (!DummyArrays.Equals(holes, other.holes))
             return false;
-        if (!Arrays.Equals(x, other.x))
+        if (!DummyArrays.Equals(x, other.x))
             return false;
-        if (!Arrays.Equals(y, other.y))
+        if (!DummyArrays.Equals(y, other.y))
             return false;
         return true;
+    }
+
+    public static string VerticesToGeoJSON(float[] xs, float[] ys)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append('[');
+        for (int i = 0; i < xs.Length; i++)
+        {
+            sb.Append("[").Append(xs[i]).Append(", ").Append(ys[i]).Append("]");
+            if (i != xs.Length - 1)
+            {
+                sb.Append(", ");
+            }
+        }
+
+        sb.Append(']');
+        return sb.ToString();
     }
 
     public override string ToString()

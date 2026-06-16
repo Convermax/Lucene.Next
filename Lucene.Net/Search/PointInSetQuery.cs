@@ -37,6 +37,8 @@ public abstract class PointInSetQuery : Query, Accountable
     internal readonly int bytesPerDim;
     // cache
     internal readonly long ramBytesUsed;
+    internal byte[] lowerPoint = null;
+    internal byte[] upperPoint = null;
     /// <summary>
     /// Iterator of encoded point values.
     /// </summary>
@@ -81,6 +83,10 @@ public abstract class PointInSetQuery : Query, Accountable
             if (previous == null)
             {
                 previous = new BytesRefBuilder();
+                lowerPoint = new byte[bytesPerDim * numDims];
+                if (!(lowerPoint.Length == current.length))
+                    Debug.Fail("lowerPoint.length==current.length");
+                Array.Copy(current.bytes, current.offset, lowerPoint, 0, current.length);
             }
             else
             {
@@ -102,6 +108,15 @@ public abstract class PointInSetQuery : Query, Accountable
 
         sortedPackedPoints = builder.Finish();
         sortedPackedPointsHashCode = sortedPackedPoints.GetHashCode();
+        if (previous != null)
+        {
+            BytesRef max = previous.Get();
+            upperPoint = new byte[bytesPerDim * numDims];
+            if (!(upperPoint.Length == max.length))
+                Debug.Fail("upperPoint.length==max.length");
+            Array.Copy(max.bytes, max.offset, upperPoint, 0, max.length);
+        }
+
         ramBytesUsed = BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(sortedPackedPoints);
     }
 
@@ -124,8 +139,8 @@ public abstract class PointInSetQuery : Query, Accountable
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
-            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
-            values.Intersect(new MergePointVisitor(this.pclass.sortedPackedPoints, result));
+            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
+            values.Intersect(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result));
             DocIdSetIterator iterator = result.Build().GetEnumerator();
             return new ConstantScoreScorer(Score(), scoreMode, iterator);
         }
@@ -137,8 +152,8 @@ public abstract class PointInSetQuery : Query, Accountable
                 if (cost == -1)
                 {
                     // Computing the cost may be expensive, so only do it if necessary
-                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
-                    cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints, result));
+                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
+                    cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result));
                     if (!(cost >= 0))
                         Debug.Fail("cost>=0");
                 }
@@ -168,7 +183,7 @@ public abstract class PointInSetQuery : Query, Accountable
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
-            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
             SinglePointVisitor visitor = new SinglePointVisitor(result);
             Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
             for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
@@ -186,7 +201,7 @@ public abstract class PointInSetQuery : Query, Accountable
             {
                 if (cost == -1)
                 {
-                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
                     SinglePointVisitor visitor = new SinglePointVisitor(result);
                     Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
                     cost = 0;
@@ -241,6 +256,27 @@ public abstract class PointInSetQuery : Query, Accountable
                 throw new ArgumentException("field=\"" + this.pclass.field + "\" was indexed with bytesPerDim=" + values.GetBytesPerDimension() + " but this query has bytesPerDim=" + this.pclass.bytesPerDim);
             }
 
+            if (values.GetDocCount() == 0)
+            {
+                return null;
+            }
+            else if (this.pclass.lowerPoint != null)
+            {
+                if (!(this.pclass.upperPoint != null))
+                    Debug.Fail("upperPoint!=null");
+                Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
+                byte[] fieldPackedLower = values.GetMinPackedValue();
+                byte[] fieldPackedUpper = values.GetMaxPackedValue();
+                for (int i = 0; i < this.pclass.numDims; ++i)
+                {
+                    int offset = i * this.pclass.bytesPerDim;
+                    if (comparator.Compare(this.pclass.lowerPoint, offset, fieldPackedUpper, offset) > 0 || comparator.Compare(this.pclass.upperPoint, offset, fieldPackedLower, offset) < 0)
+                    {
+                        return null;
+                    }
+                }
+            }
+
             if (this.pclass.numDims == 1)
             {
                 // We optimize this common case, effectively doing a merge sort of the indexed values vs
@@ -275,17 +311,15 @@ public abstract class PointInSetQuery : Query, Accountable
     private class MergePointVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         private readonly DocIdSetBuilder result;
-        private Lucene.Index.PrefixCodedTerms.TermIterator iterator;
+        private readonly Lucene.Index.PrefixCodedTerms.TermIterator iterator;
         private BytesRef nextQueryPoint;
         private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
-        private readonly PrefixCodedTerms sortedPackedPoints;
         private DocIdSetBuilder.BulkAdder adder;
-        public MergePointVisitor(PrefixCodedTerms sortedPackedPoints, DocIdSetBuilder result)
+        public MergePointVisitor(Lucene.Index.PrefixCodedTerms.TermIterator iterator, DocIdSetBuilder result)
         {
             this.result = result;
-            this.sortedPackedPoints = sortedPackedPoints;
             this.comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
-            this.iterator = this.sortedPackedPoints.GetEnumerator();
+            this.iterator = iterator;
             nextQueryPoint = iterator.Next();
         }
 
@@ -427,7 +461,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             if (!(packedValue.Length == pointBytes.Length))
                 Debug.Fail("packedValue.length==pointBytes.length");
-            if (Arrays.Equals(packedValue, pointBytes))
+            if (DummyArrays.Equals(packedValue, pointBytes))
             {
                 // The point for this doc matches the point we are querying on
                 Visit(docID);
@@ -438,7 +472,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             if (!(packedValue.Length == pointBytes.Length))
                 Debug.Fail("packedValue.length==pointBytes.length");
-            if (Arrays.Equals(packedValue, pointBytes))
+            if (DummyArrays.Equals(packedValue, pointBytes))
             {
                 // The point for this set of docs matches the point we are querying on
                 adder.Add(iterator);
@@ -490,7 +524,7 @@ public abstract class PointInSetQuery : Query, Accountable
         return new AnonymousAbstractCollection(this);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<byte[]>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal int upto = 0;
         public bool HasNext()
@@ -510,37 +544,6 @@ public abstract class PointInSetQuery : Query, Accountable
             return BytesRef.DeepCopyOf(next).bytes;
         }
 
-        byte[] System.Collections.Generic.IEnumerator<byte[]>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly int size;
         private readonly PrefixCodedTerms.TermIterator iterator;
         public AnonymousIEnumerator(int size, PrefixCodedTerms.TermIterator iterator)
@@ -550,7 +553,7 @@ public abstract class PointInSetQuery : Query, Accountable
         }
     }
 
-    private sealed class AnonymousAbstractCollection : AbstractCollection<byte[]>
+    private sealed class AnonymousAbstractCollection : AbstractCollection
     {
         public IEnumerator<byte[]> GetEnumerator()
         {

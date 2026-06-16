@@ -23,11 +23,10 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Search.Similarities;
 public class RandomSimilarity : PerFieldSimilarityWrapper
 {
-    internal readonly BM25Similarity defaultSim = new BM25Similarity();
-    internal readonly IList<Similarity> knownSims;
-    internal Dictionary<string, Similarity> previousMappings = new Dictionary();
-    internal readonly int perFieldSeed;
-    internal readonly bool shouldQueryNorm;
+    private readonly IList<Similarity> knownSims;
+    private readonly Dictionary<string, Similarity> previousMappings = new Dictionary();
+    private readonly int perFieldSeed;
+    private readonly bool shouldQueryNorm;
     public RandomSimilarity(Random random)
     {
         perFieldSeed = random.NextInt();
@@ -42,14 +41,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
         {
             if (!(field != null))
                 Debug.Fail("field!=null");
-            Similarity sim = previousMappings[field];
-            if (sim == null)
-            {
-                sim = knownSims[Math.Max(0, Math.Abs(perFieldSeed ^ field.GetHashCode())) % knownSims.Count];
-                previousMappings.Put(field, sim);
-            }
-
-            return sim;
+            return previousMappings.ComputeIfAbsent(field, ((f) => knownSims[Math.Max(0, Math.Abs(perFieldSeed ^ f.GetHashCode())) % knownSims.Count]));
         }
     }
 
@@ -57,7 +49,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    internal static BasicModel[] BASIC_MODELS = new[]
+    private static readonly BasicModel[] BASIC_MODELS = new[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -67,7 +59,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    internal static AfterEffect[] AFTER_EFFECTS = new[]
+    private static readonly AfterEffect[] AFTER_EFFECTS = new[]
     {
         new AfterEffectB(),
         new AfterEffectL()
@@ -75,7 +67,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The DFR normalizations to test.
     /// </summary>
-    internal static Normalization[] NORMALIZATIONS = new[]
+    private static readonly Normalization[] NORMALIZATIONS = new[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -85,7 +77,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    internal static Distribution[] DISTRIBUTIONS = new[]
+    private static readonly Distribution[] DISTRIBUTIONS = new[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -93,7 +85,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    internal static Lambda[] LAMBDAS = new[]
+    private static readonly Lambda[] LAMBDAS = new[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -101,13 +93,13 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    internal static Independence[] INDEPENDENCE_MEASURES = new[]
+    private static readonly Independence[] INDEPENDENCE_MEASURES = new[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),
         new IndependenceChiSquared()
     };
-    internal static IList<Similarity> allSims;
+    private static readonly IList<Similarity> allSims;
     static RandomSimilarity()
     {
         allSims = new List();

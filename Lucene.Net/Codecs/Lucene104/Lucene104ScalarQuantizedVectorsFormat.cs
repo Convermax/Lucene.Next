@@ -1,0 +1,75 @@
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene99;
+using Lucene.Index;
+using static Lucene.Util.Quantization.QuantizedByteVectorValues;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Codecs.Lucene104;
+public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
+{
+    public static readonly string QUANTIZED_VECTOR_COMPONENT = "QVEC";
+    public static readonly string NAME = "Lucene104ScalarQuantizedVectorsFormat";
+    internal static readonly int VERSION_START = 0;
+    internal static readonly int VERSION_CURRENT = VERSION_START;
+    internal static readonly string META_CODEC_NAME = "Lucene104ScalarQuantizedVectorsFormatMeta";
+    internal static readonly string VECTOR_DATA_CODEC_NAME = "Lucene104ScalarQuantizedVectorsFormatData";
+    internal static readonly string META_EXTENSION = "vemq";
+    internal static readonly string VECTOR_DATA_EXTENSION = "veq";
+    internal static readonly int DIRECT_MONOTONIC_BLOCK_SHIFT = 16;
+    private static readonly FlatVectorsFormat rawVectorFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+    private static readonly Lucene104ScalarQuantizedVectorScorer scorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+    private readonly ScalarEncoding encoding;
+    /// <summary>
+    /// Creates a new instance with UNSIGNED_BYTE encoding.
+    /// </summary>
+    public Lucene104ScalarQuantizedVectorsFormat() : this(ScalarEncoding.UNSIGNED_BYTE)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new instance with the chosen quantization encoding.
+    /// </summary>
+    public Lucene104ScalarQuantizedVectorsFormat(ScalarEncoding encoding) : base(NAME)
+    {
+        this.encoding = encoding;
+    }
+
+    public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
+    {
+        return new Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorFormat.FieldsWriter(state), scorer);
+    }
+
+    public override FlatVectorsReader FieldsReader(SegmentReadState state)
+    {
+        return new Lucene104ScalarQuantizedVectorsReader(state, rawVectorFormat.FieldsReader(state), scorer);
+    }
+
+    public override int GetMaxDimensions(string fieldName)
+    {
+        return 1024;
+    }
+
+    public virtual string ToString()
+    {
+        return "Lucene104ScalarQuantizedVectorsFormat(name=" + NAME + ", encoding=" + encoding + ", flatVectorScorer=" + scorer + ", rawVectorFormat=" + rawVectorFormat + ")";
+    }
+}

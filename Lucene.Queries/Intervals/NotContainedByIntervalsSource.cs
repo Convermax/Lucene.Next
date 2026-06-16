@@ -48,10 +48,12 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is NotContainedByIntervalsSource == false)
-            return false;
-        NotContainedByIntervalsSource o = (NotContainedByIntervalsSource)(other);
-        return Objects.Equals(this.minuend, o.minuend) && Objects.Equals(this.subtrahend, o.subtrahend);
+        if (other is NotContainedByIntervalsSource o)
+        {
+            return Objects.Equals(this.minuend, o.minuend) && Objects.Equals(this.subtrahend, o.subtrahend);
+        }
+
+        return false;
     }
 
     public override string ToString()

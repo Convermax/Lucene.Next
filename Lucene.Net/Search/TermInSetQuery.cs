@@ -1,6 +1,6 @@
 using Lucene.Index;
 using static Lucene.Index.PrefixCodedTerms;
-using Lucene;
+using Lucene.Util;
 using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
@@ -45,7 +45,28 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         termDataHashCode = termData.GetHashCode();
     }
 
-    private TermInSetQuery(string field, PrefixCodedTerms termData) : base(field, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE)
+    /// <summary>
+    /// Creates a new {@link IndexOrDocValuesQuery} combining two {@link TermInSetQuery} with the same
+    /// terms allowing to pack them only once that's faster. Doc Values query always uses {@link
+    /// MultiTermQuery#DOC_VALUES_REWRITE}.
+    /// </summary>
+    /// <param name = "field">field name for indexed and doc values queries.</param>
+    /// <param name = "indexRewriteMethod">rewrite method used for indexed query.</param>
+    /// <param name = "terms">collection of {@link BytesRef}. Note: passing {@link SortedSet} with default
+    ///     comparator let to bypass terms sorting.</param>
+    public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(Lucene.Search.MultiTermQuery.RewriteMethod indexRewriteMethod, string field, Collection<BytesRef> terms)
+    {
+        PrefixCodedTerms packed = PackTerms(field, terms);
+        Query indexQuery = new TermInSetQuery(indexRewriteMethod, field, packed);
+        Query dvQuery = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, packed);
+        return new IndexOrDocValuesQuery(indexQuery, dvQuery);
+    }
+
+    private TermInSetQuery(string field, PrefixCodedTerms termData) : this(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, field, termData)
+    {
+    }
+
+    private TermInSetQuery(Lucene.Search.MultiTermQuery.RewriteMethod rewrite, string field, PrefixCodedTerms termData) : base(field, rewrite)
     {
         this.field = field;
         this.termData = termData;
@@ -54,7 +75,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     private static PrefixCodedTerms PackTerms(string field, Collection<BytesRef> terms)
     {
-        BytesRef[] sortedTerms = terms.ToArray(new BytesRef[0]);
+        BytesRef[] sortedTerms = terms.ToArray<BytesRef[]>();
         // already sorted if we are a SortedSet with natural order
         bool sorted = terms is SortedSet && ((SortedSet<BytesRef>)(terms)).Comparator() == null;
         if (sorted == false)
@@ -85,7 +106,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     private sealed class AnonymousStringSorter : StringSorter
     {
-        protected void Get(BytesRefBuilder builder, BytesRef result, int i)
+        protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
             BytesRef term = sortedTerms[i];
             result.length = term.length;
@@ -100,9 +121,9 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             sortedTerms[j] = b;
         }
 
-        private readonly object arg1;
+        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp;
         private readonly BytesRef[] sortedTerms;
-        public AnonymousStringSorter(object arg1, BytesRef[] sortedTerms) : base(arg1)
+        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp, BytesRef[] sortedTerms) : base(cmp)
         {
             this.sortedTerms = sortedTerms;
         }
@@ -152,7 +173,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         }
         catch (System.IO.IOException e)
         {
-            // Shouldn't happen since termData.iterator() provides an interator implementation that
+            // Shouldn't happen since termData.iterator() provides an iterator implementation that
             // never throws:
             throw new System.IO.IOException(e);
         }
@@ -207,7 +228,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         return Collections.EmptyList();
     }
 
-    protected virtual override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         return new SetEnum(terms.GetEnumerator());
     }
@@ -264,11 +285,6 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             }
 
             return seekTerm;
-        }
-
-        public override Lucene.Index.FilteredTermsEnum.AcceptStatus Accept(Lucene.Util.BytesRef term)
-        {
-            throw new NotImplementedException();
         }
 
         private readonly TermInSetQuery pclass;

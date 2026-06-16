@@ -41,9 +41,8 @@ public abstract class FieldCacheSource : ValueSource
 
     public override bool Equals(object o)
     {
-        if (!(o is FieldCacheSource))
+        if (!(o is FieldCacheSource other))
             return false;
-        FieldCacheSource other = (FieldCacheSource)(o);
         return this.field.Equals(other.field);
     }
 

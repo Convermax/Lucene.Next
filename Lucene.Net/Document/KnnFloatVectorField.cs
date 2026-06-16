@@ -43,6 +43,11 @@ public class KnnFloatVectorField : Lucene.Document.Field
             throw new ArgumentException("similarity function must not be null");
         }
 
+        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(v) == true)
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity function");
+        }
+
         FieldType type = new FieldType();
         type.SetVectorAttributes(dimension, VectorEncoding.FLOAT32, similarityFunction);
         type.Freeze();
@@ -127,6 +132,11 @@ public class KnnFloatVectorField : Lucene.Document.Field
             throw new ArgumentException("The number of vector dimensions does not match the field type");
         }
 
+        if (fieldType.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(vector) == true)
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity configured in field type");
+        }
+
         fieldsData = VectorUtil.CheckFinite(vector);
     }
 
@@ -154,6 +164,11 @@ public class KnnFloatVectorField : Lucene.Document.Field
             throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
         }
 
-        fieldsData = value;
+        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(value))
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity function");
+        }
+
+        fieldsData = VectorUtil.CheckFinite(value);
     }
 }

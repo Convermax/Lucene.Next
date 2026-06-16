@@ -186,63 +186,18 @@ public class CharsRefBuilder : IAppendable
         return new CharsRef(ArrayUtil.CopyOfSubArray(@ref.chars, 0, @ref.length), 0, @ref.length);
     }
 
-    public override string ToString()
+    public virtual string ToString()
     {
         return Get().ToString();
     }
 
-    public override bool Equals(object obj)
+    public virtual bool Equals(object obj)
     {
         throw new NotSupportedException();
     }
 
-    public override int GetHashCode()
+    public virtual int GetHashCode()
     {
         throw new NotSupportedException();
-    }
-
-    public J2N.Text.IAppendable Append(string? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(char[]? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
-    {
-        return Append(value);
-    }
-
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char[]? value, int startIndex, int count)
-    {
-        return Append(value, startIndex, count);
     }
 }

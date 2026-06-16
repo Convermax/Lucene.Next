@@ -97,9 +97,9 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
             return false;
         }
 
-        if (other is IntsRef)
+        if (other is IntsRef ir)
         {
-            return this.IntsEquals((IntsRef)(other));
+            return this.IntsEquals(ir);
         }
 
         return false;

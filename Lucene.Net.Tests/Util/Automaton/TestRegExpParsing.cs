@@ -30,7 +30,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals(".", re.ToString());
         AssertEquals("REGEXP_ANYCHAR\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeAnyChar();
         AssertSameLanguage(expected, actual);
     }
@@ -41,7 +41,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("@", re.ToString());
         AssertEquals("REGEXP_ANYSTRING\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeAnyString();
         AssertSameLanguage(expected, actual);
     }
@@ -49,10 +49,10 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestChar()
     {
         RegExp re = new RegExp("c");
-        AssertEquals("\\c", re.ToString());
+        AssertEquals("c", re.ToString());
         AssertEquals("REGEXP_CHAR char=c\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('c');
         AssertSameLanguage(expected, actual);
     }
@@ -60,22 +60,54 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestCaseInsensitiveChar()
     {
         RegExp re = new RegExp("c", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
-        AssertEquals("\\c", re.ToString());
+        AssertEquals("c", re.ToString());
         AssertEquals("REGEXP_CHAR char=c\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(Automata.MakeChar('c'), Automata.MakeChar('C'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeCharSet(new int[] { 'c', 'C' });
         AssertSameLanguage(expected, actual);
+    }
+
+    // individual characters (only) inside a class are treated as case insensitive.
+    public virtual void TestCaseInsensitiveClassChar()
+    {
+        RegExp re = new RegExp("[c]", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0043 U+0063] ends=[U+0043 U+0063]\n", re.ToStringTree());
+        AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
+    }
+
+    // ranges aren't treated as case-insensitive, unless special flag is provided
+    public virtual void TestCaseInsensitiveClassRangeDisabled()
+    {
+        RegExp re = new RegExp("[c-d]", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
+        AssertEquals("REGEXP_CHAR_RANGE from=c to=d\n", re.ToStringTree());
+        AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
+    }
+
+    // case insensitive range
+    public virtual void TestCaseInsensitiveClassRange()
+    {
+        RegExp re = new RegExp("[c-d]", RegExp.NONE, RegExp.CASE_INSENSITIVE_RANGE);
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0043 U+0063] ends=[U+0044 U+0064]\n", re.ToStringTree());
+        AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
+    }
+
+    // common enough that we need to ensure this one is efficient
+    public virtual void TestCaseInsensitiveClassRangeCompression()
+    {
+        RegExp re = new RegExp("[a-z]", RegExp.NONE, RegExp.CASE_INSENSITIVE_RANGE);
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0041 U+0061 U+017F U+212A] ends=[U+005A U+007A U+017F U+212A]\n", re.ToStringTree());
+        AutomatonTestUtil.AssertMinimalDFA(re.ToAutomaton());
     }
 
     public virtual void TestCaseInsensitiveCharUpper()
     {
         RegExp re = new RegExp("C", RegExp.NONE, RegExp.ASCII_CASE_INSENSITIVE);
-        AssertEquals("\\C", re.ToString());
+        AssertEquals("C", re.ToString());
         AssertEquals("REGEXP_CHAR char=C\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(Automata.MakeChar('c'), Automata.MakeChar('C'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeCharSet(new int[] { 'c', 'C' });
         AssertSameLanguage(expected, actual);
     }
 
@@ -85,7 +117,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("\\4", re.ToString());
         AssertEquals("REGEXP_CHAR char=4\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('4');
         AssertSameLanguage(expected, actual);
     }
@@ -96,8 +128,30 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("\\Ж", re.ToString());
         AssertEquals("REGEXP_CHAR char=Ж\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('Ж');
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeCharSet(new int[] { 'Ж', 'ж' });
+        AssertSameLanguage(expected, actual);
+    }
+
+    public virtual void TestCaseInsensitiveCharUnicode()
+    {
+        RegExp re = new RegExp("Ж", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        AssertEquals("\\Ж", re.ToString());
+        AssertEquals("REGEXP_CHAR char=Ж\n", re.ToStringTree());
+        Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeCharSet(new int[] { 'Ж', 'ж' });
+        AssertSameLanguage(expected, actual);
+    }
+
+    public virtual void TestCaseInsensitiveCharUnicodeSigma()
+    {
+        RegExp re = new RegExp("σ", RegExp.NONE, RegExp.CASE_INSENSITIVE);
+        AssertEquals("\\σ", re.ToString());
+        AssertEquals("REGEXP_CHAR char=σ\n", re.ToStringTree());
+        Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeCharSet(new int[] { 'Σ', 'σ', 'ς' });
         AssertSameLanguage(expected, actual);
     }
 
@@ -105,21 +159,29 @@ public class TestRegExpParsing : LuceneTestCase
     {
         RegExp re = new RegExp("[^c]");
         // TODO: would be nice to emit negated class rather than this
-        AssertEquals("(.&~(\\c))", re.ToString());
+        AssertEquals("(.&~(c))", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_INTERSECTION", "  REGEXP_ANYCHAR", "  REGEXP_COMPLEMENT", "    REGEXP_CHAR char=c\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(Automata.MakeCharRange(0, 'b'), Automata.MakeCharRange('d', int.MaxValue));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Operations.Union(List.Of(Automata.MakeCharRange(0, 'b'), Automata.MakeCharRange('d', int.MaxValue)));
         AssertSameLanguage(expected, actual);
+    }
+
+    public virtual void TestNegatedClass()
+    {
+        RegExp re = new RegExp("[^c-da]");
+        AssertEquals(String.Join("\n", "REGEXP_INTERSECTION", "  REGEXP_ANYCHAR", "  REGEXP_COMPLEMENT", "    REGEXP_CHAR_CLASS starts=[U+0063 U+0061] ends=[U+0064 U+0061]\n"), re.ToStringTree());
+        Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
+        AutomatonTestUtil.AssertMinimalDFA(actual);
     }
 
     public virtual void TestCharRange()
     {
         RegExp re = new RegExp("[b-d]");
-        AssertEquals("[\\b-\\d]", re.ToString());
+        AssertEquals("[b-d]", re.ToString());
         AssertEquals("REGEXP_CHAR_RANGE from=b to=d\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeCharRange('b', 'd');
         AssertSameLanguage(expected, actual);
     }
@@ -128,11 +190,11 @@ public class TestRegExpParsing : LuceneTestCase
     {
         RegExp re = new RegExp("[^b-d]");
         // TODO: would be nice to emit negated class rather than this
-        AssertEquals("(.&~([\\b-\\d]))", re.ToString());
+        AssertEquals("(.&~([b-d]))", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_INTERSECTION", "  REGEXP_ANYCHAR", "  REGEXP_COMPLEMENT", "    REGEXP_CHAR_RANGE from=b to=d\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(Automata.MakeCharRange(0, 'a'), Automata.MakeCharRange('e', int.MaxValue));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Operations.Union(List.Of(Automata.MakeCharRange(0, 'a'), Automata.MakeCharRange('e', int.MaxValue)));
         AssertSameLanguage(expected, actual);
     }
 
@@ -147,10 +209,10 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestCharClassDigit()
     {
         RegExp re = new RegExp("[\\d]");
-        AssertEquals("\\d", re.ToString());
-        AssertEquals("REGEXP_PRE_CLASS class=\\d\n", re.ToStringTree());
+        AssertEquals("[\\0-\\9]", re.ToString());
+        AssertEquals("REGEXP_CHAR_RANGE from=0 to=9\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeCharRange('0', '9');
         AssertSameLanguage(expected, actual);
     }
@@ -158,70 +220,69 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestCharClassNonDigit()
     {
         RegExp re = new RegExp("[\\D]");
-        AssertEquals("\\D", re.ToString());
-        AssertEquals("REGEXP_PRE_CLASS class=\\D\n", re.ToStringTree());
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0000 U+003A] ends=[U+002F U+10FFFF]\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Operations.Minus(Automata.MakeAnyChar(), Automata.MakeCharRange('0', '9'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = AutomatonTestUtil.Minus(Automata.MakeAnyChar(), Automata.MakeCharRange('0', '9'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertSameLanguage(expected, actual);
     }
 
     public virtual void TestCharClassWhitespace()
     {
         RegExp re = new RegExp("[\\s]");
-        AssertEquals("\\s", re.ToString());
-        AssertEquals("REGEXP_PRE_CLASS class=\\s\n", re.ToStringTree());
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0009 U+000D U+0020] ends=[U+000A U+000D U+0020]\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Automata.MakeChar(' ');
-        expected = Operations.Union(expected, Automata.MakeChar('\n'));
-        expected = Operations.Union(expected, Automata.MakeChar('\r'));
-        expected = Operations.Union(expected, Automata.MakeChar('\t'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Operations.Union(List.Of(Automata.MakeChar(' '), Automata.MakeChar('\n'), Automata.MakeChar('\r'), Automata.MakeChar('\t')));
         AssertSameLanguage(expected, actual);
     }
 
     public virtual void TestCharClassNonWhitespace()
     {
         RegExp re = new RegExp("[\\S]");
-        AssertEquals("\\S", re.ToString());
-        AssertEquals("REGEXP_PRE_CLASS class=\\S\n", re.ToStringTree());
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0000 U+000B U+000E U+0021] ends=[U+0008 U+000C U+001F U+10FFFF]\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeAnyChar();
-        expected = Operations.Minus(expected, Automata.MakeChar(' '), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = Operations.Minus(expected, Automata.MakeChar('\n'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = Operations.Minus(expected, Automata.MakeChar('\r'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = Operations.Minus(expected, Automata.MakeChar('\t'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar(' '), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\n'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\r'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('\t'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertSameLanguage(expected, actual);
     }
 
     public virtual void TestCharClassWord()
     {
         RegExp re = new RegExp("[\\w]");
-        AssertEquals("\\w", re.ToString());
-        AssertEquals("REGEXP_PRE_CLASS class=\\w\n", re.ToStringTree());
+        AssertEquals("[\\0-\\9\\A-\\Z\\_\\a-\\z]", re.ToString());
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0030 U+0041 U+005F U+0061] ends=[U+0039 U+005A U+005F U+007A]\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Automata.MakeCharRange('a', 'z');
-        expected = Operations.Union(expected, Automata.MakeCharRange('A', 'Z'));
-        expected = Operations.Union(expected, Automata.MakeCharRange('0', '9'));
-        expected = Operations.Union(expected, Automata.MakeChar('_'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Operations.Union(List.Of(Automata.MakeCharRange('a', 'z'), Automata.MakeCharRange('A', 'Z'), Automata.MakeCharRange('0', '9'), Automata.MakeChar('_')));
         AssertSameLanguage(expected, actual);
     }
 
     public virtual void TestCharClassNonWord()
     {
         RegExp re = new RegExp("[\\W]");
-        AssertEquals("\\W", re.ToString());
-        AssertEquals("REGEXP_PRE_CLASS class=\\W\n", re.ToStringTree());
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0000 U+003A U+005B U+0060 U+007B] ends=[U+002F U+0040 U+005E U+0060 U+10FFFF]\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeAnyChar();
-        expected = Operations.Minus(expected, Automata.MakeCharRange('a', 'z'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = Operations.Minus(expected, Automata.MakeCharRange('A', 'Z'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = Operations.Minus(expected, Automata.MakeCharRange('0', '9'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        expected = Operations.Minus(expected, Automata.MakeChar('_'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('a', 'z'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('A', 'Z'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeCharRange('0', '9'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        expected = AutomatonTestUtil.Minus(expected, Automata.MakeChar('_'), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertSameLanguage(expected, actual);
+    }
+
+    // char class with a couple of ranges, predefined,and individual chars
+    public virtual void TestJumboCharClass()
+    {
+        RegExp re = new RegExp("[0-5a\\sbc-d]");
+        AssertEquals("REGEXP_CHAR_CLASS starts=[U+0030 U+0061 U+0009 U+000D U+0020 U+0062 U+0063] ends=[U+0035 U+0061 U+000A U+000D U+0020 U+0062 U+0064]\n", re.ToStringTree());
+        Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
+        AutomatonTestUtil.AssertMinimalDFA(actual);
     }
 
     public virtual void TestTruncatedCharClass()
@@ -240,25 +301,35 @@ public class TestRegExpParsing : LuceneTestCase
         }));
     }
 
-    public virtual void TestExcapedNotCharClass()
+    public virtual void TestEscapedNotCharClass()
     {
         RegExp re = new RegExp("[\\?]");
         AssertEquals("\\?", re.ToString());
         AssertEquals("REGEXP_CHAR char=?\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('?');
         AssertSameLanguage(expected, actual);
     }
 
-    public virtual void TestExcapedSlashNotCharClass()
+    public virtual void TestEscapedSlashNotCharClass()
     {
         RegExp re = new RegExp("[\\\\]");
         AssertEquals("\\\\", re.ToString());
         AssertEquals("REGEXP_CHAR char=\\\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('\\');
+        AssertSameLanguage(expected, actual);
+    }
+
+    public virtual void TestEscapedDashCharClass()
+    {
+        RegExp re = new RegExp("[\\-]");
+        AssertEquals("REGEXP_CHAR char=-\n", re.ToStringTree());
+        Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('-');
         AssertSameLanguage(expected, actual);
     }
 
@@ -268,9 +339,27 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("#", re.ToString());
         AssertEquals("REGEXP_EMPTY\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeEmpty();
         AssertSameLanguage(expected, actual);
+    }
+
+    public virtual void TestEmptyClass()
+    {
+        Exception expected = ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new RegExp("[]");
+        }));
+        AssertEquals("expected ']' at position 2", expected.GetMessage());
+    }
+
+    public virtual void TestEscapedInvalidClass()
+    {
+        Exception expected = ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new RegExp("[\\]");
+        }));
+        AssertEquals("expected ']' at position 3", expected.GetMessage());
     }
 
     public virtual void TestInterval()
@@ -279,6 +368,8 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("<5-40>", re.ToString());
         AssertEquals("REGEXP_INTERVAL<5-40>\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
+        // TODO: numeric intervals are NFAs
+        AutomatonTestUtil.AssertCleanNFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeDecimalInterval(5, 40, 0);
         AssertSameLanguage(expected, actual);
     }
@@ -289,6 +380,8 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("<5-40>", re.ToString());
         AssertEquals("REGEXP_INTERVAL<5-40>\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
+        // TODO: numeric intervals are NFAs
+        AutomatonTestUtil.AssertCleanNFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeDecimalInterval(5, 40, 0);
         AssertSameLanguage(expected, actual);
     }
@@ -320,10 +413,10 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestOptional()
     {
         RegExp re = new RegExp("a?");
-        AssertEquals("(\\a)?", re.ToString());
+        AssertEquals("(a)?", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_OPTIONAL", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Operations.Optional(Automata.MakeChar('a'));
         AssertSameLanguage(expected, actual);
     }
@@ -331,10 +424,10 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestRepeat0()
     {
         RegExp re = new RegExp("a*");
-        AssertEquals("(\\a)*", re.ToString());
+        AssertEquals("(a)*", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_REPEAT", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Operations.Repeat(Automata.MakeChar('a'));
         AssertSameLanguage(expected, actual);
     }
@@ -342,10 +435,12 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestRepeat1()
     {
         RegExp re = new RegExp("a+");
-        AssertEquals("(\\a){1,}", re.ToString());
+        AssertEquals("(a){1,}", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_REPEAT_MIN min=1", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        // not minimal, but close: minimal + 1
+        AssertEquals(3, actual.GetNumStates());
+        AutomatonTestUtil.AssertCleanDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Operations.Repeat(Automata.MakeChar('a'), 1);
         AssertSameLanguage(expected, actual);
     }
@@ -353,10 +448,10 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestRepeatN()
     {
         RegExp re = new RegExp("a{5}");
-        AssertEquals("(\\a){5,5}", re.ToString());
+        AssertEquals("(a){5,5}", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_REPEAT_MINMAX min=5 max=5", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Operations.Repeat(Automata.MakeChar('a'), 5, 5);
         AssertSameLanguage(expected, actual);
     }
@@ -364,10 +459,12 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestRepeatNPlus()
     {
         RegExp re = new RegExp("a{5,}");
-        AssertEquals("(\\a){5,}", re.ToString());
+        AssertEquals("(a){5,}", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_REPEAT_MIN min=5", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        // not minimal, but close: minimal + 1
+        AssertEquals(7, actual.GetNumStates());
+        AutomatonTestUtil.AssertCleanDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Operations.Repeat(Automata.MakeChar('a'), 5);
         AssertSameLanguage(expected, actual);
     }
@@ -375,10 +472,10 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestRepeatMN()
     {
         RegExp re = new RegExp("a{5,8}");
-        AssertEquals("(\\a){5,8}", re.ToString());
+        AssertEquals("(a){5,8}", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_REPEAT_MINMAX min=5 max=8", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Operations.Repeat(Automata.MakeChar('a'), 5, 8);
         AssertSameLanguage(expected, actual);
     }
@@ -405,7 +502,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("\"boo\"", re.ToString());
         AssertEquals("REGEXP_STRING string=boo\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeString("boo");
         AssertSameLanguage(expected, actual);
     }
@@ -416,11 +513,10 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("\"boo\"", re.ToString());
         AssertEquals("REGEXP_STRING string=boo\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton c1 = Operations.Union(Automata.MakeChar('b'), Automata.MakeChar('B'));
-        Lucene.Util.Automaton.Automaton c2 = Operations.Union(Automata.MakeChar('o'), Automata.MakeChar('O'));
-        Lucene.Util.Automaton.Automaton expected = Operations.Concatenate(c1, c2);
-        expected = Operations.Concatenate(expected, c2);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton c1 = Operations.Union(List.Of(Automata.MakeChar('b'), Automata.MakeChar('B')));
+        Lucene.Util.Automaton.Automaton c2 = Operations.Union(List.Of(Automata.MakeChar('o'), Automata.MakeChar('O')));
+        Lucene.Util.Automaton.Automaton expected = Operations.Concatenate(List.Of(c1, c2, c2));
         AssertSameLanguage(expected, actual);
     }
 
@@ -430,7 +526,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("\"boo\"", re.ToString());
         AssertEquals("REGEXP_STRING string=boo\n", re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeString("boo");
         AssertSameLanguage(expected, actual);
     }
@@ -446,21 +542,21 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestConcatenation()
     {
         RegExp re = new RegExp("[b-c][e-f]");
-        AssertEquals("[\\b-\\c][\\e-\\f]", re.ToString());
+        AssertEquals("[b-c][e-f]", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_CONCATENATION", "  REGEXP_CHAR_RANGE from=b to=c", "  REGEXP_CHAR_RANGE from=e to=f\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Operations.Concatenate(Automata.MakeCharRange('b', 'c'), Automata.MakeCharRange('e', 'f'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Operations.Concatenate(List.Of(Automata.MakeCharRange('b', 'c'), Automata.MakeCharRange('e', 'f')));
         AssertSameLanguage(expected, actual);
     }
 
     public virtual void TestIntersection()
     {
         RegExp re = new RegExp("[b-f]&[e-f]");
-        AssertEquals("([\\b-\\f]&[\\e-\\f])", re.ToString());
+        AssertEquals("([b-f]&[e-f])", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_INTERSECTION", "  REGEXP_CHAR_RANGE from=b to=f", "  REGEXP_CHAR_RANGE from=e to=f\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Operations.Intersection(Automata.MakeCharRange('b', 'f'), Automata.MakeCharRange('e', 'f'));
         AssertSameLanguage(expected, actual);
     }
@@ -484,11 +580,11 @@ public class TestRegExpParsing : LuceneTestCase
     public virtual void TestUnion()
     {
         RegExp re = new RegExp("[b-c]|[e-f]");
-        AssertEquals("([\\b-\\c]|[\\e-\\f])", re.ToString());
+        AssertEquals("([b-c]|[e-f])", re.ToString());
         AssertEquals(String.Join("\n", "REGEXP_UNION", "  REGEXP_CHAR_RANGE from=b to=c", "  REGEXP_CHAR_RANGE from=e to=f\n"), re.ToStringTree());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton();
-        AssertTrue(actual.IsDeterministic());
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(Automata.MakeCharRange('b', 'c'), Automata.MakeCharRange('e', 'f'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Operations.Union(List.Of(Automata.MakeCharRange('b', 'c'), Automata.MakeCharRange('e', 'f')));
         AssertSameLanguage(expected, actual);
     }
 
@@ -516,7 +612,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
         AssertEquals(Set.Of("myletter"), re.GetIdentifiers());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton(myProvider);
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('z');
         AssertSameLanguage(expected, actual);
     }
@@ -536,7 +632,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
         AssertEquals(Set.Of("myletter"), re.GetIdentifiers());
         Lucene.Util.Automaton.Automaton actual = re.ToAutomaton(Map.Of("myletter", Automata.MakeChar('z')));
-        AssertTrue(actual.IsDeterministic());
+        AutomatonTestUtil.AssertMinimalDFA(actual);
         Lucene.Util.Automaton.Automaton expected = Automata.MakeChar('z');
         AssertSameLanguage(expected, actual);
     }

@@ -127,7 +127,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
     /// </summary>
     private static IList<int> RunsWorstCase(int length, int minRun)
     {
-        IList<int> runs = new LinkedList();
+        IList<int> runs = new List();
         int runningTotal = 0, Y = minRun + 4, X = minRun;
         while ((long)(runningTotal) + Y + X <= length)
         {

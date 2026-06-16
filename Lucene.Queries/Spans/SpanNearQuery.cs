@@ -31,7 +31,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     {
         private readonly bool ordered;
         private readonly string field;
-        private readonly IList<SpanQuery> clauses = new LinkedList();
+        private readonly Collection<SpanQuery> clauses = new List();
         private int slop;
         /// <summary>
         /// Construct a new builder
@@ -49,7 +49,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// </summary>
         public virtual Lucene.Search.BooleanQuery.Builder AddClause(SpanQuery clause)
         {
-            if (Objects.Equals(clause.GetField(), field) == false)
+            if (!Objects.Equals(clause.GetField(), field))
                 throw new ArgumentException("Cannot add clause " + clause + " to SpanNearQuery for field " + field);
             this.clauses.Add(clause);
             return this;
@@ -80,7 +80,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// </summary>
         public virtual SpanNearQuery Build()
         {
-            return new SpanNearQuery(clauses.ToArray(new SpanQuery[clauses.Count]), slop, ordered);
+            return new SpanNearQuery(clauses.ToArray<SpanQuery[]>(), slop, ordered);
         }
     }
 
@@ -142,7 +142,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     /// </summary>
     public virtual SpanQuery[] GetClauses()
     {
-        return clauses.ToArray(new SpanQuery[clauses.Count]);
+        return clauses.ToArray<SpanQuery[]>();
     }
 
     /// <summary>
@@ -267,8 +267,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
                 return null;
             }
 
-            LeafSimScorer docScorer = GetSimScorer(context);
-            var scorer = new SpanScorer(spans, docScorer);
+            var scorer = new SpanScorer(spans, GetSimScorer(), context.Reader().GetNormValues(field));
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -392,7 +391,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
         public override bool Equals(object other)
         {
-            return SameClassAs(other) && EqualsTo(this.pclass.GetType().Cast(other));
+            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
         }
 
         private bool EqualsTo(SpanGapQuery other)
@@ -406,8 +405,6 @@ public class SpanNearQuery : SpanQuery, ICloneable
             result -= 7 * width;
             return result * 15 - field.GetHashCode();
         }
-
-        private readonly SpanNearQuery pclass;
     }
 
     internal class GapSpans : Spans

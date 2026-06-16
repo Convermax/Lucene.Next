@@ -43,9 +43,8 @@ public class IndriAndScorer : IndriDisjunctionScorer
         double boostSum = 0.0;
         foreach (Scorer scorer in subScorers)
         {
-            if (scorer is IndriScorer)
+            if (scorer is IndriScorer indriScorer)
             {
-                IndriScorer indriScorer = (IndriScorer)(scorer);
                 int scorerDocId = indriScorer.DocID();
                 // If the query exists in the document, score the document
                 // Otherwise, compute a smoothing score, which acts like an idf

@@ -73,7 +73,7 @@ public class TestSimilarityProvider : LuceneTestCase
         {
             AssertEquals(i, fooNorms.NextDoc());
             AssertEquals(i, barNorms.NextDoc());
-            AssertFalse(fooNorms.LongValue() == barNorms.LongValue());
+            AssertNotEquals(fooNorms.LongValue(), barNorms.LongValue());
         }
 
         // sanity check of searching
@@ -108,7 +108,7 @@ public class TestSimilarityProvider : LuceneTestCase
             return 1;
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
         }
@@ -129,7 +129,7 @@ public class TestSimilarityProvider : LuceneTestCase
             return 10;
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1();
         }

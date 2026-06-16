@@ -34,7 +34,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         return instance.ToArrayCopy();
     }
 
-    [Test]
     public void TestReuse()
     {
         AtomicInt32 allocations = new AtomicInt32(0);
@@ -57,7 +56,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         AssertArrayEquals(data, o.ToArrayCopy());
     }
 
-    [Test]
     public void TestConstructorWithExpectedSize()
     {
         {
@@ -117,7 +115,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }));
     }
 
-    [Test]
     public void TestSanity()
     {
         ByteBuffersDataOutput o = NewInstance();
@@ -133,7 +130,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         AssertArrayEquals(new byte[] { 1, 2, 3, 4 }, o.ToArrayCopy());
     }
 
-    [Test]
     public void TestWriteByteBuffer()
     {
         ByteBuffersDataOutput o = new ByteBuffersDataOutput();
@@ -149,7 +145,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
-    [Test]
     public void TestLargeArrayAdd()
     {
         ByteBuffersDataOutput o = new ByteBuffersDataOutput();
@@ -172,7 +167,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
-    [Test]
     public void TestCopyBytesOnHeap()
     {
         byte[] bytes = new byte[1024 * 8 + 10];
@@ -185,7 +179,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
 
-    [Test]
     public void TestCopyBytesOnDirectByteBuffer()
     {
         byte[] bytes = new byte[1024 * 8 + 10];
@@ -198,7 +191,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
     }
 
-    [Test]
     public void TestToBufferListReturnsReadOnlyBuffers()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
@@ -209,11 +201,10 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
     }
 
-    [Test]
-    public void TestToWriteableBufferListReturnsOriginalBuffers()
+    public void TestToWritableBufferListReturnsOriginalBuffers()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
-        foreach (ByteBuffer bb in dst.ToWriteableBufferList())
+        foreach (ByteBuffer bb in dst.ToWritableBufferList())
         {
             AssertTrue(!bb.IsReadOnly());
             // even the empty buffer should have a backing array.
@@ -221,7 +212,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
 
         dst.WriteBytes(new byte[100]);
-        foreach (ByteBuffer bb in dst.ToWriteableBufferList())
+        foreach (ByteBuffer bb in dst.ToWritableBufferList())
         {
             AssertTrue(!bb.IsReadOnly());
             // heap-based by default, so array should be there.
@@ -229,7 +220,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
     }
 
-    [Test]
     public void TestRamBytesUsed()
     {
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();

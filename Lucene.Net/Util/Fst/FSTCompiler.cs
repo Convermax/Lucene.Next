@@ -49,8 +49,8 @@ public class FSTCompiler<T>
     // a FSTReader used when a non-FSTReader DataOutput is configured.
     // it will throw exceptions if attempt to call getReverseBytesReader() or writeTo(DataOutput)
     private static readonly FSTReader NULL_FST_READER = new NullFSTReader();
-    private readonly NodeHash<T> dedupHash;
-    // a temporary FST used during building for NodeHash cache
+    private readonly FSTSuffixNodeCache<T> suffixDedupCache;
+    // a temporary FST used during building for FSTSuffixNodeCache cache
     internal readonly FST<T> fst;
     private readonly T NO_OUTPUT;
     private readonly IntsRefBuilder lastInput = new IntsRefBuilder();
@@ -112,11 +112,11 @@ public class FSTCompiler<T>
         }
         else if (suffixRAMLimitMB > 0)
         {
-            dedupHash = new NodeHash(this, suffixRAMLimitMB);
+            suffixDedupCache = new FSTSuffixNodeCache(this, suffixRAMLimitMB);
         }
         else
         {
-            dedupHash = null;
+            suffixDedupCache = null;
         }
 
         NO_OUTPUT = outputs.GetNoOutput();
@@ -159,9 +159,9 @@ public class FSTCompiler<T>
     /// <exception cref = "IllegalStateException">if the DataOutput does not implement FSTReader</exception>
     public virtual FSTReader GetFSTReader()
     {
-        if (dataOutput is FSTReader)
+        if (dataOutput is FSTReader fstReader)
         {
-            return (FSTReader)(dataOutput);
+            return fstReader;
         }
 
         throw new InvalidOperationException("The DataOutput must implement FSTReader, but got " + dataOutput);
@@ -320,7 +320,7 @@ public class FSTCompiler<T>
     {
         long node;
         long bytesPosStart = numBytesWritten;
-        if (dedupHash != null)
+        if (suffixDedupCache != null)
         {
             if (nodeIn.numArcs == 0)
             {
@@ -329,7 +329,7 @@ public class FSTCompiler<T>
             }
             else
             {
-                node = dedupHash.Add(nodeIn);
+                node = suffixDedupCache.Add(nodeIn);
             }
         }
         else
@@ -759,14 +759,15 @@ public class FSTCompiler<T>
             UnCompiledNode<T> node = frontier[idx];
             int prevIdx = idx - 1;
             UnCompiledNode<T> parent = frontier[prevIdx];
+            // We need use this variable rather than node.output to call replaceLast later, because
+            // compileNode(node) will clear node's state.
             T nextFinalOutput = node.output;
-            // We "fake" the node as being final if it has no
-            // outgoing arcs; in theory we could leave it
-            // as non-final (the FST can represent this), but
-            // FSTEnum, Util, etc., have trouble w/ non-final
-            // dead-end states:
-            // TODO: is node.numArcs == 0 always false?  we no longer prune any nodes from FST:
-            bool isFinal = node.isFinal || node.numArcs == 0;
+            // If this node has no outgoing arcs, it should be final.
+            if (!(node.numArcs != 0 || node.isFinal))
+                Debug.Fail("node.numArcs!=0||node.isFinal");
+            // We need use this variable rather than node.isFinal to call replaceLast later, because
+            // compileNode(node) will clear node's state.
+            bool isFinal = node.isFinal;
             // this node makes it and we now compile it.  first,
             // compile any targets that were previously
             // undecided:
@@ -808,16 +809,14 @@ public class FSTCompiler<T>
         }
 
         // compare shared prefix length
-        int pos1 = 0;
-        int pos2 = input.offset;
-        int pos1Stop = Math.Min(lastInput.Length(), input.length);
-        while (pos1 < pos1Stop && lastInput.IntAt(pos1) == input.ints[pos2])
+        int pos = 0;
+        if (lastInput.Length() > 0)
         {
-            pos1++;
-            pos2++;
+            int mismatch = DummyArrays.Mismatch(lastInput.Ints(), 0, lastInput.Length(), input.ints, input.offset, input.length);
+            pos += mismatch == -1 ? lastInput.Length() : mismatch;
         }
 
-        int prefixLenPlus1 = pos1 + 1;
+        int prefixLenPlus1 = pos + 1;
         if (frontier.Length < input.length + 1)
         {
             UnCompiledNode<T>[] next = ArrayUtil.Grow(frontier, input.length + 1);
@@ -922,9 +921,9 @@ public class FSTCompiler<T>
         fst.metadata.startNode = newStartNode;
         fst.metadata.numBytes = numBytesWritten;
         // freeze the dataOutput if applicable
-        if (dataOutput is ReadWriteDataOutput)
+        if (dataOutput is ReadWriteDataOutput rwdo)
         {
-            ((ReadWriteDataOutput)(dataOutput)).Freeze();
+            rwdo.Freeze();
         }
     }
 
@@ -942,20 +941,20 @@ public class FSTCompiler<T>
     /// <p>- If a FSTReader DataOutput was used, such as the one returned by {@link
     /// #getOnHeapReaderWriter(int)}
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     ///     fstMetadata = fstCompiler.compile();
     ///     fst = FST.fromFSTReader(fstMetadata, fstCompiler.getFSTReader());
-    /// </pre>
+    /// </code></pre>
     /// 
     /// <p>- If a non-FSTReader DataOutput was used, such as {@link
     /// org.apache.lucene.store.IndexOutput}, you need to first create the corresponding {@link
     /// org.apache.lucene.store.DataInput}, such as {@link org.apache.lucene.store.IndexInput} then
     /// pass it to the FST construct
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     ///     fstMetadata = fstCompiler.compile();
     ///     fst = new FST&lt; &gt;(fstMetadata, dataInput, new OffHeapFSTStore());
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     public virtual FST.FSTMetadata<T> Compile()
     {
@@ -1003,9 +1002,9 @@ public class FSTCompiler<T>
     public virtual long FstRamBytesUsed()
     {
         long ramBytesUsed = scratchBytes.RamBytesUsed();
-        if (dataOutput is Accountable)
+        if (dataOutput is Accountable accountable)
         {
-            ramBytesUsed += ((Accountable)(dataOutput)).RamBytesUsed();
+            ramBytesUsed += accountable.RamBytesUsed();
         }
 
         return ramBytesUsed;

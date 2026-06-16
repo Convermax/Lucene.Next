@@ -30,7 +30,6 @@ namespace Lucene.Search;
 public class TestFuzzyTermOnShortTerms : LuceneTestCase
 {
     private static readonly string FIELD = "field";
-    [Test]
     public virtual void Test()
     {
         // proves rule that edit distance between the two terms

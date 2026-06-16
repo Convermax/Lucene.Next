@@ -235,7 +235,6 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         termSuffixes = ByteBuffersDataOutput.NewResettableInstance();
         payloadBytes = ByteBuffersDataOutput.NewResettableInstance();
         lastTerm = new BytesRef(ArrayUtil.Oversize(30, 1));
-        bool success = false;
         try
         {
             metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_META_EXTENSION), context);
@@ -254,14 +253,11 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             startOffsetsBuf = new int[1024];
             lengthsBuf = new int[1024];
             payloadLengthsBuf = new int[1024];
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(metaStream, vectorsStream, indexWriter, indexWriter);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, metaStream, vectorsStream, indexWriter, indexWriter);
+            throw t;
         }
     }
 
@@ -885,7 +881,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         {
             v = bool.Parse(System.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
-        catch (SecurityException ignored)
+        catch (SecurityException _)
         {
         }
 
@@ -1066,9 +1062,8 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
 
     private bool CanPerformBulkMerge(MergeState mergeState, MatchingReaders matchingReaders, int readerIndex)
     {
-        if (mergeState.termVectorsReaders[readerIndex] is Lucene90CompressingTermVectorsReader)
+        if (mergeState.termVectorsReaders[readerIndex] is Lucene90CompressingTermVectorsReader reader)
         {
-            Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)(mergeState.termVectorsReaders[readerIndex]);
             return BULK_MERGE_ENABLED && matchingReaders.matchingReaders[readerIndex] && reader.GetCompressionMode() == compressionMode && reader.GetChunkSize() == chunkSize && reader.GetVersion() == VERSION_CURRENT && reader.GetPackedIntsVersion() == PackedInts.VERSION_CURRENT && mergeState.liveDocs[readerIndex] == null && !TooDirty(reader);
         }
 

@@ -43,7 +43,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
             {
                 Thread.Sleep(10000);
             }
-            catch (InterruptedException ignored)
+            catch (InterruptedException _)
             {
             }
         }
@@ -114,7 +114,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
             {
                 Thread.Sleep(1000);
             }
-            catch (InterruptedException ignored)
+            catch (InterruptedException _)
             {
             }
         }

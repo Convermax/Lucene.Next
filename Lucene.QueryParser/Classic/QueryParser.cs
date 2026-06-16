@@ -1,8 +1,8 @@
 using Lucene.Analysis;
 using Lucene.Document;
-using Lucene.Search;
-using Lucene.Queryparser.Charstream;
 using Lucene.Internal.Hppc;
+using Lucene.Queryparser.Charstream;
+using Lucene.Search;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,8 +28,8 @@ namespace Lucene.Queryparser.Classic;
 public class QueryParser : QueryParserBase, QueryParserConstants
 {
     /// <summary>
-    /// The default operator for parsing queries.
-    /// Use {@link QueryParserBase#setDefaultOperator} to change it.
+    /// The default operator for parsing queries. Use {@link QueryParserBase#setDefaultOperator} to
+    /// change it.
     /// </summary>
     public enum Operator
     {
@@ -52,16 +52,14 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     }
 
     /// <summary>
-    /// Set to true if phrase queries will be automatically generated
-    /// when the analyzer returns more than one term from whitespace
-    /// delimited text.
-    /// NOTE: this behavior may not be suitable for all languages.
-    /// <p>
-    /// Set to false if phrase queries should only be generated when
-    /// surrounded by double quotes.
-    /// <p>
-    /// The combination splitOnWhitespace=false and autoGeneratePhraseQueries=true
-    /// is disallowed.  See <a href="https://issues.apache.org/jira/browse/LUCENE-7533">LUCENE-7533</a>.
+    /// Set to true if phrase queries will be automatically generated when the analyzer returns more
+    /// than one term from whitespace delimited text. NOTE: this behavior may not be suitable for all
+    /// languages.
+    /// 
+    /// <p>Set to false if phrase queries should only be generated when surrounded by double quotes.
+    /// 
+    /// <p>The combination splitOnWhitespace=false and autoGeneratePhraseQueries=true is disallowed.
+    /// See <a href="https://issues.apache.org/jira/browse/LUCENE-7533">LUCENE-7533</a>.
     /// </summary>
     public override void SetAutoGeneratePhraseQueries(bool value)
     {
@@ -82,11 +80,11 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     }
 
     /// <summary>
-    /// Whether query text should be split on whitespace prior to analysis.
-    /// Default is <code>{@value #DEFAULT_SPLIT_ON_WHITESPACE}</code>.
-    /// <p>
-    /// The combination splitOnWhitespace=false and autoGeneratePhraseQueries=true
-    /// is disallowed.  See <a href="https://issues.apache.org/jira/browse/LUCENE-7533">LUCENE-7533</a>.
+    /// Whether query text should be split on whitespace prior to analysis. Default is <code>
+    /// {@value #DEFAULT_SPLIT_ON_WHITESPACE}</code>.
+    /// 
+    /// <p>The combination splitOnWhitespace=false and autoGeneratePhraseQueries=true is disallowed.
+    /// See <a href="https://issues.apache.org/jira/browse/LUCENE-7533">LUCENE-7533</a>.
     /// </summary>
     public virtual void SetSplitOnWhitespace(bool splitOnWhitespace)
     {

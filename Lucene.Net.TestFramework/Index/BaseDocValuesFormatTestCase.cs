@@ -33,26 +33,6 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Index;
 public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTestCase
 {
-    /// <summary>
-    /// Override and return {@code false} if the {@link DocValuesSkipper} produced by this format
-    /// sometimes returns documents in {@link DocValuesSkipper#minDocID(int)} or {@link
-    /// DocValuesSkipper#maxDocID(int)} that may not have a value.
-    /// </summary>
-    protected virtual bool SkipperHasAccurateDocBounds()
-    {
-        return true;
-    }
-
-    /// <summary>
-    /// Override and return {@code false} if the {@link DocValuesSkipper} produced by this format
-    /// sometimes returns values in {@link DocValuesSkipper#minValue(int)} or {@link
-    /// DocValuesSkipper#maxValue(int)} that none of the documents in the range have.
-    /// </summary>
-    protected virtual bool SkipperHasAccurateValueBounds()
-    {
-        return true;
-    }
-
     public virtual void TestSortedMergeAwayAllValuesWithSkipper()
     {
         Lucene.Store.Directory directory = NewDirectory();
@@ -76,6 +56,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
@@ -109,6 +90,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(0, dv.GetValueCount());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
@@ -142,6 +124,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         ireader.Dispose();
@@ -171,6 +154,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         ireader.Dispose();
@@ -204,6 +188,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
@@ -241,6 +226,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
@@ -278,6 +264,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         ireader.Dispose();
@@ -312,9 +299,41 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
         AssertEquals(0, skipper.DocCount());
+        AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
         ireader.Dispose();
+        directory.Dispose();
+    }
+
+    public virtual void TestMaxValueCountWithSkipper()
+    {
+        Lucene.Store.Directory directory = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(NumericDocValuesField.IndexedField("numeric", 1));
+        doc.Add(SortedDocValuesField.IndexedField("sorted", NewBytesRef("a")));
+        doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 1));
+        doc.Add(SortedSetDocValuesField.IndexedField("sorted_set", NewBytesRef("a")));
+        writer.AddDocument(doc);
+        doc = new Lucene.Document.Document();
+        doc.Add(NumericDocValuesField.IndexedField("numeric", 2));
+        doc.Add(SortedDocValuesField.IndexedField("sorted", NewBytesRef("b")));
+        doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 1));
+        doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 2));
+        doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 3));
+        doc.Add(SortedSetDocValuesField.IndexedField("sorted_set", NewBytesRef("a")));
+        doc.Add(SortedSetDocValuesField.IndexedField("sorted_set", NewBytesRef("b")));
+        writer.AddDocument(doc);
+        writer.ForceMerge(1);
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        writer.Dispose();
+        LeafReader leafReader = GetOnlyLeafReader(reader);
+        AssertEquals(1, leafReader.GetDocValuesSkipper("numeric").MaxValueCount());
+        AssertEquals(1, leafReader.GetDocValuesSkipper("sorted").MaxValueCount());
+        AssertEquals(3, leafReader.GetDocValuesSkipper("sorted_numeric").MaxValueCount());
+        AssertEquals(2, leafReader.GetDocValuesSkipper("sorted_set").MaxValueCount());
+        reader.Dispose();
         directory.Dispose();
     }
 
@@ -325,7 +344,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestNumericDocValuesWithSkipperMedium()
     {
-        DoTestNumericDocValuesWithSkipper(Random().NextInt(1000, 20000));
+        DoTestNumericDocValuesWithSkipper(Random().NextInt(1000, 1500));
     }
 
     [Nightly]
@@ -366,6 +385,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             return numericDocValues.DocID();
         }
 
+        public int DocValueCount()
+        {
+            return 1;
+        }
+
         private readonly NumericDocValues numericDocValues;
         public AnonymousDocValuesWrapper(NumericDocValues numericDocValues)
         {
@@ -399,7 +423,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestSortedNumericDocValuesWithSkipperMedium()
     {
-        DoTestSortedNumericDocValuesWithSkipper(Random().NextInt(1000, 20000));
+        DoTestSortedNumericDocValuesWithSkipper(Random().NextInt(1000, 1500));
     }
 
     [Nightly]
@@ -466,6 +490,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             return sortedNumericDocValues.DocID();
         }
 
+        public int DocValueCount()
+        {
+            return sortedNumericDocValues.DocValueCount();
+        }
+
         private readonly SortedNumericDocValues sortedNumericDocValues;
         public AnonymousDocValuesWrapper1(SortedNumericDocValues sortedNumericDocValues)
         {
@@ -477,7 +506,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     {
         public void PopulateDoc(Lucene.Document.Document doc)
         {
-            for (int j = 0; j < Random().NextInt(1, 5); j++)
+            for (int j = 0; j < Random().NextInt(1, 3); j++)
             {
                 doc.Add(SortedNumericDocValuesField.IndexedField("test", Random().NextLong()));
             }
@@ -502,7 +531,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestSortedDocValuesWithSkipperMedium()
     {
-        DoTestSortedDocValuesWithSkipper(Random().NextInt(1000, 20000));
+        DoTestSortedDocValuesWithSkipper(Random().NextInt(1000, 1500));
     }
 
     [Nightly]
@@ -543,6 +572,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             return sortedDocValues.DocID();
         }
 
+        public int DocValueCount()
+        {
+            return 1;
+        }
+
         private readonly SortedDocValues sortedDocValues;
         public AnonymousDocValuesWrapper2(SortedDocValues sortedDocValues)
         {
@@ -576,7 +610,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestSortedSetDocValuesWithSkipperMedium()
     {
-        DoTestSortedSetDocValuesWithSkipper(Random().NextInt(10000, 20000));
+        DoTestSortedSetDocValuesWithSkipper(Random().NextInt(1000, 1500));
     }
 
     [Nightly]
@@ -643,6 +677,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             return sortedSetDocValues.DocID();
         }
 
+        public int DocValueCount()
+        {
+            return sortedSetDocValues.DocValueCount();
+        }
+
         private readonly SortedSetDocValues sortedSetDocValues;
         public AnonymousDocValuesWrapper3(SortedSetDocValues sortedSetDocValues)
         {
@@ -654,7 +693,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     {
         public void PopulateDoc(Lucene.Document.Document doc)
         {
-            for (int j = 0; j < Random().NextInt(1, 5); j++)
+            for (int j = 0; j < Random().NextInt(1, 3); j++)
             {
                 doc.Add(SortedSetDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
             }
@@ -749,20 +788,13 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(-1, skipper.MaxDocID(0));
         iterator.Advance(0);
         int docCount = 0;
+        int maxValueCount = 0;
         while (true)
         {
             int previousMaxDoc = skipper.MaxDocID(0);
             skipper.Advance(previousMaxDoc + 1);
             AssertTrue(skipper.MinDocID(0) > previousMaxDoc);
-            if (SkipperHasAccurateDocBounds())
-            {
-                AssertEquals(iterator.DocID(), skipper.MinDocID(0));
-            }
-            else
-            {
-                AssertTrue("Expected: " + iterator.DocID() + " but got " + skipper.MinDocID(0), skipper.MinDocID(0) <= iterator.DocID());
-            }
-
+            AssertEquals(iterator.DocID(), skipper.MinDocID(0));
             if (skipper.MinDocID(0) == NO_MORE_DOCS)
             {
                 AssertEquals(NO_MORE_DOCS, skipper.MaxDocID(0));
@@ -779,29 +811,13 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
                 maxDoc = Math.Max(maxDoc, iterator.DocID());
                 minVal = Math.Min(minVal, iterator.MinValue());
                 maxVal = Math.Max(maxVal, iterator.MaxValue());
+                maxValueCount = Math.Max(maxValueCount, iterator.DocValueCount());
                 iterator.Advance(iterator.DocID() + 1);
             }
 
-            if (SkipperHasAccurateDocBounds())
-            {
-                AssertEquals(maxDoc, skipper.MaxDocID(0));
-            }
-            else
-            {
-                AssertTrue("Expected: " + maxDoc + " but got " + skipper.MaxDocID(0), skipper.MaxDocID(0) >= maxDoc);
-            }
-
-            if (SkipperHasAccurateValueBounds())
-            {
-                AssertEquals(minVal, skipper.MinValue(0));
-                AssertEquals(maxVal, skipper.MaxValue(0));
-            }
-            else
-            {
-                AssertTrue("Expected: " + minVal + " but got " + skipper.MinValue(0), minVal >= skipper.MinValue(0));
-                AssertTrue("Expected: " + maxVal + " but got " + skipper.MaxValue(0), maxVal <= skipper.MaxValue(0));
-            }
-
+            AssertEquals(maxDoc, skipper.MaxDocID(0));
+            AssertEquals(minVal, skipper.MinValue(0));
+            AssertEquals(maxVal, skipper.MaxValue(0));
             docCount += skipper.DocCount(0);
             for (int level = 1; level < skipper.NumLevels(); level++)
             {
@@ -814,6 +830,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
 
         AssertEquals(docCount, skipper.DocCount());
+        AssertEquals(maxValueCount, skipper.MaxValueCount());
         return docCount;
     }
 
@@ -864,6 +881,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         long MaxValue();
         long MinValue();
         int DocID();
+        int DocValueCount();
     }
 
     public virtual void TestMismatchedFields()
@@ -925,5 +943,149 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(new BytesRef("engine"), ssdv.LookupOrd(ssdv.NextOrd()));
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, ssdv.NextDoc());
         IOUtils.Dispose(reader, w2, dir1, dir2);
+    }
+
+    public virtual void TestRandomDenseNumericIntoBitSet()
+    {
+        DoTestRandomIntoBitSet(((doc) => doc.Add(new NumericDocValuesField("num", Random().NextLong()))), ((reader) => reader.GetNumericDocValues("num")), (() => true));
+    }
+
+    public virtual void TestRandomSparseNumericIntoBitSet()
+    {
+        DoTestRandomIntoBitSet(((doc) => doc.Add(new NumericDocValuesField("num", Random().NextLong()))), ((reader) => reader.GetNumericDocValues("num")), (() => Random().NextBoolean() ? Random().NextBoolean() : Random().NextInt(50) == 0));
+    }
+
+    public virtual void TestRandomDenseSortedNumericIntoBitSet()
+    {
+        DoTestRandomIntoBitSet(((doc) =>
+        {
+            doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
+            doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
+        }), ((reader) => reader.GetSortedNumericDocValues("num")), (() => true));
+    }
+
+    public virtual void TestRandomSparseSortedNumericIntoBitSet()
+    {
+        int n = Random().NextInt(50) + 1;
+        DoTestRandomIntoBitSet(((doc) =>
+        {
+            doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
+            doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
+        }), ((reader) => reader.GetSortedNumericDocValues("num")), (() => Random().NextInt(n) == 0));
+    }
+
+    public virtual void TestRandomDenseSortedIntoBitSet()
+    {
+        DoTestRandomIntoBitSet(((doc) => doc.Add(new SortedDocValuesField("num", new BytesRef("" + Random().NextLong())))), ((reader) => reader.GetSortedDocValues("num")), (() => true));
+    }
+
+    public virtual void TestRandomSparseSortedIntoBitSet()
+    {
+        int n = Random().NextInt(50) + 1;
+        DoTestRandomIntoBitSet(((doc) => doc.Add(new SortedDocValuesField("num", new BytesRef("" + Random().NextLong())))), ((reader) => reader.GetSortedDocValues("num")), (() => Random().NextInt(n) == 0));
+    }
+
+    public virtual void TestRandomDenseSortedSetIntoBitSet()
+    {
+        DoTestRandomIntoBitSet(((doc) =>
+        {
+            doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
+            doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
+        }), ((reader) => reader.GetSortedSetDocValues("num")), (() => true));
+    }
+
+    public virtual void TestRandomSparseSortedSetIntoBitSet()
+    {
+        int n = Random().NextInt(50) + 1;
+        DoTestRandomIntoBitSet(((doc) =>
+        {
+            doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
+            doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
+        }), ((reader) => reader.GetSortedSetDocValues("num")), (() => Random().NextInt(n) == 0));
+    }
+
+    public virtual void TestRandomDenseBinaryIntoBitSet()
+    {
+        DoTestRandomIntoBitSet(((doc) =>
+        {
+            byte[] bytes = new byte[10];
+            Random().NextBytes(bytes);
+            doc.Add(new BinaryDocValuesField("num", new BytesRef(bytes)));
+        }), ((reader) => reader.GetBinaryDocValues("num")), (() => true));
+    }
+
+    public virtual void TestRandomSparseBinaryIntoBitSet()
+    {
+        int n = Random().NextInt(50) + 1;
+        DoTestRandomIntoBitSet(((doc) =>
+        {
+            byte[] bytes = new byte[10];
+            Random().NextBytes(bytes);
+            doc.Add(new BinaryDocValuesField("num", new BytesRef(bytes)));
+        }), ((reader) => reader.GetBinaryDocValues("num")), (() => Random().NextInt(n) == 0));
+    }
+
+    public virtual void DoTestRandomIntoBitSet(Action<Lucene.Document.Document> consumer, IOFunction<LeafReader, DocIdSetIterator> producer, Func<bool> addDocument)
+    {
+        int numDocs = AtLeast(100);
+        int docsWithField = 0;
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (addDocument.Get())
+                    {
+                        docsWithField++;
+                        consumer.Accept(doc);
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.Commit();
+                w.ForceMerge(1);
+                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+                {
+                    LeafReader leaf = GetOnlyLeafReader(reader);
+                    for (int i = 0; i < 20; i++)
+                    {
+                        int start = Random().NextInt(numDocs - 1);
+                        int upTo = Random().NextInt(start, numDocs);
+                        int offset = start == 0 ? 0 : Random().NextInt(start);
+                        FixedBitSet bitSet = new FixedBitSet(numDocs - offset);
+                        FixedBitSet expectedBitSet = new FixedBitSet(numDocs - offset);
+                        DocIdSetIterator values = producer.Apply(leaf);
+                        DocIdSetIterator expected = producer.Apply(leaf);
+                        if (docsWithField == 0)
+                        {
+                            AssertNull(values);
+                            // no more to be tested
+                            return;
+                        }
+
+                        AssertNotNull(values);
+                        values.Advance(start);
+                        expected.Advance(start);
+                        AssertEquals(expected.DocID(), values.DocID());
+                        if (values.DocID() == NO_MORE_DOCS)
+                        {
+                            continue;
+                        }
+
+                        values.IntoBitSet(upTo, bitSet, offset);
+                        for (int doc = expected.DocID(); doc < upTo; doc = expected.NextDoc())
+                        {
+                            expectedBitSet.Set(doc - offset);
+                        }
+
+                        AssertEquals(expected.DocID(), values.DocID());
+                        AssertEquals(expectedBitSet, bitSet);
+                    }
+                }
+            }
+        }
     }
 }

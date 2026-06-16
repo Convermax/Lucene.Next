@@ -20,13 +20,18 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
-public sealed class TestRuleMarkFailure : TestRule
+public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFailureState
 {
     private readonly TestRuleMarkFailure[] chained;
     private volatile bool failures;
     public TestRuleMarkFailure(params TestRuleMarkFailure[] chained)
     {
         this.chained = chained;
+    }
+
+    public void Before()
+    {
+        Reset();
     }
 
     public Statement Apply(Statement s, Description d)
@@ -38,8 +43,7 @@ public sealed class TestRuleMarkFailure : TestRule
     {
         public void Evaluate()
         {
-            this.pclass.// Clear status at start.
-            failures = false;
+            this.pclass.Reset();
             try
             {
                 s.Evaluate();
@@ -85,7 +89,7 @@ public sealed class TestRuleMarkFailure : TestRule
     /// </summary>
     private static IList<Exception> ExpandFromMultiple(Exception t)
     {
-        return ExpandFromMultiple(t, new List<Exception>());
+        return ExpandFromMultiple(t, new List());
     }
 
     /// <summary>
@@ -134,5 +138,10 @@ public sealed class TestRuleMarkFailure : TestRule
     public bool WasSuccessful()
     {
         return !HadFailures();
+    }
+
+    private void Reset()
+    {
+        failures = false;
     }
 }

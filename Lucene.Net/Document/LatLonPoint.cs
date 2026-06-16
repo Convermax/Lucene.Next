@@ -273,15 +273,13 @@ public class LatLonPoint : Lucene.Document.Field
     {
         if (queryRelation == ShapeField.QueryRelation.INTERSECTS && latLonGeometries.Length == 1)
         {
-            if (latLonGeometries[0] is Rectangle)
+            if (latLonGeometries[0] is Rectangle rect)
             {
-                Rectangle rect = (Rectangle)(latLonGeometries[0]);
                 return NewBoxQuery(field, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
             }
 
-            if (latLonGeometries[0] is Circle)
+            if (latLonGeometries[0] is Circle circle)
             {
-                Circle circle = (Circle)(latLonGeometries[0]);
                 return NewDistanceQuery(field, circle.GetLat(), circle.GetLon(), circle.GetRadius());
             }
         }

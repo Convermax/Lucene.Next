@@ -1,7 +1,7 @@
 using Lucene.Codecs;
 using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
 // javadocs
-using Lucene.Codecs.Lucene90.Blocktree;
+using Lucene.Codecs.Lucene103.Blocktree;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -91,11 +91,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     /// </summary>
     public OrdsBlockTreeTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter, int minItemsInBlock, int maxItemsInBlock)
     {
-        Lucene90BlockTreeTermsWriter.ValidateSettings(minItemsInBlock, maxItemsInBlock);
+        Lucene103BlockTreeTermsWriter.ValidateSettings(minItemsInBlock, maxItemsInBlock);
         maxDoc = state.segmentInfo.MaxDoc();
         string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
         @out = state.directory.CreateOutput(termsFileName, state.context);
-        bool success = false;
         Lucene.Store.IndexOutput indexOut = null;
         try
         {
@@ -111,14 +110,11 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             // System.out.println("BTW.init seg=" + state.segmentName);
             // have consumer write its format/header
             postingsWriter.Init(@out, state);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(@out, indexOut);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @out, indexOut);
+            throw t;
         }
 
         this.indexOut = indexOut;
@@ -178,8 +174,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         public readonly BlockTermState state;
         public PendingTerm(BytesRef term, BlockTermState state) : base(true)
         {
-            this.termBytes = new byte[term.length];
-            Array.Copy(term.bytes, term.offset, termBytes, 0, term.length);
+            this.termBytes = ArrayUtil.CopyOfSubArray(term.bytes, term.offset, term.offset + term.length);
             this.state = state;
         }
 
@@ -765,8 +760,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         }
 
         closed = true;
-        bool success = false;
-        try
+        using ( out )
+        using (indexOut)
+        using (postingsWriter)
         {
             long dirStart = @out.GetFilePointer();
             long indexDirStart = indexOut.GetFilePointer();
@@ -797,18 +793,6 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             CodecUtil.WriteFooter(@out);
             indexOut.WriteLong(indexDirStart);
             CodecUtil.WriteFooter(indexOut);
-            success = true;
-        }
-        finally
-        {
-            if (success)
-            {
-                IOUtils.Dispose(@out, indexOut, postingsWriter);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(@out, indexOut, postingsWriter);
-            }
         }
     }
 

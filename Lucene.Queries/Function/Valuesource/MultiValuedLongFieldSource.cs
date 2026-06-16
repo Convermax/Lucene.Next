@@ -26,16 +26,22 @@ namespace Lucene.Queries.Function.Valuesource;
 public class MultiValuedLongFieldSource : LongFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;
-    public MultiValuedLongFieldSource(string field, Type selector) : base(field)
+    private readonly long missingValue;
+    public MultiValuedLongFieldSource(string field, SortedNumericSelector.Type selector) : this(field, selector, null)
+    {
+    }
+
+    public MultiValuedLongFieldSource(string field, Type selector, long missingValue) : base(field)
     {
         this.selector = selector;
+        this.missingValue = missingValue;
         Objects.RequireNonNull(field, "Field is required to create a MultiValuedLongFieldSource");
         Objects.RequireNonNull(selector, "SortedNumericSelector is required to create a MultiValuedLongFieldSource");
     }
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector);
+        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector, missingValue);
     }
 
     public override string Description()

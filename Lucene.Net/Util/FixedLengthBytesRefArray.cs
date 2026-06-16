@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-internal sealed class FixedLengthBytesRefArray : SortableBytesRefArray
+public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
 {
     private readonly int valueLength;
     private readonly int valuesPerBlock;
@@ -87,6 +87,25 @@ internal sealed class FixedLengthBytesRefArray : SortableBytesRefArray
         Array.Copy(bytes.bytes, bytes.offset, blocks[currentBlock], nextEntry * valueLength, valueLength);
         nextEntry++;
         return size++;
+    }
+
+    /// <summary>
+    /// Returns the <i>n'th</i> element of this {@link FixedLengthBytesRefArray}
+    /// </summary>
+    /// <param name = "spare">a spare {@link BytesRef} instance. The length of this spare should be equal to the
+    ///     fixed length.</param>
+    /// <param name = "index">the elements index to retrieve</param>
+    /// <returns>the <i>n'th</i> element of this {@link FixedLengthBytesRefArray}</returns>
+    public BytesRef Get(BytesRef spare, int index)
+    {
+        Objects.CheckIndex(index, size);
+        if (!(spare.length == valueLength))
+            Debug.Fail("spare.length==valueLength");
+        int block = index / valuesPerBlock;
+        int pos = index % valuesPerBlock;
+        spare.bytes = blocks[block];
+        spare.offset = pos * valueLength;
+        return spare;
     }
 
     /// <summary>

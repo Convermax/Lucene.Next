@@ -113,9 +113,9 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
             return false;
         }
 
-        if (other is CharsRef)
+        if (other is CharsRef cr)
         {
-            return this.CharsEquals((CharsRef)(other));
+            return this.CharsEquals(cr);
         }
 
         return false;

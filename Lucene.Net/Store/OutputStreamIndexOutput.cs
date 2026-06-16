@@ -157,5 +157,18 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
                 this.count = count + 1;
             }
         }
+
+        public void Write(byte[] b, int off, int len)
+        {
+            if (len > buf.length - count)
+            {
+                base.Write(b, off, len);
+            }
+            else
+            {
+                Array.Copy(b, off, buf, count, len);
+                count += len;
+            }
+        }
     }
 }

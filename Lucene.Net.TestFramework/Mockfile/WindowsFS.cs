@@ -44,9 +44,9 @@ public class WindowsFS : HandleTrackingFS
     /// </summary>
     private object GetKey(System.IO.DirectoryInfo existing)
     {
-        BasicFileAttributeView view = Files.GetFileAttributeView(existing, typeof(BasicFileAttributeView));
-        BasicFileAttributes attributes = view.ReadAttributes();
-        return attributes.FileKey();
+        // the key may be null, e.g. on real Windows!
+        // in that case we fallback to the file path as key.
+        return Optional.OfNullable(Files.ReadAttributes(existing, typeof(BasicFileAttributes)).FileKey()).OrElse(existing);
     }
 
     protected override void OnOpen(System.IO.DirectoryInfo path, object stream)
@@ -56,20 +56,21 @@ public class WindowsFS : HandleTrackingFS
             object key = GetKey(path);
             // we have to read the key under the lock otherwise me might leak the openFile handle
             // if we concurrently delete or move this file.
-            Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((k) => new Dictionary()));
-            pathMap.Put(path, pathMap.ComputeIfAbsent(path, ((p) => 0)).IntValue() + 1);
+            Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((_) => new Dictionary()));
+            pathMap.Put(path, pathMap.ComputeIfAbsent(path, ((_) => 0)).IntValue() + 1);
         }
     }
 
     protected override void OnClose(System.IO.DirectoryInfo path, object stream)
     {
-        // here we can read this outside of the lock
-        object key = GetKey(path);
         lock (openFiles)
         {
+            // we have to read the key under the lock; otherwise concurrent move might change the inode
+            // of the path and therefore the key, meaning won't be able to find it in openFiles
+            object key = GetKey(path);
             Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles[key];
             if (!(pathMap != null))
-                Debug.Fail("pathMap!=null");
+                Debug.Fail("no open file for key " + key + " on path " + path);
             if (!(pathMap.ContainsKey(path)))
                 Debug.Fail("pathMap.ContainsKey(path)");
             int v = pathMap[path];
@@ -99,7 +100,7 @@ public class WindowsFS : HandleTrackingFS
         {
             return GetKey(path);
         }
-        catch (Exception ignore)
+        catch (Exception _)
         {
         }
 
@@ -157,7 +158,7 @@ public class WindowsFS : HandleTrackingFS
                         int v = map.Remove(target);
                         if (v != null)
                         {
-                            Dictionary<System.IO.DirectoryInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((k) => new Dictionary()));
+                            Dictionary<System.IO.DirectoryInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary()));
                             int existingValue = pathIntegerMap.GetOrDefault(target, 0);
                             pathIntegerMap.Put(target, existingValue + v);
                         }

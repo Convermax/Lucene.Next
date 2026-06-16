@@ -132,7 +132,7 @@ public class TestMaxFailuresRule : WithNestedTests
                         die.Await();
                         return;
                     }
-                    catch (Exception ignored)
+                    catch (Exception _)
                     {
                     }
                 }

@@ -209,7 +209,7 @@ public class TestNearest : LuceneTestCase
             }
 
             // Also test with MatchAllDocsQuery, sorting by distance:
-            TopFieldDocs fieldDocs = s.Search(new MatchAllDocsQuery(), topN, new Sort(LatLonDocValuesField.NewDistanceSort("point", pointLat, pointLon)));
+            TopFieldDocs fieldDocs = s.Search(MatchAllDocsQuery.INSTANCE, topN, new Sort(LatLonDocValuesField.NewDistanceSort("point", pointLat, pointLon)));
             ScoreDoc[] hits = LatLonPoint.Nearest(s, "point", pointLat, pointLon, topN).scoreDocs;
             StoredFields storedFields = r.StoredFields();
             for (int i = 0; i < topN; i++)

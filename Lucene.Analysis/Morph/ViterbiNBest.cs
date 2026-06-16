@@ -37,7 +37,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest.PositionNBest
     {
         if (lattice == null)
         {
-            lattice = new Lattice<U>();
+            lattice = new Lattice();
         }
 
         int endPos = endPosData.GetPos();

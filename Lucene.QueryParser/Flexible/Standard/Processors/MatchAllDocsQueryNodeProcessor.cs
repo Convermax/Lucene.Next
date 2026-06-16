@@ -33,9 +33,8 @@ public class MatchAllDocsQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is FieldQueryNode)
+        if (node is FieldQueryNode fqn)
         {
-            FieldQueryNode fqn = (FieldQueryNode)(node);
             if (fqn.GetField().ToString().Equals("*") && fqn.GetText().ToString().Equals("*"))
             {
                 return new MatchAllDocsQueryNode();

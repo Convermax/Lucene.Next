@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Compound;
 public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
 {
+    private bool onlyLongestMatchNoSubwords = false;
     /// <summary>
     /// Creates a new {@link DictionaryCompoundWordTokenFilter}
     /// </summary>
@@ -44,9 +45,12 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
     /// <param name = "minWordSize">only words longer than this get processed</param>
     /// <param name = "minSubwordSize">only subwords longer than this get to the output stream</param>
     /// <param name = "maxSubwordSize">only subwords shorter than this get to the output stream</param>
-    /// <param name = "onlyLongestMatch">Add only the longest matching subword to the stream</param>
-    public DictionaryCompoundWordTokenFilter(TokenStream input, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatch) : base(input, dictionary, minWordSize, minSubwordSize, maxSubwordSize, onlyLongestMatch)
+    /// <param name = "onlyLongestMatchIgnoreSubwords">Subwords are ignored, e.g. if a word contains 'schwein',
+    ///     only the longer word 'schwein' will be extracted, the subword 'wein' will be ignored.
+    ///     Supersede parameter onlyLongestMatch</param>
+    public DictionaryCompoundWordTokenFilter(TokenStream input, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatchIgnoreSubwords) : base(input, dictionary, minWordSize, minSubwordSize, maxSubwordSize, false)
     {
+        this.onlyLongestMatchNoSubwords = onlyLongestMatchIgnoreSubwords;
         if (dictionary == null)
         {
             throw new ArgumentException("dictionary must not be null");
@@ -55,6 +59,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
 
     protected override void Decompose()
     {
+        bool onlyLongestMatch = this.onlyLongestMatch || onlyLongestMatchNoSubwords;
         int len = termAtt.length();
         for (int i = 0; i <= len - this.minSubwordSize; ++i)
         {
@@ -68,7 +73,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
 
                 if (dictionary.Contains(termAtt.Buffer(), i, j))
                 {
-                    if (this.onlyLongestMatch)
+                    if (onlyLongestMatch)
                     {
                         if (longestMatchToken != null)
                         {
@@ -89,9 +94,13 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
                 }
             }
 
-            if (this.onlyLongestMatch && longestMatchToken != null)
+            if (longestMatchToken != null)
             {
                 tokens.Add(longestMatchToken);
+                if (onlyLongestMatchNoSubwords)
+                {
+                    i += longestMatchToken.txt.length() - 1;
+                }
             }
         }
     }

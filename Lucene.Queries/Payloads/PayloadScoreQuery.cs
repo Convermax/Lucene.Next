@@ -1,6 +1,7 @@
 using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.Search;
+using static Lucene.Search.Similarities.Similarity;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -62,9 +63,9 @@ public class PayloadScoreQuery : SpanQuery
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
         Query matchRewritten = wrappedQuery.Rewrite(indexSearcher);
-        if (wrappedQuery != matchRewritten && matchRewritten is SpanQuery)
+        if (wrappedQuery != matchRewritten && matchRewritten is SpanQuery sq)
         {
-            return new PayloadScoreQuery((SpanQuery)(matchRewritten), function, decoder, includeSpanScore);
+            return new PayloadScoreQuery(sq, function, decoder, includeSpanScore);
         }
 
         return base.Rewrite(indexSearcher);
@@ -163,9 +164,9 @@ public class PayloadScoreQuery : SpanQuery
                 return null;
             }
 
-            LeafSimScorer docScorer = innerWeight.GetSimScorer(context);
+            NumericDocValues norms = context.Reader().GetNormValues(field);
             PayloadSpans payloadSpans = new PayloadSpans(spans, this.pclass.decoder);
-            var scorer = new PayloadSpanScorer(payloadSpans, docScorer);
+            var scorer = new PayloadSpanScorer(payloadSpans, innerWeight.GetSimScorer(), norms);
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -221,7 +222,7 @@ public class PayloadScoreQuery : SpanQuery
     private class PayloadSpanScorer : SpanScorer
     {
         private readonly PayloadSpans spans;
-        private PayloadSpanScorer(PayloadSpans spans, LeafSimScorer docScorer) : base(spans, docScorer)
+        private PayloadSpanScorer(PayloadSpans spans, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(spans, scorer, norms)
         {
             this.spans = spans;
         }

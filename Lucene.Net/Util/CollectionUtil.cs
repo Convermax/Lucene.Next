@@ -27,26 +27,6 @@ public sealed class CollectionUtil
     {
     }
 
-    /// <summary>
-    /// Returns a new {@link HashMap} sized to contain {@code size} items without resizing the internal
-    /// array.
-    /// </summary>
-    public static Dictionary<K, V> NewHashMap<K, V>(int size)
-    {
-        // This should be replaced with HashMap.newHashMap when lucene moves to jdk19 minimum version
-        return new Dictionary((int)((size / 0.75F)) + 1);
-    }
-
-    /// <summary>
-    /// Returns a new {@link HashSet} sized to contain {@code size} items without resizing the internal
-    /// array.
-    /// </summary>
-    public static HashSet<E> NewHashSet<E>(int size)
-    {
-        // This should be replaced with HashSet.newHashSet when lucene moves to jdk19 minimum version
-        return new HashSet((int)((size / 0.75F)) + 1);
-    }
-
     private sealed class ListIntroSorter<T> : IntroSorter
     {
         internal T pivot;

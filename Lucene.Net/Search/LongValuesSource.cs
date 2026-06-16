@@ -51,7 +51,17 @@ public abstract class LongValuesSource : SegmentCacheable
     /// <param name = "reverse">true if the sort should be decreasing</param>
     public virtual SortField GetSortField(bool reverse)
     {
-        return new LongValuesSortField(this, reverse);
+        return new LongValuesSortField(this, reverse, 0);
+    }
+
+    /// <summary>
+    /// Create a sort field based on the value of this producer
+    /// </summary>
+    /// <param name = "reverse">true if the sort should be decreasing</param>
+    /// <param name = "missingValue">a placeholder to use for documents with no value</param>
+    public virtual SortField GetSortField(bool reverse, long missingValue)
+    {
+        return new LongValuesSortField(this, reverse, missingValue);
     }
 
     /// <summary>
@@ -293,22 +303,9 @@ public abstract class LongValuesSource : SegmentCacheable
     private class LongValuesSortField : SortField
     {
         internal readonly LongValuesSource producer;
-        public LongValuesSortField(LongValuesSource producer, bool reverse) : base(producer.ToString(), new LongValuesComparatorSource(producer), reverse)
+        public LongValuesSortField(LongValuesSource producer, bool reverse, long missingValue) : base(producer.ToString(), new LongValuesComparatorSource(producer, missingValue), reverse)
         {
             this.producer = producer;
-        }
-
-        public override void SetMissingValue(object missingValue)
-        {
-            if (missingValue is Number)
-            {
-                this.missingValue = missingValue;
-                ((LongValuesComparatorSource)(GetComparatorSource())).SetMissingValue(((Number)(missingValue)).LongValue());
-            }
-            else
-            {
-                base.SetMissingValue(missingValue);
-            }
         }
 
         public override bool NeedsScores()
@@ -333,13 +330,7 @@ public abstract class LongValuesSource : SegmentCacheable
                 return this;
             }
 
-            LongValuesSortField rewritten = new LongValuesSortField(rewrittenSource, reverse);
-            if (missingValue != null)
-            {
-                rewritten.SetMissingValue(missingValue);
-            }
-
-            return rewritten;
+            return new LongValuesSortField(rewrittenSource, reverse, ((LongValuesComparatorSource)(GetComparatorSource())).missingValue);
         }
     }
 
@@ -351,15 +342,10 @@ public abstract class LongValuesSource : SegmentCacheable
     private class LongValuesComparatorSource : FieldComparatorSource
     {
         private readonly LongValuesSource producer;
-        private long missingValue;
-        public LongValuesComparatorSource(LongValuesSource producer)
+        private readonly long missingValue;
+        public LongValuesComparatorSource(LongValuesSource producer, long missingValue)
         {
             this.producer = producer;
-            this.missingValue = 0L;
-        }
-
-        internal virtual void SetMissingValue(long missingValue)
-        {
             this.missingValue = missingValue;
         }
 

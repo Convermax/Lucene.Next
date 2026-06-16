@@ -23,16 +23,29 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Hnsw;
 public class NeighborArray
 {
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(NeighborArray));
     private readonly bool scoresDescOrder;
     private int size;
-    private readonly float[] scores;
-    private readonly int[] nodes;
+    private readonly int maxSize;
+    private float[] scores;
+    private int[] nodes;
     private int sortedNodeSize;
-    public NeighborArray(int maxSize, bool descOrder)
+    private readonly LongConsumer onHeapMemoryUsageListener;
+    public NeighborArray(int maxSize, bool descOrder) : this(maxSize, descOrder, null)
     {
-        nodes = new int[maxSize];
-        scores = new float[maxSize];
+    }
+
+    public NeighborArray(int maxSize, bool descOrder, LongConsumer onHeapMemoryUsageListener)
+    {
+        this.maxSize = maxSize;
+        nodes = new int[maxSize / 8];
+        scores = new float[maxSize / 8];
         this.scoresDescOrder = descOrder;
+        this.onHeapMemoryUsageListener = onHeapMemoryUsageListener;
+        if (onHeapMemoryUsageListener != null)
+        {
+            onHeapMemoryUsageListener.Accept(BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(nodes) + RamUsageEstimator.SizeOf(scores));
+        }
     }
 
     /// <summary>
@@ -43,7 +56,7 @@ public class NeighborArray
     {
         if (!(size == sortedNodeSize))
             Debug.Fail("cannot call addInOrder after addOutOfOrder");
-        if (size == nodes.Length)
+        if (size == maxSize)
         {
             throw new InvalidOperationException("No growth is allowed");
         }
@@ -52,9 +65,10 @@ public class NeighborArray
         {
             float previousScore = scores[size - 1];
             if (!(((scoresDescOrder && (previousScore >= newScore)) || (scoresDescOrder == false && (previousScore <= newScore)))))
-                Debug.Fail("Nodes are added in the incorrect order! Comparing " + newScore + " to " + DummyArrays.ToString(ArrayUtil.CopyOfSubArray(scores, 0, size)));
+                Debug.Fail("Nodes are added in an incorrect order! Comparing " + newScore + " to " + IntStream.Range(0, size).MapToObj(((i) => "" + scores[i])).Collect(Collectors.Joining(", ", "[", "]")));
         }
 
+        GrowArrays();
         nodes[size] = newNode;
         scores[size] = newScore;
         ++size;
@@ -62,18 +76,47 @@ public class NeighborArray
     }
 
     /// <summary>
+    /// /// Grow the [#scores] and [#nodes] fields if they are full, up to [#maxSize]. Grow in larger steps.
+    /// </summary>
+    private void GrowArrays()
+    {
+        if (size == maxSize)
+        {
+            throw new InvalidOperationException("Cannot grow beyond maxSize: " + maxSize);
+        }
+
+        if (size == nodes.Length)
+        {
+            int oldLength = nodes.Length;
+            nodes = ArrayUtil.GrowInRange(nodes, size + 1, maxSize);
+            scores = ArrayUtil.GrowInRange(scores, size + 1, maxSize);
+            AlertOnHeapMemoryUsageChange(nodes.Length, oldLength);
+        }
+    }
+
+    /// <summary>
     /// Add node and newScore but do not insert as sorted
     /// </summary>
     public virtual void AddOutOfOrder(int newNode, float newScore)
     {
-        if (size == nodes.Length)
+        if (size == maxSize)
         {
             throw new InvalidOperationException("No growth is allowed");
         }
 
-        scores[size] = newScore;
+        GrowArrays();
         nodes[size] = newNode;
+        scores[size] = newScore;
         size++;
+    }
+
+    private void AlertOnHeapMemoryUsageChange(int newLength, int previousLength)
+    {
+        if (onHeapMemoryUsageListener != null)
+        {
+            int lengthDelta = newLength - previousLength;
+            onHeapMemoryUsageListener.Accept((long)((lengthDelta)) * sizeof(int) + (long)((lengthDelta)) * sizeof(float));
+        }
     }
 
     /// <summary>
@@ -84,18 +127,19 @@ public class NeighborArray
     /// multiple threads while other add method is only supposed to be called by one thread.
     /// </summary>
     /// <param name = "nodeId">node Id of the owner of this NeighbourArray</param>
-    public virtual void AddAndEnsureDiversity(int newNode, float newScore, int nodeId, RandomVectorScorerSupplier scorerSupplier)
+    public virtual void AddAndEnsureDiversity(int newNode, float newScore, int nodeId, UpdateableRandomVectorScorer scorer)
     {
         AddOutOfOrder(newNode, newScore);
-        if (size < nodes.Length)
+        if (size < maxSize)
         {
             return;
         }
 
         // we're oversize, need to do diversity check and pop out the least diverse neighbour
-        RemoveIndex(FindWorstNonDiverse(nodeId, scorerSupplier));
-        if (!(size == nodes.Length - 1))
-            Debug.Fail("size==nodes.length-1");
+        scorer.SetScoringOrdinal(nodeId);
+        RemoveIndex(FindWorstNonDiverse(scorer));
+        if (!(size == maxSize - 1))
+            Debug.Fail("size==maxSize-1");
     }
 
     /// <summary>
@@ -118,7 +162,7 @@ public class NeighborArray
         int count = 0;
         while (sortedNodeSize != size)
         {
-            // TODO: Instead of do an array copy on every insertion, I think we can do better here:
+            // TODO: Instead of doing an array copy on every insertion, I think we can do better here:
             //       Remember the insertion point of each unsorted node and insert them altogether
             //       We can save several array copy by doing that
             // sortedNodeSize is increased inside
@@ -185,19 +229,28 @@ public class NeighborArray
         return nodes;
     }
 
-    public virtual float[] Scores()
+    /// <summary>
+    /// Get the score at the given index
+    /// </summary>
+    /// <param name = "i">index of the score to get</param>
+    /// <returns>the score at the given index</returns>
+    public virtual float GetScores(int i)
     {
-        return scores;
+        return scores[i];
     }
 
     public virtual void Clear()
     {
         size = 0;
         sortedNodeSize = 0;
+        DummyArrays.Fill(nodes, 0, size, 0);
+        DummyArrays.Fill(scores, 0, size, 0F);
     }
 
     internal virtual void RemoveLast()
     {
+        if (!(size > 0))
+            Debug.Fail("size>0");
         size--;
         sortedNodeSize = Math.Min(sortedNodeSize, size);
     }
@@ -266,9 +319,8 @@ public class NeighborArray
     /// Find first non-diverse neighbour among the list of neighbors starting from the most distant
     /// neighbours
     /// </summary>
-    private int FindWorstNonDiverse(int nodeOrd, RandomVectorScorerSupplier scorerSupplier)
+    private int FindWorstNonDiverse(UpdateableRandomVectorScorer scorer)
     {
-        RandomVectorScorer scorer = scorerSupplier.Scorer(nodeOrd);
         int[] uncheckedIndexes = Sort(scorer);
         if (!(uncheckedIndexes != null))
             Debug.Fail("We will always have something unchecked");
@@ -281,7 +333,8 @@ public class NeighborArray
                 break;
             }
 
-            if (IsWorstNonDiverse(i, uncheckedIndexes, uncheckedCursor, scorerSupplier))
+            scorer.SetScoringOrdinal(nodes[i]);
+            if (IsWorstNonDiverse(i, uncheckedIndexes, uncheckedCursor, scorer))
             {
                 return i;
             }
@@ -295,10 +348,9 @@ public class NeighborArray
         return size - 1;
     }
 
-    private bool IsWorstNonDiverse(int candidateIndex, int[] uncheckedIndexes, int uncheckedCursor, RandomVectorScorerSupplier scorerSupplier)
+    private bool IsWorstNonDiverse(int candidateIndex, int[] uncheckedIndexes, int uncheckedCursor, RandomVectorScorer scorer)
     {
         float minAcceptedSimilarity = scores[candidateIndex];
-        RandomVectorScorer scorer = scorerSupplier.Scorer(nodes[candidateIndex]);
         if (candidateIndex == uncheckedIndexes[uncheckedCursor])
         {
             // the candidate itself is unchecked
@@ -330,5 +382,10 @@ public class NeighborArray
         }
 
         return false;
+    }
+
+    public virtual int MaxSize()
+    {
+        return maxSize;
     }
 }

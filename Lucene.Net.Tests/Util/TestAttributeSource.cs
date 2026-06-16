@@ -122,7 +122,6 @@ public class TestAttributeSource : LuceneTestCase
         {
             AttributeSource src = new AttributeSource();
             src.AddAttribute(typeof(Token));
-            Fail("Should throw IllegalArgumentException");
         }));
         ExpectThrows(typeof(ArgumentException), (() =>
         {

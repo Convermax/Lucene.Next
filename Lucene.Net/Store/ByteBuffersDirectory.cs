@@ -31,13 +31,13 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     });
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_ONE_BUFFER = ((fileName, output) =>
     {
-        ByteBuffersDataInput dataInput = new ByteBuffersDataInput(Arrays.AsList(ByteBuffer.Wrap(output.ToArrayCopy()).Order(ByteOrder.LITTLE_ENDIAN)));
+        ByteBuffersDataInput dataInput = new ByteBuffersDataInput(DummyArrays.AsList(ByteBuffer.Wrap(output.ToArrayCopy()).Order(ByteOrder.LittleEndian)));
         string inputName = String.Format(Locale.ROOT, "%s (file=%s, buffers=%s)", typeof(ByteBuffersIndexInput).GetSimpleName(), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
     });
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_BYTE_ARRAY = OUTPUT_AS_ONE_BUFFER;
     private readonly Func<string, string> tempFileName = new AnonymousFunc();
-    private sealed class AnonymousFunc : Func<string, string>
+    private sealed class AnonymousFunc : Func
     {
         private readonly AtomicInt64 counter = new AtomicInt64();
         public string Apply(string suffix)

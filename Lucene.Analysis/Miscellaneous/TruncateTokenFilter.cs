@@ -26,25 +26,95 @@ public sealed class TruncateTokenFilter : TokenFilter
 {
     private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
     private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
-    private readonly int length;
-    public TruncateTokenFilter(TokenStream input, int length) : base(input)
+    private readonly int truncateAfter;
+    private readonly bool useCodePoints;
+    /// <summary>
+    /// Returns a filter with a prefix of {@code nCodePoints}.
+    /// </summary>
+    public static TruncateTokenFilter TruncateAfterCodePoints(TokenStream input, int nCodePoints)
     {
-        if (length < 1)
-            throw new ArgumentException("length parameter must be a positive number: " + length);
-        this.length = length;
+        return new TruncateTokenFilter(input, nCodePoints, true);
+    }
+
+    /// <summary>
+    /// Returns a filter with a prefix of {@code nChars} Java Characters. This may split surrogate
+    /// pairs.
+    /// </summary>
+    public static TruncateTokenFilter TruncateAfterChars(TokenStream input, int nChars)
+    {
+        return new TruncateTokenFilter(input, nChars, false);
+    }
+
+    /// <summary>
+    /// Instantiates filter with a prefix of {@code nChars} Java Characters. This may split surrogate
+    /// pairs.
+    /// </summary>
+    /// <remarks>
+    /// @deprecatedThis constructor is deprecated, use {@link #truncateAfterChars(TokenStream, int)}
+    ///     for backwards compatibility, or {@link #truncateAfterCodePoints(TokenStream, int)} to be
+    ///     unicode conformant.
+    /// </remarks>
+    public TruncateTokenFilter(TokenStream input, int nChars) : this(input, nChars, false)
+    {
+    }
+
+    private TruncateTokenFilter(TokenStream input, int truncateAfter, bool useCodePoints) : base(input)
+    {
+        if (truncateAfter < 1)
+        {
+            throw new ArgumentException("truncateAfter parameter must be a positive number: " + truncateAfter);
+        }
+
+        this.truncateAfter = truncateAfter;
+        this.useCodePoints = useCodePoints;
     }
 
     public override bool IncrementToken()
     {
-        if (input.IncrementToken())
-        {
-            if (!keywordAttr.IsKeyword() && termAttribute.length() > length)
-                termAttribute.SetLength(length);
-            return true;
-        }
-        else
+        if (!input.IncrementToken())
         {
             return false;
         }
+
+        if (keywordAttr.IsKeyword())
+        {
+            return true;
+        }
+
+        int len = termAttribute.length();
+        if (len <= truncateAfter)
+        {
+            // the term is short enough, so we do not need to modify it
+            // (works for both chars and codepoints)
+            return true;
+        }
+
+        if (useCodePoints)
+        {
+            // code based on ICU4J's com.ibm.icu.text.UTF16#findOffsetFromCodePoint(...) implementation:
+            char[] arr = termAttribute.Buffer();
+            int ofs = 0, remaining = truncateAfter;
+            while (ofs < len && remaining > 0)
+            {
+                if (IsHighSurrogate(arr[ofs++]) && ofs < len && IsLowSurrogate(arr[ofs]))
+                {
+                    ofs++;
+                }
+
+                remaining--;
+            }
+
+            // check if we actually reached the limit and set new length based on calculated offset:
+            if (remaining == 0)
+            {
+                termAttribute.SetLength(ofs);
+            }
+        }
+        else
+        {
+            termAttribute.SetLength(truncateAfter);
+        }
+
+        return true;
     }
 }

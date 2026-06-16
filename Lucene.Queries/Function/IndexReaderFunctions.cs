@@ -176,9 +176,8 @@ public sealed class IndexReaderFunctions
         {
             if (this == o)
                 return true;
-            if (!(o is NoCacheConstantLongValuesSource))
+            if (!(o is NoCacheConstantLongValuesSource that))
                 return false;
-            NoCacheConstantLongValuesSource that = (NoCacheConstantLongValuesSource)(o);
             return value == that.value && Objects.Equals(parent, that.parent);
         }
 
@@ -421,9 +420,8 @@ public sealed class IndexReaderFunctions
         {
             if (this == o)
                 return true;
-            if (!(o is NoCacheConstantDoubleValuesSource))
+            if (!(o is NoCacheConstantDoubleValuesSource that))
                 return false;
-            NoCacheConstantDoubleValuesSource that = (NoCacheConstantDoubleValuesSource)(o);
             return Double.Compare(that.value, value) == 0 && Objects.Equals(parent, that.parent);
         }
 

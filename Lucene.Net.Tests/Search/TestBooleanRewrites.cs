@@ -2,8 +2,10 @@ using Lucene.Document;
 using static Lucene.Document.Field;
 using Lucene.Index;
 using static Lucene.Search.BooleanClause;
+using Lucene.Search.Similarities;
 using Lucene.Store;
 using Lucene.Tests.Index;
+using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
@@ -87,32 +89,32 @@ public class TestBooleanRewrites : LuceneTestCase
     public virtual void TestSingleMustMatchAll()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
         AssertEquals(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new BoostQuery(new MatchAllDocsQuery(), 42), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
+        bq = new BooleanQuery.Builder().Add(new BoostQuery(MatchAllDocsQuery.INSTANCE, 42), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
         AssertEquals(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 42), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
-        AssertEquals(new MatchAllDocsQuery(), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new BoostQuery(new MatchAllDocsQuery(), 42), Occur.MUST).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
-        AssertEquals(new BoostQuery(new MatchAllDocsQuery(), 42), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
+        bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Build();
+        AssertEquals(MatchAllDocsQuery.INSTANCE, searcher.Rewrite(bq));
+        bq = new BooleanQuery.Builder().Add(new BoostQuery(MatchAllDocsQuery.INSTANCE, 42), Occur.MUST).Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Build();
+        AssertEquals(new BoostQuery(MatchAllDocsQuery.INSTANCE, 42), searcher.Rewrite(bq));
+        bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
         AssertEquals(bq, searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
-        AssertEquals(new MatchAllDocsQuery(), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Build();
+        bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Build();
+        AssertEquals(MatchAllDocsQuery.INSTANCE, searcher.Rewrite(bq));
+        bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Build();
         Query expected = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Build();
         AssertEquals(new ConstantScoreQuery(expected), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST_NOT).Build();
+        bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST_NOT).Build();
         expected = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST_NOT).Build();
         AssertEquals(new ConstantScoreQuery(expected), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Build();
+        bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Build();
         AssertEquals(bq, searcher.Rewrite(bq));
     }
 
     public virtual void TestSingleMustMatchAllWithShouldClauses()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Build();
         BooleanQuery expected = new BooleanQuery.Builder().Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Build();
         AssertEquals(expected, searcher.Rewrite(bq));
     }
@@ -146,10 +148,10 @@ public class TestBooleanRewrites : LuceneTestCase
         IndexSearcher searcher = NewSearcher(new MultiReader());
         // Test Must with MustNot
         BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(bq));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq));
         // Test Filter with MustNot
         BooleanQuery bq2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(bq2));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq2));
     }
 
     // MatchAllQuery as MUST_NOT clause cannot return anything
@@ -157,11 +159,11 @@ public class TestBooleanRewrites : LuceneTestCase
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
         // Test Must with MatchAll MustNot
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD).Add(new MatchAllDocsQuery(), Occur.MUST_NOT).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(bq));
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD).Add(MatchAllDocsQuery.INSTANCE, Occur.MUST_NOT).Build();
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq));
         // Test Must with MatchAll MustNot and other MustNot
-        BooleanQuery bq2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bor")), Occur.MUST_NOT).Add(new MatchAllDocsQuery(), Occur.MUST_NOT).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(bq2));
+        BooleanQuery bq2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bor")), Occur.MUST_NOT).Add(MatchAllDocsQuery.INSTANCE, Occur.MUST_NOT).Build();
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq2));
     }
 
     public virtual void TestDeeplyNestedBooleanRewriteShouldClauses()
@@ -171,33 +173,27 @@ public class TestBooleanRewrites : LuceneTestCase
         int depth = TestUtil.NextInt(Random(), 10, 30);
         TestRewriteQuery rewriteQueryExpected = new TestRewriteQuery();
         TestRewriteQuery rewriteQuery = new TestRewriteQuery();
-        Query expectedQuery = new BooleanQuery.Builder().Add(rewriteQueryExpected, Occur.FILTER).Build();
+        BooleanQuery.Builder expectedQueryBuilder = new BooleanQuery.Builder().Add(rewriteQueryExpected, Occur.FILTER);
         Query deepBuilder = new BooleanQuery.Builder().Add(rewriteQuery, Occur.SHOULD).SetMinimumNumberShouldMatch(1).Build();
         for (int i = depth; i > 0; i--)
         {
             TermQuery tq = termQueryFunction.Apply(i);
             BooleanQuery.Builder bq = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(tq, Occur.SHOULD).Add(deepBuilder, Occur.SHOULD);
             deepBuilder = bq.Build();
-            BooleanQuery.Builder expectedBq = new BooleanQuery.Builder().Add(tq, Occur.FILTER);
+            expectedQueryBuilder.Add(tq, Occur.FILTER);
             if (i == depth)
             {
-                expectedBq.Add(rewriteQuery, Occur.FILTER);
+                expectedQueryBuilder.Add(rewriteQuery, Occur.FILTER);
             }
-            else
-            {
-                expectedBq.Add(expectedQuery, Occur.FILTER);
-            }
-
-            expectedQuery = expectedBq.Build();
         }
 
         BooleanQuery bq = new BooleanQuery.Builder().Add(deepBuilder, Occur.FILTER).Build();
-        expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQuery), 0.0F);
+        Query expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQueryBuilder.Build()), 0.0F);
         Query rewritten = searcher.Rewrite(bq);
         AssertEquals(expectedQuery, rewritten);
         // the SHOULD clauses cause more rewrites because they incrementally change to `MUST` and then
-        // `FILTER`
-        AssertEquals("Depth=" + depth, depth + 1, rewriteQuery.numRewrites);
+        // `FILTER`, plus the flattening of required clauses
+        AssertEquals("Depth=" + depth, depth * 2, rewriteQuery.numRewrites);
     }
 
     public virtual void TestDeeplyNestedBooleanRewrite()
@@ -207,46 +203,41 @@ public class TestBooleanRewrites : LuceneTestCase
         int depth = TestUtil.NextInt(Random(), 10, 30);
         TestRewriteQuery rewriteQueryExpected = new TestRewriteQuery();
         TestRewriteQuery rewriteQuery = new TestRewriteQuery();
-        Query expectedQuery = new BooleanQuery.Builder().Add(rewriteQueryExpected, Occur.FILTER).Build();
+        BooleanQuery.Builder expectedQueryBuilder = new BooleanQuery.Builder().Add(rewriteQueryExpected, Occur.FILTER);
         Query deepBuilder = new BooleanQuery.Builder().Add(rewriteQuery, Occur.MUST).Build();
         for (int i = depth; i > 0; i--)
         {
             TermQuery tq = termQueryFunction.Apply(i);
             BooleanQuery.Builder bq = new BooleanQuery.Builder().Add(tq, Occur.MUST).Add(deepBuilder, Occur.MUST);
             deepBuilder = bq.Build();
-            BooleanQuery.Builder expectedBq = new BooleanQuery.Builder().Add(tq, Occur.FILTER);
+            expectedQueryBuilder.Add(tq, Occur.FILTER);
             if (i == depth)
             {
-                expectedBq.Add(rewriteQuery, Occur.FILTER);
+                expectedQueryBuilder.Add(rewriteQuery, Occur.FILTER);
             }
-            else
-            {
-                expectedBq.Add(expectedQuery, Occur.FILTER);
-            }
-
-            expectedQuery = expectedBq.Build();
         }
 
         BooleanQuery bq = new BooleanQuery.Builder().Add(deepBuilder, Occur.FILTER).Build();
-        expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQuery), 0.0F);
+        Query expectedQuery = new BoostQuery(new ConstantScoreQuery(expectedQueryBuilder.Build()), 0.0F);
         Query rewritten = searcher.Rewrite(bq);
         AssertEquals(expectedQuery, rewritten);
-        AssertEquals("Depth=" + depth, 1, rewriteQuery.numRewrites);
+        // `depth` rewrites because of the flattening
+        AssertEquals("Depth=" + depth, depth, rewriteQuery.numRewrites);
     }
 
     public virtual void TestRemoveMatchAllFilter()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Build();
         AssertEquals(new TermQuery(new Term("foo", "bar")), searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(Random().NextInt(5)).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
-        Query expected = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(bq.GetMinimumNumberShouldMatch()).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
+        bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Build();
+        Query expected = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
         AssertEquals(expected, searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
+        bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Build();
         expected = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 0.0F);
         AssertEquals(expected, searcher.Rewrite(bq));
-        bq = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.FILTER).Add(new MatchAllDocsQuery(), Occur.FILTER).Build();
-        expected = new BoostQuery(new ConstantScoreQuery(new MatchAllDocsQuery()), 0.0F);
+        bq = new BooleanQuery.Builder().Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Add(MatchAllDocsQuery.INSTANCE, Occur.FILTER).Build();
+        expected = new BoostQuery(new ConstantScoreQuery(MatchAllDocsQuery.INSTANCE), 0.0F);
         AssertEquals(expected, searcher.Rewrite(bq));
     }
 
@@ -293,7 +284,28 @@ public class TestBooleanRewrites : LuceneTestCase
             Query query = RandomBooleanQuery(Random());
             TopDocs td1 = searcher1.Search(query, 100);
             TopDocs td2 = searcher2.Search(query, 100);
-            AssertEquals(td1, td2);
+            try
+            {
+                AssertEquals(td1, td2);
+            }
+            catch (InvalidOperationException e)
+            {
+                System.@out.Println(query);
+                Query rewritten = query;
+                do
+                {
+                    query = rewritten;
+                    rewritten = query.Rewrite(searcher1);
+                    System.@out.Println(rewritten);
+                    TopDocs tdx = searcher2.Search(rewritten, 100);
+                    if (td2.totalHits.Value() != tdx.totalHits.Value())
+                    {
+                        System.@out.Println("Bad");
+                    }
+                }
+                while (query != rewritten);
+                throw e;
+            }
         }
 
         searcher1.GetIndexReader().Dispose();
@@ -338,12 +350,14 @@ public class TestBooleanRewrites : LuceneTestCase
 
     private Query RandomWrapper(Random random, Query query)
     {
-        switch (random.NextInt(2))
+        switch (random.NextInt(3))
         {
             case 0:
                 return new BoostQuery(query, TestUtil.NextInt(random, 0, 4));
             case 1:
                 return new ConstantScoreQuery(query);
+            case 2:
+                return new RandomApproximationQuery(query, random);
             default:
                 throw new InvalidOperationException();
                 break;
@@ -360,7 +374,7 @@ public class TestBooleanRewrites : LuceneTestCase
         switch (Random().NextInt(6))
         {
             case 0:
-                return new MatchAllDocsQuery();
+                return MatchAllDocsQuery.INSTANCE;
             case 1:
                 return new TermQuery(new Term("body", "a"));
             case 2:
@@ -432,10 +446,50 @@ public class TestBooleanRewrites : LuceneTestCase
         expectedRewritten = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(1).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
         AssertEquals(expectedRewritten, searcher.Rewrite(query));
         query = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(inner, Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
         inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
         query = new BooleanQuery.Builder().Add(inner, Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build();
         AssertSame(query, searcher.Rewrite(query));
+    }
+
+    public virtual void TestFlattenInnerConjunctions()
+    {
+        IndexSearcher searcher = NewSearcher(new MultiReader());
+        Query inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST).Build();
+        Query query = new BooleanQuery.Builder().Add(inner, Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Build();
+        Query expectedRewritten = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
+        query = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(0).Add(inner, Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build();
+        expectedRewritten = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(0).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
+        query = new BooleanQuery.Builder().Add(inner, Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST_NOT).Build();
+        expectedRewritten = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST_NOT).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
+        inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(inner, Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
+        expectedRewritten = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
+        inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(inner, Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
+        expectedRewritten = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "quux")), Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
+        inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST_NOT).Build();
+        query = new BooleanQuery.Builder().Add(inner, Occur.FILTER).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
+        expectedRewritten = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST_NOT).Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
+    }
+
+    public virtual void TestFlattenDisjunctionInMustClause()
+    {
+        IndexSearcher searcher = NewSearcher(new MultiReader());
+        Query inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(inner, Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Build();
+        Query expectedRewritten = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).SetMinimumNumberShouldMatch(1).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
+        inner = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "foo")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
+        query = new BooleanQuery.Builder().Add(inner, Occur.MUST).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Build();
+        expectedRewritten = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "foo")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).SetMinimumNumberShouldMatch(2).Build();
+        AssertEquals(expectedRewritten, searcher.Rewrite(query));
     }
 
     public virtual void TestDiscardShouldClauses()
@@ -458,36 +512,36 @@ public class TestBooleanRewrites : LuceneTestCase
     public virtual void TestShouldMatchNoDocsQuery()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new MatchNoDocsQuery(), Occur.SHOULD).Build();
+        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(MatchNoDocsQuery.INSTANCE, Occur.SHOULD).Build();
         AssertEquals(new TermQuery(new Term("foo", "bar")), searcher.Rewrite(query));
     }
 
     public virtual void TestMustNotMatchNoDocsQuery()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new MatchNoDocsQuery(), Occur.MUST_NOT).Build();
+        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(MatchNoDocsQuery.INSTANCE, Occur.MUST_NOT).Build();
         AssertEquals(new TermQuery(new Term("foo", "bar")), searcher.Rewrite(query));
     }
 
     public virtual void TestMustMatchNoDocsQuery()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new MatchNoDocsQuery(), Occur.MUST).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(MatchNoDocsQuery.INSTANCE, Occur.MUST).Build();
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
     }
 
     public virtual void TestFilterMatchNoDocsQuery()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new MatchNoDocsQuery(), Occur.FILTER).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(MatchNoDocsQuery.INSTANCE, Occur.FILTER).Build();
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
     }
 
     public virtual void TestEmptyBoolean()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
         BooleanQuery query = new BooleanQuery.Builder().Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
     }
 
     public virtual void TestSimplifyFilterClauses()
@@ -522,12 +576,12 @@ public class TestBooleanRewrites : LuceneTestCase
         IndexSearcher searcher = NewSearcher(new MultiReader());
         // The only one SHOULD clause is MatchNoDocsQuery
         BooleanQuery query = new BooleanQuery.Builder().Add(new PhraseQuery.Builder().Build(), Occur.SHOULD).SetMinimumNumberShouldMatch(1).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
         query = new BooleanQuery.Builder().Add(new PhraseQuery.Builder().Build(), Occur.SHOULD).SetMinimumNumberShouldMatch(0).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
         // Meaningful SHOULD clause count is less than MinimumNumberShouldMatch
         query = new BooleanQuery.Builder().Add(new PhraseQuery.Builder().Build(), Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("field", "a")).Build(), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
         // Meaningful SHOULD clause count is equal to MinimumNumberShouldMatch
         query = new BooleanQuery.Builder().Add(new PhraseQuery.Builder().Add(new Term("field", "b")).Build(), Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("field", "a")).Add(new Term("field", "c")).Build(), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
         BooleanQuery expected = new BooleanQuery.Builder().Add(new TermQuery(new Term("field", "b")), Occur.MUST).Add(new PhraseQuery.Builder().Add(new Term("field", "a")).Add(new Term("field", "c")).Build(), Occur.MUST).Build();
@@ -537,7 +591,50 @@ public class TestBooleanRewrites : LuceneTestCase
         query = new BooleanQuery.Builder().Add(inner, Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("field", "b")).Build(), Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("field", "a")).Add(new Term("field", "c")).Build(), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
         AssertEquals(expected, searcher.Rewrite(query));
         query = new BooleanQuery.Builder().Add(inner, Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("field", "b")).Build(), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
+    }
+
+    public virtual void TestDeduplicateShouldClausesWithK3Saturation()
+    {
+        IndexSearcher searcher = NewSearcher(new MultiReader());
+        searcher.SetSimilarity(new BM25Similarity(1.2F, 0.75F, true, 8F));
+        // 3 duplicate unweighted SHOULD clauses: similarity applies k3 saturation
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Build();
+        // 27/11 ≈ 2.4545
+        float expectedWeight = ((8F + 1F) * 3F) / (8F + 3F);
+        Query expected = new BoostQuery(new TermQuery(new Term("foo", "bar")), expectedWeight);
+        AssertEquals(expected, searcher.Rewrite(query));
+    }
+
+    public virtual void TestDeduplicateMustClausesWithK3Saturation()
+    {
+        IndexSearcher searcher = NewSearcher(new MultiReader());
+        searcher.SetSimilarity(new BM25Similarity(1.2F, 0.75F, true, 7F));
+        // 2 duplicate unweighted MUST clauses
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST).Build();
+        // 16/9 ≈ 1.7778
+        float expectedWeight = ((7F + 1F) * 2F) / (7F + 2F);
+        Query expected = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("foo", "bar")), expectedWeight), Occur.MUST).Add(new TermQuery(new Term("foo", "quux")), Occur.MUST).Build();
+        AssertEquals(expected, searcher.Rewrite(query));
+    }
+
+    public virtual void TestDeduplicateWithExplicitBoostsFallsBackToLinearSum()
+    {
+        IndexSearcher searcher = NewSearcher(new MultiReader());
+        searcher.SetSimilarity(new BM25Similarity(1.2F, 0.75F, true, 8F));
+        // Explicit boosts: should fall back to linear sum (3.0), not k3 saturation
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new BoostQuery(new TermQuery(new Term("foo", "bar")), 2), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Build();
+        Query expected = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("foo", "bar")), 3), Occur.SHOULD).Add(new TermQuery(new Term("foo", "quux")), Occur.SHOULD).Build();
+        AssertEquals(expected, searcher.Rewrite(query));
+    }
+
+    public virtual void TestDefaultSimilarityPreservesLinearDedup()
+    {
+        // Default similarity: computeQueryTermWeight returns qtf linearly
+        IndexSearcher searcher = NewSearcher(new MultiReader());
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Build();
+        Query expected = new BoostQuery(new TermQuery(new Term("foo", "bar")), 3);
+        AssertEquals(expected, searcher.Rewrite(query));
     }
 
     // Test query to count number of rewrites for its lifetime.

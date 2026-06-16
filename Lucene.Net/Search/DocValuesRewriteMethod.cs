@@ -1,5 +1,4 @@
 using Lucene.Index;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -125,80 +124,6 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             }
         }
 
-        private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
-        {
-            public override bool Matches()
-            {
-                return termSet[singleton.OrdValue()];
-            }
-
-            public override float MatchCost()
-            {
-                // lookup in a bitset
-                return 3;
-            }
-
-            private readonly Lucene.Search.DocIdSetIterator singleton;
-            private readonly // Create a bit set for the "term set" ordinals (these are the terms provided by the
-            // query that are actually present in the doc values field). Cannot use FixedBitSet
-            // because we require long index (ord):
-            LongBitSet termSet;
-            private readonly SortedDocValues singleton;
-            public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator singleton, // Create a bit set for the "term set" ordinals (these are the terms provided by the
-            // query that are actually present in the doc values field). Cannot use FixedBitSet
-            // because we require long index (ord):
-            LongBitSet termSet, SortedDocValues singleton) : base(singleton)
-            {
-                this.singleton = singleton;
-                this.termSet = termSet;
-                this.singleton = singleton;
-            }
-        }
-
-        private sealed class AnonymousTwoPhaseIterator1 : TwoPhaseIterator
-        {
-            public override bool Matches()
-            {
-                for (int i = 0; i < values.DocValueCount(); i++)
-                {
-                    long value = values.NextOrd();
-                    if (value > max)
-                    {
-                        // values are sorted, terminate
-                        return false;
-                    }
-                    else if (termSet[value])
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-
-            public override float MatchCost()
-            {
-                // lookup in a bitset
-                return 3;
-            }
-
-            private readonly Lucene.Search.DocIdSetIterator values;
-            private readonly long max;
-            private readonly // Create a bit set for the "term set" ordinals (these are the terms provided by the
-            // query that are actually present in the doc values field). Cannot use FixedBitSet
-            // because we require long index (ord):
-            LongBitSet termSet;
-            public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, long max, // Create a bit set for the "term set" ordinals (these are the terms provided by the
-            // query that are actually present in the doc values field). Cannot use FixedBitSet
-            // because we require long index (ord):
-            LongBitSet termSet) : base(values)
-            {
-                this.values = values;
-                this.max = max;
-                this.termSet = termSet;
-            }
-        }
-
         private sealed class AnonymousScorerSupplier : ScorerSupplier
         {
             public override Scorer Get(long leadCost)
@@ -208,54 +133,10 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 Lucene.Index.TermsEnum termsEnum = GetTermsEnum(values);
                 if (!(termsEnum != null))
                     Debug.Fail("termsEnum!=null");
-                if (termsEnum.Next() == null)
-                {
-                    // no matching terms
-                    return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty());
-                }
-
                 // Leverage a DV skipper if one was indexed for the field:
                 DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.query.field);
-                // Create a bit set for the "term set" ordinals (these are the terms provided by the
-                // query that are actually present in the doc values field). Cannot use FixedBitSet
-                // because we require long index (ord):
-                LongBitSet termSet = new LongBitSet(values.GetValueCount());
-                long minOrd = termsEnum.Ord();
-                if (!(minOrd >= 0))
-                    Debug.Fail("minOrd>=0");
-                long maxOrd = -1;
-                do
-                {
-                    long ord = termsEnum.Ord();
-                    if (!(ord >= 0 && ord > maxOrd))
-                        Debug.Fail("ord>=0&&ord>maxOrd");
-                    maxOrd = ord;
-                    termSet.Set(ord);
-                }
-                while (termsEnum.Next() != null);
-                if (skipper != null && (minOrd > skipper.MaxValue() || maxOrd < skipper.MinValue()))
-                {
-                    return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty());
-                }
-
                 SortedDocValues singleton = DocValues.UnwrapSingleton(values);
-                TwoPhaseIterator iterator;
-                long max = maxOrd;
-                if (singleton != null)
-                {
-                    iterator = new AnonymousTwoPhaseIterator(singleton, termSet, singleton);
-                }
-                else
-                {
-                    iterator = new AnonymousTwoPhaseIterator1(values, max, termSet);
-                }
-
-                if (skipper != null)
-                {
-                    iterator = new DocValuesRangeIterator(iterator, skipper, minOrd, maxOrd, true);
-                }
-
-                return new ConstantScoreScorer(Score(), scoreMode, iterator);
+                return singleton == null ? new ConstantScoreScorer(Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(values, skipper, termsEnum)) : new ConstantScoreScorer(Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(singleton, skipper, termsEnum));
             }
 
             public override long Cost()

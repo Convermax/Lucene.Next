@@ -1,5 +1,5 @@
 using static Lucene.Analysis.No.NorwegianLightStemmer;
-using Lucene.Analysis.Util;
+using static Lucene.Analysis.Util.StemmerUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;

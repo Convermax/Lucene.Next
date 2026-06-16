@@ -551,7 +551,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 {
                     f.Dispose();
                 }
-                catch (Exception ignored)
+                catch (Exception _)
                 {
                 }
             }
@@ -907,7 +907,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             }
 
             context = LuceneTestCase.NewIOContext(randomState, context);
-            bool confined = context == IOContext.READONCE;
+            bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
             if (name.StartsWith(IndexFileNames.SEGMENTS) && confined == false)
             {
                 throw new Exception("MockDirectoryWrapper: opening segments file [" + name + "] with a non-READONCE context[" + context + "]");
@@ -1040,8 +1040,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         }
 
                         // now look for unreferenced files: discount ones that we tried to delete but could not
-                        HashSet<string> allFiles = new HashSet(Arrays.AsList(ListAll()));
-                        string[] startFiles = allFiles.ToArray(new string[0]);
+                        HashSet<string> allFiles = new HashSet(DummyArrays.AsList(ListAll()));
+                        string[] startFiles = allFiles.ToArray<String[]>();
                         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
                         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
                         // We must do this before opening writer otherwise writer will be angry if there are
@@ -1049,11 +1049,11 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         TestUtil.DisableVirusChecker(@in);
                         new Lucene.Index.IndexWriter(@in, iwc).Rollback();
                         string[] endFiles = @in.ListAll();
-                        HashSet<string> startSet = new TreeSet(Arrays.AsList(startFiles));
-                        HashSet<string> endSet = new TreeSet(Arrays.AsList(endFiles));
-                        startFiles = startSet.ToArray(new string[0]);
-                        endFiles = endSet.ToArray(new string[0]);
-                        if (!Arrays.Equals(startFiles, endFiles))
+                        HashSet<string> startSet = new TreeSet(DummyArrays.AsList(startFiles));
+                        HashSet<string> endSet = new TreeSet(DummyArrays.AsList(endFiles));
+                        startFiles = startSet.ToArray<String[]>();
+                        endFiles = endSet.ToArray<String[]>();
+                        if (!DummyArrays.Equals(startFiles, endFiles))
                         {
                             IList<string> removed = new List();
                             foreach (string fileName in startFiles)

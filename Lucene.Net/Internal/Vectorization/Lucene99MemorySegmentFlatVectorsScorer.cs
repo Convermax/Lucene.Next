@@ -36,9 +36,31 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues)
     {
+        return vectorValues.GetEncoding() switch
+        {
+            FLOAT32 => GetFloatScoringSupplier((FloatVectorValues)(vectorValues), similarityType),
+            BYTE => GetByteScorerSupplier((ByteVectorValues)(vectorValues), similarityType)};
+    }
+
+    private RandomVectorScorerSupplier GetFloatScoringSupplier(FloatVectorValues vectorValues, VectorSimilarityFunction similarityType)
+    {
+        if (vectorValues is HasIndexSlice sliceableValues && sliceableValues.GetSlice() != null)
+        {
+            var scorer = Lucene99MemorySegmentFloatVectorScorerSupplier.Create(similarityType, sliceableValues.GetSlice(), vectorValues);
+            if (scorer.IsPresent())
+            {
+                return scorer.Get();
+            }
+        }
+
+        return @delegate.GetRandomVectorScorerSupplier(similarityType, vectorValues);
+    }
+
+    private RandomVectorScorerSupplier GetByteScorerSupplier(ByteVectorValues vectorValues, VectorSimilarityFunction similarityType)
+    {
         // a quantized values here is a wrapping or delegation issue
-        if (!(!(vectorValues is QuantizedByteVectorValues)))
-            Debug.Fail("!(vectorValuesisQuantizedByteVectorValues)");
+        if (!(!(vectorValues is BaseQuantizedByteVectorValues)))
+            Debug.Fail("!(vectorValuesisBaseQuantizedByteVectorValues)");
         // currently only supports binary vectors
         if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)
         {
@@ -54,16 +76,25 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, float[] target)
     {
-        // currently only supports binary vectors, so always delegate
+        FlatVectorsScorer.CheckDimensions(target.Length, vectorValues.Dimension());
+        if (vectorValues is FloatVectorValues fvv && fvv is HasIndexSlice floatVectorValues && floatVectorValues.GetSlice() != null)
+        {
+            var scorer = Lucene99MemorySegmentFloatVectorScorer.Create(similarityType, floatVectorValues.GetSlice(), fvv, target);
+            if (scorer.IsPresent())
+            {
+                return scorer.Get();
+            }
+        }
+
         return @delegate.GetRandomVectorScorer(similarityType, vectorValues, target);
     }
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, byte[] queryVector)
     {
-        CheckDimensions(queryVector.Length, vectorValues.Dimension());
+        FlatVectorsScorer.CheckDimensions(queryVector.Length, vectorValues.Dimension());
         // a quantized values here is a wrapping or delegation issue
-        if (!(!(vectorValues is QuantizedByteVectorValues)))
-            Debug.Fail("!(vectorValuesisQuantizedByteVectorValues)");
+        if (!(!(vectorValues is BaseQuantizedByteVectorValues)))
+            Debug.Fail("!(vectorValuesisBaseQuantizedByteVectorValues)");
         if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)
         {
             var scorer = Lucene99MemorySegmentByteVectorScorer.Create(similarityType, byteVectorValues.GetSlice(), vectorValues, queryVector);
@@ -74,14 +105,6 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
         }
 
         return @delegate.GetRandomVectorScorer(similarityType, vectorValues, queryVector);
-    }
-
-    internal static void CheckDimensions(int queryLen, int fieldLen)
-    {
-        if (queryLen != fieldLen)
-        {
-            throw new ArgumentException("vector query dimension: " + queryLen + " differs from field dimension: " + fieldLen);
-        }
     }
 
     public override string ToString()

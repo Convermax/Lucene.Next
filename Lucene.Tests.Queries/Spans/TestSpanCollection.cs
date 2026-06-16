@@ -33,7 +33,7 @@ public class TestSpanCollection : LuceneTestCase
     protected Lucene.Store.Directory directory;
     protected IndexReader reader;
     public static readonly string FIELD = "field";
-    public static FieldType OFFSETS = new FieldType(TextField.TYPE_STORED);
+    public static readonly FieldType OFFSETS = new FieldType(TextField.TYPE_STORED);
     static TestSpanCollection()
     {
         OFFSETS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
@@ -97,7 +97,6 @@ public class TestSpanCollection : LuceneTestCase
         AssertEquals("Unexpected terms found", expectedTerms.Length, collector.terms.Count);
     }
 
-    [Test]
     public virtual void TestNestedNearQuery()
     {
         SpanTermQuery q1 = new SpanTermQuery(new Term(FIELD, "w1"));
@@ -119,7 +118,6 @@ public class TestSpanCollection : LuceneTestCase
         CheckCollectedTerms(spans, collector, new Term(FIELD, "w1"), new Term(FIELD, "w2"), new Term(FIELD, "w3"));
     }
 
-    [Test]
     public virtual void TestOrQuery()
     {
         SpanTermQuery q2 = new SpanTermQuery(new Term(FIELD, "w2"));
@@ -143,7 +141,6 @@ public class TestSpanCollection : LuceneTestCase
         CheckCollectedTerms(spans, collector, new Term(FIELD, "w3"));
     }
 
-    [Test]
     public virtual void TestSpanNotQuery()
     {
         SpanTermQuery q1 = new SpanTermQuery(new Term(FIELD, "w1"));

@@ -43,19 +43,15 @@ public class FSTTermsWriter : FieldsConsumer
         this.fieldInfos = state.fieldInfos;
         this.@out = state.directory.CreateOutput(termsFileName, state.context);
         this.maxDoc = state.segmentInfo.MaxDoc();
-        bool success = false;
         try
         {
             CodecUtil.WriteIndexHeader(@out, TERMS_CODEC_NAME, TERMS_VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             this.postingsWriter.Init(@out, state);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(@out);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @out);
+            throw t;
         }
     }
 
@@ -75,7 +71,7 @@ public class FSTTermsWriter : FieldsConsumer
             }
 
             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
-            bool hasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            bool hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = new TermsWriter(fieldInfo);
             long sumTotalTermFreq = 0;
@@ -106,41 +102,34 @@ public class FSTTermsWriter : FieldsConsumer
     {
         if (@out != null)
         {
-            bool success = false;
             try
             {
-                // write field summary
-                long dirStart = @out.GetFilePointer();
-                @out.WriteVInt(fields.Count);
-                foreach (FieldMetaData field in fields)
+                using (Lucene.Store.IndexOutput _ = @out)
+                using (postingsWriter)
                 {
-                    @out.WriteVInt(field.fieldInfo.number);
-                    @out.WriteVLong(field.numTerms);
-                    if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                    // write field summary
+                    long dirStart = @out.GetFilePointer();
+                    @out.WriteVInt(fields.Count);
+                    foreach (FieldMetaData field in fields)
                     {
-                        @out.WriteVLong(field.sumTotalTermFreq);
+                        @out.WriteVInt(field.fieldInfo.number);
+                        @out.WriteVLong(field.numTerms);
+                        if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                        {
+                            @out.WriteVLong(field.sumTotalTermFreq);
+                        }
+
+                        @out.WriteVLong(field.sumDocFreq);
+                        @out.WriteVInt(field.docCount);
+                        field.dict.Save(@out, @out);
                     }
 
-                    @out.WriteVLong(field.sumDocFreq);
-                    @out.WriteVInt(field.docCount);
-                    field.dict.Save(@out, @out);
+                    WriteTrailer(@out, dirStart);
+                    CodecUtil.WriteFooter(@out);
                 }
-
-                WriteTrailer(@out, dirStart);
-                CodecUtil.WriteFooter(@out);
-                success = true;
             }
             finally
             {
-                if (success)
-                {
-                    IOUtils.Dispose(@out, postingsWriter);
-                }
-                else
-                {
-                    IOUtils.CloseWhileHandlingException(@out, postingsWriter);
-                }
-
                 @out = null;
             }
         }

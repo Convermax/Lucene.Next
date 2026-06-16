@@ -26,7 +26,7 @@ internal class KStemData7
     {
     }
 
-    internal static string[] data = new[]
+    internal static readonly string[] data = new[]
     {
         "rupee",
         "rupture",

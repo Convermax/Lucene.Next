@@ -27,7 +27,6 @@ namespace Lucene.Analysis.Miscellaneous;
 public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
 {
     private static readonly char SEP_LABEL = (char)(ConcatenateGraphFilter.SEP_LABEL);
-    [Test]
     public virtual void TestBasic()
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
@@ -37,7 +36,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { input }, null, null, new int[] { 1 });
     }
 
-    [Test]
     public virtual void TestWithNoPreserveSep()
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
@@ -47,7 +45,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { "mykeywordanotherkeyword" }, null, null, new int[] { 1 });
     }
 
-    [Test]
     public virtual void TestWithMultipleTokens()
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
@@ -63,7 +60,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { builder.ToCharsRef().ToString() }, null, null, new int[] { 1 });
     }
 
-    [Test]
     public virtual void TestWithSynonym()
     {
         SynonymMap.Builder builder = new SynonymMap.Builder(true);
@@ -75,7 +71,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { "mykeyword", "mysynonym" }, null, null, new int[] { 1, 0 });
     }
 
-    [Test]
     public virtual void TestWithSynonyms()
     {
         SynonymMap.Builder builder = new SynonymMap.Builder(true);
@@ -103,7 +98,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, expectedOutputs, null, null, new int[] { 1, 0 });
     }
 
-    [Test]
     public virtual void TestWithStopword()
     {
         foreach (bool preservePosInc in new bool[]
@@ -141,7 +135,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         }
     }
 
-    [Test]
     public virtual void TestValidNumberOfExpansions()
     {
         SynonymMap.Builder builder = new SynonymMap.Builder(true);
@@ -184,7 +177,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(filter, new string[0]);
     }
 
-    [Test]
     public virtual void TestSeparator()
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.SIMPLE, true);
@@ -194,7 +186,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { "mykeyword another keyword" }, null, null, new int[] { 1 });
     }
 
-    [Test]
     public virtual void TestSeparatorWithStopWords()
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -205,7 +196,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { "B-C-F-H" }, null, null, new int[] { 1 });
     }
 
-    [Test]
     public virtual void TestSeparatorWithStopWordsAndPreservePositionIncrements()
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -216,7 +206,6 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { "-B-C---F--H" }, null, null, new int[] { 1 });
     }
 
-    [Test]
     public virtual void TestSeparatorWithSynonyms()
     {
         SynonymMap.Builder builder = new SynonymMap.Builder(true);

@@ -87,7 +87,7 @@ internal class Circle2D : Component2D
             return false;
         }
 
-        return Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY) || Component2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GeX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) || calculator.IntersectsLine(aX, aY, bX, bY) || calculator.IntersectsLine(bX, bY, cX, cY) || calculator.IntersectsLine(cX, cY, aX, aY);
+        return Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY) || Component2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GetX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) || calculator.IntersectsLine(aX, aY, bX, bY) || calculator.IntersectsLine(bX, bY, cX, cY) || calculator.IntersectsLine(cX, cY, aX, aY);
     }
 
     public virtual bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
@@ -169,7 +169,7 @@ internal class Circle2D : Component2D
         // check if center is within the triangle. This is the only check that returns this circle as a
         // candidate but that is ol
         // is fine as the center must be inside to be one of the triangles.
-        if (Component2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GeX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) == true)
+        if (Component2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GetX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) == true)
         {
             return WithinRelation.CANDIDATE;
         }
@@ -248,7 +248,7 @@ internal class Circle2D : Component2D
         /// <summary>
         /// get center X
         /// </summary>
-        double GeX();
+        double GetX();
         /// <summary>
         /// get center Y
         /// </summary>
@@ -363,7 +363,7 @@ internal class Circle2D : Component2D
             return rectangle.maxY;
         }
 
-        public virtual double GeX()
+        public virtual double GetX()
         {
             return centerX;
         }
@@ -489,7 +489,7 @@ internal class Circle2D : Component2D
             return rectangle.maxLat;
         }
 
-        public virtual double GeX()
+        public virtual double GetX()
         {
             return centerLon;
         }

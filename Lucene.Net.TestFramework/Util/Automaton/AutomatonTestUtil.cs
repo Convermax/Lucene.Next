@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util.Automaton;
-public class AutomatonTestUtil
+public class AutomatonTestUtil : DummyAssert
 {
     /// <summary>
     /// Default maximum number of states that {@link Operations#determinize} should create.
@@ -33,6 +33,32 @@ public class AutomatonTestUtil
     /// Maximum level of recursion allowed in recursive operations.
     /// </summary>
     public static readonly int MAX_RECURSION_LEVEL = 1000;
+    /// <summary>
+    /// Returns an automaton that accepts the difference of the languages of the given automata.
+    /// 
+    /// <p>This is a test utility method that wraps {@link Operations#intersection} and {@link
+    /// Operations#complement}. It is provided here for testing purposes as the minus operation can be
+    /// slow and is not recommended for production use.
+    /// </summary>
+    /// <param name = "a1">the first automaton</param>
+    /// <param name = "a2">the second automaton</param>
+    /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the complement</param>
+    /// <returns>automaton accepting the difference</returns>
+    public static Lucene.Util.Automaton.Automaton Minus(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2, int determinizeWorkLimit)
+    {
+        if (Operations.IsEmpty(a1) || a1 == a2)
+        {
+            return org.apache.lucene.util.automaton.Automata.MakeEmpty();
+        }
+
+        if (Operations.IsEmpty(a2))
+        {
+            return a1;
+        }
+
+        return Operations.Intersection(a1, Operations.Complement(a2, determinizeWorkLimit));
+    }
+
     /// <summary>
     /// Returns random string, including full unicode range.
     /// </summary>
@@ -49,7 +75,7 @@ public class AutomatonTestUtil
                 new RegExp(regexp, RegExp.NONE);
                 return regexp;
             }
-            catch (Exception e)
+            catch (Exception _)
             {
             }
         }
@@ -192,7 +218,7 @@ public class AutomatonTestUtil
             this.transitions = a.GetSortedTransitions();
             leadsToAccept = new Dictionary();
             Dictionary<int, IList<ArrivingTransition>> allArriving = new Dictionary();
-            LinkedList<int> q = new LinkedList();
+            Queue<int> q = new ArrayDeque();
             HashSet<int> seen = new HashSet();
             // reverse map the transitions, so we can quickly look
             // up all arriving transitions to a given state
@@ -222,7 +248,7 @@ public class AutomatonTestUtil
             // backwards:
             while (q.IsEmpty() == false)
             {
-                int s = q.RemoveFirst();
+                int s = q.Remove();
                 IList<ArrivingTransition> arriving = allArriving[s];
                 if (arriving != null)
                 {
@@ -321,7 +347,7 @@ public class AutomatonTestUtil
 
                 return a1;
             }
-            catch (TooComplexToDeterminizeException tctde)
+            catch (TooComplexToDeterminizeException _)
             {
             }
         }
@@ -339,59 +365,141 @@ public class AutomatonTestUtil
         switch (random.NextInt(4))
         {
             case 0:
-                return Operations.Concatenate(a1, a2);
+                return Operations.Concatenate(List.Of(a1, a2));
             case 1:
-                return Operations.Union(a1, a2);
+                return Operations.Union(List.Of(a1, a2));
             case 2:
                 return Operations.Intersection(a1, a2);
             default:
-                return Operations.Minus(a1, a2, DEFAULT_MAX_DETERMINIZED_STATES);
+                return Minus(a1, a2, DEFAULT_MAX_DETERMINIZED_STATES);
                 break;
         }
     }
 
-    /// <summary>
-    /// below are original, unoptimized implementations of DFA operations for testing. These are from
-    /// brics automaton, full license (BSD) below:
-    /// </summary>
-     /*
-     * dk.brics.automaton
-     *
-     * Copyright (c) 2001-2009 Anders Moeller
-     * All rights reserved.
-     *
-     * Redistribution and use in source and binary forms, with or without
-     * modification, are permitted provided that the following conditions
-     * are met:
-     * 1. Redistributions of source code must retain the above copyright
-     *    notice, this list of conditions and the following disclaimer.
-     * 2. Redistributions in binary form must reproduce the above copyright
-     *    notice, this list of conditions and the following disclaimer in the
-     *    documentation and/or other materials provided with the distribution.
-     * 3. The name of the author may not be used to endorse or promote products
-     *    derived from this software without specific prior written permission.
-     *
-     * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
-     * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-     * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
-     * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
-     * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-     * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-     * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-     * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-     * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
-     * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    /*
+     * below are original, unoptimized implementations of DFA operations for testing. These are from
+     * brics automaton, full license (BSD) below:
      */
+    /*
+   * dk.brics.automaton
+   *
+   * Copyright (c) 2001-2009 Anders Moeller
+   * All rights reserved.
+   *
+   * Redistribution and use in source and binary forms, with or without
+   * modification, are permitted provided that the following conditions
+   * are met:
+   * 1. Redistributions of source code must retain the above copyright
+   *    notice, this list of conditions and the following disclaimer.
+   * 2. Redistributions in binary form must reproduce the above copyright
+   *    notice, this list of conditions and the following disclaimer in the
+   *    documentation and/or other materials provided with the distribution.
+   * 3. The name of the author may not be used to endorse or promote products
+   *    derived from this software without specific prior written permission.
+   *
+   * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+   * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+   * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+   * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+   * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+   * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+   * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+   * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+   * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+   * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+   */
+    /// <summary>
+    /// Original brics implementation of reverse(). It tries to satisfy multiple use-cases by
+    /// populating a set of initial states too.
+    /// </summary>
+    public static Lucene.Util.Automaton.Automaton ReverseOriginal(Lucene.Util.Automaton.Automaton a, HashSet<int> initialStates)
+    {
+        if (Operations.IsEmpty(a))
+        {
+            return new Lucene.Util.Automaton.Automaton();
+        }
+
+        int numStates = a.GetNumStates();
+        // Build a new automaton with all edges reversed
+        Automaton.Builder builder = new Automaton.Builder();
+        // Initial node; we'll add epsilon transitions in the end:
+        builder.CreateState();
+        for (int s = 0; s < numStates; s++)
+        {
+            builder.CreateState();
+        }
+
+        // Old initial state becomes new accept state:
+        builder.SetAccept(1, true);
+        Transition t = new Transition();
+        for (int s = 0; s < numStates; s++)
+        {
+            int numTransitions = a.GetNumTransitions(s);
+            a.InitTransition(s, t);
+            for (int i = 0; i < numTransitions; i++)
+            {
+                a.GetNextTransition(t);
+                builder.AddTransition(t.dest + 1, s + 1, t.min, t.max);
+            }
+        }
+
+        Lucene.Util.Automaton.Automaton result = builder.Finish();
+        int s = 0;
+        Lucene.Util.BitSet acceptStates = a.GetAcceptStates();
+        while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
+        {
+            result.AddEpsilon(0, s + 1);
+            if (initialStates != null)
+            {
+                initialStates.Add(s + 1);
+            }
+
+            s++;
+        }
+
+        result.FinishState();
+        return result;
+    }
+
     /// <summary>
     /// Simple, original brics implementation of Brzozowski minimize()
     /// </summary>
     public static Lucene.Util.Automaton.Automaton MinimizeSimple(Lucene.Util.Automaton.Automaton a)
     {
-        HashSet<int> initialSet = new HashSet<int>();
-        a = DeterminizeSimple(Operations.Reverse(a, initialSet), initialSet);
+        HashSet<int> initialSet = new HashSet();
+        a = DeterminizeSimple(ReverseOriginal(a, initialSet), initialSet);
         initialSet.Clear();
-        a = DeterminizeSimple(Operations.Reverse(a, initialSet), initialSet);
+        a = DeterminizeSimple(ReverseOriginal(a, initialSet), initialSet);
         return a;
+    }
+
+    /// <summary>
+    /// Asserts that an automaton is a minimal DFA.
+    /// </summary>
+    public static void AssertMinimalDFA(Lucene.Util.Automaton.Automaton automaton)
+    {
+        AssertCleanDFA(automaton);
+        Lucene.Util.Automaton.Automaton minimized = MinimizeSimple(automaton);
+        AssertEquals(minimized.GetNumStates(), automaton.GetNumStates());
+    }
+
+    /// <summary>
+    /// Asserts that an automaton is a DFA with no dead states
+    /// </summary>
+    public static void AssertCleanDFA(Lucene.Util.Automaton.Automaton automaton)
+    {
+        AssertCleanNFA(automaton);
+        AssertTrue("must be deterministic", automaton.IsDeterministic());
+    }
+
+    /// <summary>
+    /// Asserts that an automaton has no dead states
+    /// </summary>
+    public static void AssertCleanNFA(Lucene.Util.Automaton.Automaton automaton)
+    {
+        AssertFalse("has dead states reachable from initial", Operations.HasDeadStatesFromInitial(automaton));
+        AssertFalse("has dead states leading to accept", Operations.HasDeadStatesToAccept(automaton));
+        AssertFalse("has unreachable dead states (ghost states)", Operations.HasDeadStates(automaton));
     }
 
     /// <summary>
@@ -418,7 +526,7 @@ public class AutomatonTestUtil
         int[] points = a.GetStartPoints();
         // subset construction
         Dictionary<HashSet<int>, HashSet<int>> sets = new Dictionary();
-        LinkedList<HashSet<int>> worklist = new LinkedList();
+        Queue<HashSet<int>> worklist = new ArrayDeque();
         Dictionary<HashSet<int>, int> newstate = new Dictionary();
         sets.Put(initialset, initialset);
         worklist.Add(initialset);
@@ -428,7 +536,7 @@ public class AutomatonTestUtil
         Transition t = new Transition();
         while (worklist.Count > 0)
         {
-            HashSet<int> s = worklist.RemoveFirst();
+            HashSet<int> s = worklist.Remove();
             int r = newstate[s];
             foreach (int q in s)
             {
@@ -494,7 +602,7 @@ public class AutomatonTestUtil
     public static HashSet<IntsRef> GetFiniteStringsRecursive(Lucene.Util.Automaton.Automaton a, int limit)
     {
         HashSet<IntsRef> strings = new HashSet();
-        if (!GetFiniteStrings(a, 0, new HashSet<int>(), strings, new IntsRefBuilder(), limit))
+        if (!GetFiniteStrings(a, 0, new HashSet(), strings, new IntsRefBuilder(), limit))
         {
             return strings;
         }
@@ -665,7 +773,7 @@ public class AutomatonTestUtil
             Debug.Fail("Operations.HasDeadStatesFromInitial(a2)==false");
         if (a1.GetNumStates() == 0)
         {
-            // Empty language is alwyas a subset of any other language
+            // Empty language is always a subset of any other language
             return true;
         }
         else if (a2.GetNumStates() == 0)

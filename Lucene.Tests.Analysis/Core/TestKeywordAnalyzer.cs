@@ -54,7 +54,7 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         base.TearDown();
     }
 
-    public virtual void TestMutipleDocument()
+    public virtual void TestMultipleDocument()
     {
         Lucene.Store.Directory dir = new ByteBuffersDirectory();
         Analyzer analyzer = new KeywordAnalyzer();

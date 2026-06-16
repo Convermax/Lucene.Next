@@ -37,31 +37,65 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     // Index of the first scorer that is required, this scorer and all following scorers are required
     // for a document to match.
     internal int firstRequiredScorer;
+    // The minimum value of minCompetitiveScore that would produce a more favorable partitioning.
+    internal float nextMinCompetitiveScore;
     private readonly long cost;
-    internal float minCompetitiveScore;
-    private readonly Score scorable = new Score();
+    internal readonly SimpleScorable scorable = new SimpleScorable();
     internal readonly double[] maxScoreSums;
-    private readonly long[] windowMatches = new long[FixedBitSet.Bits2words(INNER_WINDOW_SIZE)];
+    private readonly DisiWrapper filter;
+    private readonly FixedBitSet windowMatches = new FixedBitSet(INNER_WINDOW_SIZE);
     private readonly double[] windowScores = new double[INNER_WINDOW_SIZE];
-    internal MaxScoreBulkScorer(int maxDoc, IList<Scorer> scorers)
+    private FixedBitSet filterMatches = null;
+    private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
+    private readonly DocAndScoreAccBuffer docAndScoreAccBuffer;
+    internal MaxScoreBulkScorer(int maxDoc, IList<Scorer> scorers, Scorer filter)
     {
         this.maxDoc = maxDoc;
+        this.filter = filter == null ? null : new DisiWrapper(filter, false);
         allScorers = new DisiWrapper[scorers.Count];
         scratch = new DisiWrapper[allScorers.Length];
         int i = 0;
         long cost = 0;
         foreach (Scorer scorer in scorers)
         {
-            DisiWrapper w = new DisiWrapper(scorer);
+            DisiWrapper w = new DisiWrapper(scorer, true);
             cost += w.cost;
             allScorers[i++] = w;
         }
 
         this.cost = cost;
-        essentialQueue = new DisiPriorityQueue(allScorers.Length);
+        essentialQueue = DisiPriorityQueue.OfMaxSize(allScorers.Length);
         maxScoreSums = new double[allScorers.Length];
+        docAndScoreAccBuffer = new DocAndScoreAccBuffer();
+        docAndScoreAccBuffer.GrowNoCopy(INNER_WINDOW_SIZE);
+        if (this.filter != null && this.filter.twoPhaseView == null && maxDoc >= INNER_WINDOW_SIZE)
+        {
+            long minScorerCost = allScorers[0].cost;
+            for (int j = 1; j < allScorers.Length; j++)
+            {
+                minScorerCost = Math.Min(minScorerCost, allScorers[j].cost);
+            }
+
+            // Use the bitset filter path if either:
+            //  - the sparsest disjunction scorer is denser than the filter, OR
+            //  - there are many scorers and their combined cost is denser than the filter, so the
+            //    candidate stream is dense enough to favor bulk bit-set gating over per-candidate
+            //    filter advance()
+            if (minScorerCost >= this.filter.cost || (allScorers.Length > 4 && this.cost >= this.filter.cost))
+            {
+                this.filterMatches = new FixedBitSet(INNER_WINDOW_SIZE);
+            }
+        }
     }
 
+    // Number of outer windows that have been evaluated
+    private int numOuterWindows;
+    // Number of candidate matches so far
+    private int numCandidates;
+    // Minimum window size. See #computeOuterWindowMax where we have heuristics that adjust the
+    // minimum window size based on the average number of candidate matches per outer window, to keep
+    // the per-window overhead under control.
+    private int minWindowSize = 1;
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorable);
@@ -105,21 +139,28 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
                 while (top.doc < outerWindowMax)
                 {
-                    ScoreInnerWindow(collector, acceptDocs, outerWindowMax);
+                    ScoreInnerWindow(collector, acceptDocs, outerWindowMax, filter);
                     top = essentialQueue.Top();
+                    if (scorable.minCompetitiveScore >= nextMinCompetitiveScore)
+                    {
+                        // The minimum competitive score increased substantially, so we can now partition scorers
+                        // in a more favorable way.
+                        break;
+                    }
                 }
 
-                outerWindowMin = outerWindowMax;
+                outerWindowMin = Math.Min(top.doc, outerWindowMax);
+                ++numOuterWindows;
             }
 
         return NextCandidate(max);
     }
 
-    private void ScoreInnerWindow(LeafCollector collector, Bits acceptDocs, int max)
+    private void ScoreInnerWindow(LeafCollector collector, Bits acceptDocs, int max, DisiWrapper filter)
     {
-        if (allScorers.Length - firstRequiredScorer >= 2)
+        if (filter != null)
         {
-            ScoreInnerWindowAsConjunction(collector, acceptDocs, max);
+            ScoreInnerWindowWithFilter(collector, acceptDocs, max, filter);
         }
         else
         {
@@ -142,119 +183,142 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         }
     }
 
-    private void ScoreInnerWindowSingleEssentialClause(LeafCollector collector, Bits acceptDocs, int upTo)
+    private void ScoreInnerWindowWithFilter(LeafCollector collector, Bits acceptDocs, int max, DisiWrapper filter)
     {
         DisiWrapper top = essentialQueue.Top();
-        // single essential clause in this window, we can iterate it directly and skip the bitset.
-        // this is a common case for 2-clauses queries
-        for (int doc = top.doc; doc < upTo; doc = top.iterator.NextDoc())
+        if (!(top.doc < max))
+            Debug.Fail("top.doc<max");
+        while (top.doc < filter.doc)
         {
-            if (acceptDocs != null && acceptDocs[doc] == false)
-            {
-                continue;
-            }
-
-            ScoreNonEssentialClauses(collector, doc, top.scorer.Score(), firstEssentialScorer);
+            // Must use the iterator as `top` might be a two-phase iterator
+            top.doc = top.iterator.Advance(filter.doc);
+            top = essentialQueue.UpdateTop();
         }
 
-        top.doc = top.iterator.DocID();
-        essentialQueue.UpdateTop();
-    }
-
-    private void ScoreInnerWindowAsConjunction(LeafCollector collector, Bits acceptDocs, int max)
-    {
-        if (!(firstEssentialScorer == allScorers.Length - 1))
-            Debug.Fail("firstEssentialScorer==allScorers.length-1");
-        if (!(firstRequiredScorer <= allScorers.Length - 2))
-            Debug.Fail("firstRequiredScorer<=allScorers.length-2");
-        DisiWrapper lead1 = allScorers[allScorers.Length - 1];
-        if (!(essentialQueue.Count() == 1))
-            Debug.Fail("essentialQueue.Count==1");
-        if (!(lead1 == essentialQueue.Top()))
-            Debug.Fail("lead1==essentialQueue.Top()");
-        DisiWrapper lead2 = allScorers[allScorers.Length - 2];
-        if (lead1.doc < lead2.doc)
+        if (top.doc >= max)
         {
-            lead1.doc = lead1.iterator.Advance(Math.Min(lead2.doc, max));
+            return;
         }
 
-        // maximum score contribution of all scorers but the lead
-        double maxScoreSumAtLead2 = maxScoreSums[allScorers.Length - 2];
-        outer:
-            while (lead1.doc < max)
-            {
-                if (acceptDocs != null && acceptDocs[lead1.doc] == false)
-                {
-                    lead1.doc = lead1.iterator.NextDoc();
-                    continue;
-                }
-
-                double score = lead1.scorer.Score();
-                // We specialize handling the second best scorer, which seems to help a bit with performance.
-                // But this is the exact same logic as in the below for loop.
-                if ((float)(MathUtil.SumUpperBound(score + maxScoreSumAtLead2, allScorers.Length)) < minCompetitiveScore)
-                {
-                    // a competitive match is not possible according to max scores, skip to the next candidate
-                    lead1.doc = lead1.iterator.NextDoc();
-                    continue;
-                }
-
-                if (lead2.doc < lead1.doc)
-                {
-                    lead2.doc = lead2.iterator.Advance(lead1.doc);
-                }
-
-                if (lead2.doc != lead1.doc)
-                {
-                    lead1.doc = lead1.iterator.Advance(Math.Min(lead2.doc, max));
-                    continue;
-                }
-
-                score += lead2.scorer.Score();
-                for (int i = allScorers.Length - 3; i >= firstRequiredScorer; --i)
-                {
-                    if ((float)(MathUtil.SumUpperBound(score + maxScoreSums[i], allScorers.Length)) < minCompetitiveScore)
-                    {
-                        // a competitive match is not possible according to max scores, skip to the next candidate
-                        lead1.doc = lead1.iterator.NextDoc();
-                        continue;
-                    }
-
-                    DisiWrapper w = allScorers[i];
-                    if (w.doc < lead1.doc)
-                    {
-                        w.doc = w.iterator.Advance(lead1.doc);
-                    }
-
-                    if (w.doc != lead1.doc)
-                    {
-                        lead1.doc = lead1.iterator.Advance(Math.Min(w.doc, max));
-                        continue;
-                    }
-
-                    score += w.scorer.Score();
-                }
-
-                ScoreNonEssentialClauses(collector, lead1.doc, score, firstRequiredScorer);
-                lead1.doc = lead1.iterator.NextDoc();
-            }
-    }
-
-    private void ScoreInnerWindowMultipleEssentialClauses(LeafCollector collector, Bits acceptDocs, int max)
-    {
-        DisiWrapper top = essentialQueue.Top();
+        // Only score an inner window, after that we'll check if the min competitive score has increased
+        // enough for a more favorable partitioning to be used.
         int innerWindowMin = top.doc;
-        int innerWindowMax = (int)(Math.Min(max, (long)(innerWindowMin) + INNER_WINDOW_SIZE));
-        // Collect matches of essential clauses into a bitset
+        int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + INNER_WINDOW_SIZE);
+        docAndScoreAccBuffer.size = 0;
+        if (filterMatches == null)
+        {
+            FillScoreBufferViaLeapFrog(top, acceptDocs, innerWindowMax);
+        }
+        else
+        {
+            FillScoreBufferViaBitSet(top, acceptDocs, innerWindowMax);
+        }
+
+        ScoreNonEssentialClauses(collector, docAndScoreAccBuffer, firstEssentialScorer);
+    }
+
+    private void FillScoreBufferViaBitSet(DisiWrapper top, Bits acceptDocs, int innerWindowMax)
+    {
+        filterMatches.Clear();
+        int innerWindowMin = top.doc;
+        if (filter.doc < innerWindowMax)
+        {
+            if (filter.doc < innerWindowMin)
+            {
+                filter.doc = filter.approximation.Advance(innerWindowMin);
+            }
+
+            if (filter.doc < innerWindowMax)
+            {
+                filter.approximation.IntoBitSet(innerWindowMax, filterMatches, innerWindowMin);
+                filter.doc = filter.approximation.DocID();
+            }
+        }
+
+        if (acceptDocs != null)
+        {
+            acceptDocs.ApplyMask(filterMatches, innerWindowMin);
+        }
+
+        int innerWindowSize = innerWindowMax - innerWindowMin;
+        // Collect matches of essential clauses into a bitset, checking filter via bitset lookup
+        CollectEssentialScoresIntoWindow(top, innerWindowMax, innerWindowMin, null, filterMatches);
+        FlushWindowToDocAndScoreAccBuffer(innerWindowMin, innerWindowSize);
+    }
+
+    private void FillScoreBufferViaLeapFrog(DisiWrapper top, Bits acceptDocs, int innerWindowMax)
+    {
+        while (top.doc < innerWindowMax)
+        {
+            // invariant
+            if (!(filter.doc <= top.doc))
+                Debug.Fail("filter.doc<=top.doc");
+            if (filter.doc < top.doc)
+            {
+                filter.doc = filter.approximation.Advance(top.doc);
+            }
+
+            if (filter.doc != top.doc)
+            {
+                do
+                {
+                    top.doc = top.iterator.Advance(filter.doc);
+                    top = essentialQueue.UpdateTop();
+                }
+                while (top.doc < filter.doc);
+            }
+            else
+            {
+                int doc = top.doc;
+                bool match = (acceptDocs == null || acceptDocs[doc]) && (filter.twoPhaseView == null || filter.twoPhaseView.Matches());
+                double score = 0;
+                do
+                {
+                    if (match)
+                    {
+                        score += top.scorer.Score();
+                    }
+
+                    top.doc = top.iterator.NextDoc();
+                    top = essentialQueue.UpdateTop();
+                }
+                while (top.doc == doc);
+                if (match)
+                {
+                    docAndScoreAccBuffer.Grow(docAndScoreAccBuffer.size + 1);
+                    docAndScoreAccBuffer.docs[docAndScoreAccBuffer.size] = doc;
+                    docAndScoreAccBuffer.scores[docAndScoreAccBuffer.size] = score;
+                    docAndScoreAccBuffer.size++;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Collect matches of essential clauses into {@link #windowMatches} and {@link #windowScores}. The
+    /// caller is responsible for populating {@link #docAndScoreAccBuffer} from the window afterwards.
+    /// </summary>
+    /// <param name = "acceptDocs">docs to accept, passed to {@link Scorer#nextDocsAndScores}</param>
+    /// <param name = "filterMatches">if non-null, only docs whose corresponding bit is set in this bitset will
+    ///     be collected; if null, all docs are collected</param>
+    private void CollectEssentialScoresIntoWindow(DisiWrapper top, int innerWindowMax, int innerWindowMin, Bits acceptDocs, FixedBitSet filterMatches)
+    {
         do
         {
-            for (int doc = top.doc; doc < innerWindowMax; doc = top.iterator.NextDoc())
+            for (top.scorer.NextDocsAndScores(innerWindowMax, acceptDocs, docAndScoreBuffer); docAndScoreBuffer.size > 0; top.scorer.NextDocsAndScores(innerWindowMax, acceptDocs, docAndScoreBuffer))
             {
-                if (acceptDocs == null || acceptDocs[doc])
+                for (int index = 0; index < docAndScoreBuffer.size; ++index)
                 {
+                    int doc = docAndScoreBuffer.docs[index];
+                    if (filterMatches != null && filterMatches[doc - innerWindowMin] == false)
+                    {
+                        continue;
+                    }
+
+                    float score = docAndScoreBuffer.features[index];
                     int i = doc - innerWindowMin;
-                    windowMatches[i >>> 6] |= 1L << i;
-                    windowScores[i] += top.scorer.Score();
+                    windowMatches.Set(i);
+                    windowScores[i] += score;
                 }
             }
 
@@ -262,21 +326,49 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             top = essentialQueue.UpdateTop();
         }
         while (top.doc < innerWindowMax);
-        for (int wordIndex = 0; wordIndex < windowMatches.Length; ++wordIndex)
+    }
+
+    /// <summary>
+    /// Flush {@link #windowMatches} and {@link #windowScores} into {@link #docAndScoreAccBuffer}.
+    /// </summary>
+    private void FlushWindowToDocAndScoreAccBuffer(int innerWindowMin, int innerWindowSize)
+    {
+        docAndScoreAccBuffer.size = 0;
+        windowMatches.ForEach(0, innerWindowSize, 0, ((index) =>
         {
-            long bits = windowMatches[wordIndex];
-            windowMatches[wordIndex] = 0L;
-            while (bits != 0L)
-            {
-                int ntz = Long.NumberOfTrailingZeros(bits);
-                bits ^= 1L << ntz;
-                int index = wordIndex << 6 | ntz;
-                int doc = innerWindowMin + index;
-                double score = windowScores[index];
-                windowScores[index] = 0D;
-                ScoreNonEssentialClauses(collector, doc, score, firstEssentialScorer);
-            }
+            docAndScoreAccBuffer.docs[docAndScoreAccBuffer.size] = innerWindowMin + index;
+            docAndScoreAccBuffer.scores[docAndScoreAccBuffer.size] = windowScores[index];
+            docAndScoreAccBuffer.size++;
+            windowScores[index] = 0D;
+        }));
+        windowMatches.Clear(0, innerWindowSize);
+    }
+
+    private void ScoreInnerWindowSingleEssentialClause(LeafCollector collector, Bits acceptDocs, int upTo)
+    {
+        DisiWrapper top = essentialQueue.Top();
+        // single essential clause in this window, we can iterate it directly and skip the bitset.
+        // this is a common case for 2-clauses queries
+        for (top.scorer.NextDocsAndScores(upTo, acceptDocs, docAndScoreBuffer); docAndScoreBuffer.size > 0; top.scorer.NextDocsAndScores(upTo, acceptDocs, docAndScoreBuffer))
+        {
+            docAndScoreAccBuffer.CopyFrom(docAndScoreBuffer);
+            ScoreNonEssentialClauses(collector, docAndScoreAccBuffer, firstEssentialScorer);
         }
+
+        top.doc = top.iterator.DocID();
+        essentialQueue.UpdateTop();
+    }
+
+    private void ScoreInnerWindowMultipleEssentialClauses(LeafCollector collector, Bits acceptDocs, int max)
+    {
+        DisiWrapper top = essentialQueue.Top();
+        int innerWindowMin = top.doc;
+        int innerWindowMax = MathUtil.UnsignedMin(max, innerWindowMin + INNER_WINDOW_SIZE);
+        int innerWindowSize = innerWindowMax - innerWindowMin;
+        // Collect matches of essential clauses into a bitset
+        CollectEssentialScoresIntoWindow(top, innerWindowMax, innerWindowMin, acceptDocs, null);
+        FlushWindowToDocAndScoreAccBuffer(innerWindowMin, innerWindowSize);
+        ScoreNonEssentialClauses(collector, docAndScoreAccBuffer, firstEssentialScorer);
     }
 
     private int ComputeOuterWindowMax(int windowMin)
@@ -288,9 +380,33 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         for (int i = firstWindowLead; i < allScorers.Length; ++i)
         {
             DisiWrapper scorer = allScorers[i];
-            int upTo = scorer.scorer.AdvanceShallow(Math.Max(scorer.doc, windowMin));
-            // upTo is inclusive
-            windowMax = (int)(Math.Min(windowMax, upTo + 1L));
+            if (filter == null || scorer.cost >= filter.cost)
+            {
+                int upTo = scorer.scorer.AdvanceShallow(Math.Max(scorer.doc, windowMin));
+                // upTo is inclusive
+                windowMax = MathUtil.UnsignedMin(windowMax, upTo + 1);
+            }
+        }
+
+        if (allScorers.Length - firstWindowLead > 1)
+        {
+            // The more clauses we consider to compute outer windows, the higher chances that one of these
+            // clauses has a block boundary in the next few doc IDs. This situation can result in more
+            // time spent computing maximum scores per outer window than evaluating hits. To avoid such
+            // situations, we target at least 32 candidate matches per clause per outer window on average,
+            // to make sure we amortize the cost of computing maximum scores.
+            long threshold = numOuterWindows * 32L * allScorers.Length;
+            if (numCandidates < threshold)
+            {
+                minWindowSize = Math.Min(minWindowSize << 1, INNER_WINDOW_SIZE);
+            }
+            else
+            {
+                minWindowSize = 1;
+            }
+
+            int minWindowMax = MathUtil.UnsignedMin(int.MaxValue, windowMin + minWindowSize);
+            windowMax = Math.Max(windowMax, minWindowMax);
         }
 
         return windowMax;
@@ -319,32 +435,32 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         }
     }
 
-    private void ScoreNonEssentialClauses(LeafCollector collector, int doc, double essentialScore, int numNonEssentialClauses)
+    private void ScoreNonEssentialClauses(LeafCollector collector, DocAndScoreAccBuffer buffer, int numNonEssentialClauses)
     {
-        double score = essentialScore;
+        numCandidates += buffer.size;
         for (int i = numNonEssentialClauses - 1; i >= 0; --i)
         {
-            float maxPossibleScore = (float)(MathUtil.SumUpperBound(score + maxScoreSums[i], allScorers.Length));
-            if (maxPossibleScore < minCompetitiveScore)
-            {
-                // Hit is not competitive.
-                return;
-            }
-
             DisiWrapper scorer = allScorers[i];
-            if (scorer.doc < doc)
+            if (!(scorable.minCompetitiveScore > 0))
+                Debug.Fail("All clauses are essential if minCompetitiveScore is equal to zero");
+            ScorerUtil.FilterCompetitiveHits(buffer, maxScoreSums[i], scorable.minCompetitiveScore, allScorers.Length);
+            if (i >= firstRequiredScorer)
             {
-                scorer.doc = scorer.iterator.Advance(doc);
+                ScorerUtil.ApplyRequiredClause(buffer, scorer.iterator, scorer.scorable);
+            }
+            else
+            {
+                ScorerUtil.ApplyOptionalClause(buffer, scorer.iterator, scorer.scorable);
             }
 
-            if (scorer.doc == doc)
-            {
-                score += scorer.scorer.Score();
-            }
+            scorer.doc = scorer.iterator.DocID();
         }
 
-        scorable.score = (float)(score);
-        collector.Collect(doc);
+        for (int i = 0; i < buffer.size; ++i)
+        {
+            scorable.score = (float)(buffer.scores[i]);
+            collector.Collect(buffer.docs[i]);
+        }
     }
 
     internal bool PartitionScorers()
@@ -367,12 +483,13 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         }));
         double maxScoreSum = 0;
         firstEssentialScorer = 0;
+        nextMinCompetitiveScore = Float.POSITIVE_INFINITY;
         for (int i = 0; i < allScorers.Length; ++i)
         {
             DisiWrapper w = scratch[i];
             double newMaxScoreSum = maxScoreSum + w.maxWindowScore;
             float maxScoreSumFloat = (float)(MathUtil.SumUpperBound(newMaxScoreSum, firstEssentialScorer + 1));
-            if (maxScoreSumFloat < minCompetitiveScore)
+            if (maxScoreSumFloat < scorable.minCompetitiveScore)
             {
                 maxScoreSum = newMaxScoreSum;
                 allScorers[firstEssentialScorer] = w;
@@ -382,6 +499,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             else
             {
                 allScorers[allScorers.Length - 1 - (i - firstEssentialScorer)] = w;
+                nextMinCompetitiveScore = Math.Min(maxScoreSumFloat, nextMinCompetitiveScore);
             }
         }
 
@@ -417,7 +535,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                     maxPossibleScoreWithoutPreviousClause += maxScoreSums[firstRequiredScorer - 2];
                 }
 
-                if ((float)(maxPossibleScoreWithoutPreviousClause) >= minCompetitiveScore)
+                if ((float)(maxPossibleScoreWithoutPreviousClause) >= scorable.minCompetitiveScore)
                 {
                     break;
                 }
@@ -461,19 +579,5 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     public override long Cost()
     {
         return cost;
-    }
-
-    private class Score : Scorable
-    {
-        internal float score;
-        public override float Score()
-        {
-            return score;
-        }
-
-        public override void SetMinCompetitiveScore(float minScore)
-        {
-            this.minCompetitiveScore = minScore;
-        }
     }
 }

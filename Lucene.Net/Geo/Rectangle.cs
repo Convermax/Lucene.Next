@@ -25,19 +25,20 @@ namespace Lucene.Geo;
 public class Rectangle : LatLonGeometry
 {
     /// <summary>
-    /// maximum longitude value (in degrees)
+    /// Minimum latitude in degrees (-90 to 90)
     /// </summary>
     public readonly double minLat;
     /// <summary>
-    /// minimum longitude value (in degrees)
-    /// </summary>
-    public readonly double minLon;
-    /// <summary>
-    /// maximum latitude value (in degrees)
+    /// Maximum latitude in degrees (-90 to 90)
     /// </summary>
     public readonly double maxLat;
     /// <summary>
-    /// minimum latitude value (in degrees)
+    /// Minimum longitude in degrees (-180 to 180). May be greater than maxLon when crossing the
+    /// dateline.
+    /// </summary>
+    public readonly double minLon;
+    /// <summary>
+    /// Maximum longitude in degrees (-180 to 180)
     /// </summary>
     public readonly double maxLon;
     /// <summary>
@@ -116,7 +117,7 @@ public class Rectangle : LatLonGeometry
         double maxLon;
         if (minLat > MIN_LAT_RADIANS && maxLat < MAX_LAT_RADIANS)
         {
-            double deltaLon = Asin(SloppySin(radDistance) / Cos(radLat));
+            double deltaLon = Asin(Sin(radDistance) / Cos(radLat));
             minLon = radLon - deltaLon;
             if (minLon < MIN_LON_RADIANS)
             {
@@ -195,10 +196,10 @@ public class Rectangle : LatLonGeometry
     public static Rectangle FromPolygon(Polygon[] polygons)
     {
         // compute bounding box
-        double minLat = Double.POSITIVE_INFINITY;
-        double maxLat = Double.NEGATIVE_INFINITY;
-        double minLon = Double.POSITIVE_INFINITY;
-        double maxLon = Double.NEGATIVE_INFINITY;
+        double minLat = double.PositiveInfinity;
+        double maxLat = double.NegativeInfinity;
+        double minLon = double.PositiveInfinity;
+        double maxLon = double.NegativeInfinity;
         for (int i = 0; i < polygons.Length; i++)
         {
             minLat = Math.Min(polygons[i].minLat, minLat);

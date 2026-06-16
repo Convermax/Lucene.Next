@@ -218,19 +218,16 @@ public sealed class SegmentInfo
         return Collections.UnmodifiableSet(setFiles);
     }
 
-    public override string ToString()
-    {
-        return ToString(0);
-    }
-
     /// <summary>
     /// Used for debugging. Format may suddenly change.
     /// 
-    /// <p>Current format looks like <code>_a(3.1):c45/4:[sorter=&lt;long: "timestamp"&gt;!]</code>,
-    /// which means the segment's name is <code>_a</code>; it was created with Lucene 3.1 (or '?' if
-    /// it's unknown); it's using compound file format (would be <code>C</code> if not compound); it
-    /// has 45 documents; it has 4 deletions (this part is left off when there are no deletions); it is
-    /// sorted by the timestamp field in descending order (this part is omitted for unsorted segments).
+    /// <p>Current format looks like <code>_a(3.1):c45/4</code>, which means the segment's name is
+    /// <code>_a</code>; it was created with Lucene 3.1 (or '?' if it's unknown); it's using compound
+    /// file format (would be <code>C</code> if not compound); it has 45 documents; it has 4 deletions
+    /// (this part is left off when there are no deletions).
+    /// 
+    /// <p>There is also {@link #toStringVerbose()} that includes more info about the segment. It is be
+    /// used to print detailed info when the segment is first written or read.
     /// </summary>
     public string ToString(int delCount)
     {
@@ -244,6 +241,22 @@ public sealed class SegmentInfo
             s.Append('/').Append(delCount);
         }
 
+        return s.ToString();
+    }
+
+    public override string ToString()
+    {
+        return ToString(0);
+    }
+
+    /// <summary>
+    /// Logged by InfoStream when the segment is first flushed. Format may change. Appends more
+    /// information to the basic toString().
+    /// </summary>
+    internal string ToStringVerbose()
+    {
+        StringBuilder s = new StringBuilder();
+        s.Append(ToString(0));
         if (indexSort != null)
         {
             s.Append(":[indexSort=");
@@ -276,9 +289,8 @@ public sealed class SegmentInfo
     {
         if (this == obj)
             return true;
-        if (obj is Lucene.Index.SegmentInfo)
+        if (obj is Lucene.Index.SegmentInfo other)
         {
-            Lucene.Index.SegmentInfo other = (Lucene.Index.SegmentInfo)(obj);
             return other.dir == dir && other.name.Equals(name);
         }
         else
@@ -405,6 +417,7 @@ public sealed class SegmentInfo
             // This needs to be thread-safe because multiple threads may be updating (different) attributes
             // at the same time due to concurrent merging, plus some threads may be calling toString() on
             // segment info while other threads are updating attributes.
+            // We use unmodifiableMap instead of Map.copyOf to avoid an unnecessary copy.
             attributes = Collections.UnmodifiableMap(newMap);
             return oldValue;
         }

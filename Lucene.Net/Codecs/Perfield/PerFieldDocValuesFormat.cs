@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Internal.Hppc;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -163,7 +164,6 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             }
 
             string formatName = format.GetName();
-            field.PutAttribute(PER_FIELD_FORMAT_KEY, formatName);
             int suffix = null;
             ConsumerAndSuffix consumer = formats[format];
             if (consumer == null)
@@ -212,7 +212,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 suffix = consumer.suffix;
             }
 
-            field.PutAttribute(PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix));
+            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix)));
             // TODO: we should only provide the "slice" of FIS
             // that this DVF actually sees ...
             return consumer.consumer;
@@ -244,7 +244,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
     private class FieldsReader : DocValuesProducer
     {
-        private readonly Dictionary<string, DocValuesProducer> fields = new Dictionary();
+        private readonly IntObjectHashMap<DocValuesProducer> fields = new IntObjectHashMap();
         private readonly Dictionary<string, DocValuesProducer> formats = new Dictionary();
         // clone for merge
         internal FieldsReader(FieldsReader other)
@@ -259,19 +259,18 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             }
 
             // Then rebuild fields:
-            foreach (KeyValuePair<string, DocValuesProducer> ent in other.fields.EntrySet())
+            foreach (IntObjectHashMap.IntObjectCursor<DocValuesProducer> ent in other.fields)
             {
-                DocValuesProducer producer = oldToNew[ent.GetValue()];
+                DocValuesProducer producer = oldToNew[ent.value];
                 if (!(producer != null))
                     Debug.Fail("producer!=null");
-                fields.Put(ent.GetKey(), producer);
+                fields.Put(ent.key, producer);
             }
         }
 
         public FieldsReader(SegmentReadState readState)
         {
             // Init each unique format:
-            bool success = false;
             try
             {
                 // Read field name -> format name
@@ -297,55 +296,51 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                                 formats.Put(segmentSuffix, format.FieldsProducer(new SegmentReadState(readState, segmentSuffix)));
                             }
 
-                            fields.Put(fieldName, formats[segmentSuffix]);
+                            fields.Put(fi.number, formats[segmentSuffix]);
                         }
                     }
                 }
-
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
-                {
-                    IOUtils.CloseWhileHandlingException(formats.Values());
-                }
+                IOUtils.CloseWhileSuppressingExceptions(t, formats.Values());
+                throw t;
             }
         }
 
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.name];
+            DocValuesProducer producer = fields[field.number];
             return producer == null ? null : producer.GetNumeric(field);
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.name];
+            DocValuesProducer producer = fields[field.number];
             return producer == null ? null : producer.GetBinary(field);
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.name];
+            DocValuesProducer producer = fields[field.number];
             return producer == null ? null : producer.GetSorted(field);
         }
 
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.name];
+            DocValuesProducer producer = fields[field.number];
             return producer == null ? null : producer.GetSortedNumeric(field);
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.name];
+            DocValuesProducer producer = fields[field.number];
             return producer == null ? null : producer.GetSortedSet(field);
         }
 
         public override DocValuesSkipper GetSkipper(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.name];
+            DocValuesProducer producer = fields[field.number];
             return producer == null ? null : producer.GetSkipper(field);
         }
 

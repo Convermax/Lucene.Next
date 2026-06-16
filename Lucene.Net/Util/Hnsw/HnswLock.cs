@@ -24,10 +24,8 @@ internal sealed class HnswLock
 {
     private static readonly int NUM_LOCKS = 512;
     private readonly ReentrantReadWriteLock[] locks;
-    private readonly OnHeapHnswGraph graph;
-    internal HnswLock(OnHeapHnswGraph graph)
+    internal HnswLock()
     {
-        this.graph = graph;
         locks = new ReentrantReadWriteLock[NUM_LOCKS];
         for (int i = 0; i < NUM_LOCKS; i++)
         {
@@ -35,31 +33,23 @@ internal sealed class HnswLock
         }
     }
 
-    internal LockedRow Read(int level, int node)
+    internal Lucene.Store.Lock Read(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
         Lucene.Store.Lock @lock = locks[lockid].ReadLock();
         @lock.Lock();
-        return new LockedRow(graph.GetNeighbors(level, node), @lock);
+        return @lock;
     }
 
-    internal LockedRow Write(int level, int node)
+    internal Lucene.Store.Lock Write(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
         Lucene.Store.Lock @lock = locks[lockid].WriteLock();
         @lock.Lock();
-        return new LockedRow(graph.GetNeighbors(level, node), @lock);
+        return @lock;
     }
 
-    record LockedRow(NeighborArray row, Lucene.Store.Lock @lock) : IDisposable
-    {
-        public virtual void Dispose()
-        {
-            @lock.Unlock();
-        }
-    }
-
-    internal static int Hash(int v1, int v2)
+    private static int Hash(int v1, int v2)
     {
         return v1 * 31 + v2;
     }

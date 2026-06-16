@@ -11,7 +11,6 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
-using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -322,19 +321,13 @@ public class TestQueryParser : QueryParserTestBase
 
     public override void TestNewFieldQuery()
     {
-        /// <summary>
-        /// ordinary behavior, synonyms form uncoordinated boolean query
-        /// </summary>
+        /* ordinary behavior, synonyms form uncoordinated boolean query */
         QueryParser dumb = new QueryParser(FIELD, new Analyzer1());
         Query expanded = new SynonymQuery.Builder(FIELD).AddTerm(new Term(FIELD, "dogs")).AddTerm(new Term(FIELD, "dog")).Build();
         AssertEquals(expanded, dumb.Parse("\"dogs\""));
-        /// <summary>
-        /// even with the phrase operator the behavior is the same
-        /// </summary>
+        /* even with the phrase operator the behavior is the same */
         AssertEquals(expanded, dumb.Parse("dogs"));
-        /// <summary>
-        /// custom behavior, the synonyms are expanded, unless you use quote operator
-        /// </summary>
+        /* custom behavior, the synonyms are expanded, unless you use quote operator */
         QueryParser smart = new SmartQueryParser();
         AssertEquals(expanded, smart.Parse("dogs"));
         Query unexpanded = new TermQuery(new Term(FIELD, "dogs"));
@@ -522,19 +515,6 @@ public class TestQueryParser : QueryParserTestBase
         expectedQBuilder.SetSlop(3);
         expected = new BoostQuery(expectedQBuilder.Build(), 2F);
         AssertEquals(expected, qp.Parse("\"中国\"~3^2"));
-    }
-
-    /// <summary>
-    /// LUCENE-6677: make sure wildcard query respects determinizeWorkLimit.
-    /// </summary>
-    public virtual void TestWildcardDeterminizeWorkLimit()
-    {
-        QueryParser qp = new QueryParser(FIELD, new MockAnalyzer(Random()));
-        qp.SetDeterminizeWorkLimit(1);
-        ExpectThrows(typeof(TooComplexToDeterminizeException), (() =>
-        {
-            qp.Parse("a*aaaaaaa");
-        }));
     }
 
     // TODO: Remove this specialization once the flexible standard parser gets multi-word synonym
@@ -761,7 +741,7 @@ public class TestQueryParser : QueryParserTestBase
         }));
         QueryParser parser2 = new QueryParser("*", new ASCIIAnalyzer());
         parser2.SetAllowLeadingWildcard(false);
-        AssertEquals(new MatchAllDocsQuery(), parser2.Parse("*"));
+        AssertEquals(MatchAllDocsQuery.INSTANCE, parser2.Parse("*"));
     }
 
     public virtual void TestWildCardEscapes()

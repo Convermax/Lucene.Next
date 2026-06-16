@@ -87,7 +87,7 @@ public class TestCollectionUtil : LuceneTestCase
         CollectionUtil.IntroSort(list, Collections.ReverseOrder());
         CollectionUtil.TimSort(list, Collections.ReverseOrder());
         // check that empty non-random access lists pass sorting without ex (as sorting is not needed)
-        list = new LinkedList();
+        list = new List();
         CollectionUtil.IntroSort(list);
         CollectionUtil.TimSort(list);
         CollectionUtil.IntroSort(list, Collections.ReverseOrder());
@@ -98,7 +98,7 @@ public class TestCollectionUtil : LuceneTestCase
     {
         // check that one-element non-random access lists pass sorting without ex (as sorting is not
         // needed)
-        IList<int> list = new LinkedList();
+        IList<int> list = new List();
         list.Add(1);
         CollectionUtil.IntroSort(list);
         CollectionUtil.TimSort(list);

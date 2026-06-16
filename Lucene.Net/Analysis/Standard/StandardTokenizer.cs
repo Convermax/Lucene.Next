@@ -140,8 +140,8 @@ public sealed class StandardTokenizer : Tokenizer
         this.scanner = new StandardTokenizerImpl(input);
     }
 
-    // this tokenizer generates three attributes:
-    // term offset, positionIncrement and type
+    // this tokenizer generates four attributes:
+    // term, offset, positionIncrement and type
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
     private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
     private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));

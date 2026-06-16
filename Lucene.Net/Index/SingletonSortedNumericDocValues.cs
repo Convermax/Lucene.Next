@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -64,6 +65,16 @@ internal sealed class SingletonSortedNumericDocValues : SortedNumericDocValues
     public override bool AdvanceExact(int target)
     {
         return @in.AdvanceExact(target);
+    }
+
+    public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        @in.IntoBitSet(upTo, bitSet, offset);
+    }
+
+    public override int DocIDRunEnd()
+    {
+        return @in.DocIDRunEnd();
     }
 
     public override long Cost()

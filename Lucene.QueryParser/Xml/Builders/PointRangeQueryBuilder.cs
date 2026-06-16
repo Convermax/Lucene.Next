@@ -32,29 +32,16 @@ public class PointRangeQueryBuilder : QueryBuilder
         string field = DOMUtils.GetAttributeWithInheritanceOrFail(e, "fieldName");
         string lowerTerm = DOMUtils.GetAttribute(e, "lowerTerm", null);
         string upperTerm = DOMUtils.GetAttribute(e, "upperTerm", null);
-        string type = DOMUtils.GetAttribute(e, "type", "int");
+        string type = DOMUtils.GetAttribute(e, "type", "int").ToLowerCase(Locale.ROOT);
         try
         {
-            if (type.EqualsIgnoreCase("int"))
+            return type switch
             {
-                return IntPoint.NewRangeQuery(field, (lowerTerm == null ? int.MinValue : int.Parse(lowerTerm)), (upperTerm == null ? int.MaxValue : int.Parse(upperTerm)));
-            }
-            else if (type.EqualsIgnoreCase("long"))
-            {
-                return LongPoint.NewRangeQuery(field, (lowerTerm == null ? long.MinValue : long.Parse(lowerTerm)), (upperTerm == null ? long.MaxValue : long.Parse(upperTerm)));
-            }
-            else if (type.EqualsIgnoreCase("double"))
-            {
-                return DoublePoint.NewRangeQuery(field, (lowerTerm == null ? double.NegativeInfinity : Double.ParseDouble(lowerTerm)), (upperTerm == null ? double.PositiveInfinity : Double.ParseDouble(upperTerm)));
-            }
-            else if (type.EqualsIgnoreCase("float"))
-            {
-                return FloatPoint.NewRangeQuery(field, (lowerTerm == null ? Float.NEGATIVE_INFINITY : Float.ParseFloat(lowerTerm)), (upperTerm == null ? Float.POSITIVE_INFINITY : Float.ParseFloat(upperTerm)));
-            }
-            else
-            {
-                throw new ParserException("type attribute must be one of: [long, int, double, float]");
-            }
+                "int" => IntPoint.NewRangeQuery(field, (lowerTerm == null ? int.MinValue : int.Parse(lowerTerm)), (upperTerm == null ? int.MaxValue : int.Parse(upperTerm))),
+                "long" => LongPoint.NewRangeQuery(field, (lowerTerm == null ? long.MinValue : long.Parse(lowerTerm)), (upperTerm == null ? long.MaxValue : long.Parse(upperTerm))),
+                "double" => DoublePoint.NewRangeQuery(field, (lowerTerm == null ? double.NegativeInfinity : Double.ParseDouble(lowerTerm)), (upperTerm == null ? double.PositiveInfinity : Double.ParseDouble(upperTerm))),
+                "float" => FloatPoint.NewRangeQuery(field, (lowerTerm == null ? Float.NEGATIVE_INFINITY : Float.ParseFloat(lowerTerm)), (upperTerm == null ? Float.POSITIVE_INFINITY : Float.ParseFloat(upperTerm))),
+                _ => new ParserException("type attribute must be one of: [long, int, double, float]")};
         }
         catch (NumberFormatException nfe)
         {

@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-internal sealed class ConjunctionDISI : DocIdSetIterator
+internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 {
     /// <summary>
     /// Adds the scorer, possibly splitting up into two phases or collapsing if it is another
@@ -132,6 +132,8 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
         }
         else
         {
+            // Sort the list first to allow the sparser iterator to lead the matching.
+            CollectionUtil.TimSort(iterators, ((o1, o2) => Long.Compare(o1.Cost(), o2.Cost())));
             disi = new ConjunctionDISI(iterators);
         }
 
@@ -155,16 +157,13 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
 
     internal readonly DocIdSetIterator lead1, lead2;
     internal readonly DocIdSetIterator[] others;
-    private ConjunctionDISI(IList<DocIdSetIterator> iterators)
+    private ConjunctionDISI(IList<DocIdSetIterator> iterators) : base(iterators[0])
     {
         if (!(iterators.Count >= 2))
             Debug.Fail("iterators.Count>=2");
-        // Sort the array the first time to allow the least frequent DocsEnum to
-        // lead the matching.
-        CollectionUtil.TimSort(iterators, ((o1, o2) => Long.Compare(o1.Cost(), o2.Cost())));
         lead1 = iterators[0];
         lead2 = iterators[1];
-        others = iterators.SubList(2, iterators.Count).ToArray(new DocIdSetIterator[0]);
+        others = iterators.SubList(2, iterators.Count).ToArray<DocIdSetIterator[]>();
     }
 
     private int DoNext(int doc)
@@ -212,13 +211,8 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
     public override int Advance(int target)
     {
         if (!(AssertItersOnSameDoc()))
-            Debug.Fail("Sub-iterators of ConjunctionDISI are not one the same document!");
+            Debug.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
         return DoNext(lead1.Advance(target));
-    }
-
-    public override int DocID()
-    {
-        return lead1.DocID();
     }
 
     public override int NextDoc()
@@ -226,12 +220,6 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
         if (!(AssertItersOnSameDoc()))
             Debug.Fail("Sub-iterators of ConjunctionDISI are not on the same document!");
         return DoNext(lead1.NextDoc());
-    }
-
-    public override long Cost()
-    {
-        // overestimate
-        return lead1.Cost();
     }
 
     // Returns {@code true} if all sub-iterators are on the same doc ID, {@code false} otherwise
@@ -250,18 +238,18 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
     /// <summary>
     /// Conjunction between a {@link DocIdSetIterator} and one or more {@link BitSetIterator}s.
     /// </summary>
-    private class BitSetConjunctionDISI : DocIdSetIterator
+    private class BitSetConjunctionDISI : FilterDocIdSetIterator
     {
         private readonly DocIdSetIterator lead;
         private readonly BitSetIterator[] bitSetIterators;
         private readonly Lucene.Util.BitSet[] bitSets;
         private readonly int minLength;
-        internal BitSetConjunctionDISI(DocIdSetIterator lead, Collection<BitSetIterator> bitSetIterators)
+        internal BitSetConjunctionDISI(DocIdSetIterator lead, Collection<BitSetIterator> bitSetIterators) : base(lead)
         {
             this.lead = lead;
             if (!(bitSetIterators.Count > 0))
                 Debug.Fail("bitSetIterators.Count>0");
-            this.bitSetIterators = bitSetIterators.ToArray(new BitSetIterator[0]);
+            this.bitSetIterators = bitSetIterators.ToArray<BitSetIterator[]>();
             // Put the least costly iterators first so that we exit as soon as possible
             ArrayUtil.TimSort(this.bitSetIterators, ((a, b) => Long.Compare(a.Cost(), b.Cost())));
             this.bitSets = new Lucene.Util.BitSet[this.bitSetIterators.Length];
@@ -274,11 +262,6 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
             }
 
             this.minLength = minLen;
-        }
-
-        public override int DocID()
-        {
-            return lead.DocID();
         }
 
         public override int NextDoc()
@@ -327,11 +310,6 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
                 }
         }
 
-        public override long Cost()
-        {
-            return lead.Cost();
-        }
-
         // Returns {@code true} if all sub-iterators are on the same doc ID, {@code false} otherwise
         private bool AssertItersOnSameDoc()
         {
@@ -358,7 +336,7 @@ internal sealed class ConjunctionDISI : DocIdSetIterator
             if (!(twoPhaseIterators.Count > 0))
                 Debug.Fail("twoPhaseIterators.Count>0");
             CollectionUtil.TimSort(twoPhaseIterators, ((o1, o2) => Float.Compare(o1.MatchCost(), o2.MatchCost())));
-            this.twoPhaseIterators = twoPhaseIterators.ToArray(new TwoPhaseIterator[twoPhaseIterators.Count]);
+            this.twoPhaseIterators = twoPhaseIterators.ToArray<TwoPhaseIterator[]>();
             // Compute the matchCost as the total matchCost of the sub iterators.
             // TODO: This could be too high because the matching is done cheapest first: give the lower
             // matchCosts a higher weight.

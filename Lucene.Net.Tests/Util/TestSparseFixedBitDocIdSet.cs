@@ -52,15 +52,4 @@ public class TestSparseFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
 
         return new BitDocIdSet(set, set.ApproximateCardinality());
     }
-
-    public override void AssertEquals(int numBits, Lucene.Util.BitSet ds1, BitDocIdSet ds2)
-    {
-        for (int i = 0; i < numBits; ++i)
-        {
-            AssertEquals(ds1[i], ds2.Bits()[i]);
-        }
-
-        AssertEquals(ds1.Cardinality(), ds2.Bits().Cardinality());
-        base.AssertEquals(numBits, ds1, ds2);
-    }
 }

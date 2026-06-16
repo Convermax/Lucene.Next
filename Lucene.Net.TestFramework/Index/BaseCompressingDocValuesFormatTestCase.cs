@@ -44,6 +44,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
         using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(dir, iwc);
             int uniqueValueCount = TestUtil.NextInt(Random(), 1, 256);
             IList<long> values = new List();
@@ -78,7 +79,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             iwriter.ForceMerge(1);
             long size2 = DirSize(dir);
             // make sure the new longs did not cost 8 bytes each
-            AssertTrue(size2 < size1 + 8 * 20);
+            AssertThat(size2, LessThan(size1 + 8 * 20));
         }
     }
 
@@ -87,6 +88,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
         using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(dir, iwc);
             // prime
             long @base = 13;
@@ -111,7 +113,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             iwriter.ForceMerge(1);
             long size2 = DirSize(dir);
             // make sure the new longs costed less than if they had only been packed
-            AssertTrue(size2 < size1 + (PackedInts.BitsRequired(day) * 50) / 8);
+            AssertThat(size2, LessThan(size1 + (PackedInts.BitsRequired(day) * 50) / 8));
         }
     }
 
@@ -120,6 +122,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
         using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(dir, iwc);
             Lucene.Document.Document doc = new Lucene.Document.Document();
             NumericDocValuesField dvf = new NumericDocValuesField("dv", 0);
@@ -137,7 +140,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             iwriter.ForceMerge(1);
             long size2 = DirSize(dir);
             // make sure the new value did not grow the bpv for every other value
-            AssertTrue(size2 < size1 + (20000 * (63 - 10)) / 8);
+            AssertThat(size2, LessThan(size1 + (20000 * (63 - 10)) / 8));
         }
     }
 }

@@ -225,7 +225,14 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         return ReadCommit(directory, segmentFileName, Version.MIN_SUPPORTED_MAJOR);
     }
 
-    internal static SegmentInfos ReadCommit(Lucene.Store.Directory directory, string segmentFileName, int minSupportedMajorVersion)
+    /// <summary>
+    /// Read a particular segmentFileName, as long as the commit's {@link
+    /// SegmentInfos#getIndexCreatedVersionMajor()} is strictly greater than the provided minimum
+    /// supported major version. If the commit's version is older, an {@link
+    /// IndexFormatTooOldException} will be thrown. Note that this may throw an IOException if a commit
+    /// is in process.
+    /// </summary>
+    public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, string segmentFileName, int minSupportedMajorVersion)
     {
         long generation = GenerationFromSegmentsFileName(segmentFileName);
         // System.out.println(Thread.currentThread() + ": SegmentInfos.readCommit " + segmentFileName);
@@ -261,13 +268,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Read the commit from the provided {@link ChecksumIndexInput}.
     /// </summary>
-    internal static SegmentInfos ReadCommit(Lucene.Store.Directory directory, Lucene.Store.ChecksumIndexInput input, long generation, int minSupportedMajorVersion)
+    public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, Lucene.Store.ChecksumIndexInput input, long generation, int minSupportedMajorVersion)
     {
         Exception priorE = null;
         int format = -1;
         try
         {
-            // NOTE: as long as we want to throw indexformattooold (vs corruptindexexception), we need
+            // NOTE: as we want to throw IndexFormatTooOld (vs CorruptIndexException), we need
             // to read the magic ourselves.
             int magic = CodecUtil.ReadBEInt(input);
             if (magic != CodecUtil.CODEC_MAGIC)
@@ -286,17 +293,12 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 throw new Lucene.Index.CorruptIndexException("Creation version [" + indexCreatedVersion + ".x] can't be greater than the version that wrote the segment infos: [" + luceneVersion + "]", input);
             }
 
-            if (indexCreatedVersion < minSupportedMajorVersion)
-            {
-                throw new IndexFormatTooOldException(input, "This index was initially created with Lucene " + indexCreatedVersion + ".x while the current version is " + Version.LATEST + " and Lucene only supports reading" + (minSupportedMajorVersion == Version.MIN_SUPPORTED_MAJOR ? " the current and previous major versions" : " from version " + minSupportedMajorVersion + " upwards"));
-            }
-
             SegmentInfos infos = new SegmentInfos(indexCreatedVersion);
             infos.id = id;
             infos.generation = generation;
             infos.lastGeneration = generation;
             infos.luceneVersion = luceneVersion;
-            ParseSegmentInfos(directory, input, infos, format);
+            ParseSegmentInfos(directory, input, infos, format, minSupportedMajorVersion);
             return infos;
         }
         catch (Exception t)
@@ -319,7 +321,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         throw new Exception("Unreachable code");
     }
 
-    private static void ParseSegmentInfos(Lucene.Store.Directory directory, Lucene.Store.DataInput input, SegmentInfos infos, int format)
+    private static void ParseSegmentInfos(Lucene.Store.Directory directory, Lucene.Store.DataInput input, SegmentInfos infos, int format, int minSupportedMajorVersion)
     {
         infos.version = CodecUtil.ReadBELong(input);
         // System.out.println("READ sis version=" + infos.version);
@@ -345,7 +347,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             byte[] segmentID = new byte[StringHelper.ID_LENGTH];
             input.ReadBytes(segmentID, 0, segmentID.Length);
             Codec codec = ReadCodec(input);
-            Lucene.Index.SegmentInfo info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.DEFAULT);
+            Lucene.Index.SegmentInfo info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.READONCE);
             info.SetCodec(codec);
             totalDocs += info.MaxDoc();
             long delGen = CodecUtil.ReadBELong(input);
@@ -401,7 +403,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
             else
             {
-                Dictionary<int, HashSet<string>> map = CollectionUtil.NewHashMap(numDVFields);
+                Dictionary<int, HashSet<string>> map = HashMap.NewHashMap(numDVFields);
                 for (int i = 0; i < numDVFields; i++)
                 {
                     map.Put(CodecUtil.ReadBEInt(input), input.ReadSetOfStrings());
@@ -427,6 +429,13 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 throw new Lucene.Index.CorruptIndexException("segments infos must record minVersion with indexCreatedVersionMajor=" + infos.indexCreatedVersionMajor, input);
             }
+
+            int createdOrSegmentMinVersion = info.GetMinVersion() == null ? infos.indexCreatedVersionMajor : info.GetMinVersion().major;
+            // version >=7 are expected to record minVersion
+            if (info.GetMinVersion() == null || info.GetMinVersion().major < minSupportedMajorVersion)
+            {
+                throw new IndexFormatTooOldException(input, "Index has segments derived from Lucene version " + createdOrSegmentMinVersion + ".x and is not supported by Lucene " + Version.LATEST + ". This Lucene version only supports indexes with major version " + minSupportedMajorVersion + " or later (found: " + createdOrSegmentMinVersion + ", minimum supported: " + minSupportedMajorVersion + "). To resolve this issue re-index your data using Lucene " + minSupportedMajorVersion + ".x or later.");
+            }
         }
 
         infos.userData = input.ReadMapOfStrings();
@@ -449,7 +458,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             // maybe it's an old default codec that moved
             if (name.StartsWith("Lucene"))
             {
-                throw new ArgumentException("Could not load codec '" + name + "'. Did you forget to add lucene-backward-codecs.jar?", e);
+                throw new IndexFormatTooOldException(input, "Could not load codec '" + name + "'. " + e.GetMessage() + ". Did you forget to add lucene-backward-codecs.jar?");
             }
 
             throw e;
@@ -501,30 +510,22 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         // Always advance the generation on write:
         generation = nextGeneration;
         Lucene.Store.IndexOutput segnOutput = null;
-        bool success = false;
         try
         {
             segnOutput = directory.CreateOutput(segmentFileName, IOContext.DEFAULT);
             Write(segnOutput);
             segnOutput.Dispose();
             directory.Sync(Collections.Singleton(segmentFileName));
-            success = true;
+            pendingCommit = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success)
-            {
-                pendingCommit = true;
-            }
-            else
-            {
-                // We hit an exception above; try to close the file
-                // but suppress any exception:
-                IOUtils.CloseWhileHandlingException(segnOutput);
-                // Try not to leave a truncated segments_N file in
-                // the index:
-                IOUtils.DeleteFilesIgnoringExceptions(directory, segmentFileName);
-            }
+            // try to close the file but suppress any exception:
+            IOUtils.CloseWhileSuppressingExceptions(t, segnOutput);
+            // Try not to leave a truncated segments_N file in
+            // the index:
+            IOUtils.DeleteFilesSuppressingExceptions(t, directory, segmentFileName);
+            throw t;
         }
     }
 
@@ -669,7 +670,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     }
 
     /// <summary>
-    /// Returns last succesfully read or written generation.
+    /// Returns the last successfully read or written generation.
     /// </summary>
     public long GetLastGeneration()
     {
@@ -750,7 +751,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 string[] files2 = directory.ListAll();
                 DummyArrays.Sort(files);
                 DummyArrays.Sort(files2);
-                if (!Arrays.Equals(files, files2))
+                if (!DummyArrays.Equals(files, files2))
                 {
                     // listAll() is weakly consistent, this means we hit "concurrent modification exception"
                     continue;
@@ -908,7 +909,6 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             throw new InvalidOperationException("prepareCommit was not called");
         }
 
-        bool successRenameAndSync = false;
         string dest;
         try
         {
@@ -918,26 +918,20 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             try
             {
                 dir.SyncMetaData();
-                successRenameAndSync = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (successRenameAndSync == false)
-                {
-                    // at this point we already created the file but missed to sync directory let's also
-                    // remove the
-                    // renamed file
-                    IOUtils.DeleteFilesIgnoringExceptions(dir, dest);
-                }
+                // at this point we already created the file but missed to sync directory let's also
+                // remove the renamed file
+                IOUtils.DeleteFilesSuppressingExceptions(t, dir, dest);
+                throw t;
             }
         }
-        finally
+        catch (Exception t)
         {
-            if (successRenameAndSync == false)
-            {
-                // deletes pending_segments_N:
-                RollbackCommit(dir);
-            }
+            // deletes pending_segments_N:
+            RollbackCommit(dir);
+            throw t;
         }
 
         pendingCommit = false;
@@ -962,6 +956,16 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public override string ToString()
     {
+        return ToString(false);
+    }
+
+    internal string ToStringVerbose()
+    {
+        return ToString(true);
+    }
+
+    internal string ToString(bool verbose)
+    {
         StringBuilder buffer = new StringBuilder();
         buffer.Append(GetSegmentsFileName()).Append(": ");
         int count = Size();
@@ -972,8 +976,14 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 buffer.Append(' ');
             }
 
-            SegmentCommitInfo info = Info(i);
-            buffer.Append(info.ToString(0));
+            if (verbose)
+            {
+                buffer.Append(Info(i).ToStringVerbose());
+            }
+            else
+            {
+                buffer.Append(Info(i).ToString(0));
+            }
         }
 
         return buffer.ToString();

@@ -1,0 +1,229 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Search;
+internal sealed class LogOddsFusionScorer : DisjunctionScorer
+{
+    private static readonly float CLAMP_MIN = 1E-7F;
+    private static readonly float CLAMP_MAX = 1F - 1E-7F;
+    private readonly IList<Scorer> subScorers;
+    private readonly int totalClauses;
+    private readonly float scalingFactor;
+    private readonly float[] signalWeights;
+    private readonly float[] logitMin;
+    private readonly float[] logitMax;
+    private readonly IdentityHashMap<Scorer, int> scorerIndexMap;
+    private readonly DisjunctionScoreBlockBoundaryPropagator disjunctionBlockPropagator;
+    /// <summary>
+    /// Creates a new LogOddsFusionScorer.
+    /// </summary>
+    /// <param name = "subScorers">the sub scorers to combine</param>
+    /// <param name = "totalClauses">the total number of clauses (including non-matching)</param>
+    /// <param name = "alpha">confidence scaling exponent (0.5 = sqrt(n) law)</param>
+    /// <param name = "signalWeights">per-signal weights parallel to subScorers (null for uniform weighting).
+    ///     When provided, the scoring formula uses weighted sum instead of mean. Weights must be
+    ///     non-negative and should sum to 1.</param>
+    /// <param name = "logitMin">per-signal logit lower bounds for normalization (null to use softplus gating).
+    ///     When provided together with logitMax, logit values are normalized to [0, 1] instead of
+    ///     applying softplus. This ensures non-negative contributions while preserving learned signal
+    ///     scale calibration.</param>
+    /// <param name = "logitMax">per-signal logit upper bounds for normalization (null to use softplus gating)</param>
+    /// <param name = "scoreMode">the score mode</param>
+    /// <param name = "leadCost">the lead cost for iteration</param>
+    internal LogOddsFusionScorer(IList<Scorer> subScorers, int totalClauses, float alpha, float[] signalWeights, float[] logitMin, float[] logitMax, ScoreMode scoreMode, long leadCost) : base(subScorers, scoreMode, leadCost)
+    {
+        this.subScorers = subScorers;
+        this.totalClauses = totalClauses;
+        this.scalingFactor = (float)(Math.Pow(totalClauses, alpha));
+        this.signalWeights = signalWeights;
+        this.logitMin = logitMin;
+        this.logitMax = logitMax;
+        if (signalWeights != null)
+        {
+            this.scorerIndexMap = new IdentityHashMap(subScorers.Count);
+            for (int i = 0; i < subScorers.Count; i++)
+            {
+                this.scorerIndexMap.Put(subScorers[i], i);
+            }
+        }
+        else
+        {
+            this.scorerIndexMap = null;
+        }
+
+        if (scoreMode == ScoreMode.TOP_SCORES)
+        {
+            this.disjunctionBlockPropagator = new DisjunctionScoreBlockBoundaryPropagator(subScorers);
+        }
+        else
+        {
+            this.disjunctionBlockPropagator = null;
+        }
+    }
+
+    internal static float ClampProbability(float p)
+    {
+        return Math.Clamp(p, CLAMP_MIN, CLAMP_MAX);
+    }
+
+    internal static float Logit(float p)
+    {
+        float clamped = ClampProbability(p);
+        return (float)(Math.Log(clamped / (1F - clamped)));
+    }
+
+    internal static float Sigmoid(float x)
+    {
+        if (x >= 0)
+        {
+            return (float)((1.0 / (1.0 + Math.Exp(-x))));
+        }
+        else
+        {
+            double expX = Math.Exp(x);
+            return (float)((expX / (1.0 + expX)));
+        }
+    }
+
+    /// <summary>
+    /// Softplus function: log(1 + exp(x)). Always positive, smooth approximation of ReLU. For large
+    /// positive x, approaches x. For large negative x, approaches 0 from above. At x=0, returns log(2)
+    /// ~ 0.693.
+    /// 
+    /// <p>Uses a numerically stable formulation: for x &gt; 20, softplus(x) ~ x.
+    /// </summary>
+    internal static float Softplus(float x)
+    {
+        if (x > 20F)
+        {
+            return x;
+        }
+
+        return (float)(Math.Log1p(Math.Exp(x)));
+    }
+
+    /// <summary>
+    /// Applies gating to a logit value: normalization if bounds are set, softplus otherwise.
+    /// </summary>
+    private float GateLogit(float rawLogit, int signalIndex)
+    {
+        if (logitMin != null)
+        {
+            float range = logitMax[signalIndex] - logitMin[signalIndex];
+            if (range > 0)
+            {
+                return Math.Clamp((rawLogit - logitMin[signalIndex]) / range, 0F, 1F);
+            }
+
+            return 0.5F;
+        }
+
+        return Softplus(rawLogit);
+    }
+
+    protected override float Score(DisiWrapper topList)
+    {
+        double logitSum = 0;
+        for (DisiWrapper w = topList; w != null; w = w.next)
+        {
+            float subScore = w.scorable.Score();
+            int idx = scorerIndexMap != null ? scorerIndexMap[w.scorer] : -1;
+            float gated = GateLogit(Logit(subScore), idx >= 0 ? idx : 0);
+            if (scorerIndexMap != null)
+            {
+                logitSum += signalWeights[idx] * gated;
+            }
+            else
+            {
+                logitSum += gated;
+            }
+        }
+
+        // Non-matching sub-scorers contribute 0.
+        // With weights: sum(w_i * gated_i) already accounts for the 1/n factor.
+        // Without weights: divide by totalClauses to compute the mean.
+        float scaledLogit = 0F;
+        if (signalWeights != null)
+        {
+            scaledLogit = (float)(logitSum) * scalingFactor;
+        }
+        else
+        {
+            scaledLogit = (float)((logitSum / totalClauses)) * scalingFactor;
+        }
+
+        return Sigmoid(scaledLogit);
+    }
+
+    public override int AdvanceShallow(int target)
+    {
+        if (disjunctionBlockPropagator != null)
+        {
+            return disjunctionBlockPropagator.AdvanceShallow(target);
+        }
+
+        return base.AdvanceShallow(target);
+    }
+
+    public override float GetMaxScore(int upTo)
+    {
+        // Safe upper bound: gateLogit is monotone in p (both softplus and normalize are monotone),
+        // weights are non-negative, sum of upper bounds >= sum of actuals, and sigmoid is monotone.
+        double maxLogitSum = 0;
+        for (int i = 0; i < subScorers.Count; i++)
+        {
+            Scorer scorer = subScorers[i];
+            if (scorer.DocID() <= upTo)
+            {
+                float maxSubScore = scorer.GetMaxScore(upTo);
+                float gated = GateLogit(Logit(maxSubScore), i);
+                if (signalWeights != null)
+                {
+                    maxLogitSum += signalWeights[i] * gated;
+                }
+                else
+                {
+                    maxLogitSum += gated;
+                }
+            }
+        }
+
+        float scaledLogit = 0F;
+        if (signalWeights != null)
+        {
+            scaledLogit = (float)(maxLogitSum) * scalingFactor;
+        }
+        else
+        {
+            scaledLogit = (float)((maxLogitSum / totalClauses)) * scalingFactor;
+        }
+
+        return Sigmoid(scaledLogit);
+    }
+
+    public override void SetMinCompetitiveScore(float minScore)
+    {
+        if (disjunctionBlockPropagator != null)
+        {
+            disjunctionBlockPropagator.SetMinCompetitiveScore(minScore);
+        }
+    }
+}

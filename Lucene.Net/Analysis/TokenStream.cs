@@ -68,7 +68,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
                 Debug.Fail("TokenStream implementation classes or at least their incrementToken() implementation must be final");
             return true;
         }
-        catch (NoSuchMethodException nsme)
+        catch (NoSuchMethodException _)
         {
             return false;
         }

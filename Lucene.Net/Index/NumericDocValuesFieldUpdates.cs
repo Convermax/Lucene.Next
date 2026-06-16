@@ -121,23 +121,127 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         return values.RamBytesUsed() + base.RamBytesUsed() + sizeof(long) + RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }
 
-    internal class SingleValueNumericDocValuesFieldUpdates : SingleValueDocValuesFieldUpdates
+    internal class SingleValueNumericDocValuesFieldUpdates : DocValuesFieldUpdates
     {
         private readonly long value;
+        private readonly Lucene.Util.BitSet bitSet;
+        private Lucene.Util.BitSet hasNoValue;
+        private bool hasAtLeastOneValue;
         internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, int maxDoc, long value) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
         {
+            this.bitSet = new SparseFixedBitSet(maxDoc);
             this.value = value;
         }
 
-        protected override BytesRef BinaryValue()
+        // pkg private for testing
+        internal virtual long LongValue()
+        {
+            return value;
+        }
+
+        internal override void Add(int doc, long value)
+        {
+            if (!(this.value == value))
+                Debug.Fail("this.value==value");
+            bitSet.Set(doc);
+            this.hasAtLeastOneValue = true;
+            if (hasNoValue != null)
+            {
+                hasNoValue.Clear(doc);
+            }
+        }
+
+        internal override void Add(int doc, BytesRef value)
         {
             throw new NotSupportedException();
         }
 
-        protected override long LongValue()
+        internal override void Reset(int doc)
         {
-            return value;
+            lock (this)
+            {
+                bitSet.Set(doc);
+                this.hasAtLeastOneValue = true;
+                if (hasNoValue == null)
+                {
+                    hasNoValue = new SparseFixedBitSet(maxDoc);
+                }
+
+                hasNoValue.Set(doc);
+            }
         }
+
+        internal override void Add(int docId, IEnumerator iterator)
+        {
+            throw new NotSupportedException();
+        }
+
+        internal override bool Any()
+        {
+            lock (this)
+            {
+                return base.Any() || hasAtLeastOneValue;
+            }
+        }
+
+        public override long RamBytesUsed()
+        {
+            return base.RamBytesUsed() + bitSet.RamBytesUsed() + (hasNoValue == null ? 0 : hasNoValue.RamBytesUsed());
+        }
+
+        internal override IEnumerator GetEnumerator()
+        {
+            BitSetIterator iterator = new BitSetIterator(bitSet, maxDoc);
+            return new AnonymousIEnumerator(this, iterator);
+        }
+
+        private sealed class AnonymousIEnumerator : DocValuesFieldUpdates.Iterator
+        {
+            public override int DocID()
+            {
+                return iterator.DocID();
+            }
+
+            public override int NextDoc()
+            {
+                return iterator.NextDoc();
+            }
+
+            internal override long LongValue()
+            {
+                return this.pclass.value;
+            }
+
+            internal override BytesRef BinaryValue()
+            {
+                throw new NotSupportedException();
+            }
+
+            internal override long DelGen()
+            {
+                return this.pclass.pclass.delGen;
+            }
+
+            internal override bool HasValue()
+            {
+                if (this.pclass.hasNoValue != null)
+                {
+                    return this.pclass.hasNoValue[DocID()] == false;
+                }
+
+                return true;
+            }
+
+            private readonly SingleValueNumericDocValuesFieldUpdates pclass;
+            private readonly BitSetIterator iterator;
+            public AnonymousIEnumerator(SingleValueNumericDocValuesFieldUpdates pclass, BitSetIterator iterator)
+            {
+                this.pclass = pclass;
+                this.iterator = iterator;
+            }
+        }
+
+        private readonly NumericDocValuesFieldUpdates pclass;
     }
 
     public override void Add(int docId, System.Collections.Generic.IEnumerator iterator)

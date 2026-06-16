@@ -1,4 +1,4 @@
-using Lucene.Codecs.Simpletext;
+using static Lucene.Codecs.Simpletext.SimpleTextTermVectorsWriter;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Store;
@@ -34,24 +34,14 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
     private CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
     public SimpleTextTermVectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
     {
-        bool success = false;
         try
         {
             @in = directory.OpenInput(IndexFileNames.SegmentFileName(si.name, "", VECTORS_EXTENSION), context);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                try
-                {
-                    Dispose();
-                }
-                catch (Exception t)
-                {
-                } // ensure we throw our original exception
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
 
         ReadIndex(si.MaxDoc());

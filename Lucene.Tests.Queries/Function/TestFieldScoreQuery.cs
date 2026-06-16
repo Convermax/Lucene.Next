@@ -34,13 +34,11 @@ public class TestFieldScoreQuery : FunctionTestSetup
     /// <summary>
     /// Test that FieldScoreQuery of Type.INT returns docs in expected order.
     /// </summary>
-    [Test]
     public virtual void TestRankInt()
     {
         DoTestRank(INT_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestRankIntMultiValued()
     {
         DoTestRank(INT_MV_MAX_VALUESOURCE);
@@ -50,14 +48,12 @@ public class TestFieldScoreQuery : FunctionTestSetup
     /// <summary>
     /// Test that FieldScoreQuery of Type.FLOAT returns docs in expected order.
     /// </summary>
-    [Test]
     public virtual void TestRankFloat()
     {
         // same values, but in flot format
         DoTestRank(FLOAT_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestRankFloatMultiValued()
     {
         // same values, but in flot format
@@ -92,13 +88,11 @@ public class TestFieldScoreQuery : FunctionTestSetup
     /// <summary>
     /// Test that FieldScoreQuery of Type.INT returns the expected scores.
     /// </summary>
-    [Test]
     public virtual void TestExactScoreInt()
     {
         DoTestExactScore(INT_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestExactScoreIntMultiValued()
     {
         DoTestExactScore(INT_MV_MAX_VALUESOURCE);
@@ -108,14 +102,12 @@ public class TestFieldScoreQuery : FunctionTestSetup
     /// <summary>
     /// Test that FieldScoreQuery of Type.FLOAT returns the expected scores.
     /// </summary>
-    [Test]
     public virtual void TestExactScoreFloat()
     {
         // same values, but in flot format
         DoTestExactScore(FLOAT_VALUESOURCE);
     }
 
-    [Test]
     public virtual void TestExactScoreFloatMultiValued()
     {
         // same values, but in flot format
@@ -139,7 +131,7 @@ public class TestFieldScoreQuery : FunctionTestSetup
             string id = s.GetIndexReader().StoredFields().Document(aSd.doc)[ID_FIELD];
             // "ID7" --> 7.0
             float expectedScore = ExpectedFieldScore(id);
-            AssertEquals("score of " + id + " shuould be " + expectedScore + " != " + score, expectedScore, score, TEST_SCORE_TOLERANCE_DELTA);
+            AssertEquals("score of " + id + " should be " + expectedScore + " != " + score, expectedScore, score, TEST_SCORE_TOLERANCE_DELTA);
         }
 
         r.Dispose();

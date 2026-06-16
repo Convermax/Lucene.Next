@@ -53,7 +53,6 @@ public class UniformSplitTermsReader : FieldsProducer
     {
         IndexInput dictionaryInput = null;
         IndexInput blockInput = null;
-        bool success = false;
         try
         {
             this.postingsReader = postingsReader;
@@ -76,14 +75,11 @@ public class UniformSplitTermsReader : FieldsProducer
             IList<string> fieldNames = new List(fieldToTermsMap.KeySet());
             Collections.Sort(fieldNames);
             sortedFieldNames = Collections.UnmodifiableList(fieldNames);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(blockInput, dictionaryInput);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, blockInput, dictionaryInput);
+            throw t;
         }
     }
 

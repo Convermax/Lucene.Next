@@ -116,7 +116,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         // entries are silently overwritten
         for (int hitid = 0; hitid < hitsByRank.Length; ++hitid)
         {
-            resultMap.Put(Integer.ValueOf(hitsByRank[hitid].doc), Integer.ValueOf(hitid)); // Value: Hits-Objekt Index
+            resultMap.Put(Integer.ValueOf(hitsByRank[hitid].doc), Integer.ValueOf(hitid)); // Value: Hits-Object Index
         }
 
         // now make a query using the sort criteria
@@ -187,7 +187,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         }
     }
 
-    // Simply write to console - choosen to be independant of log4j etc
+    // Simply write to console - chosen to be independent of log4j etc
     private void Log(string message)
     {
         if (VERBOSE)

@@ -40,16 +40,16 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     // eligible DWPTs and
     // mark them as flushable putting them in the flushQueue ready for other threads (ie. indexing
     // threads) to help flushing
-    private readonly Queue<DocumentsWriterPerThread> flushQueue = new LinkedList();
+    private readonly Queue<DocumentsWriterPerThread> flushQueue = new ArrayDeque();
     // only for safety reasons if a DWPT is close to the RAM limit
-    private readonly Queue<DocumentsWriterPerThread> blockedFlushes = new LinkedList();
+    private readonly Queue<DocumentsWriterPerThread> blockedFlushes = new ArrayDeque();
     // flushingWriters holds all currently flushing writers. There might be writers in this list that
     // are also in the flushQueue which means that writers in the flushingWriters list are not
     // necessarily
     // already actively flushing. They are only in the state of flushing and might be picked up in the
     // future by
     // polling the flushQueue
-    private readonly IList<DocumentsWriterPerThread> flushingWriters = new List();
+    private readonly HashSet<DocumentsWriterPerThread> flushingWriters = new HashSet();
     private double maxConfiguredRamBuffer = 0;
     // only with assert
     private long peakActiveBytes = 0;
@@ -201,7 +201,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             // we need to commit this under lock but calculate it outside of the lock to minimize the time
             // this lock is held
             // per document. The reason we update this under lock is that we mark DWPTs as pending without
-            // acquiring it's
+            // acquiring its
             // lock in #setFlushPending and this also reads the committed bytes and modifies the
             // flush/activeBytes.
             // In the future we can clean this up to be more intuitive.
@@ -343,11 +343,11 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 if (stall)
                 {
                     infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", NetBytes() / 1024. / 1024., GetFlushingBytes() / 1024. / 1024., fullFlush));
-                    stallStartNS = System.NanoTime();
+                    stallStartNS = DummySystem.NanoTime();
                 }
                 else
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for %.1f msec: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", (System.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024. / 1024., GetFlushingBytes() / 1024. / 1024., fullFlush));
+                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for %.1f msec: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", (DummySystem.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024. / 1024., GetFlushingBytes() / 1024. / 1024., fullFlush));
                 }
             }
         }
@@ -841,7 +841,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                         documentsWriter.SubtractFlushedNumDocs(dwpt.GetNumDocsInRAM());
                         dwpt.Abort();
                     }
-                    catch (Exception ex)
+                    catch (Exception _)
                     {
                     }
                     finally
@@ -858,7 +858,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                         documentsWriter.SubtractFlushedNumDocs(blockedFlush.GetNumDocsInRAM());
                         blockedFlush.Abort();
                     }
-                    catch (Exception ex)
+                    catch (Exception _)
                     {
                     }
                     finally

@@ -83,7 +83,7 @@ public class TestDateSort : LuceneTestCase
         expectedOrder[2] = "Document 3";
         expectedOrder[3] = "Document 2";
         expectedOrder[4] = "Document 1";
-        AssertEquals(Arrays.AsList(expectedOrder), DummyArrays.AsList(actualOrder));
+        AssertEquals(DummyArrays.AsList(expectedOrder), DummyArrays.AsList(actualOrder));
     }
 
     private Lucene.Document.Document CreateDocument(string text, long time)

@@ -107,7 +107,7 @@ public class TestTaskExecutor : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher(reader, executor);
-                searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager());
+                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager());
             }
         }
     }
@@ -188,7 +188,7 @@ public class TestTaskExecutor : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher1(reader, executor);
-                searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager1());
+                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager1());
             }
         }
     }
@@ -375,7 +375,7 @@ public class TestTaskExecutor : LuceneTestCase
 
     public virtual void TestTaskRejectionDoesNotFailExecution()
     {
-        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue(1)))
+        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue(1), new NamedThreadFactory("TestTaskExecutor")))
         {
             // enough tasks to cause queuing and rejections on the executor
             int taskCount = 1000;

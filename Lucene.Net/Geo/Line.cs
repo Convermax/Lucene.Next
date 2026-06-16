@@ -143,9 +143,11 @@ public class Line : LatLonGeometry
     {
         if (this == o)
             return true;
-        if (!(o is Line))
+        if (!(o is Line line))
+        {
             return false;
-        Line line = (Line)(o);
+        }
+
         return DummyArrays.Equals(lats, line.lats) && DummyArrays.Equals(lons, line.lons);
     }
 

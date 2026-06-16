@@ -77,7 +77,7 @@ public class TestDuelingCodecs : LuceneTestCase
     }
 
     /// <summary>
-    /// populates a writer with random stuff. this must be fully reproducable with the seed!
+    /// populates a writer with random stuff. this must be fully reproducible with the seed!
     /// </summary>
     public static void CreateRandomIndex(int numdocs, RandomIndexWriter writer, long seed)
     {
@@ -96,6 +96,13 @@ public class TestDuelingCodecs : LuceneTestCase
             foreach (string trash in split)
             {
                 document.Add(new SortedSetDocValuesField("sortedset", new BytesRef(trash)));
+            }
+
+            // add a sorted dv field sometimes
+            document.RemoveFields("sparseset");
+            if (random.NextBoolean())
+            {
+                document.Add(new SortedDocValuesField("sparseset", new BytesRef(title)));
             }
 
             // add a numeric dv field sometimes

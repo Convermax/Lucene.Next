@@ -21,14 +21,14 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public class BitSetIterator : DocIdSetIterator
+public class BitSetIterator : AbstractDocIdSetIterator
 {
     private static T GetBitSet<T>(DocIdSetIterator iterator, Type clazz)
         where T : Lucene.Util.BitSet
     {
-        if (iterator is BitSetIterator)
+        if (iterator is BitSetIterator bsi)
         {
-            Lucene.Util.BitSet bits = ((BitSetIterator)(iterator)).bits;
+            Lucene.Util.BitSet bits = bsi.bits;
             if (!(bits != null))
                 Debug.Fail("bits!=null");
             if (clazz.IsInstance(bits))
@@ -59,7 +59,6 @@ public class BitSetIterator : DocIdSetIterator
     private readonly Lucene.Util.BitSet bits;
     private readonly int length;
     private readonly long cost;
-    private int doc = -1;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -81,11 +80,6 @@ public class BitSetIterator : DocIdSetIterator
     public virtual Lucene.Util.BitSet GetBitSet()
     {
         return bits;
-    }
-
-    public override int DocID()
-    {
-        return doc;
     }
 
     /// <summary>
@@ -114,5 +108,36 @@ public class BitSetIterator : DocIdSetIterator
     public override long Cost()
     {
         return cost;
+    }
+
+    public override int DocIDRunEnd()
+    {
+        if (!(doc != NO_MORE_DOCS))
+            Debug.Fail("doc!=NO_MORE_DOCS");
+        int next = doc + 1;
+        if (next >= length)
+        {
+            return length;
+        }
+
+        int end = bits.NextClearBit(next);
+        return end == NO_MORE_DOCS ? length : end;
+    }
+
+    public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        if (upTo > doc && bits is FixedBitSet fixedBits)
+        {
+            int actualUpto = Math.Min(upTo, length);
+            // The destination bit set may be shorter than this bit set. This is only legal if all bits
+            // beyond offset + bitSet.length() are clear. If not, the below call to `super.intoBitSet`
+            // will throw an exception.
+            actualUpto = MathUtil.UnsignedMin(actualUpto, offset + bitSet.Length());
+            FixedBitSet.OrRange(fixedBits, doc, bitSet, doc - offset, actualUpto - doc);
+            // set the current doc
+            Advance(actualUpto);
+        }
+
+        base.IntoBitSet(upTo, bitSet, offset);
     }
 }

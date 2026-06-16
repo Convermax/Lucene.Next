@@ -43,7 +43,7 @@ public class SpanOrBuilder : SpanBuilderBase
             }
         }
 
-        SpanQuery[] clauses = clausesList.ToArray(new SpanQuery[clausesList.Count]);
+        SpanQuery[] clauses = clausesList.ToArray<SpanQuery[]>();
         return new SpanOrQuery(clauses);
     }
 }

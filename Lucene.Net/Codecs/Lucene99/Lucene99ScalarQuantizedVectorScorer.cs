@@ -36,7 +36,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (vectorValues is QuantizedByteVectorValues quantizedByteVectorValues)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantizedByteVectorValues)
         {
             return new ScalarQuantizedRandomVectorScorerSupplier(quantizedByteVectorValues, similarityFunction);
         }
@@ -47,7 +47,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
-        if (vectorValues is QuantizedByteVectorValues quantizedByteVectorValues)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantizedByteVectorValues)
         {
             ScalarQuantizer scalarQuantizer = quantizedByteVectorValues.GetScalarQuantizer();
             byte[] targetBytes = new byte[target.Length];
@@ -69,8 +69,9 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         return "ScalarQuantizedVectorScorer(" + "nonQuantizedDelegate=" + nonQuantizedDelegate + ')';
     }
 
-    internal static RandomVectorScorer FromVectorSimilarity(byte[] targetBytes, float offsetCorrection, VectorSimilarityFunction sim, float constMultiplier, QuantizedByteVectorValues values)
+    internal static UpdateableRandomVectorScorer FromVectorSimilarity(byte[] targetBytes, float offsetCorrection, VectorSimilarityFunction sim, float constMultiplier, LegacyQuantizedByteVectorValues values)
     {
+        FlatVectorsScorer.CheckDimensions(values.Dimension(), targetBytes.Length);
         return sim switch
         {
             EUCLIDEAN => new Euclidean(values, constMultiplier, targetBytes),
@@ -78,7 +79,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore())};
     }
 
-    private static RandomVectorScorer.AbstractRandomVectorScorer DotProductFactory(byte[] targetBytes, float offsetCorrection, float constMultiplier, QuantizedByteVectorValues values, FloatToFloatFunction scoreAdjustmentFunction)
+    private static UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer DotProductFactory(byte[] targetBytes, float offsetCorrection, float constMultiplier, LegacyQuantizedByteVectorValues values, FloatToFloatFunction scoreAdjustmentFunction)
     {
         if (values.GetScalarQuantizer().GetBits() <= 4)
         {
@@ -93,12 +94,12 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         return new DotProduct(values, constMultiplier, targetBytes, offsetCorrection, scoreAdjustmentFunction);
     }
 
-    private class Euclidean : RandomVectorScorer.AbstractRandomVectorScorer
+    private class Euclidean : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
     {
         private readonly float constMultiplier;
         private readonly byte[] targetBytes;
-        private readonly QuantizedByteVectorValues values;
-        private Euclidean(QuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes) : base(values)
+        private readonly BaseQuantizedByteVectorValues values;
+        private Euclidean(BaseQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes) : base(values)
         {
             this.values = values;
             this.constMultiplier = constMultiplier;
@@ -108,23 +109,28 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         public override float Score(int node)
         {
             byte[] nodeVector = values.VectorValue(node);
-            int squareDistance = VectorUtil.SquareDistance(nodeVector, targetBytes);
+            int squareDistance = VectorUtil.Uint8SquareDistance(nodeVector, targetBytes);
             float adjustedDistance = squareDistance * constMultiplier;
             return 1 / (1F + adjustedDistance);
+        }
+
+        public override void SetScoringOrdinal(int node)
+        {
+            Array.Copy(values.VectorValue(node), 0, targetBytes, 0, targetBytes.Length);
         }
     }
 
     /// <summary>
     /// Calculates dot product on quantized vectors, applying the appropriate corrections
     /// </summary>
-    private class DotProduct : RandomVectorScorer.AbstractRandomVectorScorer
+    private class DotProduct : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
     {
         private readonly float constMultiplier;
-        private readonly QuantizedByteVectorValues values;
+        private readonly LegacyQuantizedByteVectorValues values;
         private readonly byte[] targetBytes;
-        private readonly float offsetCorrection;
+        private float offsetCorrection;
         private readonly FloatToFloatFunction scoreAdjustmentFunction;
-        public DotProduct(QuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
+        public DotProduct(LegacyQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
         {
             this.constMultiplier = constMultiplier;
             this.values = values;
@@ -137,24 +143,35 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         {
             byte[] storedVector = values.VectorValue(vectorOrdinal);
             float vectorOffset = values.GetScoreCorrectionConstant(vectorOrdinal);
-            int dotProduct = VectorUtil.DotProduct(storedVector, targetBytes);
-            // For the current implementation of scalar quantization, all dotproducts should be >= 0;
+            int dotProduct = VectorUtil.Uint8DotProduct(storedVector, targetBytes);
+            // For the current implementation of scalar quantization, all dotproducts should
+            // be >= 0;
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }
+
+        public override void SetScoringOrdinal(int node)
+        {
+            Array.Copy(values.VectorValue(node), 0, targetBytes, 0, targetBytes.Length);
+            offsetCorrection = values.GetScoreCorrectionConstant(node);
+        }
     }
 
-    private class CompressedInt4DotProduct : RandomVectorScorer.AbstractRandomVectorScorer
+    // TODO consider splitting this into two classes. right now the "query" vector
+    // is always
+    // decompressed
+    // it could stay compressed if we had a compressed version of the target vector
+    private class CompressedInt4DotProduct : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
     {
         private readonly float constMultiplier;
-        private readonly QuantizedByteVectorValues values;
+        private readonly LegacyQuantizedByteVectorValues values;
         private readonly byte[] compressedVector;
         private readonly byte[] targetBytes;
-        private readonly float offsetCorrection;
+        private float offsetCorrection;
         private readonly FloatToFloatFunction scoreAdjustmentFunction;
-        private CompressedInt4DotProduct(QuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
+        private CompressedInt4DotProduct(LegacyQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
         {
             this.constMultiplier = constMultiplier;
             this.values = values;
@@ -166,28 +183,36 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
 
         public override float Score(int vectorOrdinal)
         {
-            // get compressed vector, in Lucene99, vector values are stored and have a single value for
+            // get compressed vector, in Lucene99, vector values are stored and have a
+            // single value for
             // offset correction
             values.GetSlice().Seek((long)(vectorOrdinal) * (values.GetVectorByteLength() + sizeof(float)));
             values.GetSlice().ReadBytes(compressedVector, 0, compressedVector.Length);
             float vectorOffset = values.GetScoreCorrectionConstant(vectorOrdinal);
-            int dotProduct = VectorUtil.Int4DotProductPacked(targetBytes, compressedVector);
-            // For the current implementation of scalar quantization, all dotproducts should be >= 0;
+            int dotProduct = VectorUtil.Int4DotProductSinglePacked(targetBytes, compressedVector);
+            // For the current implementation of scalar quantization, all dotproducts should
+            // be >= 0;
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }
+
+        public override void SetScoringOrdinal(int node)
+        {
+            Array.Copy(values.VectorValue(node), 0, targetBytes, 0, targetBytes.Length);
+            offsetCorrection = values.GetScoreCorrectionConstant(node);
+        }
     }
 
-    private class Int4DotProduct : RandomVectorScorer.AbstractRandomVectorScorer
+    private class Int4DotProduct : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
     {
         private readonly float constMultiplier;
-        private readonly QuantizedByteVectorValues values;
+        private readonly LegacyQuantizedByteVectorValues values;
         private readonly byte[] targetBytes;
-        private readonly float offsetCorrection;
+        private float offsetCorrection;
         private readonly FloatToFloatFunction scoreAdjustmentFunction;
-        public Int4DotProduct(QuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
+        public Int4DotProduct(LegacyQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
         {
             this.constMultiplier = constMultiplier;
             this.values = values;
@@ -201,38 +226,38 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             byte[] storedVector = values.VectorValue(vectorOrdinal);
             float vectorOffset = values.GetScoreCorrectionConstant(vectorOrdinal);
             int dotProduct = VectorUtil.Int4DotProduct(storedVector, targetBytes);
-            // For the current implementation of scalar quantization, all dotproducts should be >= 0;
+            // For the current implementation of scalar quantization, all dotproducts should
+            // be >= 0;
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction.Apply(adjustedDistance);
         }
-    }
 
-    private interface FloatToFloatFunction
-    {
-        float Apply(float f);
+        public override void SetScoringOrdinal(int node)
+        {
+            Array.Copy(values.VectorValue(node), 0, targetBytes, 0, targetBytes.Length);
+            offsetCorrection = values.GetScoreCorrectionConstant(node);
+        }
     }
 
     private sealed class ScalarQuantizedRandomVectorScorerSupplier : RandomVectorScorerSupplier
     {
         private readonly VectorSimilarityFunction vectorSimilarityFunction;
-        private readonly QuantizedByteVectorValues values;
-        private readonly QuantizedByteVectorValues values1;
-        private readonly QuantizedByteVectorValues values2;
-        public ScalarQuantizedRandomVectorScorerSupplier(QuantizedByteVectorValues values, VectorSimilarityFunction vectorSimilarityFunction)
+        private readonly LegacyQuantizedByteVectorValues values;
+        private readonly LegacyQuantizedByteVectorValues targetVectors;
+        public ScalarQuantizedRandomVectorScorerSupplier(LegacyQuantizedByteVectorValues values, VectorSimilarityFunction vectorSimilarityFunction)
         {
             this.values = values;
-            this.values1 = values.Copy();
-            this.values2 = values.Copy();
+            this.targetVectors = values.Copy();
             this.vectorSimilarityFunction = vectorSimilarityFunction;
         }
 
-        public RandomVectorScorer Scorer(int ord)
+        public UpdateableRandomVectorScorer Scorer()
         {
-            byte[] vectorValue = values1.VectorValue(ord);
-            float offsetCorrection = values1.GetScoreCorrectionConstant(ord);
-            return FromVectorSimilarity(vectorValue, offsetCorrection, vectorSimilarityFunction, values.GetScalarQuantizer().GetConstantMultiplier(), values2);
+            byte[] vectorValue = new byte[values.Dimension()];
+            float offsetCorrection = 0;
+            return FromVectorSimilarity(vectorValue, offsetCorrection, vectorSimilarityFunction, values.GetScalarQuantizer().GetConstantMultiplier(), targetVectors);
         }
 
         public ScalarQuantizedRandomVectorScorerSupplier Copy()

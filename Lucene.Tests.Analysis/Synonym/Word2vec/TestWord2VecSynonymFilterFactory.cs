@@ -26,7 +26,6 @@ public class TestWord2VecSynonymFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public static readonly string FACTORY_NAME = "Word2VecSynonym";
     private static readonly string WORD2VEC_MODEL_FILE = "word2vec-model.zip";
-    [Test]
     public virtual void TestInform()
     {
         ResourceLoader loader = new ClasspathResourceLoader(GetType());

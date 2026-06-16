@@ -166,7 +166,7 @@ public class Hunspell
         checkCanceled.Run();
         WordCase toCheck = context != COMPOUND_MIDDLE && context != COMPOUND_END ? originalCase : null;
         Root<CharsRef>[] result = new Root[1];
-        stemmer.DoStem(wordChars, offset, length, context, ((stem, formID, morphDataId, outerPrefix, innerPrefix, outerSuffix, innerSuffix) =>
+        stemmer.DoStem(wordChars, offset, length, context, ((stem, formID, _, _, _, _, _) =>
         {
             if (!AcceptCase(toCheck, formID, stem))
             {
@@ -510,7 +510,7 @@ public class Hunspell
     {
         IntsRef @ref = new IntsRef(new int[1], 0, 1);
         words.Add(@ref);
-        Stemmer.RootProcessor stopOnMatching = ((stem, formID, morphDataId, outerPrefix, innerPrefix, outerSuffix, innerSuffix) =>
+        Stemmer.RootProcessor stopOnMatching = ((_, formID, _, _, _, _, _) =>
         {
             @ref.ints[0] = formID;
             foreach (CompoundRule r in dictionary.compoundRules)

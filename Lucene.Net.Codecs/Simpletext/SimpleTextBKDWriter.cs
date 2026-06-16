@@ -148,12 +148,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             for (int dim = 0; dim < config.NumIndexDims(); dim++)
             {
                 int offset = dim * config.BytesPerDim();
-                if (Arrays.CompareUnsigned(packedValue, offset, offset + config.BytesPerDim(), minPackedValue, offset, offset + config.BytesPerDim()) < 0)
+                if (DummyArrays.CompareUnsigned(packedValue, offset, offset + config.BytesPerDim(), minPackedValue, offset, offset + config.BytesPerDim()) < 0)
                 {
                     Array.Copy(packedValue, offset, minPackedValue, offset, config.BytesPerDim());
                 }
 
-                if (Arrays.CompareUnsigned(packedValue, offset, offset + config.BytesPerDim(), maxPackedValue, offset, offset + config.BytesPerDim()) > 0)
+                if (DummyArrays.CompareUnsigned(packedValue, offset, offset + config.BytesPerDim(), maxPackedValue, offset, offset + config.BytesPerDim()) > 0)
                 {
                     Array.Copy(packedValue, offset, maxPackedValue, offset, config.BytesPerDim());
                 }
@@ -229,12 +229,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             for (int dim = 0; dim < config.NumIndexDims(); dim++)
             {
                 int offset = dim * config.BytesPerDim();
-                if (Arrays.CompareUnsigned(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, scratchBytesRef1.offset + offset + config.BytesPerDim(), minPackedValue, offset, offset + config.BytesPerDim()) < 0)
+                if (DummyArrays.CompareUnsigned(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, scratchBytesRef1.offset + offset + config.BytesPerDim(), minPackedValue, offset, offset + config.BytesPerDim()) < 0)
                 {
                     Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, minPackedValue, offset, config.BytesPerDim());
                 }
 
-                if (Arrays.CompareUnsigned(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, scratchBytesRef1.offset + offset + config.BytesPerDim(), maxPackedValue, offset, offset + config.BytesPerDim()) > 0)
+                if (DummyArrays.CompareUnsigned(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, scratchBytesRef1.offset + offset + config.BytesPerDim(), maxPackedValue, offset, offset + config.BytesPerDim()) > 0)
                 {
                     Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, maxPackedValue, offset, config.BytesPerDim());
                 }
@@ -411,7 +411,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             this.pclass.WriteLeafBlockPackedValues(@out, this.pclass.commonPrefixLengths, leafCount, 0, packedValues);
         }
 
-        private sealed class AnonymousIntFunction : IntFunction<BytesRef>
+        private sealed class AnonymousIntFunction : IntFunction
         {
             internal readonly BytesRef scratch = new BytesRef();
             AnonymousIntFunction()
@@ -549,21 +549,18 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             Debug.Fail("pointCount=" + pointCount + " numLeaves=" + numLeaves + " config.maxPointsInLeafNode()=" + config.MaxPointsInLeafNode());
         // We re-use the selector so we do not need to create an object every time.
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, maxPointsSortInHeap, tempDir, tempFileNamePrefix);
-        bool success = false;
         try
         {
             Build(1, numLeaves, points, @out, radixSelector, minPackedValue, maxPackedValue, splitPackedValues, leafBlockFPs, new int[config.MaxPointsInLeafNode()]);
             // If no exception, we should have cleaned everything up:
             if (!(tempDir.GetCreatedFiles().IsEmpty()))
-                Debug.Fail("tempDir.GetCreatedFiles().IsEmpty()");
-            success = true;
+                Debug.Fail("tempDir.GetCreatedFiles().IsEmpty()"); // System.out.println("write time: " + ((System.nanoTime() - t1) / (double)
+        // TimeUnit.MILLISECONDS.toNanos(1)) + " ms");
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.DeleteFilesIgnoringExceptions(tempDir, tempDir.GetCreatedFiles());
-            }
+            IOUtils.DeleteFilesSuppressingExceptions(t, tempDir, tempDir.GetCreatedFiles());
+            throw t;
         }
 
         // Write index:
@@ -687,10 +684,10 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         // right reader after recursing to children, and possibly within recursed children,
         // since all together they make a single pass through the file.  But this is a sizable re-org,
         // and would mean leaving readers (IndexInputs) open for longer:
-        if (writer is OfflinePointWriter)
+        if (writer is OfflinePointWriter opw)
         {
             // We are reading from a temp file; go verify the checksum:
-            string tempFileName = ((OfflinePointWriter)(writer)).name;
+            string tempFileName = opw.name;
             using (Lucene.Store.ChecksumIndexInput @in = tempDir.OpenChecksumInput(tempFileName))
             {
                 CodecUtil.CheckFooter(@in, priorException);
@@ -709,12 +706,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         for (int dim = 0; dim < config.NumIndexDims(); dim++)
         {
             int offset = config.BytesPerDim() * dim;
-            if (Arrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim(), minPackedValue, offset, offset + config.BytesPerDim()) < 0)
+            if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim(), minPackedValue, offset, offset + config.BytesPerDim()) < 0)
             {
                 return false;
             }
 
-            if (Arrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim(), maxPackedValue, offset, offset + config.BytesPerDim()) > 0)
+            if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim(), maxPackedValue, offset, offset + config.BytesPerDim()) > 0)
             {
                 return false;
             }
@@ -888,7 +885,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
     }
 
-    private sealed class AnonymousIntFunction1 : IntFunction<BytesRef>
+    private sealed class AnonymousIntFunction1 : IntFunction
     {
         public BytesRef Apply(int i)
         {
@@ -920,15 +917,15 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             // least number of unique bytes at commonPrefixLengths[dim], which makes compression more
             // efficient
             HeapPointWriter heapSource;
-            if (points.Writer() is HeapPointWriter == false)
+            if (points.Writer()is HeapPointWriter hpw)
+            {
+                heapSource = hpw;
+            }
+            else
             {
                 // Adversarial cases can cause this, e.g. merging big segments with most of the points
                 // deleted
                 heapSource = SwitchToHeap(points.Writer());
-            }
-            else
-            {
-                heapSource = (HeapPointWriter)(points.Writer());
             }
 
             int from = Math.ToIntExact(points.Start());
@@ -1039,7 +1036,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
     }
 
-    private sealed class AnonymousIntFunction2 : IntFunction<BytesRef>
+    private sealed class AnonymousIntFunction2 : IntFunction
     {
         internal readonly BytesRef scratch = new BytesRef();
         AnonymousIntFunction2()

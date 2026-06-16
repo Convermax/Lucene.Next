@@ -53,7 +53,7 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
         return new AnonymousIEnumerator(this, delegateIterator);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<System.IO.DirectoryInfo>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         public bool HasNext()
         {
@@ -68,37 +68,6 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
         public void Remove()
         {
             delegateIterator.Remove();
-        }
-
-        System.IO.DirectoryInfo System.Collections.Generic.IEnumerator<System.IO.DirectoryInfo>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly FilterDirectoryStream pclass;

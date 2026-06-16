@@ -135,23 +135,23 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// </summary>
     /// <remarks>@see#setRewriteMethod</remarks>
     public static readonly SpanRewriteMethod SCORING_SPAN_QUERY_REWRITE = new AnonymousSpanRewriteMethod();
-    private sealed class AnonymousScoringRewrite : ScoringRewrite<IList<SpanQuery>>
+    private sealed class AnonymousScoringRewrite : ScoringRewrite
     {
-        protected override IList<SpanQuery> GetTopLevelBuilder()
+        protected IList<SpanQuery> GetTopLevelBuilder()
         {
-            return new List<SpanQuery>();
+            return new List();
         }
 
-        protected override Query Build(IList<SpanQuery> builder)
+        protected Query Build(IList<SpanQuery> builder)
         {
-            return new SpanOrQuery(builder.ToArray(new SpanQuery[builder.Count]));
+            return new SpanOrQuery(builder.ToArray<SpanQuery[]>());
         }
 
-        protected override void CheckMaxClauseCount(int count)
+        protected void CheckMaxClauseCount(int count)
         {
         }
 
-        protected override void AddClause(IList<SpanQuery> topLevel, Term term, int docCount, float boost, TermStates states)
+        protected void AddClause(IList<SpanQuery> topLevel, Term term, int docCount, float boost, TermStates states)
         {
             SpanTermQuery q = new SpanTermQuery(term, states);
             topLevel.Add(q);
@@ -186,24 +186,24 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
             @delegate = new AnonymousTopTermsRewrite(size);
         }
 
-        private sealed class AnonymousTopTermsRewrite : TopTermsRewrite<IList<SpanQuery>>
+        private sealed class AnonymousTopTermsRewrite : TopTermsRewrite
         {
-            protected override int GetMaxSize()
+            protected int GetMaxSize()
             {
                 return int.MaxValue;
             }
 
-            protected override IList<SpanQuery> GetTopLevelBuilder()
+            protected IList<SpanQuery> GetTopLevelBuilder()
             {
-                return new List<SpanQuery>();
+                return new List();
             }
 
-            protected override Query Build(IList<SpanQuery> builder)
+            protected Query Build(IList<SpanQuery> builder)
             {
-                return new SpanOrQuery(builder.ToArray(new SpanQuery[builder.Count]));
+                return new SpanOrQuery(builder.ToArray<SpanQuery[]>());
             }
 
-            protected override void AddClause(IList<SpanQuery> topLevel, Term term, int docFreq, float boost, TermStates states)
+            protected void AddClause(IList<SpanQuery> topLevel, Term term, int docFreq, float boost, TermStates states)
             {
                 SpanTermQuery q = new SpanTermQuery(term, states);
                 topLevel.Add(q);

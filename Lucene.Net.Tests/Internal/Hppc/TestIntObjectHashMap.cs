@@ -63,11 +63,9 @@ public class TestIntObjectHashMap : LuceneTestCase
     /// <summary>
     /// Check if the array's content is identical to a given sequence of elements.
     /// </summary>
-    private static void AssertSortedListEquals(object[] array, params object[] elements)
+    private static void AssertSortedListEquals(IList<object> array, params object[] elements)
     {
-        AssertEquals(elements.Length, array.Length);
-        DummyArrays.Sort(array);
-        AssertArrayEquals(elements, array);
+        DummyAssert.AssertEquals(DummyArrays.AsList(elements), array.Stream().Sorted().ToList());
     }
 
     private readonly int value0 = Vcast(0);
@@ -112,7 +110,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestEnsureCapacity()
     {
         AtomicInt32 expands = new AtomicInt32();
@@ -151,7 +148,6 @@ public class TestIntObjectHashMap : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestCursorIndexIsValid()
     {
         map.Put(keyE, value1);
@@ -164,7 +160,6 @@ public class TestIntObjectHashMap : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestIndexMethods()
     {
         map.Put(keyE, value1);
@@ -177,10 +172,14 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertFalse(map.IndexExists(map.IndexOf(key2)));
         AssertEquals(value1, map.IndexGet(map.IndexOf(keyE)));
         AssertEquals(value2, map.IndexGet(map.IndexOf(key1)));
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        if (TEST_ASSERTS_ENABLED)
         {
-            map.IndexGet(map.IndexOf(key2));
-        }));
+            ExpectThrows(typeof(InvalidOperationException), (() =>
+            {
+                map.IndexGet(map.IndexOf(key2));
+            }));
+        }
+
         AssertEquals(value1, map.IndexReplace(map.IndexOf(keyE), value3));
         AssertEquals(value2, map.IndexReplace(map.IndexOf(key1), value4));
         AssertEquals(value3, map.IndexGet(map.IndexOf(keyE)));
@@ -198,7 +197,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestCloningConstructor()
     {
         map.Put(key1, value1);
@@ -208,7 +206,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestFromArrays()
     {
         map.Put(key1, value1);
@@ -218,7 +215,6 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertSameMap(map, map2);
     }
 
-    [Test]
     public virtual void TestGetOrDefault()
     {
         map.Put(key2, value2);
@@ -231,7 +227,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestPut()
     {
         map.Put(key1, value1);
@@ -240,7 +235,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestNullValue()
     {
         map.Put(key1, null);
@@ -248,7 +242,6 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertNull(map[key1]);
     }
 
-    [Test]
     public virtual void TestPutOverExistingKey()
     {
         map.Put(key1, value1);
@@ -262,12 +255,11 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestPutWithExpansions()
     {
         int COUNT = 10000;
         Random rnd = new Random(Random().NextLong());
-        HashSet<object> values = new HashSet<object>();
+        HashSet<object> values = new HashSet();
         for (int i = 0; i < COUNT; i++)
         {
             int v = rnd.NextInt();
@@ -282,7 +274,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestPutAll()
     {
         map.Put(key1, value1);
@@ -300,7 +291,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestPutIfAbsent()
     {
         AssertTrue(map.PutIfAbsent(key1, value1));
@@ -309,7 +299,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestRemove()
     {
         map.Put(key1, value1);
@@ -321,7 +310,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestEmptyKey()
     {
         int empty = 0;
@@ -354,7 +342,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestMapKeySet()
     {
         map.Put(key1, value3);
@@ -364,7 +351,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestMapKeySetIterator()
     {
         map.Put(key1, value3);
@@ -381,7 +367,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestClear()
     {
         map.Put(key1, value1);
@@ -399,7 +384,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestRelease()
     {
         map.Put(key1, value1);
@@ -413,7 +397,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestIterable()
     {
         map.Put(key1, value1);
@@ -436,7 +419,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestBug_HPPC73_FullCapacityGet()
     {
         AtomicInt32 reallocations = new AtomicInt32();
@@ -490,7 +472,6 @@ public class TestIntObjectHashMap : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestHashCodeEquals()
     {
         IntObjectHashMap l0 = NewInstance();
@@ -505,7 +486,6 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertNotEquals(l2, l3);
     }
 
-    [Test]
     public virtual void TestBug_HPPC37()
     {
         IntObjectHashMap l1 = IntObjectHashMap.From(NewArray(key1), NewvArray(value1));
@@ -517,7 +497,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     /// <summary>
     /// Runs random insertions/deletions/clearing and compares the results against {@link HashMap}.
     /// </summary>
-    [Test]
     public virtual void TestAgainstHashMap()
     {
         Random rnd = RandomizedTest.GetRandom();
@@ -577,7 +556,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     /*
      *
      */
-    [Test]
     public virtual void TestClone()
     {
         this.map.Put(key1, value1);
@@ -590,22 +568,31 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestMapValues()
     {
         map.Put(key1, value3);
         map.Put(key2, value2);
         map.Put(key3, value1);
-        AssertSortedListEquals(map.Values().ToArray(), value1, value2, value3);
+        AssertSortedListEquals(ToList(map.Values()), value1, value2, value3);
         map.Clear();
         map.Put(key1, value1);
         map.Put(key2, value2);
         map.Put(key3, value2);
-        AssertSortedListEquals(map.Values().ToArray(), value1, value2, value2);
+        AssertSortedListEquals(ToList(map.Values()), value1, value2, value2);
+    }
+
+    internal static IList<T> ToList<T>(IEnumerable<ObjectCursor<T>> values)
+    {
+        List<T> list = new List();
+        foreach (var c in values)
+        {
+            list.Add(c.value);
+        }
+
+        return list;
     }
 
     /* */
-    [Test]
     public virtual void TestMapValuesIterator()
     {
         map.Put(key1, value3);
@@ -622,7 +609,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestEqualsSameClass()
     {
         IntObjectHashMap l1 = NewInstance();
@@ -640,7 +626,6 @@ public class TestIntObjectHashMap : LuceneTestCase
     }
 
     /* */
-    [Test]
     public virtual void TestEqualsSubClass()
     {
         IntObjectHashMap l1 = NewInstance();

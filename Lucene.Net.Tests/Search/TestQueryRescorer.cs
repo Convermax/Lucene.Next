@@ -45,7 +45,7 @@ public class TestQueryRescorer : LuceneTestCase
         return LuceneTestCase.NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity());
     }
 
-    internal static IList<string> dictionary = DummyArrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence");
+    private static readonly IList<string> dictionary = DummyArrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence");
     internal virtual string RandomSentence()
     {
         int length = Random().NextInt(10);
@@ -288,19 +288,19 @@ public class TestQueryRescorer : LuceneTestCase
         int docID = hits2.scoreDocs[0].doc;
         Explanation explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
         string s = explain.ToString();
-        AssertTrue(s.Contains("TestQueryRescorer$"));
-        AssertTrue(s.Contains("combined first and second pass score"));
-        AssertTrue(s.Contains("first pass score"));
-        AssertTrue(s.Contains("= second pass score"));
+        AssertThat(s, ContainsString("TestQueryRescorer$"));
+        AssertThat(s, ContainsString("combined first and second pass score"));
+        AssertThat(s, ContainsString("first pass score"));
+        AssertThat(s, ContainsString("= second pass score"));
         AssertEquals(hits2.scoreDocs[0].score, explain.GetValue().DoubleValue(), 0.0F);
         docID = hits2.scoreDocs[1].doc;
         explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
         s = explain.ToString();
-        AssertTrue(s.Contains("TestQueryRescorer$"));
-        AssertTrue(s.Contains("combined first and second pass score"));
-        AssertTrue(s.Contains("first pass score"));
-        AssertTrue(s.Contains("no second pass score"));
-        AssertFalse(s.Contains("= second pass score"));
+        AssertThat(s, ContainsString("TestQueryRescorer$"));
+        AssertThat(s, ContainsString("combined first and second pass score"));
+        AssertThat(s, ContainsString("first pass score"));
+        AssertThat(s, ContainsString("no second pass score"));
+        AssertThat(s, Not(ContainsString("= second pass score")));
         AssertEquals(hits2.scoreDocs[1].score, explain.GetValue().DoubleValue(), 0.0F);
         r.Dispose();
         dir.Dispose();

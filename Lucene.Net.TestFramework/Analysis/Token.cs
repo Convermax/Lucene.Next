@@ -116,10 +116,9 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
     {
         if (obj == this)
             return true;
-        if (obj is Token)
+        if (obj is Token other)
         {
-            Token other = (Token)(obj);
-            return (flags == other.flags && (payload == null ? other.payload == null : payload.Equals(other.payload)) && base.Equals(obj));
+            return (flags == other.flags && Objects.Equals(payload, other.payload) && base.Equals(obj));
         }
         else
             return false;

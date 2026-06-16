@@ -157,20 +157,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        public override long Length
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool CanWrite
+        public override bool CanRead
         {
             get
             {
@@ -191,7 +178,12 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             throw new NotImplementedException();
         }
 
-        public override bool CanRead
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool CanWrite
         {
             get
             {
@@ -207,6 +199,14 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
+        public override long Length
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
         public override long Position
         {
             get
@@ -215,7 +215,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
+        public override void SetLength(long value)
         {
             throw new NotImplementedException();
         }
@@ -384,7 +384,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         return stream;
     }
 
-    private sealed class AnonymousFilter : Filter<System.IO.DirectoryInfo>
+    private sealed class AnonymousFilter : Filter
     {
         public bool Accept(System.IO.DirectoryInfo entry)
         {

@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -45,9 +46,9 @@ public abstract class TwoPhaseIterator
     /// </summary>
     public static TwoPhaseIterator Unwrap(DocIdSetIterator iterator)
     {
-        if (iterator is TwoPhaseIteratorAsDocIdSetIterator)
+        if (iterator is TwoPhaseIteratorAsDocIdSetIterator tpi)
         {
-            return ((TwoPhaseIteratorAsDocIdSetIterator)(iterator)).twoPhaseIterator;
+            return tpi.twoPhaseIterator;
         }
         else
         {
@@ -55,34 +56,27 @@ public abstract class TwoPhaseIterator
         }
     }
 
-    private class TwoPhaseIteratorAsDocIdSetIterator : DocIdSetIterator
+    private class TwoPhaseIteratorAsDocIdSetIterator : FilterDocIdSetIterator
     {
         internal readonly TwoPhaseIterator twoPhaseIterator;
-        internal readonly DocIdSetIterator approximation;
-        internal TwoPhaseIteratorAsDocIdSetIterator(TwoPhaseIterator twoPhaseIterator)
+        internal TwoPhaseIteratorAsDocIdSetIterator(TwoPhaseIterator twoPhaseIterator) : base(twoPhaseIterator.Approximation())
         {
             this.twoPhaseIterator = twoPhaseIterator;
-            this.approximation = twoPhaseIterator.approximation;
-        }
-
-        public override int DocID()
-        {
-            return approximation.DocID();
         }
 
         public override int NextDoc()
         {
-            return DoNext(approximation.NextDoc());
+            return DoNext(@in.NextDoc());
         }
 
         public override int Advance(int target)
         {
-            return DoNext(approximation.Advance(target));
+            return DoNext(@in.Advance(target));
         }
 
         private int DoNext(int doc)
         {
-            for (;; doc = approximation.NextDoc())
+            for (;; doc = @in.NextDoc())
             {
                 if (doc == NO_MORE_DOCS)
                 {
@@ -93,11 +87,6 @@ public abstract class TwoPhaseIterator
                     return doc;
                 }
             }
-        }
-
-        public override long Cost()
-        {
-            return approximation.Cost();
         }
     }
 
@@ -125,4 +114,43 @@ public abstract class TwoPhaseIterator
     /// indexing an array. The returned value must be positive.
     /// </summary>
     public abstract float MatchCost();
+    /// <summary>
+    /// Returns the end of the run of consecutive doc IDs that match this {@link TwoPhaseIterator} and
+    /// that contains the current doc ID of the approximation, that is: one plus the last doc ID of the
+    /// run.
+    /// 
+    /// <p><b>Note</b>: It is illegal to call this method when the approximation is exhausted or not
+    /// positioned.
+    /// 
+    /// <p>The default implementation returns the current doc ID of the approximation.
+    /// </summary>
+    public virtual int DocIDRunEnd()
+    {
+        return Approximation().DocID();
+    }
+
+    /// <summary>
+    /// Load the doc IDs that both belong to the {@link #approximation()} and {@link #matches() match},
+    /// and are in {@code [approximation().docID(), upTo)}, into {@code bitSet}, the document whose ID
+    /// is {@code i} being stored at bit {@code i - offset}. Upon return the {@link #approximation()}
+    /// is positioned on the first doc that is {@code >= upTo}, mirroring {@link
+    /// DocIdSetIterator#intoBitSet}.
+    /// 
+    /// <p>The default implementation walks the {@link #approximation()} and confirms each doc with
+    /// {@link #matches()} — i.e. it is functionally identical to the leap-frog evaluation, just
+    /// writing into a bit set. Implementations that can confirm matches in bulk — for instance a
+    /// vectorized scan over a columnar block — should override it; the bit set window is then
+    /// collected in one shot rather than one doc at a time.
+    /// </summary>
+    public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        DocIdSetIterator approximation = Approximation();
+        for (int doc = approximation.DocID(); doc < upTo; doc = approximation.NextDoc())
+        {
+            if (Matches())
+            {
+                bitSet.Set(doc - offset);
+            }
+        }
+    }
 }

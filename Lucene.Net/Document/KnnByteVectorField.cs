@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -40,6 +41,11 @@ public class KnnByteVectorField : Lucene.Document.Field
         if (similarityFunction == null)
         {
             throw new ArgumentException("similarity function must not be null");
+        }
+
+        if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(v) == true)
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }
 
         FieldType type = new FieldType();
@@ -126,6 +132,11 @@ public class KnnByteVectorField : Lucene.Document.Field
             throw new ArgumentException("The number of vector dimensions does not match the field type");
         }
 
+        if (fieldType.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(vector) == true)
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity function");
+        }
+
         fieldsData = vector;
     }
 
@@ -151,6 +162,11 @@ public class KnnByteVectorField : Lucene.Document.Field
         if (value.Length != type.VectorDimension())
         {
             throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
+        }
+
+        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(value))
+        {
+            throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }
 
         fieldsData = value;

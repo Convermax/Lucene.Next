@@ -1,4 +1,5 @@
 using Lucene.Index;
+using Lucene.Internal.Hppc;
 using static Lucene.Search.Similarities.Similarity;
 using Lucene.Util;
 using J2N;
@@ -26,17 +27,18 @@ namespace Lucene.Search;
 public sealed class MaxScoreCache
 {
     private readonly ImpactsSource impactsSource;
-    private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+    private readonly BulkSimScorer bulkScorer;
     private readonly float globalMaxScore;
     private float[] maxScoreCache;
     private int[] maxScoreCacheUpTo;
+    private float[] spare = FloatArrayList.EMPTY_ARRAY;
     /// <summary>
     /// Sole constructor.
     /// </summary>
     public MaxScoreCache(ImpactsSource impactsSource, Lucene.Search.Similarities.Similarity.SimScorer scorer)
     {
         this.impactsSource = impactsSource;
-        this.scorer = scorer;
+        this.bulkScorer = scorer.AsBulkSimScorer();
         this.globalMaxScore = scorer.Score(float.MaxValue, 1L);
         maxScoreCache = new float[0];
         maxScoreCacheUpTo = new int[0];
@@ -65,12 +67,24 @@ public sealed class MaxScoreCache
         }
     }
 
-    private float ComputeMaxScore(IList<Lucene.Index.Impact> impacts)
+    private float ComputeMaxScore(FreqAndNormBuffer impacts)
     {
-        float maxScore = 0;
-        foreach (Lucene.Index.Impact impact in impacts)
+        int size = impacts.size;
+        if (spare.Length < size)
         {
-            maxScore = Math.Max(scorer.Score(impact.freq, impact.norm), maxScore);
+            spare = new float[ArrayUtil.Oversize(size, sizeof(float))];
+        }
+
+        for (int i = 0; i < size; ++i)
+        {
+            spare[i] = impacts.freqs[i];
+        }
+
+        bulkScorer.Score(size, spare, impacts.norms, spare);
+        float maxScore = 0;
+        for (int i = 0; i < size; ++i)
+        {
+            maxScore = Math.Max(maxScore, spare[i]);
         }
 
         return maxScore;

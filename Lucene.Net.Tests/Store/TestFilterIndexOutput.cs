@@ -32,7 +32,6 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
         return ((ByteBuffersIndexOutput)(instance.@out)).ToArrayCopy();
     }
 
-    [Test]
     public virtual void TestOverrides()
     {
         foreach (Method m in typeof(FilterIndexOutput).GetMethods())

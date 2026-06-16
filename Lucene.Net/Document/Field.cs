@@ -198,7 +198,7 @@ public class Field : IndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.IndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0 || type.StoreTermVectorOffsets())
+        if (type.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) || type.StoreTermVectorOffsets())
         {
             throw new ArgumentException("It doesn't make sense to index offsets on binary fields");
         }
@@ -459,9 +459,9 @@ public class Field : IndexableField
 
     public virtual Number NumericValue()
     {
-        if (fieldsData is Number)
+        if (fieldsData is Number n)
         {
-            return (Number)(fieldsData);
+            return n;
         }
         else
         {
@@ -471,9 +471,9 @@ public class Field : IndexableField
 
     public virtual BytesRef BinaryValue()
     {
-        if (fieldsData is BytesRef)
+        if (fieldsData is BytesRef br)
         {
-            return (BytesRef)(fieldsData);
+            return br;
         }
         else
         {
@@ -692,37 +692,17 @@ public class Field : IndexableField
         {
             return null;
         }
-        else if (fieldsData == null)
+
+        return fieldsData switch
         {
-            throw new ArgumentException("fieldsData is unset");
-        }
-        else if (fieldsData is int)
-        {
-            return new StoredValue((int)(fieldsData));
-        }
-        else if (fieldsData is long)
-        {
-            return new StoredValue((long)(fieldsData));
-        }
-        else if (fieldsData is float)
-        {
-            return new StoredValue((float)(fieldsData));
-        }
-        else if (fieldsData is double)
-        {
-            return new StoredValue((double)(fieldsData));
-        }
-        else if (fieldsData is BytesRef)
-        {
-            return new StoredValue((BytesRef)(fieldsData));
-        }
-        else if (fieldsData is string)
-        {
-            return new StoredValue((string)(fieldsData));
-        }
-        else
-        {
-            throw new InvalidOperationException("Cannot store value of type " + fieldsData.GetType());
-        }
+            null => new ArgumentException("fieldsData is unset"),
+            int i => new StoredValue(i),
+            long l => new StoredValue(l),
+            float f => new StoredValue(f),
+            double d => new StoredValue(d),
+            BytesRef br => new StoredValue(br),
+            StoredFieldDataInput sfdi => new StoredValue(sfdi),
+            string s => new StoredValue(s),
+            _ => new InvalidOperationException("Cannot store value of type " + fieldsData.GetType())};
     }
 }

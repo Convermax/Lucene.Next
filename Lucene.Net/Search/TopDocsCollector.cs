@@ -87,7 +87,7 @@ public abstract class TopDocsCollector<T> : Collector
         // In case pq was populated with sentinel values, there might be less
         // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
-        return totalHits < pq.Count() ? totalHits : pq.Count();
+        return Math.Min(totalHits, pq.Count);
     }
 
     /// <summary>
@@ -156,19 +156,26 @@ public abstract class TopDocsCollector<T> : Collector
         // We know that start < pqsize, so just fix howMany.
         howMany = Math.Min(size - start, howMany);
         ScoreDoc[] results = new ScoreDoc[howMany];
-        // pq's pop() returns the 'least' element in the queue, therefore need
-        // to discard the first ones, until we reach the requested range.
+        // Prune the least competitive hits until we reach the requested range.
         // Note that this loop will usually not be executed, since the common usage
         // should be that the caller asks for the last howMany results. However it's
         // needed here for completeness.
-        for (int i = pq.Count() - start - howMany; i > 0; i--)
-        {
-            pq.Pop();
-        }
-
+        PruneLeastCompetitiveHitsTo(start + howMany);
         // Get the requested results from pq.
         PopulateResults(results, howMany);
         return NewTopDocs(results, start);
+    }
+
+    /// <summary>
+    /// Prune the least competitive hits until the number of candidates is less than or equal to {@code
+    /// keep}. This is typically called before {@link #populateResults} to ensure we are at right pos.
+    /// </summary>
+    protected virtual void PruneLeastCompetitiveHitsTo(int keep)
+    {
+        for (int i = pq.Count() - keep; i > 0; i--)
+        {
+            pq.Pop();
+        }
     }
 
     public abstract Lucene.Search.LeafCollector GetLeafCollector(Lucene.Index.LeafReaderContext context);

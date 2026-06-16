@@ -1,3 +1,5 @@
+using static Lucene.Search.AbstractVectorSimilarityQuery;
+using Lucene.Search.Knn;
 using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
@@ -25,8 +27,8 @@ public class TestVectorSimilarityCollector : LuceneTestCase
 {
     public virtual void TestResultCollection()
     {
-        float traversalSimilarity = 0.3F, resultSimilarity = 0.5F;
-        VectorSimilarityCollector collector = new VectorSimilarityCollector(traversalSimilarity, resultSimilarity, int.MaxValue);
+        float resultSimilarity = 0.5F;
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(resultSimilarity, DEFAULT_DECAY, int.MaxValue);
         int[] nodes = new[]
         {
             1,
@@ -53,11 +55,9 @@ public class TestVectorSimilarityCollector : LuceneTestCase
             0.7F,
             0.8F
         };
-        float[] minCompetitiveSimilarities = new float[nodes.Length];
         for (int i = 0; i < nodes.Length; i++)
         {
             collector.Collect(nodes[i], scores[i]);
-            minCompetitiveSimilarities[i] = collector.MinCompetitiveSimilarity();
         }
 
         ScoreDoc[] scoreDocs = collector.TopDocs().scoreDocs;
@@ -72,7 +72,24 @@ public class TestVectorSimilarityCollector : LuceneTestCase
         // All nodes above resultSimilarity appear in order of collection
         AssertArrayEquals(new int[] { 4, 3, 2, 7, 9 }, resultNodes);
         AssertArrayEquals(new float[] { 0.5F, 0.6F, 0.9F, 0.7F, 0.8F }, resultScores, 1E-3F);
-        // Min competitive similarity is minimum of traversalSimilarity or best result encountered
-        AssertArrayEquals(new float[] { 0.1F, 0.2F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F, 0.3F }, minCompetitiveSimilarities, 1E-3F);
+    }
+
+    public virtual void TestDefaultConstructorUsesDefaultStrategy()
+    {
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DEFAULT_DECAY, int.MaxValue);
+        AssertEquals(DEFAULT_STRATEGY, collector.GetSearchStrategy());
+    }
+
+    public virtual void TestCustomStrategyIsPropagated()
+    {
+        KnnSearchStrategy strategy = new KnnSearchStrategy.Hnsw(42);
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DEFAULT_DECAY, int.MaxValue, strategy);
+        AssertSame(strategy, collector.GetSearchStrategy());
+    }
+
+    public virtual void TestNullStrategyDefaultsToDefault()
+    {
+        VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DEFAULT_DECAY, int.MaxValue, null);
+        AssertSame(DEFAULT_STRATEGY, collector.GetSearchStrategy());
     }
 }

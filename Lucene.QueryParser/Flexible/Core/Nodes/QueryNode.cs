@@ -26,7 +26,6 @@ public interface QueryNode
     /// <summary>
     /// convert to a query string understood by the query parser
     /// </summary>
-     // TODO: this interface might be changed in the future
     CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser);
     /// <summary>
     /// for printing
@@ -50,17 +49,21 @@ public interface QueryNode
     object GetTag(string tagName);
     QueryNode GetParent();
     /// <summary>
-    /// Recursive clone the QueryNode tree The tags are not copied to the new tree when you call the
-    /// cloneTree() method
+    /// Recursive clone the QueryNode tree. The tags are not copied to the new tree when you call the
+    /// cloneTree() method.
     /// </summary>
     /// <returns>the cloned tree</returns>
     QueryNode CloneTree();
     // Below are the methods that can change state of a QueryNode
     // Write Operations (not Thread Safe)
-    // add a new child to a non Leaf node
+    /// <summary>
+    /// add a new child to a non Leaf node
+    /// </summary>
     void Add(QueryNode child);
     void Add(IList<QueryNode> children);
-    // reset the children of a node
+    /// <summary>
+    /// reset the children of a node
+    /// </summary>
     void Set(IList<QueryNode> children);
     /// <summary>
     /// Associate the specified value with the specified tagName. If the tagName already exists, the
@@ -73,7 +76,6 @@ public interface QueryNode
     /// </summary>
     void UnsetTag(string tagName);
     /// <summary>
-    /// Returns a map containing all tags attached to this query node.
     /// </summary>
     /// <returns>a map containing all tags attached to this query node</returns>
     Dictionary<string, object> GetTagMap();

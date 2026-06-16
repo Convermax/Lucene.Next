@@ -1,5 +1,7 @@
 using static Lucene.Search.DocIdSetIterator;
+using Lucene.Internal.Hppc;
 using Lucene.Search;
+using Lucene.Search.Knn;
 using Lucene.Util;
 using static Lucene.Util.Hnsw.HnswUtil;
 using J2N;
@@ -46,19 +48,52 @@ public class HnswGraphBuilder : HnswBuilder
     /// Random seed for level generation; public to expose for testing *
     /// </summary>
     public static long randSeed = DEFAULT_RAND_SEED;
+    private static readonly int MAX_BULK_SCORE_NODES = 8;
     // max number of connections on upper layers
-    private readonly int M;
+    protected readonly int M;
     private readonly double ml;
+    // for bulk scoring
+    private readonly int[] bulkScoreNodes;
+    // for bulk scoring
+    private readonly float[] bulkScores;
     private readonly SplittableRandom random;
-    private readonly RandomVectorScorerSupplier scorerSupplier;
-    private readonly HnswGraphSearcher graphSearcher;
+    protected readonly UpdateableRandomVectorScorer scorer;
+    protected readonly HnswGraphSearcher graphSearcher;
     // for upper levels of graph search
     private readonly GraphBuilderKnnCollector entryCandidates;
-    private readonly GraphBuilderKnnCollector beamCandidates; // for levels of graph where we add the node
+    protected readonly GraphBuilderKnnCollector beamCandidates; // for levels of graph where we add the node
+    private readonly GraphBuilderKnnCollector beamCandidates0;
     protected readonly OnHeapHnswGraph hnsw;
     protected readonly HnswLock hnswLock;
-    private InfoStream infoStream = InfoStream.GetDefault();
-    private bool frozen;
+    protected InfoStream infoStream = InfoStream.GetDefault();
+    protected bool frozen;
+    /// <summary>
+    /// Merge-level start time in nanoseconds. When set, the periodic progress prints (every 10K
+    /// vectors) show elapsed time since the overall merge began rather than since the current chunk
+    /// began. A value of -1 means not set (non-concurrent path).
+    /// </summary>
+    private long mergeStartTimeNs = -1;
+    /// <summary>
+    /// Shared accumulator for total worker time across all concurrent merge workers. Each chunk's
+    /// elapsed time is added here so that effective concurrency can be computed at merge end.
+    /// </summary>
+    private AtomicInt64 cumulativeWorkTimeNs;
+    /// <summary>
+    /// Set the merge-level start time so progress prints show time since merge began.
+    /// </summary>
+    internal virtual void SetMergeStartTimeNs(long mergeStartTimeNs)
+    {
+        this.mergeStartTimeNs = mergeStartTimeNs;
+    }
+
+    /// <summary>
+    /// Set the shared accumulator for tracking cumulative worker time across concurrent chunks.
+    /// </summary>
+    internal virtual void SetCumulativeWorkTimeNs(AtomicInt64 cumulativeWorkTimeNs)
+    {
+        this.cumulativeWorkTimeNs = cumulativeWorkTimeNs;
+    }
+
     public static HnswGraphBuilder Create(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed)
     {
         return new HnswGraphBuilder(scorerSupplier, M, beamWidth, seed, -1);
@@ -80,11 +115,11 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "graphSize">size of graph, if unknown, pass in -1</param>
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, M, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
     {
     }
 
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, M, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Count)))
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Count)))
     {
     }
 
@@ -93,15 +128,13 @@ public class HnswGraphBuilder : HnswBuilder
     /// ordinals, using the given hyperparameter settings, and returns the resulting graph.
     /// </summary>
     /// <param name = "scorerSupplier">a supplier to create vector scorer from ordinals.</param>
-    /// <param name = "M">– graph fanout parameter used to calculate the maximum number of connections a node
-    ///     can have – M on upper layers, and M * 2 on the lowest level.</param>
     /// <param name = "beamWidth">the size of the beam search to use when finding nearest neighbors.</param>
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "hnsw">the graph to build, can be previously initialized</param>
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
     {
-        if (M <= 0)
+        if (hnsw.MaxConn() <= 0)
         {
             throw new ArgumentException("M (max connections) must be positive");
         }
@@ -111,16 +144,21 @@ public class HnswGraphBuilder : HnswBuilder
             throw new ArgumentException("beamWidth must be positive");
         }
 
-        this.M = M;
-        this.scorerSupplier = Objects.RequireNonNull(scorerSupplier, "scorer supplier must not be null");
+        this.M = hnsw.MaxConn();
+        this.scorer = Objects.RequireNonNull(scorerSupplier, "scorer supplier must not be null").Scorer();
         // normalization factor for level generation; currently not configurable
         this.ml = M == 1 ? 1 : 1 / Math.Log(1.0 * M);
         this.random = new SplittableRandom(seed);
         this.hnsw = hnsw;
         this.hnswLock = hnswLock;
         this.graphSearcher = graphSearcher;
+        // pick a number that keeps us from scoring TOO much for diversity checking
+        // but enough to take advantage of bulk scoring
+        this.bulkScoreNodes = new int[MAX_BULK_SCORE_NODES];
+        this.bulkScores = new float[MAX_BULK_SCORE_NODES];
         entryCandidates = new GraphBuilderKnnCollector(1);
         beamCandidates = new GraphBuilderKnnCollector(beamWidth);
+        beamCandidates0 = new GraphBuilderKnnCollector(Math.Min(beamWidth / 2, M * 3));
     }
 
     public virtual OnHeapHnswGraph Build(int maxOrd)
@@ -169,19 +207,27 @@ public class HnswGraphBuilder : HnswBuilder
             throw new InvalidOperationException("This HnswGraphBuilder is frozen and cannot be updated");
         }
 
-        long start = System.NanoTime(), t = start;
-        if (infoStream.IsEnabled(HNSW_COMPONENT))
-        {
-            infoStream.Message(HNSW_COMPONENT, "addVectors [" + minOrd + " " + maxOrd + ")");
-        }
-
+        long startNs = DummySystem.NanoTime();
+        long progressStartNs = mergeStartTimeNs != -1 ? mergeStartTimeNs : startNs;
         for (int node = minOrd; node < maxOrd; node++)
         {
             AddGraphNode(node);
             if ((node % 10000 == 0) && infoStream.IsEnabled(HNSW_COMPONENT))
             {
-                t = PrintGraphBuildStatus(node, start, t);
+                PrintGraphBuildStatus(node, progressStartNs);
             }
+        }
+
+        long chunkedElapsedNs = DummySystem.NanoTime() - startNs;
+        if (cumulativeWorkTimeNs != null)
+        {
+            cumulativeWorkTimeNs.AddAndGet(chunkedElapsedNs);
+        }
+
+        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        {
+            double elapsedMs = chunkedElapsedNs / 1000000.0;
+            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "addVectors [%d %d): %d vectors in %.2f ms", minOrd, maxOrd, maxOrd - minOrd, elapsedMs));
         }
     }
 
@@ -190,32 +236,30 @@ public class HnswGraphBuilder : HnswBuilder
         AddVectors(0, maxOrd);
     }
 
-    public virtual void AddGraphNode(int node)
+    /// <summary>
+    /// Note: this implementation is thread safe when the graph size is fixed (e.g. when merging) The
+    /// process of adding a node is roughly: 1. Add the node to all levels from top to the bottom, but
+    /// do not connect it to any other node, nor try to promote itself to an entry node before the
+    /// connection is done. (Unless the graph is empty and this is the first node, in that case we set
+    /// the entry node and return) 2. Do the search from top to bottom, remember all the possible
+    /// neighbours on each level the node is on. 3. Add the neighbor to the node from bottom to top
+    /// level. When adding the neighbour, we always add all the outgoing links first before adding an
+    /// incoming link such that when a search visits this node, it can always find a way out 4. If the
+    /// node has a level that is less or equal to the graph's max level, then we're done here. If the
+    /// node has a level larger than the graph's max level, then we need to promote the node as the
+    /// entry node. If, while we add the node to the graph, the entry node has changed (which means the
+    /// graph level has changed as well), we need to reinsert the node to the newly introduced levels
+    /// (repeating step 2,3 for new levels) and again try to promote the node to entry node.
+    /// </summary>
+    /// <param name = "eps0">If specified, we will use it as the entry points of search on level 0, is useful
+    ///     when you have some prior knowledge, e.g. in {@link MergingHnswGraphBuilder}</param>
+    private void AddGraphNodeInternal(int node, UpdateableRandomVectorScorer scorer, IntHashSet eps0)
     {
-        /*
-         Note: this implementation is thread safe when graph size is fixed (e.g. when merging)
-         The process of adding a node is roughly:
-         1. Add the node to all level from top to the bottom, but do not connect it to any other node,
-         nor try to promote itself to an entry node before the connection is done. (Unless the graph is empty
-         and this is the first node, in that case we set the entry node and return)
-         2. Do the search from top to bottom, remember all the possible neighbours on each level the node
-         is on.
-         3. Add the neighbor to the node from bottom to top level, when adding the neighbour,
-         we always add all the outgoing links first before adding incoming link such that
-         when a search visits this node, it can always find a way out
-         4. If the node has level that is less or equal to graph level, then we're done here.
-         If the node has level larger than graph level, then we need to promote the node
-         as the entry node. If, while we add the node to the graph, the entry node has changed
-         (which means the graph level has changed as well), we need to reinsert the node
-         to the newly introduced levels (repeating step 2,3 for new levels) and again try to
-         promote the node to entry node.
-         */
         if (frozen)
         {
             throw new InvalidOperationException("Graph builder is already frozen");
         }
 
-        RandomVectorScorer scorer = scorerSupplier.Scorer(node);
         int nodeLevel = GetRandomGraphLevel(ml, random);
         // first add nodes to all levels
         for (int level = nodeLevel; level >= 0; level--)
@@ -223,7 +267,8 @@ public class HnswGraphBuilder : HnswBuilder
             hnsw.AddNode(level, node);
         }
 
-        // then promote itself as entry node if entry node is not set
+        // then promote itself as entry node if entry node is not set (this is the first ever node of
+        // the graph)
         if (hnsw.TrySetNewEntryNode(node, nodeLevel))
         {
             return;
@@ -234,8 +279,12 @@ public class HnswGraphBuilder : HnswBuilder
         do
         {
             curMaxLevel = hnsw.NumLevels() - 1;
-            // NOTE: the entry node and max level may not be paired, but because we get the level first
+            // NOTE: the entry node and max level are not retrieved synchronously, which could lead to a
+            // situation where
+            //  the entry node's level is different from the graph's max level, but because we get the
+            // level first,
             // we ensure that the entry node we get later will always exist on the curMaxLevel
+            // e.g., curMaxLevel <= entryNode.level
             int[] eps = new int[]
             {
                 hnsw.EntryNode()
@@ -257,61 +306,81 @@ public class HnswGraphBuilder : HnswBuilder
             {
                 int level = i + lowestUnsetLevel;
                 candidates.Clear();
+                if (level == 0 && eps0 != null && eps0.Count() > 0)
+                {
+                    eps = eps0.ToArray();
+                    candidates = beamCandidates0;
+                }
+
                 graphSearcher.SearchLevel(candidates, scorer, level, eps, hnsw, null);
                 eps = candidates.PopUntilNearestKNodes();
-                scratchPerLevel[i] = new NeighborArray(Math.Max(beamCandidates.K(), M + 1), false);
+                scratchPerLevel[i] = new NeighborArray(Math.Max(candidates.K(), M + 1), false);
                 PopToScratch(candidates, scratchPerLevel[i]);
             }
 
             // then do connections from bottom up
             for (int i = 0; i < scratchPerLevel.Length; i++)
             {
-                AddDiverseNeighbors(i + lowestUnsetLevel, node, scratchPerLevel[i]);
+                AddDiverseNeighbors(i + lowestUnsetLevel, node, scratchPerLevel[i], scorer, false);
             }
 
             lowestUnsetLevel += scratchPerLevel.Length;
             if (!(lowestUnsetLevel == Math.Min(nodeLevel, curMaxLevel) + 1))
                 Debug.Fail("lowestUnsetLevel==Math.Min(nodeLevel,curMaxLevel)+1");
-            if (lowestUnsetLevel > nodeLevel)
+            if (lowestUnsetLevel == nodeLevel + 1)
             {
+                // we have already set all the levels we need for this node
                 return;
             }
 
             if (!(lowestUnsetLevel == curMaxLevel + 1 && nodeLevel > curMaxLevel))
                 Debug.Fail("lowestUnsetLevel==curMaxLevel+1&&nodeLevel>curMaxLevel");
+            // The node's level is higher than the graph's max level, so we need to
+            // try to promote this node as the graph's entry node
             if (hnsw.TryPromoteNewEntryNode(node, nodeLevel, curMaxLevel))
             {
                 return;
             }
 
+            // If we're not able to promote, it means the graph must have already changed
+            // and has a new max level and some other entry node
             if (hnsw.NumLevels() == curMaxLevel + 1)
             {
-                // This should never happen if all the calculations are correct
+                // This is an impossible situation, if happens, then something above is
+                // not hold
                 throw new InvalidOperationException("We're not able to promote node " + node + " at level " + nodeLevel + " as entry node. But the max graph level " + curMaxLevel + " has not changed while we are inserting the node.");
             }
         }
         while (true);
     }
 
-    private long PrintGraphBuildStatus(int node, long start, long t)
+    public virtual void AddGraphNode(int node)
     {
-        long now = System.NanoTime();
-        infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built %d in %d/%d ms", node, TimeUnit.NANOSECONDS.ToMillis(now - t), TimeUnit.NANOSECONDS.ToMillis(now - start)));
-        return now;
+        scorer.SetScoringOrdinal(node);
+        AddGraphNodeInternal(node, scorer, null);
     }
 
-    private void AddDiverseNeighbors(int level, int node, NeighborArray candidates)
+    public virtual void AddGraphNode(int node, IntHashSet eps0)
+    {
+        scorer.SetScoringOrdinal(node);
+        AddGraphNodeInternal(node, scorer, eps0);
+    }
+
+    private void PrintGraphBuildStatus(int node, long startNs)
+    {
+        double elapsedMs = (DummySystem.NanoTime() - startNs) / 1000000.0;
+        infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built %d in %.2f ms", node, elapsedMs));
+    }
+
+    internal virtual void AddDiverseNeighbors(int level, int node, NeighborArray candidates, UpdateableRandomVectorScorer scorer, bool isLinkRepair)
     {
         /* For each of the beamWidth nearest candidates (going from best to worst), select it only if it
          * is closer to target than it is to any of the already-selected neighbors (ie selected in this method,
          * since the node is new and has no prior neighbors).
          */
         NeighborArray neighbors = hnsw.GetNeighbors(level, node);
-        // new node
-        if (!(neighbors.Count() == 0))
-            Debug.Fail("neighbors.Count==0");
         int maxConnOnLevel = level == 0 ? M * 2 : M;
-        bool[] mask = SelectAndLinkDiverse(neighbors, candidates, maxConnOnLevel);
+        bool[] mask = SelectAndLinkDiverse(node, neighbors, candidates, maxConnOnLevel, scorer, isLinkRepair);
         // Link the selected nodes to the new node, and the new node to the selected nodes (again
         // applying diversity heuristic)
         // NOTE: here we're using candidates and mask but not the neighbour array because once we have
@@ -327,25 +396,44 @@ public class HnswGraphBuilder : HnswBuilder
             int nbr = candidates.Nodes()[i];
             if (hnswLock != null)
             {
-                using (HnswLock.LockedRow rowLock = hnswLock.Write(level, nbr))
+                Lucene.Store.Lock @lock = hnswLock.Write(level, nbr);
+                try
                 {
-                    NeighborArray nbrsOfNbr = rowLock.Row();
-                    nbrsOfNbr.AddAndEnsureDiversity(node, candidates.Scores()[i], nbr, scorerSupplier);
+                    UpdateNeighbor(GetGraph().GetNeighbors(level, nbr), node, candidates.GetScores(i), nbr, scorer, isLinkRepair);
+                }
+                finally
+                {
+                    @lock.Unlock();
                 }
             }
             else
             {
-                NeighborArray nbrsOfNbr = hnsw.GetNeighbors(level, nbr);
-                nbrsOfNbr.AddAndEnsureDiversity(node, candidates.Scores()[i], nbr, scorerSupplier);
+                UpdateNeighbor(hnsw.GetNeighbors(level, nbr), node, candidates.GetScores(i), nbr, scorer, isLinkRepair);
             }
         }
+    }
+
+    private void UpdateNeighbor(NeighborArray nbrsOfNbr, int node, float score, int nbr, UpdateableRandomVectorScorer scorer, bool isLinkRepair)
+    {
+        // Only check for duplicates during link repair to avoid performance overhead during normal
+        // construction
+        if (isLinkRepair)
+        {
+            for (int j = 0; j < nbrsOfNbr.Count(); j++)
+            {
+                if (nbrsOfNbr.Nodes()[j] == node)
+                    return;
+            }
+        }
+
+        nbrsOfNbr.AddAndEnsureDiversity(node, score, nbr, scorer);
     }
 
     /// <summary>
     /// This method will select neighbors to add and return a mask telling the caller which candidates
     /// are selected
     /// </summary>
-    private bool[] SelectAndLinkDiverse(NeighborArray neighbors, NeighborArray candidates, int maxConnOnLevel)
+    private bool[] SelectAndLinkDiverse(int node, NeighborArray neighbors, NeighborArray candidates, int maxConnOnLevel, UpdateableRandomVectorScorer scorer, bool isLinkRepair)
     {
         bool[] mask = new bool[candidates.Count()];
         // Select the best maxConnOnLevel neighbors of the new node, applying the diversity heuristic
@@ -354,22 +442,35 @@ public class HnswGraphBuilder : HnswBuilder
             // compare each neighbor (in distance order) against the closer neighbors selected so far,
             // only adding it if it is closer to the target than to any of the other selected neighbors
             int cNode = candidates.Nodes()[i];
-            float cScore = candidates.Scores()[i];
+            if (node == cNode)
+            {
+                continue;
+            }
+
+            float cScore = candidates.GetScores(i);
             if (!(cNode <= hnsw.MaxNodeId()))
                 Debug.Fail("cNode<=hnsw.MaxNodeId()");
-            if (DiversityCheck(cNode, cScore, neighbors))
+            scorer.SetScoringOrdinal(cNode);
+            if (DiversityCheck(cScore, neighbors, scorer))
             {
                 mask[i] = true;
                 // here we don't need to lock, because there's no incoming link so no others is able to
                 // discover this node such that no others will modify this neighbor array as well
-                neighbors.AddInOrder(cNode, cScore);
+                if (isLinkRepair)
+                {
+                    neighbors.AddOutOfOrder(cNode, cScore);
+                }
+                else
+                {
+                    neighbors.AddInOrder(cNode, cScore);
+                }
             }
         }
 
         return mask;
     }
 
-    private static void PopToScratch(GraphBuilderKnnCollector candidates, NeighborArray scratch)
+    internal static void PopToScratch(GraphBuilderKnnCollector candidates, NeighborArray scratch)
     {
         scratch.Clear();
         int candidateCount = candidates.Count();
@@ -384,18 +485,18 @@ public class HnswGraphBuilder : HnswBuilder
 
     /// <summary>
     /// </summary>
-    /// <param name = "candidate">the vector of a new candidate neighbor of a node n</param>
     /// <param name = "score">the score of the new candidate and node n, to be compared with scores of the
     ///     candidate and n's neighbors</param>
     /// <param name = "neighbors">the neighbors selected so far</param>
     /// <returns>whether the candidate is diverse given the existing neighbors</returns>
-    private bool DiversityCheck(int candidate, float score, NeighborArray neighbors)
+    private bool DiversityCheck(float score, NeighborArray neighbors, RandomVectorScorer scorer)
     {
-        RandomVectorScorer scorer = scorerSupplier.Scorer(candidate);
-        for (int i = 0; i < neighbors.Count(); i++)
+        int bulkScoreChunk = Math.Min((neighbors.Count() + 1) / 2, bulkScoreNodes.Length);
+        for (int scored = 0; scored < neighbors.Count(); scored += bulkScoreChunk)
         {
-            float neighborSimilarity = scorer.Score(neighbors.Nodes()[i]);
-            if (neighborSimilarity >= score)
+            int chunkSize = Math.Min(bulkScoreChunk, neighbors.Count() - scored);
+            Array.Copy(neighbors.Nodes(), scored, bulkScoreNodes, 0, chunkSize);
+            if (scorer.BulkScore(bulkScoreNodes, bulkScores, chunkSize) >= score)
             {
                 return false;
             }
@@ -419,13 +520,15 @@ public class HnswGraphBuilder : HnswBuilder
     internal virtual void Finish()
     {
         // System.out.println("finish " + frozen);
-        ConnectComponents();
+        // TODO: Connect components can be exceptionally expensive, disabling
+        //  see: https://github.com/apache/lucene/issues/14214
+        // connectComponents();
         frozen = true;
     }
 
     private void ConnectComponents()
     {
-        long start = System.NanoTime();
+        long start = DummySystem.NanoTime();
         for (int level = 0; level < hnsw.NumLevels(); level++)
         {
             if (ConnectComponents(level) == false)
@@ -439,7 +542,7 @@ public class HnswGraphBuilder : HnswBuilder
 
         if (infoStream.IsEnabled(HNSW_COMPONENT))
         {
-            infoStream.Message(HNSW_COMPONENT, "connectComponents " + (System.NanoTime() - start) / 1000000 + " ms");
+            infoStream.Message(HNSW_COMPONENT, "connectComponents " + (DummySystem.NanoTime() - start) / 1000000 + " ms");
         }
     }
 
@@ -490,7 +593,7 @@ public class HnswGraphBuilder : HnswBuilder
 
                     beam.Clear();
                     eps[0] = c0.Start();
-                    RandomVectorScorer scorer = scorerSupplier.Scorer(c.Start());
+                    scorer.SetScoringOrdinal(c.Start());
                     // find the closest node in the largest component to the lowest-numbered node in this
                     // component that has room to make a connection
                     graphSearcher.SearchLevel(beam, scorer, level, eps, hnsw, notFullyConnected);
@@ -541,7 +644,7 @@ public class HnswGraphBuilder : HnswBuilder
         // must subtract 1 here since the nodes array is one larger than the configured
         // max neighbors (M / 2M).
         // We should have taken care of this check by searching for not-full nodes
-        int maxConn = nbr0.Nodes().Length - 1;
+        int maxConn = nbr0.MaxSize() - 1;
         if (!(notFullyConnected[n0]))
             Debug.Fail("notFullyConnected[n0]");
         if (!(nbr0.Count() < maxConn))
@@ -601,7 +704,7 @@ public class HnswGraphBuilder : HnswBuilder
             return queue.Nodes();
         }
 
-        internal float MinimumScore()
+        public float MinimumScore()
         {
             return queue.TopScore();
         }
@@ -650,6 +753,11 @@ public class HnswGraphBuilder : HnswBuilder
         public TopDocs TopDocs()
         {
             throw new ArgumentException();
+        }
+
+        public KnnSearchStrategy GetSearchStrategy()
+        {
+            return null;
         }
     }
 }

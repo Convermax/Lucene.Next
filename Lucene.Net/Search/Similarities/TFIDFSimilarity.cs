@@ -55,24 +55,24 @@ public abstract class TFIDFSimilarity : Similarity
     /// 
     /// <p>The default implementation uses:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// idf(docFreq, docCount);
-    /// </pre>
+    /// </code></pre>
     /// 
-    /// Note that {@link CollectionStatistics#docCount()} is used instead of {@link
+    /// Note that {@link FieldStats#docCount()} is used instead of {@link
     /// org.apache.lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
-    /// TermStatistics#docFreq()} is used, and when the latter is inaccurate, so is {@link
-    /// CollectionStatistics#docCount()}, and in the same direction. In addition, {@link
-    /// CollectionStatistics#docCount()} does not skew when fields are sparse.
+    /// TermStats#docFreq()} is used, and when the latter is inaccurate, so is {@link
+    /// FieldStats#docCount()}, and in the same direction. In addition, {@link FieldStats#docCount()}
+    /// does not skew when fields are sparse.
     /// </summary>
-    /// <param name = "collectionStats">collection-level statistics</param>
+    /// <param name = "fieldStats">collection-level statistics</param>
     /// <param name = "termStats">term-level statistics for the term</param>
     /// <returns>an Explain object that includes both an idf score factor and an explanation for the
     ///     term.</returns>
-    public virtual Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics termStats)
+    public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
         long df = termStats.DocFreq();
-        long docCount = collectionStats.DocCount();
+        long docCount = fieldStats.DocCount();
         float idf = Idf(df, docCount);
         return Explanation.Match(idf, "idf(docFreq, docCount)", Explanation.Match(df, "docFreq, number of documents containing term"), Explanation.Match(docCount, "docCount, total number of documents with field"));
     }
@@ -82,18 +82,18 @@ public abstract class TFIDFSimilarity : Similarity
     /// 
     /// <p>The default implementation sums the idf factor for each term in the phrase.
     /// </summary>
-    /// <param name = "collectionStats">collection-level statistics</param>
+    /// <param name = "fieldStats">collection-level statistics</param>
     /// <param name = "termStats">term-level statistics for the terms in the phrase</param>
     /// <returns>an Explain object that includes both an idf score factor for the phrase and an
     ///     explanation for each term.</returns>
-    public virtual Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] termStats)
+    public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats[] termStats)
     {
         // sum into a double before casting into a float
         double idf = 0D;
         IList<Explanation> subs = new List();
-        foreach (TermStatistics stat in termStats)
+        foreach (TermStats stat in termStats)
         {
-            Explanation idfExplain = IdfExplain(collectionStats, stat);
+            Explanation idfExplain = IdfExplain(fieldStats, stat);
             subs.Add(idfExplain);
             idf += idfExplain.GetValue().FloatValue();
         }
@@ -132,9 +132,9 @@ public abstract class TFIDFSimilarity : Similarity
         }
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
-        Explanation idf = termStats.Length == 1 ? IdfExplain(collectionStats, termStats[0]) : IdfExplain(collectionStats, termStats);
+        Explanation idf = termStats.Length == 1 ? IdfExplain(fieldStats, termStats[0]) : IdfExplain(fieldStats, termStats);
         float[] normTable = new float[256];
         for (int i = 1; i < 256; ++i)
         {
@@ -147,8 +147,7 @@ public abstract class TFIDFSimilarity : Similarity
     }
 
     /// <summary>
-    /// Collection statistics for the TF-IDF model. The only statistic of interest to this model is
-    /// idf.
+    /// Field statistics for the TF-IDF model. The only statistic of interest to this model is idf.
     /// </summary>
     internal class TFIDFScorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
@@ -184,7 +183,7 @@ public abstract class TFIDFSimilarity : Similarity
 
         private Explanation ExplainScore(Explanation freq, long encodedNorm, float[] normTable)
         {
-            IList<Explanation> subs = new List<Explanation>();
+            IList<Explanation> subs = new List();
             if (boost != 1F)
             {
                 subs.Add(Explanation.Match(boost, "boost"));

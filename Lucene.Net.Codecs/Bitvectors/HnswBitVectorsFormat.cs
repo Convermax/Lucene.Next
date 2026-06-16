@@ -4,6 +4,7 @@ using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Util;
 using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
@@ -106,7 +107,7 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
 
     public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
     {
-        return new FlatBitVectorsWriter(new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat.FieldsWriter(state), numMergeWorkers, mergeExec));
+        return new FlatBitVectorsWriter(new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), numMergeWorkers, mergeExec));
     }
 
     public override KnnVectorsReader FieldsReader(SegmentReadState state)
@@ -132,9 +133,9 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
             this.@delegate = @delegate;
         }
 
-        public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+        public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
         {
-            @delegate.MergeOneField(fieldInfo, mergeState);
+            return @delegate.MergeOneField(fieldInfo, mergeState);
         }
 
         public override void Finish()

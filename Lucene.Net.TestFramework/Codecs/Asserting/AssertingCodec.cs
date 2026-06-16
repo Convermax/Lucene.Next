@@ -25,6 +25,25 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingCodec : FilterCodec
 {
+    /// <summary>
+    /// Enum representing asserting format types that can be suppressed.
+    /// </summary>
+    public enum Format
+    {
+        STORED_FIELDS,
+        TERM_VECTORS,
+        NORMS,
+        LIVE_DOCS,
+        POINTS,
+        KNN_VECTORS
+    }
+
+    private readonly EnumSet<Format> suppressedFormats;
+    private bool IsSuppressed(Format format)
+    {
+        return suppressedFormats.Contains(format);
+    }
+
     internal static void AssertThread(string @object, ThreadWrapper creationThread)
     {
         if (creationThread != Thread.CurrentThread())
@@ -70,6 +89,24 @@ public class AssertingCodec : FilterCodec
     private readonly KnnVectorsFormat defaultKnnVectorsFormat = new AssertingKnnVectorsFormat();
     public AssertingCodec() : base("Asserting", TestUtil.GetDefaultCodec())
     {
+        var suppressedFormats = EnumSet.NoneOf(typeof(AssertingCodec.Format));
+        Type targetClass;
+        try
+        {
+            targetClass = RandomizedContext.Current().GetTargetClass();
+        }
+        catch (InvalidOperationException _)
+        {
+            // Not under any randomized context.
+            targetClass = null;
+        }
+
+        if (targetClass != null && targetClass.IsAnnotationPresent(typeof(LuceneTestCase.SuppressAssertingFormats)))
+        {
+            suppressedFormats.AddAll(DummyArrays.AsList(targetClass.GetAnnotation(typeof(LuceneTestCase.SuppressAssertingFormats)).Value()));
+        }
+
+        this.suppressedFormats = suppressedFormats;
     }
 
     public override PostingsFormat PostingsFormat()
@@ -79,12 +116,12 @@ public class AssertingCodec : FilterCodec
 
     public override TermVectorsFormat TermVectorsFormat()
     {
-        return vectors;
+        return IsSuppressed(Format.TERM_VECTORS) ? @delegate.TermVectorsFormat() : vectors;
     }
 
     public override StoredFieldsFormat StoredFieldsFormat()
     {
-        return storedFields;
+        return IsSuppressed(Format.STORED_FIELDS) ? @delegate.StoredFieldsFormat() : storedFields;
     }
 
     public override DocValuesFormat DocValuesFormat()
@@ -94,27 +131,27 @@ public class AssertingCodec : FilterCodec
 
     public override NormsFormat NormsFormat()
     {
-        return norms;
+        return IsSuppressed(Format.NORMS) ? @delegate.NormsFormat() : norms;
     }
 
     public override LiveDocsFormat LiveDocsFormat()
     {
-        return liveDocs;
+        return IsSuppressed(Format.LIVE_DOCS) ? @delegate.LiveDocsFormat() : liveDocs;
     }
 
     public override PointsFormat PointsFormat()
     {
-        return pointsFormat;
+        return IsSuppressed(Format.POINTS) ? @delegate.PointsFormat() : pointsFormat;
     }
 
     public override KnnVectorsFormat KnnVectorsFormat()
     {
-        return knnVectorsFormat;
+        return IsSuppressed(Format.KNN_VECTORS) ? @delegate.KnnVectorsFormat() : knnVectorsFormat;
     }
 
     public override string ToString()
     {
-        return "Asserting(" + @delegate + ")";
+        return "Asserting(" + @delegate + (suppressedFormats.IsEmpty() ? "" : ", suppressed: " + suppressedFormats.Stream().Map(Enum.ToString()).Collect(Collectors.Joining(", "))) + ")";
     }
 
     /// <summary>

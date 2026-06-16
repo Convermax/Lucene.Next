@@ -1,7 +1,6 @@
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Document;
 using Lucene.Index;
-using Lucene.Store;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -63,12 +62,13 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
     /// </summary>
     public abstract void WriteField(FieldInfo info, double value);
     /// <summary>
-    /// Writes a stored binary value from a {@link DataInput} and a {@code length}.
+    /// Writes a stored binary value from a {@link StoredFieldDataInput}.
     /// </summary>
-    public virtual void WriteField(FieldInfo info, Lucene.Store.DataInput value, int length)
+    public virtual void WriteField(FieldInfo info, StoredFieldDataInput value)
     {
+        int length = value.length();
         byte[] bytes = new byte[length];
-        value.ReadBytes(bytes, 0, length);
+        value.GetDataInput().ReadBytes(bytes, 0, length);
         WriteField(info, new BytesRef(bytes, 0, length));
     }
 
@@ -190,9 +190,9 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
             }
         }
 
-        public override void BinaryField(FieldInfo fieldInfo, Lucene.Store.DataInput value, int length)
+        public override void BinaryField(FieldInfo fieldInfo, StoredFieldDataInput value)
         {
-            this.pclass.WriteField(Remap(fieldInfo), value, length);
+            this.pclass.WriteField(Remap(fieldInfo), value);
         }
 
         public override void BinaryField(FieldInfo fieldInfo, byte[] value)

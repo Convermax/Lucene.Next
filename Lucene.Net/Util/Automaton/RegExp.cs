@@ -1,3 +1,4 @@
+using Lucene.Internal.Hppc;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -68,6 +69,10 @@ public class RegExp
         /// </summary>
         REGEXP_CHAR_RANGE,
         /// <summary>
+        /// A Character class (list of ranges)
+        /// </summary>
+        REGEXP_CHAR_CLASS,
+        /// <summary>
         /// Any Character allowed
         /// </summary>
         REGEXP_ANYCHAR,
@@ -90,16 +95,7 @@ public class RegExp
         /// <summary>
         /// An Interval expression
         /// </summary>
-        REGEXP_INTERVAL,
-        /// <summary>
-        /// An expression for a pre-defined class e.g. \w
-        /// </summary>
-        REGEXP_PRE_CLASS,
-        /// <summary>
-        /// The complement of an expression.
-        /// </summary>
-        /// <remarks>@deprecatedWill be removed in Lucene 11</remarks>
-        REGEXP_DEPRECATED_COMPLEMENT
+        REGEXP_INTERVAL
     }
 
     // -----  Syntax flags ( <= 0xff )  ------
@@ -133,18 +129,66 @@ public class RegExp
     public static readonly int NONE = 0x0000;
     // -----  Matching flags ( > 0xff <= 0xffff )  ------
     /// <summary>
-    /// Allows case insensitive matching of ASCII characters.
+    /// Allows case-insensitive matching of ASCII characters.
+    /// 
+    /// <p>This flag has been deprecated in favor of {@link #CASE_INSENSITIVE} that supports the full
+    /// range of Unicode characters. Usage of this flag now has the same behavior as {@link
+    /// #CASE_INSENSITIVE}
     /// </summary>
     public static readonly int ASCII_CASE_INSENSITIVE = 0x0100;
-    // -----  Deprecated flags ( > 0xffff )  ------
     /// <summary>
-    /// Allows regexp parsing of the complement (<code>~</code>).
+    /// Allows case-insensitive matching of most Unicode characters.
     /// 
-    /// <p>Note that processing the complement can require exponential time, but will be bounded by an
-    /// internal limit. Regexes exceeding the limit will fail with TooComplexToDeterminizeException.
+    /// <p>In general the attempt is to reach parity with {@link java.util.regex.Pattern}
+    /// Pattern.CASE_INSENSITIVE and Pattern.UNICODE_CASE flags when doing a case-insensitive match. We
+    /// support common case folding in addition to simple case folding as defined by the common (C) and
+    /// simple (S) mappings in https://www.unicode.org/Public/16.0.0/ucd/CaseFolding.txt. This is in
+    /// line with {@link java.util.regex.Pattern} and means characters like those representing the
+    /// Greek symbol sigma (Σ, σ, ς) will all match one another despite σ and ς both being lowercase
+    /// characters as detailed here: https://www.unicode.org/Public/UCD/latest/ucd/SpecialCasing.txt.
+    /// 
+    /// <p>Some Unicode characters are difficult to correctly decode casing. In some cases Java's
+    /// String class correctly handles decoding these but Java's {@link java.util.regex.Pattern} class
+    /// does not. We make only a best effort to maintaining consistency with {@link
+    /// java.util.regex.Pattern} and there may be differences.
+    /// 
+    /// <p>There are three known special classes of these characters:
+    /// 
+    /// <ul>
+    ///   <li>1. the set of characters whose casing matches across multiple characters such as the
+    ///       Greek sigma character mentioned above (Σ, σ, ς); we support these; notably some of these
+    ///       characters fall into the ASCII range and so will behave differently when this flag is
+    ///       enabled
+    ///   <li>2. the set of characters that are neither in an upper nor lower case stable state and can
+    ///       be both uppercased and lowercased from their current code point such as ǅ which when
+    ///       uppercased produces Ǆ and when lowercased produces ǆ; we support these
+    ///   <li>3. the set of characters that when uppercased produce more than 1 character. For
+    ///       performance reasons we ignore characters for now, which is consistent with {@link
+    ///       java.util.regex.Pattern}
+    /// </ul>
+    /// 
+    /// <p>Sometimes these classes of character will overlap; if a character is in both class 3 and any
+    /// other case listed above it is ignored; this is consistent with {@link java.util.regex.Pattern}
+    /// and C,S,T mappings in https://www.unicode.org/Public/16.0.0/ucd/CaseFolding.txt. Support for
+    /// class 3 is only available with full (F) mappings, which is not supported. For instance: this
+    /// character ῼ will match it's lowercase form ῳ but not it's uppercase form: ΩΙ
+    /// 
+    /// <p>Class 3 characters that when uppercased generate multiple characters such as ﬗ (0xFB17)
+    /// which when uppercased produces ՄԽ (code points: 0x0544 0x053D) and are therefore ignored;
+    /// however, lowercase matching on these values is supported: 0x00DF, 0x0130, 0x0149, 0x01F0,
+    /// 0x0390, 0x03B0, 0x0587, 0x1E96-0x1E9A, 0x1F50, 0x1F52, 0x1F54, 0x1F56, 0x1F80-0x1FAF,
+    /// 0x1FB2-0x1FB4, 0x1FB6, 0x1FB7, 0x1FBC, 0x1FC2-0x1FC4, 0x1FC6, 0x1FC7, 0x1FCC, 0x1FD2, 0x1FD3,
+    /// 0x1FD6, 0x1FD7, 0x1FE2-0x1FE4, 0x1FE6, 0x1FE7, 0x1FF2-0x1FF4, 0x1FF6, 0x1FF7, 0x1FFC,
+    /// 0xFB00-0xFB06, 0xFB13-0xFB17
     /// </summary>
-    /// <remarks>@deprecatedThis method will be removed in Lucene 11</remarks>
-    public static readonly int DEPRECATED_COMPLEMENT = 0x10000;
+    public static readonly int CASE_INSENSITIVE = 0x0200;
+    /// <summary>
+    /// Similar to {@link #CASE_INSENSITIVE} but for character class ranges.
+    /// 
+    /// <p>This flag allows ranges such as {@code [a-z]} to match {@code A}, but may result in
+    /// performance costs during parsing.
+    /// </summary>
+    public static readonly int CASE_INSENSITIVE_RANGE = 0x0400;
     // Immutable parsed state
     /// <summary>
     /// The type of expression
@@ -169,7 +213,7 @@ public class RegExp
     /// <summary>
     /// Extents for range type expressions
     /// </summary>
-    public readonly int from, to;
+    public readonly int[] from, to;
     // Parser variables
     private readonly string originalString;
     internal readonly int flags;
@@ -202,7 +246,7 @@ public class RegExp
     /// <exception cref = "IllegalArgumentException">if an error occurred while parsing the regular expression</exception>
     public RegExp(string s, int syntax_flags, int match_flags)
     {
-        if ((syntax_flags & ~DEPRECATED_COMPLEMENT) > ALL)
+        if (syntax_flags > ALL)
         {
             throw new ArgumentException("Illegal syntax flag");
         }
@@ -236,7 +280,7 @@ public class RegExp
         to = e.to;
     }
 
-    internal RegExp(int flags, Kind kind, RegExp exp1, RegExp exp2, string s, int c, int min, int max, int digits, int from, int to)
+    internal RegExp(int flags, Kind kind, RegExp exp1, RegExp exp2, string s, int c, int min, int max, int digits, int[] from, int[] to)
     {
         this.originalString = null;
         this.kind = kind;
@@ -255,17 +299,17 @@ public class RegExp
     // Simplified construction of container nodes
     internal static RegExp NewContainerNode(int flags, Kind kind, RegExp exp1, RegExp exp2)
     {
-        return new RegExp(flags, kind, exp1, exp2, null, 0, 0, 0, 0, 0, 0);
+        return new RegExp(flags, kind, exp1, exp2, null, 0, 0, 0, 0, null, null);
     }
 
     // Simplified construction of repeating nodes
     internal static RegExp NewRepeatingNode(int flags, Kind kind, RegExp exp, int min, int max)
     {
-        return new RegExp(flags, kind, exp, null, null, 0, min, max, 0, 0, 0);
+        return new RegExp(flags, kind, exp, null, null, 0, min, max, 0, null, null);
     }
 
     // Simplified construction of leaf nodes
-    internal static RegExp NewLeafNode(int flags, Kind kind, string s, int c, int min, int max, int digits, int from, int to)
+    internal static RegExp NewLeafNode(int flags, Kind kind, string s, int c, int min, int max, int digits, int[] from, int[] to)
     {
         return new RegExp(flags, kind, null, null, s, c, min, max, digits, from, to);
     }
@@ -307,10 +351,6 @@ public class RegExp
         Lucene.Util.Automaton.Automaton a = null;
         switch (kind)
         {
-            case REGEXP_PRE_CLASS:
-                RegExp expanded = ExpandPredefined();
-                a = expanded.ToAutomaton(automata, automaton_provider);
-                break;
             case REGEXP_UNION:
                 list = new List();
                 FindLeaves(exp1, Kind.REGEXP_UNION, list, automata, automaton_provider);
@@ -346,16 +386,10 @@ public class RegExp
                 a = exp1.ToAutomaton(automata, automaton_provider);
                 a = Operations.Complement(a, int.MaxValue);
                 break;
-            case REGEXP_DEPRECATED_COMPLEMENT:
-                // to ease transitions for users only, support arbitrary complement
-                // but bounded by DEFAULT_DETERMINIZE_WORK_LIMIT: must not be configurable.
-                a = exp1.ToAutomaton(automata, automaton_provider);
-                a = Operations.Complement(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-                break;
             case REGEXP_CHAR:
-                if (Check(ASCII_CASE_INSENSITIVE))
+                if (Check(ASCII_CASE_INSENSITIVE | CASE_INSENSITIVE))
                 {
-                    a = ToCaseInsensitiveChar(c);
+                    a = Automata.MakeCaseInsensitiveChar(c);
                 }
                 else
                 {
@@ -364,7 +398,10 @@ public class RegExp
 
                 break;
             case REGEXP_CHAR_RANGE:
-                a = Automata.MakeCharRange(from, to);
+                a = Automata.MakeCharRange(from[0], to[0]);
+                break;
+            case REGEXP_CHAR_CLASS:
+                a = Automata.MakeCharClass(from, to);
                 break;
             case REGEXP_ANYCHAR:
                 a = Automata.MakeAnyChar();
@@ -373,9 +410,9 @@ public class RegExp
                 a = Automata.MakeEmpty();
                 break;
             case REGEXP_STRING:
-                if (Check(ASCII_CASE_INSENSITIVE))
+                if (Check(ASCII_CASE_INSENSITIVE | CASE_INSENSITIVE))
                 {
-                    a = ToCaseInsensitiveString();
+                    a = Automata.MakeCaseInsensitiveString(s);
                 }
                 else
                 {
@@ -420,39 +457,58 @@ public class RegExp
         return a;
     }
 
-    private Lucene.Util.Automaton.Automaton ToCaseInsensitiveChar(int codepoint)
+    /// <summary>
+    /// This function handles uses the Unicode spec for generating case-insensitive alternates.
+    /// 
+    /// <p>See the {@link #CASE_INSENSITIVE} flag for details on case folding within the Unicode spec.
+    /// </summary>
+    /// <param name = "codepoint">the Character code point to encode as an Automaton</param>
+    /// <returns>the original codepoint and the set of alternates</returns>
+    private int[] ToCaseInsensitiveChar(int codepoint)
     {
-        Lucene.Util.Automaton.Automaton case1 = Automata.MakeChar(codepoint);
-        // For now we only work with ASCII characters
-        if (codepoint > 128)
+        IntArrayList list = new IntArrayList();
+        CaseFolding.Expand(codepoint, ((int variant) =>
         {
-            return case1;
-        }
-
-        int altCase = Character.IsLowerCase(codepoint) ? Character.ToUpperCase(codepoint) : Character.ToLowerCase(codepoint);
-        Lucene.Util.Automaton.Automaton result;
-        if (altCase != codepoint)
-        {
-            result = Operations.Union(case1, Automata.MakeChar(altCase));
-        }
-        else
-        {
-            result = case1;
-        }
-
-        return result;
+            list.Add(variant);
+        }));
+        list.Sort();
+        return list.ToArray();
     }
 
-    private Lucene.Util.Automaton.Automaton ToCaseInsensitiveString()
+    /// <summary>
+    /// Expands range to include case-insensitive matches.
+    /// 
+    /// <p>This is expensive: case-insensitive range involves iterating over the range space, adding
+    /// alternatives. Jump on the grenade here, contain CPU and memory explosion just to this method
+    /// activated by optional flag.
+    /// </summary>
+    private void ExpandCaseInsensitiveRange(int start, int end, IntArrayList rangeStarts, IntArrayList rangeEnds)
     {
-        IList<Lucene.Util.Automaton.Automaton> list = new List();
-        IEnumerator<int> iter = s.CodePoints().GetEnumerator();
-        while (iter.HasNext())
+        if (start > end)
+            throw new ArgumentException("invalid range: from (" + start + ") cannot be > to (" + end + ")");
+        // contain the explosion of transitions by using a throwaway state
+        Lucene.Util.Automaton.Automaton scratch = new Lucene.Util.Automaton.Automaton();
+        int state = scratch.CreateState();
+        // iterate over range, adding codepoint and any alternatives as transitions
+        for (int i = start; i <= end; i++)
         {
-            list.Add(ToCaseInsensitiveChar(iter.Next()));
+            CaseFolding.Expand(i, ((int ch) =>
+            {
+                scratch.AddTransition(state, state, ch);
+            }));
         }
 
-        return Operations.Concatenate(list);
+        // compress transitions
+        scratch.FinishState();
+        // add compressed ranges to list
+        Transition transition = new Transition();
+        int numTransitions = scratch.InitTransition(state, transition);
+        for (int i = 0; i < numTransitions; i++)
+        {
+            scratch.GetNextTransition(transition);
+            rangeStarts.Add(transition.min);
+            rangeEnds.Add(transition.max);
+        }
     }
 
     private void FindLeaves(RegExp exp, Kind kind, IList<Lucene.Util.Automaton.Automaton> list, Dictionary<string, Lucene.Util.Automaton.Automaton> automata, AutomatonProvider automaton_provider)
@@ -484,6 +540,22 @@ public class RegExp
         StringBuilder b = new StringBuilder();
         ToStringBuilder(b);
         return b.ToString();
+    }
+
+    internal virtual StringBuilder EscapeCharIfNeeded(StringBuilder b, int codePoint)
+    {
+        // From https://docs.oracle.com/javase/8/docs/api/java/util/regex/Pattern.html#bs
+        // "It is an error to use a backslash prior to any alphabetic character that does not denote
+        // an escaped
+        // construct;"
+        // Plus, ASCII characters conflict with character classes.
+        // Escape only characters which are NOT in [A-Za-z]
+        if (!((codePoint >= 65 && codePoint <= 90) || (codePoint >= 97 && codePoint <= 122)))
+        {
+            b.Append("\\");
+        }
+
+        return b.AppendCodePoint(codePoint);
     }
 
     internal virtual void ToStringBuilder(StringBuilder b)
@@ -529,16 +601,36 @@ public class RegExp
                 b.Append("){").Append(min).Append(",").Append(max).Append("}");
                 break;
             case REGEXP_COMPLEMENT:
-            case REGEXP_DEPRECATED_COMPLEMENT:
                 b.Append("~(");
                 exp1.ToStringBuilder(b);
                 b.Append(")");
                 break;
             case REGEXP_CHAR:
-                b.Append("\\").AppendCodePoint(c);
+                EscapeCharIfNeeded(b, c);
                 break;
             case REGEXP_CHAR_RANGE:
-                b.Append("[\\").AppendCodePoint(from).Append("-\\").AppendCodePoint(to).Append("]");
+                b.Append("[");
+                EscapeCharIfNeeded(b, from[0]);
+                b.Append("-");
+                EscapeCharIfNeeded(b, to[0]);
+                b.Append("]");
+                break;
+            case REGEXP_CHAR_CLASS:
+                b.Append("[");
+                for (int i = 0; i < from.Length; i++)
+                {
+                    if (from[i] == to[i])
+                    {
+                        b.Append("\\").AppendCodePoint(from[i]);
+                    }
+                    else
+                    {
+                        b.Append("\\").AppendCodePoint(from[i]);
+                        b.Append("-\\").AppendCodePoint(to[i]);
+                    }
+                }
+
+                b.Append("]");
                 break;
             case REGEXP_ANYCHAR:
                 b.Append(".");
@@ -568,14 +660,11 @@ public class RegExp
                         b.Append('0');
                 b.Append(s2).Append(">");
                 break;
-            case REGEXP_PRE_CLASS:
-                b.Append("\\").AppendCodePoint(from);
-                break;
         }
     }
 
     /// <summary>
-    /// Like to string, but more verbose (shows the higherchy more clearly).
+    /// Like to string, but more verbose (shows the hierarchy more clearly).
     /// </summary>
     public virtual string ToStringTree()
     {
@@ -600,7 +689,6 @@ public class RegExp
             case REGEXP_OPTIONAL:
             case REGEXP_REPEAT:
             case REGEXP_COMPLEMENT:
-            case REGEXP_DEPRECATED_COMPLEMENT:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append('\n');
@@ -631,20 +719,22 @@ public class RegExp
                 b.AppendCodePoint(c);
                 b.Append('\n');
                 break;
-            case REGEXP_PRE_CLASS:
-                b.Append(indent);
-                b.Append(kind);
-                b.Append(" class=\\");
-                b.AppendCodePoint(from);
-                b.Append('\n');
-                break;
             case REGEXP_CHAR_RANGE:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append(" from=");
-                b.AppendCodePoint(from);
+                b.AppendCodePoint(from[0]);
                 b.Append(" to=");
-                b.AppendCodePoint(to);
+                b.AppendCodePoint(to[0]);
+                b.Append('\n');
+                break;
+            case REGEXP_CHAR_CLASS:
+                b.Append(indent);
+                b.Append(kind);
+                b.Append(" starts=");
+                b.Append(ToHexString(from));
+                b.Append(" ends=");
+                b.Append(ToHexString(to));
                 b.Append('\n');
                 break;
             case REGEXP_ANYCHAR:
@@ -690,6 +780,27 @@ public class RegExp
     }
 
     /// <summary>
+    /// prints like <code>[U+002A U+FD72 U+1FFFF]</code>
+    /// </summary>
+    private StringBuilder ToHexString(int[] range)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append('[');
+        foreach (int codepoint in range)
+        {
+            if (sb.Length() > 1)
+            {
+                sb.Append(' ');
+            }
+
+            sb.Append(String.Format(Locale.ROOT, "U+%04X", codepoint));
+        }
+
+        sb.Append(']');
+        return sb;
+    }
+
+    /// <summary>
     /// Returns set of automaton identifiers that occur in this regular expression.
     /// </summary>
     public virtual HashSet<string> GetIdentifiers()
@@ -714,7 +825,6 @@ public class RegExp
             case REGEXP_REPEAT_MIN:
             case REGEXP_REPEAT_MINMAX:
             case REGEXP_COMPLEMENT:
-            case REGEXP_DEPRECATED_COMPLEMENT:
                 exp1.GetIdentifiers(set);
                 break;
             case REGEXP_AUTOMATON:
@@ -724,9 +834,9 @@ public class RegExp
             case REGEXP_ANYSTRING:
             case REGEXP_CHAR:
             case REGEXP_CHAR_RANGE:
+            case REGEXP_CHAR_CLASS:
             case REGEXP_EMPTY:
             case REGEXP_INTERVAL:
-            case REGEXP_PRE_CLASS:
             case REGEXP_STRING:
             default:
                 break;
@@ -806,26 +916,34 @@ public class RegExp
         return NewContainerNode(flags, Kind.REGEXP_COMPLEMENT, exp, null);
     }
 
-    /// <summary>
-    /// Creates node that will compute complement of arbitrary expression.
-    /// </summary>
-    /// <remarks>@deprecatedWill be removed in Lucene 11</remarks>
-    [Obsolete("Obsolete")]
-    internal static RegExp MakeDeprecatedComplement(int flags, RegExp exp)
-    {
-        return NewContainerNode(flags, Kind.REGEXP_DEPRECATED_COMPLEMENT, exp, null);
-    }
-
     internal static RegExp MakeChar(int flags, int c)
     {
-        return NewLeafNode(flags, Kind.REGEXP_CHAR, null, c, 0, 0, 0, 0, 0);
+        return NewLeafNode(flags, Kind.REGEXP_CHAR, null, c, 0, 0, 0, null, null);
     }
 
     internal static RegExp MakeCharRange(int flags, int from, int to)
     {
         if (from > to)
             throw new ArgumentException("invalid range: from (" + from + ") cannot be > to (" + to + ")");
-        return NewLeafNode(flags, Kind.REGEXP_CHAR_RANGE, null, 0, 0, 0, 0, from, to);
+        return NewLeafNode(flags, Kind.REGEXP_CHAR_RANGE, null, 0, 0, 0, 0, new int[] { from }, new int[] { to });
+    }
+
+    internal static RegExp MakeCharClass(int flags, int[] from, int[] to)
+    {
+        if (from.Length != to.Length)
+        {
+            throw new InvalidOperationException(String.Format(Locale.ROOT, "invalid class: from.length (%d) != to.length (%d)", from.Length, to.Length));
+        }
+
+        for (int i = 0; i < from.Length; i++)
+        {
+            if (from[i] > to[i])
+            {
+                throw new ArgumentException("invalid range: from (" + from[i] + ") cannot be > to (" + to[i] + ")");
+            }
+        }
+
+        return NewLeafNode(flags, Kind.REGEXP_CHAR_CLASS, null, 0, 0, 0, 0, from, to);
     }
 
     internal static RegExp MakeAnyChar(int flags)
@@ -840,7 +958,7 @@ public class RegExp
 
     internal static RegExp MakeString(int flags, string s)
     {
-        return NewLeafNode(flags, Kind.REGEXP_STRING, s, 0, 0, 0, 0, 0, 0);
+        return NewLeafNode(flags, Kind.REGEXP_STRING, s, 0, 0, 0, 0, null, null);
     }
 
     internal static RegExp MakeAnyString(int flags)
@@ -850,12 +968,12 @@ public class RegExp
 
     internal static RegExp MakeAutomaton(int flags, string s)
     {
-        return NewLeafNode(flags, Kind.REGEXP_AUTOMATON, s, 0, 0, 0, 0, 0, 0);
+        return NewLeafNode(flags, Kind.REGEXP_AUTOMATON, s, 0, 0, 0, 0, null, null);
     }
 
     internal static RegExp MakeInterval(int flags, int min, int max, int digits)
     {
-        return NewLeafNode(flags, Kind.REGEXP_INTERVAL, null, 0, min, max, digits, 0, 0);
+        return NewLeafNode(flags, Kind.REGEXP_INTERVAL, null, 0, min, max, digits, null, null);
     }
 
     private bool Peek(string s)
@@ -980,10 +1098,7 @@ public class RegExp
 
     internal RegExp ParseComplExp()
     {
-        if (Check(DEPRECATED_COMPLEMENT) && Match('~'))
-            return MakeDeprecatedComplement(flags, ParseComplExp());
-        else
-            return ParseCharClassExp();
+        return ParseCharClassExp();
     }
 
     internal RegExp ParseCharClassExp()
@@ -1006,79 +1121,176 @@ public class RegExp
 
     internal RegExp ParseCharClasses()
     {
-        RegExp e = ParseCharClass();
-        while (More() && !Peek("]"))
-            e = MakeUnion(flags, e, ParseCharClass());
-        return e;
-    }
-
-    internal RegExp ParseCharClass()
-    {
-        RegExp predefinedExp = MatchPredefinedCharacterClass();
-        if (predefinedExp != null)
+        IntArrayList starts = new IntArrayList();
+        IntArrayList ends = new IntArrayList();
+        do
         {
-            return predefinedExp;
+            // look for escape
+            if (Match('\\'))
+            {
+                if (Peek("\\ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"))
+                {
+                    // special "escape" or invalid escape
+                    ExpandPreDefined(starts, ends);
+                }
+                else
+                {
+                    // escaped character, don't parse it
+                    int c = Next();
+                    starts.Add(c);
+                    ends.Add(c);
+                }
+            }
+            else
+            {
+                // parse a character
+                int c = ParseCharExp();
+                if (Match('-'))
+                {
+                    if (Check(CASE_INSENSITIVE_RANGE))
+                    {
+                        ExpandCaseInsensitiveRange(c, ParseCharExp(), starts, ends);
+                    }
+                    else
+                    {
+                        // simple range from c-d
+                        starts.Add(c);
+                        ends.Add(ParseCharExp());
+                    }
+                }
+                else if (Check(ASCII_CASE_INSENSITIVE | CASE_INSENSITIVE))
+                {
+                    // single case-insensitive character
+                    foreach (int form in ToCaseInsensitiveChar(c))
+                    {
+                        starts.Add(form);
+                        ends.Add(form);
+                    }
+                }
+                else
+                {
+                    // single character
+                    starts.Add(c);
+                    ends.Add(c);
+                }
+            }
         }
-
-        int c = ParseCharExp();
-        if (Match('-'))
-            return MakeCharRange(flags, c, ParseCharExp());
+        while (More() && !Peek("]"));
+        // not sure why we bother optimizing nodes, same automaton...
+        // definitely saves time vs fixing toString()-based tests.
+        if (starts.Count() == 1)
+        {
+            if (starts[0] == ends[0])
+            {
+                return MakeChar(flags, starts[0]);
+            }
+            else
+            {
+                return MakeCharRange(flags, starts[0], ends[0]);
+            }
+        }
         else
-            return MakeChar(flags, c);
+        {
+            return MakeCharClass(flags, starts.ToArray(), ends.ToArray());
+        }
     }
 
-    internal virtual RegExp ExpandPredefined()
+    internal virtual void ExpandPreDefined(IntArrayList starts, IntArrayList ends)
     {
-        // See https://docs.oracle.com/javase/tutorial/essential/regex/pre_char_classes.html
-        switch (from)
+        if (Peek("\\"))
         {
-            case 'd':
-                // digit
-                return new RegExp("[0-9]");
-            case 'D':
-                // non-digit
-                return new RegExp("[^0-9]");
-            case 's':
-                // whitespace
-                return new RegExp("[ \t\n\r]");
-            case 'S':
-                // non-whitespace
-                return new RegExp("[^\\s]");
-            case 'w':
-                // word
-                return new RegExp("[a-zA-Z_0-9]");
-            case 'W':
-                // non-word
-                return new RegExp("[^\\w]");
-            default:
-                throw new ArgumentException("invalid character class " + from);
-                break;
+            // escape
+            starts.Add((int)('\\'));
+            ends.Add((int)('\\'));
+            Next();
+        }
+        else if (Peek("d"))
+        {
+            // digit: [0-9]
+            starts.Add((int)('0'));
+            ends.Add((int)('9'));
+            Next();
+        }
+        else if (Peek("D"))
+        {
+            // non-digit: [^0-9]
+            starts.Add(Character.MIN_CODE_POINT);
+            ends.Add('0' - 1);
+            starts.Add('9' + 1);
+            ends.Add(Character.MAX_CODE_POINT);
+            Next();
+        }
+        else if (Peek("s"))
+        {
+            // whitespace: [\t-\n\r ]
+            starts.Add((int)('\t'));
+            ends.Add((int)('\n'));
+            starts.Add((int)('\r'));
+            ends.Add((int)('\r'));
+            starts.Add((int)(' '));
+            ends.Add((int)(' '));
+            Next();
+        }
+        else if (Peek("S"))
+        {
+            // non-whitespace: [^\t-\n\r ]
+            starts.Add(Character.MIN_CODE_POINT);
+            ends.Add('\t' - 1);
+            starts.Add('\n' + 1);
+            ends.Add('\r' - 1);
+            starts.Add('\r' + 1);
+            ends.Add(' ' - 1);
+            starts.Add(' ' + 1);
+            ends.Add(Character.MAX_CODE_POINT);
+            Next();
+        }
+        else if (Peek("w"))
+        {
+            // word: [0-9A-Z_a-z]
+            starts.Add((int)('0'));
+            ends.Add((int)('9'));
+            starts.Add((int)('A'));
+            ends.Add((int)('Z'));
+            starts.Add((int)('_'));
+            ends.Add((int)('_'));
+            starts.Add((int)('a'));
+            ends.Add((int)('z'));
+            Next();
+        }
+        else if (Peek("W"))
+        {
+            // non-word: [^0-9A-Z_a-z]
+            starts.Add(Character.MIN_CODE_POINT);
+            ends.Add('0' - 1);
+            starts.Add('9' + 1);
+            ends.Add('A' - 1);
+            starts.Add('Z' + 1);
+            ends.Add('_' - 1);
+            starts.Add('_' + 1);
+            ends.Add('a' - 1);
+            starts.Add('z' + 1);
+            ends.Add(Character.MAX_CODE_POINT);
+            Next();
+        }
+        else if (Peek("abcefghijklmnopqrtuvxyz") || Peek("ABCEFGHIJKLMNOPQRTUVXYZ"))
+        {
+            // From https://docs.oracle.com/javase/8/docs/api/java/util/regex/Pattern.html#bs
+            // "It is an error to use a backslash prior to any alphabetic character that does not denote
+            // an escaped
+            // construct;"
+            throw new ArgumentException("invalid character class \\" + Next());
         }
     }
 
     internal RegExp MatchPredefinedCharacterClass()
     {
         // See https://docs.oracle.com/javase/tutorial/essential/regex/pre_char_classes.html
-        if (Match('\\'))
+        if (Match('\\') && Peek("\\ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"))
         {
-            if (Peek("dDwWsS"))
-            {
-                return NewLeafNode(flags, Kind.REGEXP_PRE_CLASS, null, 0, 0, 0, 0, Next(), 0);
-            }
-
-            if (Peek("\\"))
-            {
-                return MakeChar(flags, Next());
-            }
-
-            // From https://docs.oracle.com/javase/8/docs/api/java/util/regex/Pattern.html#bs
-            // "It is an error to use a backslash prior to any alphabetic character that does not denote
-            // an escaped
-            // construct;"
-            if (Peek("abcefghijklmnopqrtuvxyz") || Peek("ABCEFGHIJKLMNOPQRTUVXYZ"))
-            {
-                throw new ArgumentException("invalid character class \\" + Next());
-            }
+            var starts = new IntArrayList();
+            var ends = new IntArrayList();
+            ExpandPreDefined(starts, ends);
+            return MakeCharClass(flags, starts.ToArray(), ends.ToArray());
         }
 
         return null;

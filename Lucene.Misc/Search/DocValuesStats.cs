@@ -24,8 +24,8 @@ using Xunit.Abstractions;
 namespace Lucene.Misc.Search;
 public abstract class DocValuesStats<T>
 {
-    private int missing = 0;
-    private int count = 0;
+    protected int missing = 0;
+    protected int count = 0;
     protected readonly string field;
     protected T min;
     protected T max;
@@ -68,6 +68,28 @@ public abstract class DocValuesStats<T>
     internal void AddMissing()
     {
         ++missing;
+    }
+
+    /// <summary>
+    /// Merges the statistics from {@code other} into this instance. After the call, this instance
+    /// reflects the combined statistics of both segments as if they had been collected together.
+    /// Subclasses that track additional statistics (e.g. mean, variance, sum) must override this
+    /// method, call {@code super.merge(other)}, and combine their own fields accordingly.
+    /// </summary>
+    /// <param name = "other">the stats instance to merge into this one; must be of the same concrete type</param>
+    protected virtual void Merge(DocValuesStats<T> other)
+    {
+        count += other.count;
+        missing += other.missing;
+        if (other.min != null && (min == null || ((IComparable)(other.min)).CompareTo(min) < 0))
+        {
+            min = other.min;
+        }
+
+        if (other.max != null && (max == null || ((IComparable)(other.max)).CompareTo(max) > 0))
+        {
+            max = other.max;
+        }
     }
 
     /// <summary>
@@ -163,6 +185,42 @@ public abstract class DocValuesStats<T>
         /// might overflow.
         /// </summary>
         public abstract T Sum();
+        protected override void Merge(DocValuesStats<T> other)
+        {
+            NumericDocValuesStats<T> otherStats = (NumericDocValuesStats<T>)(other);
+            this.missing += otherStats.Missing();
+            if (otherStats.Count() == 0)
+            {
+                return;
+            }
+
+            if (this.Count() == 0)
+            {
+                this.count = otherStats.Count();
+                this.min = otherStats.Min();
+                this.max = otherStats.Max();
+                this.mean = otherStats.Mean();
+                this.variance = otherStats.variance;
+                return;
+            }
+
+            int totalCount = this.Count() + otherStats.Count();
+            double combinedMean = (Sum().DoubleValue() + otherStats.Sum().DoubleValue()) / totalCount;
+            double targetDelta = this.mean - combinedMean;
+            double sourceDelta = otherStats.Mean() - combinedMean;
+            this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.Count() + sourceDelta * sourceDelta * otherStats.Count();
+            this.mean = combinedMean;
+            this.count = totalCount;
+            if (((IComparable)(otherStats.Min())).CompareTo(Min()) < 0)
+            {
+                this.min = otherStats.Min();
+            }
+
+            if (((IComparable)(otherStats.Max())).CompareTo(Max()) > 0)
+            {
+                this.max = otherStats.Max();
+            }
+        }
     }
 
     /// <summary>
@@ -198,6 +256,12 @@ public abstract class DocValuesStats<T>
         public override long Sum()
         {
             return sum;
+        }
+
+        protected override void Merge(DocValuesStats<long> other)
+        {
+            base.Merge(other);
+            sum += ((NumericDocValuesStats<long>)(other)).Sum();
         }
     }
 
@@ -235,6 +299,12 @@ public abstract class DocValuesStats<T>
         public override double Sum()
         {
             return sum;
+        }
+
+        protected override void Merge(DocValuesStats<double> other)
+        {
+            base.Merge(other);
+            this.sum += ((NumericDocValuesStats<double>)(other)).Sum();
         }
     }
 
@@ -300,6 +370,44 @@ public abstract class DocValuesStats<T>
         /// might overflow.
         /// </summary>
         public abstract T Sum();
+        protected override void Merge(DocValuesStats<T> other)
+        {
+            SortedNumericDocValuesStats<T> otherStats = (SortedNumericDocValuesStats<T>)(other);
+            this.missing += otherStats.Missing();
+            if (otherStats.Count() == 0)
+            {
+                return;
+            }
+
+            if (this.Count() == 0)
+            {
+                this.count = otherStats.Count();
+                this.min = otherStats.Min();
+                this.max = otherStats.Max();
+                this.mean = otherStats.Mean();
+                this.variance = otherStats.variance;
+                this.valuesCount = otherStats.ValuesCount();
+                return;
+            }
+
+            long totalValuesCount = this.valuesCount + otherStats.valuesCount;
+            double combinedMean = (Sum().DoubleValue() + otherStats.Sum().DoubleValue()) / totalValuesCount;
+            double targetDelta = this.mean - combinedMean;
+            double sourceDelta = otherStats.Mean() - combinedMean;
+            this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.valuesCount + sourceDelta * sourceDelta * otherStats.valuesCount;
+            this.mean = combinedMean;
+            this.valuesCount = totalValuesCount;
+            this.count += otherStats.Count();
+            if (((IComparable)(otherStats.Min())).CompareTo(Min()) < 0)
+            {
+                this.min = otherStats.Min();
+            }
+
+            if (((IComparable)(otherStats.Max())).CompareTo(Max()) > 0)
+            {
+                this.max = otherStats.Max();
+            }
+        }
     }
 
     /// <summary>
@@ -343,6 +451,12 @@ public abstract class DocValuesStats<T>
         public override long Sum()
         {
             return sum;
+        }
+
+        protected override void Merge(DocValuesStats<long> other)
+        {
+            base.Merge(other);
+            sum += ((SortedNumericDocValuesStats<long>)(other)).Sum();
         }
     }
 
@@ -388,6 +502,12 @@ public abstract class DocValuesStats<T>
         public override double Sum()
         {
             return sum;
+        }
+
+        protected override void Merge(DocValuesStats<double> other)
+        {
+            base.Merge(other);
+            this.sum += ((SortedNumericDocValuesStats<double>)(other)).Sum();
         }
     }
 

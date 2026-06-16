@@ -27,7 +27,7 @@ internal class KStemData1
     }
 
     // KStemData1 ... KStemData8 are created from "head_word_list.txt"
-    internal static string[] data = new[]
+    internal static readonly string[] data = new[]
     {
         "aback",
         "abacus",

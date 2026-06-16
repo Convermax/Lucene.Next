@@ -66,6 +66,6 @@ public class AndQueryNode : BooleanQueryNode
         if ((GetParent() != null && GetParent() is GroupQueryNode) || IsRoot())
             return sb.ToString();
         else
-            return "( " + sb.ToString() + " )";
+            return "( " + sb + " )";
     }
 }

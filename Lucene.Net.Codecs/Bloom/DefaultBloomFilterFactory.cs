@@ -25,8 +25,10 @@ public class DefaultBloomFilterFactory : BloomFilterFactory
 {
     public override FuzzySet GetSetForField(SegmentWriteState state, FieldInfo info)
     {
-        // Assume all of the docs have a unique term (e.g. a primary key) and we hope to maintain a set
-        // with 10% of bits set
+        // Initially assume all the docs have a unique term (e.g., a primary key) and target a
+        // false-positive rate of 10%. If the "all docs have a unique term" assumptions ends up false,
+        // the underlying bitset may be downsized in a way that reduces the memory footprint while
+        // still maintaining the target max 10% false-positive probability.
         return FuzzySet.CreateOptimalSet(state.segmentInfo.MaxDoc(), 0.1023F);
     }
 

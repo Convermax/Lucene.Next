@@ -82,7 +82,7 @@ public class ComplexPhraseQueryParser : QueryParser
             }
         }
 
-        // First pass - parse the top-level query recording any PhraseQuerys
+        // First pass - parse the top-level query recording any PhraseQuery
         // which will need to be resolved
         complexPhrases = new List();
         Query q = base.Parse(query);
@@ -242,12 +242,11 @@ public class ComplexPhraseQueryParser : QueryParser
             // clauses can be complex
             // Booleans e.g. nots and ors etc
             int numNegatives = 0;
-            if (!(contents is BooleanQuery))
+            if (!(contents is BooleanQuery bq))
             {
                 throw new ArgumentException("Unknown query type \"" + contents.GetType().GetName() + "\" found in phrase query string \"" + phrasedQueryStringContents + "\"");
             }
 
-            BooleanQuery bq = (BooleanQuery)(contents);
             SpanQuery[] allSpanClauses = new SpanQuery[bq.Clauses().Count];
             // For all clauses e.g. one* two~
             int i = 0;
@@ -262,16 +261,16 @@ public class ComplexPhraseQueryParser : QueryParser
                     numNegatives++;
                 }
 
-                while (qc is BoostQuery)
+                while (qc is BoostQuery boostQuery)
                 {
-                    qc = ((BoostQuery)(qc)).GetQuery();
+                    qc = boostQuery.GetQuery();
                 }
 
                 if (qc is BooleanQuery || qc is SynonymQuery)
                 {
                     List<SpanQuery> sc = new List();
-                    BooleanQuery booleanCaluse = qc is BooleanQuery ? (BooleanQuery)(qc) : Convert((SynonymQuery)(qc));
-                    AddComplexPhraseClause(sc, booleanCaluse);
+                    BooleanQuery booleanClause = qc is BooleanQuery booleanQuery ? booleanQuery : Convert((SynonymQuery)(qc));
+                    AddComplexPhraseClause(sc, booleanClause);
                     if (sc.Count > 0)
                     {
                         allSpanClauses[i] = sc[0];
@@ -293,9 +292,8 @@ public class ComplexPhraseQueryParser : QueryParser
                 }
                 else
                 {
-                    if (qc is TermQuery)
+                    if (qc is TermQuery tq)
                     {
-                        TermQuery tq = (TermQuery)(qc);
                         allSpanClauses[i] = new SpanTermQuery(tq.GetTerm());
                     }
                     else
@@ -328,7 +326,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 i += 1;
             }
 
-            SpanQuery[] includeClauses = positiveClauses.ToArray(new SpanQuery[positiveClauses.Count]);
+            SpanQuery[] includeClauses = positiveClauses.ToArray<SpanQuery[]>();
             SpanQuery include = null;
             if (includeClauses.Length == 1)
             {
@@ -380,15 +378,13 @@ public class ComplexPhraseQueryParser : QueryParser
                     chosenList = nots;
                 }
 
-                if (childQuery is TermQuery)
+                if (childQuery is TermQuery tq)
                 {
-                    TermQuery tq = (TermQuery)(childQuery);
                     SpanQuery stq = new SpanTermQuery(tq.GetTerm());
                     chosenList.Add(stq);
                 }
-                else if (childQuery is BooleanQuery)
+                else if (childQuery is BooleanQuery cbq)
                 {
-                    BooleanQuery cbq = (BooleanQuery)(childQuery);
                     AddComplexPhraseClause(chosenList, cbq);
                 }
                 else if (childQuery is MatchNoDocsQuery)
@@ -411,14 +407,14 @@ public class ComplexPhraseQueryParser : QueryParser
                 return;
             }
 
-            SpanOrQuery soq = new SpanOrQuery(ors.ToArray(new SpanQuery[ors.Count]));
+            SpanOrQuery soq = new SpanOrQuery(ors.ToArray<SpanQuery[]>());
             if (nots.Count == 0)
             {
                 spanClauses.Add(soq);
             }
             else
             {
-                SpanOrQuery snqs = new SpanOrQuery(nots.ToArray(new SpanQuery[nots.Count]));
+                SpanOrQuery snqs = new SpanOrQuery(nots.ToArray<SpanQuery[]>());
                 SpanNotQuery snq = new SpanNotQuery(soq, snqs);
                 spanClauses.Add(snq);
             }
@@ -454,14 +450,12 @@ public class ComplexPhraseQueryParser : QueryParser
 
         public override bool Equals(object other)
         {
-            return SameClassAs(other) && EqualsTo(this.pclass.GetType().Cast(other));
+            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
         }
 
         private bool EqualsTo(ComplexPhraseQuery other)
         {
             return field.Equals(other.field) && phrasedQueryStringContents.Equals(other.phrasedQueryStringContents) && slopFactor == other.slopFactor && inOrder == other.inOrder;
         }
-
-        private readonly ComplexPhraseQueryParser pclass;
     }
 }

@@ -65,9 +65,11 @@ public sealed class XYPoint : XYGeometry
     {
         if (this == o)
             return true;
-        if (!(o is XYPoint))
+        if (!(o is XYPoint point))
+        {
             return false;
-        XYPoint point = (XYPoint)(o);
+        }
+
         return Float.Compare(point.x, x) == 0 && Float.Compare(point.y, y) == 0;
     }
 

@@ -1,6 +1,7 @@
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
+using static Lucene.Search.Similarities.Similarity;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -92,21 +93,21 @@ public abstract class SpanWeight : Weight
     {
         if (termStates == null || termStates.Count == 0 || query.GetField() == null)
             return null;
-        TermStatistics[] termStats = new TermStatistics[termStates.Count];
+        TermStats[] termStats = new TermStats[termStates.Count];
         int termUpTo = 0;
         foreach (KeyValuePair<Term, TermStates> entry in termStates.EntrySet())
         {
             TermStates ts = entry.GetValue();
             if (ts.DocFreq() > 0)
             {
-                termStats[termUpTo++] = searcher.TermStatistics(entry.GetKey(), ts.DocFreq(), ts.TotalTermFreq());
+                termStats[termUpTo++] = searcher.TermStats(entry.GetKey(), ts.DocFreq(), ts.TotalTermFreq());
             }
         }
 
-        CollectionStatistics collectionStats = searcher.CollectionStatistics(query.GetField());
+        FieldStats fieldStats = searcher.FieldStats(query.GetField());
         if (termUpTo > 0)
         {
-            return similarity.Scorer(boost, collectionStats, ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo));
+            return similarity.Scorer(boost, fieldStats, ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo));
         }
         else
         {
@@ -135,8 +136,8 @@ public abstract class SpanWeight : Weight
             return null;
         }
 
-        LeafSimScorer docScorer = GetSimScorer(context);
-        var scorer = new SpanScorer(spans, docScorer);
+        NumericDocValues norms = context.Reader().GetNormValues(field);
+        var scorer = new SpanScorer(spans, simScorer, norms);
         return new AnonymousScorerSupplier(scorer);
     }
 
@@ -160,14 +161,11 @@ public abstract class SpanWeight : Weight
     }
 
     /// <summary>
-    /// Return a LeafSimScorer for this context
+    /// Return the SimScorer
     /// </summary>
-    /// <param name = "context">the LeafReaderContext</param>
-    /// <returns>a SimWeight</returns>
-    /// <exception cref = "IOException">on error</exception>
-    public virtual LeafSimScorer GetSimScorer(LeafReaderContext context)
+    public virtual Lucene.Search.Similarities.Similarity.SimScorer GetSimScorer()
     {
-        return simScorer == null ? null : new LeafSimScorer(simScorer, context.Reader(), field, true);
+        return simScorer;
     }
 
     public override Explanation Explain(LeafReaderContext context, int doc)
@@ -181,9 +179,15 @@ public abstract class SpanWeight : Weight
                 if (simScorer != null)
                 {
                     float freq = scorer.SloppyFreq();
-                    LeafSimScorer docScorer = new LeafSimScorer(simScorer, context.Reader(), field, true);
                     Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + freq);
-                    Explanation scoreExplanation = docScorer.Explain(doc, freqExplanation);
+                    NumericDocValues norms = context.Reader().GetNormValues(field);
+                    long norm = 1L;
+                    if (norms != null && norms.AdvanceExact(doc))
+                    {
+                        norm = norms.LongValue();
+                    }
+
+                    Explanation scoreExplanation = simScorer.Explain(freqExplanation, norm);
                     return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
                 }
                 else

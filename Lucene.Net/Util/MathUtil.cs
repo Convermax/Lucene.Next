@@ -129,7 +129,7 @@ public sealed class MathUtil
     {
         double sign;
         // check the sign bit of the raw representation to handle -0
-        if (BitConverter.DoubleToRawInt64Bits(a) < 0)
+        if (BitConversion.DoubleToRawInt64Bits(a) < 0)
         {
             a = Math.Abs(a);
             sign = -1.0D;
@@ -176,7 +176,7 @@ public sealed class MathUtil
     {
         double mult;
         // check the sign bit of the raw representation to handle -0
-        if (BitConverter.DoubleToRawInt64Bits(a) < 0)
+        if (BitConversion.DoubleToRawInt64Bits(a) < 0)
         {
             a = Math.Abs(a);
             mult = -0.5D;
@@ -231,5 +231,13 @@ public sealed class MathUtil
         // cancelled by the float cast.
         double b = MathUtil.SumRelativeErrorBound(numValues);
         return (1.0 + 2 * b) * sum;
+    }
+
+    /// <summary>
+    /// Return the min of the two given unsigned integers.
+    /// </summary>
+    public static int UnsignedMin(int a, int b)
+    {
+        return Integer.CompareUnsigned(a, b) < 0 ? a : b;
     }
 }

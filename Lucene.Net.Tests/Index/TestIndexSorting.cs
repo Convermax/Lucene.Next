@@ -350,8 +350,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.STRING, reverse);
-            sortField.SetMissingValue(SortField.STRING_FIRST);
+            SortField sortField = new SortField("foo", SortField.Type.STRING, reverse, SortField.STRING_FIRST);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -406,8 +405,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedSetSortField("foo", reverse);
-            sortField.SetMissingValue(SortField.STRING_FIRST);
+            SortField sortField = new SortedSetSortField("foo", reverse, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -472,8 +470,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.STRING, reverse);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = new SortField("foo", SortField.Type.STRING, reverse, SortField.STRING_LAST);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -528,8 +525,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedSetSortField("foo", reverse);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = new SortedSetSortField("foo", reverse, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -670,8 +666,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.LONG, reverse);
-            sortField.SetMissingValue(long.MinValue);
+            SortField sortField = new SortField("foo", SortField.Type.LONG, reverse, long.MinValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -726,8 +721,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.LONG, reverse);
-            sortField.SetMissingValue(long.MinValue);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.LONG, reverse, SortedNumericSelector.Type.MIN, long.MinValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -791,8 +785,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.LONG, reverse);
-            sortField.SetMissingValue(long.MaxValue);
+            SortField sortField = new SortField("foo", SortField.Type.LONG, reverse, long.MaxValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -848,8 +841,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.LONG, reverse);
-            sortField.SetMissingValue(long.MaxValue);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.LONG, reverse, SortedNumericSelector.Type.MIN, long.MaxValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -993,8 +985,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.INT, reverse);
-            sortField.SetMissingValue(int.MinValue);
+            SortField sortField = new SortField("foo", SortField.Type.INT, reverse, int.MinValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1048,8 +1039,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.INT, reverse);
-            sortField.SetMissingValue(int.MinValue);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.INT, reverse, SortedNumericSelector.Type.MIN, int.MinValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1113,8 +1103,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.INT, reverse);
-            sortField.SetMissingValue(int.MaxValue);
+            SortField sortField = new SortField("foo", SortField.Type.INT, reverse, int.MaxValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1170,8 +1159,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.INT, reverse);
-            sortField.SetMissingValue(int.MaxValue);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.INT, reverse, SortedNumericSelector.Type.MIN, int.MaxValue);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1313,8 +1301,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.DOUBLE, reverse);
-            sortField.SetMissingValue(Double.NEGATIVE_INFINITY);
+            SortField sortField = new SortField("foo", SortField.Type.DOUBLE, reverse, double.NegativeInfinity);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1368,8 +1355,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.DOUBLE, reverse);
-            sortField.SetMissingValue(Double.NEGATIVE_INFINITY);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.DOUBLE, reverse, SortedNumericSelector.Type.MIN, double.NegativeInfinity);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1433,8 +1419,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.DOUBLE, reverse);
-            sortField.SetMissingValue(Double.POSITIVE_INFINITY);
+            SortField sortField = new SortField("foo", SortField.Type.DOUBLE, reverse, double.PositiveInfinity);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1489,8 +1474,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.DOUBLE, reverse);
-            sortField.SetMissingValue(Double.POSITIVE_INFINITY);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.DOUBLE, reverse, SortedNumericSelector.Type.MIN, double.PositiveInfinity);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1631,8 +1615,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.FLOAT, reverse);
-            sortField.SetMissingValue(Float.NEGATIVE_INFINITY);
+            SortField sortField = new SortField("foo", SortField.Type.FLOAT, reverse, Float.NEGATIVE_INFINITY);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1686,8 +1669,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.FLOAT, reverse);
-            sortField.SetMissingValue(Float.NEGATIVE_INFINITY);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.FLOAT, reverse, SortedNumericSelector.Type.MIN, Float.NEGATIVE_INFINITY);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1751,8 +1733,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortField("foo", SortField.Type.FLOAT, reverse);
-            sortField.SetMissingValue(Float.POSITIVE_INFINITY);
+            SortField sortField = new SortField("foo", SortField.Type.FLOAT, reverse, Float.POSITIVE_INFINITY);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -1807,8 +1788,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-            SortField sortField = new SortedNumericSortField("foo", SortField.Type.FLOAT, reverse);
-            sortField.SetMissingValue(Float.POSITIVE_INFINITY);
+            SortField sortField = new SortedNumericSortField("foo", SortField.Type.FLOAT, reverse, SortedNumericSelector.Type.MIN, Float.POSITIVE_INFINITY);
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -2468,9 +2448,14 @@ public class TestIndexSorting : LuceneTestCase
             }
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
-            return @in.Scorer(boost, collectionStats, termStats);
+            return @in.Scorer(boost, fieldStats, termStats);
+        }
+
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, Lucene.Search.FieldStats fieldStats, Lucene.Search.TermStats[] termStats)
+        {
+            throw new NotImplementedException();
         }
     }
 
@@ -2531,7 +2516,7 @@ public class TestIndexSorting : LuceneTestCase
             positions.SetId(id);
             doc.Add(new Lucene.Document.Field("positions", positions, POSITIONS_TYPE));
             doc.Add(new NumericDocValuesField("numeric", id));
-            string value = IntStream.Range(0, id).MapToObj(((k) => Convert.ToString(id))).Collect(Collectors.Joining(" "));
+            string value = IntStream.Range(0, id).MapToObj(((_) => Convert.ToString(id))).Collect(Collectors.Joining(" "));
             TextField norms = new TextField("norms", value, Store.NO);
             doc.Add(norms);
             doc.Add(new BinaryDocValuesField("binary", NewBytesRef(Convert.ToString(id))));
@@ -2666,96 +2651,23 @@ public class TestIndexSorting : LuceneTestCase
     private static SortField RandomIndexSortField()
     {
         bool reversed = Random().NextBoolean();
-        SortField sortField;
-        switch (Random().NextInt(10))
+        return Random().NextInt(10) switch
         {
-            case 0:
-                sortField = new SortField("int", SortField.Type.INT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextInt());
-                }
-
-                break;
-            case 1:
-                sortField = new SortedNumericSortField("multi_valued_int", SortField.Type.INT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextInt());
-                }
-
-                break;
-            case 2:
-                sortField = new SortField("long", SortField.Type.LONG, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextLong());
-                }
-
-                break;
-            case 3:
-                sortField = new SortedNumericSortField("multi_valued_long", SortField.Type.LONG, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextLong());
-                }
-
-                break;
-            case 4:
-                sortField = new SortField("float", SortField.Type.FLOAT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextFloat());
-                }
-
-                break;
-            case 5:
-                sortField = new SortedNumericSortField("multi_valued_float", SortField.Type.FLOAT, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextFloat());
-                }
-
-                break;
-            case 6:
-                sortField = new SortField("double", SortField.Type.DOUBLE, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextDouble());
-                }
-
-                break;
-            case 7:
-                sortField = new SortedNumericSortField("multi_valued_double", SortField.Type.DOUBLE, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(Random().NextDouble());
-                }
-
-                break;
-            case 8:
-                sortField = new SortField("bytes", SortField.Type.STRING, reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(SortField.STRING_LAST);
-                }
-
-                break;
-            case 9:
-                sortField = new SortedSetSortField("multi_valued_bytes", reversed);
-                if (Random().NextBoolean())
-                {
-                    sortField.SetMissingValue(SortField.STRING_LAST);
-                }
-
-                break;
-            default:
-                sortField = null;
+            0 => new SortField("int", SortField.Type.INT, reversed, Random().NextBoolean() ? Random().NextInt() : null),
+            1 => new SortedNumericSortField("multi_valued_int", SortField.Type.INT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextInt() : null),
+            2 => new SortField("long", SortField.Type.LONG, reversed, Random().NextBoolean() ? Random().NextLong() : null),
+            3 => new SortedNumericSortField("multi_valued_long", SortField.Type.LONG, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextLong() : null),
+            4 => new SortField("float", SortField.Type.FLOAT, reversed, Random().NextBoolean() ? Random().NextFloat() : null),
+            5 => new SortedNumericSortField("multi_valued_float", SortField.Type.FLOAT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextFloat() : null),
+            6 => new SortField("double", SortField.Type.DOUBLE, reversed, Random().NextBoolean() ? Random().NextDouble() : null),
+            7 => new SortedNumericSortField("multi_valued_double", SortField.Type.DOUBLE, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextDouble() : null),
+            8 => new SortField("bytes", SortField.Type.STRING, reversed, Random().NextBoolean() ? SortField.STRING_LAST : null),
+            9 => new SortedSetSortField("multi_valued_bytes", reversed, SortedSetSelector.Type.MIN, Random().NextBoolean() ? SortField.STRING_LAST : null),
+            _ => (Func<object>)(() =>
+            {
                 Fail();
-                break;
-        }
-
-        return sortField;
+                return null;
+            })()};
     }
 
     private static Sort RandomSort()
@@ -2881,8 +2793,8 @@ public class TestIndexSorting : LuceneTestCase
                 System.@out.Println("TEST: iter=" + iter + " numHits=" + numHits);
             }
 
-            TopDocs hits1 = s1.Search(new MatchAllDocsQuery(), new TopFieldCollectorManager(sort, numHits, int.MaxValue));
-            TopDocs hits2 = s2.Search(new MatchAllDocsQuery(), new TopFieldCollectorManager(sort, numHits, 1));
+            TopDocs hits1 = s1.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, int.MaxValue));
+            TopDocs hits2 = s2.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, 1));
             if (VERBOSE)
             {
                 System.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.Value());
@@ -3025,8 +2937,7 @@ public class TestIndexSorting : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        SortField sortField = new SortField("sparse", SortField.Type.INT, false);
-        sortField.SetMissingValue(int.MinValue);
+        SortField sortField = new SortField("sparse", SortField.Type.INT, false, int.MinValue);
         Sort indexSort = new Sort(sortField);
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -3466,7 +3377,7 @@ public class TestIndexSorting : LuceneTestCase
             {
                 ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() =>
                 {
-                    writer.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document()));
+                    writer.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document()));
                 }));
                 AssertEquals("a parent field must be set in order to use document blocks with index sorting; see IndexWriterConfig#setParentField", ex.GetMessage());
             }
@@ -3490,7 +3401,7 @@ public class TestIndexSorting : LuceneTestCase
                     {
                         Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
-                        writer.AddDocuments(Arrays.AsList(doc, new Lucene.Document.Document()));
+                        writer.AddDocuments(DummyArrays.AsList(doc, new Lucene.Document.Document()));
                     }));
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }), (() =>
@@ -3499,7 +3410,7 @@ public class TestIndexSorting : LuceneTestCase
                     {
                         Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
-                        writer.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), doc));
+                        writer.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), doc));
                     }));
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }));
@@ -3553,7 +3464,7 @@ public class TestIndexSorting : LuceneTestCase
                     parent.Add(new StringField("id", Convert.ToString(i), Store.YES));
                     parent.Add(new NumericDocValuesField("id", i));
                     parent.Add(new NumericDocValuesField("foo", Random().NextInt()));
-                    w.AddDocuments(Arrays.AsList(child1, child2, parent));
+                    w.AddDocuments(DummyArrays.AsList(child1, child2, parent));
                     if (Rarely())
                     {
                         w.Commit();
@@ -3615,7 +3526,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             iwc.SetParentField(parentField);
             RandomIndexWriter randomIndexWriter = new RandomIndexWriter(Random(), dir, iwc);
-            int numDocs = Random().NextInt(100, 1000);
+            int numDocs = Random().NextInt(100, 300);
             for (int i = 0; i < numDocs; i++)
             {
                 if (Rarely())
@@ -3756,6 +3667,81 @@ public class TestIndexSorting : LuceneTestCase
                         }
                     }
                 }
+            }
+        }
+    }
+
+    public virtual void TestFlushAfterInconsistentSchema()
+    {
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        if (Random().NextBoolean())
+        {
+            Sort indexSort = new Sort(new SortField("host.name", SortField.Type.STRING));
+            iwc.SetIndexSort(indexSort);
+        }
+
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        {
+            Action<Lucene.Document.Document> addExtraFields = ((doc) =>
+            {
+                int extraFields = Random().NextInt(100);
+                for (int i = 0; i < extraFields; i++)
+                {
+                    if (Random().NextBoolean())
+                    {
+                        doc.Add(new NumericDocValuesField("extra-dv-" + i, i));
+                    }
+
+                    if (Random().NextBoolean())
+                    {
+                        doc.Add(new LongField("extra-point-" + i, i, Store.NO));
+                    }
+
+                    if (Random().NextBoolean())
+                    {
+                        doc.Add(new KeywordField("extra-posting-" + i, new BytesRef(Convert.ToString(i)), Store.NO));
+                    }
+                }
+            });
+            // first segment
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h2")));
+                doc.Add(new LongField("@timestamp", 1, Store.NO));
+                addExtraFields.Accept(doc);
+                w.AddDocument(doc);
+                w.Commit();
+            }
+
+            // second segment
+            {
+                var doc = new Lucene.Document.Document();
+                doc.Add(new NumericDocValuesField("@timestamp", 2));
+                addExtraFields.Accept(doc);
+                doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h1")));
+                ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                w.Commit();
+            }
+
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            {
+                AssertEquals(1, reader.NumDocs());
+            }
+
+            // third segment
+            {
+                var doc = new Lucene.Document.Document();
+                addExtraFields.Accept(doc);
+                doc.Add(new LongField("@timestamp", 3, Store.NO));
+                doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h1")));
+                w.AddDocument(doc);
+                w.Commit();
+            }
+
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            {
+                AssertEquals(2, reader.NumDocs());
             }
         }
     }

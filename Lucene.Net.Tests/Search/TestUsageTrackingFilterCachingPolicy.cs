@@ -37,7 +37,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
 
     public virtual void TestNeverCacheMatchAll()
     {
-        Query q = new MatchAllDocsQuery();
+        Query q = MatchAllDocsQuery.INSTANCE;
         UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy();
         for (int i = 0; i < 1000; ++i)
         {
@@ -80,7 +80,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         w.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
         UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy();
-        LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, ((ctx) => true), Float.POSITIVE_INFINITY);
+        LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, ((_) => true), Float.POSITIVE_INFINITY, 1, null);
         searcher.SetQueryCache(cache);
         searcher.SetQueryCachingPolicy(policy);
         DummyQuery q1 = new DummyQuery(1);

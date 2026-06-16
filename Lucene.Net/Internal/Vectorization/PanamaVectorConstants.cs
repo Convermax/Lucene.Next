@@ -30,9 +30,9 @@ internal sealed class PanamaVectorConstants
     /// <summary>
     /// Whether integer vectors can be trusted to actually be fast.
     /// </summary>
-    internal static readonly bool HAS_FAST_INTEGER_VECTORS;
-    internal static readonly VectorSpecies<long> PRERERRED_LONG_SPECIES;
+    internal static readonly bool ENABLE_INTEGER_VECTORS;
     internal static readonly VectorSpecies<int> PRERERRED_INT_SPECIES;
+    internal static readonly VectorSpecies<double> PREFERRED_DOUBLE_SPECIES;
     static PanamaVectorConstants()
     {
         // default to platform supported bitsize
@@ -42,9 +42,9 @@ internal sealed class PanamaVectorConstants
         // hotspot misses some SSE intrinsics, workaround it
         // to be fair, they do document this thing only works well with AVX2/AVX3 and Neon
         bool isAMD64withoutAVX2 = Constants.OS_ARCH.Equals("amd64") && PREFERRED_VECTOR_BITSIZE < 256;
-        HAS_FAST_INTEGER_VECTORS = VectorizationProvider.TESTS_FORCE_INTEGER_VECTORS || (isAMD64withoutAVX2 == false);
-        PRERERRED_LONG_SPECIES = VectorSpecies.Of(typeof(long), VectorShape.ForBitSize(PREFERRED_VECTOR_BITSIZE));
+        ENABLE_INTEGER_VECTORS = (isAMD64withoutAVX2 == false) || VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent();
         PRERERRED_INT_SPECIES = VectorSpecies.Of(typeof(int), VectorShape.ForBitSize(PREFERRED_VECTOR_BITSIZE));
+        PREFERRED_DOUBLE_SPECIES = VectorSpecies.Of(typeof(double), VectorShape.ForBitSize(PREFERRED_VECTOR_BITSIZE));
     }
 
     private PanamaVectorConstants()

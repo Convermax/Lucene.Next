@@ -28,9 +28,9 @@ public abstract class FilterDirectory : Lucene.Store.Directory
     /// </summary>
     public static Lucene.Store.Directory Unwrap(Lucene.Store.Directory dir)
     {
-        while (dir is FilterDirectory)
+        while (dir is FilterDirectory fd)
         {
-            dir = ((FilterDirectory)(dir)).@in;
+            dir = fd.@in;
         }
 
         return dir;

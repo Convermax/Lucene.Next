@@ -227,12 +227,11 @@ public abstract class LeafReader : IndexReader
     /// <param name = "field">the vector field to search</param>
     /// <param name = "target">the vector-valued query</param>
     /// <param name = "k">the number of docs to return</param>
-    /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
-    ///     if they are all allowed to match.</param>
+    /// <param name = "acceptDocs">{@link AcceptDocs} that represents the allowed documents to match</param>
     /// <param name = "visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
     /// <returns>the k nearest neighbor documents, along with their (searchStrategy-specific) scores.</returns>
     /// <remarks>@lucene.experimental</remarks>
-    public TopDocs SearchNearestVectors(string field, float[] target, int k, Bits acceptDocs, int visitedLimit)
+    public TopDocs SearchNearestVectors(string field, float[] target, int k, AcceptDocs acceptDocs, int visitedLimit)
     {
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
@@ -276,12 +275,11 @@ public abstract class LeafReader : IndexReader
     /// <param name = "field">the vector field to search</param>
     /// <param name = "target">the vector-valued query</param>
     /// <param name = "k">the number of docs to return</param>
-    /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
-    ///     if they are all allowed to match.</param>
+    /// <param name = "acceptDocs">{@link AcceptDocs} that represents the allowed documents to match</param>
     /// <param name = "visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
     /// <returns>the k nearest neighbor documents, along with their (searchStrategy-specific) scores.</returns>
     /// <remarks>@lucene.experimental</remarks>
-    public TopDocs SearchNearestVectors(string field, byte[] target, int k, Bits acceptDocs, int visitedLimit)
+    public TopDocs SearchNearestVectors(string field, byte[] target, int k, AcceptDocs acceptDocs, int visitedLimit)
     {
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
@@ -328,10 +326,9 @@ public abstract class LeafReader : IndexReader
     /// <param name = "field">the vector field to search</param>
     /// <param name = "target">the vector-valued query</param>
     /// <param name = "knnCollector">collector with settings for gathering the vector results.</param>
-    /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
-    ///     if they are all allowed to match.</param>
+    /// <param name = "acceptDocs">{@link AcceptDocs} that represents the allowed documents to match</param>
     /// <remarks>@lucene.experimental</remarks>
-    public abstract void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs);
+    public abstract void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
     /// <summary>
     /// Return the k nearest neighbor documents as determined by comparison of their vector values for
     /// this field, to the given vector, by the field's similarity function. The score of each document
@@ -354,10 +351,9 @@ public abstract class LeafReader : IndexReader
     /// <param name = "field">the vector field to search</param>
     /// <param name = "target">the vector-valued query</param>
     /// <param name = "knnCollector">collector with settings for gathering the vector results.</param>
-    /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
-    ///     if they are all allowed to match.</param>
+    /// <param name = "acceptDocs">{@link AcceptDocs} that represents the allowed documents to match</param>
     /// <remarks>@lucene.experimental</remarks>
-    public abstract void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs);
+    public abstract void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
     /// <summary>
     /// Get the {@link FieldInfos} describing all fields in this reader.
     /// 
@@ -375,6 +371,24 @@ public abstract class LeafReader : IndexReader
     /// additional synchronization.
     /// </summary>
     public abstract Bits GetLiveDocs();
+    /// <summary>
+    /// Returns a {@link LiveDocs} view with efficient iteration support, or null if not available.
+    /// When non-null, provides O(deletedDocs) iteration via {@link LiveDocs#deletedDocsIterator()}
+    /// instead of O(maxDoc) scanning. Callers should fall back to {@link #getLiveDocs()} when null.
+    /// 
+    /// <p>This method enables consumers to opt into efficient deleted document iteration when the
+    /// underlying implementation supports it (e.g., SparseLiveDocs or DenseLiveDocs).
+    /// 
+    /// <p>Default implementation returns the {@link LiveDocs} instance if {@link #getLiveDocs()}
+    /// implements that interface.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual LiveDocs GetLiveDocsWithDeletedIterator()
+    {
+        Bits bits = GetLiveDocs();
+        return bits is LiveDocs ? (LiveDocs)(bits) : null;
+    }
+
     /// <summary>
     /// Returns the {@link PointValues} used for numeric or spatial searches for the given field, or
     /// null if there are no point fields.

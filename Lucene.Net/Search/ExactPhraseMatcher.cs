@@ -40,6 +40,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     private readonly PostingsAndPosition[] postings;
     private readonly DocIdSetIterator approximation;
     private readonly ImpactsDISI impactsApproximation;
+    private bool freqsLoaded;
     /// <summary>
     /// Expert: Creates ExactPhraseMatcher instance
     /// </summary>
@@ -66,7 +67,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             postingsAndPositions.Add(new PostingsAndPosition(posting.postings, posting.position));
         }
 
-        this.postings = postingsAndPositions.ToArray(new PostingsAndPosition[0]);
+        this.postings = postingsAndPositions.ToArray<PostingsAndPosition[]>();
     }
 
     internal override DocIdSetIterator Approximation()
@@ -81,13 +82,44 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
     internal override float MaxFreq()
     {
-        int minFreq = postings[0].freq;
+        // Load freqs eagerly so maxFreq() can be called before resetPositions() in TOP_SCORES
+        // mode. PhraseScorer uses this to short-circuit non-competitive documents
+        // before paying the cost of resetPositions() + nextMatch().
+        int minFreq = postings[0].postings.Freq();
+        postings[0].freq = minFreq;
         for (int i = 1; i < postings.Length; i++)
         {
-            minFreq = Math.Min(minFreq, postings[i].freq);
+            int f = postings[i].postings.Freq();
+            postings[i].freq = f;
+            minFreq = Math.Min(minFreq, f);
         }
 
+        freqsLoaded = true;
         return minFreq;
+    }
+
+    public override void ResetPositions()
+    {
+        if (freqsLoaded)
+        {
+            // Freqs already loaded by maxFreq(). Only reset position state.
+            freqsLoaded = false;
+            foreach (PostingsAndPosition posting in postings)
+            {
+                posting.pos = -1;
+                posting.upTo = 0;
+            }
+        }
+        else
+        {
+            // Freqs not yet loaded. Original single-loop path.
+            foreach (PostingsAndPosition posting in postings)
+            {
+                posting.freq = posting.postings.Freq();
+                posting.pos = -1;
+                posting.upTo = 0;
+            }
+        }
     }
 
     /// <summary>
@@ -110,16 +142,6 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         }
 
         return true;
-    }
-
-    public override void Reset()
-    {
-        foreach (PostingsAndPosition posting in postings)
-        {
-            posting.freq = posting.postings.Freq();
-            posting.pos = -1;
-            posting.upTo = 0;
-        }
     }
 
     public override bool NextMatch()
@@ -214,16 +236,14 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         return new AnonymousImpactsSource(impactsEnums, leadIndex);
     }
 
-    private sealed class AnonymousPriorityQueue : PriorityQueue
-    {
-        protected bool LessThan(SubIterator a, SubIterator b)
-        {
-            return a.current.freq < b.current.freq;
-        }
-    }
-
     private sealed class AnonymousImpacts : Impacts
     {
+        private readonly FreqAndNormBuffer mergedImpacts = new FreqAndNormBuffer();
+        AnonymousImpacts()
+        {
+            mergedImpacts.GrowNoCopy(1);
+        }
+
         public override int NumLevels()
         {
             // Delegate to the lead
@@ -253,12 +273,12 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             return -1;
         }
 
-        public override IList<Lucene.Index.Impact> GetImpacts(int level)
+        public override FreqAndNormBuffer GetImpacts(int level)
         {
             int docIdUpTo = GetDocIdUpTo(level);
-            PriorityQueue<SubIterator> pq = new AnonymousPriorityQueue(impacts.length);
+            PriorityQueue<SubIterator> pq = PriorityQueue.UsingComparator(impacts.length, Comparator.ComparingInt(((si) => si.freq)));
             bool hasImpacts = false;
-            IList<Lucene.Index.Impact> onlyImpactList = null;
+            FreqAndNormBuffer onlyImpactList = null;
             IList<SubIterator> subIterators = new List(impacts.length);
             for (int i = 0; i < impacts.length; ++i)
             {
@@ -269,9 +289,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                     continue;
                 }
 
-                IList<Lucene.Index.Impact> impactList = impacts[i].GetImpacts(impactsLevel);
-                Lucene.Index.Impact firstImpact = impactList[0];
-                if (firstImpact.freq == int.MaxValue && firstImpact.norm == 1L)
+                FreqAndNormBuffer impactList = impacts[i].GetImpacts(impactsLevel);
+                if (impactList.freqs[0] == int.MaxValue && impactList.norms[0] == 1L)
                 {
                     // Dummy impacts, ignore it too.
                     continue;
@@ -293,7 +312,10 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
             if (hasImpacts == false)
             {
-                return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
+                mergedImpacts.freqs[0] = int.MaxValue;
+                mergedImpacts.norms[0] = 1L;
+                mergedImpacts.size = 1;
+                return mergedImpacts;
             }
             else if (onlyImpactList != null)
             {
@@ -310,33 +332,34 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             // the competitive impact consists of the lowest freq among all entries of
             // the PQ (the top) and the highest norm (tracked separately).
             pq.AddAll(subIterators);
-            IList<Lucene.Index.Impact> mergedImpacts = new List();
+            mergedImpacts.size = 0;
             SubIterator top = pq.Top();
-            int currentFreq = top.current.freq;
+            int currentFreq = top.freq;
             long currentNorm = 0;
             foreach (SubIterator it in pq)
             {
-                if (Long.CompareUnsigned(it.current.norm, currentNorm) > 0)
+                if (Long.CompareUnsigned(it.norm, currentNorm) > 0)
                 {
-                    currentNorm = it.current.norm;
+                    currentNorm = it.norm;
                 }
             }
 
             outer:
                 while (true)
                 {
-                    if (mergedImpacts.Count > 0 && mergedImpacts[mergedImpacts.Count - 1].norm == currentNorm)
+                    if (mergedImpacts.size > 0 && mergedImpacts.norms[mergedImpacts.size - 1] == currentNorm)
                     {
-                        mergedImpacts[mergedImpacts.Count - 1].freq = currentFreq;
+                        mergedImpacts.freqs[mergedImpacts.size - 1] = currentFreq;
                     }
                     else
                     {
-                        mergedImpacts.Add(new Lucene.Index.Impact(currentFreq, currentNorm));
+                        mergedImpacts.Add(currentFreq, currentNorm);
                     }
 
                     do
                     {
-                        if (top.Next() == false)
+                        top.Next();
+                        if (top.exhausted)
                         {
                             // At least one clause doesn't have any more documents below the current norm,
                             // so we can safely ignore further clauses. The only reason why they have more
@@ -344,15 +367,15 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                             break;
                         }
 
-                        if (Long.CompareUnsigned(top.current.norm, currentNorm) > 0)
+                        if (Long.CompareUnsigned(top.norm, currentNorm) > 0)
                         {
-                            currentNorm = top.current.norm;
+                            currentNorm = top.norm;
                         }
 
                         top = pq.UpdateTop();
                     }
-                    while (top.current.freq == currentFreq);
-                    currentFreq = top.current.freq;
+                    while (top.freq == currentFreq);
+                    currentFreq = top.freq;
                 }
 
             return mergedImpacts;
@@ -363,25 +386,29 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     {
         internal class SubIterator
         {
-            internal readonly IEnumerator<Lucene.Index.Impact> iterator;
-            internal Lucene.Index.Impact current;
-            internal SubIterator(IList<Lucene.Index.Impact> impacts)
+            internal readonly FreqAndNormBuffer buffer;
+            internal int index;
+            internal int freq;
+            internal long norm;
+            internal bool exhausted;
+            internal SubIterator(FreqAndNormBuffer buffer)
             {
-                this.iterator = impacts.GetEnumerator();
-                this.current = iterator.Next();
+                this.buffer = buffer;
+                this.index = 0;
+                Next();
             }
 
-            internal virtual bool Next()
+            internal virtual void Next()
             {
-                if (iterator.HasNext() == false)
+                if (index >= buffer.size)
                 {
-                    current = null;
-                    return false;
+                    exhausted = true;
                 }
                 else
                 {
-                    current = iterator.Next();
-                    return true;
+                    freq = buffer.freqs[index];
+                    norm = buffer.norms[index];
+                    index++;
                 }
             }
         }

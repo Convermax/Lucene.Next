@@ -101,7 +101,7 @@ public sealed class Term : IComparable<Term>, Accountable
         {
             return decoder.Decode(ByteBuffer.Wrap(termText.bytes, termText.offset, termText.length)).ToString();
         }
-        catch (CharacterCodingException e)
+        catch (CharacterCodingException _)
         {
             return termText.ToString();
         }

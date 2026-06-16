@@ -33,10 +33,10 @@ public class SimpleTextCompoundFormat : CompoundFormat
     {
     }
 
-    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
-        IndexInput @in = dir.OpenInput(dataFile, context);
+        IndexInput @in = dir.OpenInput(dataFile, IOContext.DEFAULT.WithHints(FileTypeHint.DATA));
         BytesRefBuilder scratch = new BytesRefBuilder();
         // first get to TOC:
         DecimalFormat df = new DecimalFormat(OFFSETPATTERN, DecimalFormatSymbols.GetInstance(Locale.ROOT));
@@ -120,7 +120,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         {
             EnsureOpen();
             int index = GetIndex(name);
-            return @in.Slice(name, startOffsets[index], endOffsets[index] - startOffsets[index]);
+            return @in.Slice(name, startOffsets[index], endOffsets[index] - startOffsets[index], context);
         }
 
         public override void Dispose()
@@ -154,7 +154,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         int numFiles = si.Files().Count;
-        string[] names = si.Files().ToArray(new string[numFiles]);
+        string[] names = si.Files().ToArray<String[]>();
         DummyArrays.Sort(names);
         long[] startOffsets = new long[numFiles];
         long[] endOffsets = new long[numFiles];

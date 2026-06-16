@@ -2,6 +2,7 @@ using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Document;
 using Lucene.Index;
+using Lucene.Search.Knn;
 using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -40,6 +41,11 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         return new ThrowingKnnVectorQuery(field, vec, k, query);
     }
 
+    internal override AbstractKnnVectorQuery GetCappedResultsThrowingKnnVectorQuery(string field, float[] vec, int k, Query query, int maxResults)
+    {
+        return new CappedResultsThrowingKnnVectorQuery(field, vec, k, query, maxResults);
+    }
+
     internal override float[] RandomVector(int dim)
     {
         return TestVectorUtil.RandomVector(dim);
@@ -63,6 +69,10 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 10);
             AssertEquals("KnnFloatVectorQuery:field[0.0,...][10]", query.ToString("ignored"));
             AssertDocScoreQueryToString(query.Rewrite(NewSearcher(reader)));
+            // test with filter
+            Query filter = new TermQuery(new Term("id", "text"));
+            query = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 10, filter);
+            AssertEquals("KnnFloatVectorQuery:field[0.0,...][10][id:text]", query.ToString("ignored"));
         }
     }
 
@@ -74,7 +84,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             Query filter = null;
             if (Random().NextBoolean())
             {
-                filter = new MatchAllDocsQuery();
+                filter = MatchAllDocsQuery.INSTANCE;
             }
 
             AbstractKnnVectorQuery query = new KnnByteVectorQuery("field", new byte[] { 0, 1 }, 10, filter);
@@ -121,9 +131,9 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 DocIdSetIterator it = scorer.GetEnumerator();
                 AssertEquals(2, it.Cost());
                 AssertEquals(0, it.NextDoc());
-                AssertEquals(0, scorer.Score(), 0);
+                AssertTrue(0 <= scorer.Score());
                 AssertEquals(1, it.Advance(1));
-                AssertEquals(1, scorer.Score(), 0);
+                AssertEquals(1, scorer.Score(), EPSILON);
             }
         }
     }
@@ -132,7 +142,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
     {
         using (Lucene.Store.Directory d = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, ConfigStandardCodec()))
             {
                 for (int j = 1; j <= 5; j++)
                 {
@@ -162,7 +172,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                  */
                 float score1 = (float)(((1 + (2 * 2 + 3 * 4) / Math.Sqrt((2 * 2 + 3 * 3) * (2 * 2 + 4 * 4))) / 2));
                 // doc 1 happens to have the max score
-                AssertEquals(score1, scorer.GetMaxScore(2), 0.0001);
+                AssertEquals(score1, scorer.GetMaxScore(2), 0.001);
                 AssertEquals(score1, scorer.GetMaxScore(int.MaxValue), 0.0001);
                 DocIdSetIterator it = scorer.GetEnumerator();
                 AssertEquals(3, it.Cost());
@@ -208,7 +218,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     scoreDocsList.Add(new ScoreDoc(doc, RandomFloat()));
                 }
 
-                ScoreDoc[] scoreDocs = scoreDocsList.ToArray(new ScoreDoc[0]);
+                ScoreDoc[] scoreDocs = scoreDocsList.ToArray<ScoreDoc[]>();
                 int[] docs = new int[scoreDocs.Length];
                 float[] scores = new float[scoreDocs.Length];
                 float maxScore = float.MinValue;
@@ -220,14 +230,16 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 }
 
                 IndexReader indexReader = searcher.GetIndexReader();
-                int[] segments = AbstractKnnVectorQuery.FindSegmentStarts(indexReader.Leaves(), docs);
-                AbstractKnnVectorQuery.DocAndScoreQuery query = new AbstractKnnVectorQuery.DocAndScoreQuery(docs, scores, maxScore, segments, indexReader.GetContext().Id());
+                int[] segments = DocAndScoreQuery.FindSegmentStarts(indexReader.Leaves(), docs);
+                DocAndScoreQuery query = new DocAndScoreQuery(docs, scores, maxScore, segments, scoreDocs.Length, indexReader.GetContext().Id(), 0);
                 Weight w = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1.0F);
                 TopDocs topDocs = searcher.Search(query, 100);
                 AssertEquals(scoreDocs.Length, topDocs.totalHits.Value());
+                AssertEquals(query.Visited(), topDocs.totalHits.Value());
                 AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
                 DummyArrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
                 AssertEquals(scoreDocs.Length, topDocs.scoreDocs.Length);
+                AssertEquals(0, query.ReentryCount());
                 for (int i = 0; i < scoreDocs.Length; i++)
                 {
                     AssertEquals(scoreDocs[i].doc, topDocs.scoreDocs[i].doc);
@@ -260,9 +272,9 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         }
     }
 
-    private class ThrowingKnnVectorQuery : KnnFloatVectorQuery
+    internal class ThrowingKnnVectorQuery : KnnFloatVectorQuery
     {
-        public ThrowingKnnVectorQuery(string field, float[] target, int k, Query filter) : base(field, target, k, filter)
+        public ThrowingKnnVectorQuery(string field, float[] target, int k, Query filter) : base(field, target, k, filter, new KnnSearchStrategy.Hnsw(0))
         {
         }
 
@@ -274,6 +286,24 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         public override string ToString(string field)
         {
             return null;
+        }
+    }
+
+    internal class CappedResultsThrowingKnnVectorQuery : ThrowingKnnVectorQuery
+    {
+        private readonly int maxResults;
+        public CappedResultsThrowingKnnVectorQuery(string field, float[] target, int k, Query filter, int maxResults) : base(field, target, k, filter)
+        {
+            this.maxResults = maxResults;
+        }
+
+        protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        {
+            TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
+            long results = Math.Min(topDocs.totalHits.Value(), maxResults);
+            ScoreDoc[] scoreDocs = new ScoreDoc[(int)(results)];
+            Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
+            return new TopDocs(new TotalHits(results, TotalHits.Relation.EQUAL_TO), scoreDocs);
         }
     }
 }

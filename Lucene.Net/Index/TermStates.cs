@@ -100,7 +100,12 @@ public sealed class TermStates
             PendingTermLookup[] pendingTermLookups = new PendingTermLookup[0];
             foreach (LeafReaderContext ctx in context.Leaves())
             {
-                Terms terms = Terms.GetTerms(ctx.Reader(), term.Field());
+                Terms terms = ctx.Reader().Terms(term.Field());
+                if (terms == null)
+                {
+                    continue;
+                }
+
                 Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 // Schedule the I/O in the terms dictionary in the background.
                 IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
@@ -220,15 +225,13 @@ public sealed class TermStates
                 return null;
             }
 
-            return (() =>
+            IOSupplier<TermState> stateSupplier = (() =>
             {
                 if (this.states[ctx.ord] == null)
                 {
-                    TermState state = null;
                     if (termExistsSupplier.Get())
                     {
-                        state = termsEnum.TermState();
-                        this.states[ctx.ord] = state;
+                        this.states[ctx.ord] = termsEnum.TermState();
                     }
                     else
                     {
@@ -236,23 +239,23 @@ public sealed class TermStates
                     }
                 }
 
-                TermState state = this.states[ctx.ord];
-                if (state == EMPTY_TERMSTATE)
-                {
-                    return null;
-                }
-
-                return state;
+                TermState termState = this.states[ctx.ord];
+                return termState == EMPTY_TERMSTATE ? null : termState;
             });
+            if (termExistsSupplier.DoDefer())
+            {
+                return stateSupplier;
+            }
+            else
+            {
+                stateSupplier.Get();
+                TermState termState = this.states[ctx.ord];
+                return termState == EMPTY_TERMSTATE ? null : (() => termState);
+            }
         }
 
-        TermState state = this.states[ctx.ord];
-        if (state == EMPTY_TERMSTATE)
-        {
-            return null;
-        }
-
-        return (() => state);
+        TermState termState = this.states[ctx.ord];
+        return termState == EMPTY_TERMSTATE ? null : (() => termState);
     }
 
     /// <summary>
@@ -299,6 +302,16 @@ public sealed class TermStates
         }
 
         return sb.ToString();
+    }
+
+    public override bool Equals(object obj)
+    {
+        return obj is TermStates ts && ts.docFreq == docFreq;
+    }
+
+    public override int GetHashCode()
+    {
+        return Integer.GetHashCode(docFreq);
     }
 
     public Lucene.Util.IOSupplier<Lucene.Index.TermState> this[Lucene.Index.LeafReaderContext ctx]

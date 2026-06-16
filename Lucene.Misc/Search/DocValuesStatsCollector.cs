@@ -87,4 +87,12 @@ public class DocValuesStatsCollector : Collector
     {
         return ScoreMode.COMPLETE_NO_SCORES;
     }
+
+    /// <summary>
+    /// Returns the statistics computed by this collector.
+    /// </summary>
+    internal virtual DocValuesStats<object> GetStats()
+    {
+        return stats;
+    }
 }

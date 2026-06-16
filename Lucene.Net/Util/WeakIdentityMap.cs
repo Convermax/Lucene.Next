@@ -158,7 +158,7 @@ public sealed class WeakIdentityMap<K, V>
         return new AnonymousIEnumerator(iterator);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<K>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         // holds strong reference to next element in backing iterator:
         private object next = null;
@@ -222,37 +222,6 @@ public sealed class WeakIdentityMap<K, V>
             return false;
         }
 
-        K System.Collections.Generic.IEnumerator<K>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly IEnumerator<IdentityWeakReference> iterator;
         public AnonymousIEnumerator(IEnumerator<IdentityWeakReference> iterator)
         {
@@ -310,9 +279,8 @@ public sealed class WeakIdentityMap<K, V>
                 return true;
             }
 
-            if (o is IdentityWeakReference)
+            if (o is IdentityWeakReference @ref)
             {
-                IdentityWeakReference @ref = (IdentityWeakReference)(o);
                 if (this.Get() == @ref.Get())
                 {
                     return true;

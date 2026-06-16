@@ -40,14 +40,14 @@ public class SortRescorer : Rescorer
         IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt(((sd) => sd.doc));
         DummyArrays.Sort(hits, docIdComparator);
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
-        TopFieldCollector collector = new TopFieldCollectorManager(sort, topN, null, int.MaxValue, searcher.GetSlices().Length > 1).NewCollector();
+        TopFieldCollector collector = new TopFieldCollectorManager(sort, topN, null, int.MaxValue).NewCollector();
         // Now merge sort docIDs from hits, with reader's leaves:
         int hitUpto = 0;
         int readerUpto = -1;
         int endDoc = 0;
         int docBase = 0;
         LeafCollector leafCollector = null;
-        Score score = new Score();
+        SimpleScorable score = new SimpleScorable();
         while (hitUpto < hits.Length)
         {
             ScoreDoc hit = hits[hitUpto];

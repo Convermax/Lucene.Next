@@ -4,7 +4,6 @@ using Lucene.Queryparser.Flexible.Core.Nodes;
 using Lucene.Queryparser.Flexible.Standard.Nodes;
 using Lucene.Queryparser.Flexible.Standard.Processors;
 using Lucene.Search;
-using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -42,7 +41,7 @@ public class WildcardQueryNodeBuilder : StandardQueryBuilder
             method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
         }
 
-        return new WildcardQuery(new Term(wildcardNode.GetFieldAsString(), wildcardNode.GetTextAsString()), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, method);
+        return new WildcardQuery(new Term(wildcardNode.GetFieldAsString(), wildcardNode.GetTextAsString()), method);
     }
 
     Lucene.Search.Query Lucene.Queryparser.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.Queryparser.Flexible.Core.Nodes.QueryNode queryNode)

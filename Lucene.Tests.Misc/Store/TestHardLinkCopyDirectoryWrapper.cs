@@ -72,7 +72,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
                 BasicFileAttributes sourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
                 AssumeTrue("hardlinks are not supported", destAttr.FileKey() != null && destAttr.FileKey().Equals(sourceAttr.FileKey()));
             }
-            catch (NotSupportedException ex)
+            catch (NotSupportedException _)
             {
                 AssumeFalse("hardlinks are not supported", true);
             }
@@ -99,8 +99,6 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
 
     public virtual void TestRenameWithHardLink()
     {
-        // irony: currently we don't emulate windows well enough to work on windows!
-        AssumeFalse("windows is not supported", Constants.WINDOWS);
         System.IO.DirectoryInfo path = CreateTempDir();
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         Lucene.Store.Directory dir1 = new NIOFSDirectory(provider.WrapPath(path));

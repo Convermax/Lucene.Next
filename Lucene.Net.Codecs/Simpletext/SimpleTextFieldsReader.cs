@@ -39,18 +39,14 @@ internal class SimpleTextFieldsReader : FieldsProducer
         this.maxDoc = state.segmentInfo.MaxDoc();
         fieldInfos = state.fieldInfos;
         @in = state.directory.OpenInput(SimpleTextPostingsFormat.GetPostingsFileName(state.segmentInfo.name, state.segmentSuffix), state.context);
-        bool success = false;
         try
         {
             fields = ReadFields(@in.Clone());
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 
@@ -191,13 +187,13 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
-            bool hasPositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
             if (hasPositions && PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
             {
                 SimpleTextPostingsEnum docsAndPositionsEnum;
-                if (reuse != null && reuse is SimpleTextPostingsEnum && ((SimpleTextPostingsEnum)(reuse)).CanReuse(this.@in))
+                if (reuse != null && reuse is SimpleTextPostingsEnum simpleTextPostingsEnum && simpleTextPostingsEnum.CanReuse(this.@in))
                 {
-                    docsAndPositionsEnum = (SimpleTextPostingsEnum)(reuse);
+                    docsAndPositionsEnum = simpleTextPostingsEnum;
                 }
                 else
                 {
@@ -208,9 +204,9 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             SimpleTextDocsEnum docsEnum;
-            if (reuse != null && reuse is SimpleTextDocsEnum && ((SimpleTextDocsEnum)(reuse)).CanReuse(this.@in))
+            if (reuse != null && reuse is SimpleTextDocsEnum simpleTextDocsEnum && simpleTextDocsEnum.CanReuse(this.@in))
             {
-                docsEnum = (SimpleTextDocsEnum)(reuse);
+                docsEnum = simpleTextDocsEnum;
             }
             else
             {
@@ -466,8 +462,8 @@ internal class SimpleTextFieldsReader : FieldsProducer
         {
             nextDocStart = fp;
             docID = -1;
-            readPositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-            readOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            readPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            readOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
             if (!readOffsets)
             {
                 startOffset = -1;
@@ -807,17 +803,17 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
         public override bool HasFreqs()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
         }
 
         public override bool HasOffsets()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         }
 
         public override bool HasPositions()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override bool HasPayloads()
@@ -848,7 +844,16 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 }
                 else
                 {
-                    terms = new SimpleTextTerms(field, fp, maxDoc);
+                    try
+                    {
+                        // TODO: rework SimpleTextTerms to avoid IO during construction
+                        terms = new SimpleTextTerms(field, fp, maxDoc);
+                    }
+                    catch (System.IO.IOException e)
+                    {
+                        throw new System.IO.IOException(e);
+                    }
+
                     termsCache.Put(field, terms);
                 }
             }

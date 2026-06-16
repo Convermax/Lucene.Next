@@ -45,10 +45,11 @@ public class TestShardSearching : ShardSearchingTestBase
             this.sort = sort;
             this.query = query;
             this.numHitsPaged = numHitsPaged;
-            searchTimeNanos = System.NanoTime();
+            searchTimeNanos = DummySystem.NanoTime();
         }
     }
 
+    [Nightly]
     public virtual void TestSimple()
     {
         int numNodes = TestUtil.NextInt(Random(), 1, 10);
@@ -63,7 +64,7 @@ public class TestShardSearching : ShardSearchingTestBase
         Start(numNodes, runTimeSec, maxSearcherAgeSeconds);
         IList<PreviousSearchState> priorSearches = new List();
         IList<BytesRef> terms = null;
-        while (System.NanoTime() < endTimeNanos)
+        while (DummySystem.NanoTime() < endTimeNanos)
         {
             bool doFollowon = priorSearches.Count > 0 && Random().NextInt(7) == 1;
             // Pick a random node; we will run the query on this node:
@@ -76,7 +77,7 @@ public class TestShardSearching : ShardSearchingTestBase
                 prevSearchState = priorSearches[Random().NextInt(priorSearches.Count)];
                 if (VERBOSE)
                 {
-                    System.@out.Println("\nTEST: follow-on query age=" + ((System.NanoTime() - prevSearchState.searchTimeNanos) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                    System.@out.Println("\nTEST: follow-on query age=" + ((DummySystem.NanoTime() - prevSearchState.searchTimeNanos) / (double)(TimeUnit.SECONDS.ToNanos(1))));
                 }
 
                 try

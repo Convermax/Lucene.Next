@@ -26,18 +26,27 @@ public class TestSysoutsLimits : WithNestedTests
     {
     }
 
-    public class ParentNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.NestedTestSuite
+    [TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DEFAULT_LIMIT, hardLimit: TestRuleLimitSysouts.DEFAULT_HARD_LIMIT)]
+    public class ParentNestedTest : RandomizedTest, TestRuleIgnoreTestSuites.NestedTestSuite
     {
+        public static readonly TestRule classRules;
+        static ParentNestedTest()
+        {
+            var suiteFailureMarker = new TestRuleMarkFailure();
+            classRules = RuleChain.OuterRule(new TestRuleIgnoreTestSuites()).Around(suiteFailureMarker).Around(new TestRuleLimitSysouts(suiteFailureMarker));
+        }
+
         [BeforeClass]
         public static void OnlyWhenNested()
         {
-            AssumeTrue("Only runs when nested", TestRuleIgnoreTestSuites.IsRunningNested());
+            Assume.AssumeTrue("Only runs when nested", TestRuleIgnoreTestSuites.IsRunningNested());
         }
     }
 
     [TestRuleLimitSysouts.Limit(bytes: 10)]
     public class OverSoftLimit : ParentNestedTest
     {
+        [Test]
         public virtual void TestWrite()
         {
             System.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(10));
@@ -56,6 +65,7 @@ public class TestSysoutsLimits : WithNestedTests
     [TestRuleLimitSysouts.Limit(bytes: 10)]
     public class UnderLimit : ParentNestedTest
     {
+        [Test]
         public virtual void TestWrite()
         {
             System.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(9));
@@ -74,6 +84,7 @@ public class TestSysoutsLimits : WithNestedTests
     [TestRuleLimitSysouts.Limit(bytes: 10, hardLimit: 20)]
     public class OverHardLimit : ParentNestedTest
     {
+        [Test]
         public virtual void TestWrite()
         {
             System.@out.Print("1234567890");

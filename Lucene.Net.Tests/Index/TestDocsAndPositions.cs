@@ -142,7 +142,7 @@ public class TestDocsAndPositions : LuceneTestCase
             }
 
             doc.Add(NewField(fieldName, builder.ToString(), customType));
-            positionsInDoc[i] = positions.ToArray(new int[0]);
+            positionsInDoc[i] = positions.ToArray<Integer[]>();
             writer.AddDocument(doc);
         }
 
@@ -181,7 +181,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     int[] pos = positionsInDoc[leafReaderContext.docBase + docID];
                     AssertEquals(pos.Length, docsAndPosEnum.Freq());
                     // number of positions read should be random - don't read all of them
-                    // allways
+                    // always
                     int howMany = Random().NextInt(20) == 0 ? pos.Length - Random().NextInt(pos.Length) : pos.Length;
                     for (int j = 0; j < howMany; j++)
                     {
@@ -358,7 +358,7 @@ public class TestDocsAndPositions : LuceneTestCase
                 AssertEquals(howMany / 2, docsAndPosEnum.Freq());
                 for (int j = 0; j < howMany; j += 2)
                 {
-                    AssertEquals("position missmatch index: " + j + " with freq: " + docsAndPosEnum.Freq() + " -- " + msg, j, docsAndPosEnum.NextPosition());
+                    AssertEquals("position mismatch index: " + j + " with freq: " + docsAndPosEnum.Freq() + " -- " + msg, j, docsAndPosEnum.NextPosition());
                 }
             }
         }

@@ -30,7 +30,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private readonly int slop;
     private readonly int numPostings;
     // for advancing min position
-    private readonly PhraseQueue pq;
+    private readonly PriorityQueue<PhrasePositions> pq;
     private readonly bool captureLeadMatch;
     private readonly DocIdSetIterator approximation;
     private readonly ImpactsDISI impactsApproximation;
@@ -51,12 +51,30 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private PhrasePositions[] rptStack;
     private bool positioned;
     private int matchLength;
+    private bool freqsLoaded;
     public SloppyPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, int slop, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost, bool captureLeadMatch) : base(matchCost)
     {
         this.slop = slop;
         this.numPostings = postings.Length;
         this.captureLeadMatch = captureLeadMatch;
-        pq = new PhraseQueue(postings.Length);
+        pq = PriorityQueue.UsingLessThan(postings.Length, ((pp1, pp2) =>
+        {
+            if (pp1.position == pp2.position)
+                // same doc and pp.position, so decide by actual term positions.
+                // rely on: pp.position == tp.position - offset.
+                if (pp1.offset == pp2.offset)
+                {
+                    return pp1.ord < pp2.ord;
+                }
+                else
+                {
+                    return pp1.offset < pp2.offset;
+                }
+            else
+            {
+                return pp1.position < pp2.position;
+            }
+        }));
         phrasePositions = new PhrasePositions[postings.Length];
         for (int i = 0; i < postings.Length; ++i)
         {
@@ -75,14 +93,20 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
     private sealed class AnonymousImpacts : Impacts
     {
+        private readonly FreqAndNormBuffer impactBuffer = new FreqAndNormBuffer();
+        AnonymousImpacts()
+        {
+            impactBuffer.Add(int.MaxValue, 1);
+        }
+
         public override int NumLevels()
         {
             return 1;
         }
 
-        public override IList<Lucene.Index.Impact> GetImpacts(int level)
+        public override FreqAndNormBuffer GetImpacts(int level)
         {
-            return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
+            return impactBuffer;
         }
 
         public override int GetDocIdUpTo(int level)
@@ -115,20 +139,36 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
     internal override float MaxFreq()
     {
-        // every term position in each postings list can be at the head of at most
-        // one matching phrase, so the maximum possible phrase freq is the sum of
-        // the freqs of the postings lists.
+        // Load freqs eagerly so maxFreq() can be called before resetPositions() in TOP_SCORES
+        // mode. PhraseScorer uses this to short-circuit non-competitive documents
+        // before paying the cost of resetPositions() + initPhrasePositions().
         float maxFreq = 0;
         foreach (PhrasePositions phrasePosition in phrasePositions)
         {
-            maxFreq += phrasePosition.postings.Freq();
+            phrasePosition.freq = phrasePosition.postings.Freq();
+            maxFreq += phrasePosition.freq;
         }
 
+        freqsLoaded = true;
         return maxFreq;
     }
 
-    public override void Reset()
+    public override void ResetPositions()
     {
+        if (freqsLoaded)
+        {
+            // Freqs already loaded by maxFreq().
+            freqsLoaded = false;
+        }
+        else
+        {
+            // Freqs not yet loaded. Load them now.
+            foreach (PhrasePositions phrasePosition in phrasePositions)
+            {
+                phrasePosition.freq = phrasePosition.postings.Freq();
+            }
+        }
+
         this.positioned = InitPhrasePositions();
         this.matchLength = int.MaxValue;
         this.leadPosition = int.MaxValue;
@@ -327,7 +367,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         // empty (partially) the queue until seeing all pps advanced for resolving collisions
         int n = 0;
         // TODO would be good if we can avoid calling cardinality() in each iteration!
-        // larges bit we set
+        // largest bit we set
         int numBits = bits.Length();
         while (bits.Cardinality() > 0)
         {
@@ -600,7 +640,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         IComparer<PhrasePositions> cmprtr = Comparator.ComparingInt(((pp) => pp.offset));
         for (int i = 0; i < rptGroups.Length; i++)
         {
-            PhrasePositions[] rg = rgs[i].ToArray(new PhrasePositions[0]);
+            PhrasePositions[] rg = rgs[i].ToArray<PhrasePositions[]>();
             DummyArrays.Sort(rg, cmprtr);
             rptGroups[i] = rg;
             for (int j = 0; j < rg.Length; j++)
@@ -709,7 +749,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         {
             foreach (Term t in pp.terms)
             {
-                int cnt = tcnt.Compute(t, ((key, old) => old == null ? 1 : 1 + old));
+                int cnt = tcnt.Compute(t, ((_, old) => old == null ? 1 : 1 + old));
                 if (cnt == 2)
                 {
                     tord.Put(t, tord.Count);
@@ -739,7 +779,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             }
         }
 
-        return rp.ToArray(new PhrasePositions[0]);
+        return rp.ToArray<PhrasePositions[]>();
     }
 
     /// <summary>
@@ -800,7 +840,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private Dictionary<Term, int> TermGroups(LinkedHashMap<Term, int> tord, List<FixedBitSet> bb)
     {
         Dictionary<Term, int> tg = new Dictionary();
-        Term[] t = tord.KeySet().ToArray(new Term[0]);
+        Term[] t = tord.KeySet().ToArray<Term[]>();
         for (int i = 0; i < bb.Count; i++)
         {
             // i is the group no.

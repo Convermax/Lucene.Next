@@ -1,6 +1,7 @@
 using Lucene.Codecs;
-using Lucene;
+using Lucene.Index;
 using Lucene.Search;
+using Lucene.Store;
 using Lucene.Util;
 using J2N;
 using J2N.IO;

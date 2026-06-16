@@ -76,7 +76,6 @@ public class BlockTermsReader : FieldsProducer
         this.postingsReader = postingsReader;
         string filename = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BlockTermsWriter.TERMS_EXTENSION);
         @in = state.directory.OpenInput(filename, state.context);
-        bool success = false;
         try
         {
             CodecUtil.CheckIndexHeader(@in, BlockTermsWriter.CODEC_NAME, BlockTermsWriter.VERSION_START, BlockTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
@@ -131,15 +130,11 @@ public class BlockTermsReader : FieldsProducer
                     throw new Lucene.Index.CorruptIndexException("duplicate fields: " + fieldInfo.name, @in);
                 }
             }
-
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                @in.Dispose();
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @in);
+            throw t;
         }
 
         this.indexReader = indexReader;
@@ -225,17 +220,17 @@ public class BlockTermsReader : FieldsProducer
 
         public override bool HasFreqs()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
         }
 
         public override bool HasOffsets()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         }
 
         public override bool HasPositions()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override bool HasPayloads()
@@ -322,20 +317,6 @@ public class BlockTermsReader : FieldsProducer
                 if (indexEnum == null)
                 {
                     throw new InvalidOperationException("terms index was not loaded");
-                }
-
-                // System.out.println("BTR.seek seg=" + segment + " target=" + fieldInfo.name + ":" +
-                // target.utf8ToString() + " " + target + " current=" + term().utf8ToString() + " " + term()
-                // + " indexIsCurrent=" + indexIsCurrent + " didIndexNext=" + didIndexNext + " seekPending="
-                // + seekPending + " divisor=" + indexReader.getDivisor() + " this="  + this);
-                if (didIndexNext)
-                {
-                    if (nextIndexTerm == null)
-                    {
-                    }
-                    else
-                    {
-                    }
                 }
 
                 bool doSeek = true;

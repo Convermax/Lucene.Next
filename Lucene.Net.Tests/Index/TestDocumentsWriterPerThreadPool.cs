@@ -45,7 +45,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
             AssertEquals(1, pool.Count);
             pool.MarksAsFreeAndUnlock(second);
             AssertEquals(1, pool.Count);
-            foreach (DocumentsWriterPerThread lastPerThead in pool.FilterAndLock(((x) => true)))
+            foreach (DocumentsWriterPerThread lastPerThead in pool.FilterAndLock(((_) => true)))
             {
                 pool.Checkout(lastPerThead);
                 lastPerThead.Unlock();
@@ -71,7 +71,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
                     pool.GetAndLock();
                     Fail();
                 }
-                catch (ObjectDisposedException e)
+                catch (ObjectDisposedException _)
                 {
                 }
             }));
@@ -85,7 +85,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
             first.Unlock();
             pool.Dispose();
             pool.UnlockNewWriters();
-            foreach (DocumentsWriterPerThread perThread in pool.FilterAndLock(((x) => true)))
+            foreach (DocumentsWriterPerThread perThread in pool.FilterAndLock(((_) => true)))
             {
                 AssertTrue(pool.Checkout(perThread));
                 perThread.Unlock();

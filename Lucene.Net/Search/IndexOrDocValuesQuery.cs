@@ -85,7 +85,12 @@ public sealed class IndexOrDocValuesQuery : Query
         Query dvRewrite = dvQuery.Rewrite(indexSearcher);
         if (indexRewrite.GetType() == typeof(MatchAllDocsQuery) || dvRewrite.GetType() == typeof(MatchAllDocsQuery))
         {
-            return new MatchAllDocsQuery();
+            return MatchAllDocsQuery.INSTANCE;
+        }
+
+        if (indexRewrite.GetType() == typeof(MatchNoDocsQuery) || dvRewrite.GetType() == typeof(MatchNoDocsQuery))
+        {
+            return MatchNoDocsQuery.INSTANCE;
         }
 
         if (indexQuery != indexRewrite || dvQuery != dvRewrite)

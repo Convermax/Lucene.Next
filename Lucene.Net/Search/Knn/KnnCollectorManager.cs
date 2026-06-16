@@ -28,6 +28,26 @@ public interface KnnCollectorManager
     /// Return a new {@link KnnCollector} instance.
     /// </summary>
     /// <param name = "visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
+    /// <param name = "searchStrategy">the optional search strategy configuration</param>
     /// <param name = "context">the leaf reader context</param>
-    KnnCollector NewCollector(int visitedLimit, LeafReaderContext context);
+    KnnCollector NewCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context);
+    /// <summary>
+    /// Return a new {@link KnnCollector} instance, generally with a specific k value, scaled per leaf
+    /// statistics
+    /// </summary>
+    /// <param name = "visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
+    /// <param name = "searchStrategy">the optional search strategy configuration</param>
+    /// <param name = "context">the leaf reader context</param>
+    /// <param name = "k">the number of neighbors to collect, this is the expected number of results</param>
+    /// <returns>a new KnnCollector instance</returns>
+    /// <exception cref = "IOException">if there is an error creating the collector</exception>
+    KnnCollector NewOptimisticCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context, int k)
+    {
+        return null;
+    }
+
+    bool IsOptimistic()
+    {
+        return false;
+    }
 }

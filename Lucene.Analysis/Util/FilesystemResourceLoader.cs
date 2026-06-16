@@ -70,11 +70,11 @@ public sealed class FilesystemResourceLoader : ResourceLoader
         {
             return Files.NewInputStream(baseDirectory.Resolve(resource));
         }
-        catch (FileNotFoundException fnfe)
+        catch (FileNotFoundException _)
         {
             return @delegate.OpenResource(resource);
         }
-        catch (System.IO.FileNotFoundException fnfe)
+        catch (System.IO.FileNotFoundException _)
         {
             return @delegate.OpenResource(resource);
         }

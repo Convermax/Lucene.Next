@@ -23,6 +23,7 @@ namespace Lucene.Search;
 internal sealed class BlockMaxConjunctionScorer : Scorer
 {
     internal readonly Scorer[] scorers;
+    internal readonly Scorable[] scorables;
     internal readonly DocIdSetIterator[] approximations;
     internal readonly TwoPhaseIterator[] twoPhases;
     internal float minScore;
@@ -31,9 +32,10 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     /// </summary>
     internal BlockMaxConjunctionScorer(Collection<Scorer> scorersList)
     {
-        this.scorers = scorersList.ToArray(new Scorer[scorersList.Count]);
+        this.scorers = scorersList.ToArray<Scorer[]>();
         // Sort scorer by cost
         DummyArrays.Sort(this.scorers, Comparator.ComparingLong(((s) => s.GetEnumerator().Cost())));
+        this.scorables = DummyArrays.Stream(scorers).Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
         this.approximations = new DocIdSetIterator[scorers.Length];
         IList<TwoPhaseIterator> twoPhaseList = new List();
         for (int i = 0; i < scorers.Length; i++)
@@ -50,10 +52,11 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                 approximations[i] = scorer.GetEnumerator();
             }
 
+            approximations[i] = ScorerUtil.LikelyImpactsEnum(approximations[i]);
             scorer.AdvanceShallow(0);
         }
 
-        this.twoPhases = twoPhaseList.ToArray(new TwoPhaseIterator[twoPhaseList.Count]);
+        this.twoPhases = twoPhaseList.ToArray<TwoPhaseIterator[]>();
         DummyArrays.Sort(this.twoPhases, Comparator.ComparingDouble(TwoPhaseIterator.MatchCost()));
     }
 
@@ -110,23 +113,13 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     private DocIdSetIterator Approximation()
     {
         DocIdSetIterator lead = approximations[0];
-        return new AnonymousDocIdSetIterator(this, lead);
+        return new AnonymousFilterDocIdSetIterator(lead, this, lead);
     }
 
-    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+    private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
     {
         internal float maxScore;
         internal int upTo = -1;
-        public override int DocID()
-        {
-            return lead.DocID();
-        }
-
-        public override long Cost()
-        {
-            return lead.Cost();
-        }
-
         private void MoveToNextBlock(int target)
         {
             if (this.pclass.minScore == 0)
@@ -232,10 +225,12 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                 }
         }
 
+        private readonly Lucene.Search.DocIdSetIterator lead;
         private readonly BlockMaxConjunctionScorer pclass;
         private readonly DocIdSetIterator lead;
-        public AnonymousDocIdSetIterator(BlockMaxConjunctionScorer pclass, DocIdSetIterator lead)
+        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator lead, BlockMaxConjunctionScorer pclass, DocIdSetIterator lead) : base(lead)
         {
+            this.lead = lead;
             this.pclass = pclass;
             this.lead = lead;
         }
@@ -249,7 +244,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     public override float Score()
     {
         double score = 0;
-        foreach (Scorer scorer in scorers)
+        foreach (Scorable scorer in scorables)
         {
             score += scorer.Score();
         }

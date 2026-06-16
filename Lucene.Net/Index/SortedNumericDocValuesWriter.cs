@@ -1,5 +1,6 @@
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Codecs;
+using Lucene.Document.Column;
 using static Lucene.Index.NumericDocValuesWriter;
 using Lucene.Search;
 using Lucene.Util;
@@ -66,11 +67,50 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         UpdateBytesUsed();
     }
 
+    internal virtual void AddDenseValues(int firstDocID, LongValuesCursor cursor)
+    {
+        int numValues = cursor.Count();
+        if (numValues == 0)
+        {
+            return;
+        }
+
+        if (!(firstDocID > currentDoc))
+            Debug.Fail("firstDocID>currentDoc");
+        FinishCurrentDoc();
+        // Write values directly to pending — each value is one doc, single-valued.
+        // No currentValues[] buffering, no sorting needed.
+        pending.Add(cursor);
+        // If pendingCounts is active (some earlier doc was multi-valued),
+        // record count=1 for each dense doc.
+        if (pendingCounts != null)
+        {
+            for (int i = 0; i < numValues; i++)
+            {
+                pendingCounts.Add(1);
+            }
+        }
+
+        int endDocID = firstDocID + numValues;
+        // Bulk-add consecutive doc-ids
+        docsWithField.AddRange(firstDocID, endDocID);
+        // Set currentDoc to last written doc so ordering is maintained.
+        // currentUpto stays 0 — nothing buffered.
+        currentDoc = endDocID - 1;
+        UpdateBytesUsed();
+    }
+
     // finalize currentDoc: this sorts the values in the current doc
     private void FinishCurrentDoc()
     {
         if (currentDoc == -1)
         {
+            return;
+        }
+
+        if (currentUpto == 0)
+        {
+            // doc already committed directly (e.g., via addDenseValues)
             return;
         }
 
@@ -143,7 +183,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         internal LongValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedNumericDocValues oldValues, float acceptableOverheadRatio)
         {
             offsets = new long[maxDoc];
-            PackedLongValues.Builder valuesBuiler = PackedLongValues.PackedBuilder(acceptableOverheadRatio);
+            PackedLongValues.Builder valuesBuilder = PackedLongValues.PackedBuilder(acceptableOverheadRatio);
             int docID;
             // 0 means the doc has no values
             long offsetIndex = 1;
@@ -151,16 +191,16 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
             {
                 int newDocID = sortMap.OldToNew(docID);
                 int numValues = oldValues.DocValueCount();
-                valuesBuiler.Add(numValues);
+                valuesBuilder.Add(numValues);
                 offsets[newDocID] = offsetIndex++;
                 for (int i = 0; i < numValues; i++)
                 {
-                    valuesBuiler.Add(oldValues.NextValue());
+                    valuesBuilder.Add(oldValues.NextValue());
                     offsetIndex++;
                 }
             }
 
-            values = valuesBuiler.Build();
+            values = valuesBuilder.Build();
         }
     }
 
@@ -301,6 +341,16 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         public override long Cost()
         {
             return docsWithField.Cost();
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            docsWithField.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return docsWithField.DocIDRunEnd();
         }
     }
 

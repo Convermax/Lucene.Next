@@ -106,7 +106,7 @@ public class TestAtomicUpdate : LuceneTestCase
         int indexIterations = TEST_NIGHTLY ? 10 : 1;
         int searchIterations = TEST_NIGHTLY ? 10 : 1;
         Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7);
-        ((TieredMergePolicy)(conf.GetMergePolicy())).SetMaxMergeAtOnce(3);
+        ((TieredMergePolicy)(conf.GetMergePolicy())).SetSegmentsPerTier(3);
         Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(directory, conf, Random());
         // Establish a base index of 100 docs:
         for (int i = 0; i < 100; i++)

@@ -510,7 +510,7 @@ public class TestQPHelper : LuceneTestCase
         AssertTrue(GetQuery("term*germ", null) is WildcardQuery);
         /*
          * Tests to see that wild card terms are (or are not) properly lower-cased
-         * with propery parser configuration
+         * with parser configuration
          */
         // First prefix queries:
         // by default, convert to lowercase:
@@ -747,7 +747,7 @@ public class TestQPHelper : LuceneTestCase
         AssertQueryEquals("(item:\\\\ item:ABCD\\\\)", a, "item:\\ item:ABCD\\");
         // unmatched closing
         AssertQueryNodeException("(item:\\\\ item:ABCD\\\\))");
-        // paranthesis
+        // parenthesis
         AssertQueryEquals("\\*", a, "*");
         // escaped backslash
         AssertQueryEquals("\\\\", a, "\\");
@@ -952,7 +952,7 @@ public class TestQPHelper : LuceneTestCase
         AssertEquals(two.Build(), qp.Parse("field:/foo/ field:/bar/", df));
         AssertEquals(two.Build(), qp.Parse("/foo/ /bar/", df));
         qp.SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.ALL, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.ALL, 0, ((_) => null), MultiTermQuery.SCORING_BOOLEAN_REWRITE);
         AssertEquals(new BoostQuery(q, 0.5F), qp.Parse("/[A-Z][123]/^0.5", df));
         AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((RegexpQuery)((((BoostQuery)(qp.Parse("/[A-Z][123]/^0.5", df))).GetQuery()))).GetRewriteMethod());
     }
@@ -979,7 +979,7 @@ public class TestQPHelper : LuceneTestCase
         StandardQueryParser qp = new StandardQueryParser();
         qp.SetAnalyzer(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET));
         qp.SetEnablePositionIncrements(true);
-        string qtxt = "\"the words in poisitions pos02578 are stopped in this phrasequery\"";
+        string qtxt = "\"the words in positions pos02578 are stopped in this phrasequery\"";
         // 0 2 5 7 8
         int[] expectedPositions = new[]
         {
@@ -1005,8 +1005,8 @@ public class TestQPHelper : LuceneTestCase
     {
         StandardQueryParser qp = new StandardQueryParser();
         qp.SetAnalyzer(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
-        AssertEquals(new MatchAllDocsQuery(), qp.Parse("*:*", "field"));
-        AssertEquals(new MatchAllDocsQuery(), qp.Parse("(*:*)", "field"));
+        AssertEquals(MatchAllDocsQuery.INSTANCE, qp.Parse("*:*", "field"));
+        AssertEquals(MatchAllDocsQuery.INSTANCE, qp.Parse("(*:*)", "field"));
         BooleanQuery bq = (BooleanQuery)(qp.Parse("+*:* -*:*", "field"));
         foreach (BooleanClause c in bq)
         {

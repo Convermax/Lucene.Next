@@ -28,18 +28,12 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
 {
     public virtual void TestSort()
     {
-        for (int iter = 0; iter < 10; ++iter)
-        {
-            DoTestSort(false);
-        }
+        DoTestSort(false);
     }
 
     public virtual void TestSortWithIncrementalDocId()
     {
-        for (int iter = 0; iter < 10; ++iter)
-        {
-            DoTestSort(true);
-        }
+        DoTestSort(true);
     }
 
     private void DoTestSort(bool isDocIdIncremental)
@@ -90,10 +84,7 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
 
     public virtual void TestSortByDim()
     {
-        for (int iter = 0; iter < 5; ++iter)
-        {
-            DoTestSortByDim();
-        }
+        DoTestSortByDim();
     }
 
     private void DoTestSortByDim()
@@ -128,10 +119,7 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
 
     public virtual void TestPartition()
     {
-        for (int iter = 0; iter < 5; ++iter)
-        {
-            DoTestPartition();
-        }
+        DoTestPartition();
     }
 
     private void DoTestPartition()

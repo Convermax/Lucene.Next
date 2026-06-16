@@ -72,7 +72,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
-    // We share collection stats for these fields on each node
+    // We share field stats for these fields on each node
     // reopen:
     private readonly string[] fieldsToShare = new string[]
     {
@@ -83,7 +83,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     // other nodes.  This is just a mock (since it goes and
     // directly updates all other nodes, in RAM)... in a real
     // env this would hit the wire, sending version &
-    // collection stats to all other nodes:
+    // field stats to all other nodes:
     internal virtual void BroadcastNodeReopen(int nodeID, long version, IndexSearcher newSearcher)
     {
         if (VERBOSE)
@@ -91,20 +91,20 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             System.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
         }
 
-        // Broadcast new collection stats for this node to all
+        // Broadcast new field stats for this node to all
         // other nodes:
         foreach (string field in fieldsToShare)
         {
-            CollectionStatistics stats = newSearcher.CollectionStatistics(field);
+            FieldStats stats = newSearcher.FieldStats(field);
             if (stats != null)
             {
                 foreach (NodeState node in nodes)
                 {
-                    // Don't put my own collection stats into the cache;
+                    // Don't put my own field stats into the cache;
                     // we pull locally:
                     if (node.myNodeID != nodeID)
                     {
-                        node.collectionStatsCache.Put(new FieldAndShardVersion(nodeID, version, field), stats);
+                        node.fieldStatsCache.Put(new FieldAndShardVersion(nodeID, version, field), stats);
                     }
                 }
             }
@@ -153,10 +153,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
     // Mock: in a real env, this would hit the wire and get
     // term stats from remote node
-    internal virtual Dictionary<Term, TermStatistics> GetNodeTermStats(HashSet<Term> terms, int nodeID, long version)
+    internal virtual Dictionary<Term, TermStats> GetNodeTermStats(HashSet<Term> terms, int nodeID, long version)
     {
         NodeState node = nodes[nodeID];
-        Dictionary<Term, TermStatistics> stats = new Dictionary();
+        Dictionary<Term, TermStats> stats = new Dictionary();
         IndexSearcher s = node.searchers.Acquire(version);
         if (s == null)
         {
@@ -170,7 +170,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 TermStates ts = TermStates.Build(s, term, true);
                 if (ts.DocFreq() > 0)
                 {
-                    stats.Put(term, s.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq()));
+                    stats.Put(term, s.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
                 }
             }
         }
@@ -193,8 +193,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         public readonly SearcherManager mgr;
         public readonly int myNodeID;
         public readonly long[] currentNodeVersions;
-        private readonly Dictionary<FieldAndShardVersion, CollectionStatistics> collectionStatsCache = new ConcurrentDictionary();
-        private readonly Dictionary<TermAndShardVersion, TermStatistics> termStatsCache = new ConcurrentDictionary();
+        private readonly Dictionary<FieldAndShardVersion, FieldStats> fieldStatsCache = new ConcurrentDictionary();
+        private readonly Dictionary<TermAndShardVersion, TermStats> termStatsCache = new ConcurrentDictionary();
         /// <summary>
         /// Matches docs in the local shard but scores based on aggregated stats ("mock distributed
         /// scoring") from all nodes.
@@ -239,7 +239,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
                     if (missing.Count != 0)
                     {
-                        foreach (KeyValuePair<Term, TermStatistics> ent in this.pclass.pclass.GetNodeTermStats(missing, nodeID, nodeVersions[nodeID]).EntrySet())
+                        foreach (KeyValuePair<Term, TermStats> ent in this.pclass.pclass.GetNodeTermStats(missing, nodeID, nodeVersions[nodeID]).EntrySet())
                         {
                             if (ent.GetValue() != null)
                             {
@@ -253,7 +253,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 return original;
             }
 
-            public override TermStatistics TermStatistics(Term term, int docFreq, long totalTermFreq)
+            public override TermStats TermStats(Term term, int docFreq, long totalTermFreq)
             {
                 if (!(term != null))
                     Debug.Fail("term!=null");
@@ -261,10 +261,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 long distributedTotalTermFreq = 0;
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
-                    TermStatistics subStats;
+                    TermStats subStats;
                     if (nodeID == myNodeID)
                     {
-                        subStats = base.TermStatistics(term, docFreq, totalTermFreq);
+                        subStats = base.TermStats(term, docFreq, totalTermFreq);
                     }
                     else
                     {
@@ -285,10 +285,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
                 if (!(distributedDocFreq > 0))
                     Debug.Fail("distributedDocFreq>0");
-                return new TermStatistics(term.Bytes(), distributedDocFreq, distributedTotalTermFreq);
+                return new TermStats(term.Bytes(), distributedDocFreq, distributedTotalTermFreq);
             }
 
-            public override CollectionStatistics CollectionStatistics(string field)
+            public override FieldStats FieldStats(string field)
             {
                 // TODO: we could compute this on init and cache,
                 // since we are re-inited whenever any nodes have a
@@ -300,14 +300,14 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
                     FieldAndShardVersion key = new FieldAndShardVersion(nodeID, nodeVersions[nodeID], field);
-                    CollectionStatistics nodeStats;
+                    FieldStats nodeStats;
                     if (nodeID == myNodeID)
                     {
-                        nodeStats = base.CollectionStatistics(field);
+                        nodeStats = base.FieldStats(field);
                     }
                     else
                     {
-                        nodeStats = this.pclass.collectionStatsCache[key];
+                        nodeStats = this.pclass.fieldStatsCache[key];
                     }
 
                     if (nodeStats == null)
@@ -334,7 +334,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 }
                 else
                 {
-                    return new CollectionStatistics(field, maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
+                    return new FieldStats(field, maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
                 }
             }
 
@@ -346,7 +346,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     if (nodeID == myNodeID)
                     {
                         // My node; run using local shard searcher we
-                        // already aquired:
+                        // already acquired:
                         shardHits[nodeID] = LocalSearch(query, numHits);
                     }
                     else
@@ -422,7 +422,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     if (nodeID == myNodeID)
                     {
                         // My node; run using local shard searcher we
-                        // already aquired:
+                        // already acquired:
                         shardHits[nodeID] = LocalSearchAfter(shardAfter, query, numHits);
                     }
                     else
@@ -455,7 +455,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     if (nodeID == myNodeID)
                     {
                         // My node; run using local shard searcher we
-                        // already aquired:
+                        // already acquired:
                         shardHits[nodeID] = LocalSearch(query, numHits, sort);
                     }
                     else
@@ -610,7 +610,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 using (LineFileDocs docs = new LineFileDocs(Random()))
                 {
                     int numDocs = 0;
-                    while (System.NanoTime() < this.pclass.endTimeNanos)
+                    while (DummySystem.NanoTime() < this.pclass.endTimeNanos)
                     {
                         int what = Random().NextInt(3);
                         NodeState node = this.pclass.nodes[Random().NextInt(this.pclass.nodes.length)];
@@ -658,7 +658,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     private ThreadWrapper changeIndicesThread;
     protected virtual void Start(int numNodes, double runTimeSec, int maxSearcherAgeSeconds)
     {
-        endTimeNanos = System.NanoTime() + (long)((runTimeSec * 1000000000));
+        endTimeNanos = DummySystem.NanoTime() + (long)((runTimeSec * 1000000000));
         this.maxSearcherAgeSeconds = maxSearcherAgeSeconds;
         nodes = new NodeState[numNodes];
         for (int nodeID = 0; nodeID < numNodes; nodeID++)

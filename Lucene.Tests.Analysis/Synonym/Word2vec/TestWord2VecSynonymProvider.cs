@@ -60,11 +60,13 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
             "c",
             "b"
         };
-        IList<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
+        Collection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
         AssertEquals(4, actualSynonymsResults.Count);
-        for (int i = 0; i < expectedSynonyms.Length; i++)
+        int i = 0;
+        foreach (TermAndBoost actualSynonymsResult in actualSynonymsResults)
         {
-            AssertEquals(new BytesRef(expectedSynonyms[i]), actualSynonymsResults[i].Term());
+            AssertEquals(new BytesRef(expectedSynonyms[i]), actualSynonymsResult.Term());
+            i++;
         }
     }
 
@@ -77,11 +79,12 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         model.AddTermAndVector(new TermAndVector(new BytesRef("c"), new float[] { 99, 101 }));
         Word2VecSynonymProvider unit = new Word2VecSynonymProvider(model);
         BytesRef inputTerm = new BytesRef("a");
-        IList<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
+        Collection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
         BytesRef expectedFirstSynonymTerm = new BytesRef("b");
         double expectedFirstSynonymBoost = 1.0;
-        AssertEquals(expectedFirstSynonymTerm, actualSynonymsResults[0].Term());
-        AssertEquals(expectedFirstSynonymBoost, actualSynonymsResults[0].Boost(), 0.001F);
+        TermAndBoost first = actualSynonymsResults.GetEnumerator().Next();
+        AssertEquals(expectedFirstSynonymTerm, first.Term());
+        AssertEquals(expectedFirstSynonymBoost, first.Boost(), 0.001F);
     }
 
     [Test]
@@ -94,11 +97,10 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         model.AddTermAndVector(new TermAndVector(new BytesRef("d"), new float[] { 6, -6 }));
         Word2VecSynonymProvider unit = new Word2VecSynonymProvider(model);
         BytesRef inputTerm = NewBytesRef("a");
-        IList<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
+        Collection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
         AssertEquals(0, actualSynonymsResults.Count);
     }
 
-    [Test]
     public virtual void TestModel_shouldReturnNormalizedVectors()
     {
         Word2VecModel model = new Word2VecModel(4, 2);

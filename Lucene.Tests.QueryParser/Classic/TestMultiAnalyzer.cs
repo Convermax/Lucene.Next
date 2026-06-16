@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Classic;
 public class TestMultiAnalyzer : BaseTokenStreamTestCase
 {
-    private static int multiToken = 0;
+    private int multiToken = 0;
     public virtual void TestMultiAnalyzer()
     {
         QueryParser qp = new QueryParser("", new MultiAnalyzer());
@@ -71,11 +71,11 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
         DumbQueryParser qp = new DumbQueryParser("", new MultiAnalyzer());
         // modified default slop
         qp.SetPhraseSlop(99);
-        // direct call to (super's) getFieldQuery to demonstrate differnce
+        // direct call to (super's) getFieldQuery to demonstrate difference
         // between phrase and multiphrase with modified default slop
         AssertEquals("\"foo bar\"~99", qp.GetSuperFieldQuery("", "foo bar", true).ToString());
         AssertEquals("\"(multi multi2) bar\"~99", qp.GetSuperFieldQuery("", "multi bar", true).ToString());
-        // ask sublcass to parse phrase with modified default slop
+        // ask subclass to parse phrase with modified default slop
         AssertEquals("\"(multi multi2) foo\"~99 bar", qp.Parse("\"multi foo\" bar").ToString());
     }
 
@@ -118,13 +118,13 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
 
         public override bool IncrementToken()
         {
-            if (multiToken > 0)
+            if (this.pclass.multiToken > 0)
             {
-                termAtt.SetEmpty().Append("multi" + (multiToken + 1));
+                termAtt.SetEmpty().Append("multi" + (this.pclass.multiToken + 1));
                 offsetAtt.SetOffset(prevStartOffset, prevEndOffset);
                 typeAtt.SetType(prevType);
                 posIncrAtt.SetPositionIncrement(0);
-                multiToken--;
+                this.pclass.multiToken--;
                 return true;
             }
             else
@@ -141,12 +141,12 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
                 string text = termAtt.ToString();
                 if (text.Equals("triplemulti"))
                 {
-                    multiToken = 2;
+                    this.pclass.multiToken = 2;
                     return true;
                 }
                 else if (text.Equals("multi"))
                 {
-                    multiToken = 1;
+                    this.pclass.multiToken = 1;
                     return true;
                 }
                 else

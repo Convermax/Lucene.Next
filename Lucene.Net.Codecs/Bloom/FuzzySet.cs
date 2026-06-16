@@ -35,9 +35,8 @@ public class FuzzySet : Accountable
         NO
     }
 
-    private HashFunction hashFunction;
-    private FixedBitSet filter;
-    private int bloomSize;
+    private readonly FixedBitSet filter;
+    private readonly int bloomSize;
     private readonly int hashCount;
     // The sizes of BitSet used are all numbers that, when expressed in binary form,
     // are all ones. This is to enable fast downsizing from one bitset to another
@@ -60,54 +59,23 @@ public class FuzzySet : Accountable
     /// Rounds down required maxNumberOfBits to the nearest number that is made up of all ones as a
     /// binary number. Use this method where controlling memory use is paramount.
     /// </summary>
-    public static int GetNearestSetSize(int maxNumberOfBits)
+    private static int GetNearestSetSize(int maxNumberOfBits)
     {
         int result = usableBitSetSizes[0];
-        for (int i = 0; i < usableBitSetSizes.Length; i++)
+        foreach (int usableBitSetSize in usableBitSetSizes)
         {
-            if (usableBitSetSizes[i] <= maxNumberOfBits)
+            if (usableBitSetSize <= maxNumberOfBits)
             {
-                result = usableBitSetSizes[i];
+                result = usableBitSetSize;
             }
         }
 
         return result;
     }
 
-    /// <summary>
-    /// Use this method to choose a set size where accuracy (low content saturation) is more important
-    /// than deciding how much memory to throw at the problem.
-    /// </summary>
-    /// <param name = "desiredSaturation">A number between 0 and 1 expressing the % of bits set once all values
-    ///     have been recorded</param>
-    /// <returns>The size of the set nearest to the required size</returns>
-    public static int GetNearestSetSize(int maxNumberOfValuesExpected, float desiredSaturation)
-    {
-        // Iterate around the various scales of bitset from smallest to largest looking for the first
-        // that
-        // satisfies value volumes at the chosen saturation level
-        for (int i = 0; i < usableBitSetSizes.Length; i++)
-        {
-            int numSetBitsAtDesiredSaturation = (int)((usableBitSetSizes[i] * desiredSaturation));
-            int estimatedNumUniqueValues = GetEstimatedNumberUniqueValuesAllowingForCollisions(usableBitSetSizes[i], numSetBitsAtDesiredSaturation);
-            if (estimatedNumUniqueValues > maxNumberOfValuesExpected)
-            {
-                return usableBitSetSizes[i];
-            }
-        }
-
-        return -1;
-    }
-
     public static FuzzySet CreateSetBasedOnMaxMemory(int maxNumBytes)
     {
-        int setSize = GetNearestSetSize(maxNumBytes);
-        return new FuzzySet(new FixedBitSet(setSize + 1), setSize, 1);
-    }
-
-    public static FuzzySet CreateSetBasedOnQuality(int maxNumUniqueValues, float desiredMaxSaturation, int version)
-    {
-        int setSize = GetNearestSetSize(maxNumUniqueValues, desiredMaxSaturation);
+        int setSize = GetNearestSetSize(maxNumBytes * (sizeof(byte) * 8));
         return new FuzzySet(new FixedBitSet(setSize + 1), setSize, 1);
     }
 
@@ -123,7 +91,6 @@ public class FuzzySet : Accountable
     {
         this.filter = filter;
         this.bloomSize = bloomSize;
-        this.hashFunction = MurmurHash64.INSTANCE;
         this.hashCount = hashCount;
     }
 
@@ -135,13 +102,14 @@ public class FuzzySet : Accountable
     /// <returns>NO or MAYBE</returns>
     public virtual ContainsResult Contains(BytesRef value)
     {
-        long hash = hashFunction.Hash(value);
-        int msb = (int)((hash >>> (sizeof(int) * 8)));
-        int lsb = (int)(hash);
+        long[] hash = StringHelper.Murmurhash3_x64_128(value);
+        long msb = hash[0];
+        long lsb = hash[1];
         for (int i = 0; i < hashCount; i++)
         {
-            int bloomPos = (lsb + i * msb);
-            if (!MayContainValue(bloomPos))
+            // Bloom sizes are always base 2 and so can be ANDed for a fast modulo
+            int bloomPos = ((int)((lsb + i * msb))) & bloomSize;
+            if (filter[bloomPos] == false)
             {
                 return ContainsResult.NO;
             }
@@ -186,20 +154,9 @@ public class FuzzySet : Accountable
         int bloomSize = @in.ReadInt();
         int numLongs = @in.ReadInt();
         long[] longs = new long[numLongs];
-        for (int i = 0; i < numLongs; i++)
-        {
-            longs[i] = @in.ReadLong();
-        }
-
+        @in.ReadLongs(longs, 0, numLongs);
         FixedBitSet bits = new FixedBitSet(longs, bloomSize + 1);
         return new FuzzySet(bits, bloomSize, hashCount);
-    }
-
-    private bool MayContainValue(int aHash)
-    {
-        // Bloom sizes are always base 2 and so can be ANDed for a fast modulo
-        int pos = aHash & bloomSize;
-        return filter[pos];
     }
 
     /// <summary>
@@ -209,16 +166,15 @@ public class FuzzySet : Accountable
     /// is modulo n'd where n is the chosen size of the internal bitset.
     /// </summary>
     /// <param name = "value">the key value to be hashed</param>
-    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
     public virtual void AddValue(BytesRef value)
     {
-        long hash = hashFunction.Hash(value);
-        int msb = (int)((hash >>> (sizeof(int) * 8)));
-        int lsb = (int)(hash);
+        long[] hash = StringHelper.Murmurhash3_x64_128(value);
+        long msb = hash[0];
+        long lsb = hash[1];
         for (int i = 0; i < hashCount; i++)
         {
             // Bitmasking using bloomSize is effectively a modulo operation.
-            int bloomPos = (lsb + i * msb) & bloomSize;
+            int bloomPos = ((int)((lsb + i * msb))) & bloomSize;
             filter.Set(bloomPos);
         }
     }
@@ -277,18 +233,12 @@ public class FuzzySet : Accountable
 
     public virtual int GetEstimatedUniqueValues()
     {
-        return GetEstimatedNumberUniqueValuesAllowingForCollisions(bloomSize, filter.Cardinality());
-    }
-
-    // Given a set size and a the number of set bits, produces an estimate of the number of unique
-    // values recorded
-    public static int GetEstimatedNumberUniqueValuesAllowingForCollisions(int setSize, int numRecordedBits)
-    {
-        double setSizeAsDouble = setSize;
-        double numRecordedBitsAsDouble = numRecordedBits;
+        double setSizeAsDouble = bloomSize;
+        double numRecordedBitsAsDouble = filter.Cardinality();
+        double hashCountAsDouble = hashCount;
         double saturation = numRecordedBitsAsDouble / setSizeAsDouble;
         double logInverseSaturation = Math.Log(1 - saturation) * -1;
-        return (int)((setSizeAsDouble * logInverseSaturation));
+        return (int)((setSizeAsDouble * logInverseSaturation / hashCountAsDouble));
     }
 
     public virtual float GetTargetMaxSaturation()
@@ -309,6 +259,6 @@ public class FuzzySet : Accountable
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(hash=" + hashFunction + ", k=" + hashCount + ", bits=" + filter.Cardinality() + "/" + filter.Length() + ")";
+        return GetType().GetSimpleName() + "(k=" + hashCount + ", bits=" + filter.Cardinality() + "/" + filter.Length() + ")";
     }
 }

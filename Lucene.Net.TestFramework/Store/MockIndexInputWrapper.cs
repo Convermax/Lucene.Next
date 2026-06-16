@@ -142,6 +142,20 @@ public class MockIndexInputWrapper : FilterIndexInput
         return clone;
     }
 
+    public override IndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
+    {
+        EnsureOpen();
+        if (dir.verboseClone)
+        {
+            new Exception("slice: " + this).PrintStackTrace(System.@out);
+        }
+
+        dir.inputCloneCount.IncrementAndGet();
+        IndexInput slice = @in.Slice(sliceDescription, offset, length);
+        MockIndexInputWrapper clone = new MockIndexInputWrapper(dir, sliceDescription, slice, parent != null ? parent : this, confined);
+        return clone;
+    }
+
     public override long GetFilePointer()
     {
         EnsureOpen();
@@ -156,11 +170,25 @@ public class MockIndexInputWrapper : FilterIndexInput
         @in.Seek(pos);
     }
 
-    public override void Prefetch(long offset, long length)
+    public override bool Prefetch(long offset, long length)
     {
         EnsureOpen();
         EnsureAccessible();
-        @in.Prefetch(offset, length);
+        return @in.Prefetch(offset, length);
+    }
+
+    public override Optional<bool> IsLoaded()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.IsLoaded();
+    }
+
+    public override void UpdateIOContext(Lucene.Store.IOContext context)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        @in.UpdateIOContext(context);
     }
 
     public override long Length()

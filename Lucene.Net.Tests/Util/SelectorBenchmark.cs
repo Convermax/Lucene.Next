@@ -28,7 +28,7 @@ public class SelectorBenchmark
     private static readonly int LOOPS = 800;
     private enum SelectorFactory
     {
-        // INTRO_SELECTOR("IntroSelector", (arr, s) -> {
+        // INTRO_SELECTOR("IntroSelector", (arr, _) -> {
         //     return new IntroSelector() {
         // 
         //         Entry pivot;
@@ -69,7 +69,7 @@ public class SelectorBenchmark
     {
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
-        Random random = new Random(System.NanoTime());
+        Random random = new Random(DummySystem.NanoTime());
         long seed = random.NextLong();
         System.@out.Println("SEED: " + seed);
         System.@out.Println("WARMUP");
@@ -100,7 +100,7 @@ public class SelectorBenchmark
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = original.Clone();
             Selector selector = selectorFactory.builder.Build(clone, strategy);
-            long startTimeNs = System.NanoTime();
+            long startTimeNs = DummySystem.NanoTime();
             int k = random.NextInt(clone.Length);
             int kIncrement = random.NextInt(clone.Length / 14) * 2 + 1;
             for (int j = 0; j < LOOPS; j++)
@@ -114,7 +114,7 @@ public class SelectorBenchmark
                 }
             }
 
-            System.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - startTimeNs));
+            System.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));
         }
     }
 

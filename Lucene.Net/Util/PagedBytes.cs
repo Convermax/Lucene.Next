@@ -252,9 +252,7 @@ public sealed class PagedBytes : Accountable
 
         if (trim && upto < blockSize)
         {
-            byte[] newBlock = new byte[upto];
-            Array.Copy(currentBlock, 0, newBlock, 0, upto);
-            currentBlock = newBlock;
+            currentBlock = ArrayUtil.CopyOfSubArray(currentBlock, 0, upto);
         }
 
         if (currentBlock == null)

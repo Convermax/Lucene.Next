@@ -601,7 +601,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Lucene.Store.Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
         // Enroll warmer
         AtomicInt32 warmCount = new AtomicInt32();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMaxFullFlushMergeWaitMillis(0).SetMergedSegmentWarmer(((leafReader) => warmCount.IncrementAndGet())).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMaxFullFlushMergeWaitMillis(0).SetMergedSegmentWarmer(((_) => warmCount.IncrementAndGet())).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy()));
         // create the index
         CreateIndexNoClose(false, "test", writer);
         // get a reader to put writer into near real-time mode
@@ -1074,7 +1074,6 @@ public class TestIndexWriterReader : LuceneTestCase
         d.Dispose();
     }
 
-    [Test]
     public virtual void TestNRTOpenExceptions()
     {
         // LUCENE-5262: test that several failed attempts to obtain an NRT reader
@@ -1194,7 +1193,7 @@ public class TestIndexWriterReader : LuceneTestCase
                     return LongPoint.DecodeDimension(sortValue, 0);
                 }
             }
-            catch (System.IO.IOException e)
+            catch (System.IO.IOException _)
             {
             }
 

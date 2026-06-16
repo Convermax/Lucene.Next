@@ -46,7 +46,7 @@ public class ShapeTestUtil
                 {
                     return CreateRegularPolygon(NextFloat(random), NextFloat(random), radius, gons);
                 }
-                catch (ArgumentException iae)
+                catch (ArgumentException _)
                 {
                 }
             }
@@ -255,7 +255,7 @@ public class ShapeTestUtil
     /// </summary>
     private static Random Random()
     {
-        return RandomizedContext.Current().GetRandom();
+        return LuceneTestCase.NonAssertingRandom(LuceneTestCase.Random());
     }
 
     /// <summary>
@@ -313,20 +313,20 @@ public class ShapeTestUtil
         bool c = false;
         int i, j;
         int nvert = polyYs.Length;
-        double[] verty = polyYs;
-        double[] vertx = polyXs;
+        double[] vertY = polyYs;
+        double[] vertX = polyXs;
         double testy = y;
         double testx = x;
         for (i = 0, j = 1; j < nvert; ++i, ++j)
         {
-            if (testy == verty[j] && testy == verty[i] || ((testy <= verty[j] && testy >= verty[i]) != (testy >= verty[j] && testy <= verty[i])))
+            if (testy == vertY[j] && testy == vertY[i] || ((testy <= vertY[j] && testy >= vertY[i]) != (testy >= vertY[j] && testy <= vertY[i])))
             {
-                if ((testx == vertx[j] && testx == vertx[i]) || ((testx <= vertx[j] && testx >= vertx[i]) != (testx >= vertx[j] && testx <= vertx[i]) && GeoUtils.Orient(vertx[i], verty[i], vertx[j], verty[j], testx, testy) == 0))
+                if ((testx == vertX[j] && testx == vertX[i]) || ((testx <= vertX[j] && testx >= vertX[i]) != (testx >= vertX[j] && testx <= vertX[i]) && GeoUtils.Orient(vertX[i], vertY[i], vertX[j], vertY[j], testx, testy) == 0))
                 {
                     // return true if point is on boundary
                     return true;
                 }
-                else if (((verty[i] > testy) != (verty[j] > testy)) && (testx < (vertx[j] - vertx[i]) * (testy - verty[i]) / (verty[j] - verty[i]) + vertx[i]))
+                else if (((vertY[i] > testy) != (vertY[j] > testy)) && (testx < (vertX[j] - vertX[i]) * (testy - vertY[i]) / (vertY[j] - vertY[i]) + vertX[i]))
                 {
                     c = !c;
                 }

@@ -2,6 +2,7 @@ using static Lucene.Codecs.Lucene90.Compressing.FieldsIndexWriter;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Store;
+using Lucene.Util;
 using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
@@ -47,20 +48,16 @@ internal sealed class FieldsIndexReader : FieldsIndex
         startPointersMeta = DirectMonotonicReader.LoadMeta(metaIn, numChunks, blockShift);
         startPointersEndPointer = metaIn.ReadLong();
         maxPointer = metaIn.ReadLong();
-        indexInput = dir.OpenInput(IndexFileNames.SegmentFileName(name, suffix, extension), context.WithReadAdvice(ReadAdvice.RANDOM_PRELOAD));
-        bool success = false;
+        indexInput = dir.OpenInput(IndexFileNames.SegmentFileName(name, suffix, extension), context.WithHints(FileTypeHint.INDEX));
         try
         {
             CodecUtil.CheckIndexHeader(indexInput, codecName + "Idx", VERSION_START, VERSION_CURRENT, id, suffix);
             CodecUtil.RetrieveChecksum(indexInput);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                indexInput.Dispose();
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, indexInput);
+            throw t;
         }
 
         RandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);

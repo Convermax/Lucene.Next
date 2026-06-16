@@ -34,9 +34,9 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
 
     public virtual long RamBytesUsed()
     {
-        if (query is Accountable)
+        if (query is Accountable accountable)
         {
-            return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + ((Accountable)(query)).RamBytesUsed();
+            return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + accountable.RamBytesUsed();
         }
 
         return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.QUERY_DEFAULT_RAM_BYTES_USED;
@@ -135,7 +135,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         /// invoked, {@code termsEnum} will be positioned on the next "uncollected" term. The terms that
         /// were already collected will be in {@code collectedTerms}.
         /// </summary>
-        protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms);
+        protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost);
         private WeightOrDocIdSetIterator RewriteAsBooleanQuery(LeafReaderContext context, IList<TermAndState> collectedTerms)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
@@ -215,46 +215,82 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
             if (!(termsEnum != null))
                 Debug.Fail("termsEnum!=null");
-            IList<TermAndState> collectedTerms = new List();
-            bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
             long cost;
-            if (collectResult)
+            IOLongFunction<WeightOrDocIdSetIterator> weightOrIteratorSupplier;
+            // Only collect terms while building the ScorerSupplier when the query exposes a known,
+            // bounded term count (e.g. TermInSetQuery, getTermsCount() >= 0). There, collecting is
+            // cheap and lets us return a null supplier up-front so a parent BooleanQuery can
+            // short-circuit.
+            //
+            // For queries with an unknown term count (e.g. automaton queries: wildcard / regexp /
+            // prefix / range), collecting eagerly can scan the whole term dictionary during
+            // ScorerSupplier construction -- a leading wildcard such as "*foo*" cannot seek and must
+            // visit every term. That is supposed to be the cheap "planning" phase, and doing it there
+            // defeats a parent conjunction's ability to short-circuit (a sibling clause matching no
+            // documents can no longer skip this clause before the scan runs). So for an unknown term
+            // count we estimate the cost and defer term collection to ScorerSupplier#get().
+            if (q.GetTermsCount() >= 0)
             {
-                // Return a null supplier if no query terms were in the segment:
-                if (collectedTerms.IsEmpty())
+                IList<TermAndState> collectedTerms = new List();
+                bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
+                if (collectResult)
                 {
-                    return null;
+                    // Return a null supplier if no query terms were in the segment:
+                    if (collectedTerms.IsEmpty())
+                    {
+                        return null;
+                    }
+
+                    // TODO: Instead of replicating the cost logic of a BooleanQuery we could consider
+                    // rewriting to a BQ eagerly at this point and delegating to its cost method (instead of
+                    // lazily rewriting on #get). Not sure what the performance hit would be of doing this
+                    // though.
+                    long sumTermCost = 0;
+                    foreach (TermAndState collectedTerm in collectedTerms)
+                    {
+                        sumTermCost += collectedTerm.docFreq;
+                    }
+
+                    cost = sumTermCost;
+                }
+                else
+                {
+                    cost = EstimateCost(terms, q.GetTermsCount());
                 }
 
-                // TODO: Instead of replicating the cost logic of a BooleanQuery we could consider rewriting
-                // to a BQ eagerly at this point and delegating to its cost method (instead of lazily
-                // rewriting on #get). Not sure what the performance hit would be of doing this though.
-                long sumTermCost = 0;
-                foreach (TermAndState collectedTerm in collectedTerms)
+                weightOrIteratorSupplier = ((leadCost) =>
                 {
-                    sumTermCost += collectedTerm.docFreq;
-                }
-
-                cost = sumTermCost;
+                    if (collectResult)
+                    {
+                        return RewriteAsBooleanQuery(context, collectedTerms);
+                    }
+                    else
+                    {
+                        // Too many terms to rewrite as a simple bq.
+                        // Invoke rewriteInner logic to handle rewriting:
+                        return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms, leadCost);
+                    }
+                });
             }
             else
             {
                 cost = EstimateCost(terms, q.GetTermsCount());
+                weightOrIteratorSupplier = ((leadCost) =>
+                {
+                    IList<TermAndState> collectedTerms = new List();
+                    if (CollectTerms(fieldDocCount, termsEnum, collectedTerms))
+                    {
+                        return RewriteAsBooleanQuery(context, collectedTerms);
+                    }
+                    else
+                    {
+                        // Too many terms to rewrite as a simple bq.
+                        // Invoke rewriteInner logic to handle rewriting:
+                        return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms, leadCost);
+                    }
+                });
             }
 
-            IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier = (() =>
-            {
-                if (collectResult)
-                {
-                    return RewriteAsBooleanQuery(context, collectedTerms);
-                }
-                else
-                {
-                    // Too many terms to rewrite as a simple bq.
-                    // Invoke rewriteInner logic to handle rewriting:
-                    return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms);
-                }
-            });
             return new AnonymousScorerSupplier(this, weightOrIteratorSupplier, context, cost);
         }
 
@@ -262,7 +298,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         {
             public override Scorer Get(long leadCost)
             {
-                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Get();
+                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Apply(leadCost);
                 Scorer scorer;
                 if (weightOrIterator == null)
                 {
@@ -286,7 +322,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
 
             public override BulkScorer BulkScorer()
             {
-                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Get();
+                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Apply(long.MaxValue);
                 BulkScorer bulkScorer;
                 if (weightOrIterator == null)
                 {
@@ -298,7 +334,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 }
                 else
                 {
-                    bulkScorer = new DefaultBulkScorer(new ConstantScoreScorer(this.pclass.pclass.Score(), this.pclass.scoreMode, weightOrIterator.iterator));
+                    bulkScorer = ConstantScoreScorerSupplier.FromIterator(weightOrIterator.iterator, this.pclass.pclass.Score(), this.pclass.scoreMode, context.Reader().MaxDoc()).BulkScorer();
                 }
 
                 // It's against the API contract to return a null scorer from a non-null ScoreSupplier.
@@ -314,16 +350,21 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             }
 
             private readonly RewritingWeight pclass;
-            private readonly IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier;
+            private readonly IOLongFunction<WeightOrDocIdSetIterator> weightOrIteratorSupplier;
             private readonly LeafReaderContext context;
             private readonly long cost;
-            public AnonymousScorerSupplier(RewritingWeight pclass, IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier, LeafReaderContext context, long cost)
+            public AnonymousScorerSupplier(RewritingWeight pclass, IOLongFunction<WeightOrDocIdSetIterator> weightOrIteratorSupplier, LeafReaderContext context, long cost)
             {
                 this.pclass = pclass;
                 this.weightOrIteratorSupplier = weightOrIteratorSupplier;
                 this.context = context;
                 this.cost = cost;
             }
+        }
+
+        private interface IOLongFunction<T>
+        {
+            T Apply(long arg);
         }
 
         private static long EstimateCost(Terms terms, long queryTermsCount)

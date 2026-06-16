@@ -44,10 +44,10 @@ public class TestSetOnce : LuceneTestCase
                 set.Set(Integer.ValueOf(GetName().Substring(2)));
                 success = true;
             }
-            catch (InterruptedException e)
+            catch (InterruptedException _)
             {
             }
-            catch (Exception e)
+            catch (Exception _)
             {
                 // TODO: change exception type
                 // expected.
@@ -56,31 +56,27 @@ public class TestSetOnce : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestEmptyCtor()
     {
         SetOnce<int> set = new SetOnce();
         AssertNull(set.Get());
     }
 
-    [Test(expected: typeof(AlreadySetException))]
     public virtual void TestSettingCtor()
     {
         SetOnce<int> set = new SetOnce(5);
         AssertEquals(5, set.Get().IntValue());
-        set.Set(7);
+        ExpectThrows(typeof(AlreadySetException), (() => set.Set(7)));
     }
 
-    [Test(expected: typeof(AlreadySetException))]
     public virtual void TestSetOnce()
     {
         SetOnce<int> set = new SetOnce();
         set.Set(5);
         AssertEquals(5, set.Get().IntValue());
-        set.Set(7);
+        ExpectThrows(typeof(AlreadySetException), (() => set.Set(7)));
     }
 
-    [Test]
     public virtual void TestTrySet()
     {
         SetOnce<int> set = new SetOnce();
@@ -90,7 +86,6 @@ public class TestSetOnce : LuceneTestCase
         AssertEquals(5, set.Get().IntValue());
     }
 
-    [Test]
     public virtual void TestSetMultiThreaded()
     {
         SetOnce<int> set = new SetOnce();

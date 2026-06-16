@@ -220,7 +220,7 @@ public class MergeState
         else
         {
             // do a merge sort of the incoming leaves:
-            long t0 = System.NanoTime();
+            long t0 = DummySystem.NanoTime();
             DocMap[] result = MultiSorter.Sort(indexSort, readers);
             if (result == null)
             {
@@ -232,7 +232,7 @@ public class MergeState
                 needsIndexSort = true;
             }
 
-            long t1 = System.NanoTime();
+            long t1 = DummySystem.NanoTime();
             if (infoStream.IsEnabled("SM"))
             {
                 infoStream.Message("SM", String.Format(Locale.ROOT, "%.2f msec to build merge sorted DocMaps", (t1 - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));

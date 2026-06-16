@@ -1,4 +1,3 @@
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -108,7 +107,7 @@ public class NLS
         Lucene.Document.Field[] fieldArray = clazz.GetDeclaredFields();
         // build a map of field names to Field objects
         int len = fieldArray.Length;
-        Dictionary<string, Lucene.Document.Field> fields = CollectionUtil.NewHashMap(len);
+        Dictionary<string, Lucene.Document.Field> fields = HashMap.NewHashMap(len);
         foreach (Lucene.Document.Field field in fieldArray)
         {
             fields.Put(field.GetName(), field);

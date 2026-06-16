@@ -53,14 +53,14 @@ public class IDFValueSource : DocFreqValueSource
     // tries extra hard to cast the sim to TFIDFSimilarity
     internal static TFIDFSimilarity AsTFIDF(Similarity sim, string field)
     {
-        while (sim is PerFieldSimilarityWrapper)
+        while (sim is PerFieldSimilarityWrapper pfsw)
         {
-            sim = ((PerFieldSimilarityWrapper)(sim))[field];
+            sim = pfsw[field];
         }
 
-        if (sim is TFIDFSimilarity)
+        if (sim is TFIDFSimilarity tfidfSimilarity)
         {
-            return (TFIDFSimilarity)(sim);
+            return tfidfSimilarity;
         }
         else
         {

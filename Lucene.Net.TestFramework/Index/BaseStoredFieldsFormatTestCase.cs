@@ -46,7 +46,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     public virtual void TestRandomStoredFields()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Random rand = Random();
+        Random rand = NonAssertingRandom(Random());
         RandomIndexWriter w = new RandomIndexWriter(rand, dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(rand, 5, 20)));
         // w.w.setNoCFSRatio(0.0);
         int docCount = AtLeast(200);
@@ -116,7 +116,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         if (docs.Count > 0)
         {
-            string[] idsList = docs.KeySet().ToArray(new string[0]);
+            string[] idsList = docs.KeySet().ToArray<String[]>();
             for (int x = 0; x < 2; x++)
             {
                 Lucene.Index.DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
@@ -709,7 +709,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             doc.Add(new StoredField("d", Random().NextDouble()));
             doc.Add(new StoredField("f", Random().NextFloat()));
             doc.Add(new StoredField("s", RandomPicks.RandomFrom(Random(), stringValues)));
-            doc.Add(new StoredField("b", new BytesRef(RandomPicks.RandomFrom(Random(), stringValues))));
+            BytesRef value = new BytesRef(RandomPicks.RandomFrom(Random(), stringValues));
+            doc.Add(new StoredField("b", value));
+            doc.Add(new StoredField("b2", new StoredFieldDataInput(new ByteArrayDataInput(value.bytes, value.offset, value.length))));
             docs[i] = doc;
             w.AddDocument(doc);
         }
@@ -740,6 +742,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             AssertEquals(expected.GetField("d").NumericValue(), doc.GetField("d").NumericValue());
             AssertEquals(expected.GetField("f").NumericValue(), doc.GetField("f").NumericValue());
             AssertEquals(expected.GetField("b").BinaryValue(), doc.GetField("b").BinaryValue());
+            // The value is the same for fields "b" and "b2". Read the expected value from "b" as "b2" was
+            // consumed during indexing
+            AssertEquals(expected.GetField("b").BinaryValue(), doc.GetField("b2").BinaryValue());
         }
 
         reader.Dispose();
@@ -1085,7 +1090,10 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     /// <summary>
     /// Test realistic data, which typically compresses better than random data.
+    /// 
+    /// <p>TODO: incredibly slow
     /// </summary>
+    [Nightly]
     public virtual void TestLineFileDocs()
     {
         // Use an FS dir and a non-randomized IWC to not slow down indexing

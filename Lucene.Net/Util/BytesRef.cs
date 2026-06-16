@@ -120,9 +120,9 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
             return false;
         }
 
-        if (other is BytesRef)
+        if (other is BytesRef br)
         {
-            return this.BytesEquals((BytesRef)(other));
+            return this.BytesEquals(br);
         }
 
         return false;

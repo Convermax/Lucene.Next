@@ -95,10 +95,12 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is OverlappingIntervalsSource == false)
-            return false;
-        OverlappingIntervalsSource o = (OverlappingIntervalsSource)(other);
-        return Objects.Equals(this.subSources, o.subSources);
+        if (other is OverlappingIntervalsSource o)
+        {
+            return Objects.Equals(this.subSources, o.subSources);
+        }
+
+        return false;
     }
 
     public override string ToString()

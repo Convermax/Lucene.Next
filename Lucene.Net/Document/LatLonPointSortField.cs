@@ -26,7 +26,7 @@ internal sealed class LatLonPointSortField : SortField
 {
     internal readonly double latitude;
     internal readonly double longitude;
-    internal LatLonPointSortField(string field, double latitude, double longitude) : base(field, SortField.Type.CUSTOM)
+    internal LatLonPointSortField(string field, double latitude, double longitude) : base(field, SortField.Type.CUSTOM, false, double.PositiveInfinity)
     {
         if (field == null)
         {
@@ -37,7 +37,6 @@ internal sealed class LatLonPointSortField : SortField
         GeoUtils.CheckLongitude(longitude);
         this.latitude = latitude;
         this.longitude = longitude;
-        SetMissingValue(Double.POSITIVE_INFINITY);
     }
 
     public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
@@ -48,16 +47,6 @@ internal sealed class LatLonPointSortField : SortField
     public override double GetMissingValue()
     {
         return (double)(base.GetMissingValue());
-    }
-
-    public override void SetMissingValue(object missingValue)
-    {
-        if (Double.ValueOf(Double.POSITIVE_INFINITY).Equals(missingValue) == false)
-        {
-            throw new ArgumentException("Missing value can only be Double.POSITIVE_INFINITY (missing values last), but got " + missingValue);
-        }
-
-        this.missingValue = missingValue;
     }
 
     public override int GetHashCode()
@@ -99,7 +88,7 @@ internal sealed class LatLonPointSortField : SortField
         builder.Append(latitude);
         builder.Append(" longitude=");
         builder.Append(longitude);
-        if (Double.POSITIVE_INFINITY != GetMissingValue())
+        if (double.PositiveInfinity != GetMissingValue())
         {
             builder.Append(" missingValue=").Append(GetMissingValue());
         }

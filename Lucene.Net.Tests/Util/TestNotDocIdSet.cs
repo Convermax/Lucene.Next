@@ -35,22 +35,81 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         return new NotDocIdSet(length, new BitDocIdSet(set));
     }
 
-    public override void AssertEquals(int numBits, Lucene.Util.BitSet ds1, NotDocIdSet ds2)
+    public virtual void TestDocIDRunEndContiguousRun()
     {
-        base.AssertEquals(numBits, ds1, ds2);
-        Bits bits2 = ds2.Bits();
-        // since we wrapped a FixedBitSet
-        AssertNotNull(bits2);
-        AssertEquals(numBits, bits2.Length());
-        for (int i = 0; i < numBits; ++i)
+        int maxDoc = Random().NextInt(2, 1000);
+        Lucene.Util.BitSet bs = new Lucene.Util.BitSet();
+        int start = Random().NextInt(0, maxDoc - 1);
+        int end = Random().NextInt(start + 1, maxDoc);
+        for (int d = start; d < end; d++)
         {
-            AssertEquals(ds1[i], bits2[i]);
+            bs.Set(d);
+        }
+
+        AssertDocIDRunEndMatches(bs, maxDoc, CopyOf(bs, maxDoc));
+    }
+
+    public virtual void TestRandomDocIDRunEnd()
+    {
+        int iters = TEST_NIGHTLY ? 50 : 5;
+        for (int iter = 0; iter < iters; iter++)
+        {
+            int maxDoc = Random().NextInt(50, 1 << 18);
+            Lucene.Util.BitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
+            if (bs.IsEmpty())
+            {
+                continue;
+            }
+
+            AssertDocIDRunEndMatches(bs, maxDoc, CopyOf(bs, maxDoc));
         }
     }
 
-    public virtual void TestBits()
+    private static Lucene.Util.BitSet RandomBitSet(int numBits, float percentSet)
     {
-        AssertNull(new NotDocIdSet(3, DocIdSet.EMPTY).Bits());
-        AssertNotNull(new NotDocIdSet(3, new BitDocIdSet(new FixedBitSet(3))).Bits());
+        int numBitsSet = Math.Min(numBits, (int)((percentSet * numBits)));
+        Lucene.Util.BitSet set = new Lucene.Util.BitSet(numBits);
+        if (numBitsSet >= numBits)
+        {
+            set[0] = numBits;
+            return set;
+        }
+
+        for (int i = 0; i < numBitsSet; ++i)
+        {
+            while (true)
+            {
+                int o = Random().NextInt(numBits);
+                if (!set[o])
+                {
+                    set.Set(o);
+                    break;
+                }
+            }
+        }
+
+        return set;
+    }
+
+    private static int ExpectedDocIDRunEnd(Lucene.Util.BitSet bs, int maxDoc, int doc)
+    {
+        int end = doc + 1;
+        while (end < maxDoc && bs[end])
+        {
+            end++;
+        }
+
+        return end;
+    }
+
+    private static void AssertDocIDRunEndMatches(Lucene.Util.BitSet bs, int maxDoc, NotDocIdSet set)
+    {
+        DocIdSetIterator it = set.GetEnumerator();
+        AssertNotNull(it);
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        {
+            AssertTrue(bs[doc]);
+            AssertEquals(ExpectedDocIDRunEnd(bs, maxDoc, doc), it.DocIDRunEnd());
+        }
     }
 }

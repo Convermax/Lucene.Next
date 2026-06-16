@@ -31,7 +31,8 @@ public class TestFeatureSort : LuceneTestCase
     public virtual void TestFeature()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "name", 30.1F));
@@ -50,7 +51,7 @@ public class TestFeatureSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         StoredFields storedFields = searcher.StoredFields();
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // numeric order
         AssertEquals("30.1", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -63,7 +64,8 @@ public class TestFeatureSort : LuceneTestCase
     public virtual void TestFeatureMissing()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
@@ -80,7 +82,7 @@ public class TestFeatureSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -93,7 +95,8 @@ public class TestFeatureSort : LuceneTestCase
     public virtual void TestFeatureMissingFieldInSegment()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
@@ -111,7 +114,7 @@ public class TestFeatureSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -124,7 +127,8 @@ public class TestFeatureSort : LuceneTestCase
     public virtual void TestFeatureMissingFeatureNameInSegment()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new FeatureField("field", "different_name", 0.5F));
@@ -143,7 +147,7 @@ public class TestFeatureSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -156,7 +160,8 @@ public class TestFeatureSort : LuceneTestCase
     public virtual void TestFeatureMultipleMissing()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         writer.AddDocument(doc);
@@ -181,7 +186,7 @@ public class TestFeatureSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(7, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
@@ -229,16 +234,16 @@ public class TestFeatureSort : LuceneTestCase
         {
             if (topDocs == null)
             {
-                topDocs = searcher.Search(new MatchAllDocsQuery(), 10, new Sort(new SortField("float", SortField.Type.FLOAT, true)));
-                featureTopDocs = searcher.Search(new MatchAllDocsQuery(), 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
+                topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortField.Type.FLOAT, true)));
+                featureTopDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
             }
             else
             {
-                topDocs = searcher.SearchAfter(topDocs.scoreDocs[topDocs.scoreDocs.Length - 1], new MatchAllDocsQuery(), 10, new Sort(new SortField("float", SortField.Type.FLOAT, true)));
-                featureTopDocs = searcher.SearchAfter(featureTopDocs.scoreDocs[featureTopDocs.scoreDocs.Length - 1], new MatchAllDocsQuery(), 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
+                topDocs = searcher.SearchAfter(topDocs.scoreDocs[topDocs.scoreDocs.Length - 1], MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortField.Type.FLOAT, true)));
+                featureTopDocs = searcher.SearchAfter(featureTopDocs.scoreDocs[featureTopDocs.scoreDocs.Length - 1], MatchAllDocsQuery.INSTANCE, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
             }
 
-            CheckHits.CheckEqual(new MatchAllDocsQuery(), topDocs.scoreDocs, featureTopDocs.scoreDocs);
+            CheckHits.CheckEqual(MatchAllDocsQuery.INSTANCE, topDocs.scoreDocs, featureTopDocs.scoreDocs);
         }
         while (topDocs.scoreDocs.Length > 0);
         r.Dispose();

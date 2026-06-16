@@ -28,14 +28,14 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 public class TestShapeDocValues : LuceneTestCase
 {
-    private static double TOLERANCE = 1E-7;
+    private static readonly double TOLERANCE = 1E-7;
     private static readonly string FIELD_NAME = "field";
     public virtual void TestSimpleDocValue()
     {
         ShapeDocValues dv = new LatLonShapeDocValues(GetTessellation(GetTestPolygonWithHole()));
         // tests geometry inside a hole and crossing
         AssertEquals(dv.Relate(LatLonGeometry.Create(new Rectangle(-0.25, -0.24, -3.8, -3.7))), PointValues.Relation.CELL_OUTSIDE_QUERY);
-        AssertNotEquals(dv.Relate(LatLonGeometry.Create(new Rectangle(-1.2, 1.2, -1.5, 1.7))), PointValues.Relation.CELL_CROSSES_QUERY);
+        AssertEquals(dv.Relate(LatLonGeometry.Create(new Rectangle(-1.2, 1.2, -1.5, 1.7))), PointValues.Relation.CELL_CROSSES_QUERY);
     }
 
     public virtual void TestLatLonPolygonBBox()
@@ -127,10 +127,10 @@ public class TestShapeDocValues : LuceneTestCase
         Func<double[], double[], Geometry> createRectangle = p is Polygon ? ((min, max) => new Rectangle(min[1], max[1], min[0], max[0])) : ((min, max) => new XYRectangle(min[0].FloatValue(), max[0].FloatValue(), min[1].FloatValue(), max[1].FloatValue()));
         double ax, bx, cx;
         double ay, by, cy;
-        double minX = Double.MaxValue;
-        double minY = Double.MaxValue;
-        double maxX = -Double.MaxValue;
-        double maxY = -Double.MaxValue;
+        double minX = double.MaxValue;
+        double minY = double.MaxValue;
+        double maxX = -double.MaxValue;
+        double maxY = -double.MaxValue;
         foreach (ShapeField.DecodedTriangle t in tess)
         {
             ax = decodeX.Apply(t.aX);
@@ -185,9 +185,9 @@ public class TestShapeDocValues : LuceneTestCase
 
     private Polygon GetTestPolygonWithHole()
     {
-        Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 100000, 7);
+        Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 500000, 7);
         Polygon inner = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { 1.0, -1.0, -0.5, -1.0, 1.0, 0.5, 1.0 });
-        Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { -2.0, -4.0, -3.5, -4.0, -2.0, -2.5, -2.0 });
+        Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 1.0, 1.0, -1.0 }, new double[] { -2.0, -4.0, -4.0, -2.0, -2.0 });
         return new Polygon(poly.GetPolyLats(), poly.GetPolyLons(), inner, inner2);
     }
 

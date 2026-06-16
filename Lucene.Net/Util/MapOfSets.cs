@@ -46,7 +46,7 @@ public class MapOfSets<K, V>
     /// <returns>the size of the Set associated with key once val is added to it.</returns>
     public virtual int Put(K key, V val)
     {
-        HashSet<V> theSet = theMap.ComputeIfAbsent(key, ((k) => new HashSet(23)));
+        HashSet<V> theSet = theMap.ComputeIfAbsent(key, ((_) => new HashSet(23)));
         theSet.Add(val);
         return theSet.Count;
     }
@@ -58,7 +58,7 @@ public class MapOfSets<K, V>
     /// <returns>the size of the Set associated with key once val is added to it.</returns>
     public virtual int PutAll(K key, Collection<V> vals)
     {
-        HashSet<V> theSet = theMap.ComputeIfAbsent(key, ((k) => new HashSet(23)));
+        HashSet<V> theSet = theMap.ComputeIfAbsent(key, ((_) => new HashSet(23)));
         theSet.AddAll(vals);
         return theSet.Count;
     }

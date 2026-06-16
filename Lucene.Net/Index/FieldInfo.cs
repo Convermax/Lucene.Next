@@ -81,7 +81,7 @@ public sealed class FieldInfo
         }
 
         this.dvGen = dvGen;
-        this.attributes = Objects.RequireNonNull(attributes);
+        this.attributes = Map.CopyOf(Objects.RequireNonNull(attributes));
         this.pointDimensionCount = pointDimensionCount;
         this.pointIndexDimensionCount = pointIndexDimensionCount;
         this.pointNumBytes = pointNumBytes;
@@ -107,7 +107,7 @@ public sealed class FieldInfo
         if (indexOptions != IndexOptions.NONE)
         {
             // Cannot store payloads unless positions are indexed:
-            if (indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) < 0 && storePayloads)
+            if (!indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) && storePayloads)
             {
                 throw new ArgumentException("indexed field '" + name + "' cannot have payloads without positions");
             }
@@ -483,7 +483,7 @@ public sealed class FieldInfo
 
     internal void SetStorePayloads()
     {
-        if (indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0)
+        if (indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
         {
             storePayloads = true;
         }
@@ -581,6 +581,24 @@ public sealed class FieldInfo
     }
 
     /// <summary>
+    /// Puts some codec attribute values.
+    /// 
+    /// <p>If multiples attributes need to be added {@code putAttributes} is more efficient than
+    /// calling {@code putAttribute} multiple times as it avoid unnecessary copies and synchronisation.
+    /// </summary>
+    public void PutAttributes(Dictionary<string, string> map)
+    {
+        lock (this)
+        {
+            Dictionary<string, string> newMap = new Dictionary(attributes);
+            newMap.PutAll(map);
+            // This needs to be thread-safe as multiple threads may be updating (different) attributes
+            // concurrently due to concurrent merging.
+            attributes = Collections.UnmodifiableMap(newMap);
+        }
+    }
+
+    /// <summary>
     /// Returns internal codec attributes map.
     /// </summary>
     public Dictionary<string, string> Attributes()
@@ -607,5 +625,14 @@ public sealed class FieldInfo
     public bool IsParentField()
     {
         return isParentField;
+    }
+
+    /// <summary>
+    /// Returns true if the field has custom term frequencies indexed that are to be treated as opaque
+    /// values, while the term frequency for statistical and scoring purposes is treated as 1.
+    /// </summary>
+    public bool IsTermDocField()
+    {
+        return indexOptions == IndexOptions.DOCS_AND_CUSTOM_FREQS;
     }
 }

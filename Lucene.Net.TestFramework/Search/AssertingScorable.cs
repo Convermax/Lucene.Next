@@ -30,8 +30,9 @@ public class AssertingScorable : FilterScorable
     public override float Score()
     {
         float score = @in.Score();
-        if (!(!Float.IsNaN(score)))
-            Debug.Fail("NaN score for in=" + @in);
+        // Note: score >= 0 returns false for NaN
+        if (!(score >= 0))
+            Debug.Fail("score=" + score + " for in=" + @in);
         return score;
     }
 
@@ -42,57 +43,20 @@ public class AssertingScorable : FilterScorable
 
     public static Scorable Wrap(Scorable @in)
     {
-        if (@in is AssertingScorable)
+        if (@in is AssertingScorable || @in is AssertingScorer)
         {
             return @in;
         }
 
         // If `in` is Scorer, we need to wrap it as a Scorer instead of Scorable because
         // NumericComparator uses the iterator cost of a Scorer in sort optimization.
-        if (@in is Scorer)
+        if (@in is Scorer scorer)
         {
-            return new WrappedScorer((Scorer)(@in));
+            return AssertingScorer.Wrap(scorer, true, true);
         }
         else
         {
             return new AssertingScorable(@in);
-        }
-    }
-
-    private class WrappedScorer : FilterScorer
-    {
-        internal WrappedScorer(Scorer @in) : base(@in)
-        {
-        }
-
-        public override float Score()
-        {
-            return new AssertingScorable(@in).Score();
-        }
-
-        public override void SetMinCompetitiveScore(float minScore)
-        {
-            @in.SetMinCompetitiveScore(minScore);
-        }
-
-        public override float GetMaxScore(int upTo)
-        {
-            return @in.GetMaxScore(upTo);
-        }
-    }
-
-    public static Scorable Unwrap(Scorable @in)
-    {
-        while (true)
-        {
-            if (@in is AssertingScorable)
-                @in = ((AssertingScorable)(@in)).@in;
-            else if (@in is AssertingScorer)
-                @in = ((AssertingScorer)(@in)).@in;
-            else if (@in is WrappedScorer)
-                @in = ((WrappedScorer)(@in)).Unwrap();
-            else
-                return @in;
         }
     }
 }

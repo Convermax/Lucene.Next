@@ -74,7 +74,9 @@ internal class AssertingWeight : FilterWeight
             getCalled = true;
             if (!(leadCost >= 0))
                 Debug.Fail(leadCost);
-            return AssertingScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorerSupplier[leadCost], this.pclass.scoreMode, topLevelScoringClause);
+            bool canScore = this.pclass.scoreMode.NeedsScores();
+            bool canSetMinCompetitiveScore = this.pclass.scoreMode == ScoreMode.TOP_SCORES && topLevelScoringClause;
+            return AssertingScorer.Wrap(inScorerSupplier[leadCost], canScore, canSetMinCompetitiveScore);
         }
 
         public override BulkScorer BulkScorer()
@@ -97,7 +99,7 @@ internal class AssertingWeight : FilterWeight
                     Debug.Fail("getCalled");
             }
 
-            return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc(), this.pclass.scoreMode);
+            return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc());
         }
 
         public override long Cost()

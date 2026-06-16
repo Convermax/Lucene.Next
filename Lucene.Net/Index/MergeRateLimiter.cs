@@ -41,7 +41,7 @@ public class MergeRateLimiter : RateLimiter
     {
         // Initially no IO limit; use setter here so minPauseCheckBytes is set:
         this.mergeProgress = mergeProgress;
-        SetMBPerSec(Double.POSITIVE_INFINITY);
+        SetMBPerSec(double.PositiveInfinity);
     }
 
     public override void SetMBPerSec(double mbPerSec)
@@ -56,7 +56,7 @@ public class MergeRateLimiter : RateLimiter
             }
 
             this.mbPerSec = mbPerSec;
-            // NOTE: Double.POSITIVE_INFINITY casts to long.MaxValue
+            // NOTE: double.PositiveInfinity casts to long.MaxValue
             this.minPauseCheckBytes = Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
             if (!(minPauseCheckBytes >= 0))
                 Debug.Fail("minPauseCheckBytes>=0");
@@ -135,7 +135,7 @@ public class MergeRateLimiter : RateLimiter
         // is using multiple intra-threads, they will all be paused independently.
         lastNS.UpdateAndGet(((last) =>
         {
-            long curNS = System.NanoTime();
+            long curNS = DummySystem.NanoTime();
             // Time we should sleep until; this is purely instantaneous
             // rate (just adds seconds onto the last time we had paused to);
             // maybe we should also offer decayed recent history one?
@@ -166,7 +166,7 @@ public class MergeRateLimiter : RateLimiter
             curPauseNS = MAX_PAUSE_NS;
         }
 
-        long start = System.NanoTime();
+        long start = DummySystem.NanoTime();
         try
         {
             mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == mbPerSec));
@@ -176,7 +176,7 @@ public class MergeRateLimiter : RateLimiter
             throw new ThreadInterruptedException(ie);
         }
 
-        return System.NanoTime() - start;
+        return DummySystem.NanoTime() - start;
     }
 
     public override long GetMinPauseCheckBytes()

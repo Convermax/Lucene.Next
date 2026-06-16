@@ -38,8 +38,8 @@ public interface ScalarQuantizedVectorSimilarity
         return sim switch
         {
             EUCLIDEAN => new Euclidean(constMultiplier),
-            COSINE or DOT_PRODUCT => new DotProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct() : VectorUtil.DotProduct()),
-            MAXIMUM_INNER_PRODUCT => new MaximumInnerProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct() : VectorUtil.DotProduct())};
+            COSINE or DOT_PRODUCT => new DotProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct() : VectorUtil.Uint8DotProduct()),
+            MAXIMUM_INNER_PRODUCT => new MaximumInnerProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct() : VectorUtil.Uint8DotProduct())};
     }
 
     float Score(byte[] queryVector, float queryVectorOffset, byte[] storedVector, float vectorOffset);
@@ -56,7 +56,7 @@ public interface ScalarQuantizedVectorSimilarity
 
         public virtual float Score(byte[] queryVector, float queryVectorOffset, byte[] storedVector, float vectorOffset)
         {
-            int squareDistance = VectorUtil.SquareDistance(storedVector, queryVector);
+            int squareDistance = VectorUtil.Uint8SquareDistance(storedVector, queryVector);
             float adjustedDistance = squareDistance * constMultiplier;
             return 1 / (1F + adjustedDistance);
         }

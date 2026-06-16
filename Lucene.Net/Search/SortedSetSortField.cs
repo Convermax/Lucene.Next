@@ -31,7 +31,11 @@ public class SortedSetSortField : SortField
     /// </summary>
     /// <param name = "field">Name of field to sort by. Must not be null.</param>
     /// <param name = "reverse">True if natural order should be reversed.</param>
-    public SortedSetSortField(string field, bool reverse) : this(field, reverse, SortedSetSelector.Type.MIN)
+    public SortedSetSortField(string field, bool reverse) : this(field, reverse, SortedSetSelector.Type.MIN, null)
+    {
+    }
+
+    public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector) : this(field, reverse, selector, null)
     {
     }
 
@@ -44,7 +48,7 @@ public class SortedSetSortField : SortField
     /// <param name = "selector">custom selector type for choosing the sort value from the set.
     ///     <p>NOTE: selectors other than {@link SortedSetSelector.Type#MIN} require optional codec
     ///     support.</param>
-    public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector) : base(field, SortField.Type.CUSTOM, reverse)
+    public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
     {
         if (selector == null)
         {
@@ -72,18 +76,20 @@ public class SortedSetSortField : SortField
 
         public override SortField ReadSortField(Lucene.Store.DataInput @in)
         {
-            SortField sf = new SortedSetSortField(@in.ReadString(), @in.ReadInt() == 1, ReadSelectorType(@in));
+            string field = @in.ReadString();
+            bool reverse = @in.ReadInt() == 1;
+            SortedSetSelector.Type type = ReadSelectorType(@in);
             int missingValue = @in.ReadInt();
             if (missingValue == 1)
             {
-                sf.SetMissingValue(SortField.STRING_FIRST);
+                return new SortedSetSortField(field, reverse, type, SortField.STRING_FIRST);
             }
             else if (missingValue == 2)
             {
-                sf.SetMissingValue(SortField.STRING_LAST);
+                return new SortedSetSortField(field, reverse, type, SortField.STRING_LAST);
             }
 
-            return sf;
+            return new SortedSetSortField(field, reverse, type, null);
         }
 
         public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
@@ -166,21 +172,6 @@ public class SortedSetSortField : SortField
         buffer.Append(" selector=");
         buffer.Append(selector);
         return buffer.ToString();
-    }
-
-    /// <summary>
-    /// Set how missing values (the empty set) are sorted.
-    /// 
-    /// <p>Note that this must be {@link #STRING_FIRST} or {@link #STRING_LAST}.
-    /// </summary>
-    public override void SetMissingValue(object missingValue)
-    {
-        if (missingValue != STRING_FIRST && missingValue != STRING_LAST)
-        {
-            throw new ArgumentException("For SORTED_SET type, missing value must be either STRING_FIRST or STRING_LAST");
-        }
-
-        this.missingValue = missingValue;
     }
 
     public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)

@@ -95,9 +95,8 @@ public class ConstValueSource : ConstNumberSource
 
     public override bool Equals(object o)
     {
-        if (!(o is ConstValueSource))
+        if (!(o is ConstValueSource other))
             return false;
-        ConstValueSource other = (ConstValueSource)(o);
         return this.constant == other.constant;
     }
 

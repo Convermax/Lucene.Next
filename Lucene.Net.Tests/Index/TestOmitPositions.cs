@@ -114,7 +114,7 @@ public class TestOmitPositions : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
-        lmp.SetNoCFSRatio(0.0);
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Lucene.Document.Document d = new Lucene.Document.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);

@@ -76,18 +76,16 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
             return true;
         }
 
-        if (query is BooleanQuery)
+        if (query is BooleanQuery bq)
         {
-            BooleanQuery bq = (BooleanQuery)(query);
             if (bq.Clauses().IsEmpty())
             {
                 return true;
             }
         }
 
-        if (query is DisjunctionMaxQuery)
+        if (query is DisjunctionMaxQuery dmq)
         {
-            DisjunctionMaxQuery dmq = (DisjunctionMaxQuery)(query);
             if (dmq.GetDisjuncts().IsEmpty())
             {
                 return true;

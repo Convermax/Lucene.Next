@@ -98,6 +98,15 @@ public class FieldType : IndexableFieldType
     }
 
     /// <summary>
+    /// Returns the frozen FieldTypes's state.
+    /// </summary>
+    /// <returns><code>true</code> if this FieldType is frozen against future modifications.</returns>
+    public virtual bool IsFrozen()
+    {
+        return frozen;
+    }
+
+    /// <summary>
     /// {@inheritDoc}
     /// 
     /// <p>The default is <code>false</code>.

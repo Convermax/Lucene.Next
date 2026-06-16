@@ -61,9 +61,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
 
         string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
-        // Norms have a forward-only access pattern, so pass ReadAdvice.NORMAL to perform readahead.
-        data = state.directory.OpenInput(dataName, state.context.WithReadAdvice(ReadAdvice.NORMAL));
-        bool success = false;
+        // Norms have a forward-only access pattern
+        data = state.directory.OpenInput(dataName, state.context.WithHints(FileTypeHint.DATA));
         try
         {
             int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
@@ -77,14 +76,11 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(data);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this.data);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this.data);
+            throw t;
         }
     }
 
@@ -338,8 +334,10 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             throw new NotSupportedException("Unused by IndexedDISI");
         }
 
-        public override void Prefetch(long offset, long length)
+        public override bool Prefetch(long offset, long length)
         {
+            // Not delegating to the wrapped instance on purpose. This is only used for merging.
+            return false;
         }
 
         private readonly string resourceDescription;
@@ -458,6 +456,13 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadByte(doc);
         }
 
+        public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
+        {
+            // Delegate to help performance: when the super call inlines, calls to
+            // #advanceExact/#longValue become monomorphic.
+            base.LongValues(size, docs, values, defaultValue);
+        }
+
         private readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator1(int maxDoc, RandomAccessInput slice) : base(maxDoc)
@@ -536,6 +541,13 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         public override long LongValue()
         {
             return slice.ReadByte(disi.Index());
+        }
+
+        public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
+        {
+            // Delegate to help performance: when the super call inlines, calls to
+            // #advanceExact/#longValue become monomorphic.
+            base.LongValues(size, docs, values, defaultValue);
         }
 
         private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;

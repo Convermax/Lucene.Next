@@ -59,7 +59,7 @@ public abstract class AttributeFactory
     private sealed class DefaultAttributeFactory : AttributeFactory
     {
         private readonly ClassValue<MethodHandle> constructors = new AnonymousClassValue();
-        private sealed class AnonymousClassValue : ClassValue<MethodHandle>
+        private sealed class AnonymousClassValue : ClassValue
         {
             protected MethodHandle ComputeValue(Type attClass)
             {
@@ -166,9 +166,9 @@ public abstract class AttributeFactory
         return new AnonymousStaticImplementationAttributeFactory(@delegate, clazz, constr);
     }
 
-    private sealed class AnonymousStaticImplementationAttributeFactory : StaticImplementationAttributeFactory<A>
+    private sealed class AnonymousStaticImplementationAttributeFactory : StaticImplementationAttributeFactory
     {
-        protected override A CreateInstance()
+        protected A CreateInstance()
         {
             try
             {
@@ -191,10 +191,10 @@ public abstract class AttributeFactory
             }
         }
 
-        private readonly Lucene.Util.AttributeFactory @delegate;
-        private readonly System.Type clazz;
+        private readonly object @delegate;
+        private readonly object clazz;
         private readonly MethodHandle constr;
-        public AnonymousStaticImplementationAttributeFactory(Lucene.Util.AttributeFactory @delegate, System.Type clazz, MethodHandle constr) : base(@delegate, clazz)
+        public AnonymousStaticImplementationAttributeFactory(object @delegate, object clazz, MethodHandle constr) : base(@delegate, clazz)
         {
             this.@delegate = @delegate;
             this.clazz = clazz;

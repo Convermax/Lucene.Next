@@ -277,8 +277,8 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         // We "mirror" IndexOptions enum values with the constants below; let's try to ensure if we add
         // a new IndexOption while this format is
         // still used for writing, we remember to fix this encoding:
-        if (!(IndexOptions.Values().length == 5))
-            Debug.Fail("IndexOptions.Values().length==5");
+        if (!(IndexOptions.Values().length == 6))
+            Debug.Fail("IndexOptions.Values().length==6");
     }
 
     private static byte IndexOptionsByte(IndexOptions indexOptions)
@@ -295,6 +295,8 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return 3;
             case DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS:
                 return 4;
+            case DOCS_AND_CUSTOM_FREQS:
+                return 5;
             default:
                 // BUG:
                 throw new InvalidOperationException("unhandled IndexOptions: " + indexOptions);
@@ -316,6 +318,8 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
             case 4:
                 return IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS;
+            case 5:
+                return IndexOptions.DOCS_AND_CUSTOM_FREQS;
             default:
                 // BUG
                 throw new Lucene.Index.CorruptIndexException("invalid IndexOptions byte: " + b, input);

@@ -39,7 +39,7 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
             a.Append(new BytesRef(bytes));
         }
 
-        BytesRefIterator iterator = a.GetEnumerator(new AnonymousIComparer());
+        BytesRefIterator iterator = a.GetEnumerator(BytesRef.CompareTo());
         BytesRef last = null;
         int count = 0;
         while (true)
@@ -62,19 +62,13 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
         AssertEquals(numValues, count);
     }
 
-    private sealed class AnonymousIComparer : IComparer<BytesRef>
-    {
-        public int Compare(BytesRef a, BytesRef b)
-        {
-            return a.CompareTo(b);
-        }
-    }
-
     public virtual void TestRandom()
     {
         int length = TestUtil.NextInt(Random(), 4, 10);
         int count = AtLeast(10000);
         BytesRef[] values = new BytesRef[count];
+        BytesRef scratch = new BytesRef();
+        scratch.length = length;
         FixedLengthBytesRefArray a = new FixedLengthBytesRefArray(length);
         for (int i = 0; i < count; i++)
         {
@@ -84,21 +78,18 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
             a.Append(value);
         }
 
+        for (int i = 0; i < count; i++)
+        {
+            AssertEquals(values[i], a.Get(scratch, i));
+        }
+
         DummyArrays.Sort(values);
-        BytesRefIterator iterator = a.GetEnumerator(new AnonymousIComparer1());
+        BytesRefIterator iterator = a.GetEnumerator(BytesRef.CompareTo());
         for (int i = 0; i < count; i++)
         {
             BytesRef next = iterator.Next();
             AssertNotNull(next);
             AssertEquals(values[i], next);
-        }
-    }
-
-    private sealed class AnonymousIComparer1 : IComparer<BytesRef>
-    {
-        public int Compare(BytesRef a, BytesRef b)
-        {
-            return a.CompareTo(b);
         }
     }
 }

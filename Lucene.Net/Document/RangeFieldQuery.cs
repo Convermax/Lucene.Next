@@ -297,6 +297,11 @@ public abstract class RangeFieldQuery : Query
             adder = result.Grow(count);
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            adder.Add(@ref);
+        }
+
         public void Visit(int docID)
         {
             adder.Add(docID);
@@ -358,7 +363,7 @@ public abstract class RangeFieldQuery : Query
 
     private sealed class AnonymousScorerSupplier1 : ScorerSupplier
     {
-        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
         internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
         internal long cost = -1;
         public override Scorer Get(long leadCost)
@@ -381,12 +386,10 @@ public abstract class RangeFieldQuery : Query
             return cost;
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
         private readonly LeafReader reader;
         private readonly PointValues values;
-        public AnonymousScorerSupplier1(AnonymousConstantScoreWeight pclass, LeafReader reader, PointValues values)
+        public AnonymousScorerSupplier1(LeafReader reader, PointValues values)
         {
-            this.pclass = pclass;
             this.reader = reader;
             this.values = values;
         }
@@ -429,7 +432,7 @@ public abstract class RangeFieldQuery : Query
             }
             else
             {
-                return new AnonymousScorerSupplier1(this, reader, values);
+                return new AnonymousScorerSupplier1(reader, values);
             }
         }
 

@@ -68,7 +68,7 @@ internal class SimpleGeoJSONPolygonParser
                 polygons.Add(ParsePolygon((IList<object>)(o)));
             }
 
-            return polygons.ToArray(new Polygon[polygons.Count]);
+            return polygons.ToArray<Polygon[]>();
         }
     }
 
@@ -271,7 +271,7 @@ internal class SimpleGeoJSONPolygonParser
             holes.Add(new Polygon(holePoints[0], holePoints[1]));
         }
 
-        return new Polygon(polyPoints[0], polyPoints[1], holes.ToArray(new Polygon[holes.Count]));
+        return new Polygon(polyPoints[0], polyPoints[1], holes.ToArray<Polygon[]>());
     }
 
     /// <summary>
@@ -400,7 +400,7 @@ internal class SimpleGeoJSONPolygonParser
         {
             return Double.ParseDouble(b.ToString());
         }
-        catch (NumberFormatException nfe)
+        catch (NumberFormatException _)
         {
             upto = uptoStart;
             throw NewParseException("could not parse number as double");

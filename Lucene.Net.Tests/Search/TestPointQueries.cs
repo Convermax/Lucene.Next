@@ -171,7 +171,7 @@ public class TestPointQueries : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", Double.NEGATIVE_INFINITY));
+        doc.Add(new DoublePoint("point", double.NegativeInfinity));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
         doc.Add(new DoublePoint("point", -0.0D));
@@ -183,43 +183,43 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new DoublePoint("point", double.MinValue));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", Double.MaxValue));
+        doc.Add(new DoublePoint("point", double.MaxValue));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", Double.POSITIVE_INFINITY));
+        doc.Add(new DoublePoint("point", double.PositiveInfinity));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", Double.NaN));
+        doc.Add(new DoublePoint("point", double.NaN));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         // exact queries
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.NEGATIVE_INFINITY)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.NegativeInfinity)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", -0.0D)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", +0.0D)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.MinValue)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.MaxValue)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.POSITIVE_INFINITY)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.NaN)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.MaxValue)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.PositiveInfinity)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.NaN)));
         // set query
         double[] set = new double[]
         {
-            Double.MaxValue,
-            Double.NaN,
+            double.MaxValue,
+            double.NaN,
             +0.0D,
-            Double.NEGATIVE_INFINITY,
+            double.NegativeInfinity,
             double.MinValue,
             -0.0D,
-            Double.POSITIVE_INFINITY
+            double.PositiveInfinity
         };
         AssertEquals(7, s.Count(DoublePoint.NewSetQuery("point", set)));
         // ranges
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.NEGATIVE_INFINITY, -0.0D)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.NegativeInfinity, -0.0D)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -0.0D, 0.0D)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", 0.0D, double.MinValue)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.MinValue, Double.MaxValue)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.MaxValue, Double.POSITIVE_INFINITY)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.POSITIVE_INFINITY, Double.NaN)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.MinValue, double.MaxValue)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.MaxValue, double.PositiveInfinity)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.PositiveInfinity, double.NaN)));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -309,6 +309,8 @@ public class TestPointQueries : LuceneTestCase
         DoTestRandomLongs(1000);
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestRandomLongsBig()
     {
         DoTestRandomLongs(20000);
@@ -745,6 +747,7 @@ public class TestPointQueries : LuceneTestCase
             if (missing[id] == false)
             {
                 doc.Add(new BinaryPoint("value", docValues[ord]));
+                doc.Add(new SortedNumericDocValuesField("value", 1));
                 if (VERBOSE)
                 {
                     System.@out.Println("id=" + id);
@@ -825,7 +828,7 @@ public class TestPointQueries : LuceneTestCase
                     Random().NextBytes(lower[dim]);
                     upper[dim] = new byte[bytesPerDim];
                     Random().NextBytes(upper[dim]);
-                    if (Arrays.CompareUnsigned(lower[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
+                    if (DummyArrays.CompareUnsigned(lower[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
                     {
                         byte[] x = lower[dim];
                         lower[dim] = upper[dim];
@@ -932,13 +935,13 @@ public class TestPointQueries : LuceneTestCase
         int numDims = lower.Length;
         for (int dim = 0; dim < numDims; dim++)
         {
-            if (Arrays.CompareUnsigned(value[dim], 0, bytesPerDim, lower[dim], 0, bytesPerDim) < 0)
+            if (DummyArrays.CompareUnsigned(value[dim], 0, bytesPerDim, lower[dim], 0, bytesPerDim) < 0)
             {
                 // Value is below the lower bound, on this dim
                 return false;
             }
 
-            if (Arrays.CompareUnsigned(value[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
+            if (DummyArrays.CompareUnsigned(value[dim], 0, bytesPerDim, upper[dim], 0, bytesPerDim) > 0)
             {
                 // Value is above the upper bound, on this dim
                 return false;
@@ -2007,7 +2010,7 @@ public class TestPointQueries : LuceneTestCase
             values.Add(new byte[] { i });
         }
 
-        PointInSetQuery query = (PointInSetQuery)(BinaryPoint.NewSetQuery("field", values.ToArray(new byte[][] { })));
+        PointInSetQuery query = (PointInSetQuery)(BinaryPoint.NewSetQuery("field", values.ToArray<byte[][]>()));
         Collection<byte[]> packedPoints = query.GetPackedPoints();
         AssertEquals(numValues, packedPoints.Count);
         IEnumerator<byte[]> iterator = packedPoints.GetEnumerator();
@@ -2058,7 +2061,7 @@ public class TestPointQueries : LuceneTestCase
         searcher.SetQueryCache(null);
         weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
         scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
-        AssertFalse(DocIdSetIterator.All(1).GetType().Equals(scorer.GetEnumerator().GetType()));
+        AssertNotEquals(DocIdSetIterator.All(1).GetType(), scorer.GetEnumerator().GetType());
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2172,8 +2175,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         PointRangeQuery pq1 = (PointRangeQuery)(q1);
         PointRangeQuery pq2 = (PointRangeQuery)(q2);
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = LongPoint.NewExactQuery("a", 1000);
         q2 = LongPoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2182,8 +2185,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = FloatPoint.NewExactQuery("a", 1000);
         q2 = FloatPoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2192,8 +2195,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = DoublePoint.NewExactQuery("a", 1000);
         q2 = DoublePoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2202,8 +2205,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         byte[] ones = new byte[5];
         DummyArrays.Fill(ones, (byte)(0xff));
         q1 = BinaryPoint.NewExactQuery("a", ones);
@@ -2216,8 +2219,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)(q1);
         pq2 = (PointRangeQuery)(q2);
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
+        AssertTrue(DummyArrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
     }
 
     public virtual void TestPointInSetEquals()
@@ -2277,9 +2280,9 @@ public class TestPointQueries : LuceneTestCase
     {
         AssertTrue(Double.Compare(0D, DoublePoint.NextUp(-0D)) == 0);
         AssertTrue(Double.Compare(double.MinValue, DoublePoint.NextUp(0D)) == 0);
-        AssertTrue(Double.Compare(Double.POSITIVE_INFINITY, DoublePoint.NextUp(Double.MaxValue)) == 0);
-        AssertTrue(Double.Compare(Double.POSITIVE_INFINITY, DoublePoint.NextUp(Double.POSITIVE_INFINITY)) == 0);
-        AssertTrue(Double.Compare(-Double.MaxValue, DoublePoint.NextUp(Double.NEGATIVE_INFINITY)) == 0);
+        AssertTrue(Double.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.MaxValue)) == 0);
+        AssertTrue(Double.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.PositiveInfinity)) == 0);
+        AssertTrue(Double.Compare(-double.MaxValue, DoublePoint.NextUp(double.NegativeInfinity)) == 0);
         AssertTrue(Float.Compare(0F, FloatPoint.NextUp(-0F)) == 0);
         AssertTrue(Float.Compare(float.MinValue, FloatPoint.NextUp(0F)) == 0);
         AssertTrue(Float.Compare(Float.POSITIVE_INFINITY, FloatPoint.NextUp(float.MaxValue)) == 0);
@@ -2291,9 +2294,9 @@ public class TestPointQueries : LuceneTestCase
     {
         AssertTrue(Double.Compare(-0D, DoublePoint.NextDown(0D)) == 0);
         AssertTrue(Double.Compare(-double.MinValue, DoublePoint.NextDown(-0D)) == 0);
-        AssertTrue(Double.Compare(Double.NEGATIVE_INFINITY, DoublePoint.NextDown(-Double.MaxValue)) == 0);
-        AssertTrue(Double.Compare(Double.NEGATIVE_INFINITY, DoublePoint.NextDown(Double.NEGATIVE_INFINITY)) == 0);
-        AssertTrue(Double.Compare(Double.MaxValue, DoublePoint.NextDown(Double.POSITIVE_INFINITY)) == 0);
+        AssertTrue(Double.Compare(double.NegativeInfinity, DoublePoint.NextDown(-double.MaxValue)) == 0);
+        AssertTrue(Double.Compare(double.NegativeInfinity, DoublePoint.NextDown(double.NegativeInfinity)) == 0);
+        AssertTrue(Double.Compare(double.MaxValue, DoublePoint.NextDown(double.PositiveInfinity)) == 0);
         AssertTrue(Float.Compare(-0F, FloatPoint.NextDown(0F)) == 0);
         AssertTrue(Float.Compare(-float.MinValue, FloatPoint.NextDown(-0F)) == 0);
         AssertTrue(Float.Compare(Float.NEGATIVE_INFINITY, FloatPoint.NextDown(-float.MaxValue)) == 0);
@@ -2338,6 +2341,54 @@ public class TestPointQueries : LuceneTestCase
         dir.Dispose();
     }
 
+    public virtual void TestRangeQueryOptimizesRewrites()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        int numDims = RandomIntValue(1, PointValues.MAX_INDEX_DIMENSIONS);
+        int[] point = new int[numDims];
+        int[] lower = new int[numDims];
+        int[] upper = new int[numDims];
+        for (int i = 0; i < numDims; i++)
+        {
+            point[i] = RandomIntValue(1, 10);
+            lower[i] = point[i] - RandomIntValue(0, 5);
+            upper[i] = point[i] + RandomIntValue(0, 5);
+        }
+
+        // Should rewrite to match all docs query if fully contained
+        w.AddDocument(List.Of(new IntPoint("field", point), new SortedNumericDocValuesField("field", 1)));
+        IndexReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        Query query = IntPoint.NewRangeQuery("field", lower, upper);
+        Query rewritten = searcher.Rewrite(query);
+        AssertTrue("Expected MatchAllDocsQuery, but got [" + rewritten.GetType().GetName() + "]", rewritten is MatchAllDocsQuery);
+        AssertEquals(1, searcher.Count(query));
+        // Should rewrite to FieldExistsQuery if fully contained but not all docs have values
+        w.AddDocument(new Lucene.Document.Document());
+        w.ForceMerge(1);
+        reader.Dispose();
+        reader = w.GetReader();
+        searcher = new IndexSearcher(reader);
+        rewritten = searcher.Rewrite(query);
+        AssertTrue("Expected FieldExistsQuery, but got [" + rewritten.GetType().GetName() + "]", rewritten is FieldExistsQuery);
+        AssertEquals(1, searcher.Count(query));
+        // Should fallback to MatchNoDocsQuery if no docs have values
+        for (int i = 0; i < numDims; i++)
+        {
+            lower[i] = point[i] - 3;
+            upper[i] = point[i] - 2;
+        }
+
+        query = IntPoint.NewRangeQuery("field", lower, upper);
+        rewritten = searcher.Rewrite(query);
+        AssertTrue("Expected MatchNoDocsQuery, but got [" + rewritten.GetType().GetName() + "]", rewritten is MatchNoDocsQuery);
+        AssertEquals(0, searcher.Count(query));
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
     public virtual void TestRangeQuerySkipsNonMatchingSegments()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -2363,5 +2414,69 @@ public class TestPointQueries : LuceneTestCase
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
+    }
+
+    public virtual void TestPointInSetQuerySkipsNonMatchingSegments()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(new IntPoint("field", 10));
+        doc.Add(new IntPoint("field2d", 10, 10));
+        w.AddDocument(doc);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        IndexSearcher searcher = NewSearcher(reader);
+        Query query = IntPoint.NewSetQuery("field", 1, 3, 5);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        query = IntPoint.NewSetQuery("field", 11, 13, 15);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        query = IntPoint.NewSetQuery("field", 5, 10, 15);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        AssertNotNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        query = NewMultiDimIntSetQuery("field2d", 2, 5, 5);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        query = NewMultiDimIntSetQuery("field2d", 2, 15, 15);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        query = NewMultiDimIntSetQuery("field2d", 2, 10, 10);
+        weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
+        AssertNotNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestOutOfOrderValuesInPointInSetQuery()
+    {
+        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new AnonymousPointInSetQuery2("foo", 1, 1, new AnonymousStream2());
+        }));
+        AssertEquals("values are out of order: saw [2] before [1]", expected.GetMessage());
+    }
+
+    private sealed class AnonymousPointInSetQuery2 : PointInSetQuery
+    {
+        protected override string ToString(byte[] point)
+        {
+            return DummyArrays.ToString(point);
+        }
+    }
+
+    private sealed class AnonymousStream2 : PointInSetQuery.Stream
+    {
+        private readonly BytesRef[] values = new[]
+        {
+            NewBytesRef(new byte[] { 2 }),
+            NewBytesRef(new byte[] { 1 })
+        };
+        internal int index = 0;
+        public override BytesRef Next()
+        {
+            return index < values.Length ? values[index++] : null;
+        }
     }
 }

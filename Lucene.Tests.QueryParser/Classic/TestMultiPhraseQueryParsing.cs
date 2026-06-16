@@ -94,7 +94,7 @@ public class TestMultiPhraseQueryParsing : LuceneTestCase
             new TokenAndPos("c", 2)
         };
         QueryParser qp = new QueryParser("field", new CannedAnalyzer(INCR_0_QUERY_TOKENS_AND));
-        Query q = qp.Parse("\"this text is acually ignored\"");
+        Query q = qp.Parse("\"this text is actually ignored\"");
         AssertTrue("wrong query type!", q is MultiPhraseQuery);
         MultiPhraseQuery.Builder multiPhraseQueryBuilder = new MultiPhraseQuery.Builder();
         multiPhraseQueryBuilder.Add(new Term[] { new Term("field", "a"), new Term("field", "1") }, -1);

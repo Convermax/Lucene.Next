@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Uniformsplit;
 using Lucene.Index;
 using Lucene.Store;
@@ -54,7 +54,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState segmentWriteState)
     {
-        PostingsWriterBase postingsWriter = new Lucene912PostingsWriter(segmentWriteState);
+        PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(segmentWriteState);
         bool success = false;
         try
         {
@@ -163,7 +163,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
 
     public override FieldsProducer FieldsProducer(SegmentReadState segmentReadState)
     {
-        PostingsReaderBase postingsReader = new Lucene912PostingsReader(segmentReadState);
+        PostingsReaderBase postingsReader = new Lucene104PostingsReader(segmentReadState);
         bool success = false;
         try
         {

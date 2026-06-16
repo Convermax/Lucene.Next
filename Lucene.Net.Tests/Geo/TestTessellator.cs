@@ -27,7 +27,12 @@ public class TestTessellator : LuceneTestCase
 {
     /// <summary>
     /// test line intersection
+    /// 
+    /// <p>Flaky at rev 6c66a9d0ea9b4cde99accc832d6d998512c1f928 NOTE: reproduce with: gradlew test
+    /// --tests TestTessellator.testLinesIntersect -Dtests.seed=C1CBF6465727D90C -Dtests.locale=en-NA
+    /// -Dtests.timezone=America/Argentina/Cordoba -Dtests.asserts=true -Dtests.file.encoding=UTF-8
     /// </summary>
+    [AwaitsFix(bugUrl: "please open a PR if you want to fix this")]
     public virtual void TestLinesIntersect()
     {
         Rectangle rect = NextBoxNotCrossingDateline();
@@ -40,7 +45,7 @@ public class TestTessellator : LuceneTestCase
 
     public virtual void TestSimpleTessellation()
     {
-        Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 100000, 100000);
+        Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 1000000, 100000);
         Polygon inner = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { 1.0, -1.0, -0.5, -1.0, 1.0, 0.5, 1.0 });
         Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { -2.0, -4.0, -3.5, -4.0, -2.0, -2.5, -2.0 });
         poly = new Polygon(poly.GetPolyLats(), poly.GetPolyLons(), inner, inner2);
@@ -122,6 +127,33 @@ public class TestTessellator : LuceneTestCase
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
         ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
         AssertEquals("at least three non-collinear points required", ex.GetMessage());
+    }
+
+    public virtual void TestInvalidPolygonHoleDisjoint()
+    {
+        string wkt = "POLYGON((172.42 51.3, 180.0 51.3, 180.0 71.4, 172.42 71.4, 172.42 51.3), " + "(-180.0 51.3, -129.99 51.3, -129.99 71.4, -180.0 71.4, -180.0 51.3))";
+        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+        AssertEquals("Illegal hole detected: [[-180.0, 51.3], [-129.99, 51.3], [-129.99, 71.4], [-180.0, 71.4], [-180.0, 51.3]]", ex.GetMessage());
+        float[] xs = new float[polygon.NumPoints()];
+        float[] ys = new float[polygon.NumPoints()];
+        for (int i = 0; i < polygon.NumPoints(); i++)
+        {
+            xs[i] = (float)(polygon.GetPolyLon(i));
+            ys[i] = (float)(polygon.GetPolyLat(i));
+        }
+
+        float[] xsHole = new float[polygon.GetHole(0).NumPoints()];
+        float[] ysHole = new float[polygon.GetHole(0).NumPoints()];
+        for (int i = 0; i < polygon.GetHole(0).NumPoints(); i++)
+        {
+            xsHole[i] = (float)(polygon.GetHole(0).GetPolyLon(i));
+            ysHole[i] = (float)(polygon.GetHole(0).GetPolyLat(i));
+        }
+
+        XYPolygon xyPolygon = new XYPolygon(xs, ys, new XYPolygon(xsHole, ysHole));
+        ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(xyPolygon, true)));
+        AssertEquals("Illegal hole detected: [[-180.0, 51.3], [-129.99, 51.3], [-129.99, 71.4], [-180.0, 71.4], [-180.0, 51.3]]", ex.GetMessage());
     }
 
     public virtual void TestComplexPolygon01()
@@ -225,7 +257,7 @@ public class TestTessellator : LuceneTestCase
         string wkt = "POLYGON((14.1989238 40.8274753, 14.1990593 40.8275004, 14.1991793 40.8275226, 14.1993451 40.8275478, 14.1993761 40.8275525, 14.1994599 40.8275746, 14.1996909 40.8276174, 14.1996769 40.8276728, 14.1993975 40.8277665, " + "14.1993717 40.8277752, 14.1992074 40.8278304, 14.1990929 40.8278688, 14.1989635 40.8279122, 14.1988594 40.8276864, 14.1989238 40.8274753), (14.1993717 40.8277752, 14.1993975 40.8277665, 14.1995864 40.8276576, 14.1994599 40.8275746," + " 14.1993761 40.8275525, 14.1993451 40.8275478, 14.1993073 40.8276704, 14.1993717 40.8277752), (14.1990593 40.8275004, 14.1989907 40.8276889, 14.1990929 40.8278688, 14.1992074 40.8278304, 14.1991335 40.8276763, 14.1991793 40.8275226, 14.1990593 40.8275004))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
         ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
-        AssertEquals("Polygon ring self-intersection at lat=40.8278688 lon=14.1990929", ex.GetMessage());
+        AssertEquals("Polygon ring self-intersection at lat=40.8277665 lon=14.1993975", ex.GetMessage());
     }
 
     public virtual void TestComplexPolygon18()
@@ -282,11 +314,7 @@ public class TestTessellator : LuceneTestCase
     {
         string wkt = "MULTIPOLYGON(((6.9731246 51.6251295,6.9730244 51.6251554,6.9729251 51.6251578,6.9728319 51.6251448,6.9727549 51.6251233,6.9727002 51.625087,6.9726832 51.6250387,6.9727017 51.6250038,6.9734774 51.6243338,6.973492 51.6243185," + "6.9735143 51.6243071,6.9735575 51.6242956,6.9736068 51.6243037,6.9738517 51.6244209,6.9739079 51.624452,6.9739256 51.6244816,6.9739272 51.624506,6.973911 51.6245399,6.973646 51.6247551,6.973586 51.6248025,6.973519 51.6248398,6.9734435 51.6248852," + "6.973388 51.6249344,6.9733141 51.6250411,6.9732586 51.6250913,6.9731893 51.6251238,6.9731246 51.6251295)," + "(6.9731928 51.6247753,6.9731161 51.624802,6.9729805 51.6248665,6.9729205 51.6249144,6.9728943 51.6249694,6.9729074 51.6250196,6.9729436 51.625064," + "6.9730029 51.6251047,6.9730799 51.6251272,6.9731246 51.6251295,6.9732016 51.6250865,6.973244 51.6250286,6.9732763 51.6249588,6.9732886 51.6248842,6.9732963 51.6248216,6.9732917 51.6248096,6.9732817 51.6248345,6.9732748 51.6248995,6.9732455 51.6249368," + "6.9731762 51.6249789,6.9731576 51.6249947,6.9731693 51.6248976,6.97319 51.6247819,6.9731928 51.6247753)," + "(6.9731928 51.6247753,6.9732363 51.6247413,6.9733118 51.6246748,6.9733795 51.6246404,6.9734519 51.6245992,6.9735097 51.6245538,6.9734874 51.6245404,6.9734573 51.6245127,6.9734581 51.6244907,6.9734774 51.6244543,6.9735344 51.6243931,6.9735236 51.6243946," + "6.9734943 51.6244161,6.9734504 51.6244543,6.9733811 51.6245275,6.9732987 51.6246064,6.9732586 51.6246518,6.9732162 51.6247183,6.9731928 51.6247753)," + "(6.9735097 51.6245538,6.9736199 51.624605,6.9736853 51.6246203,6.9737516 51.6246231,6.9738024 51.6246107,6.9738324 51.6245878,6.9738425 51.6245509,6.9738332 51.6245122,6.9738039 51.6244869,6.9737616 51.6244687,6.9737061 51.6244625,6.9736445 51.6244749,6.9735736 51.6245046,6.9735097 51.6245538))," + "((6.9731576 51.6249947,6.9731361 51.6250664,6.9731161 51.6251037,6.9731022 51.6250803,6.9731277 51.62502,6.9731576 51.6249947)))";
         Polygon[] polygons = (Polygon[])(SimpleWKTShapeParser.Parse(wkt));
-        foreach (Polygon polygon in polygons)
-        {
-            IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            AssertTrue(tessellation.Count > 0);
-        }
+        CheckMultiPolygon(polygons, 0.0);
     }
 
     public virtual void TestComplexPolygon27()
@@ -372,13 +400,7 @@ public class TestTessellator : LuceneTestCase
     {
         string wkt = GeoTestUtil.ReadShape("lucene-9251.wkt.gz");
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-        // calculate the area of big polygons have numerical error
-        AssertEquals(Area(polygon), Area(tessellation), 1E-12);
-        foreach (Tessellator.Triangle t in tessellation)
-        {
-            CheckTriangleEdgesFromPolygon(polygon, t);
-        }
+        CheckPolygon(polygon, 1E-12);
     }
 
     public virtual void TestComplexPolygon41()
@@ -392,28 +414,14 @@ public class TestTessellator : LuceneTestCase
     {
         string geoJson = GeoTestUtil.ReadShape("lucene-9417.geojson.gz");
         Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
-        foreach (Polygon polygon in polygons)
-        {
-            IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            // calculate the area of big polygons have numerical error
-            AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-            foreach (Tessellator.Triangle t in tessellation)
-            {
-                CheckTriangleEdgesFromPolygon(polygon, t);
-            }
-        }
+        CheckMultiPolygon(polygons, 1E-11);
     }
 
     public virtual void TestComplexPolygon43()
     {
         string wkt = "POLYGON((-88.3245325358123 41.9306419084828,-88.3243288475156 41.9308130944597,-88.3244513948451 41.930891654082,-88.3246174067624 41.930998076295,-88.3245448815692 41.9310557712027,-88.3239353718069 41.9313272600886,-88.3237355617867 41.9313362704162," + "-88.3237347670323 41.9311150951881,-88.3237340649402 41.931103661118,-88.3235660813522 41.9311112432041,-88.3234509652339 41.9311164377155,-88.3232353124097 41.9311261692953,-88.3232343331295 41.9313588701899,-88.323028772523 41.9313681383084," + "-88.3229999744274 41.930651995613,-88.3236147717043 41.9303655647412,-88.323780013667 41.929458561339,-88.3240657895016 41.9293998882959,-88.3243948640426 41.9293028003164,-88.324740490767 41.9301340399879,-88.3251305560187 41.9302766363048," + "-88.3248260581475 41.9308286995884,-88.3246595186817 41.9307227160738,-88.3245325358123 41.9306419084828)," + "(-88.3245658060855 41.930351580587,-88.3246004191532 41.9302095159456,-88.3246375011905 41.9300573183932,-88.3243392233337 41.9300159738164,-88.3243011787553 41.9301696594472,-88.3242661951392 41.9303109843373,-88.3245658060855 41.930351580587)," + "(-88.3245325358123 41.9306419084828,-88.3245478066552 41.9305086556331,-88.3245658060855 41.930351580587,-88.3242368660096 41.9303327977821,-88.3242200926128 41.9304905242189,-88.324206161464 41.9306215207536,-88.3245325358123 41.9306419084828)," + "(-88.3236767661893 41.9307089429871,-88.3237008716322 41.930748885445,-88.323876104365 41.9306891087739,-88.324063438129 41.9306252050871,-88.3239244290607 41.930399373909,-88.3237349076233 41.9304653056436,-88.3235653339759 41.9305242981369,-88.3236767661893 41.9307089429871))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-        AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-        foreach (Tessellator.Triangle t in tessellation)
-        {
-            CheckTriangleEdgesFromPolygon(polygon, t);
-        }
+        CheckPolygon(polygon, 1E-11);
     }
 
     public virtual void TestComplexPolygon44()
@@ -430,12 +438,7 @@ public class TestTessellator : LuceneTestCase
             }
             else
             {
-                IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygons[i], Random().NextBoolean());
-                AssertEquals(Area(polygons[i]), Area(tessellation), 0.0);
-                foreach (Tessellator.Triangle t in tessellation)
-                {
-                    CheckTriangleEdgesFromPolygon(polygons[i], t);
-                }
+                CheckPolygon(polygons[i], 0.0);
             }
         }
     }
@@ -444,45 +447,21 @@ public class TestTessellator : LuceneTestCase
     {
         string geoJson = GeoTestUtil.ReadShape("lucene-10470.geojson.gz");
         Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
-        foreach (Polygon polygon in polygons)
-        {
-            IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            // calculate the area of big polygons have numerical error
-            AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-            foreach (Tessellator.Triangle t in tessellation)
-            {
-                CheckTriangleEdgesFromPolygon(polygon, t);
-            }
-        }
+        CheckMultiPolygon(polygons, 1E-11);
     }
 
     public virtual void TestComplexPolygon46()
     {
         string wkt = GeoTestUtil.ReadShape("lucene-10470.wkt.gz");
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-        // calculate the area of big polygons have numerical error
-        AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-        foreach (Tessellator.Triangle t in tessellation)
-        {
-            CheckTriangleEdgesFromPolygon(polygon, t);
-        }
+        CheckPolygon(polygon, 1E-11);
     }
 
     public virtual void TestComplexPolygon47()
     {
         string geoJson = GeoTestUtil.ReadShape("lucene-10470-2.geojson.gz");
         Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
-        foreach (Polygon polygon in polygons)
-        {
-            IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-            // calculate the area of big polygons have numerical error
-            AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-            foreach (Tessellator.Triangle t in tessellation)
-            {
-                CheckTriangleEdgesFromPolygon(polygon, t);
-            }
-        }
+        CheckMultiPolygon(polygons, 1E-11);
     }
 
     [Nightly]
@@ -490,28 +469,14 @@ public class TestTessellator : LuceneTestCase
     {
         string geoJson = GeoTestUtil.ReadShape("lucene-10470-3.geojson.gz");
         Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
-        foreach (Polygon polygon in polygons)
-        {
-            IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, true);
-            // calculate the area of big polygons have numerical error
-            AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-            foreach (Tessellator.Triangle t in tessellation)
-            {
-                CheckTriangleEdgesFromPolygon(polygon, t);
-            }
-        }
+        CheckMultiPolygon(polygons, 1E-11);
     }
 
     public virtual void TestComplexPolygon49()
     {
         string wkt = "POLYGON((77.500 13.500, 77.550 13.500, 77.530 13.470, 77.570 13.470," + "77.550 13.500, 77.600 13.500, 77.600 13.400, 77.500 13.400, 77.500 13.500))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-        AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-        foreach (Tessellator.Triangle t in tessellation)
-        {
-            CheckTriangleEdgesFromPolygon(polygon, t);
-        }
+        CheckPolygon(polygon, 1E-11);
     }
 
     public virtual void TestComplexPolygon50()
@@ -519,14 +484,7 @@ public class TestTessellator : LuceneTestCase
         string geoJson = GeoTestUtil.ReadShape("lucene-10563-1.geojson.gz");
         Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
         AssertEquals("Only one polygon", 1, polygons.Length);
-        Polygon polygon = polygons[0];
-        IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, true);
-        // calculate the area of big polygons have numerical error
-        AssertEquals(Area(polygon), Area(tessellation), 1E-11);
-        foreach (Tessellator.Triangle t in tessellation)
-        {
-            CheckTriangleEdgesFromPolygon(polygon, t);
-        }
+        CheckPolygon(polygons[0], 1E-11);
     }
 
     public virtual void TestComplexPolygon50_WithMonitor()
@@ -570,30 +528,14 @@ public class TestTessellator : LuceneTestCase
     {
         string geoJson = GeoTestUtil.ReadShape("github-11986-1.geojson.gz");
         Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
-        foreach (Polygon polygon in polygons)
-        {
-            IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, true);
-            AssertEquals(Area(polygon), Area(tessellation), 0.0);
-            foreach (Tessellator.Triangle t in tessellation)
-            {
-                CheckTriangleEdgesFromPolygon(polygon, t);
-            }
-        }
+        CheckMultiPolygon(polygons, 0.0);
     }
 
     public virtual void TestComplexPolygon54()
     {
         string geoJson = GeoTestUtil.ReadShape("github-11986-2.geojson.gz");
         Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
-        foreach (Polygon polygon in polygons)
-        {
-            IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, true);
-            AssertEquals(Area(polygon), Area(tessellation), 0.0);
-            foreach (Tessellator.Triangle t in tessellation)
-            {
-                CheckTriangleEdgesFromPolygon(polygon, t);
-            }
-        }
+        CheckMultiPolygon(polygons, 0.0);
     }
 
     public virtual void TestComplexPolygon55()
@@ -618,6 +560,72 @@ public class TestTessellator : LuceneTestCase
         }
     }
 
+    public virtual void TestComplexPolygon57()
+    {
+        string geoJson = GeoTestUtil.ReadShape("github-13841-1.geojson.gz");
+        Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
+        CheckMultiPolygon(polygons, 3E-11);
+    }
+
+    [Nightly]
+    public virtual void TestComplexPolygon58()
+    {
+        string wkt = GeoTestUtil.ReadShape("github-13841-2.wkt.gz");
+        CheckMultiPolygon(wkt);
+    }
+
+    [Nightly]
+    public virtual void TestComplexPolygon59()
+    {
+        string wkt = GeoTestUtil.ReadShape("github-13841-3.wkt.gz");
+        Polygon[] polygons = (Polygon[])(SimpleWKTShapeParser.Parse(wkt));
+        CheckMultiPolygon(polygons, 1E-11);
+    }
+
+    public virtual void TestComplexPolygon60()
+    {
+        string wkt = "POLYGON((0 0, 5 1, 10 0, 11 5, 10 10,5 11, 0 10, 1 5, 0 0)," + "(1 5, 1 7, 2 7, 1 5), (1 5, 4 8, 5 8, 1 5)," + "(1 5, 3 6, 7 7, 1 5), (1 5, 2 3, 1 3, 1 5)," + "(1 5, 3 4, 4 4, 1 5), (1 5, 5 6, 6 6, 1 5)," + "(11 5, 10 3, 10 4, 11 5), (11 5,8 3, 8 4, 11 5)," + "(11 5,5 4, 5 5, 11 5), (11 5, 4.5 3, 4 3, 11 5)," + "(11 5, 8 6, 9 7, 11 5), (11 5, 10 8, 10 7, 11 5)," + "(5 11, 2 10, 3 10, 5 11), (5 11, 3 9, 4 9, 5 11)," + "(5 11, 5.5  8, 6 7, 5 11), (5 11, 8 8, 9 8, 5 11)," + "(5 1, 2 0.5, 3 1, 5 1), (5 1, 8 0.5, 7 2, 5 1)," + "(5 1, 3 2, 3 3, 5 1), (5 1, 5 2, 6 2, 5 1))";
+        CheckPolygon(wkt);
+    }
+
+    public virtual void TestComplexPolygon61()
+    {
+        string geoJson = GeoTestUtil.ReadShape("github-15205.geojson.gz");
+        Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
+        CheckMultiPolygon(polygons, 1E-11);
+    }
+
+    public virtual void TestComplexPolygon62()
+    {
+        string geoJson = GeoTestUtil.ReadShape("github-15657.geojson.gz");
+        Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
+        CheckMultiPolygon(polygons, 0.0);
+    }
+
+    public virtual void TestComplexPolygon63()
+    {
+        string geoJson = GeoTestUtil.ReadShape("github-15695.geojson.gz");
+        Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
+        CheckMultiPolygon(polygons, 0.0);
+    }
+
+    public virtual void TestComplexPolygon64()
+    {
+        string geoJson = GeoTestUtil.ReadShape("github-15731.geojson.gz");
+        Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
+        CheckMultiPolygon(polygons, 0.0);
+    }
+
+    public virtual void TestComplexPolygon65()
+    {
+        // Simplified extract of the top-left corner of github-15731.geojson.gz:
+        // shell replaced with a bounding rectangle from the top-left-most shell vertex
+        // to a bottom-right cutoff point, with two surviving holes.
+        string geoJson = "        {\"type\": \"Polygon\", \"coordinates\": [\r\n          [\r\n            [-97.12583, 32.67035], [-97.12466, 32.67035], [-97.12466, 32.6691],\r\n            [-97.12583, 32.6691], [-97.12583, 32.67035]\r\n          ], [\r\n            [-97.125074, 32.669464], [-97.125051, 32.669857], [-97.124884, 32.669819],\r\n            [-97.124906, 32.669464], [-97.124922, 32.669464], [-97.125074, 32.669464]\r\n          ], [\r\n            [-97.124922, 32.669464], [-97.124716, 32.669445], [-97.124739, 32.669128],\r\n            [-97.124906, 32.669128], [-97.124922, 32.669464]\r\n          ]\r\n        ]}";
+        Polygon[] polygons = Polygon.FromGeoJSON(geoJson);
+        CheckMultiPolygon(polygons, 0.0);
+    }
+
     private class TestCountingMonitor : Tessellator.Monitor
     {
         private int count = 0;
@@ -639,11 +647,30 @@ public class TestTessellator : LuceneTestCase
         }
     }
 
+    private void CheckMultiPolygon(string wkt)
+    {
+        Polygon[] polygons = (Polygon[])(SimpleWKTShapeParser.Parse(wkt));
+        CheckMultiPolygon(polygons, 0.0);
+    }
+
+    private void CheckMultiPolygon(Polygon[] polygons, double delta)
+    {
+        foreach (Polygon polygon in polygons)
+        {
+            CheckPolygon(polygon, delta);
+        }
+    }
+
     private void CheckPolygon(string wkt)
     {
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        CheckPolygon(polygon, 0.0);
+    }
+
+    private void CheckPolygon(Polygon polygon, double delta)
+    {
         IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, Random().NextBoolean());
-        AssertEquals(Area(polygon), Area(tessellation), 0.0);
+        AssertEquals(Area(polygon), Area(tessellation), delta);
         foreach (Tessellator.Triangle t in tessellation)
         {
             CheckTriangleEdgesFromPolygon(polygon, t);

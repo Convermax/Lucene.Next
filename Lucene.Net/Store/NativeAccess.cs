@@ -36,7 +36,8 @@ internal abstract class NativeAccess
     /// </summary>
     public abstract int GetPageSize();
     /// <summary>
-    /// Return the NativeAccess instance for this platform. At moment we only support Linux and MacOS
+    /// Return the NativeAccess instance for this platform. At the moment we only support Linux and
+    /// MacOS.
     /// </summary>
     public static Optional<NativeAccess> GetImplementation()
     {

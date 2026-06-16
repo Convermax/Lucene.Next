@@ -51,9 +51,11 @@ public class TestLengthFilter : BaseTokenStreamTestCase
     /// <summary>
     /// checking the validity of constructor arguments
     /// </summary>
-    [Test(expected: typeof(ArgumentException))]
     public virtual void TestIllegalArguments()
     {
-        new LengthFilter(WhitespaceMockTokenizer("accept only valid arguments"), -4, -1);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new LengthFilter(WhitespaceMockTokenizer("accept only valid arguments"), -4, -1);
+        }));
     }
 }

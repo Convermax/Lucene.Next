@@ -125,7 +125,7 @@ public class AttributeSource
         }
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<AttributeImpl>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         private State state = initState;
         public void Remove()
@@ -147,37 +147,6 @@ public class AttributeSource
             return state != null;
         }
 
-        Lucene.Util.AttributeImpl System.Collections.Generic.IEnumerator<Lucene.Util.AttributeImpl>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly State initState;
         public AnonymousIEnumerator(State initState)
         {
@@ -190,7 +159,7 @@ public class AttributeSource
     /// reflection)
     /// </summary>
     private static readonly ClassValue<Type[]> implInterfaces = new AnonymousClassValue();
-    private sealed class AnonymousClassValue : ClassValue<Type[]>
+    private sealed class AnonymousClassValue : ClassValue
     {
         protected Type[] ComputeValue(Type clazz)
         {
@@ -210,7 +179,7 @@ public class AttributeSource
                 clazz = clazz.GetSuperclass();
             }
             while (clazz != null);
-            Type[] a = intfSet.ToArray(new Type[intfSet.Count]);
+            Type[] a = intfSet.ToArray<Class[]>();
             return a;
         }
     }
@@ -422,9 +391,8 @@ public class AttributeSource
             return true;
         }
 
-        if (obj is AttributeSource)
+        if (obj is AttributeSource other)
         {
-            AttributeSource other = (AttributeSource)(obj);
             if (HasAttributes())
             {
                 if (!other.HasAttributes())

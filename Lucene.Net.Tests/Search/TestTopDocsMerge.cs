@@ -43,7 +43,7 @@ public class TestTopDocsMerge : LuceneTestCase
 
         public virtual TopDocs Search(Weight weight, int topN)
         {
-            TopScoreDocCollector collector = new TopScoreDocCollectorManager(topN, null, int.MaxValue, false).NewCollector();
+            TopScoreDocCollector collector = new TopScoreDocCollectorManager(topN, null, int.MaxValue).NewCollector();
             SearchLeaf(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, weight, collector);
             return collector.TopDocs();
         }
@@ -113,11 +113,11 @@ public class TestTopDocsMerge : LuceneTestCase
         int size = 1 + Random().NextInt(numHitsTotal - from);
         // passing false here means TopDocs.merge uses the incoming ScoreDoc.shardIndex
         // that we already set, instead of the position of that TopDocs in the array:
-        TopDocs merge = TopDocs.Merge(from, size, topDocs.ToArray(new TopDocs[0]));
-        AssertTrue(merge.scoreDocs.Length > 0);
+        TopDocs merge = TopDocs.Merge(from, size, topDocs.ToArray<TopDocs[]>());
+        AssertThat(merge.scoreDocs, Not(EmptyArray()));
         foreach (ScoreDoc scoreDoc in merge.scoreDocs)
         {
-            AssertTrue(scoreDoc.shardIndex != -1);
+            AssertNotEquals(-1, scoreDoc.shardIndex);
             TopDocs shardTopDocs = shardResultMapping[scoreDoc.shardIndex];
             AssertNotNull(shardTopDocs);
             bool found = false;
@@ -135,7 +135,7 @@ public class TestTopDocsMerge : LuceneTestCase
 
         // now ensure merge is stable even if we use our own shard IDs
         Collections.Shuffle(topDocs, Random());
-        TopDocs merge2 = TopDocs.Merge(from, size, topDocs.ToArray(new TopDocs[0]));
+        TopDocs merge2 = TopDocs.Merge(from, size, topDocs.ToArray<TopDocs[]>());
         AssertArrayEquals(merge.scoreDocs, merge2.scoreDocs);
     }
 
@@ -373,7 +373,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
                 else
                 {
-                    TopFieldCollector c = new TopFieldCollectorManager(sort, numHits, null, int.MaxValue, false).NewCollector();
+                    TopFieldCollector c = new TopFieldCollectorManager(sort, numHits, null, int.MaxValue).NewCollector();
                     subSearcher.Search(w, c);
                     subHits = c.TopDocs(0, numHits);
                 }

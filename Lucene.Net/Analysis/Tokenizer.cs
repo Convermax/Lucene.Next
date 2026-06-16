@@ -71,7 +71,7 @@ public abstract class Tokenizer : TokenStream
     /// <remarks>@seeCharFilter#correctOffset</remarks>
     protected int CorrectOffset(int currentOff)
     {
-        return (input is CharFilter) ? ((CharFilter)(input)).CorrectOffset(currentOff) : currentOff;
+        return (input is CharFilter charFilter) ? charFilter.CorrectOffset(currentOff) : currentOff;
     }
 
     /// <summary>

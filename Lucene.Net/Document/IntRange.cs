@@ -118,7 +118,7 @@ public class IntRange : Lucene.Document.Field
     }
 
     /// <summary>
-    /// encode the ranges into a sortable byte array ({@code Double.NaN} not allowed)
+    /// encode the ranges into a sortable byte array ({@code double.NaN} not allowed)
     /// 
     /// <p>example for 4 dimensions (8 bytes per dimension value): minD1 ... minD4 | maxD1 ... maxD4
     /// </summary>
@@ -128,12 +128,12 @@ public class IntRange : Lucene.Document.Field
         {
             if (Double.IsNaN(min[d]))
             {
-                throw new ArgumentException("invalid min value (" + Double.NaN + ")" + " in IntRange");
+                throw new ArgumentException("invalid min value (" + double.NaN + ")" + " in IntRange");
             }
 
             if (Double.IsNaN(max[d]))
             {
-                throw new ArgumentException("invalid max value (" + Double.NaN + ")" + " in IntRange");
+                throw new ArgumentException("invalid max value (" + double.NaN + ")" + " in IntRange");
             }
 
             if (min[d] > max[d])

@@ -1,6 +1,7 @@
 using static Lucene.Codecs.Simpletext.SimpleTextKnnVectorsWriter;
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
@@ -32,13 +33,12 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     private readonly SegmentReadState readState;
     private readonly IndexInput dataIn;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
-    private readonly Dictionary<string, FieldEntry> fieldEntries = new Dictionary();
+    private readonly IntObjectHashMap<FieldEntry> fieldEntries = new IntObjectHashMap();
     internal SimpleTextKnnVectorsReader(SegmentReadState readState)
     {
         this.readState = readState;
         string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.META_EXTENSION);
         string vectorFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.VECTOR_EXTENSION);
-        bool success = false;
         try
         {
             using (Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(metaFileName))
@@ -57,23 +57,20 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                         docIds[i] = ReadInt(@in, EMPTY);
                     }
 
-                    if (!(fieldEntries.ContainsKey(fieldName) == false))
-                        Debug.Fail("fieldEntries.ContainsKey(fieldName)==false");
-                    fieldEntries.Put(fieldName, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.fieldInfos.FieldInfo(fieldName).GetVectorSimilarityFunction()));
+                    if (!(fieldEntries.ContainsKey(fieldNumber) == false))
+                        Debug.Fail("fieldEntries.ContainsKey(fieldNumber)==false");
+                    fieldEntries.Put(fieldNumber, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.fieldInfos.FieldInfo(fieldName).GetVectorSimilarityFunction()));
                     fieldNumber = ReadInt(@in, FIELD_NUMBER);
                 }
 
                 SimpleTextUtil.CheckFooter(@in);
                 dataIn = readState.directory.OpenInput(vectorFileName, IOContext.DEFAULT);
-                success = true;
             }
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 
@@ -93,7 +90,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             throw new InvalidOperationException("KNN vectors readers should not be called on fields that don't enable KNN vectors");
         }
 
-        FieldEntry fieldEntry = fieldEntries[field];
+        FieldEntry fieldEntry = fieldEntries[info.number];
         if (fieldEntry == null)
         {
             // mirror the handling in Lucene90VectorReader#getVectorValues
@@ -126,7 +123,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             throw new InvalidOperationException("KNN vectors readers should not be called on fields that don't enable KNN vectors");
         }
 
-        FieldEntry fieldEntry = fieldEntries[field];
+        FieldEntry fieldEntry = fieldEntries[info.number];
         if (fieldEntry == null)
         {
             // mirror the handling in Lucene90VectorReader#getVectorValues
@@ -143,7 +140,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         return new SimpleTextByteVectorValues(fieldEntry, bytesSlice);
     }
 
-    public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FloatVectorValues values = GetFloatVectorValues(field);
         if (target.Length != values.Dimension())
@@ -156,7 +153,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         for (int ord = 0; ord < values.Count(); ord++)
         {
             int doc = values.OrdToDoc(ord);
-            if (acceptDocs != null && acceptDocs[doc] == false)
+            if (acceptDocs.Bits() != null && acceptDocs.Bits()[doc] == false)
             {
                 continue;
             }
@@ -173,7 +170,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         }
     }
 
-    public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         ByteVectorValues values = GetByteVectorValues(field);
         if (target.Length != values.Dimension())
@@ -186,7 +183,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         for (int ord = 0; ord < values.Count(); ord++)
         {
             int doc = values.OrdToDoc(ord);
-            if (acceptDocs != null && acceptDocs[doc] == false)
+            if (acceptDocs.Bits() != null && acceptDocs.Bits()[doc] == false)
             {
                 continue;
             }
@@ -235,6 +232,19 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 break;
             }
         }
+    }
+
+    public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+    {
+        Objects.RequireNonNull(fieldInfo);
+        FieldEntry fieldEntry = fieldEntries[fieldInfo.number];
+        if (fieldEntry == null)
+        {
+            return null;
+        }
+
+        // all in-heap
+        return Map.Of();
     }
 
     public override void Dispose()

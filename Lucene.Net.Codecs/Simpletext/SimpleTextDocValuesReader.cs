@@ -39,7 +39,9 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         internal long origin;
         internal long minValue;
         internal long maxValue;
+        internal int maxValueCount;
         internal long numValues;
+        internal IList<SimpleTextDocValuesWriter.SkipInterval> skipIntervals = List.Of();
     }
 
     internal readonly int maxDoc;
@@ -88,9 +90,27 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             if (!(StartsWith(DOCCOUNT)))
                 Debug.Fail("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
             field.docCount = int.Parse(StripPrefix(DOCCOUNT));
+            ReadLine();
+            if (StartsWith(MAXVALUECOUNT))
+            {
+                field.maxValueCount = int.Parse(StripPrefix(MAXVALUECOUNT));
+                ReadLine();
+            }
+            else if (field.docCount == 0)
+            {
+                field.maxValueCount = 0;
+            }
+            else if (dvType == DocValuesType.NUMERIC || dvType == DocValuesType.SORTED)
+            {
+                field.maxValueCount = 1;
+            }
+            else
+            {
+                field.maxValueCount = -1;
+            }
+
             if (dvType == DocValuesType.NUMERIC)
             {
-                ReadLine();
                 if (!(StartsWith(ORIGIN)))
                     Debug.Fail("got " + scratch.Get().Utf8ToString() + " field=" + fieldName + " ext=" + ext);
                 field.origin = long.Parse(StripPrefix(ORIGIN));
@@ -100,10 +120,10 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 field.pattern = StripPrefix(PATTERN);
                 field.dataStartFilePointer = data.GetFilePointer();
                 data.Seek(data.GetFilePointer() + (1 + field.pattern.Length() + 2) * (long)(maxDoc));
+                field.skipIntervals = ReadSkipData();
             }
             else if (dvType == DocValuesType.BINARY || dvType == DocValuesType.SORTED_NUMERIC)
             {
-                ReadLine();
                 if (!(StartsWith(MAXLENGTH)))
                     Debug.Fail("StartsWith(MAXLENGTH)");
                 field.maxLength = int.Parse(StripPrefix(MAXLENGTH));
@@ -113,10 +133,13 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 field.pattern = StripPrefix(PATTERN);
                 field.dataStartFilePointer = data.GetFilePointer();
                 data.Seek(data.GetFilePointer() + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(maxDoc));
+                if (dvType == DocValuesType.SORTED_NUMERIC)
+                {
+                    field.skipIntervals = ReadSkipData();
+                }
             }
             else if (dvType == DocValuesType.SORTED || dvType == DocValuesType.SORTED_SET)
             {
-                ReadLine();
                 if (!(StartsWith(NUMVALUES)))
                     Debug.Fail("StartsWith(NUMVALUES)");
                 field.numValues = long.Parse(StripPrefix(NUMVALUES));
@@ -134,6 +157,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 field.ordPattern = StripPrefix(ORDPATTERN);
                 field.dataStartFilePointer = data.GetFilePointer();
                 data.Seek(data.GetFilePointer() + (9 + field.pattern.Length() + field.maxLength) * field.numValues + (1 + field.ordPattern.Length()) * (long)(maxDoc));
+                field.skipIntervals = ReadSkipData();
             }
             else
             {
@@ -145,6 +169,48 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         // field has DVs:
         if (!(!fields.IsEmpty()))
             Debug.Fail("!fields.IsEmpty()");
+    }
+
+    private IList<SimpleTextDocValuesWriter.SkipInterval> ReadSkipData()
+    {
+        ReadLine();
+        if (!(StartsWith(SKIP_DATA)))
+            Debug.Fail("got " + scratch.Get().Utf8ToString());
+        IList<SimpleTextDocValuesWriter.SkipInterval> intervals = new List();
+        while (true)
+        {
+            ReadLine();
+            if (StartsWith(SKIP_END))
+            {
+                break;
+            }
+
+            if (!(StartsWith(SKIP_INTERVAL)))
+                Debug.Fail("got " + scratch.Get().Utf8ToString());
+            ReadLine();
+            if (!(StartsWith(SKIP_MIN_DOC_ID)))
+                Debug.Fail("StartsWith(SKIP_MIN_DOC_ID)");
+            int minDocID = int.Parse(StripPrefix(SKIP_MIN_DOC_ID));
+            ReadLine();
+            if (!(StartsWith(SKIP_MAX_DOC_ID)))
+                Debug.Fail("StartsWith(SKIP_MAX_DOC_ID)");
+            int maxDocID = int.Parse(StripPrefix(SKIP_MAX_DOC_ID));
+            ReadLine();
+            if (!(StartsWith(SKIP_MIN_VALUE)))
+                Debug.Fail("StartsWith(SKIP_MIN_VALUE)");
+            long minValue = long.Parse(StripPrefix(SKIP_MIN_VALUE));
+            ReadLine();
+            if (!(StartsWith(SKIP_MAX_VALUE)))
+                Debug.Fail("StartsWith(SKIP_MAX_VALUE)");
+            long maxValue = long.Parse(StripPrefix(SKIP_MAX_VALUE));
+            ReadLine();
+            if (!(StartsWith(SKIP_DOC_COUNT)))
+                Debug.Fail("StartsWith(SKIP_DOC_COUNT)");
+            int docCount = int.Parse(StripPrefix(SKIP_DOC_COUNT));
+            intervals.Add(new SimpleTextDocValuesWriter.SkipInterval(minDocID, maxDocID, minValue, maxValue, docCount));
+        }
+
+        return intervals;
     }
 
     public override NumericDocValues GetNumeric(FieldInfo fieldInfo)
@@ -218,7 +284,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         return new AnonymousIntFunction(this, @in, field, decoder);
     }
 
-    private sealed class AnonymousIntFunction : IntFunction<long>
+    private sealed class AnonymousIntFunction : IntFunction
     {
         public long Apply(int docID)
         {
@@ -356,7 +422,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         }
     }
 
-    private sealed class AnonymousIntFunction1 : IntFunction<BytesRef>
+    private sealed class AnonymousIntFunction1 : IntFunction
     {
         internal readonly BytesRefBuilder term = new BytesRefBuilder();
         internal readonly BytesRefBuilder termByteArray = new BytesRefBuilder();
@@ -955,12 +1021,13 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         // valid:
         if (!(field != null))
             Debug.Fail("field!=null");
-        return new AnonymousDocValuesSkipper(this, numeric, field);
+        IList<SimpleTextDocValuesWriter.SkipInterval> intervals = field.skipIntervals;
+        return new AnonymousDocValuesSkipper(intervals, numeric, field);
     }
 
     private sealed class AnonymousDocValuesSkipper : DocValuesSkipper
     {
-        internal int doc = -1;
+        internal int cursor = -1;
         public override int NumLevels()
         {
             return 1;
@@ -968,17 +1035,32 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
         public override long MinValue(int level)
         {
-            return MinValue();
+            if (cursor < 0 || cursor >= intervals.Count)
+            {
+                return MinValue();
+            }
+
+            return intervals[cursor].MinValue();
         }
 
         public override long MaxValue(int level)
         {
-            return MaxValue();
+            if (cursor < 0 || cursor >= intervals.Count)
+            {
+                return MaxValue();
+            }
+
+            return intervals[cursor].MaxValue();
         }
 
         public override int DocCount(int level)
         {
-            return DocCount();
+            if (cursor < 0 || cursor >= intervals.Count)
+            {
+                return DocCount();
+            }
+
+            return intervals[cursor].DocCount();
         }
 
         public override long MinValue()
@@ -996,49 +1078,64 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return field.docCount;
         }
 
+        public override int MaxValueCount()
+        {
+            return field.maxValueCount;
+        }
+
         public override int MinDocID(int level)
         {
-            if (doc == -1)
+            if (cursor == -1)
             {
                 return -1;
             }
-            else if (doc >= this.pclass.maxDoc || field.docCount == 0)
+            else if (cursor >= intervals.Count)
             {
                 return DocIdSetIterator.NO_MORE_DOCS;
             }
-            else
-            {
-                return 0;
-            }
+
+            return intervals[cursor].MinDocID();
         }
 
         public override int MaxDocID(int level)
         {
-            if (doc == -1)
+            if (cursor == -1)
             {
                 return -1;
             }
-            else if (doc >= this.pclass.maxDoc || field.docCount == 0)
+            else if (cursor >= intervals.Count)
             {
                 return DocIdSetIterator.NO_MORE_DOCS;
             }
-            else
-            {
-                return this.pclass.maxDoc;
-            }
+
+            return intervals[cursor].MaxDocID();
         }
 
         public override void Advance(int target)
         {
-            doc = target;
+            if (intervals.IsEmpty())
+            {
+                cursor = 0;
+                return;
+            }
+
+            if (cursor == -1)
+            {
+                cursor = 0;
+            }
+
+            while (cursor < intervals.Count && intervals[cursor].MaxDocID() < target)
+            {
+                cursor++;
+            }
         }
 
-        private readonly SimpleTextDocValuesReader pclass;
+        private readonly IList<SimpleTextDocValuesWriter.SkipInterval> intervals;
         private readonly bool numeric;
         private readonly OneField field;
-        public AnonymousDocValuesSkipper(SimpleTextDocValuesReader pclass, bool numeric, OneField field)
+        public AnonymousDocValuesSkipper(IList<SimpleTextDocValuesWriter.SkipInterval> intervals, bool numeric, OneField field)
         {
-            this.pclass = pclass;
+            this.intervals = intervals;
             this.numeric = numeric;
             this.field = field;
         }

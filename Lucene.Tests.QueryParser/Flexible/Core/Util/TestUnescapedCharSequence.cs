@@ -28,7 +28,6 @@ public class TestUnescapedCharSequence : LuceneTestCase
         '*',
         '?'
     };
-    [Test]
     public virtual void TestToStringEscaped()
     {
         char[] chars = new[]
@@ -53,7 +52,6 @@ public class TestUnescapedCharSequence : LuceneTestCase
         AssertTrue(sequence.WasEscaped(1));
     }
 
-    [Test]
     public virtual void TestToStringEscapedWithEnabledChars()
     {
         char[] chars = new[]
@@ -76,14 +74,12 @@ public class TestUnescapedCharSequence : LuceneTestCase
         AssertEquals("abc\\?\\*", sequence.ToStringEscaped(wildcardChars));
     }
 
-    [Test]
     public virtual void TestSubSequence()
     {
         UnescapedCharSequence sequence = new UnescapedCharSequence("abcdef");
         AssertEquals("bc", sequence.SubSequence(1, 3).ToString());
     }
 
-    [Test]
     public virtual void TestToLowerCase()
     {
         UnescapedCharSequence sequence = new UnescapedCharSequence("ABC");

@@ -1,5 +1,4 @@
 using Lucene.Document;
-using Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -32,15 +31,17 @@ public abstract class StoredFieldVisitor
     }
 
     /// <summary>
-    /// Expert: Process a binary field directly from the {@link DataInput}. Implementors of this method
-    /// must read {@code length} bytes from the given {@link DataInput}. The default implementation
-    /// reads all byes in a newly created byte array and calls {@link #binaryField(FieldInfo, byte[])}.
+    /// Expert: Process a binary field directly from the {@link StoredFieldDataInput}. Implementors of
+    /// this method must read {@code StoredFieldDataInput#length} bytes from the given {@link
+    /// StoredFieldDataInput}. The default implementation reads all bytes in a newly created byte array
+    /// and calls {@link #binaryField(FieldInfo, byte[])}.
     /// </summary>
-    /// <param name = "value">newly allocated byte array with the binary contents.</param>
-    public virtual void BinaryField(FieldInfo fieldInfo, Lucene.Store.DataInput value, int length)
+    /// <param name = "value">the stored field data input.</param>
+    public virtual void BinaryField(FieldInfo fieldInfo, StoredFieldDataInput value)
     {
+        int length = value.length();
         byte[] data = new byte[length];
-        value.ReadBytes(data, 0, length);
+        value.GetDataInput().ReadBytes(data, 0, value.GetLength());
         BinaryField(fieldInfo, data);
     }
 
@@ -60,7 +61,7 @@ public abstract class StoredFieldVisitor
     }
 
     /// <summary>
-    /// Process a int numeric field.
+    /// Process an int numeric field.
     /// </summary>
     public virtual void IntField(FieldInfo fieldInfo, int value)
     {

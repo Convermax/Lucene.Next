@@ -67,9 +67,8 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// </summary>
     public override bool Equals(object other)
     {
-        if (other is IndexCommit)
+        if (other is IndexCommit otherCommit)
         {
-            IndexCommit otherCommit = (IndexCommit)(other);
             return otherCommit.GetDirectory() == GetDirectory() && otherCommit.GetGeneration() == GetGeneration();
         }
         else

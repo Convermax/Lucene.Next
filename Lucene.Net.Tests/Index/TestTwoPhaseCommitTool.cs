@@ -119,7 +119,7 @@ public class TestTwoPhaseCommitTool : LuceneTestCase
         {
             TwoPhaseCommitTool.Execute(objects);
         }
-        catch (Exception t)
+        catch (Exception _)
         {
             anyFailure = true;
         }

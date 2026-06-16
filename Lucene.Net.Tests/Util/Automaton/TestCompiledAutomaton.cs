@@ -1,3 +1,5 @@
+using Lucene.Index;
+using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using J2N;
@@ -117,12 +119,11 @@ public class TestCompiledAutomaton : LuceneTestCase
             terms.Add(RandomString());
         }
 
-        TestTerms(numTerms * 100, terms.ToArray(new string[terms.Count]));
+        TestTerms(numTerms * 100, terms.ToArray<String[]>());
     }
 
     private string RandomString()
     {
-        // return _TestUtil.randomSimpleString(random);
         return TestUtil.RandomRealisticUnicodeString(Random());
     }
 
@@ -179,5 +180,124 @@ public class TestCompiledAutomaton : LuceneTestCase
         Lucene.Util.Automaton.Automaton a = Automata.MakeString(TestUtil.RandomRealisticUnicodeString(Random()));
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, false);
         AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.SINGLE, ca.type);
+    }
+
+    public virtual void TestNfaCompiledAutomatonEqualsAndHashCode()
+    {
+        Lucene.Util.Automaton.Automaton nfa1 = MakeSimpleNfa('a');
+        Lucene.Util.Automaton.Automaton nfa2 = MakeSimpleNfa('a');
+        AssertNotSame(nfa1, nfa2);
+        CompiledAutomaton ca1 = new CompiledAutomaton(nfa1, false, true, true);
+        CompiledAutomaton ca2 = new CompiledAutomaton(nfa2, false, true, true);
+        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.NORMAL, ca1.type);
+        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.NORMAL, ca2.type);
+        AssertNotNull(ca1.nfaRunAutomaton);
+        AssertNotNull(ca2.nfaRunAutomaton);
+        AssertEquals(ca1, ca2);
+        AssertEquals(ca1.GetHashCode(), ca2.GetHashCode());
+    }
+
+    public virtual void TestNfaCompiledAutomatonHashCodeIsStableForStructuralEquals()
+    {
+        CompiledAutomaton ca1 = new CompiledAutomaton(MakeSimpleNfa('z'), false, true, true);
+        CompiledAutomaton ca2 = new CompiledAutomaton(MakeSimpleNfa('z'), false, true, true);
+        CompiledAutomaton ca3 = new CompiledAutomaton(MakeSimpleNfa('z'), false, true, true);
+        AssertEquals(ca1, ca2);
+        AssertEquals(ca2, ca3);
+        AssertEquals(ca1.GetHashCode(), ca2.GetHashCode());
+        AssertEquals(ca2.GetHashCode(), ca3.GetHashCode());
+    }
+
+    public virtual void TestNfaCompiledAutomatonNotEquals()
+    {
+        CompiledAutomaton ca1 = new CompiledAutomaton(MakeSimpleNfa('a'), false, true, true);
+        CompiledAutomaton ca2 = new CompiledAutomaton(MakeSimpleNfa('b'), false, true, true);
+        AssertNotEquals(ca1, ca2);
+    }
+
+    public virtual void TestDfaCompiledAutomatonEqualsAndHashCode()
+    {
+        CompiledAutomaton ca1 = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'b'), false, false, true);
+        CompiledAutomaton ca2 = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'b'), false, false, true);
+        AssertNotNull(ca1.runAutomaton);
+        AssertNotNull(ca2.runAutomaton);
+        AssertNull(ca1.nfaRunAutomaton);
+        AssertNull(ca2.nfaRunAutomaton);
+        AssertEquals(ca1, ca2);
+        AssertEquals(ca1.GetHashCode(), ca2.GetHashCode());
+    }
+
+    public virtual void TestDfaCompiledAutomatonNotEquals()
+    {
+        CompiledAutomaton ca1 = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'b'), false, false, true);
+        CompiledAutomaton ca2 = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'c'), false, false, true);
+        AssertNotEquals(ca1, ca2);
+    }
+
+    public virtual void TestDfaAndNfaCompiledAutomataAreNotEqual()
+    {
+        CompiledAutomaton dfa = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'b'), false, false, true);
+        CompiledAutomaton nfa = new CompiledAutomaton(MakeSimpleNfa('a'), false, true, true);
+        AssertNotNull(dfa.runAutomaton);
+        AssertNull(dfa.nfaRunAutomaton);
+        AssertNull(nfa.runAutomaton);
+        AssertNotNull(nfa.nfaRunAutomaton);
+        AssertNotEquals(dfa, nfa);
+        AssertNotEquals(nfa, dfa);
+    }
+
+    public virtual void TestVisitUsesMatchingCallbackForNfaAutomaton()
+    {
+        CompiledAutomaton ca = new CompiledAutomaton(MakeSimpleNfa('a'), false, true, true);
+        Query parent = new TermQuery(new Term("f", "x"));
+        bool[] matchingCalled = new bool[1];
+        QueryVisitor visitor = new AnonymousQueryVisitor(matchingCalled);
+        ca.Visit(visitor, parent, "f");
+        AssertTrue(matchingCalled[0]);
+    }
+
+    private sealed class AnonymousQueryVisitor : QueryVisitor
+    {
+        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        {
+            matchingCalled[0] = true;
+            AssertNotNull(automaton.Get());
+        }
+
+        private readonly bool[] matchingCalled;
+        public AnonymousQueryVisitor(bool[] matchingCalled)
+        {
+            this.matchingCalled = matchingCalled;
+        }
+    }
+
+    public virtual void TestRamBytesUsed()
+    {
+        Lucene.Util.Automaton.Automaton a = Operations.Determinize(new RegExp(".*foo.*bar.*baz.*").ToAutomaton(), int.MaxValue);
+        CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
+        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.NORMAL, ca.type);
+        AssertNotNull(ca.runAutomaton);
+        long reported = ca.RamBytesUsed();
+        long actual = RamUsageTester.RamUsed(ca);
+        AssertEquals((double)(actual), (double)(reported), (double)(actual) * 0.10);
+    }
+
+    private static Lucene.Util.Automaton.Automaton MakeSimpleNfa(char ch)
+    {
+        return MakeDeterministicNormalAutomaton(ch, ch);
+    }
+
+    private static Lucene.Util.Automaton.Automaton MakeDeterministicNormalAutomaton(char first, char second)
+    {
+        Lucene.Util.Automaton.Automaton automaton = new Lucene.Util.Automaton.Automaton();
+        int start = automaton.CreateState();
+        int accept1 = automaton.CreateState();
+        int accept2 = automaton.CreateState();
+        automaton.SetAccept(accept1, true);
+        automaton.SetAccept(accept2, true);
+        automaton.AddTransition(start, accept1, first, first);
+        automaton.AddTransition(start, accept2, second, second);
+        automaton.FinishState();
+        return automaton;
     }
 }

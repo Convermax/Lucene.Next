@@ -33,8 +33,8 @@ internal class SpanishPluralStemmer
         if (!(invariants.Count() == invariantsList.Count()))
             Debug.Fail("invariants.Count==invariantsList.Count");
         IList<string> specialCasesList = DummyArrays.AsList("yoes", "noes", "sies", "clubes", "faralaes", "albalaes", "itemes", "albumes", "sandwiches", "relojes", "bojes", "contrarreloj", "carcajes");
-        CharArraySet sepecialSet = new CharArraySet(specialCasesList, true);
-        specialCases = CharArraySet.UnmodifiableSet(sepecialSet);
+        CharArraySet specialSet = new CharArraySet(specialCasesList, true);
+        specialCases = CharArraySet.UnmodifiableSet(specialSet);
     }
 
     internal virtual int Stem(char[] s, int len)

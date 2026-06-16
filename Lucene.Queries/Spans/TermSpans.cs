@@ -32,7 +32,7 @@ public class TermSpans : Spans
     protected int position;
     protected bool readPayload;
     private readonly float positionsCost;
-    public TermSpans(LeafSimScorer scorer, PostingsEnum postings, Term term, float positionsCost)
+    public TermSpans(PostingsEnum postings, Term term, float positionsCost)
     {
         this.postings = Objects.RequireNonNull(postings);
         this.term = Objects.RequireNonNull(term);

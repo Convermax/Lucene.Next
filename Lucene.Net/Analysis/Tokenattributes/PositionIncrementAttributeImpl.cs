@@ -63,9 +63,8 @@ public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAt
             return true;
         }
 
-        if (other is PositionIncrementAttributeImpl)
+        if (other is PositionIncrementAttributeImpl _other)
         {
-            PositionIncrementAttributeImpl _other = (PositionIncrementAttributeImpl)(other);
             return positionIncrement == _other.positionIncrement;
         }
 

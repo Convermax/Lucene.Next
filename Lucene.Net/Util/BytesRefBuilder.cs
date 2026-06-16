@@ -136,8 +136,11 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyBytes(byte[] b, int off, int len)
     {
-        Clear();
-        Append(b, off, len);
+        if (!(@ref.offset == 0))
+            Debug.Fail("@ref.offset==0");
+        @ref.length = len;
+        GrowNoCopy(len);
+        Array.Copy(b, off, @ref.bytes, 0, len);
     }
 
     /// <summary>
@@ -146,8 +149,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyBytes(BytesRef @ref)
     {
-        Clear();
-        Append(@ref);
+        CopyBytes(@ref.bytes, @ref.offset, @ref.length);
     }
 
     /// <summary>
@@ -156,8 +158,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyBytes(BytesRefBuilder builder)
     {
-        Clear();
-        Append(builder);
+        CopyBytes(builder.Get());
     }
 
     /// <summary>
@@ -175,7 +176,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyChars(CharSequence text, int off, int len)
     {
-        Grow(UnicodeUtil.MaxUTF8Length(len));
+        GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
         @ref.length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.bytes);
     }
 
@@ -185,7 +186,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyChars(char[] text, int off, int len)
     {
-        Grow(UnicodeUtil.MaxUTF8Length(len));
+        GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
         @ref.length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.bytes);
     }
 
@@ -216,5 +217,10 @@ public class BytesRefBuilder
     public override int GetHashCode()
     {
         throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        return this.Get().ToString();
     }
 }

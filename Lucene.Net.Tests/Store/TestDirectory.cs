@@ -115,7 +115,7 @@ public class TestDirectory : LuceneTestCase
         AssumeFalse("this test does not expect extra files", dir.GetFileSystem().Provider() is ExtrasFS);
         System.IO.DirectoryInfo file1 = Files.CreateFile(dir.Resolve("tempfile1"));
         System.IO.DirectoryInfo file2 = Files.CreateFile(dir.Resolve("tempfile2"));
-        HashSet<string> files = new HashSet(Arrays.AsList(FSDirectory.ListAll(dir)));
+        HashSet<string> files = new HashSet(DummyArrays.AsList(FSDirectory.ListAll(dir)));
         AssertTrue(files.Count == 2);
         AssertTrue(files.Contains(file1.GetFileName().ToString()));
         AssertTrue(files.Contains(file2.GetFileName().ToString()));

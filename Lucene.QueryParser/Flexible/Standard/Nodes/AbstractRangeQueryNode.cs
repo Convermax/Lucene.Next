@@ -36,7 +36,6 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     }
 
     /// <summary>
-    /// Returns the field associated with this node.
     /// </summary>
     /// <returns>the field associated with this node</returns>
     /// <remarks>@seeFieldableNode</remarks>
@@ -77,7 +76,6 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     }
 
     /// <summary>
-    /// Returns the lower bound node.
     /// </summary>
     /// <returns>the lower bound node.</returns>
     public virtual T GetLowerBound()
@@ -86,7 +84,6 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     }
 
     /// <summary>
-    /// Returns the upper bound node.
     /// </summary>
     /// <returns>the upper bound node.</returns>
     public virtual T GetUpperBound()
@@ -152,6 +149,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
         StringBuilder sb = new StringBuilder();
         T lower = GetLowerBound();
         T upper = GetUpperBound();
+        sb.Append(GetField()).Append(":");
         if (lowerInclusive)
         {
             sb.Append('[');
@@ -163,17 +161,17 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
 
         if (lower != null)
         {
-            sb.Append(lower.ToQueryString(escapeSyntaxParser));
+            sb.Append(lower.GetTermEscaped(escapeSyntaxParser));
         }
         else
         {
             sb.Append("...");
         }
 
-        sb.Append(' ');
+        sb.Append(" TO ");
         if (upper != null)
         {
-            sb.Append(upper.ToQueryString(escapeSyntaxParser));
+            sb.Append(upper.GetTermEscaped(escapeSyntaxParser));
         }
         else
         {

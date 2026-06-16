@@ -48,6 +48,11 @@ public abstract class VectorSimilarityFunction : ValueSource
             return Func(doc, vector1Vals, vector2Vals);
         }
 
+        public override double DoubleVal(int doc)
+        {
+            return FloatVal(doc);
+        }
+
         public override string StrVal(int doc)
         {
             return Float.ToString(FloatVal(doc));

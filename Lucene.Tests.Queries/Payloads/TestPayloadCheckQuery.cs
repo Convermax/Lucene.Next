@@ -152,9 +152,9 @@ public class TestPayloadCheckQuery : LuceneTestCase
         SpanQuery stringEQ2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.EQ);
         CheckHits(stringEQ2, new int[] { 55 });
         SpanQuery stringGT2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.GT);
-        CheckHits(stringGT2, AlignedIntArray("                   155,  255,  355,  455,  555,  655,  755,  855,  955,\r\n            1055, 1155, 1255, 1355, 1455, 1555, 1655, 1755, 1855, 1955\r\n            "));
+        CheckHits(stringGT2, AlignedIntArray("            155,  255,  355,  455,  555,  655,  755,  855,  955,\r\n            1055, 1155, 1255, 1355, 1455, 1555, 1655, 1755, 1855, 1955\r\n            "));
         SpanQuery stringGTE2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadZero, payloadOne), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.GTE);
-        CheckHits(stringGTE2, AlignedIntArray("              55,  155,  255,  355,  455,  555,  655,  755,  855,  955,\r\n            1055, 1155, 1255, 1355, 1455, 1555, 1655, 1755, 1855, 1955\r\n            "));
+        CheckHits(stringGTE2, AlignedIntArray("            55,  155,  255,  355,  455,  555,  655,  755,  855,  955,\r\n            1055, 1155, 1255, 1355, 1455, 1555, 1655, 1755, 1855, 1955\r\n            "));
         SpanQuery stringLT2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadTwo, payloadThree), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.LT);
         CheckHits(stringLT2, new int[] { 55 });
         SpanQuery stringLTE2 = new SpanPayloadCheckQuery(new SpanNearQuery(new SpanQuery[] { termFifty, termFive }, 0, true), DummyArrays.AsList(payloadTwo, payloadThree), SpanPayloadCheckQuery.PayloadType.STRING, MatchOperation.LTE);

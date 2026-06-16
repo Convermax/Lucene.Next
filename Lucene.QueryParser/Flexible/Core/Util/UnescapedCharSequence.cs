@@ -131,18 +131,18 @@ public sealed class UnescapedCharSequence : CharSequence
 
     public static bool WasEscaped(CharSequence text, int index)
     {
-        if (text is UnescapedCharSequence)
-            return ((UnescapedCharSequence)(text)).wasEscaped[index];
+        if (text is UnescapedCharSequence ucs)
+            return ucs.wasEscaped[index];
         else
             return false;
     }
 
     public static CharSequence ToLowerCase(CharSequence text, Locale locale)
     {
-        if (text is UnescapedCharSequence)
+        if (text is UnescapedCharSequence ucs)
         {
             char[] chars = text.ToString().ToLowerCase(locale).ToCharArray();
-            bool[] wasEscaped = ((UnescapedCharSequence)(text)).wasEscaped;
+            bool[] wasEscaped = ucs.wasEscaped;
             return new UnescapedCharSequence(chars, wasEscaped, 0, chars.Length);
         }
         else

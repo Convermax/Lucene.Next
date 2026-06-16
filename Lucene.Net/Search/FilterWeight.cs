@@ -60,4 +60,9 @@ public abstract class FilterWeight : Weight
     {
         return @in.ScorerSupplier(context);
     }
+
+    public override int Count(LeafReaderContext context)
+    {
+        return @in.Count(context);
+    }
 }

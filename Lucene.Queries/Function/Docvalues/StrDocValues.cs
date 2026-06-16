@@ -48,7 +48,7 @@ public abstract class StrDocValues : FunctionValues
 
     public override ValueFiller GetValueFiller()
     {
-        return new AnonymousValueFiller();
+        return new AnonymousValueFiller(this);
     }
 
     private sealed class AnonymousValueFiller : ValueFiller
@@ -61,7 +61,13 @@ public abstract class StrDocValues : FunctionValues
 
         public override void FillValue(int doc)
         {
-            mval.exists = BytesVal(doc, mval.value);
+            mval.exists = this.pclass.BytesVal(doc, mval.value);
+        }
+
+        private readonly StrDocValues pclass;
+        public AnonymousValueFiller(StrDocValues pclass)
+        {
+            this.pclass = pclass;
         }
     }
 }

@@ -1,3 +1,4 @@
+using static Lucene.Util.VectorUtil;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -25,9 +26,14 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 {
     // preferred vector sizes, which can be altered for testing
     private static readonly VectorSpecies<float> FLOAT_SPECIES;
+    private static readonly VectorSpecies<double> DOUBLE_SPECIES = PanamaVectorConstants.PREFERRED_DOUBLE_SPECIES;
+    // This create a vector species which we make sure have exact half bits of DOUBLE_SPECIES
+    private static readonly VectorSpecies<int> INT_FOR_DOUBLE_SPECIES = VectorSpecies.Of(typeof(int), VectorShape.ForBitSize(DOUBLE_SPECIES.VectorBitSize() / 2));
     private static readonly VectorSpecies<int> INT_SPECIES = PanamaVectorConstants.PRERERRED_INT_SPECIES;
     private static readonly VectorSpecies<byte> BYTE_SPECIES;
     private static readonly VectorSpecies<short> SHORT_SPECIES;
+    private static readonly VectorSpecies<byte> BYTE_SPECIES_128 = ByteVector.SPECIES_128;
+    private static readonly VectorSpecies<byte> BYTE_SPECIES_256 = ByteVector.SPECIES_256;
     internal static readonly int VECTOR_BITSIZE;
     static PanamaVectorUtilSupport()
     {
@@ -47,7 +53,8 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     }
 
     // the way FMA should work! if available use it, otherwise fall back to mul/add
-    private static FloatVector Fma(FloatVector a, FloatVector b, FloatVector c)
+    [SuppressForbidden(reason: "Uses FMA only where fast and carefully contained")]
+    internal static FloatVector Fma(FloatVector a, FloatVector b, FloatVector c)
     {
         if (Constants.HAS_FAST_VECTOR_FMA)
         {
@@ -60,7 +67,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     }
 
     [SuppressForbidden(reason: "Uses FMA only where fast and carefully contained")]
-    private static float Fma(float a, float b, float c)
+    internal static float Fma(float a, float b, float c)
     {
         if (Constants.HAS_FAST_SCALAR_FMA)
         {
@@ -76,7 +83,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     {
         int i = 0;
         float res = 0;
-        // if the array size is large (> 2x platform vector size), its worth the overhead to vectorize
+        // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
         if (a.Length > 2 * FLOAT_SPECIES.length())
         {
             i += FLOAT_SPECIES.LoopBound(a.Length);
@@ -145,7 +152,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         float sum = 0;
         float norm1 = 0;
         float norm2 = 0;
-        // if the array size is large (> 2x platform vector size), its worth the overhead to vectorize
+        // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
         if (a.Length > 2 * FLOAT_SPECIES.length())
         {
             i += FLOAT_SPECIES.LoopBound(a.Length);
@@ -219,7 +226,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     {
         int i = 0;
         float res = 0;
-        // if the array size is large (> 2x platform vector size), its worth the overhead to vectorize
+        // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
         if (a.Length > 2 * FLOAT_SPECIES.length())
         {
             i += FLOAT_SPECIES.LoopBound(a.Length);
@@ -288,44 +295,129 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res1.Add(res2).ReduceLanes(ADD);
     }
 
+    private interface ByteVectorLoader
+    {
+        int Length();
+        ByteVector Load(VectorSpecies<byte> species, int index);
+        byte Tail(int index);
+    }
+
+    private record ArrayLoader(byte[] arr) : ByteVectorLoader
+    {
+        public virtual int Length()
+        {
+            return arr.Length;
+        }
+
+        public virtual ByteVector Load(VectorSpecies<byte> species, int index)
+        {
+            if (!(index + species.length() <= Length()))
+                Debug.Fail("index+species.Length()<=Length()");
+            return ByteVector.FromArray(species, arr, index);
+        }
+
+        public virtual byte Tail(int index)
+        {
+            if (!(index <= Length()))
+                Debug.Fail("index<=Length()");
+            return arr[index];
+        }
+    }
+
+    private record MemorySegmentLoader(MemorySegment segment) : ByteVectorLoader
+    {
+        public virtual int Length()
+        {
+            return Math.ToIntExact(segment.ByteSize());
+        }
+
+        public virtual ByteVector Load(VectorSpecies<byte> species, int index)
+        {
+            if (!(index + species.length() <= Length()))
+                Debug.Fail("index+species.Length()<=Length()");
+            return ByteVector.FromMemorySegment(species, segment, index, LITTLE_ENDIAN);
+        }
+
+        public virtual byte Tail(int index)
+        {
+            if (!(index <= Length()))
+                Debug.Fail("index<=Length()");
+            return segment.Get(JAVA_BYTE, index);
+        }
+    }
+
     public int DotProduct(byte[] a, byte[] b)
     {
-        return DotProduct(MemorySegment.OfArray(a), MemorySegment.OfArray(b));
+        return DotProductBody(new ArrayLoader(a), new ArrayLoader(b), true);
+    }
+
+    public int Uint8DotProduct(byte[] a, byte[] b)
+    {
+        return DotProductBody(new ArrayLoader(a), new ArrayLoader(b), false);
+    }
+
+    public static int DotProduct(byte[] a, MemorySegment b)
+    {
+        return DotProductBody(new ArrayLoader(a), new MemorySegmentLoader(b), true);
     }
 
     public static int DotProduct(MemorySegment a, MemorySegment b)
     {
-        if (!(a.ByteSize() == b.ByteSize()))
-            Debug.Fail("a.ByteSize()==b.ByteSize()");
+        return DotProductBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b), true);
+    }
+
+    public static int Uint8DotProduct(byte[] a, MemorySegment b)
+    {
+        return DotProductBody(new ArrayLoader(a), new MemorySegmentLoader(b), false);
+    }
+
+    public static int Uint8DotProduct(MemorySegment a, MemorySegment b)
+    {
+        return DotProductBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b), false);
+    }
+
+    private static int DotProductBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
+    {
+        if (!(a.Length() == b.Length()))
+            Debug.Fail("a.Length()==b.Length()");
         int i = 0;
         int res = 0;
-        // only vectorize if we'll at least enter the loop a single time, and we have at least 128-bit
-        // vectors (256-bit on intel to dodge performance landmines)
-        if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
+        // only vectorize if we'll at least enter the loop a single time
+        if (a.Length() >= 16)
         {
             // compute vectorized dot product consistent with VPDPBUSD instruction
             if (VECTOR_BITSIZE >= 512)
             {
-                i += BYTE_SPECIES.LoopBound(a.ByteSize());
-                res += DotProductBody512(a, b, i);
+                i += BYTE_SPECIES.LoopBound(a.Length());
+                res += DotProductBody512(a, b, i, signed);
             }
             else if (VECTOR_BITSIZE == 256)
             {
-                i += BYTE_SPECIES.LoopBound(a.ByteSize());
-                res += DotProductBody256(a, b, i);
+                i += BYTE_SPECIES.LoopBound(a.Length());
+                res += DotProductBody256(a, b, i, signed);
             }
             else
             {
                 // tricky: we don't have SPECIES_32, so we workaround with "overlapping read"
-                i += ByteVector.SPECIES_64.LoopBound(a.ByteSize() - ByteVector.SPECIES_64.Length());
-                res += DotProductBody128(a, b, i);
+                i += ByteVector.SPECIES_64.LoopBound(a.Length() - ByteVector.SPECIES_64.Length());
+                res += DotProductBody128(a, b, i, signed);
             }
         }
 
         // scalar tail
-        for (; i < a.ByteSize(); i++)
+        if (signed)
         {
-            res += b.Get(JAVA_BYTE, i) * a.Get(JAVA_BYTE, i);
+            for (; i < a.Length(); i++)
+            {
+                res += a.Tail(i) * b.Tail(i);
+            }
+        }
+        else
+        {
+            for (; i < a.Length(); i++)
+            {
+                res += (uint)(a.Tail(i)) * (uint)(b.Tail(i));
+            }
         }
 
         return res;
@@ -334,19 +426,21 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized dot product body (512 bit vectors)
     /// </summary>
-    private static int DotProductBody512(MemorySegment a, MemorySegment b, int limit)
+    private static int DotProductBody512(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(INT_SPECIES);
+        var conversion_short = signed ? B2S : ZERO_EXTEND_B2S;
+        var conversion_int = signed ? S2I : ZERO_EXTEND_S2I;
         for (int i = 0; i < limit; i += BYTE_SPECIES.length())
         {
-            ByteVector va8 = ByteVector.FromMemorySegment(BYTE_SPECIES, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(BYTE_SPECIES, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(BYTE_SPECIES, i);
+            ByteVector vb8 = b.Load(BYTE_SPECIES, i);
             // 16-bit multiply: avoid AVX-512 heavy multiply on zmm
-            Vector<short> va16 = va8.ConvertShape(B2S, SHORT_SPECIES, 0);
-            Vector<short> vb16 = vb8.ConvertShape(B2S, SHORT_SPECIES, 0);
+            Vector<short> va16 = va8.ConvertShape(conversion_short, SHORT_SPECIES, 0);
+            Vector<short> vb16 = vb8.ConvertShape(conversion_short, SHORT_SPECIES, 0);
             Vector<short> prod16 = va16.Mul(vb16);
             // 32-bit add
-            Vector<int> prod32 = prod16.ConvertShape(S2I, INT_SPECIES, 0);
+            Vector<int> prod32 = prod16.ConvertShape(conversion_int, INT_SPECIES, 0);
             acc = acc.Add(prod32);
         }
 
@@ -357,16 +451,17 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized dot product body (256 bit vectors)
     /// </summary>
-    private static int DotProductBody256(MemorySegment a, MemorySegment b, int limit)
+    private static int DotProductBody256(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(IntVector.SPECIES_256);
+        var conversion = signed ? B2I : ZERO_EXTEND_B2I;
         for (int i = 0; i < limit; i += ByteVector.SPECIES_64.Length())
         {
-            ByteVector va8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(ByteVector.SPECIES_64, i);
+            ByteVector vb8 = b.Load(ByteVector.SPECIES_64, i);
             // 32-bit multiply and add into accumulator
-            Vector<int> va32 = va8.ConvertShape(B2I, IntVector.SPECIES_256, 0);
-            Vector<int> vb32 = vb8.ConvertShape(B2I, IntVector.SPECIES_256, 0);
+            Vector<int> va32 = va8.ConvertShape(conversion, IntVector.SPECIES_256, 0);
+            Vector<int> vb32 = vb8.ConvertShape(conversion, IntVector.SPECIES_256, 0);
             acc = acc.Add(va32.Mul(vb32));
         }
 
@@ -377,227 +472,241 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized dot product body (128 bit vectors)
     /// </summary>
-    private static int DotProductBody128(MemorySegment a, MemorySegment b, int limit)
+    private static int DotProductBody128(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(IntVector.SPECIES_128);
+        var conversion_short = signed ? B2S : ZERO_EXTEND_B2S;
+        var conversion_int = signed ? S2I : ZERO_EXTEND_S2I;
         // 4 bytes at a time (re-loading half the vector each time!)
         for (int i = 0; i < limit; i += ByteVector.SPECIES_64.Length() >> 1)
         {
             // load 8 bytes
-            ByteVector va8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(ByteVector.SPECIES_64, i);
+            ByteVector vb8 = b.Load(ByteVector.SPECIES_64, i);
             // process first "half" only: 16-bit multiply
-            Vector<short> va16 = va8.Convert(B2S, 0);
-            Vector<short> vb16 = vb8.Convert(B2S, 0);
+            Vector<short> va16 = va8.Convert(conversion_short, 0);
+            Vector<short> vb16 = vb8.Convert(conversion_short, 0);
             Vector<short> prod16 = va16.Mul(vb16);
             // 32-bit add
-            acc = acc.Add(prod16.ConvertShape(S2I, IntVector.SPECIES_128, 0));
+            acc = acc.Add(prod16.ConvertShape(conversion_int, IntVector.SPECIES_128, 0));
         }
 
         // reduce
         return acc.ReduceLanes(ADD);
     }
 
-    public int Int4DotProduct(byte[] a, bool apacked, byte[] b, bool bpacked)
+    private class Int4Constants
     {
-        if (!((apacked && bpacked) == false))
-            Debug.Fail("(apacked&&bpacked)==false");
-        int i = 0;
-        int res = 0;
-        if (apacked || bpacked)
+        internal static readonly VectorSpecies<byte> BYTE_SPECIES;
+        internal static readonly VectorSpecies<short> SHORT_SPECIES;
+        internal static readonly int CHUNK;
+        static Int4Constants()
         {
-            byte[] packed = apacked ? a : b;
-            byte[] unpacked = apacked ? b : a;
-            if (packed.Length >= 32)
+            if (VECTOR_BITSIZE >= 512)
             {
-                if (VECTOR_BITSIZE >= 512)
-                {
-                    i += ByteVector.SPECIES_256.LoopBound(packed.Length);
-                    res += DotProductBody512Int4Packed(unpacked, packed, i);
-                }
-                else if (VECTOR_BITSIZE == 256)
-                {
-                    i += ByteVector.SPECIES_128.LoopBound(packed.Length);
-                    res += DotProductBody256Int4Packed(unpacked, packed, i);
-                }
-                else if (PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
-                {
-                    i += ByteVector.SPECIES_64.LoopBound(packed.Length);
-                    res += DotProductBody128Int4Packed(unpacked, packed, i);
-                }
+                BYTE_SPECIES = ByteVector.SPECIES_512;
+                SHORT_SPECIES = ShortVector.SPECIES_512;
+                CHUNK = 8192;
             }
-
-            // scalar tail
-            for (; i < packed.Length; i++)
+            else if (VECTOR_BITSIZE == 256)
             {
-                byte packedByte = packed[i];
-                byte unpacked1 = unpacked[i];
-                byte unpacked2 = unpacked[i + packed.Length];
-                res += (packedByte & 0x0F) * unpacked2;
-                res += ((packedByte & 0xFF) >> 4) * unpacked1;
+                BYTE_SPECIES = ByteVector.SPECIES_256;
+                SHORT_SPECIES = ShortVector.SPECIES_256;
+                CHUNK = 4096;
+            }
+            else
+            {
+                BYTE_SPECIES = ByteVector.SPECIES_128;
+                SHORT_SPECIES = ShortVector.SPECIES_128;
+                CHUNK = 2048;
             }
         }
-        else
-        {
-            if (VECTOR_BITSIZE >= 512 || VECTOR_BITSIZE == 256)
-            {
-                return DotProduct(a, b);
-            }
-            else if (a.Length >= 32 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
-            {
-                i += ByteVector.SPECIES_128.LoopBound(a.Length);
-                res += Int4DotProductBody128(a, b, i);
-            }
+    }
 
-            // scalar tail
-            for (; i < a.Length; i++)
-            {
-                res += b[i] * a[i];
-            }
+    public int Int4DotProduct(byte[] a, byte[] b)
+    {
+        return Int4DotProductBody(new ArrayLoader(a), new ArrayLoader(b));
+    }
+
+    public static int Int4DotProduct(byte[] a, MemorySegment b)
+    {
+        return Int4DotProductBody(new ArrayLoader(a), new MemorySegmentLoader(b));
+    }
+
+    public static int Int4DotProduct(MemorySegment a, MemorySegment b)
+    {
+        return Int4DotProductBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
+    }
+
+    private static int Int4DotProductBody(ByteVectorLoader a, ByteVectorLoader b)
+    {
+        int i = 0;
+        int res = 0;
+        if (a.Length() >= 32)
+        {
+            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            res += Int4DotProductBody(a, b, i);
+        }
+
+        // scalar tail
+        for (; i < a.Length(); i++)
+        {
+            res += a.Tail(i) * b.Tail(i);
         }
 
         return res;
     }
 
-    private int DotProductBody512Int4Packed(byte[] unpacked, byte[] packed, int limit)
+    private static int Int4DotProductBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
     {
         int sum = 0;
-        // iterate in chunks of 1024 items to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += 4096)
+        // iterate in chunks to ensure we don't overflow the short accumulator
+        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
         {
-            ShortVector acc0 = ShortVector.Zero(ShortVector.SPECIES_512);
-            ShortVector acc1 = ShortVector.Zero(ShortVector.SPECIES_512);
-            int innerLimit = Math.Min(limit - i, 4096);
-            for (int j = 0; j < innerLimit; j += ByteVector.SPECIES_256.Length())
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
+            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.length())
             {
-                // packed
-                var vb8 = ByteVector.FromArray(ByteVector.SPECIES_256, packed, i + j);
                 // unpacked
-                var va8 = ByteVector.FromArray(ByteVector.SPECIES_256, unpacked, i + j + packed.Length);
-                // upper
-                ByteVector prod8 = vb8.And((byte)(0x0F)).Mul(va8);
-                Vector<short> prod16 = prod8.ConvertShape(ZERO_EXTEND_B2S, ShortVector.SPECIES_512, 0);
-                acc0 = acc0.Add(prod16);
-                // lower
-                ByteVector vc8 = ByteVector.FromArray(ByteVector.SPECIES_256, unpacked, i + j);
-                ByteVector prod8a = vb8.Lanewise(LSHR, 4).Mul(vc8);
-                Vector<short> prod16a = prod8a.ConvertShape(ZERO_EXTEND_B2S, ShortVector.SPECIES_512, 0);
-                acc1 = acc1.Add(prod16a);
-            }
-
-            IntVector intAcc0 = acc0.ConvertShape(S2I, IntVector.SPECIES_512, 0).ReinterpretAsInts();
-            IntVector intAcc1 = acc0.ConvertShape(S2I, IntVector.SPECIES_512, 1).ReinterpretAsInts();
-            IntVector intAcc2 = acc1.ConvertShape(S2I, IntVector.SPECIES_512, 0).ReinterpretAsInts();
-            IntVector intAcc3 = acc1.ConvertShape(S2I, IntVector.SPECIES_512, 1).ReinterpretAsInts();
-            sum += intAcc0.Add(intAcc1).Add(intAcc2).Add(intAcc3).ReduceLanes(ADD);
-        }
-
-        return sum;
-    }
-
-    private int DotProductBody256Int4Packed(byte[] unpacked, byte[] packed, int limit)
-    {
-        int sum = 0;
-        // iterate in chunks of 1024 items to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += 2048)
-        {
-            ShortVector acc0 = ShortVector.Zero(ShortVector.SPECIES_256);
-            ShortVector acc1 = ShortVector.Zero(ShortVector.SPECIES_256);
-            int innerLimit = Math.Min(limit - i, 2048);
-            for (int j = 0; j < innerLimit; j += ByteVector.SPECIES_128.Length())
-            {
-                // packed
-                var vb8 = ByteVector.FromArray(ByteVector.SPECIES_128, packed, i + j);
+                ByteVector vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
                 // unpacked
-                var va8 = ByteVector.FromArray(ByteVector.SPECIES_128, unpacked, i + j + packed.Length);
-                // upper
-                ByteVector prod8 = vb8.And((byte)(0x0F)).Mul(va8);
-                Vector<short> prod16 = prod8.ConvertShape(ZERO_EXTEND_B2S, ShortVector.SPECIES_256, 0);
-                acc0 = acc0.Add(prod16);
-                // lower
-                ByteVector vc8 = ByteVector.FromArray(ByteVector.SPECIES_128, unpacked, i + j);
-                ByteVector prod8a = vb8.Lanewise(LSHR, 4).Mul(vc8);
-                Vector<short> prod16a = prod8a.ConvertShape(ZERO_EXTEND_B2S, ShortVector.SPECIES_256, 0);
-                acc1 = acc1.Add(prod16a);
-            }
-
-            IntVector intAcc0 = acc0.ConvertShape(S2I, IntVector.SPECIES_256, 0).ReinterpretAsInts();
-            IntVector intAcc1 = acc0.ConvertShape(S2I, IntVector.SPECIES_256, 1).ReinterpretAsInts();
-            IntVector intAcc2 = acc1.ConvertShape(S2I, IntVector.SPECIES_256, 0).ReinterpretAsInts();
-            IntVector intAcc3 = acc1.ConvertShape(S2I, IntVector.SPECIES_256, 1).ReinterpretAsInts();
-            sum += intAcc0.Add(intAcc1).Add(intAcc2).Add(intAcc3).ReduceLanes(ADD);
-        }
-
-        return sum;
-    }
-
-    /// <summary>
-    /// vectorized dot product body (128 bit vectors)
-    /// </summary>
-    private int DotProductBody128Int4Packed(byte[] unpacked, byte[] packed, int limit)
-    {
-        int sum = 0;
-        // iterate in chunks of 1024 items to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += 1024)
-        {
-            ShortVector acc0 = ShortVector.Zero(ShortVector.SPECIES_128);
-            ShortVector acc1 = ShortVector.Zero(ShortVector.SPECIES_128);
-            int innerLimit = Math.Min(limit - i, 1024);
-            for (int j = 0; j < innerLimit; j += ByteVector.SPECIES_64.Length())
-            {
-                // packed
-                ByteVector vb8 = ByteVector.FromArray(ByteVector.SPECIES_64, packed, i + j);
-                // unpacked
-                ByteVector va8 = ByteVector.FromArray(ByteVector.SPECIES_64, unpacked, i + j + packed.Length);
-                // upper
-                ByteVector prod8 = vb8.And((byte)(0x0F)).Mul(va8);
-                ShortVector prod16 = prod8.ConvertShape(B2S, ShortVector.SPECIES_128, 0).ReinterpretAsShorts();
-                acc0 = acc0.Add(prod16.And((short)(0xFF)));
-                // lower
-                va8 = ByteVector.FromArray(ByteVector.SPECIES_64, unpacked, i + j);
-                prod8 = vb8.Lanewise(LSHR, 4).Mul(va8);
-                prod16 = prod8.ConvertShape(B2S, ShortVector.SPECIES_128, 0).ReinterpretAsShorts();
+                ByteVector va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ShortVector prod16 = va8.Mul(vb8).ReinterpretAsShorts();
+                acc0 = acc0.Add(prod16.Lanewise(LSHR, 8));
                 acc1 = acc1.Add(prod16.And((short)(0xFF)));
             }
 
-            IntVector intAcc0 = acc0.ConvertShape(S2I, IntVector.SPECIES_128, 0).ReinterpretAsInts();
-            IntVector intAcc1 = acc0.ConvertShape(S2I, IntVector.SPECIES_128, 1).ReinterpretAsInts();
-            IntVector intAcc2 = acc1.ConvertShape(S2I, IntVector.SPECIES_128, 0).ReinterpretAsInts();
-            IntVector intAcc3 = acc1.ConvertShape(S2I, IntVector.SPECIES_128, 1).ReinterpretAsInts();
-            sum += intAcc0.Add(intAcc1).Add(intAcc2).Add(intAcc3).ReduceLanes(ADD);
+            IntVector intAcc0 = acc0.ReinterpretAsInts();
+            IntVector intAcc1 = acc1.ReinterpretAsInts();
+            sum += intAcc0.And(0xFFFF).Add(intAcc0.Lanewise(LSHR, 16)).Add(intAcc1.And(0xFFFF)).Add(intAcc1.Lanewise(LSHR, 16)).ReduceLanes(ADD);
         }
 
         return sum;
     }
 
-    private int Int4DotProductBody128(byte[] a, byte[] b, int limit)
+    public int Int4DotProductSinglePacked(byte[] unpacked, byte[] packed)
+    {
+        return Int4DotProductSinglePackedBody(new ArrayLoader(unpacked), new ArrayLoader(packed));
+    }
+
+    public static int Int4DotProductSinglePacked(byte[] unpacked, MemorySegment packed)
+    {
+        return Int4DotProductSinglePackedBody(new ArrayLoader(unpacked), new MemorySegmentLoader(packed));
+    }
+
+    private static int Int4DotProductSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed)
+    {
+        int i = 0;
+        int res = 0;
+        if (packed.Length() >= 32)
+        {
+            i += Int4Constants.BYTE_SPECIES.LoopBound(packed.Length());
+            res += Int4DotProductSinglePackedBody(unpacked, packed, i);
+        }
+
+        // scalar tail
+        for (; i < packed.Length(); i++)
+        {
+            byte packedByte = packed.Tail(i);
+            byte unpacked1 = unpacked.Tail(i);
+            byte unpacked2 = unpacked.Tail(i + packed.Length());
+            res += (packedByte & 0x0F) * unpacked2;
+            res += ((packedByte & 0xFF) >> 4) * unpacked1;
+        }
+
+        return res;
+    }
+
+    private static int Int4DotProductSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed, int limit)
     {
         int sum = 0;
-        // iterate in chunks of 1024 items to ensure we don't overflow the short accumulator
-        for (int i = 0; i < limit; i += 1024)
+        // iterate in chunks to ensure we don't overflow the short accumulator
+        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
         {
-            ShortVector acc0 = ShortVector.Zero(ShortVector.SPECIES_128);
-            ShortVector acc1 = ShortVector.Zero(ShortVector.SPECIES_128);
-            int innerLimit = Math.Min(limit - i, 1024);
-            for (int j = 0; j < innerLimit; j += ByteVector.SPECIES_128.Length())
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
+            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.length())
             {
-                ByteVector va8 = ByteVector.FromArray(ByteVector.SPECIES_64, a, i + j);
-                ByteVector vb8 = ByteVector.FromArray(ByteVector.SPECIES_64, b, i + j);
-                ByteVector prod8 = va8.Mul(vb8);
-                ShortVector prod16 = prod8.ConvertShape(B2S, ShortVector.SPECIES_128, 0).ReinterpretAsShorts();
-                acc0 = acc0.Add(prod16.And((short)(0xFF)));
-                va8 = ByteVector.FromArray(ByteVector.SPECIES_64, a, i + j + 8);
-                vb8 = ByteVector.FromArray(ByteVector.SPECIES_64, b, i + j + 8);
-                prod8 = va8.Mul(vb8);
-                prod16 = prod8.ConvertShape(B2S, ShortVector.SPECIES_128, 0).ReinterpretAsShorts();
-                acc1 = acc1.Add(prod16.And((short)(0xFF)));
+                // packed
+                ByteVector vb8 = packed.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // lower
+                ByteVector vc8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // upper
+                ByteVector va8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j + packed.Length());
+                ShortVector prod16 = vb8.And((byte)(0x0F)).Mul(va8).ReinterpretAsShorts();
+                acc0 = acc0.Add(prod16.Lanewise(LSHR, 8).Add(prod16.And((short)(0xFF))));
+                ShortVector prod16a = vb8.Lanewise(LSHR, 4).Mul(vc8).ReinterpretAsShorts();
+                acc1 = acc1.Add(prod16a.Lanewise(LSHR, 8).Add(prod16a.And((short)(0xFF))));
             }
 
-            IntVector intAcc0 = acc0.ConvertShape(S2I, IntVector.SPECIES_128, 0).ReinterpretAsInts();
-            IntVector intAcc1 = acc0.ConvertShape(S2I, IntVector.SPECIES_128, 1).ReinterpretAsInts();
-            IntVector intAcc2 = acc1.ConvertShape(S2I, IntVector.SPECIES_128, 0).ReinterpretAsInts();
-            IntVector intAcc3 = acc1.ConvertShape(S2I, IntVector.SPECIES_128, 1).ReinterpretAsInts();
-            sum += intAcc0.Add(intAcc1).Add(intAcc2).Add(intAcc3).ReduceLanes(ADD);
+            IntVector intAcc0 = acc0.ReinterpretAsInts();
+            IntVector intAcc1 = acc1.ReinterpretAsInts();
+            sum += intAcc0.And(0xFFFF).Add(intAcc0.Lanewise(LSHR, 16)).Add(intAcc1.And(0xFFFF)).Add(intAcc1.Lanewise(LSHR, 16)).ReduceLanes(ADD);
+        }
+
+        return sum;
+    }
+
+    public int Int4DotProductBothPacked(byte[] a, byte[] b)
+    {
+        return Int4DotProductBothPackedBody(new ArrayLoader(a), new ArrayLoader(b));
+    }
+
+    public static int Int4DotProductBothPacked(MemorySegment a, MemorySegment b)
+    {
+        return Int4DotProductBothPackedBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
+    }
+
+    private static int Int4DotProductBothPackedBody(ByteVectorLoader a, ByteVectorLoader b)
+    {
+        int i = 0;
+        int res = 0;
+        if (a.Length() >= 32)
+        {
+            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            res += Int4DotProductBothPackedBody(a, b, i);
+        }
+
+        // scalar tail
+        for (; i < a.Length(); i++)
+        {
+            byte aByte = a.Tail(i);
+            byte bByte = b.Tail(i);
+            res += (aByte & 0x0F) * (bByte & 0x0F);
+            res += ((aByte & 0xFF) >> 4) * ((bByte & 0xFF) >> 4);
+        }
+
+        return res;
+    }
+
+    private static int Int4DotProductBothPackedBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    {
+        int sum = 0;
+        // iterate in chunks to ensure we don't overflow the short accumulator
+        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        {
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
+            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.length())
+            {
+                // packed
+                var vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // packed
+                var va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // upper
+                ShortVector prod16 = vb8.And((byte)(0x0F)).Mul(va8.And((byte)(0x0F))).ReinterpretAsShorts();
+                acc0 = acc0.Add(prod16.Lanewise(LSHR, 8).Add(prod16.And((short)(0xFF))));
+                // lower
+                ShortVector prod16a = vb8.Lanewise(LSHR, 4).Mul(va8.Lanewise(LSHR, 4)).ReinterpretAsShorts();
+                acc1 = acc1.Add(prod16a.Lanewise(LSHR, 8).Add(prod16a.And((short)(0xFF))));
+            }
+
+            IntVector intAcc0 = acc0.ReinterpretAsInts();
+            IntVector intAcc1 = acc1.ReinterpretAsInts();
+            sum += intAcc0.And(0xFFFF).Add(intAcc0.Lanewise(LSHR, 16)).Add(intAcc1.And(0xFFFF)).Add(intAcc1.Lanewise(LSHR, 16)).ReduceLanes(ADD);
         }
 
         return sum;
@@ -605,34 +714,43 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 
     public float Cosine(byte[] a, byte[] b)
     {
-        return Cosine(MemorySegment.OfArray(a), MemorySegment.OfArray(b));
+        return CosineBody(new ArrayLoader(a), new ArrayLoader(b));
     }
 
     public static float Cosine(MemorySegment a, MemorySegment b)
+    {
+        return CosineBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
+    }
+
+    public static float Cosine(byte[] a, MemorySegment b)
+    {
+        return CosineBody(new ArrayLoader(a), new MemorySegmentLoader(b));
+    }
+
+    private static float CosineBody(ByteVectorLoader a, ByteVectorLoader b)
     {
         int i = 0;
         int sum = 0;
         int norm1 = 0;
         int norm2 = 0;
-        // only vectorize if we'll at least enter the loop a single time, and we have at least 128-bit
-        // vectors (256-bit on intel to dodge performance landmines)
-        if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
+        // only vectorize if we'll at least enter the loop a single time
+        if (a.Length() >= 16)
         {
-            float[] ret;
+            int[] ret;
             if (VECTOR_BITSIZE >= 512)
             {
-                i += BYTE_SPECIES.LoopBound((int)(a.ByteSize()));
+                i += BYTE_SPECIES.LoopBound(a.Length());
                 ret = CosineBody512(a, b, i);
             }
             else if (VECTOR_BITSIZE == 256)
             {
-                i += BYTE_SPECIES.LoopBound((int)(a.ByteSize()));
+                i += BYTE_SPECIES.LoopBound(a.Length());
                 ret = CosineBody256(a, b, i);
             }
             else
             {
                 // tricky: we don't have SPECIES_32, so we workaround with "overlapping read"
-                i += ByteVector.SPECIES_64.LoopBound(a.ByteSize() - ByteVector.SPECIES_64.Length());
+                i += ByteVector.SPECIES_64.LoopBound(a.Length() - ByteVector.SPECIES_64.Length());
                 ret = CosineBody128(a, b, i);
             }
 
@@ -642,10 +760,10 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // scalar tail
-        for (; i < a.ByteSize(); i++)
+        for (; i < a.Length(); i++)
         {
-            byte elem1 = a.Get(JAVA_BYTE, i);
-            byte elem2 = b.Get(JAVA_BYTE, i);
+            byte elem1 = a.Tail(i);
+            byte elem2 = b.Tail(i);
             sum += elem1 * elem2;
             norm1 += elem1 * elem1;
             norm2 += elem2 * elem2;
@@ -657,15 +775,15 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized cosine body (512 bit vectors)
     /// </summary>
-    private static float[] CosineBody512(MemorySegment a, MemorySegment b, int limit)
+    private static int[] CosineBody512(ByteVectorLoader a, ByteVectorLoader b, int limit)
     {
         IntVector accSum = IntVector.Zero(INT_SPECIES);
         IntVector accNorm1 = IntVector.Zero(INT_SPECIES);
         IntVector accNorm2 = IntVector.Zero(INT_SPECIES);
         for (int i = 0; i < limit; i += BYTE_SPECIES.length())
         {
-            ByteVector va8 = ByteVector.FromMemorySegment(BYTE_SPECIES, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(BYTE_SPECIES, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(BYTE_SPECIES, i);
+            ByteVector vb8 = b.Load(BYTE_SPECIES, i);
             // 16-bit multiply: avoid AVX-512 heavy multiply on zmm
             Vector<short> va16 = va8.ConvertShape(B2S, SHORT_SPECIES, 0);
             Vector<short> vb16 = vb8.ConvertShape(B2S, SHORT_SPECIES, 0);
@@ -682,7 +800,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // reduce
-        return new float[]
+        return new int[]
         {
             accSum.ReduceLanes(ADD),
             accNorm1.ReduceLanes(ADD),
@@ -693,15 +811,15 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized cosine body (256 bit vectors)
     /// </summary>
-    private static float[] CosineBody256(MemorySegment a, MemorySegment b, int limit)
+    private static int[] CosineBody256(ByteVectorLoader a, ByteVectorLoader b, int limit)
     {
         IntVector accSum = IntVector.Zero(IntVector.SPECIES_256);
         IntVector accNorm1 = IntVector.Zero(IntVector.SPECIES_256);
         IntVector accNorm2 = IntVector.Zero(IntVector.SPECIES_256);
         for (int i = 0; i < limit; i += ByteVector.SPECIES_64.Length())
         {
-            ByteVector va8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(ByteVector.SPECIES_64, i);
+            ByteVector vb8 = b.Load(ByteVector.SPECIES_64, i);
             // 16-bit multiply, and add into accumulators
             Vector<int> va32 = va8.ConvertShape(B2I, IntVector.SPECIES_256, 0);
             Vector<int> vb32 = vb8.ConvertShape(B2I, IntVector.SPECIES_256, 0);
@@ -714,7 +832,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // reduce
-        return new float[]
+        return new int[]
         {
             accSum.ReduceLanes(ADD),
             accNorm1.ReduceLanes(ADD),
@@ -725,15 +843,15 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized cosine body (128 bit vectors)
     /// </summary>
-    private static float[] CosineBody128(MemorySegment a, MemorySegment b, int limit)
+    private static int[] CosineBody128(ByteVectorLoader a, ByteVectorLoader b, int limit)
     {
         IntVector accSum = IntVector.Zero(IntVector.SPECIES_128);
         IntVector accNorm1 = IntVector.Zero(IntVector.SPECIES_128);
         IntVector accNorm2 = IntVector.Zero(IntVector.SPECIES_128);
         for (int i = 0; i < limit; i += ByteVector.SPECIES_64.Length() >> 1)
         {
-            ByteVector va8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(ByteVector.SPECIES_64, i);
+            ByteVector vb8 = b.Load(ByteVector.SPECIES_64, i);
             // process first half only: 16-bit multiply
             Vector<short> va16 = va8.Convert(B2S, 0);
             Vector<short> vb16 = vb8.Convert(B2S, 0);
@@ -747,7 +865,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // reduce
-        return new float[]
+        return new int[]
         {
             accSum.ReduceLanes(ADD),
             accNorm1.ReduceLanes(ADD),
@@ -757,36 +875,71 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 
     public int SquareDistance(byte[] a, byte[] b)
     {
-        return SquareDistance(MemorySegment.OfArray(a), MemorySegment.OfArray(b));
+        return SquareDistanceBody(new ArrayLoader(a), new ArrayLoader(b), true);
+    }
+
+    public int Uint8SquareDistance(byte[] a, byte[] b)
+    {
+        return SquareDistanceBody(new ArrayLoader(a), new ArrayLoader(b), false);
     }
 
     public static int SquareDistance(MemorySegment a, MemorySegment b)
     {
-        if (!(a.ByteSize() == b.ByteSize()))
-            Debug.Fail("a.ByteSize()==b.ByteSize()");
+        return SquareDistanceBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b), true);
+    }
+
+    public static int SquareDistance(byte[] a, MemorySegment b)
+    {
+        return SquareDistanceBody(new ArrayLoader(a), new MemorySegmentLoader(b), true);
+    }
+
+    public static int Uint8SquareDistance(MemorySegment a, MemorySegment b)
+    {
+        return SquareDistanceBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b), false);
+    }
+
+    public static int Uint8SquareDistance(byte[] a, MemorySegment b)
+    {
+        return SquareDistanceBody(new ArrayLoader(a), new MemorySegmentLoader(b), false);
+    }
+
+    private static int SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
+    {
+        if (!(a.Length() == b.Length()))
+            Debug.Fail("a.Length()==b.Length()");
         int i = 0;
         int res = 0;
-        // only vectorize if we'll at least enter the loop a single time, and we have at least 128-bit
-        // vectors (256-bit on intel to dodge performance landmines)
-        if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
+        // only vectorize if we'll at least enter the loop a single time
+        if (a.Length() >= 16)
         {
             if (VECTOR_BITSIZE >= 256)
             {
-                i += BYTE_SPECIES.LoopBound((int)(a.ByteSize()));
-                res += SquareDistanceBody256(a, b, i);
+                i += BYTE_SPECIES.LoopBound(a.Length());
+                res += SquareDistanceBody256(a, b, i, signed);
             }
             else
             {
-                i += ByteVector.SPECIES_64.LoopBound((int)(a.ByteSize()));
-                res += SquareDistanceBody128(a, b, i);
+                i += ByteVector.SPECIES_64.LoopBound(a.Length());
+                res += SquareDistanceBody128(a, b, i, signed);
             }
         }
 
         // scalar tail
-        for (; i < a.ByteSize(); i++)
+        if (signed)
         {
-            int diff = a.Get(JAVA_BYTE, i) - b.Get(JAVA_BYTE, i);
-            res += diff * diff;
+            for (; i < a.Length(); i++)
+            {
+                int diff = a.Tail(i) - b.Tail(i);
+                res += diff * diff;
+            }
+        }
+        else
+        {
+            for (; i < a.Length(); i++)
+            {
+                int diff = (uint)(a.Tail(i)) - (uint)(b.Tail(i));
+                res += diff * diff;
+            }
         }
 
         return res;
@@ -795,17 +948,18 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized square distance body (256+ bit vectors)
     /// </summary>
-    private static int SquareDistanceBody256(MemorySegment a, MemorySegment b, int limit)
+    private static int SquareDistanceBody256(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(INT_SPECIES);
+        var conversion = signed ? B2I : ZERO_EXTEND_B2I;
         for (int i = 0; i < limit; i += BYTE_SPECIES.length())
         {
-            ByteVector va8 = ByteVector.FromMemorySegment(BYTE_SPECIES, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(BYTE_SPECIES, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(BYTE_SPECIES, i);
+            ByteVector vb8 = b.Load(BYTE_SPECIES, i);
             // 32-bit sub, multiply, and add into accumulators
             // TODO: uses AVX-512 heavy multiply on zmm, should we just use 256-bit vectors on AVX-512?
-            Vector<int> va32 = va8.ConvertShape(B2I, INT_SPECIES, 0);
-            Vector<int> vb32 = vb8.ConvertShape(B2I, INT_SPECIES, 0);
+            Vector<int> va32 = va8.ConvertShape(conversion, INT_SPECIES, 0);
+            Vector<int> vb32 = vb8.ConvertShape(conversion, INT_SPECIES, 0);
             Vector<int> diff32 = va32.Sub(vb32);
             acc = acc.Add(diff32.Mul(diff32));
         }
@@ -817,19 +971,20 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized square distance body (128 bit vectors)
     /// </summary>
-    private static int SquareDistanceBody128(MemorySegment a, MemorySegment b, int limit)
+    private static int SquareDistanceBody128(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
     {
         // 128-bit implementation, which must "split up" vectors due to widening conversions
         // it doesn't help to do the overlapping read trick, due to 32-bit multiply in the formula
         IntVector acc1 = IntVector.Zero(IntVector.SPECIES_128);
         IntVector acc2 = IntVector.Zero(IntVector.SPECIES_128);
+        var conversion_short = signed ? B2S : ZERO_EXTEND_B2S;
         for (int i = 0; i < limit; i += ByteVector.SPECIES_64.Length())
         {
-            ByteVector va8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, a, i, LITTLE_ENDIAN);
-            ByteVector vb8 = ByteVector.FromMemorySegment(ByteVector.SPECIES_64, b, i, LITTLE_ENDIAN);
+            ByteVector va8 = a.Load(ByteVector.SPECIES_64, i);
+            ByteVector vb8 = b.Load(ByteVector.SPECIES_64, i);
             // 16-bit sub
-            Vector<short> va16 = va8.ConvertShape(B2S, ShortVector.SPECIES_128, 0);
-            Vector<short> vb16 = vb8.ConvertShape(B2S, ShortVector.SPECIES_128, 0);
+            Vector<short> va16 = va8.ConvertShape(conversion_short, ShortVector.SPECIES_128, 0);
+            Vector<short> vb16 = vb8.ConvertShape(conversion_short, ShortVector.SPECIES_128, 0);
             Vector<short> diff16 = va16.Sub(vb16);
             // 32-bit multiply and add into accumulators
             Vector<int> diff32_1 = diff16.ConvertShape(S2I, IntVector.SPECIES_128, 0);
@@ -840,5 +995,603 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 
         // reduce
         return acc1.Add(acc2).ReduceLanes(ADD);
+    }
+
+    public int Int4SquareDistance(byte[] a, byte[] b)
+    {
+        return Int4SquareDistanceBody(new ArrayLoader(a), new ArrayLoader(b));
+    }
+
+    public static int Int4SquareDistance(byte[] a, MemorySegment b)
+    {
+        return Int4SquareDistanceBody(new ArrayLoader(a), new MemorySegmentLoader(b));
+    }
+
+    public static int Int4SquareDistance(MemorySegment a, MemorySegment b)
+    {
+        return Int4SquareDistanceBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
+    }
+
+    private static int Int4SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b)
+    {
+        int i = 0;
+        int res = 0;
+        if (a.Length() >= 32)
+        {
+            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            res += Int4SquareDistanceBody(a, b, i);
+        }
+
+        // scalar tail
+        for (; i < a.Length(); i++)
+        {
+            int diff = a.Tail(i) - b.Tail(i);
+            res += diff * diff;
+        }
+
+        return res;
+    }
+
+    private static int Int4SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    {
+        int sum = 0;
+        // iterate in chunks to ensure we don't overflow the short accumulator
+        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        {
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
+            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.length())
+            {
+                // unpacked
+                var vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // unpacked
+                var va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                ShortVector diff8 = vb8.Sub(va8).Abs().ReinterpretAsShorts();
+                ShortVector diff16 = diff8.And((short)(0xFF));
+                acc0 = acc0.Add(diff16.Mul(diff16));
+                ShortVector diff16a = diff8.Lanewise(LSHR, 8);
+                acc1 = acc1.Add(diff16a.Mul(diff16a));
+            }
+
+            IntVector intAcc0 = acc0.ReinterpretAsInts();
+            IntVector intAcc1 = acc1.ReinterpretAsInts();
+            sum += intAcc0.And(0xFFFF).Add(intAcc0.Lanewise(LSHR, 16)).Add(intAcc1.And(0xFFFF)).Add(intAcc1.Lanewise(LSHR, 16)).ReduceLanes(ADD);
+        }
+
+        return sum;
+    }
+
+    public int Int4SquareDistanceSinglePacked(byte[] a, byte[] b)
+    {
+        return Int4SquareDistanceSinglePackedBody(new ArrayLoader(a), new ArrayLoader(b));
+    }
+
+    public static int Int4SquareDistanceSinglePacked(byte[] a, MemorySegment b)
+    {
+        return Int4SquareDistanceSinglePackedBody(new ArrayLoader(a), new MemorySegmentLoader(b));
+    }
+
+    private static int Int4SquareDistanceSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed)
+    {
+        int i = 0;
+        int res = 0;
+        if (packed.Length() >= 32)
+        {
+            i += Int4Constants.BYTE_SPECIES.LoopBound(packed.Length());
+            res += Int4SquareDistanceSinglePackedBody(unpacked, packed, i);
+        }
+
+        // scalar tail
+        for (; i < packed.Length(); i++)
+        {
+            byte packedByte = packed.Tail(i);
+            byte unpacked1 = unpacked.Tail(i);
+            byte unpacked2 = unpacked.Tail(i + packed.Length());
+            int diff1 = (packedByte & 0x0F) - unpacked2;
+            int diff2 = ((packedByte & 0xFF) >> 4) - unpacked1;
+            res += diff1 * diff1 + diff2 * diff2;
+        }
+
+        return res;
+    }
+
+    private static int Int4SquareDistanceSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed, int limit)
+    {
+        int sum = 0;
+        // iterate in chunks to ensure we don't overflow the short accumulator
+        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        {
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
+            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.length())
+            {
+                // packed
+                ByteVector vb8 = packed.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // lower
+                ByteVector vc8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // upper
+                ByteVector va8 = unpacked.Load(Int4Constants.BYTE_SPECIES, i + j + packed.Length());
+                ByteVector diff8 = vb8.And((byte)(0x0F)).Sub(va8);
+                ShortVector prod16 = diff8.Mul(diff8).ReinterpretAsShorts();
+                acc0 = acc0.Add(prod16.And((short)(0xFF)).Add(prod16.Lanewise(LSHR, 8)));
+                ByteVector diff8a = vb8.Lanewise(LSHR, 4).Sub(vc8);
+                ShortVector prod16a = diff8a.Mul(diff8a).ReinterpretAsShorts();
+                acc1 = acc1.Add(prod16a.And((short)(0xFF)).Add(prod16a.Lanewise(LSHR, 8)));
+            }
+
+            IntVector intAcc0 = acc0.ReinterpretAsInts();
+            IntVector intAcc1 = acc1.ReinterpretAsInts();
+            sum += intAcc0.And(0xFFFF).Add(intAcc0.Lanewise(LSHR, 16)).Add(intAcc1.And(0xFFFF)).Add(intAcc1.Lanewise(LSHR, 16)).ReduceLanes(ADD);
+        }
+
+        return sum;
+    }
+
+    public int Int4SquareDistanceBothPacked(byte[] a, byte[] b)
+    {
+        return Int4SquareDistanceBothPackedBody(new ArrayLoader(a), new ArrayLoader(b));
+    }
+
+    public static int Int4SquareDistanceBothPacked(MemorySegment a, MemorySegment b)
+    {
+        return Int4SquareDistanceBothPackedBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
+    }
+
+    private static int Int4SquareDistanceBothPackedBody(ByteVectorLoader a, ByteVectorLoader b)
+    {
+        int i = 0;
+        int res = 0;
+        if (a.Length() >= 32)
+        {
+            i += Int4Constants.BYTE_SPECIES.LoopBound(a.Length());
+            res += Int4SquareDistanceBothPackedBody(a, b, i);
+        }
+
+        // scalar tail
+        for (; i < a.Length(); i++)
+        {
+            byte aByte = a.Tail(i);
+            byte bByte = b.Tail(i);
+            int diff1 = (aByte & 0x0F) - (bByte & 0x0F);
+            int diff2 = ((aByte & 0xFF) >> 4) - ((bByte & 0xFF) >> 4);
+            res += diff1 * diff1 + diff2 * diff2;
+        }
+
+        return res;
+    }
+
+    private static int Int4SquareDistanceBothPackedBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    {
+        int sum = 0;
+        // iterate in chunks to ensure we don't overflow the short accumulator
+        for (int i = 0; i < limit; i += Int4Constants.CHUNK)
+        {
+            ShortVector acc0 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            ShortVector acc1 = ShortVector.Zero(Int4Constants.SHORT_SPECIES);
+            int innerLimit = Math.Min(limit - i, Int4Constants.CHUNK);
+            for (int j = 0; j < innerLimit; j += Int4Constants.BYTE_SPECIES.length())
+            {
+                // packed
+                var vb8 = b.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // packed
+                var va8 = a.Load(Int4Constants.BYTE_SPECIES, i + j);
+                // upper
+                ByteVector diff8 = vb8.And((byte)(0x0F)).Sub(va8.And((byte)(0x0F)));
+                ShortVector prod16 = diff8.Mul(diff8).ReinterpretAsShorts();
+                acc0 = acc0.Add(prod16.And((short)(0xFF)).Add(prod16.Lanewise(LSHR, 8)));
+                // lower
+                ByteVector diff8a = vb8.Lanewise(LSHR, 4).Sub(va8.Lanewise(LSHR, 4));
+                ShortVector prod16a = diff8a.Mul(diff8a).ReinterpretAsShorts();
+                acc1 = acc1.Add(prod16a.And((short)(0xFF)).Add(prod16a.Lanewise(LSHR, 8)));
+            }
+
+            IntVector intAcc0 = acc0.ReinterpretAsInts();
+            IntVector intAcc1 = acc1.ReinterpretAsInts();
+            sum += intAcc0.And(0xFFFF).Add(intAcc0.Lanewise(LSHR, 16)).Add(intAcc1.And(0xFFFF)).Add(intAcc1.Lanewise(LSHR, 16)).ReduceLanes(ADD);
+        }
+
+        return sum;
+    }
+
+    // On x86 we need at least 8 lanes so the overhead of the vector approach plus counting trues on
+    // vector masks pays off. On aarch64 the vector path also beats the scalar fallback at 4 lanes
+    // (Graviton2 on NEON-128 and Graviton4 on 128-bit SVE2), so enable it there too.
+    private static readonly bool ENABLE_FIND_NEXT_GEQ_VECTOR_OPTO = INT_SPECIES.length() >= 8 || Constants.OS_ARCH.Equals("aarch64");
+    public int FindNextGEQ(int[] buffer, int target, int from, int to)
+    {
+        if (ENABLE_FIND_NEXT_GEQ_VECTOR_OPTO)
+        {
+            // This effectively implements the V1 intersection algorithm from
+            // D. Lemire, L. Boytsov, N. Kurz SIMD Compression and the Intersection of Sorted Integers
+            // with T = INT_SPECIES.length(), ie. T=8 with AVX2 and T=16 with AVX-512
+            // https://arxiv.org/pdf/1401.6399
+            for (; from + INT_SPECIES.length() < to; from += INT_SPECIES.length() + 1)
+            {
+                if (buffer[from + INT_SPECIES.length()] >= target)
+                {
+                    IntVector vector = IntVector.FromArray(INT_SPECIES, buffer, from);
+                    VectorMask<int> mask = vector.Compare(VectorOperators.LT, target);
+                    return from + mask.TrueCount();
+                }
+            }
+        }
+
+        for (int i = from; i < to; ++i)
+        {
+            if (buffer[i] >= target)
+            {
+                return i;
+            }
+        }
+
+        return to;
+    }
+
+    public long Int4BitDotProduct(byte[] q, byte[] d)
+    {
+        if (!(q.Length == d.Length * 4))
+            Debug.Fail("q.length==d.length*4");
+        // 128 / 8 == 16
+        if (d.Length >= 16)
+        {
+            if (VECTOR_BITSIZE >= 256)
+            {
+                return Int4BitDotProduct256(q, d);
+            }
+            else if (VECTOR_BITSIZE == 128)
+            {
+                return Int4BitDotProduct128(q, d);
+            }
+        }
+
+        return DefaultVectorUtilSupport.Int4BitDotProductImpl(q, d);
+    }
+
+    internal static long Int4BitDotProduct256(byte[] q, byte[] d)
+    {
+        return Int4BitDotProduct256WithOffset(q, d, 0, d.Length);
+    }
+
+    public static long Int4BitDotProduct128(byte[] q, byte[] d)
+    {
+        return Int4BitDotProduct128WithOffset(q, d, 0, d.Length);
+    }
+
+    public long Int4DibitDotProduct(byte[] q, byte[] d)
+    {
+        if (!(q.Length == d.Length * 2))
+            Debug.Fail("q.length==d.length*2");
+        int stripeSize = d.Length / 2;
+        if (stripeSize >= 16)
+        {
+            if (VECTOR_BITSIZE >= 256)
+            {
+                return Int4DibitDotProduct256(q, d);
+            }
+            else if (VECTOR_BITSIZE == 128)
+            {
+                return Int4DibitDotProduct128(q, d);
+            }
+        }
+
+        return DefaultVectorUtilSupport.Int4DibitDotProductImpl(q, d);
+    }
+
+    internal static long Int4DibitDotProduct256(byte[] q, byte[] d)
+    {
+        int stripeSize = d.Length / 2;
+        long ret0 = Int4BitDotProduct256WithOffset(q, d, 0, stripeSize);
+        long ret1 = Int4BitDotProduct256WithOffset(q, d, stripeSize, stripeSize);
+        return ret0 + (ret1 << 1);
+    }
+
+    internal static long Int4DibitDotProduct128(byte[] q, byte[] d)
+    {
+        int stripeSize = d.Length / 2;
+        long ret0 = Int4BitDotProduct128WithOffset(q, d, 0, stripeSize);
+        long ret1 = Int4BitDotProduct128WithOffset(q, d, stripeSize, stripeSize);
+        return ret0 + (ret1 << 1);
+    }
+
+    private static long Int4BitDotProduct256WithOffset(byte[] q, byte[] d, int dOffset, int stripeSize)
+    {
+        long subRet0 = 0;
+        long subRet1 = 0;
+        long subRet2 = 0;
+        long subRet3 = 0;
+        int i = 0;
+        if (stripeSize >= ByteVector.SPECIES_256.VectorByteSize() * 2)
+        {
+            int limit = ByteVector.SPECIES_256.LoopBound(stripeSize);
+            var sum0 = LongVector.Zero(LongVector.SPECIES_256);
+            var sum1 = LongVector.Zero(LongVector.SPECIES_256);
+            var sum2 = LongVector.Zero(LongVector.SPECIES_256);
+            var sum3 = LongVector.Zero(LongVector.SPECIES_256);
+            for (; i < limit; i += ByteVector.SPECIES_256.Length())
+            {
+                var vq0 = ByteVector.FromArray(BYTE_SPECIES_256, q, i).ReinterpretAsLongs();
+                var vq1 = ByteVector.FromArray(BYTE_SPECIES_256, q, i + stripeSize).ReinterpretAsLongs();
+                var vq2 = ByteVector.FromArray(BYTE_SPECIES_256, q, i + stripeSize * 2).ReinterpretAsLongs();
+                var vq3 = ByteVector.FromArray(BYTE_SPECIES_256, q, i + stripeSize * 3).ReinterpretAsLongs();
+                var vd = ByteVector.FromArray(BYTE_SPECIES_256, d, dOffset + i).ReinterpretAsLongs();
+                sum0 = sum0.Add(vq0.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+                sum1 = sum1.Add(vq1.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+                sum2 = sum2.Add(vq2.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+                sum3 = sum3.Add(vq3.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+            }
+
+            subRet0 += sum0.ReduceLanes(VectorOperators.ADD);
+            subRet1 += sum1.ReduceLanes(VectorOperators.ADD);
+            subRet2 += sum2.ReduceLanes(VectorOperators.ADD);
+            subRet3 += sum3.ReduceLanes(VectorOperators.ADD);
+        }
+
+        if (stripeSize - i >= ByteVector.SPECIES_128.VectorByteSize())
+        {
+            var sum0 = LongVector.Zero(LongVector.SPECIES_128);
+            var sum1 = LongVector.Zero(LongVector.SPECIES_128);
+            var sum2 = LongVector.Zero(LongVector.SPECIES_128);
+            var sum3 = LongVector.Zero(LongVector.SPECIES_128);
+            int limit = ByteVector.SPECIES_128.LoopBound(stripeSize);
+            for (; i < limit; i += ByteVector.SPECIES_128.Length())
+            {
+                var vq0 = ByteVector.FromArray(BYTE_SPECIES_128, q, i).ReinterpretAsLongs();
+                var vq1 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize).ReinterpretAsLongs();
+                var vq2 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 2).ReinterpretAsLongs();
+                var vq3 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 3).ReinterpretAsLongs();
+                var vd = ByteVector.FromArray(BYTE_SPECIES_128, d, dOffset + i).ReinterpretAsLongs();
+                sum0 = sum0.Add(vq0.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+                sum1 = sum1.Add(vq1.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+                sum2 = sum2.Add(vq2.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+                sum3 = sum3.Add(vq3.And(vd).Lanewise(VectorOperators.BIT_COUNT));
+            }
+
+            subRet0 += sum0.ReduceLanes(VectorOperators.ADD);
+            subRet1 += sum1.ReduceLanes(VectorOperators.ADD);
+            subRet2 += sum2.ReduceLanes(VectorOperators.ADD);
+            subRet3 += sum3.ReduceLanes(VectorOperators.ADD);
+        }
+
+        // tail as bytes
+        for (; i < stripeSize; i++)
+        {
+            subRet0 += Integer.BitCount((q[i] & d[dOffset + i]) & 0xFF);
+            subRet1 += Integer.BitCount((q[i + stripeSize] & d[dOffset + i]) & 0xFF);
+            subRet2 += Integer.BitCount((q[i + 2 * stripeSize] & d[dOffset + i]) & 0xFF);
+            subRet3 += Integer.BitCount((q[i + 3 * stripeSize] & d[dOffset + i]) & 0xFF);
+        }
+
+        return subRet0 + (subRet1 << 1) + (subRet2 << 2) + (subRet3 << 3);
+    }
+
+    private static long Int4BitDotProduct128WithOffset(byte[] q, byte[] d, int dOffset, int stripeSize)
+    {
+        long subRet0 = 0;
+        long subRet1 = 0;
+        long subRet2 = 0;
+        long subRet3 = 0;
+        int i = 0;
+        var sum0 = IntVector.Zero(IntVector.SPECIES_128);
+        var sum1 = IntVector.Zero(IntVector.SPECIES_128);
+        var sum2 = IntVector.Zero(IntVector.SPECIES_128);
+        var sum3 = IntVector.Zero(IntVector.SPECIES_128);
+        int limit = ByteVector.SPECIES_128.LoopBound(stripeSize);
+        for (; i < limit; i += ByteVector.SPECIES_128.Length())
+        {
+            var vd = ByteVector.FromArray(BYTE_SPECIES_128, d, dOffset + i).ReinterpretAsInts();
+            var vq0 = ByteVector.FromArray(BYTE_SPECIES_128, q, i).ReinterpretAsInts();
+            var vq1 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize).ReinterpretAsInts();
+            var vq2 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 2).ReinterpretAsInts();
+            var vq3 = ByteVector.FromArray(BYTE_SPECIES_128, q, i + stripeSize * 3).ReinterpretAsInts();
+            sum0 = sum0.Add(vd.And(vq0).Lanewise(VectorOperators.BIT_COUNT));
+            sum1 = sum1.Add(vd.And(vq1).Lanewise(VectorOperators.BIT_COUNT));
+            sum2 = sum2.Add(vd.And(vq2).Lanewise(VectorOperators.BIT_COUNT));
+            sum3 = sum3.Add(vd.And(vq3).Lanewise(VectorOperators.BIT_COUNT));
+        }
+
+        subRet0 += sum0.ReduceLanes(VectorOperators.ADD);
+        subRet1 += sum1.ReduceLanes(VectorOperators.ADD);
+        subRet2 += sum2.ReduceLanes(VectorOperators.ADD);
+        subRet3 += sum3.ReduceLanes(VectorOperators.ADD);
+        // tail as bytes
+        for (; i < stripeSize; i++)
+        {
+            int dValue = d[dOffset + i];
+            subRet0 += Integer.BitCount((dValue & q[i]) & 0xFF);
+            subRet1 += Integer.BitCount((dValue & q[i + stripeSize]) & 0xFF);
+            subRet2 += Integer.BitCount((dValue & q[i + 2 * stripeSize]) & 0xFF);
+            subRet3 += Integer.BitCount((dValue & q[i + 3 * stripeSize]) & 0xFF);
+        }
+
+        return subRet0 + (subRet1 << 1) + (subRet2 << 2) + (subRet3 << 3);
+    }
+
+    public float MinMaxScalarQuantize(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        if (!(vector.Length == dest.Length))
+            Debug.Fail("vector.length==dest.length");
+        float correction = 0;
+        int i = 0;
+        // only vectorize if we have a viable BYTE_SPECIES we can use for output
+        if (VECTOR_BITSIZE >= 256)
+        {
+            FloatVector sum = FloatVector.Zero(FLOAT_SPECIES);
+            for (; i < FLOAT_SPECIES.LoopBound(vector.Length); i += FLOAT_SPECIES.length())
+            {
+                FloatVector v = FloatVector.FromArray(FLOAT_SPECIES, vector, i);
+                // Make sure the value is within the quantile range, cutting off the tails
+                // see first parenthesis in equation: byte = (float - minQuantile) * 127/(maxQuantile -
+                // minQuantile)
+                FloatVector dxc = v.Min(maxQuantile).Max(minQuantile).Sub(minQuantile);
+                // Scale the value to the range [0, 127], this is our quantized value
+                // scale = 127/(maxQuantile - minQuantile)
+                // Math.round rounds to positive infinity, so do the same by +0.5 then truncating to int
+                Vector<int> roundedDxs = Fma(dxc, dxc.Broadcast(scale), dxc.Broadcast(0.5F)).Convert(VectorOperators.F2I, 0);
+                // output this to the array
+                ((ByteVector)(roundedDxs.CastShape(BYTE_SPECIES, 0))).IntoArray(dest, i);
+                // We multiply by `alpha` here to get the quantized value back into the original range
+                // to aid in calculating the corrective offset
+                FloatVector dxq = ((FloatVector)(roundedDxs.CastShape(FLOAT_SPECIES, 0))).Mul(alpha);
+                // Calculate the corrective offset that needs to be applied to the score
+                // in addition to the `byte * minQuantile * alpha` term in the equation
+                // we add the `(dx - dxq) * dxq` term to account for the fact that the quantized value
+                // will be rounded to the nearest whole number and lose some accuracy
+                // Additionally, we account for the global correction of `minQuantile^2` in the equation
+                sum = Fma(v.Sub(minQuantile / 2F), v.Broadcast(minQuantile), Fma(v.Sub(minQuantile).Sub(dxq), dxq, sum));
+            }
+
+            correction = sum.ReduceLanes(VectorOperators.ADD);
+        }
+
+        // complete the tail normally
+        correction += new DefaultVectorUtilSupport.ScalarQuantizer(alpha, scale, minQuantile, maxQuantile).Quantize(vector, dest, i);
+        return correction;
+    }
+
+    public float RecalculateScalarQuantizationOffset(byte[] vector, float oldAlpha, float oldMinQuantile, float scale, float alpha, float minQuantile, float maxQuantile)
+    {
+        float correction = 0;
+        int i = 0;
+        // only vectorize if we have a viable BYTE_SPECIES that we can use
+        if (VECTOR_BITSIZE >= 256)
+        {
+            FloatVector sum = FloatVector.Zero(FLOAT_SPECIES);
+            for (; i < BYTE_SPECIES.LoopBound(vector.Length); i += BYTE_SPECIES.length())
+            {
+                FloatVector fv = (FloatVector)(ByteVector.FromArray(BYTE_SPECIES, vector, i).ConvertShape(ZERO_EXTEND_B2S, SHORT_SPECIES, 0).CastShape(FLOAT_SPECIES, 0));
+                // undo the old quantization
+                FloatVector v = Fma(fv, fv.Broadcast(oldAlpha), fv.Broadcast(oldMinQuantile));
+                // same operations as in quantize above
+                FloatVector dxc = v.Min(maxQuantile).Max(minQuantile).Sub(minQuantile);
+                Vector<int> roundedDxs = Fma(dxc, dxc.Broadcast(scale), dxc.Broadcast(0.5F)).Convert(VectorOperators.F2I, 0);
+                FloatVector dxq = ((FloatVector)(roundedDxs.CastShape(FLOAT_SPECIES, 0))).Mul(alpha);
+                sum = Fma(v.Sub(minQuantile / 2F), v.Broadcast(minQuantile), Fma(v.Sub(minQuantile).Sub(dxq), dxq, sum));
+            }
+
+            correction = sum.ReduceLanes(VectorOperators.ADD);
+        }
+
+        // complete the tail normally
+        correction += new DefaultVectorUtilSupport.ScalarQuantizer(alpha, scale, minQuantile, maxQuantile).RecalculateOffset(vector, i, oldAlpha, oldMinQuantile);
+        return correction;
+    }
+
+    [SuppressForbidden(reason: "Uses compress and cast only where fast and carefully contained")]
+    public int FilterByScore(int[] docBuffer, double[] scoreBuffer, double minScoreInclusive, int upTo)
+    {
+        int newUpto = 0;
+        int i = 0;
+        if (Constants.HAS_FAST_COMPRESS_MASK_CAST)
+        {
+            for (int bound = DOUBLE_SPECIES.LoopBound(upTo); i < bound; i += DOUBLE_SPECIES.length())
+            {
+                DoubleVector scoreVector = DoubleVector.FromArray(DOUBLE_SPECIES, scoreBuffer, i);
+                IntVector docVector = IntVector.FromArray(INT_FOR_DOUBLE_SPECIES, docBuffer, i);
+                VectorMask<double> mask = scoreVector.Compare(VectorOperators.GE, minScoreInclusive);
+                scoreVector.Compress(mask).IntoArray(scoreBuffer, newUpto);
+                docVector.Compress(mask.Cast(INT_FOR_DOUBLE_SPECIES)).IntoArray(docBuffer, newUpto);
+                newUpto += mask.TrueCount();
+            }
+        }
+
+        for (; i < upTo; ++i)
+        {
+            int doc = docBuffer[i];
+            double score = scoreBuffer[i];
+            docBuffer[newUpto] = doc;
+            scoreBuffer[newUpto] = score;
+            if (score >= minScoreInclusive)
+            {
+                newUpto++;
+            }
+        }
+
+        return newUpto;
+    }
+
+    public float[] L2normalize(float[] v, bool throwOnZero)
+    {
+        double squaredNorm = this.DotProduct(v, v);
+        if (squaredNorm == 0)
+        {
+            if (throwOnZero)
+            {
+                throw new ArgumentException("Cannot normalize a zero-length vector");
+            }
+            else
+            {
+                return v;
+            }
+        }
+
+        if (IsUnitVector(squaredNorm))
+        {
+            return v;
+        }
+
+        float invNorm = 1.0F / (float)(Math.Sqrt(squaredNorm));
+        int i = 0;
+        // if the array size is large (> 2x platform vector size), it's worth the overhead to vectorize
+        if (v.Length > 2 * FLOAT_SPECIES.length())
+        {
+            i += FLOAT_SPECIES.LoopBound(v.Length);
+            L2normalizeBody(v, invNorm, i);
+        }
+
+        for (; i < v.Length; i++)
+        {
+            v[i] *= invNorm;
+        }
+
+        return v;
+    }
+
+    private void L2normalizeBody(float[] v, float invNorm, int limit)
+    {
+        FloatVector invNormVector = FloatVector.Broadcast(FLOAT_SPECIES, invNorm);
+        int i = 0;
+        int unrolledLimit = limit - 3 * FLOAT_SPECIES.length();
+        for (; i < unrolledLimit; i += 4 * FLOAT_SPECIES.length())
+        {
+            FloatVector.FromArray(FLOAT_SPECIES, v, i).Mul(invNormVector).IntoArray(v, i);
+            FloatVector.FromArray(FLOAT_SPECIES, v, i + FLOAT_SPECIES.length()).Mul(invNormVector).IntoArray(v, i + FLOAT_SPECIES.length());
+            FloatVector.FromArray(FLOAT_SPECIES, v, i + 2 * FLOAT_SPECIES.length()).Mul(invNormVector).IntoArray(v, i + 2 * FLOAT_SPECIES.length());
+            FloatVector.FromArray(FLOAT_SPECIES, v, i + 3 * FLOAT_SPECIES.length()).Mul(invNormVector).IntoArray(v, i + 3 * FLOAT_SPECIES.length());
+        }
+
+        for (; i < limit; i += FLOAT_SPECIES.length())
+        {
+            FloatVector.FromArray(FLOAT_SPECIES, v, i).Mul(invNormVector).IntoArray(v, i);
+        }
+    }
+
+    private static readonly bool EXPAND_8_VECTOR_OPTIMIZATION = INT_SPECIES.length() >= 4;
+    public void Expand8(int[] arr)
+    {
+        // BLOCK_SIZE is 256
+        if (EXPAND_8_VECTOR_OPTIMIZATION)
+        {
+            for (int i = 0; i < 64; i += INT_SPECIES.length())
+            {
+                IntVector v = IntVector.FromArray(INT_SPECIES, arr, i);
+                v.Lanewise(LSHR, 24).IntoArray(arr, i);
+                v.Lanewise(LSHR, 16).And(0xFF).IntoArray(arr, 64 + i);
+                v.Lanewise(LSHR, 8).And(0xFF).IntoArray(arr, 128 + i);
+                v.And(0xFF).IntoArray(arr, 192 + i);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < 64; ++i)
+            {
+                int l = arr[i];
+                arr[i] = (l >>> 24) & 0xFF;
+                arr[64 + i] = (l >>> 16) & 0xFF;
+                arr[128 + i] = (l >>> 8) & 0xFF;
+                arr[192 + i] = l & 0xFF;
+            }
+        }
     }
 }

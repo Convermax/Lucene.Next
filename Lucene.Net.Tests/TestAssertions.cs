@@ -52,16 +52,12 @@ public class TestAssertions : LuceneTestCase
     {
         new TestTokenStream1();
         new TestTokenStream2();
-        try
+        if (TEST_ASSERTS_ENABLED)
         {
-            new TestTokenStream3();
-            if (assertsAreEnabled)
+            ExpectThrows(typeof(InvalidOperationException), (() =>
             {
-                Fail("TestTokenStream3 should fail assertion");
-            }
-        }
-        catch (InvalidOperationException e)
-        {
+                new TestTokenStream3();
+            }));
         }
     }
 }

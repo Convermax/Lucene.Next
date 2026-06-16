@@ -35,7 +35,6 @@ internal sealed class DocumentsWriterFlushQueue
         {
             // first inc the ticket count - freeze opens a window for #anyChanges to fail
             IncTickets();
-            bool success = false;
             try
             {
                 FlushTicket ticket = ticketSupplier.Get();
@@ -43,17 +42,14 @@ internal sealed class DocumentsWriterFlushQueue
                 {
                     // no need to publish anything if we don't have any frozen updates
                     queue.Add(ticket);
-                    success = true;
                 }
 
                 return ticket;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
-                {
-                    DecTickets();
-                }
+                DecTickets();
+                throw t;
             }
         }
     }

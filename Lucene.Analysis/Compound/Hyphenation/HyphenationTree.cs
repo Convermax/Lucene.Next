@@ -270,10 +270,10 @@ public class HyphenationTree : TernaryTree, PatternConsumer
                     }
                     else
                     {
-                        /// <summary>
-                        /// actually the code should be: q = sc[q] < 0 ? hi [ q ] :  lo [ q ] ; but  java  chars  are / / / unsigned
-                        /// </summary>
-                        q = lo[q];
+                        q = lo[q]; /*
+             * actually the code should be: q = sc[q] < 0 ? hi[q] : lo[q]; but java chars are
+             * unsigned
+             */
                     }
                 }
             }
@@ -298,16 +298,16 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         return Hyphenate(w, 0, w.Length, remainCharCount, pushCharCount);
     }
 
-    /// <summary>
-    /// w = "****nnllllllnnn*****", where n is a non-letter, l is a letter, all n may be absent, the
-    /// first n is at offset, the first l is at offset + iIgnoreAtBeginning; word = ".llllll.'\0'***",
-    /// where all l in w are copied into word. In the first part of the routine len = w.length, in the
-    /// second part of the routine len = word.length. Three indices are used: index(w), the index in w,
-    /// index(word), the index in word, letterindex(word), the index in the letter part of word. The
-    /// following relations exist: index(w) = offset + i - 1 index(word) = i - iIgnoreAtBeginning
-    /// letterindex(word) = index(word) - 1 (see first loop). It follows that: index(w) - index(word) =
-    /// offset - 1 + iIgnoreAtBeginning index(w) = letterindex(word) + offset + iIgnoreAtBeginning
-    /// </summary>
+    /*
+     * w = "****nnllllllnnn*****", where n is a non-letter, l is a letter, all n may be absent, the
+     * first n is at offset, the first l is at offset + iIgnoreAtBeginning; word = ".llllll.'\0'***",
+     * where all l in w are copied into word. In the first part of the routine len = w.length, in the
+     * second part of the routine len = word.length. Three indices are used: index(w), the index in w,
+     * index(word), the index in word, letterindex(word), the index in the letter part of word. The
+     * following relations exist: index(w) = offset + i - 1 index(word) = i - iIgnoreAtBeginning
+     * letterindex(word) = index(word) - 1 (see first loop). It follows that: index(w) - index(word) =
+     * offset - 1 + iIgnoreAtBeginning index(w) = letterindex(word) + offset + iIgnoreAtBeginning
+     */
     /// <summary>
     /// Hyphenate word and return an array of hyphenation points.
     /// </summary>

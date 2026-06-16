@@ -35,9 +35,9 @@ public class FilterIndexInput : IndexInput
     /// </summary>
     public static IndexInput Unwrap(IndexInput @in)
     {
-        while (@in is FilterIndexInput)
+        while (@in is FilterIndexInput fii)
         {
-            @in = ((FilterIndexInput)(@in)).@in;
+            @in = fii.@in;
         }
 
         return @in;
@@ -49,9 +49,9 @@ public class FilterIndexInput : IndexInput
     /// </summary>
     public static IndexInput UnwrapOnlyTest(IndexInput @in)
     {
-        while (@in is FilterIndexInput && TEST_FILTER_INPUTS.Contains(@in.GetType()))
+        while (@in is FilterIndexInput fii && TEST_FILTER_INPUTS.Contains(@in.GetType()))
         {
-            @in = ((FilterIndexInput)(@in)).@in;
+            @in = fii.@in;
         }
 
         return @in;

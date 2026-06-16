@@ -1,12 +1,12 @@
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Messages;
+using static Lucene.Queryparser.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
+using Lucene.Queryparser.Charstream;
 using Lucene.Queryparser.Flexible.Core;
 using Lucene.Queryparser.Flexible.Core.Messages;
+using Lucene.Queryparser.Flexible.Core.Nodes;
 using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
+using Lucene.Queryparser.Flexible.Messages;
 using Lucene.Queryparser.Flexible.Standard.Nodes;
-using Lucene.Queryparser.Charstream;
-using static Lucene.Queryparser.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
+using Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -36,7 +36,8 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     }
 
     /// <summary>
-    /// Parses a query string, returning a {@link org.apache.lucene.queryparser.flexible.core.nodes.QueryNode}.
+    /// Parses a query string, returning a {@link
+    /// org.apache.lucene.queryparser.flexible.core.nodes.QueryNode}.
     /// </summary>
     /// <param name = "query">the query string to be parsed.</param>
     /// <exception cref = "ParseException">if the parsing fails</exception>
@@ -2213,7 +2214,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         }
     }
 
-    private bool Jj_3R_IntervalUnorderedNoOverlaps_465_3_17()
+    private bool Jj_3R_IntervalUnorderedNoOverlaps_464_3_17()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2222,7 +2223,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalContainedBy_557_3_25()
+    private bool Jj_3R_IntervalContainedBy_556_3_25()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2231,9 +2232,9 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_FieldRangeExpr_744_3_11()
+    private bool Jj_3R_FieldRangeExpr_743_3_11()
     {
-        if (Jj_3R_FieldName_344_3_9())
+        if (Jj_3R_FieldName_343_3_9())
             return true;
         Token xsp;
         xsp = jj_scanpos;
@@ -2255,7 +2256,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalWildcard_647_3_19()
+    private bool Jj_3R_IntervalWildcard_646_3_19()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2264,14 +2265,14 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_QuotedTerm_834_5_47()
+    private bool Jj_3R_QuotedTerm_833_5_47()
     {
         if (Jj_scan_token(TILDE))
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalUnordered_454_3_16()
+    private bool Jj_3R_IntervalUnordered_453_3_16()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2280,7 +2281,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalNotContaining_546_3_24()
+    private bool Jj_3R_IntervalNotContaining_545_3_24()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2289,18 +2290,18 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_QuotedTerm_829_3_43()
+    private bool Jj_3R_QuotedTerm_828_3_43()
     {
         if (Jj_scan_token(QUOTED))
             return true;
         Token xsp;
         xsp = jj_scanpos;
-        if (Jj_3R_QuotedTerm_834_5_47())
+        if (Jj_3R_QuotedTerm_833_5_47())
             jj_scanpos = xsp;
         return false;
     }
 
-    private bool Jj_3R_IntervalNonOverlapping_636_3_30()
+    private bool Jj_3R_IntervalNonOverlapping_635_3_30()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2309,7 +2310,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalMaxGaps_442_3_14()
+    private bool Jj_3R_IntervalMaxGaps_441_3_14()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2325,7 +2326,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalContaining_535_3_23()
+    private bool Jj_3R_IntervalContaining_534_3_23()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2334,14 +2335,14 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_FieldName_344_3_9()
+    private bool Jj_3R_FieldName_343_3_9()
     {
         if (Jj_scan_token(TERM))
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalOverlapping_626_3_29()
+    private bool Jj_3R_IntervalOverlapping_625_3_29()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2350,49 +2351,49 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_Term_806_10_41()
+    private bool Jj_3R_Term_805_10_41()
     {
-        if (Jj_3R_FuzzyOp_717_3_45())
+        if (Jj_3R_FuzzyOp_716_3_45())
             return true;
         return false;
     }
 
-    private bool Jj_3R_Term_808_8_37()
+    private bool Jj_3R_Term_807_8_37()
     {
-        if (Jj_3R_QuotedTerm_829_3_43())
+        if (Jj_3R_QuotedTerm_828_3_43())
             return true;
         return false;
     }
 
-    private bool Jj_3R_FuzzyOp_717_3_45()
+    private bool Jj_3R_FuzzyOp_716_3_45()
     {
         if (Jj_scan_token(TILDE))
             return true;
         return false;
     }
 
-    private bool Jj_3R_Term_810_5_38()
+    private bool Jj_3R_Term_809_5_38()
     {
-        if (Jj_3R_Boost_700_3_44())
+        if (Jj_3R_Boost_699_3_44())
             return true;
         return false;
     }
 
-    private bool Jj_3R_Term_807_8_36()
+    private bool Jj_3R_Term_806_8_36()
     {
-        if (Jj_3R_TermRangeExpr_855_3_42())
+        if (Jj_3R_TermRangeExpr_854_3_42())
             return true;
         return false;
     }
 
     private bool Jj_3_2()
     {
-        if (Jj_3R_Term_798_3_10())
+        if (Jj_3R_Term_797_3_10())
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalMaxWidth_430_3_13()
+    private bool Jj_3R_IntervalMaxWidth_429_3_13()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2401,7 +2402,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_Term_804_8_35()
+    private bool Jj_3R_Term_803_8_35()
     {
         Token xsp;
         xsp = jj_scanpos;
@@ -2413,12 +2414,12 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         }
 
         xsp = jj_scanpos;
-        if (Jj_3R_Term_806_10_41())
+        if (Jj_3R_Term_805_10_41())
             jj_scanpos = xsp;
         return false;
     }
 
-    private bool Jj_3R_IntervalAfter_524_3_20()
+    private bool Jj_3R_IntervalAfter_523_3_20()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2429,7 +2430,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_1()
     {
-        if (Jj_3R_FieldName_344_3_9())
+        if (Jj_3R_FieldName_343_3_9())
             return true;
         Token xsp;
         xsp = jj_scanpos;
@@ -2445,19 +2446,19 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_3()
     {
-        if (Jj_3R_FieldRangeExpr_744_3_11())
+        if (Jj_3R_FieldRangeExpr_743_3_11())
             return true;
         return false;
     }
 
-    private bool Jj_3R_Term_799_8_34()
+    private bool Jj_3R_Term_798_8_34()
     {
         if (Jj_scan_token(REGEXPTERM))
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalNotWithin_611_3_28()
+    private bool Jj_3R_IntervalNotWithin_610_3_28()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2466,7 +2467,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalBefore_513_3_21()
+    private bool Jj_3R_IntervalBefore_512_3_21()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2475,32 +2476,32 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_Term_798_3_10()
+    private bool Jj_3R_Term_797_3_10()
     {
         Token xsp;
         xsp = jj_scanpos;
-        if (Jj_3R_Term_799_8_34())
+        if (Jj_3R_Term_798_8_34())
         {
             jj_scanpos = xsp;
-            if (Jj_3R_Term_804_8_35())
+            if (Jj_3R_Term_803_8_35())
             {
                 jj_scanpos = xsp;
-                if (Jj_3R_Term_807_8_36())
+                if (Jj_3R_Term_806_8_36())
                 {
                     jj_scanpos = xsp;
-                    if (Jj_3R_Term_808_8_37())
+                    if (Jj_3R_Term_807_8_37())
                         return true;
                 }
             }
         }
 
         xsp = jj_scanpos;
-        if (Jj_3R_Term_810_5_38())
+        if (Jj_3R_Term_809_5_38())
             jj_scanpos = xsp;
         return false;
     }
 
-    private bool Jj_3R_IntervalAtLeast_418_3_12()
+    private bool Jj_3R_IntervalAtLeast_417_3_12()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2509,7 +2510,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_Boost_700_3_44()
+    private bool Jj_3R_Boost_699_3_44()
     {
         if (Jj_scan_token(CARAT))
             return true;
@@ -2518,40 +2519,40 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_25()
     {
-        if (Jj_3R_IntervalText_685_5_33())
+        if (Jj_3R_IntervalText_684_5_33())
             return true;
         return false;
     }
 
     private bool Jj_3_24()
     {
-        if (Jj_3R_IntervalFuzzyTerm_666_3_32())
+        if (Jj_3R_IntervalFuzzyTerm_665_3_32())
             return true;
         return false;
     }
 
     private bool Jj_3_23()
     {
-        if (Jj_3R_IntervalExtend_595_3_31())
+        if (Jj_3R_IntervalExtend_594_3_31())
             return true;
         return false;
     }
 
     private bool Jj_3_22()
     {
-        if (Jj_3R_IntervalNonOverlapping_636_3_30())
+        if (Jj_3R_IntervalNonOverlapping_635_3_30())
             return true;
         return false;
     }
 
     private bool Jj_3_21()
     {
-        if (Jj_3R_IntervalOverlapping_626_3_29())
+        if (Jj_3R_IntervalOverlapping_625_3_29())
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalPhrase_501_3_22()
+    private bool Jj_3R_IntervalPhrase_500_3_22()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2562,12 +2563,12 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_20()
     {
-        if (Jj_3R_IntervalNotWithin_611_3_28())
+        if (Jj_3R_IntervalNotWithin_610_3_28())
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalExtend_595_3_31()
+    private bool Jj_3R_IntervalExtend_594_3_31()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2578,19 +2579,19 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_19()
     {
-        if (Jj_3R_IntervalWithin_579_3_27())
+        if (Jj_3R_IntervalWithin_578_3_27())
             return true;
         return false;
     }
 
     private bool Jj_3_18()
     {
-        if (Jj_3R_IntervalNotContainedBy_568_3_26())
+        if (Jj_3R_IntervalNotContainedBy_567_3_26())
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalText_686_5_40()
+    private bool Jj_3R_IntervalText_685_5_40()
     {
         Token xsp;
         xsp = jj_scanpos;
@@ -2606,26 +2607,26 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_17()
     {
-        if (Jj_3R_IntervalContainedBy_557_3_25())
+        if (Jj_3R_IntervalContainedBy_556_3_25())
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalText_685_5_39()
+    private bool Jj_3R_IntervalText_684_5_39()
     {
         if (Jj_scan_token(QUOTED))
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalText_685_5_33()
+    private bool Jj_3R_IntervalText_684_5_33()
     {
         Token xsp;
         xsp = jj_scanpos;
-        if (Jj_3R_IntervalText_685_5_39())
+        if (Jj_3R_IntervalText_684_5_39())
         {
             jj_scanpos = xsp;
-            if (Jj_3R_IntervalText_686_5_40())
+            if (Jj_3R_IntervalText_685_5_40())
                 return true;
         }
 
@@ -2634,61 +2635,61 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_16()
     {
-        if (Jj_3R_IntervalNotContaining_546_3_24())
+        if (Jj_3R_IntervalNotContaining_545_3_24())
             return true;
         return false;
     }
 
     private bool Jj_3_15()
     {
-        if (Jj_3R_IntervalContaining_535_3_23())
+        if (Jj_3R_IntervalContaining_534_3_23())
             return true;
         return false;
     }
 
     private bool Jj_3_14()
     {
-        if (Jj_3R_IntervalPhrase_501_3_22())
+        if (Jj_3R_IntervalPhrase_500_3_22())
             return true;
         return false;
     }
 
     private bool Jj_3_13()
     {
-        if (Jj_3R_IntervalBefore_513_3_21())
+        if (Jj_3R_IntervalBefore_512_3_21())
             return true;
         return false;
     }
 
     private bool Jj_3_12()
     {
-        if (Jj_3R_IntervalAfter_524_3_20())
+        if (Jj_3R_IntervalAfter_523_3_20())
             return true;
         return false;
     }
 
     private bool Jj_3_11()
     {
-        if (Jj_3R_IntervalWildcard_647_3_19())
+        if (Jj_3R_IntervalWildcard_646_3_19())
             return true;
         return false;
     }
 
     private bool Jj_3_10()
     {
-        if (Jj_3R_IntervalOr_489_3_18())
+        if (Jj_3R_IntervalOr_488_3_18())
             return true;
         return false;
     }
 
     private bool Jj_3_9()
     {
-        if (Jj_3R_IntervalUnorderedNoOverlaps_465_3_17())
+        if (Jj_3R_IntervalUnorderedNoOverlaps_464_3_17())
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalOr_489_3_18()
+    private bool Jj_3R_IntervalOr_488_3_18()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2699,35 +2700,35 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
     private bool Jj_3_8()
     {
-        if (Jj_3R_IntervalUnordered_454_3_16())
+        if (Jj_3R_IntervalUnordered_453_3_16())
             return true;
         return false;
     }
 
     private bool Jj_3_7()
     {
-        if (Jj_3R_IntervalOrdered_477_3_15())
+        if (Jj_3R_IntervalOrdered_476_3_15())
             return true;
         return false;
     }
 
     private bool Jj_3_6()
     {
-        if (Jj_3R_IntervalMaxGaps_442_3_14())
+        if (Jj_3R_IntervalMaxGaps_441_3_14())
             return true;
         return false;
     }
 
     private bool Jj_3_5()
     {
-        if (Jj_3R_IntervalMaxWidth_430_3_13())
+        if (Jj_3R_IntervalMaxWidth_429_3_13())
             return true;
         return false;
     }
 
     private bool Jj_3_4()
     {
-        if (Jj_3R_IntervalAtLeast_418_3_12())
+        if (Jj_3R_IntervalAtLeast_417_3_12())
             return true;
         return false;
     }
@@ -2739,7 +2740,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalWithin_579_3_27()
+    private bool Jj_3R_IntervalWithin_578_3_27()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2755,14 +2756,14 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_TermRangeExpr_856_6_46()
+    private bool Jj_3R_TermRangeExpr_855_6_46()
     {
         if (Jj_scan_token(RANGEIN_START))
             return true;
         return false;
     }
 
-    private bool Jj_3R_IntervalOrdered_477_3_15()
+    private bool Jj_3R_IntervalOrdered_476_3_15()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2771,7 +2772,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalFuzzyTerm_666_3_32()
+    private bool Jj_3R_IntervalFuzzyTerm_665_3_32()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;
@@ -2780,11 +2781,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_TermRangeExpr_855_3_42()
+    private bool Jj_3R_TermRangeExpr_854_3_42()
     {
         Token xsp;
         xsp = jj_scanpos;
-        if (Jj_3R_TermRangeExpr_856_6_46())
+        if (Jj_3R_TermRangeExpr_855_6_46())
         {
             jj_scanpos = xsp;
             if (Jj_scan_token(28))
@@ -2806,7 +2807,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return false;
     }
 
-    private bool Jj_3R_IntervalNotContainedBy_568_3_26()
+    private bool Jj_3R_IntervalNotContainedBy_567_3_26()
     {
         if (Jj_scan_token(FN_PREFIX))
             return true;

@@ -222,11 +222,11 @@ public abstract class RunAutomaton : Accountable
             return false;
         if (size != other.size)
             return false;
-        if (!Arrays.Equals(points, other.points))
+        if (!DummyArrays.Equals(points, other.points))
             return false;
         if (!accept.Equals(other.accept))
             return false;
-        if (!Arrays.Equals(transitions, other.transitions))
+        if (!DummyArrays.Equals(transitions, other.transitions))
             return false;
         return true;
     }

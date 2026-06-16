@@ -40,7 +40,7 @@ public class MatchNoDocsQueryNodeBuilder : StandardQueryBuilder
             throw new QueryNodeException(new MessageImpl(QueryParserMessages.LUCENE_QUERY_CONVERSION_ERROR, queryNode.ToQueryString(new EscapeQuerySyntaxImpl()), queryNode.GetType().GetName()));
         }
 
-        return new MatchNoDocsQuery();
+        return MatchNoDocsQuery.INSTANCE;
     }
 
     Lucene.Search.Query Lucene.Queryparser.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.Queryparser.Flexible.Core.Nodes.QueryNode queryNode)

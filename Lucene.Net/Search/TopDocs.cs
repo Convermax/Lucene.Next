@@ -92,13 +92,12 @@ public class TopDocs
         return value < 0;
     }
 
-    // Specialized MergeSortQueue that just merges by
-    // relevance score, descending:
-    private class ScoreMergeSortQueue : PriorityQueue<ShardRef>
+    // LessThan that just sorts by relevance score, descending:
+    private class ScoreLessThan : PriorityQueue.LessThan<ShardRef>
     {
-        internal readonly ScoreDoc[][] shardHits;
-        internal readonly IComparer<ScoreDoc> tieBreakerComparator;
-        public ScoreMergeSortQueue(TopDocs[] shardHits, IComparer<ScoreDoc> tieBreakerComparator) : base(shardHits.Length)
+        private readonly ScoreDoc[][] shardHits;
+        private readonly IComparer<ScoreDoc> tieBreakerComparator;
+        public ScoreLessThan(TopDocs[] shardHits, IComparer<ScoreDoc> tieBreakerComparator)
         {
             this.shardHits = new ScoreDoc[shardHits.Length][];
             for (int shardIDX = 0; shardIDX < shardHits.Length; shardIDX++)
@@ -110,7 +109,7 @@ public class TopDocs
         }
 
         // Returns true if first is < second
-        public override bool LessThan(ShardRef first, ShardRef second)
+        public virtual bool LessThan(ShardRef first, ShardRef second)
         {
             if (!(first != second))
                 Debug.Fail("first!=second");
@@ -131,14 +130,14 @@ public class TopDocs
         }
     }
 
-    private class MergeSortQueue : PriorityQueue<ShardRef>
+    private class ShardRefLessThan : PriorityQueue.LessThan<ShardRef>
     {
         // These are really FieldDoc instances:
         internal readonly ScoreDoc[][] shardHits;
         internal readonly FieldComparator<object>[] comparators;
         internal readonly int[] reverseMul;
         internal readonly IComparer<ScoreDoc> tieBreaker;
-        public MergeSortQueue(Sort sort, TopDocs[] shardHits, IComparer<ScoreDoc> tieBreaker) : base(shardHits.Length)
+        private ShardRefLessThan(Sort sort, TopDocs[] shardHits, IComparer<ScoreDoc> tieBreaker)
         {
             this.shardHits = new ScoreDoc[shardHits.Length][];
             this.tieBreaker = tieBreaker;
@@ -168,7 +167,7 @@ public class TopDocs
             }
 
             SortField[] sortFields = sort.GetSort();
-            comparators = new FieldComparator[sortFields.Length];
+            comparators = new FieldComparator<object>[sortFields.Length];
             reverseMul = new int[sortFields.Length];
             for (int compIDX = 0; compIDX < sortFields.Length; compIDX++)
             {
@@ -179,7 +178,7 @@ public class TopDocs
         }
 
         // Returns true if first is < second
-        public override bool LessThan(ShardRef first, ShardRef second)
+        public virtual bool LessThan(ShardRef first, ShardRef second)
         {
             if (!(first != second))
                 Debug.Fail("first!=second");
@@ -293,11 +292,11 @@ public class TopDocs
         PriorityQueue<ShardRef> queue;
         if (sort == null)
         {
-            queue = new ScoreMergeSortQueue(shardHits, tieBreaker);
+            queue = new PriorityQueue(shardHits.Length, new ScoreLessThan(shardHits, tieBreaker));
         }
         else
         {
-            queue = new MergeSortQueue(sort, shardHits, tieBreaker);
+            queue = new PriorityQueue(shardHits.Length, new ShardRefLessThan(sort, shardHits, tieBreaker));
         }
 
         long totalHitCount = 0;
@@ -380,5 +379,84 @@ public class TopDocs
         {
             return new TopFieldDocs(totalHits, hits, sort.GetSort());
         }
+    }
+
+    private record ShardIndexAndDoc(int shardIndex, int doc)
+    {
+    }
+
+    /// <summary>
+    /// Reciprocal Rank Fusion method.
+    /// 
+    /// <p>This method combines different search results into a single ranked list by combining their
+    /// ranks. This is especially well suited when combining hits computed via different methods, whose
+    /// score distributions are hardly comparable.
+    /// </summary>
+    /// <param name = "topN">the top N results to be returned</param>
+    /// <param name = "k">a constant determines how much influence documents in individual rankings have on the
+    ///     final result. A higher value gives lower rank documents more influence. k should be greater
+    ///     than or equal to 1.</param>
+    /// <param name = "hits">a list of TopDocs to apply RRF on</param>
+    /// <returns>a TopDocs contains the top N ranked results.</returns>
+    public static TopDocs Rrf(int topN, int k, TopDocs[] hits)
+    {
+        if (topN < 1)
+        {
+            throw new ArgumentException("topN must be >= 1, got " + topN);
+        }
+
+        if (k < 1)
+        {
+            throw new ArgumentException("k must be >= 1, got " + k);
+        }
+
+        bool shardIndexSet = null;
+        foreach (TopDocs topDocs in hits)
+        {
+            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            {
+                bool thisShardIndexSet = scoreDoc.shardIndex != -1;
+                if (shardIndexSet == null)
+                {
+                    shardIndexSet = thisShardIndexSet;
+                }
+                else if (shardIndexSet.BooleanValue() != thisShardIndexSet)
+                {
+                    throw new ArgumentException("All hits must either have their ScoreDoc#shardIndex set, or unset (-1), not a mix of both.");
+                }
+            }
+        }
+
+        // Compute the rrf score as a double to reduce accuracy loss due to floating-point arithmetic.
+        Dictionary<ShardIndexAndDoc, double> rrfScore = new Dictionary();
+        long totalHitCount = 0;
+        foreach (TopDocs topDoc in hits)
+        {
+            // A document is a hit globally if it is a hit for any of the top docs, so we compute the
+            // total hit count as the max total hit count.
+            totalHitCount = Math.Max(totalHitCount, topDoc.totalHits.Value());
+            for (int i = 0; i < topDoc.scoreDocs.Length; ++i)
+            {
+                ScoreDoc scoreDoc = topDoc.scoreDocs[i];
+                int rank = i + 1;
+                double rrfScoreContribution = 1D / Math.AddExact(k, rank);
+                rrfScore.Compute(new ShardIndexAndDoc(scoreDoc.shardIndex, scoreDoc.doc), ((_, score) => (score == null ? 0 : score) + rrfScoreContribution));
+            }
+        }
+
+        IList<KeyValuePair<ShardIndexAndDoc, double>> rrfScoreRank = new List(rrfScore.EntrySet());
+        rrfScoreRank.Sort(Map.Entry.ComparingByValue().Reversed().ThenComparing(Map.Entry.ComparingByKey(Comparator.ComparingInt(ShardIndexAndDoc.Doc()))).ThenComparing(Map.Entry.ComparingByKey(Comparator.ComparingInt(ShardIndexAndDoc.ShardIndex()))));
+        ScoreDoc[] rrfScoreDocs = new ScoreDoc[Math.Min(topN, rrfScoreRank.Count)];
+        for (int i = 0; i < rrfScoreDocs.Length; i++)
+        {
+            KeyValuePair<ShardIndexAndDoc, double> entry = rrfScoreRank[i];
+            int doc = entry.GetKey().doc;
+            int shardIndex = entry.GetKey().ShardIndex();
+            float score = entry.GetValue().FloatValue();
+            rrfScoreDocs[i] = new ScoreDoc(doc, score, shardIndex);
+        }
+
+        TotalHits totalHits = new TotalHits(totalHitCount, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO);
+        return new TopDocs(totalHits, rrfScoreDocs);
     }
 }

@@ -37,12 +37,6 @@ public abstract class LogMergePolicy : MergePolicy
     /// </summary>
     public static readonly int DEFAULT_MAX_MERGE_DOCS = int.MaxValue;
     /// <summary>
-    /// Default noCFSRatio. If a merge's size is {@code >= 10%} of the index, then we disable compound
-    /// file for it.
-    /// </summary>
-    /// <remarks>@seeMergePolicy#setNoCFSRatio</remarks>
-    public static readonly double DEFAULT_NO_CFS_RATIO = 0.1;
-    /// <summary>
     /// How many segments to merge at a time.
     /// </summary>
     protected int mergeFactor = DEFAULT_MERGE_FACTOR;
@@ -78,7 +72,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
-    public LogMergePolicy() : base(DEFAULT_NO_CFS_RATIO, MergePolicy.DEFAULT_MAX_CFS_SEGMENT_SIZE)
+    public LogMergePolicy()
     {
     }
 
@@ -650,6 +644,33 @@ public abstract class LogMergePolicy : MergePolicy
                     mergeDocs += segmentDocs;
                 }
 
+                if (end - start >= mergeFactor && minMergeSize < maxMergeSize && mergeSize < minMergeSize && anyMerging == false)
+                {
+                    // If the merge has mergeFactor segments but is still smaller than the min merged segment
+                    // size, keep packing candidate segments.
+                    while (end < 1 + upto)
+                    {
+                        SegmentInfoAndLevel segLevel = levels[end];
+                        SegmentCommitInfo info = segLevel.info;
+                        if (mergingSegments.Contains(info))
+                        {
+                            anyMerging = true;
+                            break;
+                        }
+
+                        long segmentSize = Size(info, mergeContext);
+                        long segmentDocs = SizeDocs(info, mergeContext);
+                        if (mergeSize + segmentSize > minMergeSize || mergeDocs + segmentDocs > maxMergeDocs)
+                        {
+                            break;
+                        }
+
+                        mergeSize += segmentSize;
+                        mergeDocs += segmentDocs;
+                        end++;
+                    }
+                }
+
                 if (anyMerging || end - start <= 1)
                 {
                 }
@@ -721,8 +742,6 @@ public abstract class LogMergePolicy : MergePolicy
         sb.Append("maxMergeSizeForForcedMerge=").Append(maxMergeSizeForForcedMerge).Append(", ");
         sb.Append("calibrateSizeByDeletes=").Append(calibrateSizeByDeletes).Append(", ");
         sb.Append("maxMergeDocs=").Append(maxMergeDocs).Append(", ");
-        sb.Append("maxCFSSegmentSizeMB=").Append(GetMaxCFSSegmentSizeMB()).Append(", ");
-        sb.Append("noCFSRatio=").Append(noCFSRatio);
         sb.Append("]");
         return sb.ToString();
     }

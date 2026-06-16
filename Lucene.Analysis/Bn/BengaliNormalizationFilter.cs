@@ -37,7 +37,7 @@ public sealed class BengaliNormalizationFilter : TokenFilter
         if (input.IncrementToken())
         {
             if (!keywordAtt.IsKeyword())
-                termAtt.SetLength(normalizer.Normalize(termAtt.Buffer(), termAtt.length()));
+                termAtt.SetLength(normalizer.Normalize(termAtt.Buffer(), termAtt.Length()));
             return true;
         }
 

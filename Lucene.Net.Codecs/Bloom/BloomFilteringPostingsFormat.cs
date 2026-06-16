@@ -94,36 +94,32 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         public BloomFilteredFieldsProducer(SegmentReadState state)
         {
             string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BLOOM_EXTENSION);
-            Lucene.Store.ChecksumIndexInput bloomIn = null;
-            bool success = false;
             try
             {
-                bloomIn = state.directory.OpenChecksumInput(bloomFileName);
-                CodecUtil.CheckIndexHeader(bloomIn, BLOOM_CODEC_NAME, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-                // // Load the hash function used in the BloomFilter
-                // hashFunction = HashFunction.forName(bloomIn.readString());
-                // Load the delegate postings format
-                PostingsFormat delegatePostingsFormat = PostingsFormat.ForName(bloomIn.ReadString());
-                this.delegateFieldsProducer = delegatePostingsFormat.FieldsProducer(state);
-                int numBlooms = bloomIn.ReadInt();
-                for (int i = 0; i < numBlooms; i++)
+                using (Lucene.Store.ChecksumIndexInput bloomIn = state.directory.OpenChecksumInput(bloomFileName))
                 {
-                    int fieldNum = bloomIn.ReadInt();
-                    FuzzySet bloom = FuzzySet.Deserialize(bloomIn);
-                    FieldInfo fieldInfo = state.fieldInfos.FieldInfo(fieldNum);
-                    bloomsByFieldName.Put(fieldInfo.name, bloom);
-                }
+                    CodecUtil.CheckIndexHeader(bloomIn, BLOOM_CODEC_NAME, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+                    // // Load the hash function used in the BloomFilter
+                    // hashFunction = HashFunction.forName(bloomIn.readString());
+                    // Load the delegate postings format
+                    PostingsFormat delegatePostingsFormat = PostingsFormat.ForName(bloomIn.ReadString());
+                    this.delegateFieldsProducer = delegatePostingsFormat.FieldsProducer(state);
+                    int numBlooms = bloomIn.ReadInt();
+                    for (int i = 0; i < numBlooms; i++)
+                    {
+                        int fieldNum = bloomIn.ReadInt();
+                        FuzzySet bloom = FuzzySet.Deserialize(bloomIn);
+                        FieldInfo fieldInfo = state.fieldInfos.FieldInfo(fieldNum);
+                        bloomsByFieldName.Put(fieldInfo.name, bloom);
+                    }
 
-                CodecUtil.CheckFooter(bloomIn);
-                IOUtils.Dispose(bloomIn);
-                success = true;
-            }
-            finally
-            {
-                if (!success)
-                {
-                    IOUtils.CloseWhileHandlingException(bloomIn, delegateFieldsProducer);
+                    CodecUtil.CheckFooter(bloomIn);
                 }
+            }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, delegateFieldsProducer);
+                throw t;
             }
         }
 
@@ -254,7 +250,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 if (delegateTermsEnum == null)
                 {
                     /* pull the iterator only if we really need it -
-                     * this can be a relativly heavy operation depending on the
+                     * this can be a relatively heavy operation depending on the
                      * delegate postings format and they underlying directory
                      * (clone IndexInput) */
                     delegateTermsEnum = delegateTerms.GetEnumerator();
@@ -334,12 +330,17 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 return Delegate().Impacts(flags);
             }
 
-            public override string ToString()
+            public override bool PreferSeekExact()
             {
-                return this.pclass.pclass.GetType().GetSimpleName() + "(filter=" + filter.ToString() + ")";
+                // Prefer seekExact() to seekCeil() when processing updates and deletes,
+                // since seekExact() passes through the bloom filter.
+                return true;
             }
 
-            private readonly BloomFilteredFieldsProducer pclass;
+            public override string ToString()
+            {
+                return GetType().GetSimpleName() + "(filter=" + filter.ToString() + ")";
+            }
         }
 
         public override void CheckIntegrity()
@@ -351,8 +352,6 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         {
             return GetType().GetSimpleName() + "(fields=" + bloomsByFieldName.Count + ",delegate=" + delegateFieldsProducer + ")";
         }
-
-        private readonly BloomFilteringPostingsFormat pclass;
     }
 
     internal class BloomFilteredFieldsConsumer : FieldsConsumer

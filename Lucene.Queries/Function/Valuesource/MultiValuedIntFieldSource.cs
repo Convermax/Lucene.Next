@@ -26,16 +26,22 @@ namespace Lucene.Queries.Function.Valuesource;
 public class MultiValuedIntFieldSource : IntFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;
-    public MultiValuedIntFieldSource(string field, Type selector) : base(field)
+    private readonly int missingValue;
+    public MultiValuedIntFieldSource(string field, SortedNumericSelector.Type selector) : this(field, selector, null)
+    {
+    }
+
+    public MultiValuedIntFieldSource(string field, Type selector, int missingValue) : base(field)
     {
         this.selector = selector;
+        this.missingValue = missingValue;
         Objects.RequireNonNull(field, "Field is required to create a MultiValuedIntFieldSource");
         Objects.RequireNonNull(selector, "SortedNumericSelector is required to create a MultiValuedIntFieldSource");
     }
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortedNumericSortField(field, SortField.Type.INT, reverse, selector);
+        return new SortedNumericSortField(field, SortField.Type.INT, reverse, selector, missingValue);
     }
 
     public override string Description()

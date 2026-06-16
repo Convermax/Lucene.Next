@@ -33,7 +33,7 @@ public sealed class Word2VecSynonymFilter : TokenFilter
     private readonly Word2VecSynonymProvider synonymProvider;
     private readonly int maxSynonymsPerTerm;
     private readonly float minAcceptedSimilarity;
-    private readonly LinkedList<TermAndBoost> synonymBuffer = new LinkedList();
+    private readonly Queue<TermAndBoost> synonymBuffer = new ArrayDeque();
     private State lastState;
     /// <summary>
     /// Apply previously built synonymProvider to incoming tokens.
@@ -59,7 +59,7 @@ public sealed class Word2VecSynonymFilter : TokenFilter
     {
         if (!synonymBuffer.IsEmpty())
         {
-            TermAndBoost synonym = synonymBuffer.PollFirst();
+            TermAndBoost synonym = synonymBuffer.Poll();
             ClearAttributes();
             RestoreState(this.lastState);
             termAtt.SetEmpty();
@@ -75,8 +75,8 @@ public sealed class Word2VecSynonymFilter : TokenFilter
             BytesRefBuilder bytesRefBuilder = new BytesRefBuilder();
             bytesRefBuilder.CopyChars(termAtt.Buffer(), 0, termAtt.length());
             BytesRef term = bytesRefBuilder.Get();
-            IList<TermAndBoost> synonyms = this.synonymProvider.GetSynonyms(term, maxSynonymsPerTerm, minAcceptedSimilarity);
-            if (synonyms.Count > 0)
+            Collection<TermAndBoost> synonyms = this.synonymProvider.GetSynonyms(term, maxSynonymsPerTerm, minAcceptedSimilarity);
+            if (!synonyms.IsEmpty())
             {
                 this.lastState = CaptureState();
                 this.synonymBuffer.AddAll(synonyms);

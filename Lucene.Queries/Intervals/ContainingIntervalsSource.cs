@@ -91,10 +91,12 @@ internal class ContainingIntervalsSource : ConjunctionIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is ContainingIntervalsSource == false)
-            return false;
-        ConjunctionIntervalsSource o = (ContainingIntervalsSource)(other);
-        return Objects.Equals(this.subSources, o.subSources);
+        if (other is ContainingIntervalsSource o)
+        {
+            return Objects.Equals(this.subSources, o.subSources);
+        }
+
+        return false;
     }
 
     public override string ToString()

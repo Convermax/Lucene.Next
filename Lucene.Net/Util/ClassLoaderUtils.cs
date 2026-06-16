@@ -47,7 +47,7 @@ public interface ClassLoaderUtils
 
             return false;
         }
-        catch (SecurityException se)
+        catch (SecurityException _)
         {
             return false;
         }

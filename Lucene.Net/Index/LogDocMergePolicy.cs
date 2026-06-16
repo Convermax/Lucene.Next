@@ -43,6 +43,11 @@ public class LogDocMergePolicy : LogMergePolicy
         return SizeDocs(info, mergeContext);
     }
 
+    public override SizeUnit GetSizeUnit()
+    {
+        return SizeUnit.DOCS;
+    }
+
     /// <summary>
     /// Sets the minimum size for the lowest level segments. Any segments below this size are
     /// candidates for full-flush merges and merged more aggressively in order to avoid having a long

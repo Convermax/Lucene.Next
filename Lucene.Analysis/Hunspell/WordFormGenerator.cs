@@ -428,7 +428,7 @@ public class WordFormGenerator
             foreach (string word in words)
             {
                 checkCanceled.Run();
-                stemToPossibleFlags.ComputeIfAbsent(word, ((__) => new LinkedHashSet()));
+                stemToPossibleFlags.ComputeIfAbsent(word, ((_) => new LinkedHashSet()));
                 var processor = new AnonymousStemCandidateProcessor1(WordContext.SIMPLE_WORD, this);
                 processor.RegisterStem(word);
                 this.pclass.stemmer.RemoveAffixes(word.ToCharArray(), 0, word.Length(), true, -1, -1, -1, processor);
@@ -456,7 +456,7 @@ public class WordFormGenerator
                 if (this.pclass.forbidden.IsEmpty() || this.pclass.AllGenerated(swf).Stream().NoneMatch(this.pclass.forbidden.Contains()))
                 {
                     RegisterStem(candidate);
-                    this.pclass.stemToPossibleFlags.ComputeIfAbsent(candidate, ((__) => new LinkedHashSet())).Add(flagSet);
+                    this.pclass.stemToPossibleFlags.ComputeIfAbsent(candidate, ((_) => new LinkedHashSet())).Add(flagSet);
                 }
 
                 return true;
@@ -464,7 +464,7 @@ public class WordFormGenerator
 
             internal void RegisterStem(string stem)
             {
-                this.pclass.stemsToForms.ComputeIfAbsent(stem, ((__) => new LinkedHashSet())).Add(word);
+                this.pclass.stemsToForms.ComputeIfAbsent(stem, ((_) => new LinkedHashSet())).Add(word);
             }
 
             private readonly Lucene.Analysis.Hunspell.WordContext context;

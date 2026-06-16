@@ -23,4 +23,8 @@ namespace Lucene.Util.Hnsw;
 public interface CloseableRandomVectorScorerSupplier : IDisposable, RandomVectorScorerSupplier
 {
     int TotalVectorCount();
+    static CloseableRandomVectorScorerSupplier Create(RandomVectorScorerSupplier supplier, int totalVectorCount, IDisposable onClose)
+    {
+        return new AnonymousCloseableRandomVectorScorerSupplier();
+    }
 }

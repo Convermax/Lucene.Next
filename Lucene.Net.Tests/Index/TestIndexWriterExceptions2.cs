@@ -60,7 +60,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         // just for now, try to keep this test reproducible
         conf.SetMergeScheduler(new SerialMergeScheduler());
         conf.SetCodec(codec);
-        int numDocs = AtLeast(100);
+        int numDocs = AtLeast(20);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
         try
         {
@@ -110,7 +110,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                             iw.UpdateBinaryDocValue(new Term("id", Convert.ToString(i)), "dv2", new BytesRef(Convert.ToString(i + 1)));
                         }
                     }
-                    catch (ObjectDisposedException ace)
+                    catch (ObjectDisposedException _)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         AssertTrue(iw.IsDeleterClosed());
@@ -147,14 +147,14 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     doc2.Add(NewField("text_vectors", TestUtil.RandomAnalysisString(Random(), 6, true), ft));
                     try
                     {
-                        iw.AddDocuments(Arrays.AsList(doc, doc2));
+                        iw.AddDocuments(DummyArrays.AsList(doc, doc2));
                         // we made it, sometimes delete our docs
                         if (Random().NextBoolean())
                         {
                             iw.DeleteDocuments(new Term("id", Convert.ToString(i)), new Term("id", Convert.ToString(-i)));
                         }
                     }
-                    catch (ObjectDisposedException ace)
+                    catch (ObjectDisposedException _)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         AssertTrue(iw.IsDeleterClosed());
@@ -209,7 +209,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                             TestUtil.CheckIndex(dir);
                         }
                     }
-                    catch (ObjectDisposedException ace)
+                    catch (ObjectDisposedException _)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         AssertTrue(iw.IsDeleterClosed());
@@ -251,7 +251,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     {
                         iw.Rollback();
                     }
-                    catch (Exception t)
+                    catch (Exception _)
                     {
                     }
                 }

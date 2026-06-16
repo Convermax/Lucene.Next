@@ -66,9 +66,11 @@ public sealed class Point : LatLonGeometry
     {
         if (this == o)
             return true;
-        if (!(o is Point))
+        if (!(o is Point point))
+        {
             return false;
-        Point point = (Point)(o);
+        }
+
         return Double.Compare(point.lat, lat) == 0 && Double.Compare(point.lon, lon) == 0;
     }
 

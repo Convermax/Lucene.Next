@@ -25,7 +25,7 @@ public class TestVectorizationProvider : LuceneTestCase
 {
     public virtual void TestCallerOfGetter()
     {
-        ExpectThrows(typeof(NotSupportedException), TestVectorizationProvider.IllegalCaller());
+        ExpectThrows(typeof(IllegalCallerException), TestVectorizationProvider.IllegalCaller());
     }
 
     private static void IllegalCaller()

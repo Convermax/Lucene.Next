@@ -26,16 +26,22 @@ namespace Lucene.Queries.Function.Valuesource;
 public class MultiValuedFloatFieldSource : FloatFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;
-    public MultiValuedFloatFieldSource(string field, Type selector) : base(field)
+    private readonly float missingValue;
+    public MultiValuedFloatFieldSource(string field, SortedNumericSelector.Type selector) : this(field, selector, null)
+    {
+    }
+
+    public MultiValuedFloatFieldSource(string field, Type selector, float missingValue) : base(field)
     {
         this.selector = selector;
+        this.missingValue = missingValue;
         Objects.RequireNonNull(field, "Field is required to create a MultiValuedFloatFieldSource");
         Objects.RequireNonNull(selector, "SortedNumericSelector is required to create a MultiValuedFloatFieldSource");
     }
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortedNumericSortField(field, SortField.Type.FLOAT, reverse, selector);
+        return new SortedNumericSortField(field, SortField.Type.FLOAT, reverse, selector, missingValue);
     }
 
     public override string Description()

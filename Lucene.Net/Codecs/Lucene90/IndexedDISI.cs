@@ -24,7 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs.Lucene90;
-public sealed class IndexedDISI : DocIdSetIterator
+public sealed class IndexedDISI : AbstractDocIdSetIterator
 {
     private static readonly int BLOCK_SIZE = 65536; // The number of docIDs that a single block represents
     // 1024
@@ -103,9 +103,9 @@ public sealed class IndexedDISI : DocIdSetIterator
     /// </summary>
     /// <param name = "it">the document IDs.</param>
     /// <param name = "out">destination for the blocks.</param>
-    /// <exception cref = "IOException">if there was an error writing to out.</exception>
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
+    /// <exception cref = "IOException">if there was an error writing to out.</exception>
     internal static short WriteBitSet(DocIdSetIterator it, Lucene.Store.IndexOutput @out)
     {
         return WriteBitSet(it, @out, DEFAULT_DENSE_RANK_POWER);
@@ -124,9 +124,9 @@ public sealed class IndexedDISI : DocIdSetIterator
     ///     disables DENSE rank. Recommended values are 8-12: Every 256-4096 docIDs or 4-64 longs.
     ///     {@link #DEFAULT_DENSE_RANK_POWER} is 9: Every 512 docIDs. This should be stored in meta and
     ///     used when creating an instance of IndexedDISI.</param>
-    /// <exception cref = "IOException">if there was an error writing to out.</exception>
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
+    /// <exception cref = "IOException">if there was an error writing to out.</exception>
     public static short WriteBitSet(DocIdSetIterator it, Lucene.Store.IndexOutput @out, byte denseRankPower)
     {
         // All jumps are relative to the origo
@@ -140,45 +140,28 @@ public sealed class IndexedDISI : DocIdSetIterator
         int blockCardinality = 0;
         FixedBitSet buffer = new FixedBitSet(1 << 16);
         int[] jumps = new int[ArrayUtil.Oversize(1, sizeof(int) * 2)];
-        int prevBlock = -1;
-        int jumpBlockIndex = 0;
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
+        int lastBlock = 0;
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.DocID())
         {
             int block = doc >>> 16;
-            if (prevBlock != -1 && block != prevBlock)
-            {
-                // Track offset+index from previous block up to current
-                jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, jumpBlockIndex, prevBlock + 1);
-                jumpBlockIndex = prevBlock + 1;
-                // Flush block
-                Flush(prevBlock, buffer, blockCardinality, denseRankPower, @out);
-                // Reset for next block
-                buffer.Clear();
-                totalCardinality += blockCardinality;
-                blockCardinality = 0;
-            }
-
-            buffer.Set(doc & 0xFFFF);
-            blockCardinality++;
-            prevBlock = block;
-        }
-
-        if (blockCardinality > 0)
-        {
-            jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, jumpBlockIndex, prevBlock + 1);
-            totalCardinality += blockCardinality;
-            Flush(prevBlock, buffer, blockCardinality, denseRankPower, @out);
+            int upTo = (int)(Math.Min(int.MaxValue, (doc | 0xFFFF) + 1L));
+            it.IntoBitSet(upTo, buffer, doc & 0xFFFF0000);
+            blockCardinality = buffer.Cardinality();
+            jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, lastBlock, block + 1);
+            lastBlock = block + 1;
+            // Flush block
+            Flush(block, buffer, blockCardinality, denseRankPower, @out);
+            // Reset for next block
             buffer.Clear();
-            prevBlock++;
+            totalCardinality += blockCardinality;
         }
 
-        int lastBlock = prevBlock == -1 ? 0 : prevBlock; // There will always be at least 1 block (NO_MORE_DOCS)
+        // There will always be at least 1 block (NO_MORE_DOCS)
         // Last entry is a SPARSE with blockIndex == 32767 and the single entry 65535, which becomes the
         // docID NO_MORE_DOCS
         // To avoid creating 65K jump-table entries, only a single entry is created pointing to the
-        // offset of the
-        // NO_MORE_DOCS block, with the jumpBlockIndex set to the logical EMPTY block after all real
-        // blocks.
+        // offset of the NO_MORE_DOCS block, with the jumpBlockIndex set to the logical EMPTY block
+        // after all real blocks.
         jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, lastBlock, lastBlock + 1);
         buffer.Set(DocIdSetIterator.NO_MORE_DOCS & 0xFFFF);
         Flush(DocIdSetIterator.NO_MORE_DOCS >>> 16, buffer, 1, denseRankPower, @out);
@@ -342,7 +325,6 @@ public sealed class IndexedDISI : DocIdSetIterator
     internal long denseBitmapOffset = -1;
     internal int nextBlockIndex = -1;
     internal Method method;
-    internal int doc = -1;
     internal int index = -1;
     // SPARSE variables
     internal bool exists;
@@ -354,6 +336,7 @@ public sealed class IndexedDISI : DocIdSetIterator
     internal int numberOfOnes;
     // Used with rank for jumps inside of DENSE as they are absolute instead of relative
     internal int denseOrigoIndex;
+    internal FixedBitSet bitSet;
     // ALL variables
     internal int gap;
     /// <summary>
@@ -400,11 +383,6 @@ public sealed class IndexedDISI : DocIdSetIterator
         }
     }
 
-    public override int DocID()
-    {
-        return doc;
-    }
-
     public override int Advance(int target)
     {
         int targetBlock = target & 0xFFFF0000;
@@ -427,6 +405,19 @@ public sealed class IndexedDISI : DocIdSetIterator
         if (!(found))
             Debug.Fail("found");
         return doc;
+    }
+
+    public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+    {
+        if (!(doc >= offset))
+            Debug.Fail("offset=" + offset + " doc=" + doc);
+        while (doc < upTo && method.IntoBitSetWithinBlock(this, upTo, bitSet, offset) == false)
+        {
+            ReadBlockHeader();
+            bool found = method.AdvanceWithinBlock(this, block);
+            if (!(found))
+                Debug.Fail("found");
+        }
     }
 
     public bool AdvanceExact(int target)
@@ -531,6 +522,11 @@ public sealed class IndexedDISI : DocIdSetIterator
         return cost;
     }
 
+    public override int DocIDRunEnd()
+    {
+        return method.DocIDRunEnd(this);
+    }
+
     internal enum Method
     {
         // SPARSE {
@@ -579,6 +575,29 @@ public sealed class IndexedDISI : DocIdSetIterator
         //         }
         //         disi.exists = false;
         //         return false;
+        //     }
+        // 
+        //     @Override
+        //     boolean intoBitSetWithinBlock(IndexedDISI disi, int upTo, FixedBitSet bitSet, int offset) throws IOException {
+        //         bitSet.set(disi.doc - offset);
+        //         for (; disi.index < disi.nextBlockIndex; ) {
+        //             int docInBlock = disi.slice.readShort() & 0xFFFF;
+        //             int doc = disi.block | docInBlock;
+        //             disi.index++;
+        //             if (doc >= upTo) {
+        //                 disi.doc = doc;
+        //                 disi.exists = true;
+        //                 disi.nextExistDocInBlock = docInBlock;
+        //                 return true;
+        //             }
+        //             bitSet.set(doc - offset);
+        //         }
+        //         return false;
+        //     }
+        // 
+        //     @Override
+        //     int docIDRunEnd(IndexedDISI disi) throws IOException {
+        //         return disi.doc + 1;
         //     }
         // }
         // 
@@ -642,6 +661,44 @@ public sealed class IndexedDISI : DocIdSetIterator
         //         disi.index = disi.numberOfOnes - Long.bitCount(leftBits);
         //         return (leftBits & 1L) != 0;
         //     }
+        // 
+        //     @Override
+        //     boolean intoBitSetWithinBlock(IndexedDISI disi, int upTo, FixedBitSet bitSet, int offset) throws IOException {
+        //         if (disi.bitSet == null) {
+        //             disi.bitSet = new FixedBitSet(BLOCK_SIZE);
+        //         }
+        //         int destFrom = disi.doc - offset;
+        //         int destTo = MathUtil.unsignedMin(upTo, offset + bitSet.length());
+        //         int sourceFrom = disi.doc & 0xFFFF;
+        //         int sourceTo = Math.min(destTo - disi.block, BLOCK_SIZE);
+        //         long fp = disi.slice.getFilePointer();
+        //         // seek back a long to include current word (disi.word).
+        //         disi.slice.seek(fp - sizeof(long) );
+        //         int numWords = FixedBitSet.bits2words(sourceTo) - disi.wordIndex;
+        //         disi.slice.readLongs(disi.bitSet.getBits(), disi.wordIndex, numWords);
+        //         FixedBitSet.orRange(disi.bitSet, sourceFrom, bitSet, destFrom, sourceTo - sourceFrom);
+        //         int blockEnd = disi.block | 0xFFFF;
+        //         if (destTo > blockEnd) {
+        //             disi.slice.seek(disi.blockEnd);
+        //             disi.index += disi.bitSet.cardinality(sourceFrom, sourceTo);
+        //             return false;
+        //         } else {
+        //             disi.slice.seek(fp);
+        //             boolean found = advanceWithinBlock(disi, destTo);
+        //             if (found && disi.doc < upTo) {
+        //                 throw new IllegalStateException("There are bits set in the source bitset that are not accounted for." + " doc=" + disi.doc + " upTo=" + upTo + " disi.block=" + disi.block);
+        //             }
+        //             return found;
+        //         }
+        //     }
+        // 
+        //     @Override
+        //     int docIDRunEnd(IndexedDISI disi) throws IOException {
+        //         if (disi.word == -1L) {
+        //             return (disi.doc | 0x3F) + 1;
+        //         }
+        //         return disi.doc + 1;
+        //     }
         // }
         // 
         DENSE,
@@ -659,6 +716,24 @@ public sealed class IndexedDISI : DocIdSetIterator
         //         disi.index = target - disi.gap;
         //         return true;
         //     }
+        // 
+        //     @Override
+        //     boolean intoBitSetWithinBlock(IndexedDISI disi, int upTo, FixedBitSet bitSet, int offset) {
+        //         final int blockEnd = disi.block | 0xFFFF;
+        //         if (upTo <= blockEnd) {
+        //             bitSet.set(disi.doc - offset, upTo - offset);
+        //             advanceWithinBlock(disi, upTo);
+        //             return true;
+        //         } else {
+        //             bitSet.set(disi.doc - offset, blockEnd - offset + 1);
+        //             return false;
+        //         }
+        //     }
+        // 
+        //     @Override
+        //     int docIDRunEnd(IndexedDISI disi) throws IOException {
+        //         return (disi.doc | 0xFFFF) + 1;
+        //     }
         // }
         // 
         ALL
@@ -674,6 +749,18 @@ public sealed class IndexedDISI : DocIdSetIterator
     //  * return whether this document exists.
     //  */
     // abstract boolean advanceExactWithinBlock(IndexedDISI disi, int target) throws IOException;
+    // /**
+    //  * Similar to {@link DocIdSetIterator#intoBitSet}, load docs in this block into a bitset. This
+    //  * method returns true if there are remaining docs (gte upTo) in the block, otherwise false.
+    //  * When false return, fp of {@link IndexedDISI#slice} is at {@link IndexedDISI#blockEnd} and
+    //  * {@link IndexedDISI#index} is correct but other status vars are undefined. Caller should
+    //  * decode the header of next block by {@link #readBlockHeader()}.
+    //  *
+    //  * <p>Caller need to make sure {@link IndexedDISI#doc} greater than or equals to {@link
+    //  * IndexedDISI#block} and less than {@code upTo} when calling this.
+    //  */
+    // abstract boolean intoBitSetWithinBlock(IndexedDISI disi, int upTo, FixedBitSet bitSet, int offset) throws IOException;
+    // abstract int docIDRunEnd(IndexedDISI disi) throws IOException;
     // --------------------
     }
 

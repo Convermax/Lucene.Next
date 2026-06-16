@@ -54,8 +54,18 @@ public class TestPackedInts : LuceneTestCase
         AssertEquals(61, PackedInts.BitsRequired(0x1FFFFFFFFFFFFFFFL));
         AssertEquals(62, PackedInts.BitsRequired(0x3FFFFFFFFFFFFFFFL));
         AssertEquals(63, PackedInts.BitsRequired(0x7FFFFFFFFFFFFFFFL));
-        AssertEquals(64, PackedInts.UnsignedBitsRequired(-1));
+        AssertEquals(64, PackedInts.UnsignedBitsRequired(-1L));
         AssertEquals(64, PackedInts.UnsignedBitsRequired(long.MinValue));
+        AssertEquals(1, PackedInts.BitsRequired(0L));
+    }
+
+    public virtual void TestBitsRequiredInt()
+    {
+        AssertEquals(29, PackedInts.BitsRequired((int)(Math.Pow(2, 29)) - 1));
+        AssertEquals(30, PackedInts.BitsRequired(0x3FFFFFFF));
+        AssertEquals(31, PackedInts.BitsRequired(0x7FFFFFFF));
+        AssertEquals(32, PackedInts.UnsignedBitsRequired(-1));
+        AssertEquals(32, PackedInts.UnsignedBitsRequired(int.MinValue));
         AssertEquals(1, PackedInts.BitsRequired(0));
     }
 
@@ -381,10 +391,10 @@ public class TestPackedInts : LuceneTestCase
     }
 
     /*
-     Check if the structures properly handle the case where
-     index * bitsPerValue > int.MaxValue
-     
-     NOTE: this test allocates 256 MB
+     * Check if the structures properly handle the case where
+     * index * bitsPerValue > int.MaxValue
+     *
+     * NOTE: this test allocates 256 MB
      */
     [SkippableFact("See LUCENE-4488")]
     public virtual void TestIntOverflow()
@@ -396,7 +406,7 @@ public class TestPackedInts : LuceneTestCase
         {
             p64 = new Packed64(INDEX, BITS);
         }
-        catch (OutOfMemoryException oome)
+        catch (OutOfMemoryException _)
         {
         }
 
@@ -412,7 +422,7 @@ public class TestPackedInts : LuceneTestCase
         {
             p64sb = Packed64SingleBlock.Create(INDEX, BITS);
         }
-        catch (OutOfMemoryException oome)
+        catch (OutOfMemoryException _)
         {
         }
 
@@ -947,7 +957,7 @@ public class TestPackedInts : LuceneTestCase
 
         )
         {
-            foreach (DataType dataType in DummyArrays.AsList(DataType.DELTA_PACKED))
+            foreach (DataType dataType in DataType.Values())
             {
                 int pageSize = 1 << TestUtil.NextInt(Random(), 6, 20);
                 float acceptableOverheadRatio = ratioOptions[TestUtil.NextInt(Random(), 0, ratioOptions.Length - 1)];
@@ -1035,6 +1045,78 @@ public class TestPackedInts : LuceneTestCase
                 long computedBytesUsed = values.RamBytesUsed();
                 AssertEquals(expectedBytesUsed, computedBytesUsed);
             }
+        }
+    }
+
+    public virtual void TestPackedLongValuesAddRepeat()
+    {
+        foreach (DataType dataType in DataType.Values())
+        {
+            int pageSize = 1 << TestUtil.NextInt(Random(), 6, 12);
+            float acceptableOverheadRatio = Random().NextFloat();
+            PackedLongValues.Builder buf;
+            switch (dataType)
+            {
+                case PACKED:
+                    buf = PackedLongValues.PackedBuilder(pageSize, acceptableOverheadRatio);
+                    break;
+                case DELTA_PACKED:
+                    buf = PackedLongValues.DeltaPackedBuilder(pageSize, acceptableOverheadRatio);
+                    break;
+                case MONOTONIC:
+                    buf = PackedLongValues.MonotonicBuilder(pageSize, acceptableOverheadRatio);
+                    break;
+                default:
+                    throw new Exception("added a type and forgot to add it here?");
+                    break;
+            }
+
+            IList<long> expected = new List();
+            int numOps = AtLeast(20);
+            for (int op = 0; op < numOps; ++op)
+            {
+                switch (Random().NextInt(3))
+                {
+                    case 0:
+                        long single = Random().NextLong();
+                        buf.Add(single);
+                        expected.Add(single);
+                        break;
+                    case 1:
+                        // count == 0 must be a no-op.
+                        buf.Add(Random().NextLong(), 0);
+                        break;
+                    default:
+                        long value = Random().NextLong();
+                        int count = TestUtil.NextInt(Random(), 1, pageSize * 3);
+                        buf.Add(value, count);
+                        for (int i = 0; i < count; ++i)
+                        {
+                            expected.Add(value);
+                        }
+
+                        break;
+                }
+
+                AssertEquals(expected.Count, buf.Count);
+            }
+
+            PackedLongValues values = buf.Build();
+            AssertEquals(expected.Count, values.Count);
+            for (int i = 0; i < expected.Count; ++i)
+            {
+                AssertEquals((long)(expected[i]), values[i]);
+            }
+
+            PackedLongValues.Iterator it = values.GetEnumerator();
+            for (int i = 0; i < expected.Count; ++i)
+            {
+                AssertTrue(it.HasNext());
+                AssertEquals((long)(expected[i]), it.Next());
+            }
+
+            AssertFalse(it.HasNext());
+            ExpectThrows(typeof(InvalidOperationException), (() => buf.Add(Random().NextLong(), 5)));
         }
     }
 
@@ -1222,24 +1304,25 @@ public class TestPackedInts : LuceneTestCase
 
     public virtual void TestMonotonicBlockPackedReaderWriter()
     {
+        var random = NonAssertingRandom(Random());
         int iters = AtLeast(2);
         for (int iter = 0; iter < iters; ++iter)
         {
-            int blockSize = 1 << TestUtil.NextInt(Random(), 6, 18);
-            int valueCount = Random().NextInt(1 << 18);
+            int blockSize = 1 << TestUtil.NextInt(random, 6, 18);
+            int valueCount = random.NextInt(1 << 18);
             long[] values = new long[valueCount];
             if (valueCount > 0)
             {
-                values[0] = Random().NextBoolean() ? Random().NextInt(10) : Random().NextInt(int.MaxValue);
-                int maxDelta = Random().NextInt(64);
+                values[0] = random.NextBoolean() ? random.NextInt(10) : random.NextInt(int.MaxValue);
+                int maxDelta = random.NextInt(64);
                 for (int i = 1; i < valueCount; ++i)
                 {
-                    if (Random().NextDouble() < 0.1D)
+                    if (random.NextDouble() < 0.1D)
                     {
-                        maxDelta = Random().NextInt(64);
+                        maxDelta = random.NextInt(64);
                     }
 
-                    values[i] = Math.Max(0, values[i - 1] + TestUtil.NextInt(Random(), -16, maxDelta));
+                    values[i] = Math.Max(0, values[i - 1] + TestUtil.NextInt(random, -16, maxDelta));
                 }
             }
 

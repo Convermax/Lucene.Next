@@ -37,7 +37,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         iwc.SetMaxBufferedDocs(5000);
         iwc.SetRAMBufferSizeMB(100);
-        RangeMergePolicy fsmp = new RangeMergePolicy(false);
+        RangeMergePolicy fsmp = new RangeMergePolicy();
         iwc.SetMergePolicy(fsmp);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         for (int x = 0; x < 5; x++)
@@ -234,10 +234,8 @@ public class TestPerSegmentDeletes : LuceneTestCase
         internal bool doMerge = false;
         internal int start;
         internal int length;
-        private readonly bool useCompoundFile;
-        private RangeMergePolicy(bool useCompoundFile)
+        private RangeMergePolicy()
         {
-            this.useCompoundFile = useCompoundFile;
         }
 
         public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
@@ -262,11 +260,6 @@ public class TestPerSegmentDeletes : LuceneTestCase
         public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             return null;
-        }
-
-        public override bool UseCompoundFile(SegmentInfos segments, SegmentCommitInfo newSegment, MergeContext mergeContext)
-        {
-            return useCompoundFile;
         }
     }
 }

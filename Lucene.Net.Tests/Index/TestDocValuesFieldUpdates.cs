@@ -51,7 +51,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates4.Finish();
         IList<DocValuesFieldUpdates.Iterator> iterators = DummyArrays.AsList(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
         Collections.Shuffle(iterators, Random());
-        DocValuesFieldUpdates.Iterator iterator = DocValuesFieldUpdates.MergedIterator(iterators.ToArray(new DocValuesFieldUpdates.Iterator[0]));
+        DocValuesFieldUpdates.Iterator iterator = DocValuesFieldUpdates.MergedIterator(iterators.ToArray<DocValuesFieldUpdates.Iterator[]>());
         AssertEquals(0, iterator.NextDoc());
         AssertEquals(18, iterator.LongValue());
         AssertEquals(1, iterator.NextDoc());

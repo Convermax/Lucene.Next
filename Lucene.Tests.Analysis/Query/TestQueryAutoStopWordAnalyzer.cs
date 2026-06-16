@@ -1,4 +1,4 @@
-using Lucene;
+using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;

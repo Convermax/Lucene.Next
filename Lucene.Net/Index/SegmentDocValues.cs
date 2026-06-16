@@ -44,9 +44,9 @@ internal sealed class SegmentDocValues
         return new AnonymousRefCount(dvFormat.FieldsProducer(srs), this, gen);
     }
 
-    private sealed class AnonymousRefCount : RefCount<DocValuesProducer>
+    private sealed class AnonymousRefCount : RefCount
     {
-        protected override void Release()
+        protected void Release()
         {
             @object.Dispose();
             lock (this)
@@ -55,10 +55,10 @@ internal sealed class SegmentDocValues
             }
         }
 
-        private readonly Lucene.Codecs.DocValuesProducer @object;
+        private readonly object arg1;
         private readonly SegmentDocValues pclass;
         private readonly long gen;
-        public AnonymousRefCount(Lucene.Codecs.DocValuesProducer @object, SegmentDocValues pclass, long gen) : base(@object)
+        public AnonymousRefCount(object arg1, SegmentDocValues pclass, long gen) : base(arg1)
         {
             this.pclass = pclass;
             this.gen = gen;

@@ -50,12 +50,22 @@ public class ScalarQuantizer
             Debug.Fail("maxQuantile>=minQuantile");
         if (!(bits > 0 && bits <= 8))
             Debug.Fail("bits>0&&bits<=8");
-        this.minQuantile = minQuantile;
-        this.maxQuantile = maxQuantile;
         this.bits = bits;
         float divisor = (float)(((1 << bits) - 1));
-        this.scale = divisor / (maxQuantile - minQuantile);
-        this.alpha = (maxQuantile - minQuantile) / divisor;
+        if (minQuantile == maxQuantile)
+        {
+            // avoid divide-by-zero with an arbitrary but plausible choice (leads to alpha = scale = 1)
+            this.minQuantile = minQuantile - divisor;
+            this.maxQuantile = maxQuantile + divisor;
+        }
+        else
+        {
+            this.minQuantile = minQuantile;
+            this.maxQuantile = maxQuantile;
+        }
+
+        this.scale = divisor / (this.maxQuantile - this.minQuantile);
+        this.alpha = (this.maxQuantile - this.minQuantile) / divisor;
     }
 
     /// <summary>
@@ -71,46 +81,13 @@ public class ScalarQuantizer
             Debug.Fail("src.length==dest.length");
         if (!(similarityFunction != VectorSimilarityFunction.COSINE || VectorUtil.IsUnitVector(src)))
             Debug.Fail("similarityFunction!=VectorSimilarityFunction.COSINE||VectorUtil.IsUnitVector(src)");
-        float correction = 0;
-        for (int i = 0; i < src.Length; i++)
-        {
-            correction += QuantizeFloat(src[i], dest, i);
-        }
-
+        float correction = VectorUtil.MinMaxScalarQuantize(src, dest, scale, alpha, minQuantile, maxQuantile);
         if (similarityFunction.Equals(VectorSimilarityFunction.EUCLIDEAN))
         {
             return 0;
         }
 
         return correction;
-    }
-
-    private float QuantizeFloat(float v, byte[] dest, int destIndex)
-    {
-        if (!(dest == null || destIndex < dest.Length))
-            Debug.Fail("dest==null||destIndex<dest.length");
-        // Make sure the value is within the quantile range, cutting off the tails
-        // see first parenthesis in equation: byte = (float - minQuantile) * 127/(maxQuantile -
-        // minQuantile)
-        float dx = v - minQuantile;
-        float dxc = Math.Max(minQuantile, Math.Min(maxQuantile, v)) - minQuantile;
-        // Scale the value to the range [0, 127], this is our quantized value
-        // scale = 127/(maxQuantile - minQuantile)
-        float dxs = scale * dxc;
-        // We multiply by `alpha` here to get the quantized value back into the original range
-        // to aid in calculating the corrective offset
-        float dxq = Math.Round(dxs) * alpha;
-        if (dest != null)
-        {
-            dest[destIndex] = (byte)(Math.Round(dxs));
-        }
-
-        // Calculate the corrective offset that needs to be applied to the score
-        // in addition to the `byte * minQuantile * alpha` term in the equation
-        // we add the `(dx - dxq) * dxq` term to account for the fact that the quantized value
-        // will be rounded to the nearest whole number and lose some accuracy
-        // Additionally, we account for the global correction of `minQuantile^2` in the equation
-        return minQuantile * (v - minQuantile / 2.0F) + (dx - dxq) * dxq;
     }
 
     /// <summary>
@@ -127,15 +104,7 @@ public class ScalarQuantizer
             return 0F;
         }
 
-        float correctiveOffset = 0F;
-        for (int i = 0; i < quantizedVector.Length; i++)
-        {
-            // dequantize the old value in order to recalculate the corrective offset
-            float v = (oldQuantizer.alpha * quantizedVector[i]) + oldQuantizer.minQuantile;
-            correctiveOffset += QuantizeFloat(v, null, 0);
-        }
-
-        return correctiveOffset;
+        return VectorUtil.RecalculateOffset(quantizedVector, oldQuantizer.alpha, oldQuantizer.minQuantile, scale, alpha, minQuantile, maxQuantile);
     }
 
     /// <summary>
@@ -143,13 +112,13 @@ public class ScalarQuantizer
     /// </summary>
     /// <param name = "src">the source vector</param>
     /// <param name = "dest">the destination vector</param>
-    internal virtual void DeQuantize(byte[] src, float[] dest)
+    public virtual void DeQuantize(byte[] src, float[] dest)
     {
         if (!(src.Length == dest.Length))
             Debug.Fail("src.length==dest.length");
         for (int i = 0; i < src.Length; i++)
         {
-            dest[i] = (alpha * src[i]) + minQuantile;
+            dest[i] = (alpha * (uint)(src[i])) + minQuantile;
         }
     }
 
@@ -417,7 +386,7 @@ public class ScalarQuantizer
 
     private static float[] CandidateGridSearch(IList<ScoreDocsAndScoreVariance> nearestNeighbors, IList<float[]> vectors, float[] lowerCandidates, float[] upperCandidates, VectorSimilarityFunction function, byte bits)
     {
-        double maxCorr = Double.NEGATIVE_INFINITY;
+        double maxCorr = double.NegativeInfinity;
         float bestLower = 0F;
         float bestUpper = 0F;
         ScoreErrorCorrelator scoreErrorCorrelator = new ScoreErrorCorrelator(function, nearestNeighbors, vectors, bits);

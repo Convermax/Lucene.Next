@@ -4,7 +4,6 @@ using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
-using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -114,10 +113,9 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// </summary>
     public static Query Cswcq(Term wild, MultiTermQuery.RewriteMethod method)
     {
-        return new WildcardQuery(wild, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, method);
+        return new WildcardQuery(wild, method);
     }
 
-    [Test]
     public virtual void TestBasics()
     {
         foreach (MultiTermQuery.RewriteMethod rw in CONSTANT_SCORE_REWRITES)
@@ -132,7 +130,6 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
-    [Test]
     public virtual void TestEqualScores()
     {
         IndexSearcher search = NewSearcher(reader);
@@ -163,9 +160,8 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
-    [Test]
-    public virtual // return a CSQ!
- void TestEqualScoresWhenNoHits()
+    // return a CSQ!
+    public virtual void TestEqualScoresWhenNoHits()
     {
         IndexSearcher search = NewSearcher(reader);
         ScoreDoc[] result;
@@ -208,7 +204,6 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
-    [Test]
     public virtual void TestBooleanOrderUnAffected()
     {
         IndexSearcher search = NewSearcher(reader);
@@ -231,7 +226,6 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
-    [Test]
     public virtual void TestRangeQueryId()
     {
         IndexReader reader = signedIndexReader;
@@ -293,7 +287,6 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         }
     }
 
-    [Test]
     public virtual void TestRangeQueryRand()
     {
         IndexReader reader = signedIndexReader;

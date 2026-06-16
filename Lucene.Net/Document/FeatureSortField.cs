@@ -41,11 +41,6 @@ internal sealed class FeatureSortField : SortField
         return new FeatureComparator(numHits, GetField(), featureName);
     }
 
-    public override void SetMissingValue(object missingValue)
-    {
-        throw new ArgumentException("Missing value not supported for FeatureSortField");
-    }
-
     public override int GetHashCode()
     {
         int prime = 31;

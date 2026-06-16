@@ -1,6 +1,8 @@
 using Lucene.Codecs;
+using Lucene.Document.Column;
 using Lucene.Store;
 using Lucene.Util;
+using Lucene.Util.Bkd;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,15 +31,27 @@ internal class PointValuesWriter
     private readonly PagedBytes bytes;
     private readonly Lucene.Store.DataOutput bytesOut;
     private readonly Counter iwBytesUsed;
+    private readonly SharedIndexingScratch sharedScratch;
     private int[] docIDs;
     private int numPoints;
     private int numDocs;
     private int lastDocID = -1;
     private readonly int packedBytesLength;
-    internal PointValuesWriter(Counter bytesUsed, FieldInfo fieldInfo)
+    private static readonly int POINTS_BUFFER_INT_VALUES = SharedIndexingScratch.BYTES_SCRATCH_SIZE / sizeof(int);
+    private static readonly int POINTS_BUFFER_LONG_VALUES = SharedIndexingScratch.BYTES_SCRATCH_SIZE / sizeof(long);
+    static PointValuesWriter()
+    {
+        // If Lucene ever supports packed points > BYTES_SCRATCH_SIZE either the buffer needs to be
+        // increased or a fallback indexing code-path bypassing the buffer needs to be added.
+        if (!(SharedIndexingScratch.BYTES_SCRATCH_SIZE >= PointValues.MAX_NUM_BYTES * BKDConfig.MAX_DIMS))
+            Debug.Fail("BYTES_SCRATCH_SIZE=" + SharedIndexingScratch.BYTES_SCRATCH_SIZE + " must be >= MAX_NUM_BYTES * MAX_DIMS=" + (PointValues.MAX_NUM_BYTES * BKDConfig.MAX_DIMS));
+    }
+
+    internal PointValuesWriter(Counter bytesUsed, FieldInfo fieldInfo, SharedIndexingScratch sharedScratch)
     {
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = bytesUsed;
+        this.sharedScratch = sharedScratch;
         this.bytes = new PagedBytes(12);
         bytesOut = bytes.GetDataOutput();
         docIDs = new int[16];
@@ -75,6 +89,111 @@ internal class PointValuesWriter
         }
 
         numPoints++;
+    }
+
+    internal virtual void AddDense1DIntValues(int firstDocID, LongValuesCursor cursor)
+    {
+        Validate1DPacked(sizeof(int));
+        int size = cursor.Count();
+        if (size == 0)
+        {
+            return;
+        }
+
+        long ramBefore = ReserveDenseRange(firstDocID, size);
+        byte[] buffer = sharedScratch.BytesScratch();
+        int remaining = size;
+        while (remaining > 0)
+        {
+            int chunk = Math.Min(POINTS_BUFFER_INT_VALUES, remaining);
+            cursor.FillIntPoints(buffer, 0, chunk);
+            bytesOut.WriteBytes(buffer, 0, chunk * sizeof(int));
+            remaining -= chunk;
+        }
+
+        CommitDenseRange(firstDocID, size, ramBefore);
+    }
+
+    internal virtual void AddDense1DLongValues(int firstDocID, LongValuesCursor cursor)
+    {
+        Validate1DPacked(sizeof(long));
+        int size = cursor.Count();
+        if (size == 0)
+        {
+            return;
+        }
+
+        long ramBefore = ReserveDenseRange(firstDocID, size);
+        byte[] buffer = sharedScratch.BytesScratch();
+        int remaining = size;
+        while (remaining > 0)
+        {
+            int chunk = Math.Min(POINTS_BUFFER_LONG_VALUES, remaining);
+            cursor.FillLongPoints(buffer, 0, chunk);
+            bytesOut.WriteBytes(buffer, 0, chunk * sizeof(long));
+            remaining -= chunk;
+        }
+
+        CommitDenseRange(firstDocID, size, ramBefore);
+    }
+
+    internal virtual void AddDenseNDValues(int firstDocID, BytesRefValuesCursor cursor)
+    {
+        int size = cursor.Count();
+        if (size == 0)
+        {
+            return;
+        }
+
+        long ramBefore = ReserveDenseRange(firstDocID, size);
+        int width = packedBytesLength;
+        int perChunk = SharedIndexingScratch.BYTES_SCRATCH_SIZE / width;
+        byte[] buffer = sharedScratch.BytesScratch();
+        int remaining = size;
+        while (remaining > 0)
+        {
+            int chunk = Math.Min(perChunk, remaining);
+            cursor.FillPackedPoints(buffer, 0, chunk, width);
+            bytesOut.WriteBytes(buffer, 0, chunk * width);
+            remaining -= chunk;
+        }
+
+        CommitDenseRange(firstDocID, size, ramBefore);
+    }
+
+    private void Validate1DPacked(int byteWidth)
+    {
+        if (fieldInfo.GetPointDimensionCount() != 1 || fieldInfo.GetPointNumBytes() != byteWidth)
+        {
+            throw new ArgumentException("field=" + fieldInfo.name + ": 1D dense path requires pointDimensionCount=1 and pointNumBytes=" + byteWidth + ", got pointDimensionCount=" + fieldInfo.GetPointDimensionCount() + " pointNumBytes=" + fieldInfo.GetPointNumBytes());
+        }
+    }
+
+    private long ReserveDenseRange(int firstDocID, int size)
+    {
+        if (!(firstDocID > lastDocID))
+            Debug.Fail("firstDocID=" + firstDocID + " must be > lastDocID=" + lastDocID);
+        int oldLength = docIDs.Length;
+        if (oldLength < numPoints + size)
+        {
+            docIDs = ArrayUtil.Grow(docIDs, numPoints + size);
+            iwBytesUsed.AddAndGet((docIDs.Length - oldLength) * (long)(sizeof(int)));
+        }
+
+        for (int i = 0; i < size; i++)
+        {
+            docIDs[numPoints + i] = firstDocID + i;
+        }
+
+        return bytes.RamBytesUsed();
+    }
+
+    private void CommitDenseRange(int firstDocID, int size, long ramBefore)
+    {
+        iwBytesUsed.AddAndGet(bytes.RamBytesUsed() - ramBefore);
+        numDocs += size;
+        lastDocID = firstDocID + size - 1;
+        numPoints += size;
     }
 
     /// <summary>

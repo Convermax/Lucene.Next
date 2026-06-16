@@ -29,55 +29,68 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TestDocValuesQueries : LuceneTestCase
+public class TestDocValuesQueries : LuceneTestCaseJupiter
 {
-    private Codec GetCodec()
+    private Codec GetCodec(Random random)
     {
         // small interval size to test with many intervals
-        return TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(Random().NextInt(4, 16)));
+        return TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(random.NextInt(4, 16)));
     }
 
-    public virtual void TestDuelPointRangeSortedNumericRangeQuery()
+    private Codec GetCodec(int skipIntervalSize)
     {
-        DoTestDuelPointRangeNumericRangeQuery(true, 1, false);
+        // small interval size to test with many intervals
+        return TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(skipIntervalSize));
     }
 
-    public virtual void TestDuelPointRangeSortedNumericRangeWithSlipperQuery()
+    [Test]
+    public virtual void TestDuelPointRangeSortedNumericRangeQuery(Random random)
     {
-        DoTestDuelPointRangeNumericRangeQuery(true, 1, true);
+        DoTestDuelPointRangeNumericRangeQuery(random, true, 1, false);
     }
 
-    public virtual void TestDuelPointRangeMultivaluedSortedNumericRangeQuery()
+    [Test]
+    public virtual void TestDuelPointRangeSortedNumericRangeWithSlipperQuery(Random random)
     {
-        DoTestDuelPointRangeNumericRangeQuery(true, 3, false);
+        DoTestDuelPointRangeNumericRangeQuery(random, true, 1, true);
     }
 
-    public virtual void TestDuelPointRangeMultivaluedSortedNumericRangeWithSkipperQuery()
+    [Test]
+    public virtual void TestDuelPointRangeMultivaluedSortedNumericRangeQuery(Random random)
     {
-        DoTestDuelPointRangeNumericRangeQuery(true, 3, true);
+        DoTestDuelPointRangeNumericRangeQuery(random, true, 3, false);
     }
 
-    public virtual void TestDuelPointRangeNumericRangeQuery()
+    [Test]
+    public virtual void TestDuelPointRangeMultivaluedSortedNumericRangeWithSkipperQuery(Random random)
     {
-        DoTestDuelPointRangeNumericRangeQuery(false, 1, false);
+        DoTestDuelPointRangeNumericRangeQuery(random, true, 3, true);
     }
 
-    public virtual void TestDuelPointRangeNumericRangeWithSkipperQuery()
+    [Test]
+    public virtual void TestDuelPointRangeNumericRangeQuery(Random random)
     {
-        DoTestDuelPointRangeNumericRangeQuery(false, 1, true);
+        DoTestDuelPointRangeNumericRangeQuery(random, false, 1, false);
     }
 
-    public virtual void TestDuelPointNumericSortedWithSkipperRangeQuery()
+    [Test]
+    public virtual void TestDuelPointRangeNumericRangeWithSkipperQuery(Random random)
+    {
+        DoTestDuelPointRangeNumericRangeQuery(random, false, 1, true);
+    }
+
+    [Test]
+    public virtual void TestDuelPointNumericSortedWithSkipperRangeQuery(Random random)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, Random().NextBoolean())));
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, config);
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, random.NextBoolean())));
+        RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            long value = TestUtil.NextLong(Random(), -100, 10000);
+            long value = TestUtil.NextLong(random, -100, 10000);
             doc.Add(NumericDocValuesField.IndexedField("dv", value));
             doc.Add(new LongPoint("idx", value));
             iw.AddDocument(doc);
@@ -88,8 +101,8 @@ public class TestDocValuesQueries : LuceneTestCase
         iw.Dispose();
         for (int i = 0; i < 100; ++i)
         {
-            long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
-            long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+            long min = random.NextBoolean() ? long.MinValue : TestUtil.NextLong(random, -100, 10000);
+            long max = random.NextBoolean() ? long.MaxValue : TestUtil.NextLong(random, -100, 10000);
             Query q1 = LongPoint.NewRangeQuery("idx", min, max);
             Query q2 = NumericDocValuesField.NewSlowRangeQuery("dv", min, max);
             AssertSameMatches(searcher, q1, q2, false);
@@ -99,32 +112,32 @@ public class TestDocValuesQueries : LuceneTestCase
         dir.Dispose();
     }
 
-    private void DoTestDuelPointRangeNumericRangeQuery(bool sortedNumeric, int maxValuesPerDoc, bool skypper)
+    private void DoTestDuelPointRangeNumericRangeQuery(Random random, bool sortedNumeric, int maxValuesPerDoc, bool skypper)
     {
         int iters = AtLeast(10);
         for (int iter = 0; iter < iters; ++iter)
         {
             Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter iw;
-            if (sortedNumeric || Random().NextBoolean())
+            if (sortedNumeric || random.NextBoolean())
             {
-                iw = new RandomIndexWriter(Random(), dir);
+                iw = new RandomIndexWriter(random, dir);
             }
             else
             {
-                Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
-                config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, Random().NextBoolean())));
-                iw = new RandomIndexWriter(Random(), dir, config);
+                Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+                config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, random.NextBoolean())));
+                iw = new RandomIndexWriter(random, dir, config);
             }
 
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
-                int numValues = TestUtil.NextInt(Random(), 0, maxValuesPerDoc);
+                int numValues = TestUtil.NextInt(random, 0, maxValuesPerDoc);
                 for (int j = 0; j < numValues; ++j)
                 {
-                    long value = TestUtil.NextLong(Random(), -100, 10000);
+                    long value = TestUtil.NextLong(random, -100, 10000);
                     if (sortedNumeric)
                     {
                         if (skypper)
@@ -154,7 +167,7 @@ public class TestDocValuesQueries : LuceneTestCase
                 iw.AddDocument(doc);
             }
 
-            if (Random().NextBoolean())
+            if (random.NextBoolean())
             {
                 iw.DeleteDocuments(LongPoint.NewRangeQuery("idx", 0L, 10L));
             }
@@ -164,8 +177,8 @@ public class TestDocValuesQueries : LuceneTestCase
             iw.Dispose();
             for (int i = 0; i < 100; ++i)
             {
-                long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
-                long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+                long min = random.NextBoolean() ? long.MinValue : TestUtil.NextLong(random, -100, 10000);
+                long max = random.NextBoolean() ? long.MaxValue : TestUtil.NextLong(random, -100, 10000);
                 Query q1 = LongPoint.NewRangeQuery("idx", min, max);
                 Query q2;
                 if (sortedNumeric)
@@ -185,32 +198,32 @@ public class TestDocValuesQueries : LuceneTestCase
         }
     }
 
-    private void DoTestDuelPointRangeSortedRangeQuery(bool sortedSet, int maxValuesPerDoc, bool skypper)
+    private void DoTestDuelPointRangeSortedRangeQuery(Random random, bool sortedSet, int maxValuesPerDoc, bool skypper)
     {
         int iters = AtLeast(10);
         for (int iter = 0; iter < iters; ++iter)
         {
             Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter iw;
-            if (sortedSet || Random().NextBoolean())
+            if (sortedSet || random.NextBoolean())
             {
-                iw = new RandomIndexWriter(Random(), dir);
+                iw = new RandomIndexWriter(random, dir);
             }
             else
             {
-                Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
-                config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.STRING, Random().NextBoolean())));
-                iw = new RandomIndexWriter(Random(), dir, config);
+                Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+                config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.STRING, random.NextBoolean())));
+                iw = new RandomIndexWriter(random, dir, config);
             }
 
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
-                int numValues = TestUtil.NextInt(Random(), 0, maxValuesPerDoc);
+                int numValues = TestUtil.NextInt(random, 0, maxValuesPerDoc);
                 for (int j = 0; j < numValues; ++j)
                 {
-                    long value = TestUtil.NextLong(Random(), -100, 10000);
+                    long value = TestUtil.NextLong(random, -100, 10000);
                     byte[] encoded = new byte[sizeof(long) ];
                     LongPoint.EncodeDimension(value, encoded, 0);
                     if (sortedSet)
@@ -242,7 +255,7 @@ public class TestDocValuesQueries : LuceneTestCase
                 iw.AddDocument(doc);
             }
 
-            if (Random().NextBoolean())
+            if (random.NextBoolean())
             {
                 iw.DeleteDocuments(LongPoint.NewRangeQuery("idx", 0L, 10L));
             }
@@ -252,21 +265,21 @@ public class TestDocValuesQueries : LuceneTestCase
             iw.Dispose();
             for (int i = 0; i < 100; ++i)
             {
-                long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
-                long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+                long min = random.NextBoolean() ? long.MinValue : TestUtil.NextLong(random, -100, 10000);
+                long max = random.NextBoolean() ? long.MaxValue : TestUtil.NextLong(random, -100, 10000);
                 byte[] encodedMin = new byte[sizeof(long) ];
                 byte[] encodedMax = new byte[sizeof(long) ];
                 LongPoint.EncodeDimension(min, encodedMin, 0);
                 LongPoint.EncodeDimension(max, encodedMax, 0);
                 bool includeMin = true;
                 bool includeMax = true;
-                if (Random().NextBoolean())
+                if (random.NextBoolean())
                 {
                     includeMin = false;
                     min++;
                 }
 
-                if (Random().NextBoolean())
+                if (random.NextBoolean())
                 {
                     includeMax = false;
                     max--;
@@ -276,11 +289,11 @@ public class TestDocValuesQueries : LuceneTestCase
                 Query q2;
                 if (sortedSet)
                 {
-                    q2 = SortedSetDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && Random().NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && Random().NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
+                    q2 = SortedSetDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && random.NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && random.NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
                 }
                 else
                 {
-                    q2 = SortedDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && Random().NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && Random().NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
+                    q2 = SortedDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && random.NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && random.NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
                 }
 
                 AssertSameMatches(searcher, q1, q2, false);
@@ -291,47 +304,116 @@ public class TestDocValuesQueries : LuceneTestCase
         }
     }
 
-    public virtual void TestDuelPointRangeSortedSetRangeQuery()
+    [Test]
+    public virtual void TestDuelPointRangeSortedSetRangeQuery(Random random)
     {
-        DoTestDuelPointRangeSortedRangeQuery(true, 1, false);
+        DoTestDuelPointRangeSortedRangeQuery(random, true, 1, false);
     }
 
-    public virtual void TestDuelPointRangeSortedSetRangeSkipperQuery()
+    [Test]
+    public virtual void TestDuelPointRangeSortedSetRangeSkipperQuery(Random random)
     {
-        DoTestDuelPointRangeSortedRangeQuery(true, 1, true);
+        DoTestDuelPointRangeSortedRangeQuery(random, true, 1, true);
     }
 
-    public virtual void TestDuelPointRangeMultivaluedSortedSetRangeQuery()
+    [Test]
+    public virtual void TestDuelPointRangeMultivaluedSortedSetRangeQuery(Random random)
     {
-        DoTestDuelPointRangeSortedRangeQuery(true, 3, false);
+        DoTestDuelPointRangeSortedRangeQuery(random, true, 3, false);
     }
 
-    public virtual void TestDuelPointRangeMultivaluedSortedSetRangeSkipperQuery()
+    [Test]
+    public virtual void TestDuelPointRangeMultivaluedSortedSetRangeSkipperQuery(Random random)
     {
-        DoTestDuelPointRangeSortedRangeQuery(true, 3, true);
+        DoTestDuelPointRangeSortedRangeQuery(random, true, 3, true);
     }
 
-    public virtual void TestDuelPointRangeSortedRangeQuery()
+    [Test]
+    public virtual void TestSortedSetRangeQueryUsesTwoPhaseRangeIteratorWithSkipper()
     {
-        DoTestDuelPointRangeSortedRangeQuery(false, 1, false);
+        AssertSortedSetRangeQueryUsesTwoPhaseRangeIteratorWithSkipper(false);
+        AssertSortedSetRangeQueryUsesTwoPhaseRangeIteratorWithSkipper(true);
     }
 
-    public virtual void TestDuelPointRangeSortedRangeSkipperQuery()
+    private void AssertSortedSetRangeQueryUsesTwoPhaseRangeIteratorWithSkipper(bool multiValued)
     {
-        DoTestDuelPointRangeSortedRangeQuery(false, 1, true);
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(8));
+            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config))
+            {
+                for (int i = 0; i < 512; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    AddSortedSetValue(doc, i % 100);
+                    if (multiValued)
+                    {
+                        AddSortedSetValue(doc, 100 + (i % 100));
+                    }
+
+                    iw.AddDocument(doc);
+                }
+
+                iw.ForceMerge(1);
+                using (IndexReader reader = DirectoryReader.Open(iw))
+                {
+                    IndexSearcher searcher = NewSearcher(reader, false);
+                    byte[] encodedMin = new byte[sizeof(long) ];
+                    byte[] encodedMax = new byte[sizeof(long) ];
+                    LongPoint.EncodeDimension(20, encodedMin, 0);
+                    LongPoint.EncodeDimension(40, encodedMax, 0);
+                    Query query = SortedSetDocValuesField.NewSlowRangeQuery("dv", NewBytesRef(encodedMin), NewBytesRef(encodedMax), true, true);
+                    LeafReaderContext leaf = reader.Leaves()[0];
+                    AssertSame(query, searcher.Rewrite(query));
+                    AssertNull(leaf.Reader().GetMetaData().Sort());
+                    AssertNotNull(leaf.Reader().GetDocValuesSkipper("dv"));
+                    AssertEquals(multiValued == false, DocValues.UnwrapSingleton(DocValues.GetSortedSet(leaf.Reader(), "dv")) != null);
+                    Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+                    ScorerSupplier scorerSupplier = weight.ScorerSupplier(leaf);
+                    AssertNotNull(scorerSupplier);
+                    AssertTrue(scorerSupplier.GetType().GetName(), scorerSupplier is ConstantScoreScorerSupplier);
+                    DocIdSetIterator iterator = ((ConstantScoreScorerSupplier)(scorerSupplier)).GetEnumerator(long.MaxValue);
+                    // The skipper route exposes a two-phase DocValuesRangeIterator whose intoBitSet
+                    // bulk-evaluates skip blocks, rather than a per-doc plain iterator.
+                    TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iterator);
+                    AssertNotNull(iterator.GetType().GetName(), twoPhase);
+                    AssertTrue(twoPhase.GetType().GetName(), twoPhase is DocValuesRangeIterator);
+                }
+            }
+        }
     }
 
-    public virtual void TestDuelPointSortedSetSortedWithSkipperRangeQuery()
+    private void AddSortedSetValue(Lucene.Document.Document doc, long value)
+    {
+        byte[] encoded = new byte[sizeof(long) ];
+        LongPoint.EncodeDimension(value, encoded, 0);
+        doc.Add(SortedSetDocValuesField.IndexedField("dv", NewBytesRef(encoded)));
+    }
+
+    [Test]
+    public virtual void TestDuelPointRangeSortedRangeQuery(Random random)
+    {
+        DoTestDuelPointRangeSortedRangeQuery(random, false, 1, false);
+    }
+
+    [Test]
+    public virtual void TestDuelPointRangeSortedRangeSkipperQuery(Random random)
+    {
+        DoTestDuelPointRangeSortedRangeQuery(random, false, 1, true);
+    }
+
+    [Test]
+    public virtual void TestDuelPointSortedSetSortedWithSkipperRangeQuery(Random random)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.STRING, Random().NextBoolean())));
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, config);
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.STRING, random.NextBoolean())));
+        RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            long value = TestUtil.NextLong(Random(), -100, 10000);
+            long value = TestUtil.NextLong(random, -100, 10000);
             byte[] encoded = new byte[sizeof(long) ];
             LongPoint.EncodeDimension(value, encoded, 0);
             doc.Add(SortedDocValuesField.IndexedField("dv", NewBytesRef(encoded)));
@@ -344,28 +426,28 @@ public class TestDocValuesQueries : LuceneTestCase
         iw.Dispose();
         for (int i = 0; i < 100; ++i)
         {
-            long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
-            long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+            long min = random.NextBoolean() ? long.MinValue : TestUtil.NextLong(random, -100, 10000);
+            long max = random.NextBoolean() ? long.MaxValue : TestUtil.NextLong(random, -100, 10000);
             byte[] encodedMin = new byte[sizeof(long) ];
             byte[] encodedMax = new byte[sizeof(long) ];
             LongPoint.EncodeDimension(min, encodedMin, 0);
             LongPoint.EncodeDimension(max, encodedMax, 0);
             bool includeMin = true;
             bool includeMax = true;
-            if (Random().NextBoolean())
+            if (random.NextBoolean())
             {
                 includeMin = false;
                 min++;
             }
 
-            if (Random().NextBoolean())
+            if (random.NextBoolean())
             {
                 includeMax = false;
                 max--;
             }
 
             Query q1 = LongPoint.NewRangeQuery("idx", min, max);
-            Query q2 = SortedDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && Random().NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && Random().NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
+            Query q2 = SortedDocValuesField.NewSlowRangeQuery("dv", min == long.MinValue && random.NextBoolean() ? null : NewBytesRef(encodedMin), max == long.MaxValue && random.NextBoolean() ? null : NewBytesRef(encodedMax), includeMin, includeMax);
             AssertSameMatches(searcher, q1, q2, false);
         }
 
@@ -389,6 +471,7 @@ public class TestDocValuesQueries : LuceneTestCase
         }
     }
 
+    [Test]
     public virtual void TestEquals()
     {
         Query q1 = SortedNumericDocValuesField.NewSlowRangeQuery("foo", 3, 5);
@@ -403,6 +486,7 @@ public class TestDocValuesQueries : LuceneTestCase
         QueryUtils.CheckUnequal(q2, SortedSetDocValuesField.NewSlowRangeQuery("quux", NewBytesRef("bar"), NewBytesRef("baz"), true, true));
     }
 
+    [Test]
     public virtual void TestToString()
     {
         Query q1 = SortedNumericDocValuesField.NewSlowRangeQuery("foo", 3, 5);
@@ -423,15 +507,16 @@ public class TestDocValuesQueries : LuceneTestCase
         AssertEquals("foo:{* TO [62 61 7a]]", q2.ToString("bar"));
     }
 
-    public virtual void TestMissingField()
+    [Test]
+    public virtual void TestMissingField(Random random)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        RandomIndexWriter iw = new RandomIndexWriter(random, dir);
         iw.AddDocument(new Lucene.Document.Document());
         IndexReader reader = iw.GetReader();
         iw.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        foreach (Query query in DummyArrays.AsList(NumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedNumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), Random().NextBoolean(), Random().NextBoolean()), SortedSetDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), Random().NextBoolean(), Random().NextBoolean())))
+        foreach (Query query in DummyArrays.AsList(NumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedNumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean()), SortedSetDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean())))
         {
             Weight w = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
             AssertNull(w.Scorer(searcher.GetIndexReader().Leaves()[0]));
@@ -441,23 +526,25 @@ public class TestDocValuesQueries : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestSlowRangeQueryRewrite()
+    [Test]
+    public virtual void TestSlowRangeQueryRewrite(Random random)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        RandomIndexWriter iw = new RandomIndexWriter(random, dir);
         IndexReader reader = iw.GetReader();
         iw.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        QueryUtils.CheckEqual(NumericDocValuesField.NewSlowRangeQuery("foo", 10, 1).Rewrite(searcher), new MatchNoDocsQuery());
+        QueryUtils.CheckEqual(NumericDocValuesField.NewSlowRangeQuery("foo", 10, 1).Rewrite(searcher), MatchNoDocsQuery.INSTANCE);
         QueryUtils.CheckEqual(NumericDocValuesField.NewSlowRangeQuery("foo", long.MinValue, long.MaxValue).Rewrite(searcher), new FieldExistsQuery("foo"));
         reader.Dispose();
         dir.Dispose();
     }
 
-    public virtual void TestSortedNumericNPE()
+    [Test]
+    public virtual void TestSortedNumericNPE(Random random)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        RandomIndexWriter iw = new RandomIndexWriter(random, dir);
         double[] nums = new[]
         {
             -1.7147449030215377E-208,
@@ -493,33 +580,35 @@ public class TestDocValuesQueries : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestSetEquals()
+    [Test]
+    public virtual void TestSetEquals(Random random)
     {
         AssertEquals(NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L), NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L));
         AssertEquals(NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L, 32416190071L), NumericDocValuesField.NewSlowSetQuery("field", 17L, 32416190071L, 42L));
-        AssertFalse(NumericDocValuesField.NewSlowSetQuery("field", 42L).Equals(NumericDocValuesField.NewSlowSetQuery("field2", 42L)));
-        AssertFalse(NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L).Equals(NumericDocValuesField.NewSlowSetQuery("field", 17L, 32416190071L)));
+        AssertNotEquals(NumericDocValuesField.NewSlowSetQuery("field", 42L), NumericDocValuesField.NewSlowSetQuery("field2", 42L));
+        AssertNotEquals(NumericDocValuesField.NewSlowSetQuery("field", 17L, 42L), NumericDocValuesField.NewSlowSetQuery("field", 17L, 32416190071L));
     }
 
-    public virtual void TestDuelSetVsTermsQuery()
+    [Test]
+    public virtual void TestDuelSetVsTermsQuery(Random random)
     {
         int iters = AtLeast(2);
         for (int iter = 0; iter < iters; ++iter)
         {
             IList<long> allNumbers = new List();
-            int numNumbers = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 10));
+            int numNumbers = TestUtil.NextInt(random, 1, 1 << TestUtil.NextInt(random, 1, 10));
             for (int i = 0; i < numNumbers; ++i)
             {
-                allNumbers.Add(Random().NextLong());
+                allNumbers.Add(random.NextLong());
             }
 
             Lucene.Store.Directory dir = NewDirectory();
-            RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+            RandomIndexWriter iw = new RandomIndexWriter(random, dir);
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
-                long number = allNumbers[Random().NextInt(allNumbers.Count)];
+                long number = allNumbers[random.NextInt(allNumbers.Count)];
                 doc.Add(new StringField("text", number.ToString(), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("long", number));
                 doc.Add(new SortedNumericDocValuesField("twolongs", number));
@@ -527,7 +616,7 @@ public class TestDocValuesQueries : LuceneTestCase
                 iw.AddDocument(doc);
             }
 
-            if (numNumbers > 1 && Random().NextBoolean())
+            if (numNumbers > 1 && random.NextBoolean())
             {
                 iw.DeleteDocuments(new TermQuery(new Term("text", allNumbers[0].ToString())));
             }
@@ -545,13 +634,13 @@ public class TestDocValuesQueries : LuceneTestCase
 
             for (int i = 0; i < 100; ++i)
             {
-                float boost = Random().NextFloat() * 10;
-                int numQueryNumbers = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 8));
+                float boost = random.NextFloat() * 10;
+                int numQueryNumbers = TestUtil.NextInt(random, 1, 1 << TestUtil.NextInt(random, 1, 8));
                 HashSet<long> queryNumbers = new HashSet();
                 HashSet<long> queryNumbersX2 = new HashSet();
                 for (int j = 0; j < numQueryNumbers; ++j)
                 {
-                    long number = allNumbers[Random().NextInt(allNumbers.Count)];
+                    long number = allNumbers[random.NextInt(allNumbers.Count)];
                     queryNumbers.Add(number);
                     queryNumbersX2.Add(2 * number);
                 }
@@ -576,5 +665,293 @@ public class TestDocValuesQueries : LuceneTestCase
             reader.Dispose();
             dir.Dispose();
         }
+    }
+
+    [Test]
+    public virtual void TestSortedNumericDocValuesRangeQueryCount(Random random)
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(SortedNumericDocValuesField.IndexedField("with_index", 100 + i));
+                doc.Add(new SortedNumericDocValuesField("without_index", 100 + i));
+                if (i != 55)
+                {
+                    doc.Add(SortedNumericDocValuesField.IndexedField("sparse", 100 + i));
+                }
+
+                iw.AddDocument(doc);
+            }
+
+            iw.Commit();
+            iw.ForceMerge(1);
+            using (IndexReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 0, 50), 0);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("without_index", 0, 50), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 0, 50), 0);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 50, 250), 100);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("without_index", 50, 250), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 50, 250), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 150, 250), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("without_index", 150, 250), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 150, 250), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 250, 350), 0);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("without_index", 250, 350), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 250, 350), 0);
+            }
+
+            iw.DeleteDocuments(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 102, 103));
+            iw.Commit();
+            using (IndexReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 0, 50), 0);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 50, 250), 98);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 150, 250), -1);
+                AssertCount(searcher, SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 250, 350), 0);
+            }
+        }
+    }
+
+    private void AssertCount(IndexSearcher searcher, Query query, int expectedCount)
+    {
+        Weight w = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1.0F);
+        AssertEquals(expectedCount, w.Count(searcher.reader.Leaves().GetFirst()));
+    }
+
+    [Test]
+    public virtual void TestSortedSetDocValuesRangeQueryCount()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                string val = String.Format(Locale.ROOT, "%03d", i);
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(SortedSetDocValuesField.IndexedField("with_index", NewBytesRef(val)));
+                doc.Add(new SortedSetDocValuesField("without_index", NewBytesRef(val)));
+                if (i != 55)
+                {
+                    doc.Add(SortedSetDocValuesField.IndexedField("sparse", NewBytesRef(val)));
+                }
+
+                iw.AddDocument(doc);
+            }
+
+            iw.Commit();
+            iw.ForceMerge(1);
+            using (IndexReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                // Nonexistent field
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("nonexistent", NewBytesRef("000"), NewBytesRef("099"), true, true), 0);
+                // Below all values: range is entirely before "000"
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("!"), NewBytesRef("/"), true, true), 0);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("without_index", NewBytesRef("!"), NewBytesRef("/"), true, true), 0);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("sparse", NewBytesRef("!"), NewBytesRef("/"), true, true), 0);
+                // Match all values: "000" through "099"
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("000"), NewBytesRef("099"), true, true), 100);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("without_index", NewBytesRef("000"), NewBytesRef("099"), true, true), -1);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("sparse", NewBytesRef("000"), NewBytesRef("099"), true, true), -1);
+                // Partial match: "050" through "060" = 11 values
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("050"), NewBytesRef("060"), true, true), -1);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("without_index", NewBytesRef("050"), NewBytesRef("060"), true, true), -1);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("sparse", NewBytesRef("050"), NewBytesRef("060"), true, true), -1);
+                // Partial match with bounds not in the index: "0501" falls between "050" and "051"
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("0501"), NewBytesRef("100"), true, true), -1);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("without_index", NewBytesRef("0501"), NewBytesRef("100"), true, true), -1);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("sparse", NewBytesRef("0501"), NewBytesRef("100"), true, true), -1);
+                // Non-indexed bounds that cover all values: "//" < "000" and "1000" > "099"
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("//"), NewBytesRef("1000"), true, true), 100);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("without_index", NewBytesRef("//"), NewBytesRef("1000"), true, true), -1);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("sparse", NewBytesRef("//"), NewBytesRef("1000"), true, true), -1);
+                // Non-indexed bounds that match nothing: "0991" through "0999" are above all values
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("0991"), NewBytesRef("0999"), true, true), 0);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("without_index", NewBytesRef("0991"), NewBytesRef("0999"), true, true), 0);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("sparse", NewBytesRef("0991"), NewBytesRef("0999"), true, true), 0);
+                // Above all values: range is entirely after "099"
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("100"), NewBytesRef("199"), true, true), 0);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("without_index", NewBytesRef("100"), NewBytesRef("199"), true, true), 0);
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("sparse", NewBytesRef("100"), NewBytesRef("199"), true, true), 0);
+            }
+
+            // Delete docs with values "020" through "030" (11 docs)
+            iw.DeleteDocuments(SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("020"), NewBytesRef("030"), true, true));
+            iw.Commit();
+            using (IndexReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                // Below all values still matches nothing
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("!"), NewBytesRef("/"), true, true), 0);
+                // All values minus 11 deleted = 89
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("000"), NewBytesRef("099"), true, true), 89);
+                // Partial match still can't be counted cheaply
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("050"), NewBytesRef("060"), true, true), -1);
+                // Above all values still matches nothing
+                AssertCount(searcher, SortedSetDocValuesField.NewSlowRangeQuery("with_index", NewBytesRef("100"), NewBytesRef("199"), true, true), 0);
+            }
+        }
+    }
+
+    [Test]
+    public virtual void TestSortedNumericDocValuesRangeQueryRewrites(Random random)
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(SortedNumericDocValuesField.IndexedField("with_index", 100 + i));
+                doc.Add(new SortedNumericDocValuesField("without_index", 100 + i));
+                if (i % 17 == 0)
+                {
+                    iw.Commit();
+                }
+
+                if (i != 55)
+                {
+                    doc.Add(SortedNumericDocValuesField.IndexedField("sparse", 100 + i));
+                }
+
+                if (i == 74)
+                {
+                    doc.Add(SortedNumericDocValuesField.IndexedField("super_sparse", 174));
+                }
+
+                iw.AddDocument(doc);
+            }
+
+            iw.Commit();
+            using (IndexReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 0, 50)), InstanceOf(typeof(MatchNoDocsQuery)));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 0, 250)), InstanceOf(typeof(MatchAllDocsQuery)));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 0, 50)), InstanceOf(typeof(MatchNoDocsQuery)));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("super_sparse", 0, 50)), InstanceOf(typeof(MatchNoDocsQuery)));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("super_sparse", 250, 350)), InstanceOf(typeof(MatchNoDocsQuery)));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("super_sparse", 174, 174)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 0, 150)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 150, 250)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("with_index", 120, 150)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
+                AssertThat(searcher.Rewrite(SortedNumericDocValuesField.NewSlowRangeQuery("sparse", 0, 250)).GetType().ToString(), ContainsString("SortedNumericDocValuesRangeQuery"));
+            }
+        }
+    }
+
+    [Test]
+    public virtual void TestRewriteWorksWithPointsButNoSkipIndex(Random random)
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new LongField("field", 100 + i, Field.Store.NO));
+                    iw.AddDocument(doc);
+                }
+
+                iw.Commit();
+                using (IndexReader reader = iw.GetReader())
+                {
+                    IndexSearcher searcher = new IndexSearcher(reader);
+                    // Query range [0, 50] is entirely below field range [100, 199]
+                    Query query = SortedNumericDocValuesField.NewSlowRangeQuery("field", 0, 50);
+                    Query rewritten = searcher.Rewrite(query);
+                    AssertThat(rewritten, InstanceOf(typeof(MatchNoDocsQuery)));
+                    // Query range [0, 250] covers entire field range [100, 199]
+                    // and all docs have a value
+                    query = SortedNumericDocValuesField.NewSlowRangeQuery("field", 0, 250);
+                    rewritten = searcher.Rewrite(query);
+                    AssertThat(rewritten, InstanceOf(typeof(MatchAllDocsQuery)));
+                }
+            }
+        }
+    }
+
+    [Test]
+    public virtual void TestPrimarySortDenseSortedDocValuesExactMatch(Random random)
+    {
+        DoTestPrimarySortDenseExactMatch(random, SortField.Type.STRING, ((i) => SortedDocValuesField.IndexedField("dv", NewBytesRef(i + ""))), ((i) => SortedDocValuesField.NewSlowRangeQuery("dv", NewBytesRef(i + ""), NewBytesRef(i + ""), true, true)));
+    }
+
+    [Test]
+    public virtual void TestPrimarySortDenseNumericDocValuesExactMatch(Random random)
+    {
+        DoTestPrimarySortDenseExactMatch(random, SortField.Type.LONG, ((i) => NumericDocValuesField.IndexedField("dv", i)), ((i) => NumericDocValuesField.NewSlowRangeQuery("dv", i, i)));
+    }
+
+    public virtual void DoTestPrimarySortDenseExactMatch(Random random, SortField.Type type, IntFunction<IndexableField> fields, IntFunction<Query> queries)
+    {
+        bool deletes = random.NextBoolean();
+        Lucene.Store.Directory dir = NewDirectory();
+        int skipIntervalSize = random.NextInt(4, 4096);
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(skipIntervalSize));
+        config.SetIndexSort(new Sort(new SortField("dv", type, random.NextBoolean())));
+        int numBlocks = random.NextInt(4, 16);
+        int[] sizes = new int[numBlocks];
+        for (int i = 0; i < numBlocks; i++)
+        {
+            sizes[i] = random.NextInt(1, 250);
+        }
+
+        int[] totalSizes = new int[numBlocks];
+        RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
+        for (int i = 0; i < numBlocks; i++)
+        {
+            totalSizes[i] = sizes[i];
+            for (int j = 0; j < sizes[i]; j++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                IndexableField dv = fields.Apply(i);
+                doc.Add(dv);
+                iw.AddDocument(doc);
+                if (deletes && random.NextInt(10) == 0)
+                {
+                    doc = new Lucene.Document.Document();
+                    doc.Add(dv);
+                    doc.Add(new StringField("id", "to_delete", Field.Store.NO));
+                    iw.AddDocument(doc);
+                    totalSizes[i]++;
+                }
+            }
+        }
+
+        iw.Commit();
+        iw.ForceMerge(1);
+        if (deletes)
+        {
+            iw.DeleteDocuments(new TermQuery(new Term("id", "to_delete")));
+        }
+
+        IndexReader reader = iw.GetReader();
+        IndexSearcher searcher = NewSearcher(reader, false);
+        iw.Dispose();
+        for (int i = 0; i < numBlocks; i++)
+        {
+            Query q = queries.Apply(i);
+            AssertEquals(sizes[i], searcher.Count(q));
+            AssertEquals(sizes[i], searcher.Search(q, 1000).totalHits.Value());
+            // check cost
+            AssertEquals(1, reader.Leaves().Count);
+            LeafReaderContext ctx = reader.Leaves()[0];
+            Query rewritten = searcher.Rewrite(q);
+            Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
+            ScorerSupplier supplier = weight.ScorerSupplier(ctx);
+            AssertThat(supplier.Cost(), GreaterThanOrEqualTo((long)(sizes[i])));
+            AssertThat(supplier.Cost(), LessThanOrEqualTo(totalSizes[i] + 2L * skipIntervalSize));
+        }
+
+        reader.Dispose();
+        dir.Dispose();
     }
 }

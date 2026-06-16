@@ -1,4 +1,5 @@
 using Lucene.Index;
+using static Lucene.Index.IndexReader;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -24,39 +25,71 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Index;
 public class PerThreadPKLookup
 {
+    private readonly string idFieldName;
     protected readonly Lucene.Index.TermsEnum[] termsEnums;
     protected readonly PostingsEnum[] postingsEnums;
     protected readonly Bits[] liveDocs;
     protected readonly int[] docBases;
-    protected readonly int numSegs;
+    protected readonly int numEnums;
     protected readonly bool hasDeletions;
-    public PerThreadPKLookup(IndexReader r, string idFieldName)
+    private readonly Dictionary<IndexReader.CacheKey, int> enumIndexes;
+    public PerThreadPKLookup(IndexReader reader, string idFieldName) : this(reader, idFieldName, Collections.EmptyMap(), null, null)
     {
-        IList<LeafReaderContext> leaves = new List(r.Leaves());
+    }
+
+    private PerThreadPKLookup(IndexReader reader, string idFieldName, Dictionary<IndexReader.CacheKey, int> prevEnumIndexes, Lucene.Index.TermsEnum[] reusableTermsEnums, PostingsEnum[] reusablePostingsEnums)
+    {
+        this.idFieldName = idFieldName;
+        IList<LeafReaderContext> leaves = new List(reader.Leaves());
         // Larger segments are more likely to have the id, so we sort largest to smallest by numDocs:
         leaves.Sort(((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
         termsEnums = new Lucene.Index.TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
         liveDocs = new Bits[leaves.Count];
         docBases = new int[leaves.Count];
-        int numSegs = 0;
+        enumIndexes = new Dictionary();
+        int numEnums = 0;
         bool hasDeletions = false;
         for (int i = 0; i < leaves.Count; i++)
         {
-            Terms terms = leaves[i].Reader().Terms(idFieldName);
-            if (terms != null)
+            LeafReaderContext context = leaves[i];
+            LeafReader leafReader = context.Reader();
+            CacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
+            IndexReader.CacheKey cacheKey = cacheHelper == null ? null : cacheHelper.GetKey();
+            if (cacheKey != null && prevEnumIndexes.ContainsKey(cacheKey))
             {
-                termsEnums[numSegs] = terms.GetEnumerator();
-                if (!(termsEnums[numSegs] != null))
-                    Debug.Fail("termsEnums[numSegs]!=null");
-                docBases[numSegs] = leaves[i].docBase;
-                liveDocs[numSegs] = leaves[i].Reader().GetLiveDocs();
-                hasDeletions |= leaves[i].Reader().HasDeletions();
-                numSegs++;
+                // Reuse termsEnum, postingsEnum.
+                int seg = prevEnumIndexes[cacheKey];
+                termsEnums[numEnums] = reusableTermsEnums[seg];
+                postingsEnums[numEnums] = reusablePostingsEnums[seg];
+            }
+            else
+            {
+                // New or empty segment.
+                Terms terms = leafReader.Terms(idFieldName);
+                if (terms != null)
+                {
+                    termsEnums[numEnums] = terms.GetEnumerator();
+                    if (!(termsEnums[numEnums] != null))
+                        Debug.Fail("termsEnums[numEnums]!=null");
+                }
+            }
+
+            if (termsEnums[numEnums] != null)
+            {
+                if (cacheKey != null)
+                {
+                    enumIndexes.Put(cacheKey, numEnums);
+                }
+
+                docBases[numEnums] = context.docBase;
+                liveDocs[numEnums] = leafReader.GetLiveDocs();
+                hasDeletions |= leafReader.HasDeletions();
+                numEnums++;
             }
         }
 
-        this.numSegs = numSegs;
+        this.numEnums = numEnums;
         this.hasDeletions = hasDeletions;
     }
 
@@ -65,7 +98,7 @@ public class PerThreadPKLookup
     /// </summary>
     public virtual int Lookup(BytesRef id)
     {
-        for (int seg = 0; seg < numSegs; seg++)
+        for (int seg = 0; seg < numEnums; seg++)
         {
             if (termsEnums[seg].SeekExact(id))
             {
@@ -85,5 +118,18 @@ public class PerThreadPKLookup
         }
 
         return -1;
-    } // TODO: add reopen method to carry over re-used enums...?
+    }
+
+    /// <summary>
+    /// Reuse previous PerThreadPKLookup's termsEnum and postingsEnum.
+    /// </summary>
+    public virtual PerThreadPKLookup Reopen(IndexReader reader)
+    {
+        if (reader == null)
+        {
+            return null;
+        }
+
+        return new PerThreadPKLookup(reader, this.idFieldName, this.enumIndexes, this.termsEnums, this.postingsEnums);
+    }
 }

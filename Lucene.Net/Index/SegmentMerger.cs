@@ -192,7 +192,7 @@ internal sealed class SegmentMerger
         }
     }
 
-    public void MergeFieldInfos()
+    private void MergeFieldInfos()
     {
         foreach (FieldInfos readerFieldInfos in mergeState.fieldInfos)
         {
@@ -260,13 +260,13 @@ internal sealed class SegmentMerger
         long t0 = 0;
         if (mergeState.infoStream.IsEnabled("SM"))
         {
-            t0 = System.NanoTime();
+            t0 = DummySystem.NanoTime();
         }
 
         int numMerged = merger.Merge();
         if (mergeState.infoStream.IsEnabled("SM"))
         {
-            mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
+            mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
         }
 
         return numMerged;
@@ -277,14 +277,25 @@ internal sealed class SegmentMerger
         long t0 = 0;
         if (mergeState.infoStream.IsEnabled("SM"))
         {
-            t0 = System.NanoTime();
+            t0 = DummySystem.NanoTime();
         }
 
         merger.Merge(segmentWriteState, segmentReadState);
-        long t1 = System.NanoTime();
+        long t1 = DummySystem.NanoTime();
         if (mergeState.infoStream.IsEnabled("SM"))
         {
             mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(t1 - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
+        }
+    }
+
+    internal void CleanupMerge()
+    {
+        foreach (KnnVectorsReader reader in mergeState.knnVectorsReaders)
+        {
+            if (reader != null)
+            {
+                reader.FinishMerge();
+            }
         }
     }
 }

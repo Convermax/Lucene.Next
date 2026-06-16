@@ -1,5 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Tests.Analysis;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,16 +25,36 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
-    /// <summary>
-    /// Ensure the filter actually truncates text.
-    /// </summary>
-    public virtual void TestTruncating()
+    public virtual void TestCharTruncating()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("abcdefg 1234567 ABCDEFG abcde abc 12345 123");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
-        stream = TokenFilterFactory("Truncate", TruncateTokenFilterFactory.PREFIX_LENGTH_KEY, "5").Create(stream);
-        AssertTokenStreamContents(stream, new string[] { "abcde", "12345", "ABCDE", "abcde", "abc", "12345", "123" });
+        TestCharTruncating(TruncateTokenFilterFactory.TRUNCATE_AFTER_CHARS_KEY);
+        TestCharTruncating(TruncateTokenFilterFactory.PREFIX_LENGTH_KEY);
+        TestCharTruncating(null);
+    }
+
+    private void TestCharTruncating(string param)
+    {
+        System.IO.TextReader reader = new System.IO.StringReader("abcdefg 1234567 ABCDEFG abcde abc 12345 123 1234567 1234😃5");
+        var tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        tokenizer.SetReader(reader);
+        TokenStream stream = (param == null ? TokenFilterFactory("truncate", Version.LUCENE_10_0_0) : TokenFilterFactory("Truncate", Version.LUCENE_10_0_0, param, "5")).Create(tokenizer);
+        AssertTokenStreamContents(stream, new string[] { "abcde", "12345", "ABCDE", "abcde", "abc", "12345", "123", "12345", "1234" + "😃".CharAt(0) });
+    }
+
+    public virtual void TestCodePointTruncating()
+    {
+        TestCodePointTruncating(TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY);
+        TestCodePointTruncating(TruncateTokenFilterFactory.PREFIX_LENGTH_KEY);
+        TestCodePointTruncating(null);
+    }
+
+    public virtual void TestCodePointTruncating(string param)
+    {
+        System.IO.TextReader reader = new System.IO.StringReader("abcdefg 1234567 ABCDEFG abcde abc 12345 123 1234😃5 1 😃 😃12345 😃😃 😃😃😃 😃😃😃😃 😃😃😃😃😃 😃😃😃😃😃😃");
+        var tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        tokenizer.SetReader(reader);
+        TokenStream stream = (param == null ? TokenFilterFactory("truncate", Version.LATEST) : TokenFilterFactory("Truncate", Version.LATEST, param, "5")).Create(tokenizer);
+        AssertTokenStreamContents(stream, new string[] { "abcde", "12345", "ABCDE", "abcde", "abc", "12345", "123", "1234😃", "1", "😃", "😃1234", "😃😃", "😃😃😃", "😃😃😃😃", "😃😃😃😃😃", "😃😃😃😃😃" });
     }
 
     /// <summary>
@@ -43,9 +64,14 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     {
         ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            TokenFilterFactory("Truncate", TruncateTokenFilterFactory.PREFIX_LENGTH_KEY, "5", "bogusArg", "bogusValue");
+            TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameter(s):"));
+        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", TruncateTokenFilterFactory.TRUNCATE_AFTER_CHARS_KEY, "6");
+        }));
+        AssertTrue(expected.GetMessage().Contains("Can only give one of the following parameters:"));
     }
 
     /// <summary>
@@ -55,20 +81,8 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     {
         ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            TokenFilterFactory("Truncate", TruncateTokenFilterFactory.PREFIX_LENGTH_KEY, "-5");
+            TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "-5");
         }));
-        AssertTrue(expected.GetMessage().Contains(TruncateTokenFilterFactory.PREFIX_LENGTH_KEY + " parameter must be a positive number: -5"));
-    }
-
-    /// <summary>
-    /// Test that takes length greater than byte limit accepts it
-    /// </summary>
-    public virtual void TestLengthGreaterThanByteLimitArgument()
-    {
-        System.IO.TextReader reader = new System.IO.StringReader("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw128characters From here");
-        TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
-        stream = TokenFilterFactory("Truncate", TruncateTokenFilterFactory.PREFIX_LENGTH_KEY, "128").Create(stream);
-        AssertTokenStreamContents(stream, new string[] { "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw1", "From", "here" });
+        AssertTrue(expected.GetMessage().Contains(TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY + " parameter must be a positive number: -5"));
     }
 }

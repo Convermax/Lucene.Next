@@ -853,4 +853,36 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             AssertEquals("Can't update [NUMERIC] doc values; the field [id] has inconsistent doc values' type of [NONE].", exception.GetMessage());
         }
     }
+
+    public virtual void TestLongRunValuesReset()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        int numDocs = AtLeast(65536);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("id", String.ValueOf(i), Store.NO));
+            if (i == 0 || i == numDocs - 1 || Random().NextBoolean())
+            {
+                doc.Add(new NumericDocValuesField("numeric", 1));
+            }
+
+            writer.AddDocument(doc);
+        }
+
+        writer.Flush();
+        for (int i = 1; i < numDocs - 1; i++)
+        {
+            writer.UpdateDocValues(new Term("id", String.ValueOf(i)), new NumericDocValuesField("numeric", null));
+        }
+
+        using (IndexReader reader = writer.GetReader(true, true))
+        {
+            IndexSearcher searcher = new IndexSearcher(reader);
+            AssertEquals(2, searcher.Count(new FieldExistsQuery("numeric")));
+        }
+
+        IOUtils.Dispose(writer, dir);
+    }
 }

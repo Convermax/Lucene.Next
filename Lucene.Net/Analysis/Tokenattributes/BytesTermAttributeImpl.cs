@@ -69,9 +69,11 @@ public class BytesTermAttributeImpl : AttributeImpl, BytesTermAttribute, TermToB
     {
         if (this == o)
             return true;
-        if (!(o is BytesTermAttributeImpl))
+        if (!(o is BytesTermAttributeImpl that))
+        {
             return false;
-        BytesTermAttributeImpl that = (BytesTermAttributeImpl)(o);
+        }
+
         return Objects.Equals(bytes, that.bytes);
     }
 

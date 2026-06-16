@@ -57,7 +57,7 @@ public class TestBaseRangeFilter : LuceneTestCase
     internal static IndexReader unsignedIndexReader;
     internal static TestIndex signedIndexDir;
     internal static TestIndex unsignedIndexDir;
-    internal static int minId = 0;
+    internal static readonly int minId = 0;
     internal static int maxId;
     internal static readonly int intLength = Convert.ToString(int.MaxValue).Length();
     /// <summary>
@@ -155,7 +155,7 @@ public class TestBaseRangeFilter : LuceneTestCase
                 longIdField.SetLongValue(d);
                 longDVField.SetLongValue(d);
                 doubleIdField.SetDoubleValue(d);
-                doubleDVField.SetLongValue(BitConverter.DoubleToRawInt64Bits(d));
+                doubleDVField.SetLongValue(BitConversion.DoubleToRawInt64Bits(d));
                 int r = index.allowNegativeRandomInts ? random.NextInt() : random.NextInt(int.MaxValue);
                 if (index.maxR < r)
                 {
@@ -200,7 +200,6 @@ public class TestBaseRangeFilter : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestPad()
     {
         int[] tests = new int[]

@@ -156,7 +156,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                             {
                                 writer.Dispose();
                             }
-                            catch (ObjectDisposedException ace)
+                            catch (ObjectDisposedException _)
                             {
                             }
                         }
@@ -173,7 +173,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                             {
                                 writer.Dispose();
                             }
-                            catch (ObjectDisposedException ace)
+                            catch (ObjectDisposedException _)
                             {
                             }
                         }
@@ -310,7 +310,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 // Make a new dir that will enforce disk usage:
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
-                Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(false));
+                Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy());
+                iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
                 writer = new Lucene.Index.IndexWriter(dir, iwc);
                 Exception err = null;
                 for (int x = 0; x < 2; x++)
@@ -489,7 +490,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         dir.SetRandomIOExceptionRateOnOpen(0.0);
                         writer.Rollback();
-                        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy(false)));
+                        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
+                        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
                     }
 
                     if (VERBOSE)

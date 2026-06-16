@@ -23,8 +23,8 @@ namespace Lucene.Store;
 public abstract class FSLockFactory : LockFactory
 {
     /// <summary>
-    /// Returns the default locking implementation for this platform. This method currently returns
-    /// always {@link NativeFSLockFactory}.
+    /// Returns the default locking implementation for this platform. This method currently always
+    /// returns {@link NativeFSLockFactory}.
     /// </summary>
     public static FSLockFactory GetDefault()
     {

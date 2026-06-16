@@ -87,9 +87,8 @@ internal sealed class FeatureQuery : Query
         public override Scorer Get(long leadCost)
         {
             Lucene.Search.Similarities.Similarity.SimScorer scorer = this.pclass.function.Scorer(boost);
-            LeafSimScorer simScorer = new LeafSimScorer(scorer, context.Reader(), this.pclass.fieldName, false);
             ImpactsEnum impacts = termsEnum.Impacts(PostingsEnum.FREQS);
-            return new TermScorer(thisWeight, impacts, simScorer, topLevelScoringClause);
+            return new TermScorer(impacts, scorer, null, topLevelScoringClause);
         }
 
         public override long Cost()
@@ -103,16 +102,12 @@ internal sealed class FeatureQuery : Query
         }
 
         private readonly AnonymousWeight pclass;
-        private readonly LeafReaderContext context;
         private readonly Lucene.Index.TermsEnum termsEnum;
-        private readonly Weight thisWeight;
         private readonly int docFreq;
-        public AnonymousScorerSupplier(AnonymousWeight pclass, LeafReaderContext context, Lucene.Index.TermsEnum termsEnum, Weight thisWeight, int docFreq)
+        public AnonymousScorerSupplier(AnonymousWeight pclass, Lucene.Index.TermsEnum termsEnum, int docFreq)
         {
             this.pclass = pclass;
-            this.context = context;
             this.termsEnum = termsEnum;
-            this.thisWeight = thisWeight;
             this.docFreq = docFreq;
         }
     }
@@ -150,7 +145,6 @@ internal sealed class FeatureQuery : Query
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            Weight thisWeight = this;
             Terms terms = Terms.GetTerms(context.Reader(), this.pclass.fieldName);
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(new BytesRef(this.pclass.featureName)) == false)
@@ -159,7 +153,7 @@ internal sealed class FeatureQuery : Query
             }
 
             int docFreq = termsEnum.DocFreq();
-            return new AnonymousScorerSupplier(this, context, termsEnum, thisWeight, docFreq);
+            return new AnonymousScorerSupplier(this, termsEnum, docFreq);
         }
 
         private readonly Lucene.Search.Query query;

@@ -1,6 +1,8 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Blocktreeords;
+using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene90;
+using Lucene.Codecs.Lucene99;
 using Lucene.Codecs.Memory;
 using Lucene.Index;
 using static Lucene.Index.PointValues;
@@ -12,6 +14,7 @@ using Lucene.Tests.Codecs.Mockrandom;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Bkd;
+using Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -45,6 +48,10 @@ public class RandomCodec : AssertingCodec
     /// </summary>
     private IList<DocValuesFormat> dvFormats = new List();
     /// <summary>
+    /// Shuffled list of knn formats to use for new mappings
+    /// </summary>
+    private IList<KnnVectorsFormat> knnFormats = new List();
+    /// <summary>
     /// unique set of format names this codec knows about
     /// </summary>
     public HashSet<string> formatNames = new HashSet();
@@ -52,6 +59,10 @@ public class RandomCodec : AssertingCodec
     /// unique set of docvalues format names this codec knows about
     /// </summary>
     public HashSet<string> dvFormatNames = new HashSet();
+    /// <summary>
+    /// unique set of knn format names this codec knows about
+    /// </summary>
+    public HashSet<string> knnFormatNames = new HashSet();
     public readonly HashSet<string> avoidCodecs;
     /// <summary>
     /// memorized field to postingsformat mappings
@@ -61,6 +72,7 @@ public class RandomCodec : AssertingCodec
     // cause concurrentmodificationexception if indexwriter's infostream is on
     private Dictionary<string, PostingsFormat> previousMappings = Collections.SynchronizedMap(new Dictionary<string, PostingsFormat>());
     private Dictionary<string, DocValuesFormat> previousDVMappings = Collections.SynchronizedMap(new Dictionary<string, DocValuesFormat>());
+    private Dictionary<string, KnnVectorsFormat> previousKnnMappings = Collections.SynchronizedMap(new Dictionary<string, KnnVectorsFormat>());
     private readonly int perFieldSeed;
     // a little messy: randomize the default codec's parameters here.
     // with the default values, we have e,g, 512 points in leaf nodes,
@@ -168,11 +180,26 @@ public class RandomCodec : AssertingCodec
         return codec;
     }
 
+    public override KnnVectorsFormat GetKnnVectorsFormatForField(string name)
+    {
+        KnnVectorsFormat format = previousKnnMappings[name];
+        if (format == null)
+        {
+            format = knnFormats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % knnFormats.Count];
+            previousKnnMappings.Put(name, format);
+            // Safety:
+            if (!(previousKnnMappings.Count < 10000))
+                Debug.Fail("test went insane");
+        }
+
+        return format;
+    }
+
     public RandomCodec(Random random, HashSet<string> avoidCodecs)
     {
         this.perFieldSeed = random.NextInt();
         this.avoidCodecs = avoidCodecs;
-        // TODO: make it possible to specify min/max iterms per
+        // TODO: make it possible to specify min/max terms per
         // block via CL:
         int minItemsPerBlock = TestUtil.NextInt(random, 2, 100);
         int maxItemsPerBlock = 2 * (Math.Max(2, minItemsPerBlock - 1)) + random.NextInt(100);
@@ -182,8 +209,11 @@ public class RandomCodec : AssertingCodec
         bkdSplitRandomSeed = random.NextInt();
         Add(avoidCodecs, TestUtil.GetDefaultPostingsFormat(minItemsPerBlock, maxItemsPerBlock), new FSTPostingsFormat(), new DirectPostingsFormat(LuceneTestCase.Rarely(random) ? 1 : (LuceneTestCase.Rarely(random) ? int.MaxValue : maxItemsPerBlock), LuceneTestCase.Rarely(random) ? 1 : (LuceneTestCase.Rarely(random) ? int.MaxValue : lowFreqCutoff)), new TestBloomFilteredLucenePostings(), new MockRandomPostingsFormat(random), new BlockTreeOrdsPostingsFormat(minItemsPerBlock, maxItemsPerBlock), new LuceneFixedGap(TestUtil.NextInt(random, 1, 1000)), new LuceneVarGapFixedInterval(TestUtil.NextInt(random, 1, 1000)), new LuceneVarGapDocFreqInterval(TestUtil.NextInt(random, 1, 100), TestUtil.NextInt(random, 1, 1000)), TestUtil.GetDefaultPostingsFormat(), new AssertingPostingsFormat());
         AddDocValues(avoidCodecs, TestUtil.GetDefaultDocValuesFormat(), new Lucene90DocValuesFormat(), new AssertingDocValuesFormat());
+        bool concurrentKnnMerging = random.NextBoolean();
+        AddKnn(avoidCodecs, TestUtil.GetDefaultKnnVectorsFormat(), new Lucene99HnswVectorsFormat(TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(QuantizedByteVectorValues.ScalarEncoding.SEVEN_BIT, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(QuantizedByteVectorValues.ScalarEncoding.UNSIGNED_BYTE, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(QuantizedByteVectorValues.ScalarEncoding.PACKED_NIBBLE, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new AssertingKnnVectorsFormat());
         Collections.Shuffle(formats, random);
         Collections.Shuffle(dvFormats, random);
+        Collections.Shuffle(knnFormats, random);
         // Avoid too many open files:
         if (formats.Count > 4)
         {
@@ -193,6 +223,11 @@ public class RandomCodec : AssertingCodec
         if (dvFormats.Count > 4)
         {
             dvFormats = dvFormats.SubList(0, 4);
+        }
+
+        if (knnFormats.Count > 4)
+        {
+            knnFormats = knnFormats.SubList(0, 4);
         }
     }
 
@@ -224,9 +259,21 @@ public class RandomCodec : AssertingCodec
         }
     }
 
+    private void AddKnn(HashSet<string> avoidCodecs, params KnnVectorsFormat[] knnFormat)
+    {
+        foreach (KnnVectorsFormat kf in knnFormat)
+        {
+            if (!avoidCodecs.Contains(kf.GetName()))
+            {
+                knnFormats.Add(kf);
+                knnFormatNames.Add(kf.GetName());
+            }
+        }
+    }
+
     public override string ToString()
     {
-        return base.ToString() + ": " + previousMappings.ToString() + ", docValues:" + previousDVMappings.ToString() + ", maxPointsInLeafNode=" + maxPointsInLeafNode + ", maxMBSortInHeap=" + maxMBSortInHeap;
+        return base.ToString() + ": " + previousMappings.ToString() + ", knn_vectors:" + previousKnnMappings.ToString() + ", docValues:" + previousDVMappings.ToString() + ", maxPointsInLeafNode=" + maxPointsInLeafNode + ", maxMBSortInHeap=" + maxMBSortInHeap;
     }
 
     /// <summary>

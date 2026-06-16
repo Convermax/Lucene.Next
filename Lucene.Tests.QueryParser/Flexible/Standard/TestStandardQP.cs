@@ -169,21 +169,14 @@ public class TestStandardQP : QueryParserTestBase
 
     public override void TestNewFieldQuery()
     {
-        /// <summary>
-        /// ordinary behavior, synonyms form uncoordinated boolean query
-        /// </summary>
+        /* ordinary behavior, synonyms form uncoordinated boolean query */
         StandardQueryParser dumb = GetParser(new Analyzer1());
         BooleanQuery.Builder expanded = new BooleanQuery.Builder();
         expanded.Add(new TermQuery(new Term("field", "dogs")), BooleanClause.Occur.SHOULD);
         expanded.Add(new TermQuery(new Term("field", "dog")), BooleanClause.Occur.SHOULD);
         AssertEquals(expanded.Build(), dumb.Parse("\"dogs\"", "field"));
-        /// <summary>
-        /// even with the phrase operator the behavior is the same
-        /// </summary>
-        /// <summary>
-        /// custom behavior, the synonyms are expanded, unless you use quote operator
-        /// </summary>
-        AssertEquals(expanded.Build(), dumb.Parse("dogs", "field")); // TODO test something like "SmartQueryParser()"
+        /* even with the phrase operator the behavior is the same */
+        AssertEquals(expanded.Build(), dumb.Parse("dogs", "field")); /* custom behavior, the synonyms are expanded, unless you use quote operator */ // TODO test something like "SmartQueryParser()"
     }
 
     // TODO: Remove this specialization once the flexible standard parser gets multi-word synonym

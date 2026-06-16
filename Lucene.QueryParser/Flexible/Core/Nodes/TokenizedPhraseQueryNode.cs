@@ -76,9 +76,9 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
         {
             foreach (QueryNode child in children)
             {
-                if (child is FieldableNode)
+                if (child is FieldableNode fieldableNode)
                 {
-                    return ((FieldableNode)(child)).GetField();
+                    return fieldableNode.GetField();
                 }
             }
         }
@@ -93,9 +93,9 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
         {
             foreach (QueryNode child in children)
             {
-                if (child is FieldableNode)
+                if (child is FieldableNode fieldableNode)
                 {
-                    ((FieldableNode)(child)).SetField(fieldName);
+                    fieldableNode.SetField(fieldName);
                 }
             }
         }

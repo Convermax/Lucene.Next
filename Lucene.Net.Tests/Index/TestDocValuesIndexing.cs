@@ -81,7 +81,6 @@ public class TestDocValuesIndexing : LuceneTestCase
         ExpectThrows(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
-            Fail("didn't hit expected exception");
         }));
         Lucene.Index.DirectoryReader r = w.GetReader();
         w.Dispose();
@@ -542,7 +541,7 @@ public class TestDocValuesIndexing : LuceneTestCase
                 startingGun.Await();
                 w.AddDocument(doc);
             }
-            catch (ArgumentException iae)
+            catch (ArgumentException _)
             {
                 // expected
                 hitExc.Set(true);

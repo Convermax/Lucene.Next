@@ -137,12 +137,12 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         ArgumentException expected;
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Double.NaN, 50.0);
+            AddPointToDoc("foo", document, double.NaN, 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 50.0, Double.NaN);
+            AddPointToDoc("foo", document, 50.0, double.NaN);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
     }
@@ -156,22 +156,22 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         ArgumentException expected;
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Double.POSITIVE_INFINITY, 50.0);
+            AddPointToDoc("foo", document, double.PositiveInfinity, 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Double.NEGATIVE_INFINITY, 50.0);
+            AddPointToDoc("foo", document, double.NegativeInfinity, 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 50.0, Double.POSITIVE_INFINITY);
+            AddPointToDoc("foo", document, 50.0, double.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 50.0, Double.NEGATIVE_INFINITY);
+            AddPointToDoc("foo", document, 50.0, double.NegativeInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
     }
@@ -281,7 +281,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            NewDistanceQuery("field", 18, 19, Double.NaN);
+            NewDistanceQuery("field", 18, 19, double.NaN);
         }));
         AssertTrue(expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
@@ -295,13 +295,13 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         ArgumentException expected;
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            NewDistanceQuery("field", 18, 19, Double.POSITIVE_INFINITY);
+            NewDistanceQuery("field", 18, 19, double.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
-            NewDistanceQuery("field", 18, 19, Double.NEGATIVE_INFINITY);
+            NewDistanceQuery("field", 18, 19, double.NegativeInfinity);
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
@@ -457,7 +457,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             if (x == 17)
             {
                 // Some docs don't have a point:
-                lats[docID] = Double.NaN;
+                lats[docID] = double.NaN;
                 if (VERBOSE)
                 {
                     System.@out.Println("  doc=" + docID + " is missing");
@@ -514,7 +514,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             if (x == 17)
             {
                 // Some docs don't have a point:
-                lats[docID] = Double.NaN;
+                lats[docID] = double.NaN;
                 if (VERBOSE)
                 {
                     System.@out.Println("  doc=" + docID + " is missing");
@@ -686,7 +686,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             if (x == 17)
             {
                 // Some docs don't have a point:
-                lats[id] = Double.NaN;
+                lats[id] = double.NaN;
                 if (VERBOSE)
                 {
                     System.@out.Println("  id=" + id + " is missing");

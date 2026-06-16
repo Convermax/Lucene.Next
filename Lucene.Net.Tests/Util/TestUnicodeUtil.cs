@@ -87,7 +87,7 @@ public class TestUnicodeUtil : LuceneTestCase
             utf32 = ArrayUtil.Grow(utf32, utf8Len);
             int utf32Len = UnicodeUtil.UTF8toUTF32(NewBytesRef(utf8, 0, utf8Len), utf32);
             int[] codePoints = s.CodePoints().ToArray();
-            if (!Arrays.Equals(codePoints, 0, codePoints.Length, utf32, 0, codePoints.Length))
+            if (!DummyArrays.Equals(codePoints, 0, codePoints.Length, utf32, 0, codePoints.Length))
             {
                 System.@out.Println("FAILED");
                 for (int j = 0; j < s.Length(); j++)
@@ -249,10 +249,10 @@ public class TestUnicodeUtil : LuceneTestCase
                 AssertEquals(cpString.Substring(rs, rs + rc), str);
                 continue;
             }
-            catch (IndexOutOfBoundsException e1)
+            catch (IndexOutOfBoundsException _)
             {
             }
-            catch (ArgumentException e1)
+            catch (ArgumentException _)
             {
             }
 

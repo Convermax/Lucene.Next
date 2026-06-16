@@ -243,7 +243,7 @@ public class TestNumericUtils : LuceneTestCase
     {
         double[] values = new double[]
         {
-            Double.NEGATIVE_INFINITY,
+            double.NegativeInfinity,
             -2.3E25,
             -1.0E15,
             -1.0,
@@ -256,8 +256,8 @@ public class TestNumericUtils : LuceneTestCase
             1.0,
             1.0E15,
             2.3E25,
-            Double.POSITIVE_INFINITY,
-            Double.NaN
+            double.PositiveInfinity,
+            double.NaN
         };
         long[] encoded = new long[values.Length];
         // check forward and back conversion
@@ -276,7 +276,7 @@ public class TestNumericUtils : LuceneTestCase
 
     public static readonly double[] DOUBLE_NANs = new[]
     {
-        Double.NaN,
+        double.NaN,
         BitConverter.Int64BitsToDouble(0x7ff0000000000001L),
         BitConverter.Int64BitsToDouble(0x7fffffffffffffffL),
         BitConverter.Int64BitsToDouble(0xfff0000000000001L),
@@ -284,7 +284,7 @@ public class TestNumericUtils : LuceneTestCase
     };
     public virtual void TestSortableDoubleNaN()
     {
-        long plusInf = NumericUtils.DoubleToSortableLong(Double.POSITIVE_INFINITY);
+        long plusInf = NumericUtils.DoubleToSortableLong(double.PositiveInfinity);
         foreach (double nan in DOUBLE_NANs)
         {
             AssertTrue(Double.IsNaN(nan));

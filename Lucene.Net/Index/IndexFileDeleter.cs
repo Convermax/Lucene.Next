@@ -42,10 +42,6 @@ internal sealed class IndexFileDeleter : IDisposable
     private readonly IndexDeletionPolicy policy;
     internal readonly bool startingCommitDeleted;
     private SegmentInfos lastSegmentInfos;
-    /// <summary>
-    /// Change to true to see details of reference counts when infoStream is enabled
-    /// </summary>
-    public static bool VERBOSE_REF_COUNTS = false;
     private readonly FileDeleter fileDeleter;
     private readonly Lucene.Index.IndexWriter writer;
     // called only from assert
@@ -225,7 +221,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 {
                     maxSegmentGen = Math.Max(SegmentInfos.GenerationFromSegmentsFileName(fileName), maxSegmentGen);
                 }
-                catch (NumberFormatException ignore)
+                catch (NumberFormatException _)
                 {
                 }
             }
@@ -235,7 +231,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 {
                     maxSegmentGen = Math.Max(SegmentInfos.GenerationFromSegmentsFileName(fileName.Substring(8)), maxSegmentGen);
                 }
-                catch (NumberFormatException ignore)
+                catch (NumberFormatException _)
                 {
                 }
             }
@@ -261,7 +257,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 {
                     curGen = Math.Max(curGen, IndexFileNames.ParseGeneration(fileName));
                 }
-                catch (NumberFormatException ignore)
+                catch (NumberFormatException _)
                 {
                 }
 
@@ -338,7 +334,7 @@ internal sealed class IndexFileDeleter : IDisposable
             EnsureOpen();
             return false;
         }
-        catch (ObjectDisposedException ace)
+        catch (ObjectDisposedException _)
         {
             return true;
         }
@@ -514,7 +510,7 @@ internal sealed class IndexFileDeleter : IDisposable
             Debug.Fail("Locked()");
         if (!(Thread.HoldsLock(writer)))
             Debug.Fail("Thread.HoldsLock(writer)");
-        long t0 = System.NanoTime();
+        long t0 = DummySystem.NanoTime();
         if (infoStream.IsEnabled("IFD"))
         {
             infoStream.Message("IFD", "now checkpoint \"" + writer.SegString(writer.ToLiveInfos(segmentInfos)) + "\" [" + segmentInfos.Count() + " segments " + "; isCommit = " + isCommit + "]");
@@ -551,14 +547,14 @@ internal sealed class IndexFileDeleter : IDisposable
 
         if (infoStream.IsEnabled("IFD"))
         {
-            long t1 = System.NanoTime();
+            long t1 = DummySystem.NanoTime();
             infoStream.Message("IFD", TimeUnit.NANOSECONDS.ToMillis(t1 - t0) + " ms to checkpoint");
         }
     }
 
     private void LogInfo(FileDeleter.MsgType msgType, string msg)
     {
-        if (msgType == FileDeleter.MsgType.REF && VERBOSE_REF_COUNTS == false)
+        if (msgType == FileDeleter.MsgType.REF)
         {
         }
         else

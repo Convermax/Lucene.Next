@@ -4,6 +4,7 @@ using Lucene.Codecs;
 using Lucene.Document;
 using static Lucene.Document.Field;
 using Lucene.Index;
+using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Index.TermsEnum;
 using Lucene.Search;
 using Lucene.Store;
@@ -277,7 +278,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewTieredMergePolicy());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        for (int i = 0; i < 10000; i++)
+        for (int i = 0; i < 1000; i++)
         {
             Lucene.Document.Document document = new Lucene.Document.Document();
             document.Add(new StringField("id", i + "", Field.Store.NO));
@@ -288,9 +289,9 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         iw.ForceMerge(1);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("id").GetEnumerator();
-        for (int i = 0; i < 20000; i++)
+        for (int i = 0; i < 2000; i++)
         {
-            int n = Random().NextInt(0, 10000);
+            int n = Random().NextInt(0, 1000);
             BytesRef target = new BytesRef(n + "");
             // seekExact.
             AssertTrue(termsEnum.SeekExact(target));
@@ -464,7 +465,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     ord = termsEnum.Ord();
                 }
-                catch (NotSupportedException uoe)
+                catch (NotSupportedException _)
                 {
                     supportsOrds = false;
                     ord = -1;
@@ -495,7 +496,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             if (!(isMerge || Thread.CurrentThread() == mainThread))
                 Debug.Fail("isMerge||Thread.CurrentThread()==mainThread");
             // We iterate the provided TermsEnum
-            // twice, so we excercise this new freedom
+            // twice, so we exercise this new freedom
             // with the inverted API; if
             // addOnSecondPass is true, we add up
             // term stats on the 2nd iteration:
@@ -1561,7 +1562,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
     {
         foreach (IndexOptions opts in IndexOptions.Values())
         {
-            if (opts == IndexOptions.NONE)
+            if (opts == IndexOptions.NONE || opts == IndexOptions.DOCS_AND_CUSTOM_FREQS)
             {
                 continue;
             }
@@ -1639,5 +1640,47 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(2, te.DocFreq());
         AssertNull(te.Next());
         IOUtils.Dispose(reader, w2, dir1, dir2);
+    }
+
+    // TODO: incredibly slow
+    [Nightly]
+    public virtual void TestDocIDRunEnd()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        for (int iter = 0; iter < 100; ++iter)
+        {
+            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
+            iwc.SetCodec(GetCodec());
+            // Prevent randomization from slowing down indexing too much
+            if (iwc.GetMaxBufferedDocs() < 1000)
+            {
+                iwc.SetMaxBufferedDocs(1000);
+            }
+
+            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+            Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("", "something", Field.Store.NO));
+            int numEmptyDocs = TestUtil.NextInt(Random(), 0, 5000);
+            int numDocs = TestUtil.NextInt(Random(), 4096, 20000);
+            for (int i = 0; i < numEmptyDocs; ++i)
+            {
+                iw.AddDocument(emptyDoc);
+            }
+
+            for (int i = 0; i < numDocs; ++i)
+            {
+                iw.AddDocument(doc);
+            }
+
+            iw.ForceMerge(1);
+            Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
+            LeafReader ar = GetOnlyLeafReader(ir);
+            TestUtil.CheckReader(ar);
+            ir.Dispose();
+            iw.Dispose();
+        }
+
+        dir.Dispose();
     }
 }

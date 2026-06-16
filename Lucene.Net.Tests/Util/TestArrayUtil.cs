@@ -33,12 +33,12 @@ public class TestArrayUtil : LuceneTestCase
         while (currentSize != ArrayUtil.MAX_ARRAY_LENGTH)
         {
             int nextSize = ArrayUtil.Oversize(1 + currentSize, RamUsageEstimator.NUM_BYTES_OBJECT_REF);
-            AssertTrue(nextSize > currentSize);
+            AssertThat(nextSize, GreaterThan(currentSize));
             if (currentSize > 0)
             {
                 copyCost += currentSize;
                 double copyCostPerElement = ((double)(copyCost)) / currentSize;
-                AssertTrue("cost " + copyCostPerElement, copyCostPerElement < 10.0);
+                AssertThat(copyCostPerElement, LessThan(10.0));
             }
 
             currentSize = nextSize;
@@ -77,7 +77,7 @@ public class TestArrayUtil : LuceneTestCase
             int minTargetSize = rnd.NextInt(ArrayUtil.MAX_ARRAY_LENGTH);
             int elemSize = rnd.NextInt(11);
             int v = ArrayUtil.Oversize(minTargetSize, elemSize);
-            AssertTrue(v >= minTargetSize);
+            AssertThat(v, GreaterThanOrEqualTo(minTargetSize));
         }
     }
 
@@ -107,16 +107,11 @@ public class TestArrayUtil : LuceneTestCase
         {
             ParseInt("0.34");
         }));
-        int test = ParseInt("1");
-        AssertTrue(test + " does not equal: " + 1, test == 1);
-        test = ParseInt("-10000");
-        AssertTrue(test + " does not equal: " + -10000, test == -10000);
-        test = ParseInt("1923");
-        AssertTrue(test + " does not equal: " + 1923, test == 1923);
-        test = ParseInt("-1");
-        AssertTrue(test + " does not equal: " + -1, test == -1);
-        test = ArrayUtil.ParseInt("foo 1923 bar".ToCharArray(), 4, 4);
-        AssertTrue(test + " does not equal: " + 1923, test == 1923);
+        AssertThat(ParseInt("1"), EqualTo(1));
+        AssertThat(ParseInt("-10000"), EqualTo(-10000));
+        AssertThat(ParseInt("1923"), EqualTo(1923));
+        AssertThat(ParseInt("-1"), EqualTo(-1));
+        AssertThat(ArrayUtil.ParseInt("foo 1923 bar".ToCharArray(), 4, 4), EqualTo(1923));
     }
 
     private int[] CreateRandomArray(int maxSize)
@@ -241,10 +236,10 @@ public class TestArrayUtil : LuceneTestCase
             if (act.order == 0)
             {
                 // order of "equal" items should be not mixed up
-                AssertTrue(act.val > last.val);
+                AssertThat(act.val, GreaterThan(last.val));
             }
 
-            AssertTrue(act.order >= last.order);
+            AssertThat(act.order, GreaterThanOrEqualTo(last.order));
             last = act;
         }
     }
@@ -276,10 +271,10 @@ public class TestArrayUtil : LuceneTestCase
             if (act.order == 0)
             {
                 // order of "equal" items should be not mixed up
-                AssertTrue(act.val > last.val);
+                AssertThat(act.val, GreaterThan(last.val));
             }
 
-            AssertTrue(act.order >= last.order);
+            AssertThat(act.order, GreaterThanOrEqualTo(last.order));
             last = act;
         }
     }
@@ -323,15 +318,15 @@ public class TestArrayUtil : LuceneTestCase
         {
             if (i < from || i >= to)
             {
-                AssertSame(arr[i], actual[i]);
+                AssertThat(actual[i], SameInstance(arr[i]));
             }
             else if (i <= k)
             {
-                AssertTrue(actual[i].IntValue() <= actual[k].IntValue());
+                AssertThat(actual[i], LessThanOrEqualTo(actual[k]));
             }
             else
             {
-                AssertTrue(actual[i].IntValue() >= actual[k].IntValue());
+                AssertThat(actual[i], GreaterThanOrEqualTo(actual[k]));
             }
         }
     }
@@ -373,9 +368,13 @@ public class TestArrayUtil : LuceneTestCase
             3
         };
         // If minLength is negative, maxLength does not matter
-        ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, 4)));
-        ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, 0)));
-        ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, -1)));
+        if (TEST_ASSERTS_ENABLED)
+        {
+            ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, 4)));
+            ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, 0)));
+            ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, -1)));
+        }
+
         // If minLength > maxLength, we throw an exception
         ExpectThrows(typeof(ArgumentException), (() => GrowInRange(array, 1, 0)));
         ExpectThrows(typeof(ArgumentException), (() => GrowInRange(array, 4, 3)));
@@ -390,6 +389,38 @@ public class TestArrayUtil : LuceneTestCase
         AssertEquals(Oversize(minLength, sizeof(int)), GrowInRange(new int[] { 1, 2, 3 }, minLength, maxLength).length);
         // The array grows to maxLength if maxLength is limiting
         AssertEquals(minLength, GrowInRange(new int[] { 1, 2, 3 }, minLength, minLength).length);
+    }
+
+    public virtual void TestGrowInRangeFloat()
+    {
+        float[] array = new float[]
+        {
+            1F,
+            2F,
+            3F
+        };
+        // If minLength is negative, maxLength does not matter
+        if (TEST_ASSERTS_ENABLED)
+        {
+            ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, 4)));
+            ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, 0)));
+            ExpectThrows(typeof(InvalidOperationException), (() => GrowInRange(array, -1, -1)));
+        }
+
+        // If minLength > maxLength, we throw an exception
+        ExpectThrows(typeof(ArgumentException), (() => GrowInRange(array, 1, 0)));
+        ExpectThrows(typeof(ArgumentException), (() => GrowInRange(array, 4, 3)));
+        ExpectThrows(typeof(ArgumentException), (() => GrowInRange(array, 5, 4)));
+        // If minLength is sufficient, we return the array
+        AssertSame(array, GrowInRange(array, 1, 4));
+        AssertSame(array, GrowInRange(array, 1, 2));
+        AssertSame(array, GrowInRange(array, 1, 1));
+        int minLength = 4;
+        int maxLength = int.MaxValue;
+        // The array grows normally if maxLength permits
+        AssertEquals(Oversize(minLength, sizeof(float)), GrowInRange(new float[] { 1F, 2F, 3F }, minLength, maxLength).length);
+        // The array grows to maxLength if maxLength is limiting
+        AssertEquals(minLength, GrowInRange(new float[] { 1F, 2F, 3F }, minLength, minLength).length);
     }
 
     public virtual void TestCopyOfSubArray()

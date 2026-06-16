@@ -108,7 +108,7 @@ public sealed class OfflinePointReader : PointReader
 
                 this.offset = 0;
             }
-            catch (System.IO.EndOfStreamException eofe)
+            catch (System.IO.EndOfStreamException _)
             {
                 if (!(countLeft == -1))
                     Debug.Fail("countLeft==-1");
@@ -134,11 +134,11 @@ public sealed class OfflinePointReader : PointReader
     {
         try
         {
-            if (countLeft == 0 && @in is Lucene.Store.ChecksumIndexInput && @checked == false)
+            if (countLeft == 0 && @in is Lucene.Store.ChecksumIndexInput cii && @checked == false)
             {
                 // System.out.println("NOW CHECK: " + name);
                 @checked = true;
-                CodecUtil.CheckFooter((Lucene.Store.ChecksumIndexInput)(@in));
+                CodecUtil.CheckFooter(cii);
             }
         }
         finally

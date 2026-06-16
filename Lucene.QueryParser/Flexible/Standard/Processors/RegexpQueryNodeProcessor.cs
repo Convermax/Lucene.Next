@@ -35,9 +35,8 @@ public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is RegexpQueryNode)
+        if (node is RegexpQueryNode regexpNode)
         {
-            RegexpQueryNode regexpNode = (RegexpQueryNode)(node);
             Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
             if (analyzer != null)
             {

@@ -42,27 +42,27 @@ public class TestDocument : LuceneTestCase
         StoredField binaryFld2 = new StoredField("binary", binaryVal2.GetBytes(StandardCharsets.UTF_8));
         doc.Add(stringFld);
         doc.Add(binaryFld);
-        AssertEquals(2, doc.GetFields().Count);
-        AssertTrue(binaryFld.BinaryValue() != null);
+        AssertThat(doc.GetFields(), HasSize(2));
+        AssertThat(binaryFld.BinaryValue(), NotNullValue());
         AssertTrue(binaryFld.FieldType().Stored());
         AssertEquals(IndexOptions.NONE, binaryFld.FieldType().IndexOptions());
         string binaryTest = doc.GetBinaryValue("binary").Utf8ToString();
-        AssertTrue(binaryTest.Equals(binaryVal));
+        AssertThat(binaryTest, EqualTo(binaryVal));
         string stringTest = doc["string"];
-        AssertTrue(binaryTest.Equals(stringTest));
+        AssertThat(binaryTest, EqualTo(stringTest));
         doc.Add(binaryFld2);
-        AssertEquals(3, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(3));
         BytesRef[] binaryTests = doc.GetBinaryValues("binary");
-        AssertEquals(2, binaryTests.Length);
+        AssertThat(binaryTests, ArrayWithSize(2));
         binaryTest = binaryTests[0].Utf8ToString();
         string binaryTest2 = binaryTests[1].Utf8ToString();
-        AssertFalse(binaryTest.Equals(binaryTest2));
-        AssertTrue(binaryTest.Equals(binaryVal));
-        AssertTrue(binaryTest2.Equals(binaryVal2));
+        AssertThat(binaryTest, Not(EqualTo(binaryTest2)));
+        AssertThat(binaryTest, EqualTo(binaryVal));
+        AssertThat(binaryTest2, EqualTo(binaryVal2));
         doc.RemoveField("string");
-        AssertEquals(2, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(2));
         doc.RemoveFields("binary");
-        AssertEquals(0, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), Empty());
     }
 
     /// <summary>
@@ -73,35 +73,35 @@ public class TestDocument : LuceneTestCase
     public virtual void TestRemoveForNewDocument()
     {
         Lucene.Document.Document doc = MakeDocumentWithFields();
-        AssertEquals(10, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(10));
         doc.RemoveFields("keyword");
-        AssertEquals(8, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(8));
         // removing non-existing fields is
         doc.RemoveFields("doesnotexists");
-        // siltenlty ignored
+        // silently ignored
         // removing a field more than once
         doc.RemoveFields("keyword");
-        AssertEquals(8, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(8));
         doc.RemoveField("text");
-        AssertEquals(7, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(7));
         doc.RemoveField("text");
-        AssertEquals(6, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(6));
         doc.RemoveField("text");
-        AssertEquals(6, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(6));
         // removing non-existing fields is
         doc.RemoveField("doesnotexists");
-        // siltenlty ignored
-        AssertEquals(6, doc.GetFields().Count);
+        // silently ignored
+        AssertThat(doc.GetFields(), HasSize(6));
         doc.RemoveFields("unindexed");
-        AssertEquals(4, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(4));
         doc.RemoveFields("unstored");
-        AssertEquals(2, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(2));
         // removing non-existing fields is
         doc.RemoveFields("doesnotexists");
-        // siltenlty ignored
-        AssertEquals(2, doc.GetFields().Count);
+        // silently ignored
+        AssertThat(doc.GetFields(), HasSize(2));
         doc.RemoveFields("indexed_not_tokenized");
-        AssertEquals(0, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), Empty());
     }
 
     public virtual void TestConstructorExceptions()
@@ -136,9 +136,9 @@ public class TestDocument : LuceneTestCase
     public virtual void TestClearDocument()
     {
         Lucene.Document.Document doc = MakeDocumentWithFields();
-        AssertEquals(10, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(10));
         doc.Clear();
-        AssertEquals(0, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), Empty());
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public class TestDocument : LuceneTestCase
     public virtual void TestGetFieldsImmutable()
     {
         Lucene.Document.Document doc = MakeDocumentWithFields();
-        AssertEquals(10, doc.GetFields().Count);
+        AssertThat(doc.GetFields(), HasSize(10));
         IList<IndexableField> fields = doc.GetFields();
         ExpectThrows(typeof(NotSupportedException), (() =>
         {
@@ -184,7 +184,7 @@ public class TestDocument : LuceneTestCase
         Query query = new TermQuery(new Term("keyword", "test1"));
         // ensure that queries return expected results without DateFilter first
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
-        AssertEquals(1, hits.Length);
+        AssertThat(hits, ArrayWithSize(1));
         DoAssert(searcher.StoredFields().Document(hits[0].doc), true);
         writer.Dispose();
         reader.Dispose();
@@ -209,7 +209,7 @@ public class TestDocument : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         PhraseQuery query = new PhraseQuery("indexed_not_tokenized", "test1", "test2");
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
-        AssertEquals(1, hits.Length);
+        AssertThat(hits, ArrayWithSize(1));
         DoAssert(searcher.StoredFields().Document(hits[0].doc), true);
         writer.Dispose();
         reader.Dispose();
@@ -243,28 +243,28 @@ public class TestDocument : LuceneTestCase
         IndexableField[] textFieldValues = doc.GetFields("text");
         IndexableField[] unindexedFieldValues = doc.GetFields("unindexed");
         IndexableField[] unstoredFieldValues = doc.GetFields("unstored");
-        AssertTrue(keywordFieldValues.Length == 2);
-        AssertTrue(textFieldValues.Length == 2);
-        AssertTrue(unindexedFieldValues.Length == 2);
+        AssertThat(keywordFieldValues, ArrayWithSize(2));
+        AssertThat(textFieldValues, ArrayWithSize(2));
+        AssertThat(unindexedFieldValues, ArrayWithSize(2));
         // this test cannot work for documents retrieved from the index
         // since unstored fields will obviously not be returned
         if (!fromIndex)
         {
-            AssertTrue(unstoredFieldValues.Length == 2);
+            AssertThat(unstoredFieldValues, ArrayWithSize(2));
         }
 
-        AssertTrue(keywordFieldValues[0].StringValue().Equals("test1"));
-        AssertTrue(keywordFieldValues[1].StringValue().Equals("test2"));
-        AssertTrue(textFieldValues[0].StringValue().Equals("test1"));
-        AssertTrue(textFieldValues[1].StringValue().Equals("test2"));
-        AssertTrue(unindexedFieldValues[0].StringValue().Equals("test1"));
-        AssertTrue(unindexedFieldValues[1].StringValue().Equals("test2"));
+        AssertThat(keywordFieldValues[0].StringValue(), EqualTo("test1"));
+        AssertThat(keywordFieldValues[1].StringValue(), EqualTo("test2"));
+        AssertThat(textFieldValues[0].StringValue(), EqualTo("test1"));
+        AssertThat(textFieldValues[1].StringValue(), EqualTo("test2"));
+        AssertThat(unindexedFieldValues[0].StringValue(), EqualTo("test1"));
+        AssertThat(unindexedFieldValues[1].StringValue(), EqualTo("test2"));
         // this test cannot work for documents retrieved from the index
         // since unstored fields will obviously not be returned
         if (!fromIndex)
         {
-            AssertTrue(unstoredFieldValues[0].StringValue().Equals("test1"));
-            AssertTrue(unstoredFieldValues[1].StringValue().Equals("test2"));
+            AssertThat(unstoredFieldValues[0].StringValue(), EqualTo("test1"));
+            AssertThat(unstoredFieldValues[1].StringValue(), EqualTo("test2"));
         }
     }
 
@@ -286,27 +286,29 @@ public class TestDocument : LuceneTestCase
         Query query = new TermQuery(new Term("keyword", "test"));
         // ensure that queries return expected results without DateFilter first
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
-        AssertEquals(3, hits.Length);
-        int result = 0;
+        AssertThat(hits, ArrayWithSize(3));
+        HashSet<string> seen = new HashSet();
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < 3; i++)
         {
             Lucene.Document.Document doc2 = storedFields.Document(hits[i].doc);
             Lucene.Document.Field f = (Lucene.Document.Field)(doc2.GetField("id"));
-            if (f.StringValue().Equals("id1"))
-                result |= 1;
-            else if (f.StringValue().Equals("id2"))
-                result |= 2;
-            else if (f.StringValue().Equals("id3"))
-                result |= 4;
-            else
-                Fail("unexpected id field");
+            switch (f.StringValue())
+            {
+                case "id1":
+                case "id2":
+                case "id3":
+                    seen.Add(f.StringValue());
+                default:
+                    Fail("unexpected id field");
+                    break;
+            }
         }
 
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();
-        AssertEquals("did not see all IDs", 7, result);
+        AssertThat("did not see all IDs", seen, ContainsInAnyOrder("id1", "id2", "id3"));
     }
 
     // LUCENE-3616
@@ -324,18 +326,18 @@ public class TestDocument : LuceneTestCase
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StoredField("int", 5));
-        AssertEquals("5", doc["int"]);
-        AssertNull(doc["somethingElse"]);
+        AssertThat(doc["int"], EqualTo("5"));
+        AssertThat(doc["somethingElse"], NullValue());
         doc.Add(new StoredField("int", 4));
-        AssertArrayEquals(new string[] { "5", "4" }, doc.GetValues("int"));
+        AssertThat(doc.GetValues("int"), ArrayContaining("5", "4"));
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader ir = iw.GetReader();
         Lucene.Document.Document sdoc = ir.StoredFields().Document(0);
-        AssertEquals("5", sdoc["int"]);
-        AssertNull(sdoc["somethingElse"]);
-        AssertArrayEquals(new string[] { "5", "4" }, sdoc.GetValues("int"));
+        AssertThat(sdoc["int"], EqualTo("5"));
+        AssertThat(sdoc["somethingElse"], NullValue());
+        AssertThat(doc.GetValues("int"), ArrayContaining("5", "4"));
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();

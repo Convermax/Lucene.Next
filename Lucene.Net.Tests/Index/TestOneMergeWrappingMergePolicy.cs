@@ -62,7 +62,6 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestSegmentsAreWrapped()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -113,7 +112,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
             for (int ii = 0; ii < Random().NextInt(10); ++ii)
             {
                 Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
-                IList<SegmentCommitInfo> segments = new LinkedList<SegmentCommitInfo>();
+                IList<SegmentCommitInfo> segments = new List();
                 segments.Add(new SegmentCommitInfo(si, 0, 0, 0, 0, 0, StringHelper.RandomId()));
                 ms.Add(new MergePolicy.OneMerge(segments));
             }

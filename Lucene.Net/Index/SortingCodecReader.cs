@@ -301,6 +301,8 @@ public sealed class SortingCodecReader : FilterCodecReader
         internal SortingFloatVectorValues(FloatVectorValues @delegate, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.@delegate = @delegate;
+            if (!(@delegate != null))
+                Debug.Fail("@delegate!=null");
             // SortingValuesIterator consumes the iterator and records the docs and ord mapping
             iteratorSupplier = IteratorSupplier(@delegate, sortMap);
         }
@@ -445,6 +447,11 @@ public sealed class SortingCodecReader : FilterCodecReader
     public override FieldsProducer GetPostingsReader()
     {
         FieldsProducer postingsReader = @in.GetPostingsReader();
+        if (postingsReader == null)
+        {
+            return null;
+        }
+
         return new AnonymousFieldsProducer(this, postingsReader);
     }
 
@@ -488,6 +495,11 @@ public sealed class SortingCodecReader : FilterCodecReader
     public override StoredFieldsReader GetFieldsReader()
     {
         StoredFieldsReader @delegate = @in.GetFieldsReader();
+        if (@delegate == null)
+        {
+            return null;
+        }
+
         return NewStoredFieldsReader(@delegate);
     }
 
@@ -548,6 +560,11 @@ public sealed class SortingCodecReader : FilterCodecReader
     public override PointsReader GetPointsReader()
     {
         PointsReader @delegate = @in.GetPointsReader();
+        if (@delegate == null)
+        {
+            return null;
+        }
+
         return new AnonymousPointsReader(this, @delegate);
     }
 
@@ -560,13 +577,13 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override PointValues GetValues(string field)
         {
-            var values = @delegate.GetValues(field);
+            PointValues values = @delegate.GetValues(field);
             if (values == null)
             {
                 return null;
             }
 
-            return new SortingPointValues(@delegate.GetValues(field), this.pclass.docMap);
+            return new SortingPointValues(values, this.pclass.docMap);
         }
 
         public override void Dispose()
@@ -586,6 +603,11 @@ public sealed class SortingCodecReader : FilterCodecReader
     public override KnnVectorsReader GetVectorReader()
     {
         KnnVectorsReader @delegate = @in.GetVectorReader();
+        if (@delegate == null)
+        {
+            return null;
+        }
+
         return new AnonymousKnnVectorsReader(this, @delegate);
     }
 
@@ -606,14 +628,19 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortingByteVectorValues(@delegate.GetByteVectorValues(field), this.pclass.docMap);
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
+        }
+
+        public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+        {
+            return @delegate.GetOffHeapByteSize(fieldInfo);
         }
 
         public override void Dispose()
@@ -633,6 +660,11 @@ public sealed class SortingCodecReader : FilterCodecReader
     public override NormsProducer GetNormsReader()
     {
         NormsProducer @delegate = @in.GetNormsReader();
+        if (@delegate == null)
+        {
+            return null;
+        }
+
         return new AnonymousNormsProducer(@delegate);
     }
 
@@ -663,6 +695,11 @@ public sealed class SortingCodecReader : FilterCodecReader
     public override DocValuesProducer GetDocValuesReader()
     {
         DocValuesProducer @delegate = @in.GetDocValuesReader();
+        if (@delegate == null)
+        {
+            return null;
+        }
+
         return new AnonymousDocValuesProducer(@delegate);
     }
 
@@ -753,6 +790,11 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private TermVectorsReader NewTermVectorsReader(TermVectorsReader @delegate)
     {
+        if (@delegate == null)
+        {
+            return null;
+        }
+
         return new AnonymousTermVectorsReader(this, @delegate);
     }
 
@@ -850,7 +892,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         if (!(Thread.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
         // this is mainly there to make sure we change anything in the way we merge we realize it early
-        int timesCached = cacheStats.Compute(field + "N:" + norms, ((s, i) => i == null ? 1 : i + 1));
+        int timesCached = cacheStats.Compute(field + "N:" + norms, ((_, i) => i == null ? 1 : i + 1));
         if (timesCached > 1)
         {
             if (!(norms == false))

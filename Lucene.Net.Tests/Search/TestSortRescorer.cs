@@ -162,13 +162,8 @@ public class TestSortRescorer : LuceneTestCase
 
         int reverseInt = reverse ? -1 : 1;
         DummyArrays.Sort(expected, new AnonymousIComparer());
-        bool fail = false;
-        for (int i = 0; i < numHits; i++)
-        {
-            fail |= expected[i].IntValue() != hits2.scoreDocs[i].doc;
-        }
-
-        AssertFalse(fail);
+        int[] rescored = Stream.Of(hits2.scoreDocs).Map(((d) => d.doc)).ToArray<Integer[]>();
+        AssertArrayEquals(expected, rescored);
         r.Dispose();
         dir.Dispose();
     }

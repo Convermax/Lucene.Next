@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
+using static Lucene.Search.Similarities.Similarity;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -48,9 +49,9 @@ public class AssertingSpanWeight : SpanWeight
         return new AssertingSpans(spans);
     }
 
-    public override LeafSimScorer GetSimScorer(LeafReaderContext context)
+    public override Lucene.Search.Similarities.Similarity.SimScorer GetSimScorer()
     {
-        return @in.GetSimScorer(context);
+        return @in.GetSimScorer();
     }
 
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)

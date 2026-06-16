@@ -28,12 +28,12 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestTransactions : LuceneTestCase
 {
-    private static volatile bool doFail;
+    private volatile bool doFail;
     private class RandomFailure : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {
-            if (TestTransactions.doFail && Random().NextInt(10) <= 3)
+            if (this.doFail && Random().NextInt(10) <= 3)
             {
                 if (VERBOSE)
                 {
@@ -49,8 +49,8 @@ public class TestTransactions : LuceneTestCase
     private abstract class TimedThread : ThreadWrapper
     {
         internal volatile bool failed;
-        private static int MAX_ITERATIONS = AtLeast(100);
-        private TimedThread[] allThreads;
+        private static readonly int MAX_ITERATIONS = AtLeast(100);
+        private readonly TimedThread[] allThreads;
         public abstract void DoWork();
         internal TimedThread(TimedThread[] threads)
         {
@@ -81,9 +81,12 @@ public class TestTransactions : LuceneTestCase
 
         private bool AnyErrors()
         {
-            for (int i = 0; i < allThreads.Length; i++)
-                if (allThreads[i] != null && allThreads[i].failed)
+            foreach (TimedThread thread in allThreads)
+            {
+                if (thread != null && thread.failed)
                     return true;
+            }
+
             return false;
         }
     }
@@ -111,7 +114,7 @@ public class TestTransactions : LuceneTestCase
             ((ConcurrentMergeScheduler)(writer2.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
             Update(writer1);
             Update(writer2);
-            TestTransactions.doFail = true;
+            this.pclass.doFail = true;
             try
             {
                 lock (@lock)
@@ -120,14 +123,14 @@ public class TestTransactions : LuceneTestCase
                     {
                         writer1.PrepareCommit();
                     }
-                    catch (Exception t)
+                    catch (Exception _)
                     {
                         // release resources
                         try
                         {
                             writer1.Rollback();
                         }
-                        catch (Exception ignore)
+                        catch (Exception _)
                         {
                         }
 
@@ -135,7 +138,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer2.Rollback();
                         }
-                        catch (Exception ignore)
+                        catch (Exception _)
                         {
                         }
 
@@ -146,14 +149,14 @@ public class TestTransactions : LuceneTestCase
                     {
                         writer2.PrepareCommit();
                     }
-                    catch (Exception t)
+                    catch (Exception _)
                     {
                         // release resources
                         try
                         {
                             writer1.Rollback();
                         }
-                        catch (Exception ignore)
+                        catch (Exception _)
                         {
                         }
 
@@ -161,7 +164,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer2.Rollback();
                         }
-                        catch (Exception ignore)
+                        catch (Exception _)
                         {
                         }
 
@@ -174,7 +177,7 @@ public class TestTransactions : LuceneTestCase
             }
             finally
             {
-                TestTransactions.doFail = false;
+                this.pclass.doFail = false;
             }
 
             writer1.Dispose();
@@ -264,6 +267,8 @@ public class TestTransactions : LuceneTestCase
         writer.Dispose();
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestTransactions()
     {
         // we cant use non-ramdir on windows, because this test needs to double-write.

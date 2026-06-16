@@ -299,7 +299,7 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, Collection<float> values)
     {
-        float[] boxed = values.ToArray(new float[0]);
+        float[] boxed = values.ToArray<Float[]>();
         float[] unboxed = new float[boxed.Length];
         for (int i = 0; i < boxed.Length; i++)
         {

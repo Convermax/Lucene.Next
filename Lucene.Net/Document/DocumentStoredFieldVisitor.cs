@@ -39,7 +39,7 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
     /// </summary>
     public DocumentStoredFieldVisitor(params string[] fields)
     {
-        fieldsToAdd = new HashSet(Arrays.AsList(fields));
+        fieldsToAdd = new HashSet(DummyArrays.AsList(fields));
     }
 
     /// <summary>

@@ -33,22 +33,22 @@ internal sealed class BulkOperationPackedSingleBlock : BulkOperation
         this.mask = (1L << bitsPerValue) - 1;
     }
 
-    public override int LongBlockCount()
+    public override override int LongBlockCount()
     {
         return BLOCK_COUNT;
     }
 
-    public override int ByteBlockCount()
+    public override override int ByteBlockCount()
     {
         return BLOCK_COUNT * 8;
     }
 
-    public override int LongValueCount()
+    public override override int LongValueCount()
     {
         return valueCount;
     }
 
-    public override int ByteValueCount()
+    public override override int ByteValueCount()
     {
         return valueCount;
     }

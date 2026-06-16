@@ -142,8 +142,8 @@ public class FingerprintFilter : TokenFilter
         {
             char[] v1 = (char[])(o1);
             char[] v2 = (char[])(o2);
-            int len1 = v1.length;
-            int len2 = v2.length;
+            int len1 = v1.Length;
+            int len2 = v2.Length;
             int lim = Math.Min(len1, len2);
             int k = 0;
             while (k < lim)

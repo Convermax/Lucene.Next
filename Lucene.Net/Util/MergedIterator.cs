@@ -23,7 +23,7 @@ namespace Lucene.Util;
 public sealed class MergedIterator<T> : IEnumerator<T>
 {
     private T current;
-    private readonly TermMergeQueue<T> queue;
+    private readonly PriorityQueue<SubIterator<T>> queue;
     private readonly SubIterator<T>[] top;
     private readonly bool removeDuplicates;
     private int numTop;
@@ -34,7 +34,7 @@ public sealed class MergedIterator<T> : IEnumerator<T>
     public MergedIterator(bool removeDuplicates, params IEnumerator<T>[] iterators)
     {
         this.removeDuplicates = removeDuplicates;
-        queue = new TermMergeQueue(iterators.Length);
+        queue = PriorityQueue.UsingComparator(iterators.Length, Comparator.Comparing(((it) => it.current)).ThenComparingInt(((it) => it.index)));
         top = new SubIterator[iterators.Length];
         int index = 0;
         foreach (IEnumerator<T> iterator in iterators)
@@ -137,26 +137,6 @@ public sealed class MergedIterator<T> : IEnumerator<T>
         internal IEnumerator<I> iterator;
         internal I current;
         internal int index;
-    }
-
-    private class TermMergeQueue<C> : PriorityQueue<SubIterator<C>>
-    {
-        internal TermMergeQueue(int size) : base(size)
-        {
-        }
-
-        protected override bool LessThan(SubIterator<C> a, SubIterator<C> b)
-        {
-            int cmp = a.current.CompareTo(b.current);
-            if (cmp != 0)
-            {
-                return cmp < 0;
-            }
-            else
-            {
-                return a.index < b.index;
-            }
-        }
     }
 
     T System.Collections.Generic.IEnumerator<T>.Current

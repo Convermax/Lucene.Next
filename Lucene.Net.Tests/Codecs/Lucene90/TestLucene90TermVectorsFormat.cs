@@ -56,10 +56,11 @@ public class TestLucene90TermVectorsFormat : BaseTermVectorsFormatTestCase
             this.counter = counter;
         }
 
-        public override void Prefetch(long offset, long length)
+        public override bool Prefetch(long offset, long length)
         {
             @in.Prefetch(offset, length);
             counter.IncrementAndGet();
+            return true;
         }
 
         public override IndexInput Clone()

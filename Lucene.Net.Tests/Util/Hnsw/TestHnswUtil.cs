@@ -467,6 +467,16 @@ public class TestHnswUtil : LuceneTestCase
             return buf.ToString();
         }
 
+        public override int NeighborCount()
+        {
+            return nodes[currentLevel][currentNode].Length;
+        }
+
+        public override int MaxConn()
+        {
+            return UNKNOWN_MAX_CONN;
+        }
+
         public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             int count = 0;

@@ -37,7 +37,7 @@ public class RawTFSimilarity : Similarity
     {
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(boost);
     }

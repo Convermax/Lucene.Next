@@ -1,5 +1,6 @@
 using Lucene.Index;
 using static Lucene.Search.BooleanClause;
+using Lucene.Search.Similarities;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -68,7 +69,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             // circuit in case a single query holds more than numClauses
             //
             // NOTE: this is not just an early check for optimization -- it's
-            // neccessary to prevent run-away 'rewriting' of bad queries from
+            // necessary to prevent run-away 'rewriting' of bad queries from
             // creating BQ objects that might eat up all the Heap.
             if (clauses.Count >= IndexSearcher.maxClauseCount)
             {
@@ -76,6 +77,24 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             }
 
             clauses.Add(clause);
+            return this;
+        }
+
+        /// <summary>
+        /// Add a collection of BooleanClauses to this {@link Builder}. Note that the order in which
+        /// clauses are added does not have any impact on matching documents or query performance.
+        /// </summary>
+        /// <exception cref = "IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
+        ///     number</exception>
+        public virtual Lucene.Search.BooleanQuery.Builder Add(Collection<BooleanClause> collection)
+        {
+            // see #addClause(BooleanClause)
+            if ((clauses.Count + collection.Count) > IndexSearcher.maxClauseCount)
+            {
+                throw new IndexSearcher.TooManyClauses();
+            }
+
+            clauses.AddAll(collection);
             return this;
         }
 
@@ -95,19 +114,20 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         /// </summary>
         public virtual BooleanQuery Build()
         {
-            return new BooleanQuery(minimumNumberShouldMatch, clauses.ToArray(new BooleanClause[0]));
+            return new BooleanQuery(minimumNumberShouldMatch, List.CopyOf(clauses));
         }
     }
 
     private readonly int minimumNumberShouldMatch;
     // used for toString() and getClauses()
     private readonly IList<BooleanClause> clauses;
-    // used for equals/hashcode
+    // WARNING: Do not let clauseSets escape from this class as it breaks immutability:
+    // used for equals/hashCode
     private readonly Dictionary<Lucene.Search.BooleanClause.Occur, Collection<Query>> clauseSets;
-    private BooleanQuery(int minimumNumberShouldMatch, BooleanClause[] clauses)
+    private BooleanQuery(int minimumNumberShouldMatch, IList<BooleanClause> clauses)
     {
         this.minimumNumberShouldMatch = minimumNumberShouldMatch;
-        this.clauses = Collections.UnmodifiableList(Arrays.AsList(clauses));
+        this.clauses = clauses;
         clauseSets = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
         // duplicates matter for SHOULD and MUST
         clauseSets.Put(Occur.SHOULD, new Multiset());
@@ -140,9 +160,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// <summary>
     /// Return the collection of queries for the given {@link Occur}.
     /// </summary>
-    internal virtual Collection<Query> GetClauses(Lucene.Search.BooleanClause.Occur occur)
+    public virtual Collection<Query> GetClauses(Lucene.Search.BooleanClause.Occur occur)
     {
-        return clauseSets[occur];
+        // turn this immutable here, because we need to preserve the correct collection types for
+        // equals/hashCode!
+        return Collections.UnmodifiableCollection(clauseSets[occur]);
     }
 
     /// <summary>
@@ -192,7 +214,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// Returns an iterator on the clauses in this query. It implements the {@link Iterable} interface
     /// to make it possible to do:
     /// 
-    /// <pre class="prettyprint">for (BooleanClause clause : booleanQuery) {}</pre>
+    /// <pre><code class="language-java">for (BooleanClause clause : booleanQuery) {}</code></pre>
     /// </summary>
     public virtual IEnumerator<BooleanClause> GetEnumerator()
     {
@@ -213,19 +235,19 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             // method could run in exponential time with the depth of the query as
             // every new level would rewrite 2x more than its parent level.
             Query rewritten = query;
-            if (rewritten is BoostQuery)
+            if (rewritten is BoostQuery bq)
             {
-                rewritten = ((BoostQuery)(rewritten)).GetQuery();
+                rewritten = bq.GetQuery();
             }
 
-            if (rewritten is ConstantScoreQuery)
+            if (rewritten is ConstantScoreQuery csq)
             {
-                rewritten = ((ConstantScoreQuery)(rewritten)).GetQuery();
+                rewritten = csq.GetQuery();
             }
 
-            if (rewritten is BooleanQuery)
+            if (rewritten is BooleanQuery bq2)
             {
-                rewritten = ((BooleanQuery)(rewritten)).RewriteNoScoring();
+                rewritten = bq2.RewriteNoScoring();
             }
 
             BooleanClause.Occur occur = clause.Occur();
@@ -271,6 +293,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             return new MatchNoDocsQuery("empty BooleanQuery");
         }
 
+        // Queries with no positive clauses have no matches
+        if (clauses.Count == clauseSets[Occur.MUST_NOT].Count)
+        {
+            return new MatchNoDocsQuery("pure negative BooleanQuery");
+        }
+
         // optimize 1-clause queries
         if (clauses.Count == 1)
         {
@@ -291,8 +319,6 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                         // no scoring clauses, so return a score of 0
                         return new BoostQuery(new ConstantScoreQuery(query), 0);
                     case MUST_NOT:
-                        // no positive clauses
-                        return new MatchNoDocsQuery("pure negative BooleanQuery");
                     default:
                         throw new InvalidOperationException();
                         break;
@@ -314,9 +340,9 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                 {
                     // Clauses that are not involved in scoring can get some extra simplifications
                     rewritten = new ConstantScoreQuery(query).Rewrite(indexSearcher);
-                    if (rewritten is ConstantScoreQuery)
+                    if (rewritten is ConstantScoreQuery csq)
                     {
-                        rewritten = ((ConstantScoreQuery)(rewritten)).GetQuery();
+                        rewritten = csq.GetQuery();
                     }
                 }
                 else
@@ -396,7 +422,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                 return new MatchNoDocsQuery("FILTER or MUST clause also in MUST_NOT");
             }
 
-            if (mustNotClauses.Contains(new MatchAllDocsQuery()))
+            if (mustNotClauses.Contains(MatchAllDocsQuery.INSTANCE))
             {
                 return new MatchNoDocsQuery("MUST_NOT clause is MatchAllDocsQuery");
             }
@@ -409,7 +435,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             bool modified = false;
             if (filters.Count > 1 || clauseSets[Occur.MUST].IsEmpty() == false)
             {
-                modified = filters.Remove(new MatchAllDocsQuery());
+                modified = filters.Remove(MatchAllDocsQuery.INSTANCE);
             }
 
             modified |= filters.RemoveAll(clauseSets[Occur.MUST]);
@@ -466,91 +492,26 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             }
         }
 
-        // Deduplicate SHOULD clauses by summing up their boosts
+        // Deduplicate SHOULD clauses. Tracks total boost per query and which clauses have
+        // explicit boosts. Uses Similarity.computeQueryTermWeight for unweighted duplicates
+        // (e.g. "a a a"), falls back to linear boost sum when explicit boosts are present
+        // (e.g. "a^2 a^3").
         if (clauseSets[Occur.SHOULD].Count > 0 && minimumNumberShouldMatch <= 1)
         {
-            Dictionary<Query, double> shouldClauses = new Dictionary();
-            foreach (Query query in clauseSets[Occur.SHOULD])
+            Query rewritten = DeduplicateClauses(indexSearcher, Occur.SHOULD);
+            if (rewritten != null)
             {
-                double boost = 1;
-                while (query is BoostQuery)
-                {
-                    BoostQuery bq = (BoostQuery)(query);
-                    boost *= bq.GetBoost();
-                    query = bq.GetQuery();
-                }
-
-                shouldClauses.Put(query, shouldClauses.GetOrDefault(query, 0D) + boost);
-            }
-
-            if (shouldClauses.Count != clauseSets[Occur.SHOULD].Count)
-            {
-                BooleanQuery.Builder builder = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
-                foreach (KeyValuePair<Query, double> entry in shouldClauses.EntrySet())
-                {
-                    Query query = entry.GetKey();
-                    float boost = entry.GetValue().FloatValue();
-                    if (boost != 1F)
-                    {
-                        query = new BoostQuery(query, boost);
-                    }
-
-                    builder.Add(query, Occur.SHOULD);
-                }
-
-                foreach (BooleanClause clause in clauses)
-                {
-                    if (clause.Occur() != Occur.SHOULD)
-                    {
-                        builder.Add(clause);
-                    }
-                }
-
-                return builder.Build();
+                return rewritten;
             }
         }
 
-        // Deduplicate MUST clauses by summing up their boosts
+        // Deduplicate MUST clauses — same approach as SHOULD above.
         if (clauseSets[Occur.MUST].Count > 0)
         {
-            Dictionary<Query, double> mustClauses = new Dictionary();
-            foreach (Query query in clauseSets[Occur.MUST])
+            Query rewritten = DeduplicateClauses(indexSearcher, Occur.MUST);
+            if (rewritten != null)
             {
-                double boost = 1;
-                while (query is BoostQuery)
-                {
-                    BoostQuery bq = (BoostQuery)(query);
-                    boost *= bq.GetBoost();
-                    query = bq.GetQuery();
-                }
-
-                mustClauses.Put(query, mustClauses.GetOrDefault(query, 0D) + boost);
-            }
-
-            if (mustClauses.Count != clauseSets[Occur.MUST].Count)
-            {
-                BooleanQuery.Builder builder = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
-                foreach (KeyValuePair<Query, double> entry in mustClauses.EntrySet())
-                {
-                    Query query = entry.GetKey();
-                    float boost = entry.GetValue().FloatValue();
-                    if (boost != 1F)
-                    {
-                        query = new BoostQuery(query, boost);
-                    }
-
-                    builder.Add(query, Occur.MUST);
-                }
-
-                foreach (BooleanClause clause in clauses)
-                {
-                    if (clause.Occur() != Occur.MUST)
-                    {
-                        builder.Add(clause);
-                    }
-                }
-
-                return builder.Build();
+                return rewritten;
             }
         }
 
@@ -563,9 +524,8 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             {
                 Query must = musts.GetEnumerator().Next();
                 float boost = 1F;
-                if (must is BoostQuery)
+                if (must is BoostQuery boostQuery)
                 {
-                    BoostQuery boostQuery = (BoostQuery)(must);
                     must = boostQuery.GetQuery();
                     boost = boostQuery.GetBoost();
                 }
@@ -619,9 +579,8 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             bool actuallyRewritten = false;
             foreach (BooleanClause clause in clauses)
             {
-                if (clause.Occur() == Occur.SHOULD && clause.Query() is BooleanQuery)
+                if (clause.Occur() == Occur.SHOULD && clause.Query()is BooleanQuery innerQuery)
                 {
-                    BooleanQuery innerQuery = (BooleanQuery)(clause.Query());
                     if (innerQuery.IsPureDisjunction())
                     {
                         actuallyRewritten = true;
@@ -647,34 +606,105 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             }
         }
 
+        // Inline required / prohibited clauses. This helps run filtered conjunctive queries more
+        // efficiently by providing all clauses to the block-max AND scorer.
+        {
+            BooleanQuery.Builder builder = new BooleanQuery.Builder();
+            builder.SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
+            bool actuallyRewritten = false;
+            foreach (BooleanClause outerClause in clauses)
+            {
+                if (outerClause.IsRequired() && outerClause.Query()is BooleanQuery innerQuery)
+                {
+                    // Inlining prohibited clauses is not legal if the query is a pure negation, since pure
+                    // negations have no matches. It works because the inner BooleanQuery would have first
+                    // rewritten to a MatchNoDocsQuery if it only had prohibited clauses.
+                    if (!(innerQuery.GetClauses(Occur.MUST_NOT).Count != innerQuery.Clauses().Count))
+                        Debug.Fail("innerQuery.GetClauses(Occur.MUST_NOT).Count!=innerQuery.Clauses().Count");
+                    if (innerQuery.GetMinimumNumberShouldMatch() == 0 && innerQuery.GetClauses(Occur.SHOULD).IsEmpty())
+                    {
+                        actuallyRewritten = true;
+                        foreach (BooleanClause innerClause in innerQuery)
+                        {
+                            Lucene.Search.BooleanClause.Occur innerOccur = innerClause.Occur();
+                            if (innerOccur == Occur.FILTER || innerOccur == Occur.MUST_NOT || outerClause.Occur() == Occur.MUST)
+                            {
+                                builder.Add(innerClause);
+                            }
+                            else
+                            {
+                                if (!(outerClause.Occur() == Occur.FILTER && innerOccur == Occur.MUST))
+                                    Debug.Fail("outerClause.Occur()==Occur.FILTER&&innerOccur==Occur.MUST");
+                                // In this case we need to change the occur of the inner query from MUST to FILTER.
+                                builder.Add(innerClause.Query(), Occur.FILTER);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        builder.Add(outerClause);
+                    }
+                }
+                else
+                {
+                    builder.Add(outerClause);
+                }
+            }
+
+            if (actuallyRewritten)
+            {
+                return builder.Build();
+            }
+        }
+
         // SHOULD clause count less than or equal to minimumNumberShouldMatch
         // Important(this can only be processed after nested clauses have been flattened)
         {
             Collection<Query> shoulds = clauseSets[Occur.SHOULD];
-            if (shoulds.Count > 0)
+            if (shoulds.Count < minimumNumberShouldMatch)
             {
-                if (shoulds.Count < minimumNumberShouldMatch)
-                {
-                    return new MatchNoDocsQuery("SHOULD clause count less than minimumNumberShouldMatch");
-                }
+                return new MatchNoDocsQuery("SHOULD clause count less than minimumNumberShouldMatch");
+            }
 
-                if (shoulds.Count == minimumNumberShouldMatch)
+            if (shoulds.Count > 0 && shoulds.Count == minimumNumberShouldMatch)
+            {
+                BooleanQuery.Builder builder = new BooleanQuery.Builder();
+                foreach (BooleanClause clause in clauses)
                 {
-                    BooleanQuery.Builder builder = new BooleanQuery.Builder();
-                    foreach (BooleanClause clause in clauses)
+                    if (clause.Occur() == Occur.SHOULD)
                     {
-                        if (clause.Occur() == Occur.SHOULD)
-                        {
-                            builder.Add(clause.Query(), Occur.MUST);
-                        }
-                        else
-                        {
-                            builder.Add(clause);
-                        }
+                        builder.Add(clause.Query(), Occur.MUST);
                     }
-
-                    return builder.Build();
+                    else
+                    {
+                        builder.Add(clause);
+                    }
                 }
+
+                return builder.Build();
+            }
+        }
+
+        // Inline SHOULD clauses from the only MUST clause
+        {
+            if (clauseSets[Occur.SHOULD].IsEmpty() && clauseSets[Occur.MUST].Count == 1 && clauseSets[Occur.MUST].GetEnumerator().Next()is BooleanQuery inner && inner.clauses.Count == inner.clauseSets[Occur.SHOULD].Count)
+            {
+                BooleanQuery.Builder rewritten = new BooleanQuery.Builder();
+                foreach (BooleanClause clause in clauses)
+                {
+                    if (clause.Occur() != Occur.MUST)
+                    {
+                        rewritten.Add(clause);
+                    }
+                }
+
+                foreach (BooleanClause innerClause in inner.Clauses())
+                {
+                    rewritten.Add(innerClause);
+                }
+
+                rewritten.SetMinimumNumberShouldMatch(Math.Max(1, inner.GetMinimumNumberShouldMatch()));
+                return rewritten.Build();
             }
         }
 
@@ -792,6 +822,70 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         }
 
         return hashCode;
+    }
+
+    /// <summary>
+    /// Deduplicates clauses of the given {@code occur} type by merging repeated queries into a single
+    /// clause with a combined boost. Unweighted duplicates use {@link
+    /// Similarity#computeQueryTermWeight}; explicit boosts are summed linearly.
+    /// </summary>
+    /// <returns>a rewritten {@link BooleanQuery} if duplicates were found, or {@code null} if no
+    ///     deduplication was needed.</returns>
+    private Query DeduplicateClauses(IndexSearcher indexSearcher, Lucene.Search.BooleanClause.Occur occur)
+    {
+        Dictionary<Query, double> boosts = new Dictionary();
+        HashSet<Query> boostedClauses = new HashSet();
+        foreach (Query query in clauseSets[occur])
+        {
+            double boost = 1;
+            bool hasBoosted = false;
+            while (query is BoostQuery)
+            {
+                BoostQuery bq = (BoostQuery)(query);
+                boost *= bq.GetBoost();
+                query = bq.GetQuery();
+                hasBoosted = true;
+            }
+
+            boosts.Merge(query, boost, @double.Sum());
+            if (hasBoosted)
+            {
+                boostedClauses.Add(query);
+            }
+        }
+
+        if (boosts.Count == clauseSets[occur].Count)
+        {
+            return null;
+        }
+
+        Similarity similarity = indexSearcher.GetSimilarity();
+        BooleanQuery.Builder builder = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
+        foreach (KeyValuePair<Query, double> entry in boosts.EntrySet())
+        {
+            Query query = entry.GetKey();
+            double boostSum = entry.GetValue();
+            // Only apply similarity-based query term weighting when all occurrences have the
+            // default boost of 1.0 (the common case from query parsers). When explicit boosts
+            // are present (e.g. programmatic BoostQuery), preserve the original linear sum.
+            float boost = boostedClauses.Contains(query) ? (float)(boostSum) : similarity.ComputeQueryTermWeight(Math.ToIntExact(Math.Round(boostSum)));
+            if (boost != 1F)
+            {
+                query = new BoostQuery(query, boost);
+            }
+
+            builder.Add(query, occur);
+        }
+
+        foreach (BooleanClause clause in clauses)
+        {
+            if (clause.Occur() != occur)
+            {
+                builder.Add(clause);
+            }
+        }
+
+        return builder.Build();
     }
 
     // cached hash code is ok since boolean queries are immutable

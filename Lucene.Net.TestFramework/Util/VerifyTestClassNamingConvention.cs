@@ -38,7 +38,12 @@ public class VerifyTestClassNamingConvention : AbstractBeforeAfterRule
             return;
         }
 
-        string suiteName = RandomizedContext.Current().GetTargetClass().GetName();
+        Check(RandomizedContext.Current().GetTargetClass());
+    }
+
+    public virtual void Check(Type clazz)
+    {
+        string suiteName = clazz.GetName();
         Matcher matcher = namingConvention.Matcher(suiteName);
         if (suiteName.StartsWith(packagePrefix) && !matcher.Matches())
         {

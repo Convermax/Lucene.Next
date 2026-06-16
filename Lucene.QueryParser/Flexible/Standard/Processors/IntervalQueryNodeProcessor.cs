@@ -40,9 +40,8 @@ public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PreProcessNode(QueryNode node)
     {
-        if (node is IntervalQueryNode)
+        if (node is IntervalQueryNode intervalQueryNode)
         {
-            var intervalQueryNode = (IntervalQueryNode)(node);
             if (this.analyzer == null)
             {
                 throw new QueryNodeException(new MessageImpl(QueryParserMessages.ANALYZER_REQUIRED, intervalQueryNode.ToString()));

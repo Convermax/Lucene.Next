@@ -1,6 +1,5 @@
 using Lucene.Codecs;
 using Lucene.Search;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -275,7 +274,7 @@ public abstract class CodecReader : LeafReader
         return GetVectorReader().GetByteVectorValues(field);
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -288,7 +287,7 @@ public abstract class CodecReader : LeafReader
         GetVectorReader().Search(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);

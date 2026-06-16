@@ -50,15 +50,15 @@ public class TestMultiCollectorManager : LuceneTestCase
             object[] results = (object[])(CollectAll(ctx, expected, mcm));
             AssertEquals(1, results.Length);
             IList<int> intResults = (IList<int>)(results[0]);
-            AssertArrayEquals(expectedEven.ToArray(new int[0]), intResults.ToArray(new int[0]));
+            AssertArrayEquals(expectedEven.ToArray<Integer[]>(), intResults.ToArray<Integer[]>());
             // Test wrapping both collector managers:
             mcm = new MultiCollectorManager(cm1, cm2);
             results = (object[])(CollectAll(ctx, expected, mcm));
             AssertEquals(2, results.Length);
             intResults = (IList<int>)(results[0]);
-            AssertArrayEquals(expectedEven.ToArray(new int[0]), intResults.ToArray(new int[0]));
+            AssertArrayEquals(expectedEven.ToArray<Integer[]>(), intResults.ToArray<Integer[]>());
             intResults = (IList<int>)(results[1]);
-            AssertArrayEquals(expectedOdd.ToArray(new int[0]), intResults.ToArray(new int[0]));
+            AssertArrayEquals(expectedOdd.ToArray<Integer[]>(), intResults.ToArray<Integer[]>());
         }
 
         reader.Dispose();
@@ -77,17 +77,17 @@ public class TestMultiCollectorManager : LuceneTestCase
         Lucene.Index.DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
         // no collector needs scores => no caching
-        CollectorManager<object, object> cm1 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(Score));
-        CollectorManager<object, object> cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(Score));
-        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new Score());
+        CollectorManager<object, object> cm1 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        CollectorManager<object, object> cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // only one collector needs scores => no caching
-        cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(Score));
-        cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(Score));
-        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new Score());
+        cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(SimpleScorable));
+        cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // several collectors need scores => caching
         cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
         cm2 = CollectorManager(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
-        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new Score());
+        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
     }
@@ -101,12 +101,12 @@ public class TestMultiCollectorManager : LuceneTestCase
         // MinCompetitiveScoreAwareScorable passed in as their scorer:
         CollectorManager<object, object> cm1 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         CollectorManager<object, object> cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
-        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new Score());
+        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // both wrapped collector managers need scores, but one is exhaustive, so they should
         // see a ScoreCachingWrappingScorer pass in as their scorer:
         cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
         cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(ScoreCachingWrappingScorer));
-        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new Score());
+        new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         reader.Dispose();
         dir.Dispose();
     }
@@ -126,7 +126,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         object[] results = (object[])(CollectAll(ctx, expected, mcm));
         AssertEquals(2, results.Length);
         IList<int> intResults = (IList<int>)(results[0]);
-        AssertArrayEquals(expected.ToArray(new int[0]), intResults.ToArray(new int[0]));
+        AssertArrayEquals(expected.ToArray<Integer[]>(), intResults.ToArray<Integer[]>());
         AssertNull(results[1]);
         // If we wrap multiple collector managers that throw CollectionTerminatedException, the
         // exception should be thrown by the MultiCollectorManager's collector:
@@ -153,9 +153,10 @@ public class TestMultiCollectorManager : LuceneTestCase
         C collector = collectorManager.NewCollector();
         collectors.Add(collector);
         LeafCollector leafCollector = collector.GetLeafCollector(ctx);
+        Random random = NonAssertingRandom(Random());
         foreach (int v in values)
         {
-            if (Random().NextInt(10) == 1)
+            if (random.NextInt(10) == 1)
             {
                 collector = collectorManager.NewCollector();
                 collectors.Add(collector);
@@ -190,7 +191,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         private readonly Predicate<int> predicate;
         internal SimpleCollectorManager()
         {
-            this.predicate = ((val) => true);
+            this.predicate = ((_) => true);
         }
 
         internal SimpleCollectorManager(Predicate<int> predicate)

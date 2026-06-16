@@ -1,4 +1,6 @@
+using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,6 +29,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
     private readonly int max;
     private int lastCollected = -1;
     private bool finishCalled;
+    private int[] docBuffer;
+    private int batchCollectionDepth;
     internal AssertingLeafCollector(LeafCollector collector, int min, int max) : base(collector)
     {
         this.min = min;
@@ -35,12 +39,96 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     public override void SetScorer(Scorable scorer)
     {
-        base.SetScorer(AssertingScorable.Wrap(scorer));
+        Scorable wrappedScorer = AssertingScorable.Wrap(scorer);
+        if (wrappedScorer is Scorer wrappedScorerAsScorer)
+        {
+            base.SetScorer(new AnonymousFilterScorer(wrappedScorerAsScorer));
+        }
+        else
+        {
+            // Some bulk scorers install synthetic Scorables that are deliberately safe to score during
+            // batching, so only iterator-backed Scorers get the batch-position assertion above.
+            base.SetScorer(wrappedScorer);
+        }
+    }
+
+    private sealed class AnonymousFilterScorer : FilterScorer
+    {
+        public override float Score()
+        {
+            if (!(this.pclass.batchCollectionDepth == 0))
+                Debug.Fail("Scorable.score() must not be called inside collect(DocIdStream) or " + "collectRange() since the scorer is not positioned on individual " + "documents during batch collection");
+            return base.Score();
+        }
+
+        public override void SetMinCompetitiveScore(float minScore)
+        {
+            @in.SetMinCompetitiveScore(minScore);
+        }
+
+        public override float GetMaxScore(int upTo)
+        {
+            return @in.GetMaxScore(upTo);
+        }
+
+        public override int AdvanceShallow(int target)
+        {
+            return @in.AdvanceShallow(target);
+        }
     }
 
     public virtual void Collect(DocIdStream stream)
     {
-        @in.Collect(new AssertingDocIdStream(stream));
+        if (Rarely())
+        {
+            if (docBuffer == null)
+            {
+                docBuffer = new int[32];
+            }
+
+            for (int count = stream.IntoArray(docBuffer); count != 0; count = stream.IntoArray(docBuffer))
+            {
+                for (int i = 0; i < count; ++i)
+                {
+                    Collect(docBuffer[i]);
+                }
+            }
+        }
+        else
+        {
+            batchCollectionDepth++;
+            try
+            {
+                @in.Collect(new AssertingDocIdStream(stream));
+            }
+            finally
+            {
+                batchCollectionDepth--;
+            }
+        }
+    }
+
+    public virtual void CollectRange(int min, int max)
+    {
+        if (!(min > lastCollected))
+            Debug.Fail("min>lastCollected");
+        if (!(max > min))
+            Debug.Fail("max>min");
+        if (!(min >= this.min))
+            Debug.Fail("Out of range: " + min + " < " + this.min);
+        if (!(max <= this.max))
+            Debug.Fail("Out of range: " + (max - 1) + " >= " + this.max);
+        batchCollectionDepth++;
+        try
+        {
+            @in.CollectRange(min, max);
+        }
+        finally
+        {
+            batchCollectionDepth--;
+        }
+
+        lastCollected = max - 1;
     }
 
     public override void Collect(int doc)
@@ -63,38 +151,51 @@ internal class AssertingLeafCollector : FilterLeafCollector
             return null;
         }
 
-        return new AnonymousDocIdSetIterator(this);
+        return new AnonymousFilterDocIdSetIterator(@in, this);
     }
 
-    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+    private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
     {
         public override int NextDoc()
         {
-            if (!(this.pclass.@in.DocID() < this.pclass.max))
-                Debug.Fail("advancing beyond the end of the scored window: docID=" + this.pclass.@in.DocID() + ", max=" + this.pclass.max);
-            return this.pclass.@in.NextDoc();
-        }
-
-        public override int DocID()
-        {
-            return this.pclass.@in.DocID();
-        }
-
-        public override long Cost()
-        {
-            return this.pclass.@in.Cost();
+            if (!(@in.DocID() < this.pclass.max))
+                Debug.Fail("advancing beyond the end of the scored window: docID=" + @in.DocID() + ", max=" + this.pclass.max);
+            return @in.NextDoc();
         }
 
         public override int Advance(int target)
         {
             if (!(target <= this.pclass.max))
                 Debug.Fail("advancing beyond the end of the scored window: target=" + target + ", max=" + this.pclass.max);
-            return this.pclass.@in.Advance(target);
+            return @in.Advance(target);
         }
 
-        private readonly AssertingLeafCollector pclass;
-        public AnonymousDocIdSetIterator(AssertingLeafCollector pclass)
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
+            if (!(upTo <= this.pclass.max))
+                Debug.Fail("advancing beyond the end of the scored window: upTo=" + upTo + ", max=" + this.pclass.max);
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(@in.DocID() >= upTo))
+                Debug.Fail("@in.DocID()>=upTo");
+        }
+
+        public override int DocIDRunEnd()
+        {
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(DocID() != NO_MORE_DOCS))
+                Debug.Fail("DocID()!=NO_MORE_DOCS");
+            int nextNonMatchingDocID = @in.DocIDRunEnd();
+            if (!(nextNonMatchingDocID > DocID()))
+                Debug.Fail("docIDRunEnd=" + nextNonMatchingDocID + ", docID=" + DocID());
+            return nextNonMatchingDocID;
+        }
+
+        private readonly Lucene.Search.DocIdSetIterator @in;
+        private readonly AssertingLeafCollector pclass;
+        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator @in, AssertingLeafCollector pclass) : base(@in)
+        {
+            this.@in = @in;
             this.pclass = pclass;
         }
     }
@@ -110,16 +211,16 @@ internal class AssertingLeafCollector : FilterLeafCollector
     private class AssertingDocIdStream : DocIdStream
     {
         private readonly DocIdStream stream;
-        private bool consumed;
+        private int lastUpTo = -1;
         internal AssertingDocIdStream(DocIdStream stream)
         {
             this.stream = stream;
         }
 
-        public override void ForEach(CheckedIntConsumer<System.IO.IOException> consumer)
+        public override void ForEach(IOIntConsumer consumer)
         {
-            if (!(consumed == false))
-                Debug.Fail("A terminal operation has already been called");
+            if (!(lastUpTo != DocIdSetIterator.NO_MORE_DOCS))
+                Debug.Fail("exhausted");
             stream.ForEach(((doc) =>
             {
                 if (!(doc > lastCollected))
@@ -131,16 +232,124 @@ internal class AssertingLeafCollector : FilterLeafCollector
                 consumer.Accept(doc);
                 lastCollected = doc;
             }));
-            consumed = true;
+            lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
+            if (!(stream.MayHaveRemaining() == false))
+                Debug.Fail("stream.MayHaveRemaining()==false");
+        }
+
+        public override void ForEach(int upTo, IOIntConsumer consumer)
+        {
+            if (!(lastUpTo < upTo))
+                Debug.Fail("upTo=" + upTo + " but previous upTo=" + lastUpTo);
+            stream.ForEach(((doc) =>
+            {
+                if (!(doc > lastCollected))
+                    Debug.Fail("Out of order : " + lastCollected + " " + doc);
+                if (!(doc >= min))
+                    Debug.Fail("Out of range: " + doc + " < " + min);
+                if (!(doc < max))
+                    Debug.Fail("Out of range: " + doc + " >= " + max);
+                consumer.Accept(doc);
+                lastCollected = doc;
+            }));
+            lastUpTo = upTo;
+            if (upTo == DocIdSetIterator.NO_MORE_DOCS)
+            {
+                if (!(stream.MayHaveRemaining() == false))
+                    Debug.Fail("stream.MayHaveRemaining()==false");
+            }
         }
 
         public override int Count()
         {
-            if (!(consumed == false))
-                Debug.Fail("A terminal operation has already been called");
+            if (!(lastUpTo != DocIdSetIterator.NO_MORE_DOCS))
+                Debug.Fail("exhausted");
             int count = stream.Count();
-            consumed = true;
+            lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
+            if (!(stream.MayHaveRemaining() == false))
+                Debug.Fail("stream.MayHaveRemaining()==false");
             return count;
+        }
+
+        public override int Count(int upTo)
+        {
+            if (!(lastUpTo < upTo))
+                Debug.Fail("upTo=" + upTo + " but previous upTo=" + lastUpTo);
+            int count = stream.Count(upTo);
+            lastUpTo = upTo;
+            if (upTo == DocIdSetIterator.NO_MORE_DOCS)
+            {
+                if (!(stream.MayHaveRemaining() == false))
+                    Debug.Fail("stream.MayHaveRemaining()==false");
+            }
+
+            return count;
+        }
+
+        public override int IntoArray(int[] array)
+        {
+            if (!(array.Length > 0))
+                Debug.Fail("array.length>0");
+            int count = stream.IntoArray(array);
+            if (!(lastUpTo != DocIdSetIterator.NO_MORE_DOCS || count == 0))
+                Debug.Fail("lastUpTo!=DocIdSetIterator.NO_MORE_DOCS||count==0");
+            if (count < array.Length)
+            {
+                lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
+                if (!(stream.MayHaveRemaining() == false))
+                    Debug.Fail("stream.MayHaveRemaining()==false");
+            }
+            else
+            {
+                lastUpTo = array[array.Length - 1] + 1;
+            }
+
+            return count;
+        }
+
+        public override int IntoArray(int upTo, int[] array)
+        {
+            if (!(array.Length > 0))
+                Debug.Fail("array.length>0");
+            if (!(lastUpTo <= upTo))
+                Debug.Fail("upTo=" + upTo + " but previous upTo=" + lastUpTo);
+            int count = stream.IntoArray(upTo, array);
+            if (!(lastUpTo != upTo || count == 0))
+                Debug.Fail("lastUpTo!=upTo||count==0");
+            if (count != 0)
+            {
+                if (!(array[count - 1] < upTo))
+                    Debug.Fail("array[count-1]<upTo");
+            }
+
+            if (count < array.Length)
+            {
+                lastUpTo = upTo;
+            }
+            else
+            {
+                lastUpTo = array[array.Length - 1] + 1;
+            }
+
+            if (upTo == DocIdSetIterator.NO_MORE_DOCS && count < array.Length)
+            {
+                if (!(stream.MayHaveRemaining() == false))
+                    Debug.Fail("stream.MayHaveRemaining()==false");
+            }
+
+            return count;
+        }
+
+        public override bool MayHaveRemaining()
+        {
+            bool mayHaveRemaining = stream.MayHaveRemaining();
+            if (lastUpTo == DocIdSetIterator.NO_MORE_DOCS)
+            {
+                if (!(mayHaveRemaining == false))
+                    Debug.Fail("mayHaveRemaining==false");
+            }
+
+            return mayHaveRemaining;
         }
     }
 }

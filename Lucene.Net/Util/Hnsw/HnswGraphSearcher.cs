@@ -1,5 +1,6 @@
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Search;
+using Lucene.Search.Knn;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -23,14 +24,40 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Hnsw;
-public class HnswGraphSearcher
+public class HnswGraphSearcher : AbstractHnswGraphSearcher
 {
     /// <summary>
     /// Scratch data structures that are used in each {@link #searchLevel} call. These can be expensive
     /// to allocate, so they're cleared and reused across calls.
     /// </summary>
-    private readonly NeighborQueue candidates;
-    private Lucene.Util.BitSet visited;
+    protected readonly NeighborQueue candidates;
+    protected Lucene.Util.BitSet visited;
+    protected int[] bulkNodes = null;
+    protected float[] bulkScores = null;
+    /// <summary>
+    /// HNSW search is roughly logarithmic. This doesn't take maxConn into account, but it is a pretty
+    /// good approximation.
+    /// </summary>
+    /// <param name = "k">neighbors to find</param>
+    /// <param name = "graphSize">size of the graph</param>
+    /// <returns>expected number of visited nodes</returns>
+    public static int ExpectedVisitedNodes(int k, int graphSize)
+    {
+        return (int)((Math.Log(graphSize) * k));
+    }
+
+    /// <summary>
+    /// Follows similar logic to {@link FixedBitSet#of(DocIdSetIterator, int)} to determine the best
+    /// bit set given the expected number of visited nodes vs total graph size.
+    /// </summary>
+    /// <param name = "k">neighbors to find</param>
+    /// <param name = "graphSize">size of the graph</param>
+    /// <returns>a bit set appropriate for the expected number of visited nodes</returns>
+    internal static Lucene.Util.BitSet CreateBitSet(int k, int graphSize)
+    {
+        return ExpectedVisitedNodes(k, graphSize) < (graphSize >>> 7) ? new SparseFixedBitSet(graphSize) : new FixedBitSet(graphSize);
+    }
+
     /// <summary>
     /// Creates a new graph searcher.
     /// </summary>
@@ -43,18 +70,80 @@ public class HnswGraphSearcher
     }
 
     /// <summary>
-    /// Searches HNSW graph for the nearest neighbors of a query vector.
+    /// See {@link HnswGraphSearcher#search(RandomVectorScorer, KnnCollector, HnswGraph, Bits, int)}
     /// </summary>
     /// <param name = "scorer">the scorer to compare the query with the nodes</param>
-    /// <param name = "knnCollector">a collector of top knn results to be returned</param>
+    /// <param name = "knnCollector">a hnsw knn collector of top knn results to be returned</param>
     /// <param name = "graph">the graph values. May represent the entire graph, or a level in a hierarchical
     ///     graph.</param>
     /// <param name = "acceptOrds">{@link Bits} that represents the allowed document ordinals to match, or
     ///     {@code null} if they are all allowed to match.</param>
     public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds)
     {
-        HnswGraphSearcher graphSearcher = new HnswGraphSearcher(new NeighborQueue(knnCollector.K(), true), new SparseFixedBitSet(GetGraphSize(graph)));
-        Search(scorer, knnCollector, graph, graphSearcher, acceptOrds);
+        int filteredDocCount = 0;
+        if (acceptOrds is Lucene.Util.BitSet bitSet)
+        {
+            // Use approximate cardinality as this is good enough, but ensure we don't exceed the graph
+            // size as that is illogical
+            filteredDocCount = Math.Min(bitSet.ApproximateCardinality(), graph.Count);
+        }
+
+        Search(scorer, knnCollector, graph, acceptOrds, filteredDocCount);
+    }
+
+    /// <summary>
+    /// Searches the HNSW graph for the nearest neighbors of a query vector. If entry points are
+    /// directly provided via the knnCollector, then the search will be initialized at those points.
+    /// Otherwise, the search will discover the best entry point per the normal HNSW search algorithm.
+    /// </summary>
+    /// <param name = "scorer">the scorer to compare the query with the nodes</param>
+    /// <param name = "knnCollector">a hnsw knn collector of top knn results to be returned</param>
+    /// <param name = "graph">the graph values. May represent the entire graph, or a level in a hierarchical
+    ///     graph.</param>
+    /// <param name = "acceptOrds">{@link Bits} that represents the allowed document ordinals to match, or
+    ///     {@code null} if they are all allowed to match.</param>
+    /// <param name = "filteredDocCount">the number of docs that pass the filter</param>
+    public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds, int filteredDocCount)
+    {
+        if (!(filteredDocCount >= 0 && filteredDocCount <= graph.Count()))
+            Debug.Fail("filteredDocCount>=0&&filteredDocCount<=graph.Count");
+        KnnSearchStrategy.Hnsw hnswStrategy;
+        if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Hnsw hnsw)
+        {
+            hnswStrategy = hnsw;
+        }
+        else if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seeded && seeded.OriginalStrategy()is KnnSearchStrategy.Hnsw hnsw)
+        {
+            hnswStrategy = hnsw;
+        }
+        else
+        {
+            hnswStrategy = KnnSearchStrategy.Hnsw.DEFAULT;
+        }
+
+        AbstractHnswGraphSearcher innerSearcher;
+        // First, check if we should use a filtered searcher
+        if (acceptOrds != null && graph.MaxConn() != HnswGraph.UNKNOWN_MAX_CONN && filteredDocCount > 0 && hnswStrategy.UseFilteredSearch((float)(filteredDocCount) / graph.Count()))
+        {
+            innerSearcher = FilteredHnswGraphSearcher.Create(knnCollector.K(), graph, filteredDocCount, acceptOrds);
+        }
+        else
+        {
+            innerSearcher = new HnswGraphSearcher(new NeighborQueue(knnCollector.K(), true), CreateBitSet(knnCollector.K(), GetGraphSize(graph)));
+        }
+
+        // Then, check if we the search strategy is seeded
+        AbstractHnswGraphSearcher graphSearcher;
+        if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seeded && seeded.NumberOfEntryPoints() > 0)
+        {
+            graphSearcher = SeededHnswGraphSearcher.FromEntryPoints(innerSearcher, seeded.NumberOfEntryPoints(), seeded.EntryPoints(), graph.Count);
+        }
+        else
+        {
+            graphSearcher = innerSearcher;
+        }
+
+        graphSearcher.Search(knnCollector, scorer, graph, acceptOrds);
     }
 
     /// <summary>
@@ -70,19 +159,10 @@ public class HnswGraphSearcher
     /// <returns>a set of collected vectors holding the nearest neighbors found</returns>
     public static KnnCollector Search(RandomVectorScorer scorer, int topK, OnHeapHnswGraph graph, Bits acceptOrds, int visitedLimit)
     {
-        KnnCollector knnCollector = new TopKnnCollector(topK, visitedLimit);
+        KnnCollector knnCollector = new TopKnnCollector(topK, visitedLimit, null);
         OnHeapHnswGraphSearcher graphSearcher = new OnHeapHnswGraphSearcher(new NeighborQueue(topK, true), new SparseFixedBitSet(GetGraphSize(graph)));
-        Search(scorer, knnCollector, graph, graphSearcher, acceptOrds);
+        graphSearcher.Search(knnCollector, scorer, graph, acceptOrds);
         return knnCollector;
-    }
-
-    private static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, HnswGraphSearcher graphSearcher, Bits acceptOrds)
-    {
-        int ep = graphSearcher.FindBestEntryPoint(scorer, graph, knnCollector);
-        if (ep != -1)
-        {
-            graphSearcher.SearchLevel(knnCollector, scorer, 0, new int[] { ep }, graph, acceptOrds);
-        }
     }
 
     /// <summary>
@@ -113,16 +193,19 @@ public class HnswGraphSearcher
     /// <returns>the best entry point, `-1` indicates graph entry node not set, or visitation limit
     ///     exceeded</returns>
     /// <exception cref = "IOException">When accessing the vector fails</exception>
-    private int FindBestEntryPoint(RandomVectorScorer scorer, HnswGraph graph, KnnCollector collector)
+    internal override int[] FindBestEntryPoint(RandomVectorScorer scorer, HnswGraph graph, KnnCollector collector)
     {
         int currentEp = graph.EntryNode();
         if (currentEp == -1 || graph.NumLevels() == 1)
         {
-            return currentEp;
+            return new int[]
+            {
+                currentEp
+            };
         }
 
         int size = GetGraphSize(graph);
-        PrepareScratchState(size);
+        PrepareScratchState(size, graph.MaxConn() * 2);
         float currentScore = scorer.Score(currentEp);
         collector.IncVisitedCount(1);
         bool foundBetter;
@@ -136,6 +219,7 @@ public class HnswGraphSearcher
                 foundBetter = false;
                 GraphSeek(graph, level, currentEp);
                 int friendOrd;
+                int numNodes = 0;
                 while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
                 {
                     if (!(friendOrd < size))
@@ -147,22 +231,42 @@ public class HnswGraphSearcher
 
                     if (collector.EarlyTerminated())
                     {
-                        return -1;
+                        return new int[]
+                        {
+                            UNK_EP
+                        };
                     }
 
-                    float friendSimilarity = scorer.Score(friendOrd);
-                    collector.IncVisitedCount(1);
-                    if (friendSimilarity > currentScore)
+                    bulkNodes[numNodes++] = friendOrd;
+                }
+
+                float maxScore = numNodes > 0 ? scorer.BulkScore(bulkNodes, bulkScores, numNodes) : Float.NEGATIVE_INFINITY;
+                collector.IncVisitedCount(numNodes);
+                if (maxScore > currentScore)
+                {
+                    for (int i = 0; i < numNodes; i++)
                     {
-                        currentScore = friendSimilarity;
-                        currentEp = friendOrd;
-                        foundBetter = true;
+                        float score = bulkScores[i];
+                        if (score > currentScore)
+                        {
+                            currentScore = score;
+                            currentEp = bulkNodes[i];
+                            foundBetter = true;
+                        }
                     }
                 }
             }
         }
 
-        return collector.EarlyTerminated() ? -1 : currentEp;
+        return collector.EarlyTerminated() ? new int[]
+        {
+            UNK_EP
+        }
+
+        : new int[]
+        {
+            currentEp
+        };
     }
 
     /// <summary>
@@ -171,44 +275,55 @@ public class HnswGraphSearcher
     /// score/comparison value, will be at the top of the heap, while the closest neighbor will be the
     /// last to be popped.
     /// </summary>
-    internal virtual void SearchLevel(KnnCollector results, RandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, Bits acceptOrds)
+    internal override void SearchLevel(KnnCollector results, RandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, Bits acceptOrds)
     {
         int size = GetGraphSize(graph);
-        PrepareScratchState(size);
-        foreach (int ep in eps)
+        PrepareScratchState(size, graph.MaxConn() * 2);
+        if (bulkScores == null || bulkScores.Length < eps.Length)
         {
-            if (visited.GetAndSet(ep) == false)
-            {
-                if (results.EarlyTerminated())
-                {
-                    break;
-                }
+            bulkScores = new float[eps.Length];
+        }
 
-                float score = scorer.Score(ep);
-                results.IncVisitedCount(1);
-                candidates.Add(ep, score);
-                if (acceptOrds == null || acceptOrds[ep])
-                {
-                    results.Collect(ep, score);
-                }
-            }
+        if (results.EarlyTerminated())
+        {
+            return;
+        }
+
+        ScoreEntryPoints(results, scorer, visited, eps, acceptOrds, candidates, bulkScores);
+        if (results.EarlyTerminated())
+        {
+            return;
         }
 
         // A bound that holds the minimum similarity to the query vector that a candidate vector must
         // have to be considered.
-        float minAcceptedSimilarity = results.MinCompetitiveSimilarity();
+        float minAcceptedSimilarity = Math.NextUp(results.MinCompetitiveSimilarity());
+        // We should allow exploring equivalent minAcceptedSimilarity values at least once
+        bool shouldExploreMinSim = true;
         while (candidates.Count() > 0 && results.EarlyTerminated() == false)
         {
             // get the best candidate (closest or best scoring)
             float topCandidateSimilarity = candidates.TopScore();
             if (topCandidateSimilarity < minAcceptedSimilarity)
             {
-                break;
+                // if the similarity is equivalent to the minAcceptedSimilarity,
+                // we should explore one candidate
+                // however, running into many duplicates can be expensive,
+                // so we should stop exploring if equivalent minimum scores are found
+                if (shouldExploreMinSim && Math.NextUp(topCandidateSimilarity) == minAcceptedSimilarity)
+                {
+                    shouldExploreMinSim = false;
+                }
+                else
+                {
+                    break;
+                }
             }
 
             int topCandidateNode = candidates.Pop();
             GraphSeek(graph, level, topCandidateNode);
             int friendOrd;
+            int numNodes = 0;
             while ((friendOrd = GraphNextNeighbor(graph)) != NO_MORE_DOCS)
             {
                 if (!(friendOrd < size))
@@ -223,32 +338,62 @@ public class HnswGraphSearcher
                     break;
                 }
 
-                float friendSimilarity = scorer.Score(friendOrd);
-                results.IncVisitedCount(1);
-                if (friendSimilarity > minAcceptedSimilarity)
+                bulkNodes[numNodes++] = friendOrd;
+            }
+
+            numNodes = (int)(Math.Min(numNodes, results.VisitLimit() - results.VisitedCount()));
+            results.IncVisitedCount(numNodes);
+            if (numNodes > 0 && scorer.BulkScore(bulkNodes, bulkScores, numNodes) > results.MinCompetitiveSimilarity())
+            {
+                for (int i = 0; i < numNodes; i++)
                 {
-                    candidates.Add(friendOrd, friendSimilarity);
-                    if (acceptOrds == null || acceptOrds[friendOrd])
+                    int node = bulkNodes[i];
+                    float score = bulkScores[i];
+                    if (score >= minAcceptedSimilarity)
                     {
-                        if (results.Collect(friendOrd, friendSimilarity))
+                        candidates.Add(node, score);
+                        if (acceptOrds == null || acceptOrds[node])
                         {
-                            minAcceptedSimilarity = results.MinCompetitiveSimilarity();
+                            if (results.Collect(node, score))
+                            {
+                                float oldMinAcceptedSimilarity = minAcceptedSimilarity;
+                                minAcceptedSimilarity = Math.NextUp(results.MinCompetitiveSimilarity());
+                                if (minAcceptedSimilarity > oldMinAcceptedSimilarity)
+                                {
+                                    // we adjusted our minAcceptedSimilarity, so we should explore the next equivalent
+                                    // if necessary
+                                    shouldExploreMinSim = true;
+                                }
+                            }
                         }
                     }
                 }
             }
+
+            if (results.GetSearchStrategy() != null)
+            {
+                results.GetSearchStrategy().NextVectorsBlock();
+            }
         }
     }
 
-    private void PrepareScratchState(int capacity)
+    private void PrepareScratchState(int capacity, int bulkScoreSize)
     {
         candidates.Clear();
         if (visited.length() < capacity)
         {
-            visited = FixedBitSet.EnsureCapacity((FixedBitSet)(visited), capacity);
+            visited = FixedBitSet.EnsureCapacityAndClear((FixedBitSet)(visited), capacity);
+        }
+        else
+        {
+            visited.Clear();
         }
 
-        visited.Clear();
+        if (bulkNodes == null || bulkNodes.Length < bulkScoreSize)
+        {
+            bulkNodes = new int[bulkScoreSize];
+            bulkScores = new float[bulkScoreSize];
+        }
     }
 
     /// <summary>
@@ -273,7 +418,7 @@ public class HnswGraphSearcher
         return graph.NextNeighbor();
     }
 
-    private static int GetGraphSize(HnswGraph graph)
+    internal static int GetGraphSize(HnswGraph graph)
     {
         return graph.MaxNodeId() + 1;
     }

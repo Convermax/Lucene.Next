@@ -59,7 +59,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
         Sort sort = new Sort(XYDocValuesField.NewDistanceSort("location", 40.7143528F, -74.0059731F));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 3, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
         AssertEquals(d2, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
@@ -92,13 +92,13 @@ public class TestXYPointDistanceSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
         Sort sort = new Sort(XYDocValuesField.NewDistanceSort("location", 40.7143528F, -74.0059731F));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 3, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
         AssertEquals(d2, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
         AssertEquals(d3, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[2]);
-        AssertEquals(Double.POSITIVE_INFINITY, (double)(d.fields[0]), 0.0D);
+        AssertEquals(double.PositiveInfinity, (double)(d.fields[0]), 0.0D);
         reader.Dispose();
         dir.Dispose();
     }
@@ -214,7 +214,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
         {
             float x = ShapeTestUtil.NextFloat(Random());
             float y = ShapeTestUtil.NextFloat(Random());
-            double missingValue = Double.POSITIVE_INFINITY;
+            double missingValue = double.PositiveInfinity;
             Result[] expected = new Result[reader.MaxDoc()];
             for (int doc = 0; doc < reader.MaxDoc(); doc++)
             {
@@ -241,9 +241,8 @@ public class TestXYPointDistanceSort : LuceneTestCase
             int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc());
             // sort by distance, then ID
             SortField distanceSort = XYDocValuesField.NewDistanceSort("field", x, y);
-            distanceSort.SetMissingValue(missingValue);
             Sort sort = new Sort(distanceSort, new SortField("id", SortField.Type.INT));
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), topN, sort);
+            TopDocs topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, topN, sort);
             for (int resultNumber = 0; resultNumber < topN; resultNumber++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[resultNumber]);
@@ -255,7 +254,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
             if (topN < reader.MaxDoc())
             {
                 int page2 = TestUtil.NextInt(Random(), 1, reader.MaxDoc() - topN);
-                TopDocs topDocs2 = searcher.SearchAfter(topDocs.scoreDocs[topN - 1], new MatchAllDocsQuery(), page2, sort);
+                TopDocs topDocs2 = searcher.SearchAfter(topDocs.scoreDocs[topN - 1], MatchAllDocsQuery.INSTANCE, page2, sort);
                 for (int resultNumber = 0; resultNumber < page2; resultNumber++)
                 {
                     FieldDoc fieldDoc = (FieldDoc)(topDocs2.scoreDocs[resultNumber]);

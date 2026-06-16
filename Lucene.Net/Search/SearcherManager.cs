@@ -25,6 +25,7 @@ namespace Lucene.Search;
 public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 {
     private readonly SearcherFactory searcherFactory;
+    private RefreshCommitSupplier refreshCommitSupplier = new RefreshCommitSupplier();
     /// <summary>
     /// Creates and returns a new SearcherManager from the given {@link IndexWriter}.
     /// </summary>
@@ -52,7 +53,28 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory)
+    public SearcherManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory) : this(writer, applyAllDeletes, writeAllDeletes, searcherFactory, null)
+    {
+    }
+
+    /// <summary>
+    /// Expert: creates and returns a new SearcherManager from the given {@link IndexWriter},
+    /// controlling whether past deletions should be applied.
+    /// </summary>
+    /// <param name = "writer">the IndexWriter to open the IndexReader from.</param>
+    /// <param name = "applyAllDeletes">If <code>true</code>, all buffered deletes will be applied (made
+    ///     visible) in the {@link IndexSearcher} / {@link DirectoryReader}. If <code>false</code>, the
+    ///     deletes may or may not be applied, but remain buffered (in IndexWriter) so that they will
+    ///     be applied in the future. Applying deletes can be costly, so if your app can tolerate
+    ///     deleted documents being returned you might gain some performance by passing <code>false
+    ///     </code>. See {@link DirectoryReader#openIfChanged(DirectoryReader, IndexWriter, boolean)}.</param>
+    /// <param name = "writeAllDeletes">If <code>true</code>, new deletes will be forcefully written to index
+    ///     files.</param>
+    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    ///     require the searcher to be warmed before going live or other custom behavior.</param>
+    /// <param name = "refreshCommitSupplier">supplier for providing the commit to refresh on</param>
+    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    public SearcherManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
         {
@@ -61,6 +83,10 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 
         this.searcherFactory = searcherFactory;
         current = GetSearcher(searcherFactory, DirectoryReader.Open(writer, applyAllDeletes, writeAllDeletes), null);
+        if (refreshCommitSupplier != null)
+        {
+            this.refreshCommitSupplier = refreshCommitSupplier;
+        }
     }
 
     /// <summary>
@@ -89,7 +115,20 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Index.DirectoryReader reader, SearcherFactory searcherFactory)
+    public SearcherManager(Lucene.Index.DirectoryReader reader, SearcherFactory searcherFactory) : this(reader, searcherFactory, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates and returns a new SearcherManager from an existing {@link DirectoryReader}. Note that
+    /// this steals the incoming reference.
+    /// </summary>
+    /// <param name = "reader">the DirectoryReader.</param>
+    /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
+    ///     require the searcher to be warmed before going live or other custom behavior.</param>
+    /// <param name = "refreshCommitSupplier">supplier for providing the commit to refresh on</param>
+    /// <exception cref = "IOException">if there is a low-level I/O error</exception>
+    public SearcherManager(Lucene.Index.DirectoryReader reader, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
         {
@@ -98,6 +137,10 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 
         this.searcherFactory = searcherFactory;
         this.current = GetSearcher(searcherFactory, reader, null);
+        if (refreshCommitSupplier != null)
+        {
+            this.refreshCommitSupplier = refreshCommitSupplier;
+        }
     }
 
     protected override void DecRef(IndexSearcher reference)
@@ -110,7 +153,9 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         IndexReader r = referenceToRefresh.GetIndexReader();
         if (!(r is Lucene.Index.DirectoryReader))
             Debug.Fail("searcher's IndexReader should be a DirectoryReader, but got " + r);
-        IndexReader newReader = DirectoryReader.OpenIfChanged((Lucene.Index.DirectoryReader)(r));
+        Lucene.Index.DirectoryReader dr = (Lucene.Index.DirectoryReader)(r);
+        IndexCommit refreshCommit = refreshCommitSupplier.GetSearcherRefreshCommit(dr);
+        IndexReader newReader = DirectoryReader.OpenIfChanged(dr, refreshCommit);
         if (newReader == null)
         {
             return null;
@@ -132,11 +177,22 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     }
 
     /// <summary>
+    /// Return index commit generation for current searcher. pkg-private for testing
+    /// </summary>
+    internal long GetSearcherCommitGeneration()
+    {
+        IndexSearcher s = Acquire();
+        long gen = ((Lucene.Index.DirectoryReader)(s.GetIndexReader())).GetIndexCommit().GetGeneration();
+        Release(s);
+        return gen;
+    }
+
+    /// <summary>
     /// Returns <code>true</code> if no changes have occurred since this searcher ie. reader was
-    /// opened, otherwise <code>false</code>.
+    /// opened, otherwise <code>false</code>. pkg-private for testing
     /// </summary>
     /// <remarks>@seeDirectoryReader#isCurrent()</remarks>
-    public bool IsSearcherCurrent()
+    internal bool IsSearcherCurrent()
     {
         IndexSearcher searcher = Acquire();
         try
@@ -158,7 +214,6 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// </summary>
     public static IndexSearcher GetSearcher(SearcherFactory searcherFactory, IndexReader reader, IndexReader previousReader)
     {
-        bool success = false;
         IndexSearcher searcher;
         try
         {
@@ -167,15 +222,11 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
             {
                 throw new InvalidOperationException("SearcherFactory must wrap exactly the provided reader (got " + searcher.GetIndexReader() + " but expected " + reader + ")");
             }
-
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                reader.DecRef();
-            }
+            reader.DecRef();
+            throw t;
         }
 
         return searcher;

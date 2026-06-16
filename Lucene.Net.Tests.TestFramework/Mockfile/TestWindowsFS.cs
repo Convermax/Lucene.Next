@@ -26,11 +26,6 @@ public class TestWindowsFS : MockFileSystemTestCase
     public override void SetUp()
     {
         base.SetUp();
-        // irony: currently we don't emulate windows well enough to work on windows!
-        // TODO: Can we fork this class and create a new class with only those tests that can run on
-        // Windows and then check if
-        // the Lucene WindowsFS error is same as the one OG Windows throws
-        AssumeFalse("windows is not supported", Constants.WINDOWS);
     }
 
     protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
@@ -108,12 +103,12 @@ public class TestWindowsFS : MockFileSystemTestCase
                         stream.Write(0); // just create
                     }
                 }
-                catch (FileNotFoundException ex)
+                catch (FileNotFoundException _)
                 {
                     AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)(dir.GetFileSystem().Provider())).openFiles.Count);
                     AssertFalse("caught FNF on close", opened);
                 }
-                catch (System.IO.FileNotFoundException ex)
+                catch (System.IO.FileNotFoundException _)
                 {
                     AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)(dir.GetFileSystem().Provider())).openFiles.Count);
                     AssertFalse("caught FNF on close", opened);
@@ -162,7 +157,7 @@ public class TestWindowsFS : MockFileSystemTestCase
                         Files.Delete(target);
                     }
                 }
-                catch (System.IO.IOException ignored)
+                catch (System.IO.IOException _)
                 {
                 }
             }
@@ -207,8 +202,8 @@ public class TestWindowsFS : MockFileSystemTestCase
 
     public virtual void TestFileName()
     {
-        Character[] reservedCharacters = WindowsPath.RESERVED_CHARACTERS.ToArray(new Character[0]);
-        string[] reservedNames = WindowsPath.RESERVED_NAMES.ToArray(new string[0]);
+        Character[] reservedCharacters = WindowsPath.RESERVED_CHARACTERS.Stream().Filter(Predicate.Not(Character.ValueOf('\\').Equals())).Sorted().ToArray<Character[]>();
+        string[] reservedNames = WindowsPath.RESERVED_NAMES.Stream().Sorted().ToArray<String[]>();
         string fileName;
         Random r = Random();
         System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
@@ -216,20 +211,28 @@ public class TestWindowsFS : MockFileSystemTestCase
         {
             // We need at least one char after the special char
             // For example, in case of '/' we interpret `foo/` to just be a file `foo` which is valid
-            fileName = RandomStrings.RandomAsciiLettersOfLength(r, r.NextInt(10)) + reservedCharacters[r.NextInt(reservedCharacters.Length)] + RandomStrings.RandomAsciiLettersOfLength(r, r.NextInt(1, 10));
+            // We need at least 2 chars before the special character, because resolving a drive
+            // letter (C:) or a path starting with "/" will not fail on real Windows.
+            fileName = RandomStrings.RandomAsciiLettersOfLength(r, r.NextInt(2, 10)) + reservedCharacters[r.NextInt(reservedCharacters.Length)] + RandomStrings.RandomAsciiLettersOfLength(r, r.NextInt(1, 10));
         }
         else
         {
             fileName = reservedNames[r.NextInt(reservedNames.Length)];
         }
 
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve(fileName)));
+        ExpectThrows(typeof(InvalidPathException), fileName, (() => dir.Resolve(fileName)));
         // some other basic tests
         ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo:bar")));
         ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo:bar:tar")));
         ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo?bar")));
         ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo<bar")));
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo\\bar")));
+        if (!Constants.WINDOWS)
+        {
+            // we need to exclude that test on Windows, because the backslash is resolved before our code
+            // checks the filename:
+            ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo\\bar")));
+        }
+
         ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo*bar|tar")));
         ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo|bar?tar")));
     }

@@ -232,9 +232,9 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
             return text;
         // escape wildcards and the escape char (this has to be performed before anything else)
         // since we need to preserve the UnescapedCharSequence and escape the original escape chars
-        if (text is UnescapedCharSequence)
+        if (text is UnescapedCharSequence ucs)
         {
-            text = ((UnescapedCharSequence)(text)).ToStringEscaped(wildcardChars);
+            text = ucs.ToStringEscaped(wildcardChars);
         }
         else
         {

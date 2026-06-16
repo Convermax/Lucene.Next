@@ -1,6 +1,5 @@
 using static Lucene.Index.FieldInfo;
 using Lucene.Internal.Hppc;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -66,7 +65,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         bool hasVectorValues = false;
         string softDeletesField = null;
         string parentField = null;
-        byName = CollectionUtil.NewHashMap(infos.Length);
+        byName = HashMap.NewHashMap(infos.Length);
         int maxFieldNumber = -1;
         bool fieldNumberStrictlyAscending = true;
         foreach (FieldInfo info in infos)
@@ -94,9 +93,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
 
             hasTermVectors |= info.HasTermVectors();
             hasPostings |= info.GetIndexOptions() != IndexOptions.NONE;
-            hasProx |= info.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            hasProx |= info.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
             hasFreq |= info.GetIndexOptions() != IndexOptions.DOCS;
-            hasOffsets |= info.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            hasOffsets |= info.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
             hasNorms |= info.HasNorms();
             hasDocValues |= info.GetDocValuesType() != DocValuesType.NONE;
             hasPayloads |= info.HasPayloads();
@@ -437,8 +436,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
 
         /// <summary>
-        /// Returns the global field number for the given field name. If the name does not exist yet it
-        /// tries to add it with the given preferred field number assigned if possible otherwise the
+        /// Returns the global field number for the given field name. If the name does not exist yet, it
+        /// tries to add it with the given preferred field number assigned, if possible, otherwise the
         /// first unassigned field number is used as the field number.
         /// </summary>
         internal int AddOrGet(FieldInfo fi)
@@ -549,9 +548,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
 
         /// <summary>
-        /// This function is called from {@code IndexWriter} to verify if doc values of the field can be
-        /// updated. If the field with this name already exists, we verify that it is doc values only
-        /// field. If the field doesn't exists and the parameter fieldMustExist is false, we create a new
+        /// This function is called from {@link IndexWriter} to verify if doc values of the field can be
+        /// updated. If the field with this name already exists, we verify that it is a doc values-only
+        /// field. If the field doesn't exist and the parameter fieldMustExist is false, we create a new
         /// field in the global field numbers.
         /// </summary>
         /// <param name = "fieldName">- name of the field</param>
@@ -742,7 +741,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 curFi.VerifySameSchema(fi);
                 if (fi.Attributes() != null)
                 {
-                    fi.Attributes().ForEach(((k, v) => curFi.PutAttribute(k, v)));
+                    curFi.PutAttributes(fi.Attributes());
                 }
 
                 if (fi.HasPayloads())
@@ -786,7 +785,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         internal FieldInfos Finish()
         {
             finished = true;
-            return new FieldInfos(byName.Values().ToArray(new FieldInfo[byName.Count]));
+            return new FieldInfos(byName.Values().ToArray<FieldInfo[]>());
         }
     }
 

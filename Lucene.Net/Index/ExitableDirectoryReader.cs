@@ -111,7 +111,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         public override NumericDocValues GetNumericDocValues(string field)
         {
-            NumericDocValues numericDocValues = base.GetNumericDocValues(field);
+            return WrapNumericDocValues(base.GetNumericDocValues(field));
+        }
+
+        private NumericDocValues WrapNumericDocValues(NumericDocValues numericDocValues)
+        {
             if (numericDocValues == null)
             {
                 return null;
@@ -229,7 +233,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         public override SortedDocValues GetSortedDocValues(string field)
         {
-            SortedDocValues sortedDocValues = base.GetSortedDocValues(field);
+            return WrapSortedDocValues(base.GetSortedDocValues(field));
+        }
+
+        private SortedDocValues WrapSortedDocValues(SortedDocValues sortedDocValues)
+        {
             if (sortedDocValues == null)
             {
                 return null;
@@ -289,6 +297,12 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         public override SortedNumericDocValues GetSortedNumericDocValues(string field)
         {
             SortedNumericDocValues sortedNumericDocValues = base.GetSortedNumericDocValues(field);
+            NumericDocValues numericDocValues = DocValues.UnwrapSingleton(sortedNumericDocValues);
+            if (numericDocValues != null)
+            {
+                return DocValues.Singleton(WrapNumericDocValues(numericDocValues));
+            }
+
             if (sortedNumericDocValues == null)
             {
                 return null;
@@ -351,6 +365,12 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             if (sortedSetDocValues == null)
             {
                 return null;
+            }
+
+            SortedDocValues sortedDocValues = DocValues.UnwrapSingleton(sortedSetDocValues);
+            if (sortedDocValues != null)
+            {
+                return DocValues.Singleton(WrapSortedDocValues(sortedDocValues));
             }
 
             return new AnonymousFilterSortedSetDocValues(sortedSetDocValues, this);
@@ -426,86 +446,119 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return new ExitableByteVectorValues(vectorValues);
         }
 
-        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        private class ExitableAcceptDocs : AcceptDocs
         {
-            // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
-            // match all docs to allow timeout checking.
-            Bits updatedAcceptDocs = acceptDocs == null ? new Bits.MatchAllBits(MaxDoc()) : acceptDocs;
-            Bits timeoutCheckingAcceptDocs = new AnonymousBits(this, updatedAcceptDocs);
-            @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
-        }
-
-        private sealed class AnonymousBits : Bits
-        {
-            private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
-            private int calls;
-            public bool Get(int index)
+            private readonly AcceptDocs @in;
+            private Bits bits;
+            internal ExitableAcceptDocs(AcceptDocs @in)
             {
-                if (calls++ % MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK == 0)
-                {
-                    this.pclass.CheckAndThrowForSearchVectors();
-                }
-
-                return updatedAcceptDocs[index];
+                this.@in = @in;
             }
 
-            public int Length()
+            public override Bits Bits()
             {
-                return updatedAcceptDocs.Length();
+                if (bits == null)
+                {
+                    // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
+                    // match all docs to allow timeout checking.
+                    Bits updatedAcceptDocs = @in.Bits() == null ? new Bits.MatchAllBits(this.pclass.pclass.MaxDoc()) : @in.Bits();
+                    bits = new AnonymousBits(this, updatedAcceptDocs);
+                }
+
+                return bits;
+            }
+
+            private sealed class AnonymousBits : Bits
+            {
+                private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
+                private int calls;
+                public bool Get(int index)
+                {
+                    if (calls++ % MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK == 0)
+                    {
+                        this.pclass.pclass.CheckAndThrowForSearchVectors();
+                    }
+
+                    return updatedAcceptDocs[index];
+                }
+
+                public int Length()
+                {
+                    return updatedAcceptDocs.Length();
+                }
+
+                private readonly ExitableAcceptDocs pclass;
+                private readonly // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
+                // match all docs to allow timeout checking.
+                Bits updatedAcceptDocs;
+                public AnonymousBits(ExitableAcceptDocs pclass, // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
+                // match all docs to allow timeout checking.
+                Bits updatedAcceptDocs)
+                {
+                    this.pclass = pclass;
+                    this.updatedAcceptDocs = updatedAcceptDocs;
+                }
+            }
+
+            public override DocIdSetIterator GetEnumerator()
+            {
+                return new AnonymousFilterDocIdSetIterator(@in.GetEnumerator(), this);
+            }
+
+            private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
+            {
+                private int docToCheck = 0;
+                public override int Advance(int target)
+                {
+                    int advance = base.Advance(target);
+                    if (advance >= docToCheck)
+                    {
+                        this.pclass.pclass.CheckAndThrow(@in);
+                        docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    }
+
+                    return advance;
+                }
+
+                public override int NextDoc()
+                {
+                    int nextDoc = base.NextDoc();
+                    if (nextDoc >= docToCheck)
+                    {
+                        this.pclass.pclass.CheckAndThrow(@in);
+                        docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
+                    }
+
+                    return nextDoc;
+                }
+
+                private readonly Lucene.Search.DocIdSetIterator @in;
+                private readonly ExitableAcceptDocs pclass;
+                public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator @in, ExitableAcceptDocs pclass) : base(@in)
+                {
+                    this.pclass = pclass;
+                }
+            }
+
+            public override int Cost()
+            {
+                return @in.Cost();
             }
 
             private readonly ExitableFilterAtomicReader pclass;
-            private readonly // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
-            // match all docs to allow timeout checking.
-            Bits updatedAcceptDocs;
-            public AnonymousBits(ExitableFilterAtomicReader pclass, // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
-            // match all docs to allow timeout checking.
-            Bits updatedAcceptDocs)
-            {
-                this.pclass = pclass;
-                this.updatedAcceptDocs = updatedAcceptDocs;
-            }
+            private readonly ExitableFilterAtomicReader pclass;
         }
 
-        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
-            // match all docs to allow timeout checking.
-            Bits updatedAcceptDocs = acceptDocs == null ? new Bits.MatchAllBits(MaxDoc()) : acceptDocs;
-            Bits timeoutCheckingAcceptDocs = new AnonymousBits1(this, updatedAcceptDocs);
+            AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs);
             @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
         }
 
-        private sealed class AnonymousBits1 : Bits
+        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
-            private int calls;
-            public bool Get(int index)
-            {
-                if (calls++ % MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK == 0)
-                {
-                    this.pclass.CheckAndThrowForSearchVectors();
-                }
-
-                return updatedAcceptDocs[index];
-            }
-
-            public int Length()
-            {
-                return updatedAcceptDocs.Length();
-            }
-
-            private readonly ExitableFilterAtomicReader pclass;
-            private readonly // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
-            // match all docs to allow timeout checking.
-            Bits updatedAcceptDocs;
-            public AnonymousBits1(ExitableFilterAtomicReader pclass, // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
-            // match all docs to allow timeout checking.
-            Bits updatedAcceptDocs)
-            {
-                this.pclass = pclass;
-                this.updatedAcceptDocs = updatedAcceptDocs;
-            }
+            AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs);
+            @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
         }
 
         private void CheckAndThrowForSearchVectors()
@@ -628,6 +681,8 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             private readonly ExitableFilterAtomicReader pclass;
         }
+
+        private readonly ExitableDirectoryReader pclass;
     }
 
     private static KnnVectorValues.DocIndexIterator CreateExitableIterator(KnnVectorValues.DocIndexIterator @delegate, QueryTimeout queryTimeout)

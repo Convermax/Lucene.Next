@@ -23,19 +23,18 @@ namespace Lucene.Search;
 public abstract class IndriDisjunctionScorer : IndriScorer
 {
     private readonly IList<Scorer> subScorersList;
-    private readonly DisiPriorityQueue subScorers;
     private readonly DocIdSetIterator approximation;
     protected IndriDisjunctionScorer(IList<Scorer> subScorersList, ScoreMode scoreMode, float boost) : base(boost)
     {
         this.subScorersList = subScorersList;
-        this.subScorers = new DisiPriorityQueue(subScorersList.Count);
+        IList<DisiWrapper> wrappers = new List();
         foreach (Scorer scorer in subScorersList)
         {
-            DisiWrapper w = new DisiWrapper(scorer);
-            this.subScorers.Add(w);
+            DisiWrapper w = new DisiWrapper(scorer, false);
+            wrappers.Add(w);
         }
 
-        this.approximation = new DisjunctionDISIApproximation(this.subScorers);
+        this.approximation = new DisjunctionDISIApproximation(wrappers, long.MaxValue);
     }
 
     public override DocIdSetIterator GetEnumerator()
@@ -67,6 +66,6 @@ public abstract class IndriDisjunctionScorer : IndriScorer
 
     public override int DocID()
     {
-        return subScorers.Top().doc;
+        return approximation.DocID();
     }
 }

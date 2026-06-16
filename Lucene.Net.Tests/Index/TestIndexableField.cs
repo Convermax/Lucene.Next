@@ -356,7 +356,7 @@ public class TestIndexableField : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<IndexableField>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal int fieldUpto;
         public bool HasNext()
@@ -383,49 +383,13 @@ public class TestIndexableField : LuceneTestCase
         {
             throw new NotSupportedException();
         }
-
-        Lucene.Index.IndexableField System.Collections.Generic.IEnumerator<Lucene.Index.IndexableField>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    private sealed class AnonymousIEnumerable : IEnumerable<IndexableField>
+    private sealed class AnonymousIEnumerable : IEnumerable
     {
         public IEnumerator<IndexableField> GetEnumerator()
         {
             return new AnonymousIEnumerator();
-        }
-
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
         }
     }
 

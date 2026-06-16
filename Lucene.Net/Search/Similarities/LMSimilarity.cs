@@ -57,9 +57,9 @@ public abstract class LMSimilarity : SimilarityBase
     /// <summary>
     /// Computes the collection probability of the current term in addition to the usual statistics.
     /// </summary>
-    protected override void FillBasicStats(BasicStats stats, CollectionStatistics collectionStats, TermStatistics termStats)
+    protected override void FillBasicStats(BasicStats stats, FieldStats fieldStats, TermStats termStats)
     {
-        base.FillBasicStats(stats, collectionStats, termStats);
+        base.FillBasicStats(stats, fieldStats, termStats);
         LMStats lmStats = (LMStats)(stats);
         lmStats.SetCollectionProbability(collectionModel.ComputeProbability(stats));
     }

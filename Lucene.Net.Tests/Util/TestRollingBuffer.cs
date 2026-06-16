@@ -86,9 +86,9 @@ public class TestRollingBuffer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousRollingBuffer : RollingBuffer<Position>
+    private sealed class AnonymousRollingBuffer : RollingBuffer
     {
-        protected override Position NewInstance()
+        protected Position NewInstance()
         {
             Position pos = new Position();
             pos.pos = -1;

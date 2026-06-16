@@ -70,7 +70,7 @@ public sealed class CSVUtil
             return new string[0];
         }
 
-        return result.ToArray(new string[0]);
+        return result.ToArray<String[]>();
     }
 
     private static string UnQuoteUnEscape(string original)

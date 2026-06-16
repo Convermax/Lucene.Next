@@ -260,6 +260,8 @@ public abstract class PointValues
         /// <summary>
         /// Similar to {@link IntersectVisitor#visit(int)}, but a bulk visit and implementations may have
         /// their optimizations.
+        /// 
+        /// <p>It is guaranteed that the given iterator is not positioned;
         /// </summary>
         void Visit(DocIdSetIterator iterator)
         {
@@ -328,43 +330,39 @@ public abstract class PointValues
             Debug.Fail("pointTree.MoveToParent()==false");
     }
 
-    private void Intersect(Lucene.Index.PointValues.IntersectVisitor visitor, Lucene.Index.PointValues.PointTree pointTree)
+    private static void Intersect(Lucene.Index.PointValues.IntersectVisitor visitor, Lucene.Index.PointValues.PointTree pointTree)
     {
-        Lucene.Index.PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
-        switch (r)
+        while (true)
         {
-            case CELL_OUTSIDE_QUERY:
-                // This cell is fully outside the query shape: stop recursing
-                break;
-            case CELL_INSIDE_QUERY:
+            Lucene.Index.PointValues.Relation compare = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
+            if (compare == Relation.CELL_INSIDE_QUERY)
+            {
                 // This cell is fully inside the query shape: recursively add all points in this cell
                 // without filtering
                 pointTree.VisitDocIDs(visitor);
-                break;
-            case CELL_CROSSES_QUERY:
+            }
+            else if (compare == Relation.CELL_CROSSES_QUERY)
+            {
                 // The cell crosses the shape boundary, or the cell fully contains the query, so we fall
                 // through and do full filtering:
                 if (pointTree.MoveToChild())
                 {
-                    do
-                    {
-                        Intersect(visitor, pointTree);
-                    }
-                    while (pointTree.MoveToSibling());
-                    pointTree.MoveToParent();
-                }
-                else
-                {
-                    // TODO: we can assert that the first value here in fact matches what the pointTree
-                    // claimed?
-                    // Leaf node; scan and filter all points in this block:
-                    pointTree.VisitDocValues(visitor);
+                    continue;
                 }
 
-                break;
-            default:
-                throw new ArgumentException("Unreachable code");
-                break;
+                // TODO: we can assert that the first value here in fact matches what the pointTree
+                // claimed?
+                // Leaf node; scan and filter all points in this block:
+                pointTree.VisitDocValues(visitor);
+            }
+
+            while (pointTree.MoveToSibling() == false)
+            {
+                if (pointTree.MoveToParent() == false)
+                {
+                    return;
+                }
+            }
         }
     }
 

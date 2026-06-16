@@ -61,6 +61,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestSortedVariableLengthBigVsStoredFields()
     {
         int numIterations = AtLeast(1);
@@ -136,6 +138,97 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         for (int i = 0; i < numIterations; i++)
         {
             DoTestSparseDocValuesVsStoredFields();
+        }
+    }
+
+    public virtual void TestDenseNumericLongValuesBulkFetch()
+    {
+        DoTestDenseNumericLongValuesBulkFetch(8);
+        DoTestDenseNumericLongValuesBulkFetch(16);
+        DoTestDenseNumericLongValuesBulkFetch(24);
+        DoTestDenseNumericLongValuesBulkFetch(32);
+        DoTestDenseNumericLongValuesBulkFetch(40);
+        DoTestDenseNumericLongValuesBulkFetch(48);
+        DoTestDenseNumericLongValuesBulkFetch(56);
+        DoTestDenseNumericLongValuesBulkFetch(64);
+    }
+
+    private void DoTestDenseNumericLongValuesBulkFetch(int bitsPerValue)
+    {
+        int numDocs = 512;
+        long[] expected = new long[numDocs];
+        long mask = bitsPerValue == 64 ? -1L : (1L << bitsPerValue) - 1;
+        for (int i = 0; i < numDocs; i++)
+        {
+            expected[i] = bitsPerValue == 64 ? Random().NextLong() : Random().NextLong() & mask;
+        }
+
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        conf.SetMergeScheduler(new SerialMergeScheduler());
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new NumericDocValuesField("numeric", expected[i]));
+            writer.AddDocument(doc);
+        }
+
+        writer.ForceMerge(1);
+        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        {
+            NumericDocValues values = reader.Leaves()[0].Reader().GetNumericDocValues("numeric");
+            NumericDocValues singleValues = reader.Leaves()[0].Reader().GetNumericDocValues("numeric");
+            AssertBulkLongValues(bitsPerValue, values, singleValues, expected, 0, 128, 1);
+            AssertBulkLongValues(bitsPerValue, values, singleValues, expected, 17, 128, 1);
+            AssertBulkLongValues(bitsPerValue, values, singleValues, expected, 0, 128, 2);
+        }
+
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    private static void AssertBulkLongValues(int bitsPerValue, NumericDocValues values, NumericDocValues singleValues, long[] expected, int startDoc, int size, int docStep)
+    {
+        int[] docs = new int[size];
+        long[] actual = new long[size];
+        for (int i = 0; i < size; i++)
+        {
+            docs[i] = startDoc + i * docStep;
+        }
+
+        values.LongValues(size, docs, actual, 0);
+        if (size != 0)
+        {
+            AssertEquals(docs[size - 1], values.DocID());
+        }
+
+        for (int i = 0; i < size; i++)
+        {
+            AssertTrue(singleValues.AdvanceExact(docs[i]));
+            long singleValue = singleValues.LongValue();
+            AssertEquals("bitsPerValue=" + bitsPerValue + " doc=" + docs[i] + " startDoc=" + startDoc + " docStep=" + docStep + " indexedValue=" + expected[docs[i]], singleValue, actual[i]);
+            AssertEquals("bitsPerValue=" + bitsPerValue + " doc=" + docs[i], expected[docs[i]], singleValue);
+        }
+
+        // Verify offset-aware variant produces identical results
+        if (size > 2)
+        {
+            int docsOffset = 1;
+            int sliceSize = size - 2;
+            long[] offsetActual = new long[sliceSize + 4];
+            int valuesOffset = 2;
+            DummyArrays.Fill(offsetActual, long.MinValue);
+            values.LongValues(sliceSize, docs, docsOffset, offsetActual, valuesOffset, 0);
+            for (int i = 0; i < sliceSize; i++)
+            {
+                AssertEquals("offset variant mismatch at i=" + i + " bpv=" + bitsPerValue, actual[docsOffset + i], offsetActual[valuesOffset + i]);
+            }
+
+            // sentinel positions should be untouched
+            AssertEquals(long.MinValue, offsetActual[0]);
+            AssertEquals(long.MinValue, offsetActual[1]);
+            AssertEquals(long.MinValue, offsetActual[valuesOffset + sliceSize]);
         }
     }
 
@@ -459,7 +552,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 field1.SetBytesValue(s1);
                 field2.SetBytesValue(s2);
                 w.AddDocument(doc);
-                HashSet<BytesRef> set = new TreeSet(Arrays.AsList(s1, s2));
+                HashSet<BytesRef> set = new TreeSet(DummyArrays.AsList(s1, s2));
                 @out.WriteVInt(set.Count);
                 foreach (BytesRef @ref in set)
                 {
@@ -613,7 +706,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(maxBufferedDocs);
         conf.SetRAMBufferSizeMB(-1);
-        conf.SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        conf.SetMergePolicy(NewLogMergePolicy());
+        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         return new Lucene.Index.IndexWriter(dir, conf);
     }
 
@@ -660,7 +754,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE));
         conf.SetRAMBufferSizeMB(-1);
-        conf.SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        conf.SetMergePolicy(NewLogMergePolicy());
+        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE * 3);
         LongSupplier values = BlocksOfVariousBPV();
@@ -743,7 +838,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE));
         conf.SetRAMBufferSizeMB(-1);
-        conf.SetMergePolicy(NewLogMergePolicy(Random().NextBoolean()));
+        conf.SetMergePolicy(NewLogMergePolicy());
+        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         Lucene.Document.Field storedField = NewStringField("stored", "", Field.Store.YES);
@@ -810,7 +906,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     public virtual void TestReseekAfterSkipDecompression()
     {
         int CARDINALITY = (Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE << 1) + 11;
-        HashSet<string> valueSet = CollectionUtil.NewHashSet(CARDINALITY);
+        HashSet<string> valueSet = HashSet.NewHashSet(CARDINALITY);
         for (int i = 0; i < CARDINALITY; i++)
         {
             valueSet.Add(TestUtil.RandomSimpleString(Random(), 64));
@@ -1058,5 +1154,64 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         AssertNull(termsEnum.Next());
         reader.Dispose();
         directory.Dispose();
+    }
+
+    public virtual void TestSkipIndexStoredSeparately()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            conf.SetCodec(GetCodec());
+            conf.SetUseCompoundFile(false);
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(NumericDocValuesField.IndexedField("dv", i));
+                    writer.AddDocument(doc);
+                }
+
+                writer.ForceMerge(1);
+            }
+
+            // Wrap the directory so that any attempt to slice() the .dvd file throws.
+            // The producer constructor opens .dvd for header/checksum validation (sequential reads),
+            // but getSkipper() should only slice the .dvs file, never the .dvd file.
+            Lucene.Store.Directory noDataSliceDir = new AnonymousFilterDirectory(dir);
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(noDataSliceDir))
+            {
+                LeafReader leaf = GetOnlyLeafReader(reader);
+                DocValuesSkipper skipper = leaf.GetDocValuesSkipper("dv");
+                AssertNotNull(skipper);
+                AssertEquals(100, skipper.DocCount());
+                skipper.Advance(0);
+                AssertEquals(0, skipper.MinDocID(0));
+                AssertTrue(skipper.MaxDocID(0) >= 0);
+                AssertTrue(skipper.MinValue() <= skipper.MaxValue());
+            }
+        }
+    }
+
+    private sealed class AnonymousFilterIndexInput : FilterIndexInput
+    {
+        public override IndexInput Slice(string sliceDescription, long offset, long length)
+        {
+            throw new InvalidOperationException("should not slice .dvd file for skip index access: " + sliceDescription);
+        }
+    }
+
+    private sealed class AnonymousFilterDirectory : FilterDirectory
+    {
+        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+        {
+            IndexInput @in = base.OpenInput(name, context);
+            if (name.EndsWith("." + Lucene90DocValuesFormat.DATA_EXTENSION))
+            {
+                return new AnonymousFilterIndexInput("no-slice-" + name, @in);
+            }
+
+            return @in;
+        }
     }
 }

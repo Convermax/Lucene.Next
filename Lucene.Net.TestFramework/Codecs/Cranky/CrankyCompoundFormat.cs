@@ -33,9 +33,9 @@ internal class CrankyCompoundFormat : CompoundFormat
         this.random = random;
     }
 
-    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
     {
-        return @delegate.GetCompoundReader(dir, si, context);
+        return @delegate.GetCompoundReader(dir, si);
     }
 
     public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)

@@ -206,7 +206,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return new FilterDirectoryStream(@delegate.NewDirectoryStream(ToDelegate(dir), wrappedFilter), fileSystem);
     }
 
-    private sealed class AnonymousFilter : Filter<System.IO.DirectoryInfo>
+    private sealed class AnonymousFilter : Filter
     {
         public bool Accept(System.IO.DirectoryInfo entry)
         {
@@ -244,9 +244,8 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
 
     protected virtual System.IO.DirectoryInfo ToDelegate(System.IO.DirectoryInfo path)
     {
-        if (path is FilterPath)
+        if (path is FilterPath fp)
         {
-            FilterPath fp = (FilterPath)(path);
             if (fp.fileSystem != fileSystem)
             {
                 throw new ProviderMismatchException("mismatch, expected: " + fileSystem.Provider().GetType() + ", got: " + fp.fileSystem.Provider().GetType());

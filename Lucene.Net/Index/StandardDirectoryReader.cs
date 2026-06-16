@@ -39,17 +39,17 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         this.writeAllDeletes = writeAllDeletes;
     }
 
-    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter)
+    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
-        return Open(directory, Version.MIN_SUPPORTED_MAJOR, commit, leafSorter);
+        return Open(directory, Version.MIN_SUPPORTED_MAJOR, commit, leafSorter, executor);
     }
 
     /// <summary>
     /// called from DirectoryReader.open(...) methods
     /// </summary>
-    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter)
+    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
-        return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion, leafSorter).Run(commit);
+        return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion, executor, leafSorter).Run(commit);
     }
 
     private sealed class AnonymousFindSegmentsFile : SegmentInfos.FindSegmentsFile<Lucene.Index.DirectoryReader>
@@ -62,37 +62,29 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             }
 
             SegmentInfos sis = SegmentInfos.ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
-            SegmentReader[] readers = new SegmentReader[sis.Count()];
-            bool success = false;
+            SegmentReader[] readers = CreateSegmentReaders(sis, null, executor);
             try
             {
-                for (int i = sis.Count() - 1; i >= 0; i--)
-                {
-                    readers[i] = new SegmentReader(sis.Info(i), sis.GetIndexCreatedVersionMajor(), IOContext.DEFAULT);
-                }
-
                 // This may throw CorruptIndexException if there are too many docs, so
                 // it must be inside try clause so we close readers in that case:
-                Lucene.Index.DirectoryReader reader = new StandardDirectoryReader(directory, readers, null, sis, leafSorter, false, false);
-                success = true;
-                return reader;
+                return new StandardDirectoryReader(directory, readers, null, sis, leafSorter, false, false);
             }
-            finally
+            catch (Exception t)
             {
-                if (success == false)
-                {
-                    IOUtils.CloseWhileHandlingException(readers);
-                }
+                IOUtils.CloseWhileSuppressingExceptions(t, readers);
+                throw t;
             }
         }
 
         private readonly Lucene.Store.Directory directory;
         private readonly int minSupportedMajorVersion;
+        private readonly ExecutorService executor;
         private readonly IComparer<LeafReader> leafSorter;
-        public AnonymousFindSegmentsFile(Lucene.Store.Directory directory, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter) : base(directory)
+        public AnonymousFindSegmentsFile(Lucene.Store.Directory directory, int minSupportedMajorVersion, ExecutorService executor, IComparer<LeafReader> leafSorter) : base(directory)
         {
             this.directory = directory;
             this.minSupportedMajorVersion = minSupportedMajorVersion;
+            this.executor = executor;
             this.leafSorter = leafSorter;
         }
     }
@@ -136,8 +128,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             }
 
             writer.IncRefDeleter(segmentInfos);
-            StandardDirectoryReader result = new StandardDirectoryReader(dir, readers.ToArray(new SegmentReader[readers.Count]), writer, segmentInfos, writer.GetConfig().GetLeafSorter(), applyAllDeletes, writeAllDeletes);
-            return result;
+            return new StandardDirectoryReader(dir, readers.ToArray<SegmentReader[]>(), writer, segmentInfos, writer.GetConfig().GetLeafSorter(), applyAllDeletes, writeAllDeletes);
         }
         catch (Exception t)
         {
@@ -155,115 +146,188 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
     }
 
     /// <summary>
-    /// This constructor is only used for {@link #doOpenIfChanged(SegmentInfos)}, as well as NRT
-    /// replication.
+    /// This constructor is only used for {@link #doOpenIfChanged(SegmentInfos, ExecutorService)} and
+    /// NRT replication
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, SegmentInfos infos, IList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter)
+    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, SegmentInfos infos, IList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter, ExecutorService executor)
+    {
+        SegmentReader[] newReaders = CreateSegmentReaders(infos, oldReaders, executor);
+        return new StandardDirectoryReader(directory, newReaders, null, infos, leafSorter, false, false);
+    }
+
+    /// <summary>
+    /// Creates segment readers, will prefer to reuse existing segment readers if possible *
+    /// </summary>
+    private static SegmentReader[] CreateSegmentReaders(SegmentInfos sis, IList<LeafReader> oldReaders, ExecutorService executor)
     {
         // we put the old SegmentReaders in a map, that allows us
         // to lookup a reader using its segment name
-        Dictionary<string, int> segmentReaders = Collections.EmptyMap();
+        Dictionary<string, int> previousSegmentReaders = MapPreviousReaders(oldReaders);
+        SegmentReader[] readers = new SegmentReader[sis.Count()];
+        if (executor != null)
+        {
+            IList<Future<SegmentReader>> futures = new List();
+            for (int i = sis.Count() - 1; i >= 0; i--)
+            {
+                SegmentCommitInfo commitInfo = sis.Info(i);
+                SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders[commitInfo.info.name], commitInfo);
+                futures.Add(executor.Submit((() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor()))));
+            }
+
+            Exception firstException = null;
+            for (int i = 0; i < futures.Count; i++)
+            {
+                try
+                {
+                    readers[sis.Count() - 1 - i] = futures[i].Get();
+                }
+                catch (ExecutionException e)
+                {
+                    // If there is an exception creating the reader we still process
+                    // the rest of the completed futures to allow us to close created readers
+                    if (firstException == null)
+                        firstException = new Exception(e);
+                }
+                catch (InterruptedException e)
+                {
+                    // If there is an exception creating the reader we still process
+                    // the rest of the completed futures to allow us to close created readers
+                    if (firstException == null)
+                        firstException = new Exception(e);
+                }
+            }
+
+            if (firstException != null)
+            {
+                // If its a new reader decRef should close... otherwise old readers we will remove the new
+                // refs that were created
+                DecRefWhileSuppressingException(firstException, readers);
+                // Unwrap IOExceptions
+                Exception cause = firstException.GetCause();
+                if (cause is ExecutionException && (cause).GetCause() is System.IO.IOException)
+                {
+                    throw (System.IO.IOException)((cause).GetCause());
+                }
+
+                throw firstException;
+            }
+        }
+        else
+        {
+            // No Executor Service has been passed in fallback to sequentially processing on the caller
+            // thread
+            try
+            {
+                for (int i = sis.Count() - 1; i >= 0; i--)
+                {
+                    SegmentCommitInfo commitInfo = sis.Info(i);
+                    SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders[commitInfo.info.name], commitInfo);
+                    readers[i] = CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor());
+                }
+            }
+            catch (Exception t)
+            {
+                DecRefWhileSuppressingException(t, readers);
+                throw t;
+            }
+        }
+
+        return readers;
+    }
+
+    private static Dictionary<string, int> MapPreviousReaders(IList<LeafReader> oldReaders)
+    {
+        Dictionary<string, int> previousSegmentReaders = Collections.EmptyMap();
         if (oldReaders != null)
         {
-            segmentReaders = CollectionUtil.NewHashMap(oldReaders.Count);
+            previousSegmentReaders = HashMap.NewHashMap(oldReaders.Count);
             // create a Map SegmentName->SegmentReader
             for (int i = 0, c = oldReaders.Count; i < c; i++)
             {
                 SegmentReader sr = (SegmentReader)(oldReaders[i]);
-                segmentReaders.Put(sr.GetSegmentName(), Integer.ValueOf(i));
+                previousSegmentReaders.Put(sr.GetSegmentName(), Integer.ValueOf(i));
             }
         }
 
-        SegmentReader[] newReaders = new SegmentReader[infos.Count()];
-        for (int i = infos.Count() - 1; i >= 0; i--)
+        return previousSegmentReaders;
+    }
+
+    private static SegmentReader GetOldSegmentReader(IList<LeafReader> oldReaders, int oldReaderIndex, SegmentCommitInfo commitInfo)
+    {
+        SegmentReader oldReader;
+        if (oldReaderIndex == null)
         {
-            SegmentCommitInfo commitInfo = infos.Info(i);
-            // find SegmentReader for this segment
-            int oldReaderIndex = segmentReaders[commitInfo.info.name];
-            SegmentReader oldReader;
-            if (oldReaderIndex == null)
+            // this is a new segment, no old SegmentReader can be reused
+            oldReader = null;
+        }
+        else
+        {
+            // there is an old reader for this segment - we'll try to reopen it
+            oldReader = (SegmentReader)(oldReaders[oldReaderIndex.IntValue()]);
+        }
+
+        // Make a best effort to detect when the app illegally "rm -rf" their
+        // index while a reader was open, and then called openIfChanged:
+        if (oldReader != null && DummyArrays.Equals(commitInfo.info.GetId(), oldReader.GetSegmentInfo().info.GetId()) == false)
+        {
+            throw new InvalidOperationException("same segment " + commitInfo.info.name + " has invalid doc count change; likely you are re-opening a reader after illegally removing index files yourself and building a new index in their place.  Use IndexWriter.deleteAll or open a new IndexWriter using OpenMode.CREATE instead");
+        }
+
+        return oldReader;
+    }
+
+    private static SegmentReader CreateOrReuseSegmentReader(SegmentCommitInfo commitInfo, SegmentReader oldReader, int indexCreatedVersionMajor)
+    {
+        SegmentReader newReader;
+        if (oldReader == null || commitInfo.info.GetUseCompoundFile() != oldReader.GetSegmentInfo().info.GetUseCompoundFile())
+        {
+            // this is a new reader; in case we hit an exception we can decRef it safely
+            newReader = new SegmentReader(commitInfo, indexCreatedVersionMajor, IOContext.DEFAULT);
+        }
+        else
+        {
+            if (oldReader.isNRT)
             {
-                // this is a new segment, no old SegmentReader can be reused
-                oldReader = null;
+                // We must load liveDocs/DV updates from disk:
+                Bits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
+                newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
             }
             else
             {
-                // there is an old reader for this segment - we'll try to reopen it
-                oldReader = (SegmentReader)(oldReaders[oldReaderIndex.IntValue()]);
-            }
-
-            // Make a best effort to detect when the app illegally "rm -rf" their
-            // index while a reader was open, and then called openIfChanged:
-            if (oldReader != null && DummyArrays.Equals(commitInfo.info.GetId(), oldReader.GetSegmentInfo().info.GetId()) == false)
-            {
-                throw new InvalidOperationException("same segment " + commitInfo.info.name + " has invalid doc count change; likely you are re-opening a reader after illegally removing index files yourself and building a new index in their place.  Use IndexWriter.deleteAll or open a new IndexWriter using OpenMode.CREATE instead");
-            }
-
-            bool success = false;
-            try
-            {
-                SegmentReader newReader;
-                if (oldReader == null || commitInfo.info.GetUseCompoundFile() != oldReader.GetSegmentInfo().info.GetUseCompoundFile())
+                if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen() && oldReader.GetSegmentInfo().GetFieldInfosGen() == commitInfo.GetFieldInfosGen())
                 {
-                    // this is a new reader; in case we hit an exception we can decRef it safely
-                    newReader = new SegmentReader(commitInfo, infos.GetIndexCreatedVersionMajor(), IOContext.DEFAULT);
-                    newReaders[i] = newReader;
+                    // No change; this reader will be shared between
+                    // the old and the new one, so we must incRef
+                    // it:
+                    oldReader.IncRef();
+                    newReader = oldReader;
                 }
                 else
                 {
-                    if (oldReader.isNRT)
+                    // Steal the ref returned by SegmentReader ctor:
+                    if (!(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
+                        Debug.Fail("commitInfo.info.dir==oldReader.GetSegmentInfo().info.dir");
+                    if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
                     {
-                        // We must load liveDocs/DV updates from disk:
-                        Bits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
-                        newReaders[i] = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
+                        // only DV updates
+                        newReader = new SegmentReader(commitInfo, oldReader, oldReader.GetLiveDocs(), oldReader.GetHardLiveDocs(), oldReader.NumDocs(), false); // this is not an NRT reader!
                     }
                     else
                     {
-                        if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen() && oldReader.GetSegmentInfo().GetFieldInfosGen() == commitInfo.GetFieldInfosGen())
-                        {
-                            // No change; this reader will be shared between
-                            // the old and the new one, so we must incRef
-                            // it:
-                            oldReader.IncRef();
-                            newReaders[i] = oldReader;
-                        }
-                        else
-                        {
-                            // Steal the ref returned by SegmentReader ctor:
-                            if (!(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
-                                Debug.Fail("commitInfo.info.dir==oldReader.GetSegmentInfo().info.dir");
-                            if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
-                            {
-                                // only DV updates
-                                newReaders[i] = new SegmentReader(commitInfo, oldReader, oldReader.GetLiveDocs(), oldReader.GetHardLiveDocs(), oldReader.NumDocs(), false); // this is not an NRT reader!
-                            }
-                            else
-                            {
-                                // both DV and liveDocs have changed
-                                Bits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
-                                newReaders[i] = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
-                            }
-                        }
+                        // both DV and liveDocs have changed
+                        Bits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
+                        newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
                     }
-                }
-
-                success = true;
-            }
-            finally
-            {
-                if (!success)
-                {
-                    DecRefWhileHandlingException(newReaders);
                 }
             }
         }
 
-        return new StandardDirectoryReader(directory, newReaders, null, infos, leafSorter, false, false);
+        return newReader;
     }
 
     // TODO: move somewhere shared if it's useful elsewhere
-    private static void DecRefWhileHandlingException(SegmentReader[] readers)
+    private static void DecRefWhileSuppressingException(Exception t, SegmentReader[] readers)
     {
         foreach (SegmentReader reader in readers)
         {
@@ -273,8 +337,9 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 {
                     reader.DecRef();
                 }
-                catch (Exception t)
+                catch (Exception rt)
                 {
+                    t.AddSuppressed(rt);
                 }
             }
         }
@@ -308,7 +373,12 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
 
     protected override Lucene.Index.DirectoryReader DoOpenIfChanged()
     {
-        return DoOpenIfChanged((IndexCommit)(null));
+        return DoOpenIfChanged((IndexCommit)(null), null);
+    }
+
+    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService)
+    {
+        return DoOpenIfChanged((IndexCommit)(null), executorService);
     }
 
     protected override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
@@ -318,11 +388,26 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         // writer to get a new reader.
         if (writer != null)
         {
-            return DoOpenFromWriter(commit);
+            return DoOpenFromWriter(commit, null);
         }
         else
         {
-            return DoOpenNoWriter(commit);
+            return DoOpenNoWriter(commit, null);
+        }
+    }
+
+    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
+    {
+        EnsureOpen();
+        // If we were obtained by writer.getReader(), re-ask the
+        // writer to get a new reader.
+        if (writer != null)
+        {
+            return DoOpenFromWriter(commit, executorService);
+        }
+        else
+        {
+            return DoOpenNoWriter(commit, executorService);
         }
     }
 
@@ -331,7 +416,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         EnsureOpen();
         if (writer == this.writer && applyAllDeletes == this.applyAllDeletes)
         {
-            return DoOpenFromWriter(null);
+            return DoOpenFromWriter(null, null);
         }
         else
         {
@@ -339,11 +424,24 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    private Lucene.Index.DirectoryReader DoOpenFromWriter(IndexCommit commit)
+    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    {
+        EnsureOpen();
+        if (writer == this.writer && applyAllDeletes == this.applyAllDeletes)
+        {
+            return DoOpenFromWriter(null, executorService);
+        }
+        else
+        {
+            return writer.GetReader(applyAllDeletes, writeAllDeletes);
+        }
+    }
+
+    private Lucene.Index.DirectoryReader DoOpenFromWriter(IndexCommit commit, ExecutorService executorService)
     {
         if (commit != null)
         {
-            return DoOpenFromCommit(commit);
+            return DoOpenFromCommit(commit, executorService);
         }
 
         if (writer.NrtIsCurrent(segmentInfos))
@@ -362,7 +460,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         return reader;
     }
 
-    private Lucene.Index.DirectoryReader DoOpenNoWriter(IndexCommit commit)
+    private Lucene.Index.DirectoryReader DoOpenNoWriter(IndexCommit commit, ExecutorService executorService)
     {
         if (commit == null)
         {
@@ -384,12 +482,12 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             }
         }
 
-        return DoOpenFromCommit(commit);
+        return DoOpenFromCommit(commit, executorService);
     }
 
-    private Lucene.Index.DirectoryReader DoOpenFromCommit(IndexCommit commit)
+    private Lucene.Index.DirectoryReader DoOpenFromCommit(IndexCommit commit, ExecutorService executorService)
     {
-        return new AnonymousFindSegmentsFile1(directory, this).Run(commit);
+        return new AnonymousFindSegmentsFile1(directory, executorService).Run(commit);
     }
 
     private sealed class AnonymousFindSegmentsFile1 : SegmentInfos.FindSegmentsFile<Lucene.Index.DirectoryReader>
@@ -397,21 +495,21 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         protected override Lucene.Index.DirectoryReader DoBody(string segmentFileName)
         {
             SegmentInfos infos = SegmentInfos.ReadCommit(directory, segmentFileName);
-            return this.pclass.DoOpenIfChanged(infos);
+            return DoOpenIfChanged(infos, executorService);
         }
 
         private readonly Lucene.Store.Directory directory;
-        private readonly StandardDirectoryReader pclass;
-        public AnonymousFindSegmentsFile1(Lucene.Store.Directory directory, StandardDirectoryReader pclass) : base(directory)
+        private readonly ExecutorService executorService;
+        public AnonymousFindSegmentsFile1(Lucene.Store.Directory directory, ExecutorService executorService) : base(directory)
         {
             this.directory = directory;
-            this.pclass = pclass;
+            this.executorService = executorService;
         }
     }
 
-    internal Lucene.Index.DirectoryReader DoOpenIfChanged(SegmentInfos infos)
+    internal Lucene.Index.DirectoryReader DoOpenIfChanged(SegmentInfos infos, ExecutorService executorService)
     {
-        return StandardDirectoryReader.Open(directory, infos, GetSequentialSubReaders(), subReadersSorter);
+        return StandardDirectoryReader.Open(directory, infos, GetSequentialSubReaders(), subReadersSorter, executorService);
     }
 
     public override long GetVersion()
@@ -459,12 +557,12 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 {
                     writer.DecRefDeleter(segmentInfos);
                 }
-                catch (ObjectDisposedException ex)
+                catch (ObjectDisposedException _)
                 {
                 }
             }
         });
-        using (IDisposable finalizer = decRefDeleter)
+        using (var _ = decRefDeleter)
         {
             // try to close each reader, even if an exception is thrown
             IList<LeafReader> sequentialSubReaders = GetSequentialSubReaders();

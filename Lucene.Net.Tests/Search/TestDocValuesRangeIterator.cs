@@ -1,5 +1,5 @@
 using Lucene.Index;
-using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,392 +22,295 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TestDocValuesRangeIterator : LuceneTestCase
+public class TestDocValuesRangeIterator : BaseDocValuesSkipperTests
 {
-    public virtual void TestSingleLevel()
+    private static readonly long QUERY_MIN = 10;
+    private static readonly long QUERY_MAX = 20;
+    private static bool ValueInRange(int doc)
     {
-        DoTestBasics(false);
-    }
-
-    public virtual void TestMultipleLevels()
-    {
-        DoTestBasics(true);
-    }
-
-    private void DoTestBasics(bool doLevels)
-    {
-        long queryMin = 10;
-        long queryMax = 20;
-        // Test with both gaps and no-gaps in the ranges:
-        NumericDocValues values = DocValues(queryMin, queryMax);
-        NumericDocValues values2 = DocValues(queryMin, queryMax);
-        AtomicBoolean twoPhaseCalled = new AtomicBoolean();
-        TwoPhaseIterator twoPhase = TwoPhaseIterator(values, queryMin, queryMax, twoPhaseCalled);
-        AtomicBoolean twoPhaseCalled2 = new AtomicBoolean();
-        TwoPhaseIterator twoPhase2 = TwoPhaseIterator(values2, queryMin, queryMax, twoPhaseCalled2);
-        DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, doLevels);
-        DocValuesSkipper skipper2 = DocValuesSkipper(queryMin, queryMax, doLevels);
-        DocValuesRangeIterator rangeIterator = new DocValuesRangeIterator(twoPhase, skipper, queryMin, queryMax, false);
-        DocValuesRangeIterator rangeIteratorWithGaps = new DocValuesRangeIterator(twoPhase2, skipper2, queryMin, queryMax, true);
-        DocValuesRangeIterator.Approximation rangeApproximation = (DocValuesRangeIterator.Approximation)(rangeIterator.Approximation());
-        DocValuesRangeIterator.Approximation rangeApproximationWithGaps = (DocValuesRangeIterator.Approximation)(rangeIteratorWithGaps.Approximation());
-        AssertEquals(100, rangeApproximation.Advance(100));
-        AssertEquals(100, rangeApproximationWithGaps.Advance(100));
-        AssertEquals(DocValuesRangeIterator.Match.YES, rangeApproximation.match);
-        AssertEquals(DocValuesRangeIterator.Match.MAYBE, rangeApproximationWithGaps.match);
-        AssertEquals(255, rangeApproximation.upTo);
-        if (doLevels)
+        int d = doc % 1024;
+        long value;
+        if (d < 128)
         {
-            AssertEquals(127, rangeApproximationWithGaps.upTo);
+            value = (QUERY_MIN + QUERY_MAX) >> 1;
+        }
+        else if (d < 256)
+        {
+            value = QUERY_MAX + 1;
+        }
+        else if (d < 512)
+        {
+            value = QUERY_MIN - 1;
         }
         else
         {
-            AssertEquals(255, rangeApproximationWithGaps.upTo);
+            value = (d / 2) % 3 switch
+            {
+                0 => QUERY_MIN - 1,
+                1 => QUERY_MAX + 1,
+                2 => (QUERY_MIN + QUERY_MAX) >> 1,
+                _ => new InvalidOperationException()};
         }
 
-        AssertTrue(rangeIterator.Matches());
-        AssertTrue(rangeIteratorWithGaps.Matches());
-        // we did not advance doc values
-        AssertTrue(values.DocID() < rangeApproximation.DocID());
-        AssertEquals(values2.DocID(), rangeApproximationWithGaps.DocID()); // we _did_ advance doc values
-        AssertFalse(twoPhaseCalled.Get());
-        AssertTrue(twoPhaseCalled2.Get());
-        twoPhaseCalled2.Set(false);
-        AssertEquals(768, rangeApproximation.Advance(300));
-        AssertEquals(768, rangeApproximationWithGaps.Advance(300));
-        AssertEquals(DocValuesRangeIterator.Match.MAYBE, rangeApproximation.match);
-        AssertEquals(DocValuesRangeIterator.Match.MAYBE, rangeApproximationWithGaps.match);
-        if (doLevels)
-        {
-            AssertEquals(831, rangeApproximation.upTo);
-            AssertEquals(831, rangeApproximationWithGaps.upTo);
-        }
-        else
-        {
-            AssertEquals(1023, rangeApproximation.upTo);
-            AssertEquals(1023, rangeApproximationWithGaps.upTo);
-        }
-
-        for (int i = 0; i < 10; ++i)
-        {
-            AssertEquals(values.DocID(), rangeApproximation.DocID());
-            AssertEquals(values2.DocID(), rangeApproximationWithGaps.DocID());
-            AssertEquals(twoPhase.Matches(), rangeIterator.Matches());
-            AssertEquals(twoPhase2.Matches(), rangeIteratorWithGaps.Matches());
-            AssertTrue(twoPhaseCalled.Get());
-            AssertTrue(twoPhaseCalled2.Get());
-            twoPhaseCalled.Set(false);
-            twoPhaseCalled2.Set(false);
-            rangeApproximation.NextDoc();
-            rangeApproximationWithGaps.NextDoc();
-        }
-
-        AssertEquals(1100, rangeApproximation.Advance(1099));
-        AssertEquals(1100, rangeApproximationWithGaps.Advance(1099));
-        AssertEquals(DocValuesRangeIterator.Match.IF_DOC_HAS_VALUE, rangeApproximation.match);
-        AssertEquals(DocValuesRangeIterator.Match.MAYBE, rangeApproximationWithGaps.match);
-        AssertEquals(1024 + 256 - 1, rangeApproximation.upTo);
-        if (doLevels)
-        {
-            AssertEquals(1024 + 128 - 1, rangeApproximationWithGaps.upTo);
-        }
-        else
-        {
-            AssertEquals(1024 + 256 - 1, rangeApproximationWithGaps.upTo);
-        }
-
-        AssertEquals(values.DocID(), rangeApproximation.DocID());
-        AssertEquals(values2.DocID(), rangeApproximationWithGaps.DocID());
-        AssertTrue(rangeIterator.Matches());
-        AssertTrue(rangeIteratorWithGaps.Matches());
-        AssertFalse(twoPhaseCalled.Get());
-        AssertTrue(twoPhaseCalled2.Get());
-        twoPhaseCalled2.Set(false);
-        AssertEquals(1024 + 768, rangeApproximation.Advance(1024 + 300));
-        AssertEquals(1024 + 768, rangeApproximationWithGaps.Advance(1024 + 300));
-        AssertEquals(DocValuesRangeIterator.Match.MAYBE, rangeApproximation.match);
-        AssertEquals(DocValuesRangeIterator.Match.MAYBE, rangeApproximationWithGaps.match);
-        if (doLevels)
-        {
-            AssertEquals(1024 + 831, rangeApproximation.upTo);
-            AssertEquals(1024 + 831, rangeApproximationWithGaps.upTo);
-        }
-        else
-        {
-            AssertEquals(2047, rangeApproximation.upTo);
-            AssertEquals(2047, rangeApproximationWithGaps.upTo);
-        }
-
-        for (int i = 0; i < 10; ++i)
-        {
-            AssertEquals(values.DocID(), rangeApproximation.DocID());
-            AssertEquals(values2.DocID(), rangeApproximationWithGaps.DocID());
-            AssertEquals(twoPhase.Matches(), rangeIterator.Matches());
-            AssertEquals(twoPhase2.Matches(), rangeIteratorWithGaps.Matches());
-            AssertTrue(twoPhaseCalled.Get());
-            AssertTrue(twoPhaseCalled2.Get());
-            twoPhaseCalled.Set(false);
-            twoPhaseCalled2.Set(false);
-            rangeApproximation.NextDoc();
-            rangeApproximationWithGaps.NextDoc();
-        }
-
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, rangeApproximation.Advance(2048));
-        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, rangeApproximationWithGaps.Advance(2048));
+        return value >= QUERY_MIN && value <= QUERY_MAX;
     }
 
-    // Fake numeric doc values so that:
-    // docs 0-256 all match
-    // docs in 256-512 are all greater than queryMax
-    // docs in 512-768 are all less than queryMin
-    // docs in 768-1024 have some docs that match the range, others not
-    // docs in 1024-2048 follow a similar pattern as docs in 0-1024 except that not all docs have a
-    // value
-    private static NumericDocValues DocValues(long queryMin, long queryMax)
+    private static bool DocHasValue(int doc)
     {
-        return new AnonymousNumericDocValues(queryMin, queryMax);
+        return doc < DENSE_END || (doc < 2048 && (doc & 1) == 0);
     }
 
-    private sealed class AnonymousNumericDocValues : NumericDocValues
+    /// <summary>
+    /// Compute expected matching docs. With the corrected aggregating skipper, YES and YES_IF_PRESENT
+    /// blocks only contain docs whose values are genuinely within the query range, so the expected
+    /// matches are simply all docs that have a value in range.
+    /// </summary>
+    private static IList<int> ExpectedMatches()
     {
-        internal int doc = -1;
-        public override bool AdvanceExact(int target)
+        IList<int> matches = new List();
+        for (int doc = 0; doc < 2048; doc++)
         {
-            throw new NotSupportedException();
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(doc + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            if (target < 1024)
+            if (DocHasValue(doc) && ValueInRange(doc))
             {
-                // dense up to 1024
-                return doc = target;
-            }
-            else if (doc < 2047)
-            {
-                // 50% docs have a value up to 2048
-                return doc = target + (target & 1);
-            }
-            else
-            {
-                return doc = DocIdSetIterator.NO_MORE_DOCS;
+                matches.Add(doc);
             }
         }
 
-        public override long LongValue()
+        return matches;
+    }
+
+    private static IList<int> CollectMatches(DocValuesRangeIterator iter)
+    {
+        IList<int> matches = new List();
+        DocIdSetIterator approx = iter.Approximation();
+        while (approx.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
         {
-            int d = doc % 1024;
-            if (d < 128)
+            if (iter.Matches())
             {
-                return (queryMin + queryMax) >> 1;
-            }
-            else if (d < 256)
-            {
-                return queryMax + 1;
-            }
-            else if (d < 512)
-            {
-                return queryMin - 1;
-            }
-            else
-            {
-                return (d / 2) % 3 switch
-                {
-                    0 => queryMin - 1,
-                    1 => queryMax + 1,
-                    2 => (queryMin + queryMax) >> 1,
-                    _ => new InvalidOperationException()};
+                matches.Add(approx.DocID());
             }
         }
 
-        public override long Cost()
-        {
-            return 42;
-        }
+        return matches;
+    }
 
-        private readonly long queryMin;
-        private readonly long queryMax;
-        public AnonymousNumericDocValues(long queryMin, long queryMax)
+    private DocValuesRangeIterator CreateIterator(bool multiLevel)
+    {
+        NumericDocValues values = DocValues(QUERY_MIN, QUERY_MAX);
+        DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, multiLevel);
+        return DocValuesRangeIterator.ForRange(values, skipper, QUERY_MIN, QUERY_MAX);
+    }
+
+    public virtual void TestCorrectResultsSingleLevel()
+    {
+        AssertEquals(ExpectedMatches(), CollectMatches(CreateIterator(false)));
+    }
+
+    public virtual void TestCorrectResultsMultipleLevels()
+    {
+        AssertEquals(ExpectedMatches(), CollectMatches(CreateIterator(true)));
+    }
+
+    public virtual void TestApproximationSkipsAboveRangeBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // Docs 128-511 are in blocks above or below the query range.
+        // The first MAYBE block starts at 512 (where mixed values begin).
+        AssertEquals(512, approx.Advance(128));
+    }
+
+    public virtual void TestApproximationSkipsBelowRangeBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // Docs 256-511 are below range; skip to the first MAYBE block at 512.
+        AssertEquals(512, approx.Advance(300));
+    }
+
+    public virtual void TestApproximationSkipsFromEndOfMatchingBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        AssertEquals(100, approx.Advance(100));
+        // Advancing past the last YES block boundary at 127 should skip to 512
+        AssertEquals(512, approx.Advance(128));
+    }
+
+    public virtual void TestApproximationIteratesWithinMatchingBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        AssertEquals(10, approx.Advance(10));
+        AssertEquals(11, approx.NextDoc());
+        AssertEquals(12, approx.NextDoc());
+        AssertEquals(50, approx.Advance(50));
+    }
+
+    public virtual void TestApproximationSkipsSparseNonMatchingBlocks()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // In the sparse region (1024-2047), docs 1152-1535 are in non-matching
+        // blocks (above-range then below-range), so they should be skipped.
+        AssertEquals(1536, approx.Advance(1200));
+    }
+
+    public virtual void TestApproximationExhausted()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, approx.Advance(2048));
+    }
+
+    public virtual void TestYesMatchInDenseBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        approx.Advance(0);
+        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertTrue(iter.Matches());
+    }
+
+    public virtual void TestYesMatchDoesNotAdvanceDocValues()
+    {
+        NumericDocValues values = DocValues(QUERY_MIN, QUERY_MAX);
+        DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, true);
+        DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, QUERY_MIN, QUERY_MAX);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        approx.Advance(100);
+        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertTrue(iter.Matches());
+        AssertTrue(values.DocID() < approx.DocID());
+    }
+
+    public virtual void TestMaybeMatchClassification()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // Docs 512+ are in blocks with mixed values -> MAYBE
+        approx.Advance(512);
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
+    }
+
+    public virtual void TestMaybeMatchChecksValues()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        approx.Advance(512);
+        // d=512: (512/2)%3 = 1 -> value above range
+        AssertFalse(iter.Matches());
+        // d=514: (514/2)%3 = 2 -> value in range
+        approx.Advance(514);
+        AssertTrue(iter.Matches());
+        // d=515: (515/2)%3 = 2 -> value in range
+        approx.Advance(515);
+        AssertTrue(iter.Matches());
+        // d=516: (516/2)%3 = 0 -> value below range
+        approx.Advance(516);
+        AssertFalse(iter.Matches());
+    }
+
+    public virtual void TestYesIfPresentInSparseBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // Sparse block with values in range: all values match but not all docs
+        // have a value, so the block is classified YES_IF_PRESENT.
+        approx.Advance(1088);
+        AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        // Even doc has a value -> match
+        AssertTrue(iter.Matches());
+        approx.Advance(1089);
+        AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        // Odd doc has no value -> no match
+        AssertFalse(iter.Matches());
+    }
+
+    public virtual void TestDocIdRunEndYesBlockMultipleLevels()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // 3 levels: level 0 blocks are 64 docs wide.
+        // At doc 0: level 0 block is 0-63 (YES). Level 1 block 0-127 also has
+        // all values in range, so docIdRunEnd extends to 128. But level 2 block
+        // 0-255 includes docs 128-255 with values above range, so the
+        // containment check fails and the run stops at the level 1 boundary.
+        approx.Advance(0);
+        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertEquals(128, iter.DocIDRunEnd());
+    }
+
+    public virtual void TestDocIdRunEndExtendsFromMiddleOfBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // At doc 64: level 0 block is 64-127, level 1 is 0-127 (all in range).
+        // Level 2 is 0-255 which includes above-range values -> stop at level 1.
+        approx.Advance(64);
+        AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+        AssertEquals(128, iter.DocIDRunEnd());
+        approx.Advance(100);
+        AssertEquals(128, iter.DocIDRunEnd());
+    }
+
+    public virtual void TestDocIdRunEndConsistentAcrossYesBlock()
+    {
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // With 3 levels, docs 0-127 are in YES blocks (two level-0 blocks:
+        // 0-63 and 64-127). Both extend to the level 1 boundary at 128, but
+        // not further (level 2 includes above-range docs 128-255).
+        for (int doc = 0; doc < 128; doc++)
         {
-            this.queryMin = queryMin;
-            this.queryMax = queryMax;
+            approx.Advance(doc);
+            AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
+            AssertEquals("docIdRunEnd at doc " + doc + " should extend to level 1 boundary", 128, iter.DocIDRunEnd());
         }
     }
 
-    private static TwoPhaseIterator TwoPhaseIterator(NumericDocValues values, long queryMin, long queryMax, AtomicBoolean twoPhaseCalled)
+    public virtual void TestDocIdRunEndMaybeBlock()
     {
-        return new AnonymousTwoPhaseIterator(values, twoPhaseCalled, values, queryMin, queryMax);
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // MAYBE blocks cannot guarantee all docs match, so docIdRunEnd = doc + 1
+        approx.Advance(512);
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
+        AssertEquals(513, iter.DocIDRunEnd());
+        approx.Advance(800);
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
+        AssertEquals(801, iter.DocIDRunEnd());
     }
 
-    private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
+    public virtual void TestDocIdRunEndYesIfPresentBlock()
     {
-        public override bool Matches()
-        {
-            twoPhaseCalled.Set(true);
-            long v = values.LongValue();
-            return v >= queryMin && v <= queryMax;
-        }
-
-        public override float MatchCost()
-        {
-            // 2 comparisons
-            return 2F;
-        }
-
-        private readonly Lucene.Search.DocIdSetIterator values;
-        private readonly AtomicBoolean twoPhaseCalled;
-        private readonly NumericDocValues values;
-        private readonly long queryMin;
-        private readonly long queryMax;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, AtomicBoolean twoPhaseCalled, NumericDocValues values, long queryMin, long queryMax) : base(values)
-        {
-            this.values = values;
-            this.twoPhaseCalled = twoPhaseCalled;
-            this.values = values;
-            this.queryMin = queryMin;
-            this.queryMax = queryMax;
-        }
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // YES_IF_PRESENT blocks have gaps, so docIdRunEnd = doc + 1
+        approx.Advance(1088);
+        AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
+        AssertEquals(1089, iter.DocIDRunEnd());
     }
 
-    private static DocValuesSkipper DocValuesSkipper(long queryMin, long queryMax, bool doLevels)
+    public virtual void TestIntoBitSetAfterMatchesOnSparseRegion()
     {
-        return new AnonymousDocValuesSkipper(doLevels, queryMin, queryMax);
-    }
-
-    private sealed class AnonymousDocValuesSkipper : DocValuesSkipper
-    {
-        internal int doc = -1;
-        public override void Advance(int target)
+        DocValuesRangeIterator iter = CreateIterator(true);
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        // Doc 1537 is in the sparse region, in a block with mixed values -> MAYBE
+        approx.Advance(1537);
+        AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
+        AssertFalse(iter.Matches());
+        FixedBitSet bitSet = new FixedBitSet(2048);
+        iter.IntoBitSet(2048, bitSet, 0);
+        FixedBitSet expected = new FixedBitSet(2048);
+        for (int doc = 1537; doc < 2048; doc++)
         {
-            doc = target;
-        }
-
-        public override int NumLevels()
-        {
-            return doLevels ? 3 : 1;
-        }
-
-        public override int MinDocID(int level)
-        {
-            int rangeLog = 9 - NumLevels() + level;
-            // the level is the log2 of the interval
-            if (doc < 0)
+            if (DocHasValue(doc) && ValueInRange(doc))
             {
-                return -1;
-            }
-            else if (doc >= 2048)
-            {
-                return DocIdSetIterator.NO_MORE_DOCS;
-            }
-            else
-            {
-                int mask = (1 << rangeLog) - 1;
-                // prior multiple of 2^level
-                return doc & ~mask;
+                expected.Set(doc);
             }
         }
 
-        public override int MaxDocID(int level)
-        {
-            int rangeLog = 9 - NumLevels() + level;
-            int minDocID = MinDocID(level);
-            return minDocID switch
-            {
-                -1 => -1,
-                DocIdSetIterator.NO_MORE_DOCS => DocIdSetIterator.NO_MORE_DOCS,
-                _ => minDocID + (1 << rangeLog) - 1
-            };
-        }
-
-        public override long MinValue(int level)
-        {
-            int d = doc % 1024;
-            if (d < 128)
-            {
-                return queryMin;
-            }
-            else if (d < 256)
-            {
-                return queryMax + 1;
-            }
-            else if (d < 768)
-            {
-                return queryMin - 1;
-            }
-            else
-            {
-                return queryMin - 1;
-            }
-        }
-
-        public override long MaxValue(int level)
-        {
-            int d = doc % 1024;
-            if (d < 128)
-            {
-                return queryMax;
-            }
-            else if (d < 256)
-            {
-                return queryMax + 1;
-            }
-            else if (d < 768)
-            {
-                return queryMin - 1;
-            }
-            else
-            {
-                return queryMax + 1;
-            }
-        }
-
-        public override int DocCount(int level)
-        {
-            int rangeLog = 9 - NumLevels() + level;
-            if (doc < 1024)
-            {
-                return 1 << rangeLog;
-            }
-            else
-            {
-                // half docs have a value
-                return 1 << rangeLog >> 1;
-            }
-        }
-
-        public override long MinValue()
-        {
-            return long.MinValue;
-        }
-
-        public override long MaxValue()
-        {
-            return long.MaxValue;
-        }
-
-        public override int DocCount()
-        {
-            return 1024 + 1024 / 2;
-        }
-
-        private readonly bool doLevels;
-        private readonly long queryMin;
-        private readonly long queryMax;
-        public AnonymousDocValuesSkipper(bool doLevels, long queryMin, long queryMax)
-        {
-            this.doLevels = doLevels;
-            this.queryMin = queryMin;
-            this.queryMax = queryMax;
-        }
+        AssertEquals(expected, bitSet);
     }
 }

@@ -30,7 +30,7 @@ public class SrndTruncQuery : SimpleTerm
     {
         /* not quoted */
         this.truncated = truncated;
-        compiled = new CompiledAutomaton(WildcardQuery.ToAutomaton(new Term(null, truncated), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT), false, true, true);
+        compiled = new CompiledAutomaton(WildcardQuery.ToAutomaton(new Term(null, truncated)), false, true, true);
     }
 
     private readonly string truncated;

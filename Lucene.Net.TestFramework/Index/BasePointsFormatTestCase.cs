@@ -330,7 +330,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        byte[][][] docValuesArray = docValues.ToArray(new byte[docValues.Count][][]);
+        byte[][][] docValuesArray = docValues.ToArray<byte[][][]>();
         int[] docIDsArray = new int[docIDs.Count];
         for (int i = 0; i < docIDsArray.Length; i++)
         {
@@ -720,12 +720,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 else
                 {
                     // TODO: it's cheating that we use StringHelper.compare for "truth": what if it's buggy?
-                    if (Arrays.CompareUnsigned(docValues[ord][dim], 0, numBytesPerDim, expectedMinValues[dim], 0, numBytesPerDim) < 0)
+                    if (DummyArrays.CompareUnsigned(docValues[ord][dim], 0, numBytesPerDim, expectedMinValues[dim], 0, numBytesPerDim) < 0)
                     {
                         Array.Copy(docValues[ord][dim], 0, expectedMinValues[dim], 0, numBytesPerDim);
                     }
 
-                    if (Arrays.CompareUnsigned(docValues[ord][dim], 0, numBytesPerDim, expectedMaxValues[dim], 0, numBytesPerDim) > 0)
+                    if (DummyArrays.CompareUnsigned(docValues[ord][dim], 0, numBytesPerDim, expectedMaxValues[dim], 0, numBytesPerDim) > 0)
                     {
                         Array.Copy(docValues[ord][dim], 0, expectedMaxValues[dim], 0, numBytesPerDim);
                     }
@@ -930,12 +930,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 byte[] leafMaxValues = dimValues.GetMaxPackedValue();
                 for (int dim = 0; dim < numIndexDims; dim++)
                 {
-                    if (Arrays.CompareUnsigned(leafMinValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, minValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim) < 0)
+                    if (DummyArrays.CompareUnsigned(leafMinValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, minValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim) < 0)
                     {
                         Array.Copy(leafMinValues, dim * numBytesPerDim, minValues, dim * numBytesPerDim, numBytesPerDim);
                     }
 
-                    if (Arrays.CompareUnsigned(leafMaxValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, maxValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim) > 0)
+                    if (DummyArrays.CompareUnsigned(leafMaxValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, maxValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim) > 0)
                     {
                         Array.Copy(leafMaxValues, dim * numBytesPerDim, maxValues, dim * numBytesPerDim, numBytesPerDim);
                     }
@@ -948,11 +948,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 Array.Copy(minValues, dim * numBytesPerDim, scratch, 0, numBytesPerDim);
                 // System.out.println("dim=" + dim + " expectedMin=" + new BytesRef(expectedMinValues[dim])
                 // + " min=" + new BytesRef(scratch));
-                AssertTrue(Arrays.Equals(expectedMinValues[dim], scratch));
+                AssertTrue(DummyArrays.Equals(expectedMinValues[dim], scratch));
                 Array.Copy(maxValues, dim * numBytesPerDim, scratch, 0, numBytesPerDim);
                 // System.out.println("dim=" + dim + " expectedMax=" + new BytesRef(expectedMaxValues[dim])
                 // + " max=" + new BytesRef(scratch));
-                AssertTrue(Arrays.Equals(expectedMaxValues[dim], scratch));
+                AssertTrue(DummyArrays.Equals(expectedMaxValues[dim], scratch));
             }
 
             int iters = AtLeast(100);
@@ -972,7 +972,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     Random().NextBytes(queryMin[dim]);
                     queryMax[dim] = new byte[numBytesPerDim];
                     Random().NextBytes(queryMax[dim]);
-                    if (Arrays.CompareUnsigned(queryMin[dim], 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                    if (DummyArrays.CompareUnsigned(queryMin[dim], 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                     {
                         byte[] x = queryMin[dim];
                         queryMin[dim] = queryMax[dim];
@@ -1008,7 +1008,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
                         byte[] x = docValues[ord][dim];
-                        if (Arrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                        if (DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                         {
                             matches = false;
                             break;
@@ -1085,7 +1085,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 // System.out.println("  dim=" + dim + " value=" + new BytesRef(packedValue,
                 // dim*numBytesPerDim, numBytesPerDim));
-                if (Arrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                if (DummyArrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
                     // System.out.println("  no");
                     return;
@@ -1102,12 +1102,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             // System.out.println("compare");
             for (int dim = 0; dim < numIndexDims; dim++)
             {
-                if (Arrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                if (DummyArrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
                     // System.out.println("  query_outside_cell");
                     return Relation.CELL_OUTSIDE_QUERY;
                 }
-                else if (Arrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                else if (DummyArrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
                     crosses = true;
                 }
@@ -1225,7 +1225,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         doc.Add(new IntPoint("int2", 42));
         w.AddDocument(doc);
         w.Dispose();
-        // Different field number assigments:
+        // Different field number assignments:
         Lucene.Store.Directory dir2 = NewDirectory();
         w = new RandomIndexWriter(Random(), dir2);
         doc = new Lucene.Document.Document();
@@ -1271,7 +1271,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         System.@out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
                     }
 
-                    saveW.AddIndexes(subs.ToArray(new CodecReader[subs.Count]));
+                    saveW.AddIndexes(subs.ToArray<CodecReader[]>());
                 }
                 else
                 {

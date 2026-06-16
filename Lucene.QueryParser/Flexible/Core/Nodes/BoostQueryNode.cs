@@ -46,13 +46,12 @@ public class BoostQueryNode : QueryNodeImpl
     }
 
     /// <summary>
-    /// Returns the single child which this node boosts.
     /// </summary>
     /// <returns>the single child which this node boosts</returns>
     public virtual QueryNode GetChild()
     {
         IList<QueryNode> children = GetChildren();
-        if (children == null || children.Count == 0)
+        if (children == null || children.IsEmpty())
         {
             return null;
         }

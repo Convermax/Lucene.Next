@@ -1,8 +1,10 @@
 using Lucene.Analysis;
+using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
+using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -40,6 +42,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
         Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
+        iwConfig.SetCodec(new AnonymousAssertingCodec());
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         Lucene.Document.Document document = new Lucene.Document.Document();
@@ -84,6 +87,14 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         reader = iw.GetReader();
         searcher = NewSearcher(reader);
         iw.Dispose();
+    }
+
+    private sealed class AnonymousAssertingCodec : AssertingCodec
+    {
+        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
+        {
+            return TestUtil.GetDefaultKnnVectorsFormat();
+        }
     }
 
     [AfterClass]
@@ -223,8 +234,8 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             20,
             30
         };
-        ExpectThrows(typeof(ArgumentException), (() => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnByteField1")));
-        ExpectThrows(typeof(ArgumentException), (() => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnFloatField1")));
+        ExpectThrows(typeof(InvalidOperationException), (() => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnByteField1")));
+        ExpectThrows(typeof(InvalidOperationException), (() => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnFloatField1")));
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField1");
         AssertTrue(dv.AdvanceExact(0));
         AssertEquals(dv.DoubleValue(), VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 1.F, 2.F, 3.F }, floatQueryVector), 0.0);

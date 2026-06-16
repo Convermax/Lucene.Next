@@ -102,7 +102,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
     private class FieldsWriter : FieldsConsumer
     {
         internal readonly SegmentWriteState writeState;
-        internal readonly IList<IDisposable> toClose = new List<IDisposable>();
+        internal readonly IList<IDisposable> toClose = new List();
         public FieldsWriter(SegmentWriteState writeState)
         {
             this.writeState = writeState;
@@ -112,7 +112,6 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         {
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = BuildFieldsGroupMapping(fields);
             // Write postings
-            bool success = false;
             try
             {
                 foreach (KeyValuePair<PostingsFormat, FieldsGroup> ent in formatToGroups.EntrySet())
@@ -125,15 +124,11 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                     toClose.Add(consumer);
                     consumer.Write(maskedFields, norms);
                 }
-
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
-                {
-                    IOUtils.CloseWhileHandlingException(toClose);
-                }
+                IOUtils.CloseWhileSuppressingExceptions(t, toClose);
+                throw t;
             }
         }
 
@@ -158,7 +153,6 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             IEnumerable<string> indexedFieldNames = (() => new MergedIterator(true, DummyArrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull()).Map(FieldsProducer.GetEnumerator()).ToArray<Iterator[]>()));
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = BuildFieldsGroupMapping(indexedFieldNames);
             // Merge postings
-            bool success = false;
             try
             {
                 foreach (KeyValuePair<PostingsFormat, FieldsGroup> ent in formatToGroups.EntrySet())
@@ -169,15 +163,11 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                     toClose.Add(consumer);
                     consumer.Merge(PerFieldMergeState.RestrictFields(mergeState, group.fields), norms);
                 }
-
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
-                {
-                    IOUtils.CloseWhileHandlingException(toClose);
-                }
+                IOUtils.CloseWhileSuppressingExceptions(t, toClose);
+                throw t;
             }
         }
 
@@ -229,11 +219,10 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 }
 
                 groupBuilder.AddField(field);
-                fieldInfo.PutAttribute(PER_FIELD_FORMAT_KEY, formatName);
-                fieldInfo.PutAttribute(PER_FIELD_SUFFIX_KEY, Convert.ToString(groupBuilder.suffix));
+                fieldInfo.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(groupBuilder.suffix)));
             }
 
-            Dictionary<PostingsFormat, FieldsGroup> formatToGroups = CollectionUtil.NewHashMap(formatToGroupBuilders.Count);
+            Dictionary<PostingsFormat, FieldsGroup> formatToGroups = HashMap.NewHashMap(formatToGroupBuilders.Count);
             formatToGroupBuilders.ForEach(((postingsFormat, builder) => formatToGroups.Put(postingsFormat, builder.Build())));
             return formatToGroups;
         }
@@ -278,7 +267,6 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         public FieldsReader(SegmentReadState readState)
         {
             // Read _X.per and init each format:
-            bool success = false;
             try
             {
                 // Read field name -> format name
@@ -308,15 +296,11 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                         }
                     }
                 }
-
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
-                {
-                    IOUtils.CloseWhileHandlingException(formats.Values());
-                }
+                IOUtils.CloseWhileSuppressingExceptions(t, formats.Values());
+                throw t;
             }
 
             this.segment = readState.segmentInfo.name;

@@ -26,6 +26,8 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestIndexManyDocuments : LuceneTestCase
 {
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void Test()
     {
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());

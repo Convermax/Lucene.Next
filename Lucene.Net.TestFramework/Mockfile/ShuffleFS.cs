@@ -50,7 +50,7 @@ public class ShuffleFS : FilterFileSystemProvider
         }
     }
 
-    private sealed class AnonymousDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
+    private sealed class AnonymousDirectoryStream : DirectoryStream
     {
         public IEnumerator<System.IO.DirectoryInfo> GetEnumerator()
         {

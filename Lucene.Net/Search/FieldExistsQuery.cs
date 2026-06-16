@@ -140,9 +140,13 @@ public class FieldExistsQuery : Query
             }
             else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
             {
+                // the field indexes doc values or points
+                // This optimization is possible due to LUCENE-9334 enforcing a field to always use the
+                // same data structures (all or nothing).
                 Terms terms = leaf.Terms(field);
                 PointValues pointValues = leaf.GetPointValues(field);
-                if ((terms == null || terms.GetDocCount() != leaf.MaxDoc()) && (pointValues == null || pointValues.GetDocCount() != leaf.MaxDoc()))
+                DocValuesSkipper docValuesSkipper = leaf.GetDocValuesSkipper(field);
+                if ((terms == null || terms.GetDocCount() != leaf.MaxDoc()) && (pointValues == null || pointValues.GetDocCount() != leaf.MaxDoc()) && (docValuesSkipper == null || docValuesSkipper.DocCount() != leaf.MaxDoc()))
                 {
                     allReadersRewritable = false;
                     break;
@@ -156,7 +160,7 @@ public class FieldExistsQuery : Query
 
         if (allReadersRewritable)
         {
-            return new MatchAllDocsQuery();
+            return MatchAllDocsQuery.INSTANCE;
         }
 
         return base.Rewrite(indexSearcher);
@@ -228,8 +232,7 @@ public class FieldExistsQuery : Query
                 return null;
             }
 
-            var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);
-            return new DefaultScorerSupplier(scorer);
+            return ConstantScoreScorerSupplier.FromIterator(iterator, Score(), scoreMode, context.Reader().MaxDoc());
         }
 
         public override int Count(LeafReaderContext context)
@@ -277,6 +280,11 @@ public class FieldExistsQuery : Query
                     {
                         Terms terms = reader.Terms(this.pclass.field);
                         return terms == null ? 0 : terms.GetDocCount();
+                    }
+                    else if (fieldInfo.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
+                    {
+                        DocValuesSkipper docValuesSkipper = reader.GetDocValuesSkipper(this.pclass.field);
+                        return docValuesSkipper == null ? 0 : docValuesSkipper.DocCount();
                     }
                 }
 

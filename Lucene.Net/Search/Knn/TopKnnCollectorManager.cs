@@ -1,6 +1,5 @@
 using Lucene.Index;
 using Lucene.Search;
-using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -27,13 +26,9 @@ public class TopKnnCollectorManager : KnnCollectorManager
 {
     // the number of docs to collect
     private readonly int k;
-    // the global score queue used to track the top scores collected across all leaves
-    private readonly BlockingFloatHeap globalScoreQueue;
     public TopKnnCollectorManager(int k, IndexSearcher indexSearcher)
     {
-        bool isMultiSegments = indexSearcher.GetIndexReader().Leaves().Count > 1;
         this.k = k;
-        this.globalScoreQueue = isMultiSegments ? new BlockingFloatHeap(k) : null;
     }
 
     /// <summary>
@@ -41,15 +36,18 @@ public class TopKnnCollectorManager : KnnCollectorManager
     /// </summary>
     /// <param name = "visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
     /// <param name = "context">the leaf reader context</param>
-    public virtual KnnCollector NewCollector(int visitedLimit, LeafReaderContext context)
+    public virtual KnnCollector NewCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context)
     {
-        if (globalScoreQueue == null)
-        {
-            return new TopKnnCollector(k, visitedLimit);
-        }
-        else
-        {
-            return new MultiLeafKnnCollector(k, globalScoreQueue, new TopKnnCollector(k, visitedLimit));
-        }
+        return new TopKnnCollector(k, visitedLimit, searchStrategy);
+    }
+
+    public virtual KnnCollector NewOptimisticCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context, int k)
+    {
+        return new TopKnnCollector(k, visitedLimit, searchStrategy);
+    }
+
+    public virtual bool IsOptimistic()
+    {
+        return true;
     }
 }

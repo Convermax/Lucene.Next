@@ -708,7 +708,7 @@ public class TestTermsEnum : LuceneTestCase
             TermState termState;
             if (Random().NextInt(6) == 4)
             {
-                // pick term that doens't exist:
+                // pick term that doesn't exist:
                 t = GetNonExistTerm(validTerms);
                 termState = null;
                 if (VERBOSE)
@@ -947,7 +947,7 @@ public class TestTermsEnum : LuceneTestCase
         doc = new Lucene.Document.Document();
         // add empty string to both documents, so that singletonDocID == -1.
         // For a FST-based term dict, we'll expect to see the first arc is
-        // flaged with HAS_FINAL_OUTPUT
+        // flagged with HAS_FINAL_OUTPUT
         doc.Add(NewStringField("field", "abc", Field.Store.NO));
         doc.Add(NewStringField("field", "", Field.Store.NO));
         w.AddDocument(doc);
@@ -986,7 +986,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        HashSet<string> terms = new HashSet<string>();
+        HashSet<string> terms = new HashSet();
         // String prefix = TestUtil.randomSimpleString(random(), 1, 20);
         string prefix = TestUtil.RandomRealisticUnicodeString(Random(), 1, 20);
         int numTerms = AtLeast(100);
@@ -1086,7 +1086,7 @@ public class TestTermsEnum : LuceneTestCase
     public virtual void TestVaryingTermsPerSegment()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        HashSet<BytesRef> terms = new HashSet<BytesRef>();
+        HashSet<BytesRef> terms = new HashSet();
         int MAX_TERMS = AtLeast(1000);
         while (terms.Count < MAX_TERMS)
         {

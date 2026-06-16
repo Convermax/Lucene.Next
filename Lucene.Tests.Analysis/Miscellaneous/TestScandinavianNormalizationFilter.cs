@@ -1,4 +1,4 @@
-using Lucene;
+using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 using J2N;

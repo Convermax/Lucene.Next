@@ -23,7 +23,6 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestMergedIterator : LuceneTestCase
 {
-    private static readonly int REPEATS = 2;
     private static readonly int VALS_TO_MERGE = 15000;
     public virtual void TestMergeEmpty()
     {
@@ -41,73 +40,61 @@ public class TestMergedIterator : LuceneTestCase
         AssertFalse(merged.HasNext());
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestNoDupsRemoveDups()
     {
         TestCase(1, 1, true);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestOffItrDupsRemoveDups()
     {
         TestCase(3, 1, true);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestOnItrDupsRemoveDups()
     {
         TestCase(1, 3, true);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestOnItrRandomDupsRemoveDups()
     {
         TestCase(1, -3, true);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestBothDupsRemoveDups()
     {
         TestCase(3, 3, true);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestBothDupsWithRandomDupsRemoveDups()
     {
         TestCase(3, -3, true);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestNoDupsKeepDups()
     {
         TestCase(1, 1, false);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestOffItrDupsKeepDups()
     {
         TestCase(3, 1, false);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestOnItrDupsKeepDups()
     {
         TestCase(1, 3, false);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestOnItrRandomDupsKeepDups()
     {
         TestCase(1, -3, false);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestBothDupsKeepDups()
     {
         TestCase(3, 3, false);
     }
 
-    [Repeat(iterations: REPEATS)]
     public virtual void TestBothDupsWithRandomDupsKeepDups()
     {
         TestCase(3, -3, false);

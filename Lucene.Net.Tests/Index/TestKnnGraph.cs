@@ -1,8 +1,9 @@
 using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.Hnsw.HnswGraphBuilder;
 using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
+using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene99;
-using Lucene.Codecs.Perfield;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;
@@ -53,40 +54,8 @@ public class TestKnnGraph : LuceneTestCase
         similarityFunction = VectorSimilarityFunction.Values()[similarity];
         vectorEncoding = RandomVectorEncoding();
         bool quantized = RandomBoolean();
-        codec = new AnonymousFilterCodec(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec());
-        float32Codec = new AnonymousFilterCodec1(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec());
-    }
-
-    private sealed class AnonymousPerFieldKnnVectorsFormat : PerFieldKnnVectorsFormat
-    {
-        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
-        {
-            return quantized ? new Lucene99HnswScalarQuantizedVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH) : new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH);
-        }
-    }
-
-    private sealed class AnonymousFilterCodec : FilterCodec
-    {
-        public override KnnVectorsFormat KnnVectorsFormat()
-        {
-            return new AnonymousPerFieldKnnVectorsFormat();
-        }
-    }
-
-    private sealed class AnonymousPerFieldKnnVectorsFormat1 : PerFieldKnnVectorsFormat
-    {
-        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
-        {
-            return new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH);
-        }
-    }
-
-    private sealed class AnonymousFilterCodec1 : FilterCodec
-    {
-        public override KnnVectorsFormat KnnVectorsFormat()
-        {
-            return new AnonymousPerFieldKnnVectorsFormat1();
-        }
+        codec = TestUtil.AlwaysKnnVectorsFormat(quantized ? new Lucene104HnswScalarQuantizedVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH) : new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH));
+        float32Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH));
     }
 
     private VectorEncoding RandomVectorEncoding()
@@ -298,10 +267,10 @@ public class TestKnnGraph : LuceneTestCase
                  * orientation of the various priority queues, the scoring function, but not so much the
                  * approximate KNN search algorithm
                  */
-                AssertGraphSearch(new int[] { 0, 15, 3, 18, 5 }, new float[] { 0F, 0.1F }, dr);
+                AssertGraphSearch(new int[] { 0, 15, 3, 18, 5 }, new float[] { 0.99F, 0.55F, 0.50F, 0.36F, 0.22F }, new float[] { 0F, 0.1F }, dr);
                 // Tiebreaking by docid must be done after search.
                 // assertGraphSearch(new int[]{11, 1, 8, 14, 21}, new float[]{2, 2}, dr);
-                AssertGraphSearch(new int[] { 15, 18, 0, 3, 5 }, new float[] { 0.3F, 0.8F }, dr);
+                AssertGraphSearch(new int[] { 15, 18, 0, 3, 5 }, new float[] { 0.88F, 0.65F, 0.58F, 0.47F, 0.40F }, new float[] { 0.3F, 0.8F }, dr);
             }
         }
     }
@@ -364,16 +333,7 @@ public class TestKnnGraph : LuceneTestCase
                     IndexSearcher searcher = manager.Acquire();
                     try
                     {
-                        KnnFloatVectorQuery query = new KnnFloatVectorQuery("vector", new float[] { 0F, 0.1F }, 5);
-                        TopDocs results = searcher.Search(query, 5);
-                        StoredFields storedFields = searcher.StoredFields();
-                        foreach (ScoreDoc doc in results.scoreDocs)
-                        {
-                            // map docId to insertion id
-                            doc.doc = int.Parse(storedFields.Document(doc.doc)["id"]);
-                        }
-
-                        AssertResults(new int[] { 0, 15, 3, 18, 5 }, results);
+                        AssertGraphSearch(new int[] { 0, 15, 3, 18, 5 }, new float[] { 0.99F, 0.55F, 0.50F, 0.36F, 0.22F }, new float[] { 0F, 0.1F }, searcher.GetIndexReader());
                     }
                     finally
                     {
@@ -397,7 +357,7 @@ public class TestKnnGraph : LuceneTestCase
         IOUtils.Dispose(manager, iw, dir);
     }
 
-    private void AssertGraphSearch(int[] expected, float[] vector, IndexReader reader)
+    private void AssertGraphSearch(int[] expected, float[] expectedScores, float[] vector, IndexReader reader)
     {
         TopDocs results = DoKnnSearch(reader, vector, 5);
         StoredFields storedFields = reader.StoredFields();
@@ -407,34 +367,22 @@ public class TestKnnGraph : LuceneTestCase
             doc.doc = int.Parse(storedFields.Document(doc.doc)["id"]);
         }
 
-        AssertResults(expected, results);
+        AssertResults(expected, expectedScores, results);
     }
 
     private static TopDocs DoKnnSearch(IndexReader reader, float[] vector, int k)
     {
-        TopDocs[] results = new TopDocs[reader.Leaves().Count];
-        foreach (LeafReaderContext ctx in reader.Leaves())
-        {
-            Bits liveDocs = ctx.Reader().GetLiveDocs();
-            results[ctx.ord] = ctx.Reader().SearchNearestVectors(KNN_GRAPH_FIELD, vector, k, liveDocs, int.MaxValue);
-            if (ctx.docBase > 0)
-            {
-                foreach (ScoreDoc doc in results[ctx.ord].scoreDocs)
-                {
-                    doc.doc += ctx.docBase;
-                }
-            }
-        }
-
-        return TopDocs.Merge(k, results);
+        IndexSearcher searcher = new IndexSearcher(reader);
+        return searcher.Search(new KnnFloatVectorQuery(KNN_GRAPH_FIELD, vector, k), k);
     }
 
-    private void AssertResults(int[] expected, TopDocs results)
+    private void AssertResults(int[] expected, float[] expectedScores, TopDocs results)
     {
         AssertEquals(results.ToString(), expected.Length, results.scoreDocs.Length);
         for (int i = expected.Length - 1; i >= 0; i--)
         {
-            AssertEquals(Arrays.ToString(results.scoreDocs), expected[i], results.scoreDocs[i].doc);
+            AssertEquals("doc mismatch at idx: " + i + " results: " + DummyArrays.ToString(results.scoreDocs), expected[i], results.scoreDocs[i].doc);
+            AssertEquals("score mismatch at idx: " + i + " results: " + DummyArrays.ToString(results.scoreDocs), expectedScores[i], results.scoreDocs[i].score, 0.01F);
         }
     }
 
@@ -457,19 +405,19 @@ public class TestKnnGraph : LuceneTestCase
             foreach (LeafReaderContext ctx in dr.Leaves())
             {
                 LeafReader reader = ctx.Reader();
-                PerFieldKnnVectorsFormat.FieldsReader perFieldReader = (PerFieldKnnVectorsFormat.FieldsReader)(((CodecReader)(reader)).GetVectorReader());
-                if (perFieldReader == null)
+                KnnVectorsReader knnFieldReader = ((CodecReader)(reader)).GetVectorReader();
+                if (knnFieldReader == null)
                 {
                     continue;
                 }
 
-                Lucene99HnswVectorsReader vectorReader = (Lucene99HnswVectorsReader)(perFieldReader.GetFieldReader(vectorField));
-                if (vectorReader == null)
+                KnnVectorsReader vectorReader = knnFieldReader.UnwrapReaderForField(vectorField);
+                if (!(vectorReader is HnswGraphProvider graphProvider))
                 {
                     continue;
                 }
 
-                HnswGraph graphValues = vectorReader.GetGraph(vectorField);
+                HnswGraph graphValues = graphProvider.GetGraph(vectorField);
                 FloatVectorValues vectorValues = reader.GetFloatVectorValues(vectorField);
                 if (vectorValues == null)
                 {
@@ -616,7 +564,7 @@ public class TestKnnGraph : LuceneTestCase
     {
         IList<int> nodes = new List();
         HashSet<int> visited = new HashSet();
-        IList<int> queue = new LinkedList();
+        IList<int> queue = new List();
         for (int i = 0; i < graph.Length; i++)
         {
             if (graph[i] != null)
@@ -666,7 +614,6 @@ public class TestKnnGraph : LuceneTestCase
         string idString = Convert.ToString(id);
         doc.Add(new StringField("id", idString, Field.Store.YES));
         doc.Add(new SortedDocValuesField("id", new BytesRef(idString)));
-        // XSSystem.out.println("add " + idString + " " + DummyArrays.toString(vector));
         iw.UpdateDocument(new Term("id", idString), doc);
     }
 }

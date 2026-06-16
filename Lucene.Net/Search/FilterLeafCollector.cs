@@ -51,7 +51,7 @@ public abstract class FilterLeafCollector : LeafCollector
         string name = GetType().GetSimpleName();
         if (name.Length() == 0)
         {
-            // an anonoymous subclass will have empty name?
+            // an anonymous subclass will have empty name?
             name = "FilterLeafCollector";
         }
 

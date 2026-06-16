@@ -59,6 +59,12 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         this.maxDoc = maxDoc;
     }
 
+    private long ComputeShouldCost()
+    {
+        Collection<ScorerSupplier> optionalScorers = subs[Occur.SHOULD];
+        return ScorerUtil.CostWithMinShouldMatch(optionalScorers.Stream().MapToLong(ScorerSupplier.Cost()), optionalScorers.Count, minShouldMatch);
+    }
+
     private long ComputeCost()
     {
         OptionalLong minRequiredCost = Stream.Concat(subs[Occur.MUST].Stream(), subs[Occur.FILTER].Stream()).MapToLong(ScorerSupplier.Cost()).Min();
@@ -68,8 +74,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
-            Collection<ScorerSupplier> optionalScorers = subs[Occur.SHOULD];
-            long shouldCost = ScorerUtil.CostWithMinShouldMatch(optionalScorers.Stream().MapToLong(ScorerSupplier.Cost()), optionalScorers.Count, minShouldMatch);
+            long shouldCost = ComputeShouldCost();
             return Math.Min(minRequiredCost.OrElse(long.MaxValue), shouldCost);
         }
     }
@@ -135,7 +140,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         {
             Scorer req = Excl(Req(subs[Occur.FILTER], subs[Occur.MUST], leadCost, false), subs[Occur.MUST_NOT], leadCost);
             Scorer opt = Opt(subs[Occur.SHOULD], minShouldMatch, scoreMode, leadCost, false);
-            return new ConjunctionScorer(Arrays.AsList(req, opt), DummyArrays.AsList(req, opt));
+            return new ConjunctionScorer(DummyArrays.AsList(req, opt), DummyArrays.AsList(req, opt));
         }
         else
         {
@@ -163,7 +168,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
     internal BulkScorer BooleanScorer()
     {
         int numOptionalClauses = subs[Occur.SHOULD].Count;
-        int numRequiredClauses = subs[Occur.MUST].Count + subs[Occur.FILTER].Count;
+        int numMustClauses = subs[Occur.MUST].Count;
+        int numRequiredClauses = numMustClauses + subs[Occur.FILTER].Count;
         BulkScorer positiveScorer;
         if (numRequiredClauses == 0)
         {
@@ -193,6 +199,10 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             }
 
             positiveScorer = OptionalBulkScorer();
+        }
+        else if (numMustClauses == 0 && numOptionalClauses > 1 && minShouldMatch >= 1)
+        {
+            positiveScorer = FilteredOptionalBulkScorer();
         }
         else if (numRequiredClauses > 0 && numOptionalClauses == 0 && minShouldMatch == 0)
         {
@@ -224,7 +234,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
-            Scorer prohibitedScorer = prohibited.Count == 1 ? prohibited[0] : new DisjunctionSumScorer(prohibited, ScoreMode.COMPLETE_NO_SCORES);
+            Scorer prohibitedScorer = prohibited.Count == 1 ? prohibited[0] : new DisjunctionSumScorer(prohibited, ScoreMode.COMPLETE_NO_SCORES, positiveScorerCost);
             return new ReqExclBulkScorer(positiveScorer, prohibitedScorer);
         }
     }
@@ -237,7 +247,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
-        internal Score fake = new Score();
+        internal SimpleScorable fake = new SimpleScorable();
         public void SetScorer(Scorable scorer)
         {
             collector.SetScorer(fake);
@@ -246,6 +256,11 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         public void Collect(int doc)
         {
             collector.Collect(doc);
+        }
+
+        public void Collect(DocIdStream stream)
+        {
+            collector.Collect(stream);
         }
 
         private readonly LeafCollector collector;
@@ -289,24 +304,84 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             return subs[Occur.SHOULD].GetEnumerator().Next().BulkScorer();
         }
 
-        if (scoreMode == ScoreMode.TOP_SCORES && minShouldMatch <= 1)
+        if (scoreMode == ScoreMode.TOP_SCORES)
         {
+            if (minShouldMatch > 1)
+            {
+                // Fall back to BS2/WANDScorer: it supports both block-max impact
+                // pruning and minShouldMatch > 1. BooleanScorer (the fall-through
+                // below) does not consult score upper bounds and would score every
+                // doc in the 2048-doc window, defeating top-K pruning.
+                return null;
+            }
+
             IList<Scorer> optionalScorers = new List();
             foreach (ScorerSupplier ss in subs[Occur.SHOULD])
             {
                 optionalScorers.Add(ss[long.MaxValue]);
             }
 
-            return new MaxScoreBulkScorer(maxDoc, optionalScorers);
+            return new MaxScoreBulkScorer(maxDoc, optionalScorers, null);
         }
 
-        IList<BulkScorer> optional = new List<BulkScorer>();
+        long shouldCost = ComputeShouldCost();
+        IList<Scorer> optional = new List();
         foreach (ScorerSupplier ss in subs[Occur.SHOULD])
         {
-            optional.Add(ss.BulkScorer());
+            optional.Add(ss[shouldCost]);
         }
 
         return new BooleanScorer(optional, Math.Max(1, minShouldMatch), scoreMode.NeedsScores());
+    }
+
+    internal BulkScorer FilteredOptionalBulkScorer()
+    {
+        if (subs[Occur.MUST].IsEmpty() == false || subs[Occur.FILTER].IsEmpty() || (scoreMode.NeedsScores() && scoreMode != ScoreMode.TOP_SCORES) || subs[Occur.SHOULD].Count <= 1 || minShouldMatch != 1)
+        {
+            return null;
+        }
+
+        long cost = Cost();
+        IList<Scorer> optionalScorers = new List();
+        foreach (ScorerSupplier ss in subs[Occur.SHOULD])
+        {
+            optionalScorers.Add(ss[cost]);
+        }
+
+        IList<Scorer> filters = new List();
+        foreach (ScorerSupplier ss in subs[Occur.FILTER])
+        {
+            filters.Add(ss[cost]);
+        }
+
+        if (scoreMode == ScoreMode.TOP_SCORES)
+        {
+            Scorer filterScorer;
+            if (filters.Count == 1)
+            {
+                filterScorer = filters.GetEnumerator().Next();
+            }
+            else
+            {
+                filterScorer = new ConjunctionScorer(filters, Collections.EmptySet());
+            }
+
+            return new MaxScoreBulkScorer(maxDoc, optionalScorers, filterScorer);
+        }
+        else
+        {
+            // In the beginning of this method, we exited early if the score mode is not either TOP_SCORES
+            // or a score mode that doesn't need scores.
+            if (!(scoreMode.NeedsScores() == false))
+                Debug.Fail("scoreMode.NeedsScores()==false");
+            filters.Add(new DisjunctionSumScorer(optionalScorers, scoreMode, cost));
+            if (maxDoc >= DenseConjunctionBulkScorer.WINDOW_SIZE && cost >= maxDoc / DenseConjunctionBulkScorer.DENSITY_THRESHOLD_INVERSE)
+            {
+                return DenseConjunctionBulkScorer.Of(filters, maxDoc, 0F);
+            }
+
+            return new DefaultBulkScorer(new ConjunctionScorer(filters, Collections.EmptyList()));
+        }
     }
 
     // Return a BulkScorer for the required clauses only
@@ -336,8 +411,9 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             return scorer;
         }
 
-        long leadCost = subs[Occur.MUST].Stream().MapToLong(ScorerSupplier.Cost()).Min().OrElse(long.MaxValue);
-        leadCost = subs[Occur.FILTER].Stream().MapToLong(ScorerSupplier.Cost()).Min().OrElse(leadCost);
+        long mustLeadCost = subs[Occur.MUST].Stream().MapToLong(ScorerSupplier.Cost()).Min().OrElse(long.MaxValue);
+        long filterLeadCost = subs[Occur.FILTER].Stream().MapToLong(ScorerSupplier.Cost()).Min().OrElse(long.MaxValue);
+        long leadCost = Math.Min(mustLeadCost, filterLeadCost);
         IList<Scorer> requiredNoScoring = new List();
         foreach (ScorerSupplier ss in subs[Occur.FILTER])
         {
@@ -356,14 +432,28 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             requiredScoring.Add(ss[leadCost]);
         }
 
-        if (scoreMode == ScoreMode.TOP_SCORES && requiredNoScoring.IsEmpty() && requiredScoring.Count > 1 && requiredScoring.Stream().Map(Scorer.TwoPhaseIterator()).AllMatch(Objects.IsNull()))
+        if (scoreMode == ScoreMode.TOP_SCORES && requiredScoring.Count > 1 && requiredNoScoring.Stream().Map(Scorer.TwoPhaseIterator()).AllMatch(Objects.IsNull()) && requiredScoring.Stream().Map(Scorer.TwoPhaseIterator()).AllMatch(Objects.IsNull()))
         {
+            // Turn all filters into scoring clauses with a score of zero, so that
+            // BlockMaxConjunctionBulkScorer is applicable.
+            foreach (Scorer filter in requiredNoScoring)
+            {
+                requiredScoring.Add(new ConstantScoreScorer(0F, ScoreMode.COMPLETE, filter.GetEnumerator()));
+            }
+
             return new BlockMaxConjunctionBulkScorer(maxDoc, requiredScoring);
         }
 
-        if (scoreMode != ScoreMode.TOP_SCORES && requiredScoring.Count + requiredNoScoring.Count >= 2 && requiredScoring.Stream().Map(Scorer.TwoPhaseIterator()).AllMatch(Objects.IsNull()) && requiredNoScoring.Stream().Map(Scorer.TwoPhaseIterator()).AllMatch(Objects.IsNull()))
+        if (scoreMode != ScoreMode.TOP_SCORES && requiredScoring.Count + requiredNoScoring.Count >= 2 && requiredScoring.Stream().Map(Scorer.TwoPhaseIterator()).AllMatch(Objects.IsNull()))
         {
-            return new ConjunctionBulkScorer(requiredScoring, requiredNoScoring);
+            if (requiredScoring.IsEmpty() && maxDoc >= DenseConjunctionBulkScorer.WINDOW_SIZE && leadCost >= maxDoc / DenseConjunctionBulkScorer.DENSITY_THRESHOLD_INVERSE)
+            {
+                return DenseConjunctionBulkScorer.Of(requiredNoScoring, maxDoc, 0F);
+            }
+            else if (requiredNoScoring.Stream().Map(Scorer.TwoPhaseIterator()).AllMatch(Objects.IsNull()))
+            {
+                return new ConjunctionBulkScorer(requiredScoring, requiredNoScoring);
+            }
         }
 
         if (scoreMode == ScoreMode.TOP_SCORES && requiredScoring.Count > 1)
@@ -394,6 +484,10 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             required.AddAll(requiredScoring);
             required.AddAll(requiredNoScoring);
             conjunctionScorer = new ConjunctionScorer(required, requiredScoring);
+            if (this.scoreMode == ScoreMode.TOP_SCORES && requiredScoring.Count == 0)
+            {
+                conjunctionScorer = conjunctionScorer.TwoPhaseIterator() != null ? new ConstantScoreScorer(0.0F, this.scoreMode, conjunctionScorer.TwoPhaseIterator()) : new ConstantScoreScorer(0.0F, this.scoreMode, conjunctionScorer.GetEnumerator());
+            }
         }
 
         return new DefaultBulkScorer(conjunctionScorer);
@@ -480,6 +574,9 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
     }
 
+    /// <summary>
+    /// Create a new scorer for the must match scorer and exclude clauses.
+    /// </summary>
     private Scorer Excl(Scorer main, Collection<ScorerSupplier> prohibited, long leadCost)
     {
         if (prohibited.IsEmpty())
@@ -492,6 +589,9 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
     }
 
+    /// <summary>
+    /// Create a new score for the given optional clauses.
+    /// </summary>
     private Scorer Opt(Collection<ScorerSupplier> optional, int minShouldMatch, ScoreMode scoreMode, long leadCost, bool topLevelScoringClause)
     {
         if (optional.Count == 1)
@@ -515,11 +615,11 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             // still use DisjunctionSumScorer to handle exhaustive pure disjunctions, which may be faster
             if ((scoreMode == ScoreMode.TOP_SCORES && topLevelScoringClause) || minShouldMatch > 1)
             {
-                return new WANDScorer(optionalScorers, minShouldMatch, scoreMode);
+                return new WANDScorer(optionalScorers, minShouldMatch, scoreMode, leadCost);
             }
             else
             {
-                return new DisjunctionSumScorer(optionalScorers, scoreMode);
+                return new DisjunctionSumScorer(optionalScorers, scoreMode, leadCost);
             }
         }
     }

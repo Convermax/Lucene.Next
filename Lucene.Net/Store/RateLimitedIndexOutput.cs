@@ -28,7 +28,7 @@ public sealed class RateLimitedIndexOutput : FilterIndexOutput
     /// </summary>
     private long bytesSinceLastPause;
     /// <summary>
-    /// Cached here not not always have to call RateLimiter#getMinPauseCheckBytes() which does volatile
+    /// Cached here to not always have to call RateLimiter#getMinPauseCheckBytes() which does volatile
     /// read.
     /// </summary>
     private long currentMinPauseCheckBytes;

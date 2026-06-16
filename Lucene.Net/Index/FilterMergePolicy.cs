@@ -61,34 +61,14 @@ public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
         return @in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext);
     }
 
-    public override bool UseCompoundFile(SegmentInfos infos, SegmentCommitInfo mergedInfo, MergeContext mergeContext)
-    {
-        return @in.UseCompoundFile(infos, mergedInfo, mergeContext);
-    }
-
     protected override long Size(SegmentCommitInfo info, MergeContext context)
     {
         return @in.Size(info, context);
     }
 
-    public override double GetNoCFSRatio()
+    public override SizeUnit GetSizeUnit()
     {
-        return @in.GetNoCFSRatio();
-    }
-
-    public override void SetNoCFSRatio(double noCFSRatio)
-    {
-        @in.SetNoCFSRatio(noCFSRatio);
-    }
-
-    public override void SetMaxCFSSegmentSizeMB(double v)
-    {
-        @in.SetMaxCFSSegmentSizeMB(v);
-    }
-
-    public override double GetMaxCFSSegmentSizeMB()
-    {
-        return @in.GetMaxCFSSegmentSizeMB();
+        return base.GetSizeUnit();
     }
 
     public override string ToString()

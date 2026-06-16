@@ -64,9 +64,9 @@ public abstract class Axiomatic : SimilarityBase
             throw new ArgumentException("illegal k value: " + k + ", must be between 0 and 1");
         }
 
-        if (queryLen < 0 || queryLen > int.MaxValue)
+        if (queryLen < 0)
         {
-            throw new ArgumentException("illegal query length value: " + queryLen + ", must be larger 0 and smaller than MAX_INT");
+            throw new ArgumentException("illegal query length value: " + queryLen + ", must be larger 0");
         }
 
         this.s = s;

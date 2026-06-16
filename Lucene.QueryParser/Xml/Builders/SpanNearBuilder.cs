@@ -45,7 +45,7 @@ public class SpanNearBuilder : SpanBuilderBase
             }
         }
 
-        SpanQuery[] spanQueries = spans.ToArray(new SpanQuery[spans.Count]);
+        SpanQuery[] spanQueries = spans.ToArray<SpanQuery[]>();
         return new SpanNearQuery(spanQueries, slop, inOrder);
     }
 }

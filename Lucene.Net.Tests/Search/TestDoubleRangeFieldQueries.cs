@@ -33,9 +33,9 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
         switch (Random().NextInt(5))
         {
             case 0:
-                return Double.NEGATIVE_INFINITY;
+                return double.NegativeInfinity;
             case 1:
-                return Double.POSITIVE_INFINITY;
+                return double.PositiveInfinity;
             default:
                 if (Random().NextBoolean())
                 {
@@ -124,7 +124,7 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Lucene.Document.Document();
-        document.Add(new DoubleRange(FIELD_NAME, new double[] { Double.NEGATIVE_INFINITY, 1.2 }, new double[] { -11.0, 29.9 }));
+        document.Add(new DoubleRange(FIELD_NAME, new double[] { double.NegativeInfinity, 1.2 }, new double[] { -11.0, 29.9 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Lucene.Document.Document();

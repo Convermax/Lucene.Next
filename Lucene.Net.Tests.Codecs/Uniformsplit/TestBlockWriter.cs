@@ -90,7 +90,7 @@ public class TestBlockWriter : LuceneTestCase
 
         // at least one block was flushed
         AssertTrue(blockOutput.GetFilePointer() > 0);
-        // last term is always the last term to be writen
+        // last term is always the last term to be written
         AssertEquals(new BytesRef(terms[terms.Length - 1]), blockWriter.lastTerm);
         // remains 'large' to be flushed
         AssertEquals(1, blockWriter.blockLines.Count);

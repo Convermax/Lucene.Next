@@ -42,9 +42,23 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// </summary>
     public abstract void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap);
     /// <summary>
-    /// Write field for merging
+    /// Called once at the end before close
     /// </summary>
-    public virtual void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+    public abstract void Finish();
+    /// <summary>
+    /// Merges vectors for a single field, returning a runnable for any deferred work (e.g., HNSW graph
+    /// construction). The default implementation merges naively the vectors and returns {@code null}
+    /// (no deferred work).
+    /// 
+    /// <p>Subclasses should override this method may implement a two-phase merge strategy where flat
+    /// vectors are written in the first phase and additional indexing structures (like HNSW graphs)
+    /// are built in the second phase using the already-written flat vector data.
+    /// </summary>
+    /// <param name = "fieldInfo">the field to merge</param>
+    /// <param name = "mergeState">the merge state</param>
+    /// <returns>a runnable to execute in phase 2, or {@code null} if there is no deferred work</returns>
+    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    public virtual IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
         switch (fieldInfo.GetVectorEncoding())
         {
@@ -70,16 +84,19 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 }
             }
         }
+
+        return null;
     }
 
     /// <summary>
-    /// Called once at the end before close
-    /// </summary>
-    public abstract void Finish();
-    /// <summary>
-    /// Merges the segment vectors for all fields. This default implementation delegates to {@link
-    /// #mergeOneField}, passing a {@link KnnVectorsReader} that combines the vector values and ignores
-    /// deleted documents.
+    /// Merges the segment vectors for all fields using a two-phase strategy:
+    /// 
+    /// <ol>
+    ///   <li>Phase 1: Merge flat vectors for all fields by calling {@link #mergeOneField(FieldInfo,
+    ///       MergeState)}, collecting deferred work (runnables) for each field.
+    ///   <li>Phase 2: Execute the deferred runnables (e.g., HNSW graph construction) using the flat
+    ///       vector data written in phase 1.
+    /// </ol>
     /// </summary>
     public void Merge(MergeState mergeState)
     {
@@ -94,6 +111,8 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             }
         }
 
+        // Phase 1: merge flat vectors for all fields, collecting deferred work
+        IList<IORunnable> deferredWork = new List();
         foreach (FieldInfo fieldInfo in mergeState.mergeFieldInfos)
         {
             if (fieldInfo.HasVectorValues())
@@ -103,7 +122,12 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                     mergeState.infoStream.Message("VV", "merging " + mergeState.segmentInfo);
                 }
 
-                MergeOneField(fieldInfo, mergeState);
+                IORunnable deferred = MergeOneField(fieldInfo, mergeState);
+                if (deferred != null)
+                {
+                    deferredWork.Add(deferred);
+                }
+
                 if (mergeState.infoStream.IsEnabled("VV"))
                 {
                     mergeState.infoStream.Message("VV", "merge done " + mergeState.segmentInfo);
@@ -111,13 +135,29 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             }
         }
 
+        // Phase 2: execute deferred work (e.g., graph construction using the written flat vectors)
+        foreach (IORunnable runnable in deferredWork)
+        {
+            if (mergeState.infoStream.IsEnabled("VV"))
+            {
+                mergeState.infoStream.Message("VV", "merging deferred work" + mergeState.segmentInfo);
+            }
+
+            runnable.Run();
+            if (mergeState.infoStream.IsEnabled("VV"))
+            {
+                mergeState.infoStream.Message("VV", "merge deferred work done " + mergeState.segmentInfo);
+            }
+        }
+
         Finish();
     }
 
     /// <summary>
-    /// Tracks state of one sub-reader that we are merging
+    /// Tracks state of one sub-reader of float vectors that we are merging.
     /// </summary>
-    private class FloatVectorValuesSub : DocIDMerger.Sub
+    /// <remarks>@lucene.internal</remarks>
+    internal class FloatVectorValuesSub : DocIDMerger.Sub
     {
         internal readonly FloatVectorValues values;
         internal readonly KnnVectorValues.DocIndexIterator iterator;
@@ -134,13 +174,22 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             return iterator.NextDoc();
         }
 
+        public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            iterator.IntoBitSet(upTo, bitSet, offset);
+        }
+
         public virtual int Index()
         {
             return iterator.Index();
         }
     }
 
-    private class ByteVectorValuesSub : DocIDMerger.Sub
+    /// <summary>
+    /// Tracks state of one sub-reader of byte vectors that we are merging.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    internal class ByteVectorValuesSub : DocIDMerger.Sub
     {
         internal readonly ByteVectorValues values;
         internal readonly KnnVectorValues.DocIndexIterator iterator;
@@ -155,6 +204,11 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         public override int NextDoc()
         {
             return iterator.NextDoc();
+        }
+
+        public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            iterator.IntoBitSet(upTo, bitSet, offset);
         }
 
         internal virtual int Index()
@@ -300,6 +354,10 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             return new MergedByteVectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetByteVectorValues(fieldInfo.name)), ByteVectorValuesSub.New()), mergeState);
         }
 
+        /// <summary>
+        /// Unified view over several segments containing float vector values.
+        /// </summary>
+        /// <remarks>@lucene.internal</remarks>
         internal class MergedFloat32VectorValues : FloatVectorValues
         {
             private readonly IList<FloatVectorValuesSub> subs;
@@ -308,7 +366,8 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             private int docId = -1;
             private int lastOrd = -1;
             internal FloatVectorValuesSub current;
-            private MergedFloat32VectorValues(IList<FloatVectorValuesSub> subs, MergeState mergeState)
+            // package-private for testing
+            internal MergedFloat32VectorValues(IList<FloatVectorValuesSub> subs, MergeState mergeState)
             {
                 this.subs = subs;
                 docIdMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
@@ -410,6 +469,10 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             }
         }
 
+        /// <summary>
+        /// Unified view over several segments containing byte vector values.
+        /// </summary>
+        /// <remarks>@lucene.internal</remarks>
         internal class MergedByteVectorValues : ByteVectorValues
         {
             private readonly IList<ByteVectorValuesSub> subs;
@@ -418,7 +481,8 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             private int lastOrd = -1;
             private int docId = -1;
             internal ByteVectorValuesSub current;
-            private MergedByteVectorValues(IList<ByteVectorValuesSub> subs, MergeState mergeState)
+            // package-private for testing
+            internal MergedByteVectorValues(IList<ByteVectorValuesSub> subs, MergeState mergeState)
             {
                 this.subs = subs;
                 docIdMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
@@ -433,13 +497,9 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
             public override byte[] VectorValue(int ord)
             {
-                if (ord != lastOrd + 1)
+                if (ord != lastOrd)
                 {
                     throw new InvalidOperationException("only supports forward iteration: ord=" + ord + ", lastOrd=" + lastOrd);
-                }
-                else
-                {
-                    lastOrd = ord;
                 }
 
                 return current.values.VectorValue(current.Index());
@@ -474,6 +534,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                     else
                     {
                         this.pclass.docId = this.pclass.current.mappedDocID;
+                        ++this.pclass.lastOrd;
                         ++index;
                     }
 

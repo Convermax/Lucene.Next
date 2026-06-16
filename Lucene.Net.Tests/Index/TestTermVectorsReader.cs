@@ -65,7 +65,7 @@ public class TestTermVectorsReader : LuceneTestCase
     private Lucene.Store.Directory dir;
     private SegmentCommitInfo seg;
     private FieldInfos fieldInfos = FieldInfos.EMPTY;
-    private static int TERM_FREQ = 3;
+    private static readonly int TERM_FREQ = 3;
     private class TestToken : IComparable<TestToken>
     {
         internal string text;
@@ -103,7 +103,8 @@ public class TestTermVectorsReader : LuceneTestCase
 
         DummyArrays.Sort(tokens);
         dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer()).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(false, 10)).SetUseCompoundFile(false));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer()).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)).SetUseCompoundFile(false));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         for (int i = 0; i < testFields.Length; i++)
         {

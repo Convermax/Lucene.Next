@@ -21,54 +21,22 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Hnsw;
-public sealed class OrdinalTranslatedKnnCollector : KnnCollector
+public sealed class OrdinalTranslatedKnnCollector : KnnCollector.Decorator
 {
-    private readonly KnnCollector @in;
     private readonly IntToIntFunction vectorOrdinalToDocId;
-    public OrdinalTranslatedKnnCollector(KnnCollector @in, IntToIntFunction vectorOrdinalToDocId)
+    public OrdinalTranslatedKnnCollector(KnnCollector collector, IntToIntFunction vectorOrdinalToDocId) : base(collector)
     {
-        this.@in = @in;
         this.vectorOrdinalToDocId = vectorOrdinalToDocId;
     }
 
-    public bool EarlyTerminated()
+    public override bool Collect(int vectorId, float similarity)
     {
-        return @in.EarlyTerminated();
+        return base.Collect(vectorOrdinalToDocId.Apply(vectorId), similarity);
     }
 
-    public void IncVisitedCount(int count)
+    public override TopDocs TopDocs()
     {
-        @in.IncVisitedCount(count);
-    }
-
-    public long VisitedCount()
-    {
-        return @in.VisitedCount();
-    }
-
-    public long VisitLimit()
-    {
-        return @in.VisitLimit();
-    }
-
-    public int K()
-    {
-        return @in.K();
-    }
-
-    public bool Collect(int vectorId, float similarity)
-    {
-        return @in.Collect(vectorOrdinalToDocId.Apply(vectorId), similarity);
-    }
-
-    public float MinCompetitiveSimilarity()
-    {
-        return @in.MinCompetitiveSimilarity();
-    }
-
-    public TopDocs TopDocs()
-    {
-        TopDocs td = @in.TopDocs();
+        TopDocs td = base.TopDocs();
         return new TopDocs(new TotalHits(VisitedCount(), this.EarlyTerminated() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : TotalHits.Relation.EQUAL_TO), td.scoreDocs);
     }
 }

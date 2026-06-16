@@ -51,18 +51,16 @@ public class AnyQueryNode : AndQueryNode
     }
 
     /// <summary>
-    /// returns null if the field was not specified
     /// </summary>
-    /// <returns>the field</returns>
+    /// <returns>the field or null if the field is unspecified</returns>
     public virtual CharSequence GetField()
     {
         return this.field;
     }
 
     /// <summary>
-    /// returns - null if the field was not specified
     /// </summary>
-    /// <returns>the field as a String</returns>
+    /// <returns>the field as a String or null if the field is unspecified</returns>
     public virtual string GetFieldAsString()
     {
         if (this.field == null)

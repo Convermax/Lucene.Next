@@ -53,7 +53,6 @@ internal class SimpleTextPointsReader : PointsReader
             SimpleTextUtil.CheckFooter(@in);
         }
 
-        bool success = false;
         string fileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.POINT_EXTENSION);
         dataIn = readState.directory.OpenInput(fileName, IOContext.DEFAULT);
         try
@@ -62,15 +61,11 @@ internal class SimpleTextPointsReader : PointsReader
             {
                 readers.Put(ent.GetKey(), InitReader(ent.GetValue()));
             }
-
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
 
         this.readState = readState;

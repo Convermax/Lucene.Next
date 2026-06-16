@@ -101,4 +101,82 @@ public class TestInfoStream : LuceneTestCase
             return true;
         }
     }
+
+    public virtual void TestMergeSmallIndex()
+    {
+        // examine info stream output from IW, MP, MS
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        HashSet<string> components = Set.Of("IW", "MP", "MS", "BD", "BU");
+        IList<string> infoStream = Collections.SynchronizedList(new List());
+        iwc.SetInfoStream(new AnonymousInfoStream2());
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+        {
+            iw.AddDocument(new Lucene.Document.Document());
+            iw.Commit();
+            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Document.Document());
+            using (IndexReader reader = DirectoryReader.Open(iw))
+            {
+                AssertTrue(iw.TryDeleteDocument(reader, 2) > 0);
+            }
+
+            iw.Commit();
+            iw.ForceMerge(1);
+        }
+
+        bool foundInit = false;
+        int flushedCount = 0;
+        int mergedCount = 0;
+        foreach (string message in infoStream)
+        {
+            // we don't want to be printing full diagnostics every time a segment is mentioned in the log,
+            // only when it is first flushed
+            if (message.Contains("diagnostics"))
+            {
+                if (message.StartsWith("[IW] publishFlushedSegment"))
+                {
+                    flushedCount++;
+                }
+                else if (message.StartsWith("[IW] merged new segment"))
+                {
+                    mergedCount++;
+                }
+                else
+                {
+                    Fail("message contains diagnostics: " + message);
+                }
+            }
+
+            if (message.Contains("init segments"))
+            {
+                AssertEquals("[IW] init segments: \n", message);
+                foundInit = true;
+            } // System.out.print(message);
+        }
+
+        AssertTrue("init message not found", foundInit);
+        AssertEquals(2, flushedCount);
+        AssertEquals(1, mergedCount);
+    }
+
+    private sealed class AnonymousInfoStream2 : InfoStream
+    {
+        public override void Dispose()
+        {
+        }
+
+        public override void Message(string component, string message)
+        {
+            if (components.Contains(component))
+            {
+                infoStream.Add(String.Format(Locale.ROOT, "[%s] %s\n", component, message));
+            }
+        }
+
+        public override bool IsEnabled(string component)
+        {
+            return components.Contains(component);
+        }
+    }
 }

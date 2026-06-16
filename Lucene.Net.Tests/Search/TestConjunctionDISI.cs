@@ -198,9 +198,10 @@ public class TestConjunctionDISI : LuceneTestCase
 
     private static FixedBitSet RandomSet(int maxDoc)
     {
-        int step = TestUtil.NextInt(Random(), 1, 10);
+        var random = NonAssertingRandom(Random());
+        int step = TestUtil.NextInt(random, 1, 10);
         FixedBitSet set = new FixedBitSet(maxDoc);
-        for (int doc = Random().NextInt(step); doc < maxDoc; doc += TestUtil.NextInt(Random(), 1, step))
+        for (int doc = random.NextInt(step); doc < maxDoc; doc += TestUtil.NextInt(random, 1, step))
         {
             set.Set(doc);
         }
@@ -210,11 +211,12 @@ public class TestConjunctionDISI : LuceneTestCase
 
     private static FixedBitSet ClearRandomBits(FixedBitSet other)
     {
+        var random = NonAssertingRandom(Random());
         FixedBitSet set = new FixedBitSet(other.Length());
         set.Or(other);
         for (int i = 0; i < set.Length(); ++i)
         {
-            if (Random().NextBoolean())
+            if (random.NextBoolean())
             {
                 set.Clear(i);
             }
@@ -281,7 +283,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 }
             }
 
-            DocIdSetIterator conjunction = ConjunctionUtils.IntersectScorers(Arrays.AsList(iterators));
+            DocIdSetIterator conjunction = ConjunctionUtils.IntersectScorers(DummyArrays.AsList(iterators));
             AssertEquals(Intersect(sets), ToBitSet(maxDoc, conjunction));
         }
     }
@@ -317,7 +319,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 }
             }
 
-            DocIdSetIterator conjunction = ConjunctionUtils.IntersectScorers(Arrays.AsList(iterators));
+            DocIdSetIterator conjunction = ConjunctionUtils.IntersectScorers(DummyArrays.AsList(iterators));
             TwoPhaseIterator twoPhaseIterator = TwoPhaseIterator.Unwrap(conjunction);
             AssertEquals(hasApproximation, twoPhaseIterator != null);
             if (hasApproximation)
@@ -371,7 +373,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 }
                 else
                 {
-                    DocIdSetIterator conj = ConjunctionUtils.IntersectScorers(Arrays.AsList(conjunction, newIterator));
+                    DocIdSetIterator conj = ConjunctionUtils.IntersectScorers(DummyArrays.AsList(conjunction, newIterator));
                     conjunction = Scorer(conj, TwoPhaseIterator.Unwrap(conj));
                 }
             }
@@ -397,7 +399,7 @@ public class TestConjunctionDISI : LuceneTestCase
             int maxDoc = TestUtil.NextInt(Random(), 100, 10000);
             int numIterators = TestUtil.NextInt(Random(), 5, 10);
             FixedBitSet[] sets = new FixedBitSet[numIterators];
-            IList<Scorer> scorers = new LinkedList();
+            IList<Scorer> scorers = new List();
             for (int i = 0; i < numIterators; ++i)
             {
                 FixedBitSet set = RandomSet(maxDoc);
@@ -465,7 +467,7 @@ public class TestConjunctionDISI : LuceneTestCase
 
     public virtual void TestIllegalAdvancementOfSubIteratorsTripsAssertion()
     {
-        AssumeTrue("Assertions must be enabled for this test!", LuceneTestCase.assertsAreEnabled);
+        AssumeTrue("Assertions must be enabled for this test!", TEST_ASSERTS_ENABLED);
         int maxDoc = 100;
         int numIterators = TestUtil.NextInt(Random(), 2, 5);
         FixedBitSet set = RandomSet(maxDoc);
@@ -475,7 +477,7 @@ public class TestConjunctionDISI : LuceneTestCase
             iterators[i] = new BitDocIdSet(set).GetEnumerator();
         }
 
-        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(Arrays.AsList(iterators));
+        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(DummyArrays.AsList(iterators));
         int idx = TestUtil.NextInt(Random(), 0, iterators.Length - 1);
         iterators[idx].NextDoc(); // illegally advancing one of the sub-iterators outside of the conjunction
         // iterator
@@ -501,7 +503,7 @@ public class TestConjunctionDISI : LuceneTestCase
             iterators[i] = new BitDocIdSet(bitSet).GetEnumerator();
         }
 
-        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(Arrays.AsList(iterators));
+        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(DummyArrays.AsList(iterators));
         AssertEquals(NO_MORE_DOCS, conjunction.NextDoc());
         AssertEquals(NO_MORE_DOCS, conjunction.DocID());
     }

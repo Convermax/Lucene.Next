@@ -1,7 +1,8 @@
-using Lucene.Tests.Analysis;
+using static Lucene.Tests.Analysis.VocabularyAssert;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Miscellaneous;
+using Lucene.Tests.Analysis;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -63,7 +64,7 @@ public class TestFrenchMinimalStemFilter : BaseTokenStreamTestCase
         CheckOneTerm(analyzer, "baron", "baron");
     }
 
-    public virtual void TestIntergerWithLastCharactersEqual()
+    public virtual void TestIntegerWithLastCharactersEqual()
     {
         // Trailing repeated char elision :
         CheckOneTerm(analyzer, "1234555", "1234555");

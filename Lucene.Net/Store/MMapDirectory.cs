@@ -29,12 +29,17 @@ public class MMapDirectory : FSDirectory
     /// Argument for {@link #setPreload(BiPredicate)} that configures all files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, Lucene.Store.IOContext> ALL_FILES = ((filename, context) => true);
+    public static readonly BiPredicate<string, Lucene.Store.IOContext> ALL_FILES = ((_, _) => true);
     /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures no files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, Lucene.Store.IOContext> NO_FILES = ((filename, context) => false);
+    public static readonly BiPredicate<string, Lucene.Store.IOContext> NO_FILES = ((_, _) => false);
+    /// <summary>
+    /// Argument for {@link #setPreload(BiPredicate)} that configures files to be preloaded when they
+    /// are hinted to do so.
+    /// </summary>
+    public static readonly BiPredicate<string, Lucene.Store.IOContext> PRELOAD_HINT = ((_, c) => c.Hints().Contains(PreloadHint.INSTANCE));
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared {@link java.lang.foreign.Arena foreign Arena}. For example, to set the max
@@ -47,7 +52,7 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Argument for {@link #setGroupingFunction(Function)} that configures no grouping.
     /// </summary>
-    public static readonly Func<string, Optional<string>> NO_GROUPING = ((filename) => Optional.Empty());
+    public static readonly Func<string, Optional<string>> NO_GROUPING = ((_) => Optional.Empty());
     /// <summary>
     /// Argument for {@link #setGroupingFunction(Function)} that configures grouping by segment.
     /// </summary>
@@ -67,17 +72,48 @@ public class MMapDirectory : FSDirectory
                 groupKey += "-g";
             }
         }
-        catch (NumberFormatException unused)
+        catch (NumberFormatException _)
         {
         }
 
         return Optional.Of(groupKey);
     });
     /// <summary>
-    /// Argument for {@link #setPreload(BiPredicate)} that configures files to be preloaded upon
-    /// opening them if they use the {@link ReadAdvice#RANDOM_PRELOAD} advice.
+    /// Argument for {@link #setReadAdvice(BiFunction)} that configures the read advice based on the
+    /// context type and hints.
+    /// 
+    /// <p>Specifically, the advice is determined by evaluating the following conditions in order:
+    /// 
+    /// <ol>
+    ///   <li>If the context is either of {@link IOContext.Context#MERGE} or {@link
+    ///       IOContext.Context#FLUSH}, then {@link ReadAdvice#SEQUENTIAL},
+    ///   <li>If the context {@link IOContext#hints() hints} contains {@link DataAccessHint#RANDOM},
+    ///       then {@link ReadAdvice#RANDOM},
+    ///   <li>If the context {@link IOContext#hints() hints} contains {@link
+    ///       DataAccessHint#SEQUENTIAL}, then {@link ReadAdvice#SEQUENTIAL},
+    ///   <li>Otherwise, {@link Constants#DEFAULT_READADVICE} is returned.
+    /// </ol>
     /// </summary>
-    public static readonly BiPredicate<string, Lucene.Store.IOContext> BASED_ON_LOAD_IO_CONTEXT = ((filename, context) => context.ReadAdvice() == ReadAdvice.RANDOM_PRELOAD);
+    public static readonly Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = ((string _, Lucene.Store.IOContext context) =>
+    {
+        if (context.Context() == IOContext.Context.MERGE || context.Context() == IOContext.Context.FLUSH)
+        {
+            return Optional.Of(ReadAdvice.SEQUENTIAL);
+        }
+
+        if (context.Hints().Contains(DataAccessHint.RANDOM))
+        {
+            return Optional.Of(ReadAdvice.RANDOM);
+        }
+
+        if (context.Hints().Contains(DataAccessHint.SEQUENTIAL))
+        {
+            return Optional.Of(ReadAdvice.SEQUENTIAL);
+        }
+
+        return Optional.Of(Constants.DEFAULT_READADVICE);
+    });
+    private Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> readAdvice = ((_, _) => Optional.Empty());
     private BiPredicate<string, Lucene.Store.IOContext> preload = NO_FILES;
     /// <summary>
     /// Default max chunk size:
@@ -87,13 +123,12 @@ public class MMapDirectory : FSDirectory
     ///   <li>256 MiBytes for 32 bit JVMs
     /// </ul>
     /// </summary>
-    public static readonly long DEFAULT_MAX_CHUNK_SIZE;
-    /// <summary>
-    /// A provider specific context object or null, that will be passed to openInput.
-    /// </summary>
-    internal readonly object attachment = PROVIDER.Attachment();
+    public static readonly long DEFAULT_MAX_CHUNK_SIZE = Constants.JRE_IS_64BIT ? (1L << 34) : (1L << 28);
+    private static readonly Optional<NativeAccess> NATIVE_ACCESS = NativeAccess.GetImplementation();
+    private static readonly int SHARED_ARENA_PERMITS = CheckMaxPermits(GetSharedArenaMaxPermitsSysprop());
     private Func<string, Optional<string>> groupingFunction = GROUP_BY_SEGMENT;
     internal readonly int chunkSizePower;
+    internal readonly ConcurrentDictionary<string, RefCountedSharedArena> arenas = new ConcurrentDictionary();
     /// <summary>
     /// Create a new MMapDirectory for the named location. The directory is created at the named
     /// location if it does not yet exist.
@@ -135,9 +170,9 @@ public class MMapDirectory : FSDirectory
     /// files cannot be mapped. Using a lower chunk size makes the directory implementation a little
     /// bit slower (as the correct chunk may be resolved on lots of seeks) but the chance is higher
     /// that mmap does not fail. On 64 bit Java platforms, this parameter should always be large (like
-    /// 1 GiBytes, or even larger with recent Java versions), as the address space is big enough. If it
-    /// is larger, fragmentation of address space increases, but number of file handles and mappings is
-    /// lower for huge installations with many open indexes.
+    /// 16 GiBytes), as the address space is big enough. If it is larger, fragmentation of address
+    /// space increases, but number of file handles and mappings is lower for huge installations with
+    /// many open indexes.
     /// 
     /// <p><b>Please note:</b> The chunk size is always rounded down to a power of 2.
     /// </summary>
@@ -169,11 +204,25 @@ public class MMapDirectory : FSDirectory
     ///     is the {@link IOContext} used to open the file</param>
     /// <remarks>
     /// @see#ALL_FILES
+    /// @see#PRELOAD_HINT
     /// @see#NO_FILES
     /// </remarks>
     public virtual void SetPreload(BiPredicate<string, Lucene.Store.IOContext> preload)
     {
         this.preload = preload;
+    }
+
+    /// <summary>
+    /// Configure {@link ReadAdvice} for certain files. The default implementation uses the {@link
+    /// Constants#DEFAULT_READADVICE}.
+    /// </summary>
+    /// <param name = "toReadAdvice">a {@link Function} whose first argument is the file name, and second
+    ///     argument is the {@link IOContext} used to open the file. Returns {@code
+    ///     Optional.of(ReadAdvice)} to use a specific read advice, or {@code Optional.empty()} if a
+    ///     default should be used</param>
+    public virtual void SetReadAdvice(Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> toReadAdvice)
+    {
+        this.readAdvice = toReadAdvice;
     }
 
     /// <summary>
@@ -208,68 +257,158 @@ public class MMapDirectory : FSDirectory
         EnsureOpen();
         EnsureCanRead(name);
         System.IO.DirectoryInfo path = directory.Resolve(name);
-        return PROVIDER.OpenInput(path, context, chunkSizePower, preload.Test(name, context), groupingFunction.Apply(name), attachment);
+        string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
+        bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
+        Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice = ((c) => readAdvice.Apply(name, c).OrElse(Constants.DEFAULT_READADVICE));
+        Arena arena = confined ? Arena.OfConfined() : GetSharedArena(name, arenas);
+        try
+        {
+            using (var fc = FileChannel.Open(path, StandardOpenOption.READ))
+            {
+                long fileSize = fc.Count();
+                return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, toReadAdvice.Apply(context), chunkSizePower, preload.Test(name, context), fileSize), fileSize, chunkSizePower, confined, toReadAdvice);
+            }
+        }
+        catch (Exception t)
+        {
+            arena.Dispose();
+            throw t;
+        }
     }
 
-    // visible for tests:
-    internal static readonly MMapIndexInputProvider<object> PROVIDER;
-    public interface MMapIndexInputProvider<A>
+    private MemorySegment[] Map(Arena arena, string resourceDescription, FileChannel fc, ReadAdvice readAdvice, int chunkSizePower, bool preload, long length)
     {
-        IndexInput OpenInput(System.IO.DirectoryInfo path, Lucene.Store.IOContext context, int chunkSizePower, bool preload, Optional<string> group, A attachment);
-        long GetDefaultMaxChunkSize();
-        bool SupportsMadvise();
-        /// <summary>
-        /// An optional attachment of the provider, that will be passed to openInput.
-        /// </summary>
-        A Attachment()
+        if ((length >>> chunkSizePower) >= int.MaxValue)
+            throw new ArgumentException("File too big for chunk size: " + resourceDescription);
+        long chunkSize = 1L << chunkSizePower;
+        // we always allocate one more segments, the last one may be a 0 byte one
+        int nrSegments = (int)((length >>> chunkSizePower)) + 1;
+        MemorySegment[] segments = new MemorySegment[nrSegments];
+        long startOffset = 0L;
+        for (int segNr = 0; segNr < nrSegments; segNr++)
         {
-            return null;
+            long segSize = (length > (startOffset + chunkSize)) ? chunkSize : (length - startOffset);
+            MemorySegment segment;
+            try
+            {
+                segment = fc.Map(MapMode.READ_ONLY, startOffset, segSize, arena);
+            }
+            catch (System.IO.IOException ioe)
+            {
+                throw ConvertMapFailedIOException(ioe, resourceDescription, segSize);
+            }
+
+            // if preload apply it without madvise.
+            // skip madvise if the address of our segment is not page-aligned (small segments due to
+            // internal FileChannel logic)
+            if (preload)
+            {
+                segment.Load();
+            }
+            else if (readAdvice != ReadAdvice.NORMAL && NATIVE_ACCESS.Filter(((na) => segment.Address() % na.GetPageSize() == 0)).IsPresent())
+            {
+                // No need to madvise with ReadAdvice.NORMAL since it is the OS' default read advice.
+                NATIVE_ACCESS.Get().Madvise(segment, readAdvice);
+            }
+
+            segments[segNr] = segment;
+            startOffset += segSize;
         }
 
-        System.IO.IOException ConvertMapFailedIOException(System.IO.IOException ioe, string resourceDescription, long bufSize)
+        return segments;
+    }
+
+    /// <summary>
+    /// Gets an arena for the given filename, potentially aggregating files from the same segment into
+    /// a single ref counted shared arena. A ref counted shared arena, if created will be added to the
+    /// given arenas map.
+    /// </summary>
+    private Arena GetSharedArena(string name, ConcurrentDictionary<string, RefCountedSharedArena> arenas)
+    {
+        var group = groupingFunction.Apply(name);
+        if (group.IsEmpty())
         {
-            string originalMessage;
-            Exception originalCause;
-            if (ioe.GetCause() is OutOfMemoryException)
-            {
-                // nested OOM confuses users, because it's "incorrect", just print a plain message:
-                originalMessage = "Map failed";
-                originalCause = null;
-            }
-            else
-            {
-                originalMessage = ioe.GetMessage();
-                originalCause = ioe.GetCause();
-            }
-
-            string moreInfo;
-            if (!Constants.JRE_IS_64BIT)
-            {
-                moreInfo = "MMapDirectory should only be used on 64bit platforms, because the address space on 32bit operating systems is too small. ";
-            }
-            else if (Constants.WINDOWS)
-            {
-                moreInfo = "Windows is unfortunately very limited on virtual address space. If your index size is several hundred Gigabytes, consider changing to Linux. ";
-            }
-            else if (Constants.LINUX)
-            {
-                moreInfo = "Please review 'ulimit -v', 'ulimit -m' (both should return 'unlimited'), and 'sysctl vm.max_map_count'. ";
-            }
-            else
-            {
-                moreInfo = "Please review 'ulimit -v', 'ulimit -m' (both should return 'unlimited'). ";
-            }
-
-            System.IO.IOException newIoe = new System.IO.IOException(String.Format(Locale.ENGLISH, "%s: %s [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of %d bytes. %sMore information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
-            newIoe.SetStackTrace(ioe.GetStackTrace());
-            return newIoe;
+            return Arena.OfShared();
         }
+
+        string key = group.Get();
+        var refCountedArena = arenas.ComputeIfAbsent(key, ((s) => new RefCountedSharedArena(s, (() => arenas.Remove(s)), SHARED_ARENA_PERMITS)));
+        if (refCountedArena.Acquire())
+        {
+            return refCountedArena;
+        }
+        else
+        {
+            return arenas.Compute(key, ((s, v) =>
+            {
+                if (v != null && v.Acquire())
+                {
+                    return v;
+                }
+                else
+                {
+                    v = new RefCountedSharedArena(s, (() => arenas.Remove(s)), SHARED_ARENA_PERMITS);
+                    // guaranteed to succeed
+                    v.Acquire();
+                    return v;
+                }
+            }));
+        }
+    }
+
+    private static System.IO.IOException ConvertMapFailedIOException(System.IO.IOException ioe, string resourceDescription, long bufSize)
+    {
+        string originalMessage;
+        Exception originalCause;
+        if (ioe.GetCause() is OutOfMemoryException)
+        {
+            // nested OOM confuses users, because it's "incorrect", just print a plain message:
+            originalMessage = "Map failed";
+            originalCause = null;
+        }
+        else
+        {
+            originalMessage = ioe.GetMessage();
+            originalCause = ioe.GetCause();
+        }
+
+        string moreInfo;
+        if (!Constants.JRE_IS_64BIT)
+        {
+            moreInfo = "MMapDirectory should only be used on 64bit platforms, because the address space on 32bit operating systems is too small. ";
+        }
+        else if (Constants.WINDOWS)
+        {
+            moreInfo = "Windows is unfortunately very limited on virtual address space. If your index size is several hundred Gigabytes, consider changing to Linux. ";
+        }
+        else if (Constants.LINUX)
+        {
+            moreInfo = "Please review 'ulimit -v', 'ulimit -m' (both should return 'unlimited'), and 'sysctl vm.max_map_count'. ";
+        }
+        else
+        {
+            moreInfo = "Please review 'ulimit -v', 'ulimit -m' (both should return 'unlimited'). ";
+        }
+
+        System.IO.IOException newIoe = new System.IO.IOException(String.Format(Locale.ENGLISH, "%s: %s [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of %d bytes. %sMore information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
+        newIoe.SetStackTrace(ioe.GetStackTrace());
+        return newIoe;
+    }
+
+    private static int CheckMaxPermits(int maxPermits)
+    {
+        if (RefCountedSharedArena.ValidMaxPermits(maxPermits))
+        {
+            return maxPermits;
+        }
+
+        Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Invalid value for sysprop " + MMapDirectory.SHARED_ARENA_MAX_PERMITS_SYSPROP + ", must be positive and <= 0x07FF. The default value will be used.");
+        return RefCountedSharedArena.DEFAULT_MAX_PERMITS;
     }
 
     private static int GetSharedArenaMaxPermitsSysprop()
     {
-        // default value
-        int ret = 1024;
+        int ret = RefCountedSharedArena.DEFAULT_MAX_PERMITS;
         try
         {
             string str = System.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
@@ -278,57 +417,16 @@ public class MMapDirectory : FSDirectory
                 ret = int.Parse(str);
             }
         }
-        catch (NumberFormatException ignored)
+        catch (NumberFormatException _)
         {
             Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
         }
-        catch (SecurityException ignored)
+        catch (SecurityException _)
         {
             Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
         }
 
         return ret;
-    }
-
-    private static MMapIndexInputProvider<A> LookupProvider<A>()
-    {
-        var maxPermits = GetSharedArenaMaxPermitsSysprop();
-        var lookup = MethodHandles.Lookup();
-        try
-        {
-            var cls = lookup.FindClass("org.apache.lucene.store.MemorySegmentIndexInputProvider");
-            // we use method handles, so we do not need to deal with setAccessible as we have private
-            // access through the lookup:
-            var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void), typeof(int)));
-            try
-            {
-                return (MMapIndexInputProvider<A>)(constr.Invoke(maxPermits));
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            catch (Exception th)
-            {
-                throw new InvalidOperationException(th);
-            }
-        }
-        catch (NoSuchMethodException e)
-        {
-            throw new LinkageError("MemorySegmentIndexInputProvider is missing correctly typed constructor", e);
-        }
-        catch (IllegalAccessException e)
-        {
-            throw new LinkageError("MemorySegmentIndexInputProvider is missing correctly typed constructor", e);
-        }
-        catch (ClassNotFoundException cnfe)
-        {
-            throw new LinkageError("MemorySegmentIndexInputProvider is missing in Lucene JAR file", cnfe);
-        }
     }
 
     /// <summary>
@@ -337,12 +435,6 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     public static bool SupportsMadvise()
     {
-        return PROVIDER.SupportsMadvise();
-    }
-
-    static MMapDirectory()
-    {
-        PROVIDER = LookupProvider();
-        DEFAULT_MAX_CHUNK_SIZE = PROVIDER.GetDefaultMaxChunkSize();
+        return NATIVE_ACCESS.IsPresent();
     }
 }

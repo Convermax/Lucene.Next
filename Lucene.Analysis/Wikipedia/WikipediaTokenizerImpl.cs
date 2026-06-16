@@ -184,7 +184,7 @@ internal class WikipediaTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length() - 1;
         while (i < l)
         {
             int high = packed.CharAt(i++) << 16;
@@ -197,17 +197,17 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// The transition table of the DFA
     /// </summary>
-    private static readonly int[] ZZ_TRANS = ZzUnpackTrans();
+    private static readonly int[] ZZ_TRANS = ZzUnpacktrans();
     private static readonly string ZZ_TRANS_PACKED_0 = "\a\v\u0001\f\u0004\v\u0001\r\u0001\v\u0001\u000e\u0001\u000f\u0002\v" + "\u0003\u0010\u0001\u0011\u0002\v\u000e\u0010\u0001\u0012\u0002\v\u0001\u0013\u0001\u0014" + "\u0001\u0015\f\u0016\u0001\u0017\u0001\u0016\u0001\u0018\u0003\u0016\u0003\u0017\u0001\u0016" + "\u0001\u0019\u0001\u0016\u000e\u0017\u0003\u0016\u0001\u0017\u0001\u0016\u0001\u0017\f\u0016" + "\u0001\u001a\u0001\u0016\u0001\u0018\u0003\u0016\u0003\u001a\u0001\u0016\u0001\u001b\u0001\u0016" + "\u000e\u001a\u0003\u0016\u0001\u001a\u0001\u0016\u0001\u001a\u0001\u001c\u0002\u0016\u0001\u001d" + "\b\u001c\u0001\u001e\u0001\u001c\u0001\u001f\u0003\u001c\u0003\u001e\u0001\u001c\u0001 " + "\u0001\u001c\u0005\u001e\u0001!\b\u001e\u0003\u001c\u0001\u001e\u0001\u001c\u0001\u001e" + "\a\u001c\u0001\"\u0004\u001c\u0001#\u0001\u001c\u0001\u001f\u0003\u001c\u0003#" + "\u0001$\u0002\u001c\u000e#\u0003\u001c\u0001#\u0001\u001c\u0001#\f\u001c" + "\u0001%\u0001\u001c\u0001\u001f\u0003\u001c\u0003%\u0001$\u0002\u001c\u000e%" + "\u0003\u001c\u0001%\u0001\u001c\u0001%\f\u001c\u0001%\u0001\u001c\u0001\u001f" + "\u0003\u001c\u0003%\u0001&\u0002\u001c\u000e%\u0003\u001c\u0001%\u0001\u001c" + "\u0001%\f\u001c\u0001'\u0001\u001c\u0001\u001f\u0001(\u0002\u001c\u0003'" + "\u0003\u001c\u000e'\u0003\u001c\u0001'\u0001\u001c\u0001'\f\u001c\u0001)" + "\u0001\u001c\u0001*\u0003\u001c\u0003)\u0003\u001c\u000e)\u0002\u001c\u0001+" + "\u0001)\u0001\u001c\u0001)\a,\u0001-\u0004,\u0001.\u0001," + "\u0001/\u00010\u0002,\u0003.\u00011\u0002,\u000e.\u0001," + "\u00012\u0001,\u0001.\u0001,\u0001.3\0\u00013,\0" + "\u00014\u00015\u00016\u00014\u0001\r\u0004\0\u00017\u0003\r" + "\u0002\0\u00015\u000e\r\u0003\0\u0001\r\u0001\0\u0001\u0015\v\0" + "\u00018\u00019\u0005\0\u00039\u0003\0\t9\u0001:\u00049" + "\u0003\0\u00019\u0001\0\u00019\u000f\0\u0001;\"\0\u0001<" + "\u0001=\u0001>\u0001?\u0001@\u0001>\u0001\r\u0004\0\u0001A" + "\u0003\u0010\u0002\0\u0001?\u000e\u0010\u0003\0\u0001\u0013\u0001\0\u0001\u0015" + "\u0015\0\u0001B<\0\u0001C\v\0\u0001<\u0001=\u00014" + "\u00015\u0001D\u00014\u0001\r\u0004\0\u0001A\u0003\u0013\u0002\0" + "\u00015\u000e\u0013\u0003\0\u0001\u0013\u0001\0\u0001\u0015\b\0\u0001>" + "\u0001?\u0001E\u0001>\u0001\u0015\u0004\0\u00017\u0003\u0015\u0002\0" + "\u0001?\u000e\u0015\u0003\0\u0001\u0015\u0001\0\u0001\u0015\f\0\u0001\u0017" + "\u0005\0\u0003\u0017\u0003\0\u000e\u0017\u0003\0\u0001\u0017\u0001\0\u0001\u0017" + "\v\0\u00018\u00019\u0005\0\u00039\u0003\0\u000e9\u0003\0" + "\u00019\u0001\0\u00019\u0016\0\u0001F!\0\u0001\u001a\u0005\0" + "\u0003\u001a\u0003\0\u000e\u001a\u0003\0\u0001\u001a\u0001\0\u0001\u001a\u0016\0" + "\u0001G\u0017\0\u0001\u00165\0\u0001\u001e\u0005\0\u0003\u001e\u0003\0" + "\u000e\u001e\u0003\0\u0001\u001e\u0001\0\u0001\u001e\f\0\u0001\u001e\u0005\0" + "\u0003\u001e\u0003\0\v\u001e\u0001H\u0002\u001e\u0003\0\u0001\u001e\u0001\0" + "\u0001\u001e\a\0\u0001I0\0\u0001#\u0005\0\u0003#\u0003\0" + "\u000e#\u0003\0\u0001#\u0001\0\u0001#\u0015\0\u0001J\"\0" + "\u0001%\u0005\0\u0003%\u0003\0\u000e%\u0003\0\u0001%\u0001\0" + "\u0001%\u0015\0\u0001K\"\0\u0001'\u0005\0\u0003'\u0003\0" + "\u000e'\u0003\0\u0001'\u0001\0\u0001'\u000f\0\u0001L(\0" + "\u0001)\u0005\0\u0003)\u0003\0\u000e)\u0003\0\u0001)\u0001\0" + "\u0001)\v\0\u0001M\u00019\u0005\0\u00039\u0003\0\u000e9" + "\u0003\0\u00019\u0001\0\u00019(\0\u0001L\n\0\u0001N" + "0\0\u0001.\u0005\0\u0003.\u0003\0\u000e.\u0003\0\u0001." + "\u0001\0\u0001.\u000f\0\u0001O1\0\u0001P\"\0\u0001Q" + "\u0005\0\u0003R\u0003\0\u000eR\u0003\0\u0001Q\u0001\0\u0001S" + "\f\0\u0001T\u0005\0\u0003U\u0003\0\u000eU\u0003\0\u0001T" + "\u0001\0\u0001V\f\0\u0001W\u0005\0\u0003X\u0003\0\u000eX" + "\u0003\0\u0001W\u0001\0\u0001Y\f\0\u0001Z\u0005\0\u0003Z" + "\u0003\0\u000eZ\u0003\0\u0001Z\u0001\0\u0001Z\f\0\u00019" + "\u0005\0\u00039\u0003\0\u000e9\u0003\0\u00019\u0001\0\u00019" + "\u0001\0\u0003[\b\0\u0001\\\u0003\0\u0001\u001c\u0001\0\u0003\\" + "\u0003\0\u000e\\\u0003\0\u0001\\\u0001\0\u0001\\\u0001\0\u0003[" + "\b\0\u0001\\\u0003\0\u0001\u001c\u0001\0\u0003\\\u0003\0\u0002\\" + "\u0001]\v\\\u0003\0\u0001\\\u0001\0\u0001\\\u0012\0\u0003^" + "\u0003\0\u000e^\u0003\0\u0001^\u0014\0\u0003_\u0003\0\u000e_" + "\u0003\0\u0001_\u000e\0\u0001`\u0005\0\u0003>\u0003\0\u000e>" + "\u0003\0\u0001`\u000e\0\u0001a\u0005\0\u0003b\u0003\0\u000eb" + "\u0003\0\u0001a\u0001\0\u0001c\f\0\u0001d\u0005\0\u0003e" + "\u0003\0\u000ee\u0003\0\u0001f\u0001\0\u0001g\f\0\u0001Z" + "\u0005\0\u0003h\u0003\0\u000eh\u0003\0\u0001h\u0001\0\u0001Z" + "\r\0\u0001i\u0005\0\u0001j,\0\u0001k#\0\u0001W" + "\u0005\0\u0003l\u0003\0\u000el\u0003\0\u0001m\u0001\0\u0001Y" + "\f\0\u0001d\u0005\0\u0003n\u0003\0\u000en\u0003\0\u0001d" + "\u0001\0\u0001g\f\0\u0001\u001e\u0005\0\u0003\u001e\u0003\0\v\u001e" + "\u0001o\u0002\u001e\u0003\0\u0001\u001e\u0001\0\u0001\u001e\a\0\u0001p" + "1\0\u0001q\u0005\0\u0001r$\0\u00019\u0005\0\u00039" + "\u0003\0\t9\u0001s\u00049\u0003\0\u00019\u0001\0\u00019" + "\a\0\u0001t3\0\u0001u)\0\u0001v\u0005\0\u0001w" + " \0\u00044\u0001Q\u0005\0\u0003Q\u0002\0\u00014\u000eQ" + "\u0003\0\u0001Q\u0001\0\u0001S\b\0\u0004>\u0001Q\u0005\0" + "\u0003R\u0002\0\u0001>\u000eR\u0003\0\u0001Q\u0001\0\u0001S" + "\b\0\u0004>\u0001S\u0005\0\u0003S\u0002\0\u0001>\u000eS" + "\u0003\0\u0001S\u0001\0\u0001S\b\0\u00014\u00025\u00014" + "\u0001T\u0004\0\u00017\u0003T\u0002\0\u00015\u000eT\u0003\0" + "\u0001T\u0001\0\u0001V\b\0\u0001>\u0002?\u0001>\u0001T" + "\u0004\0\u00017\u0003U\u0002\0\u0001?\u000eU\u0003\0\u0001T" + "\u0001\0\u0001V\b\0\u0001>\u0002?\u0001>\u0001V\u0004\0" + "\u00017\u0003V\u0002\0\u0001?\u000eV\u0003\0\u0001V\u0001\0" + "\u0001V\b\0\u00014\u00015\u00016\u00014\u0001W\u0004\0" + "\u00017\u0003W\u0002\0\u00015\u000eW\u0003\0\u0001W\u0001\0" + "\u0001Y\b\0\u0001>\u0001?\u0001E\u0001>\u0001W\u0004\0" + "\u00017\u0003X\u0002\0\u0001?\u000eX\u0003\0\u0001W\u0001\0" + "\u0001Y\b\0\u0001>\u0001?\u0001E\u0001>\u0001Y\u0004\0" + "\u00017\u0003Y\u0002\0\u0001?\u000eY\u0003\0\u0001Y\u0001\0" + "\u0001Y\t\0\u0002x\u0001\0\u0001Z\u0005\0\u0003Z\u0003\0" + "\u000eZ\u0003\0\u0001Z\u0001\0\u0001Z\u0001\0\u0003[\b\0" + "\u0001y\u0005\0\u0003y\u0003\0\u000ey\u0003\0\u0001y\u0001\0" + "\u0001y\u0001\0\u0003[\b\0\u0001\\\u0002\0\u0001z\u0001\u001c" + "\u0001\0\u0003\\\u0003\0\u000e\\\u0003\0\u0001\\\u0001\0\u0001\\" + "\u0001\0\u0003[\b\0\u0001\\\u0002\0\u0001z\u0001\u001c\u0001\0" + "\u0003\\\u0003\0\u0003\\\u0001{\n\\\u0003\0\u0001\\\u0001\0" + "\u0001\\\a\0\u0001=\n\0\u0003_\u0003\0\u000e_\u0003\0" + "\u0001_\n\0\u0004|\u0001`\u0005\0\u0003`\u0002\0\u0001|" + "\u000e`\u0003\0\u0001`\n\0\u0001|\u0002}\u0001|\u0001a" + "\u0004\0\u00017\u0003a\u0002\0\u0001}\u000ea\u0003\0\u0001a" + "\u0001\0\u0001c\t\0\u0002~\u0001\0\u0001a\u0004\0\u00017" + "\u0003b\u0002\0\u0001~\u000eb\u0003\0\u0001a\u0001\0\u0001c" + "\t\0\u0002~\u0001\0\u0001c\u0004\0\u00017\u0003c\u0002\0" + "\u0001~\u000ec\u0003\0\u0001c\u0001\0\u0001c\b\0\u0001|" + "\u0001}\u0001\u007f\u0001|\u0001d\u0004\0\u00017\u0003d\u0002\0" + "\u0001}\u000ed\u0003\0\u0001d\u0001\0\u0001g\t\0\u0001~" + "\u0001\u0080\u0001\0\u0001d\u0004\0\u00017\u0003e\u0002\0\u0001~" + "\u000ee\u0003\0\u0001f\u0001\0\u0001g\b\0\u0001|\u0001}" + "\u0001\u0081\u0001|\u0001d\u0004\0\u00017\u0003f\u0002\0\u0001}" + "\u000ef\u0003\0\u0001f\u0001\0\u0001g\t\0\u0001~\u0001\u0082" + "\u0001\0\u0001g\u0004\0\u00017\u0003g\u0002\0\u0001~\u000eg" + "\u0003\0\u0001g\u0001\0\u0001g\t\0\u0002x\u0001\0\u0001Z" + "\u0005\0\u0003h\u0003\0\u000eh\u0003\0\u0001h\u0001\0\u0001Z" + "\u0013\0\u0001j0\0\u0001\u00831\0\u0001\u0084\u0015\0\u0001>" + "\u0001?\u0001\u0085\u0001>\u0001W\u0004\0\u00017\u0003l\u0002\0" + "\u0001?\u000el\u0003\0\u0001m\u0001\0\u0001Y\b\0\u00014" + "\u00015\u0001\u0086\u00014\u0001W\u0004\0\u00017\u0003m\u0002\0" + "\u00015\u000em\u0003\0\u0001m\u0001\0\u0001Y\t\0\u0001~" + "\u0001\u0082\u0001\0\u0001d\u0004\0\u00017\u0003n\u0002\0\u0001~" + "\u000en\u0003\0\u0001d\u0001\0\u0001g\f\0\u0001\u001e\u0005\0" + "\u0003\u001e\u0003\0\b\u001e\u0001\u0087\u0005\u001e\u0003\0\u0001\u001e\u0001\0" + "\u0001\u001e\u0013\0\u0001r0\0\u0001\u0088\u0014\0\u0003[\b\0" + "\u0001\\\u0003\0\u0001\u001c\u0001\0\u0003\\\u0003\0\u0002\\\u0001\u0089" + "\v\\\u0003\0\u0001\\\u0001\0\u0001\\\a\0\u0001\u008a7\0" + "\u0001w0\0\u0001\u008b\u001f\0\u0001\u008c\u0005\0\u0003\u008c\u0003\0" + "\u000e\u008c\u0003\0\u0001\u008c\u0001\0\u0001\u008c\f\0\u0001y\u0002\0" + "\u0001z\u0002\0\u0003y\u0003\0\u000ey\u0003\0\u0001y\u0001\0" + "\u0001y\u0004\0\u0001\u008d(\0\u0003[\b\0\u0001\\\u0002\0" + "\u0001z\u0001\u008e\u0001\0\u0003\\\u0003\0\u000e\\\u0003\0\u0001\\" + "\u0001\0\u0001\\\f\0\u0001S\u0005\0\u0003S\u0003\0\u000eS" + "\u0003\0\u0001S\u0001\0\u0001S\f\0\u0001V\u0005\0\u0003V" + "\u0003\0\u000eV\u0003\0\u0001V\u0001\0\u0001V\f\0\u0001c" + "\u0005\0\u0003c\u0003\0\u000ec\u0003\0\u0001c\u0001\0\u0001c" + "\f\0\u0001Y\u0005\0\u0003Y\u0003\0\u000eY\u0003\0\u0001Y" + "\u0001\0\u0001Y\f\0\u0001g\u0005\0\u0003\u008f\u0003\0\u000e\u008f" + "\u0003\0\u0001\u008f\u0001\0\u0001g\f\0\u0001Y\u0005\0\u0003\u0090" + "\u0003\0\u000e\u0090\u0003\0\u0001\u0090\u0001\0\u0001Y\f\0\u0001g" + "\u0005\0\u0003g\u0003\0\u000eg\u0003\0\u0001g\u0001\0\u0001g" + "#\0\u0001\u0091#\0\u0001\u0092\u001c\0\u0001\u001e\u0001\u0093\u0004\0" + "\u0003\u001e\u0003\0\n\u001e\u0001\u0094\u0003\u001e\u0003\0\u0001\u001e\u0001\0" + "\u0001\u001e#\0\u0001\u0095\t\0\u0003[\b\0\u0001\\\u0002\0" + "\u0001z\u0001\u001c\u0001\0\u0003\\\u0003\0\u0003\\\u0001\u0096\n\\" + "\u0003\0\u0001\\\u0001\0\u0001\\\a\0\u0001\u0097G\0\u0001\u0098" + "\u0011\0\u0002x\u0001\0\u0001\u008c\u0005\0\u0003\u008c\u0003\0\u000e\u008c" + "\u0003\0\u0001\u008c\u0001\0\u0001\u008c\f\0\u0001\u0099\u0005\0\u0003\u0099" + "\u0003\0\u000e\u0099\u0003\0\u0001\u0099\u0001\0\u0001\u0099\t\0\u0001~" + "\u0001\u0080\u0001\0\u0001g\u0004\0\u00017\u0003\u008f\u0002\0\u0001~" + "\u000e\u008f\u0003\0\u0001\u008f\u0001\0\u0001g\b\0\u0001>\u0001?" + "\u0001\u0085\u0001>\u0001Y\u0004\0\u00017\u0003\u0090\u0002\0\u0001?" + "\u000e\u0090\u0003\0\u0001\u0090\u0001\0\u0001Y\u001a\0\u0001\u009a0\0" + "\u0001\u009b\u0017\0\u0001\u009c,\0\u0001\u001e\u0001\u0093\u0004\0\u0003\u001e" + "\u0003\0\u000e\u001e\u0003\0\u0001\u001e\u0001\0\u0001\u001e\u001a\0\u0001\u009d" + "\u0012\0\u0003[\b\0\u0001\\\u0002\0\u0001z\u0001L\u0001\0" + "\u0003\\\u0003\0\u000e\\\u0003\0\u0001\\\u0001\0\u0001\\\u001a\0" + "\u0001\u009e\u0015\0\u0001\u009f\a\0\u0001\u0099\u0005\0\u0003\u0099\u0003\0" + "\u000e\u0099\u0003\0\u0001\u0099\u0001\0\u0001\u0099\u001c\0\u0001 (\0" + "\u0001¡\u001d\0\u0001¢<\0\u0001£+\0\u0001¤\u0010\0" + "\u0003[\b\0\u0001y\u0003\0\u0001\u001c\u0001\0\u0003y\u0003\0" + "\u000ey\u0003\0\u0001y\u0001\0\u0001y\u001f\0\u0001¥+\0" + "\u0001¦\u0018\0\u0001§\u0005\0\u0003§\u0003\0\u000e§\u0003\0" + "\u0001§\u0001\0\u0001§\u001f\0\u0001¨+\0\u0001©-\0" + "\u0001ª.\0\u0001«\u0011\0\u0001¬\u0001\0\u0001§\u0005\0" + "\u0003§\u0003\0\u000e§\u0003\0\u0001§\u0001\0\u0001§!\0" + "\u0001­+\0\u0001®/\0\u0001¯\u001d\0\u0001\v \0" + "\u0001°\u0005\0\u0003°\u0003\0\u000e°\u0003\0\u0001°\u0001\0" + "\u0001°%\0\u0001±+\0\u0001²\u0013\0\u0001³#\0" + "\u0002°\u0001\0\u0005°\u0002\0\u0001°\u0002\0\u0003°\u0002\0" + "\u000f°\u0003\0\u0001°\u0001\0\u0001°\r\0\u0001´+\0" + "\u0001µ\u001e\0";
-    private static int[] ZzUnpackTrans()
+    private static int[] ZzUnpacktrans()
     {
         int[] result = new int[6908];
         int offset = 0;
-        offset = ZzUnpackTrans(ZZ_TRANS_PACKED_0, offset, result);
+        offset = ZzUnpacktrans(ZZ_TRANS_PACKED_0, offset, result);
         return result;
     }
 
-    private static int ZzUnpackTrans(string packed, int offset, int[] result)
+    private static int ZzUnpacktrans(string packed, int offset, int[] result)
     {
         int i = 0;
         /* index in packed string  */
@@ -423,6 +423,22 @@ internal class WikipediaTokenizerImpl
     internal WikipediaTokenizerImpl(java.io.Reader @in)
     {
         this.zzReader = @in;
+    }
+
+    /// <summary>
+    /// Returns the maximum size of the scanner buffer, which limits the size of tokens.
+    /// </summary>
+    private int ZzMaxBufferLen()
+    {
+        return int.MaxValue;
+    }
+
+    /// <summary>
+    /// Whether the scanner buffer can grow to accommodate a larger token.
+    /// </summary>
+    private bool ZzCanGrow()
+    {
+        return true;
     }
 
     /// <summary>
@@ -763,7 +779,6 @@ internal class WikipediaTokenizerImpl
                     {
                         numWikiTokensSeen = 0;
                         positionInc = 1;
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -783,7 +798,6 @@ internal class WikipediaTokenizerImpl
                         positionInc = 1;
                         currentTokType = EXTERNAL_LINK_URL;
                         Yybegin(EXTERNAL_LINK_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -800,7 +814,6 @@ internal class WikipediaTokenizerImpl
                     case 5:
                     {
                         positionInc = 1;
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -826,7 +839,6 @@ internal class WikipediaTokenizerImpl
                         break;
                     case 8:
                     {
-                        /* Break so we don't hit fall-through warning: */
                         break; /* ignore */
                     }
 
@@ -857,7 +869,6 @@ internal class WikipediaTokenizerImpl
                         numLinkToks = 0;
                         positionInc = 0;
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -867,7 +878,6 @@ internal class WikipediaTokenizerImpl
                     {
                         currentTokType = BOLD;
                         Yybegin(THREE_SINGLE_QUOTES_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -888,7 +898,6 @@ internal class WikipediaTokenizerImpl
                         currentTokType = EXTERNAL_LINK;
                         numWikiTokensSeen = 0;
                         Yybegin(EXTERNAL_LINK_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -918,7 +927,6 @@ internal class WikipediaTokenizerImpl
                         currentTokType = SUB_HEADING;
                         numWikiTokensSeen = 0;
                         Yybegin(STRING);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -935,7 +943,6 @@ internal class WikipediaTokenizerImpl
                         break;
                     case 18:
                     {
-                        /* Break so we don't hit fall-through warning: */
                         break; /* ignore STRING */
                     }
 
@@ -956,7 +963,6 @@ internal class WikipediaTokenizerImpl
                         numWikiTokensSeen = 0;
                         currentTokType = EXTERNAL_LINK;
                         Yybegin(EXTERNAL_LINK_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -984,7 +990,6 @@ internal class WikipediaTokenizerImpl
                             numBalanced = 0;
                         }
 
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -995,7 +1000,6 @@ internal class WikipediaTokenizerImpl
                         numWikiTokensSeen = 0;
                         positionInc = 1;
                         Yybegin(DOUBLE_EQUALS_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1007,7 +1011,6 @@ internal class WikipediaTokenizerImpl
                         positionInc = 1;
                         currentTokType = INTERNAL_LINK;
                         Yybegin(INTERNAL_LINK_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1019,7 +1022,6 @@ internal class WikipediaTokenizerImpl
                         positionInc = 1;
                         currentTokType = CITATION;
                         Yybegin(DOUBLE_BRACE_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1028,7 +1030,6 @@ internal class WikipediaTokenizerImpl
                     case 26:
                     {
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1038,7 +1039,6 @@ internal class WikipediaTokenizerImpl
                     {
                         numLinkToks = 0;
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1049,7 +1049,6 @@ internal class WikipediaTokenizerImpl
                         currentTokType = INTERNAL_LINK;
                         numWikiTokensSeen = 0;
                         Yybegin(INTERNAL_LINK_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1060,7 +1059,6 @@ internal class WikipediaTokenizerImpl
                         currentTokType = INTERNAL_LINK;
                         numWikiTokensSeen = 0;
                         Yybegin(INTERNAL_LINK_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1069,7 +1067,6 @@ internal class WikipediaTokenizerImpl
                     case 30:
                     {
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1080,7 +1077,6 @@ internal class WikipediaTokenizerImpl
                         numBalanced = 0;
                         currentTokType = ALPHANUM;
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break; /*end italics*/
                     }
 
@@ -1092,7 +1088,6 @@ internal class WikipediaTokenizerImpl
                         numWikiTokensSeen = 0;
                         currentTokType = INTERNAL_LINK;
                         Yybegin(INTERNAL_LINK_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1134,7 +1129,6 @@ internal class WikipediaTokenizerImpl
                     {
                         currentTokType = BOLD_ITALICS;
                         Yybegin(FIVE_SINGLE_QUOTES_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1145,7 +1139,6 @@ internal class WikipediaTokenizerImpl
                         numBalanced = 0;
                         currentTokType = ALPHANUM;
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break; /*end bold*/
                     }
 
@@ -1156,7 +1149,6 @@ internal class WikipediaTokenizerImpl
                         numBalanced = 0;
                         currentTokType = ALPHANUM;
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break; /*end sub header*/
                     }
 
@@ -1183,7 +1175,6 @@ internal class WikipediaTokenizerImpl
                         numBalanced = 0;
                         currentTokType = ALPHANUM;
                         Yybegin(YYINITIAL);
-                        /* Break so we don't hit fall-through warning: */
                         break; /*end bold italics*/
                     }
 
@@ -1205,7 +1196,6 @@ internal class WikipediaTokenizerImpl
                         positionInc = 1;
                         currentTokType = CATEGORY;
                         Yybegin(CATEGORY_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1216,7 +1206,6 @@ internal class WikipediaTokenizerImpl
                         currentTokType = CATEGORY;
                         numWikiTokensSeen = 0;
                         Yybegin(CATEGORY_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 
@@ -1228,7 +1217,6 @@ internal class WikipediaTokenizerImpl
                         numWikiTokensSeen = 0;
                         currentTokType = CATEGORY;
                         Yybegin(CATEGORY_STATE);
-                        /* Break so we don't hit fall-through warning: */
                         break;
                     }
 

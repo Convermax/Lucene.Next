@@ -57,13 +57,31 @@ public abstract class FloatVectorValues : KnnVectorValues
 
     /// <summary>
     /// Return a {@link VectorScorer} for the given query vector and the current {@link
-    /// FloatVectorValues}.
+    /// FloatVectorValues}. When the underlying format quantizes the vectors, this will return a {@link
+    /// VectorScorer} that scores against the quantized vectors.
     /// </summary>
     /// <param name = "target">the query vector</param>
     /// <returns>a {@link VectorScorer} instance or null</returns>
     public virtual VectorScorer Scorer(float[] target)
     {
         throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Rescore using the given query vector and the current {@link FloatVectorValues}. This is unique
+    /// from scorer() in that it is explicitly for rescoring an existing set of hits and thus will
+    /// often utilize the highest fidelity scoring algorithm available. This is useful when the initial
+    /// search used a quantized index or an approximate search algorithm, and now we want to rescore
+    /// the hits using the full fidelity vectors. The default implementation is to call {@link
+    /// #scorer(float[])} assuming that the scorer is already the highest fidelity implementation
+    /// available.
+    /// </summary>
+    /// <param name = "target">the query vector</param>
+    /// <returns>a {@link VectorScorer} instance or null</returns>
+    /// <exception cref = "IOException">if an I/O error occurs</exception>
+    public virtual VectorScorer Rescorer(float[] target)
+    {
+        return Scorer(target);
     }
 
     public override VectorEncoding GetEncoding()

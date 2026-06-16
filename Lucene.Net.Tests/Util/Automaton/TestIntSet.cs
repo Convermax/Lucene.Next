@@ -23,13 +23,11 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Automaton;
 public class TestIntSet : LuceneTestCase
 {
-    [Test]
     public virtual void TestFreezeEqualitySmallSet()
     {
         TestFreezeEquality(10);
     }
 
-    [Test]
     public virtual void TestFreezeEqualityLargeSet()
     {
         TestFreezeEquality(100);
@@ -52,7 +50,6 @@ public class TestIntSet : LuceneTestCase
         AssertEquals("Frozen sets were not equal", frozen0, frozen1);
     }
 
-    [Test]
     public virtual void TestMapCutover()
     {
         StateSet set = new StateSet(10);
@@ -62,17 +59,16 @@ public class TestIntSet : LuceneTestCase
             set.Incr(i);
         }
 
-        AssertTrue(set.Count() > 32);
+        AssertThat(set.Count, GreaterThan(32));
         for (int i = 0; i < 35; i++)
         {
             // This is pretty much the worst case, perf wise
             set.Decr(i);
         }
 
-        AssertTrue(set.Count() == 0);
+        AssertThat(set.Count, EqualTo(0));
     }
 
-    [Test]
     public virtual void TestModify()
     {
         StateSet set = new StateSet(2);
@@ -88,7 +84,6 @@ public class TestIntSet : LuceneTestCase
         AssertNotEquals(set, set2);
     }
 
-    [Test]
     public virtual void TestHashCode()
     {
         StateSet set = new StateSet(1000);

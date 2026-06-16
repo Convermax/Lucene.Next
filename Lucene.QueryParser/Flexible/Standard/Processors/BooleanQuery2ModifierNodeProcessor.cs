@@ -139,13 +139,12 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
     private QueryNode ApplyModifier(QueryNode node, Modifier mod)
     {
         // check if modifier is not already defined and is default
-        if (!(node is ModifierQueryNode))
+        if (!(node is ModifierQueryNode modNode))
         {
             return new BooleanModifierNode(node, mod);
         }
         else
         {
-            ModifierQueryNode modNode = (ModifierQueryNode)(node);
             if (modNode.GetModifier() == Modifier.MOD_NONE)
             {
                 return new ModifierQueryNode(modNode.GetChild(), mod);
@@ -157,9 +156,8 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
 
     protected virtual void TagModifierButDoNotOverride(QueryNode node, Modifier mod)
     {
-        if (node is ModifierQueryNode)
+        if (node is ModifierQueryNode modNode)
         {
-            ModifierQueryNode modNode = (ModifierQueryNode)(node);
             if (modNode.GetModifier() == Modifier.MOD_NONE)
             {
                 node.SetTag(TAG_MODIFIER, mod);

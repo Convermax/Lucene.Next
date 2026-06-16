@@ -142,9 +142,11 @@ public class XYLine : XYGeometry
     {
         if (this == o)
             return true;
-        if (!(o is XYLine))
+        if (!(o is XYLine line))
+        {
             return false;
-        XYLine line = (XYLine)(o);
+        }
+
         return DummyArrays.Equals(x, line.x) && DummyArrays.Equals(y, line.y);
     }
 

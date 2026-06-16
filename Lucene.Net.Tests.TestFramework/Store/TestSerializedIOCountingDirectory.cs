@@ -25,7 +25,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
-        return new SerialIOCountingDirectory(FSDirectory.Open(path));
+        return new SerialIOCountingDirectory(NewDirectory());
     }
 
     public virtual void TestSequentialReads()
@@ -40,7 +40,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithReadAdvice(ReadAdvice.NORMAL)))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(DataAccessHint.SEQUENTIAL)))
             {
                 @in.ReadByte();
                 long count = dir.Count();
@@ -50,10 +50,10 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
                 }
 
                 // Sequential reads are free with the normal advice
-                AssertEquals(count, dir.Count());
+                AssertThat(dir.Count(), EqualTo(count));
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithReadAdvice(ReadAdvice.RANDOM)))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM)))
             {
                 @in.ReadByte();
                 long count = dir.Count();
@@ -63,7 +63,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
                 }
 
                 // But not with the random advice
-                AssertFalse(count == dir.Count());
+                AssertThat(dir.Count(), Not(EqualTo(count)));
             }
         }
     }
@@ -80,7 +80,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
                 }
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithReadAdvice(ReadAdvice.RANDOM)))
+            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM)))
             {
                 long count = dir.Count();
                 // count is incremented on the first prefetch

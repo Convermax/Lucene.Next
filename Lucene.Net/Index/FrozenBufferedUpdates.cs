@@ -60,7 +60,7 @@ internal sealed class FrozenBufferedUpdates
         if (!(privateSegment == null || updates.deleteTerms.IsEmpty()))
             Debug.Fail("segment private packet should only have del queries");
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
-        updates.deleteTerms.ForEachOrdered(((term, doc) => builder.Add(term)));
+        updates.deleteTerms.ForEachOrdered(((term, _) => builder.Add(term)));
         deleteTerms = builder.Finish();
         deleteQueries = new Query[updates.deleteQueries.Count];
         deleteQueryLimits = new int[updates.deleteQueries.Count];
@@ -158,7 +158,7 @@ internal sealed class FrozenBufferedUpdates
             return 0;
         }
 
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         long updateCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
@@ -185,7 +185,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates %.1f msec for %d segments, %d field updates; %d new updates", (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates %.1f msec for %d segments, %d field updates; %d new updates", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
         }
 
         return updateCount;
@@ -344,7 +344,7 @@ internal sealed class FrozenBufferedUpdates
             return 0;
         }
 
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         long delCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
@@ -422,7 +422,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took %.2f msec for %d segments and %d queries; %d new deletions", (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took %.2f msec for %d segments and %d queries; %d new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
         }
 
         return delCount;
@@ -438,7 +438,7 @@ internal sealed class FrozenBufferedUpdates
         // We apply segment-private deletes on flush:
         if (!(privateSegment == null))
             Debug.Fail("privateSegment==null");
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         long delCount = 0;
         foreach (BufferedUpdatesStream.SegmentState segState in segStates)
         {
@@ -485,7 +485,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took %.2f msec for %d segments and %d del terms; %d new deletions", (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Count, delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took %.2f msec for %d segments and %d del terms; %d new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Count, delCount));
         }
 
         return delCount;
@@ -496,7 +496,6 @@ internal sealed class FrozenBufferedUpdates
         if (!(this.delGen == -1))
             Debug.Fail("delGen was already previously set to " + this.delGen);
         this.delGen = delGen;
-        deleteTerms.SetDelGen(delGen);
     }
 
     public long DelGen()
@@ -550,7 +549,7 @@ internal sealed class FrozenBufferedUpdates
     /// </summary>
     internal sealed class TermDocsIterator
     {
-        private readonly TermsProvider provider;
+        private readonly IOFunction<string, Terms> provider;
         private string field;
         private Lucene.Index.TermsEnum termsEnum;
         private PostingsEnum postingsEnum;
@@ -558,11 +557,6 @@ internal sealed class FrozenBufferedUpdates
         private BytesRef readerTerm;
         // only set with asserts
         private BytesRef lastTerm;
-        public interface TermsProvider
-        {
-            Terms Terms(string field);
-        }
-
         internal TermDocsIterator(Fields fields, bool sortedTerms) : this(fields.Terms(), sortedTerms)
         {
         }
@@ -571,7 +565,7 @@ internal sealed class FrozenBufferedUpdates
         {
         }
 
-        private TermDocsIterator(TermsProvider provider, bool sortedTerms)
+        private TermDocsIterator(IOFunction<string, Terms> provider, bool sortedTerms)
         {
             this.sortedTerms = sortedTerms;
             this.provider = provider;
@@ -582,7 +576,7 @@ internal sealed class FrozenBufferedUpdates
             if (this.field == null || this.field.Equals(field) == false)
             {
                 this.field = field;
-                Terms terms = provider.Terms(field);
+                Terms terms = provider.Apply(field);
                 if (terms != null)
                 {
                     termsEnum = terms.GetEnumerator();
@@ -606,7 +600,7 @@ internal sealed class FrozenBufferedUpdates
             SetField(field);
             if (termsEnum != null)
             {
-                if (sortedTerms)
+                if (sortedTerms && !termsEnum.PreferSeekExact())
                 {
                     if (!(AssertSorted(term)))
                         Debug.Fail("AssertSorted(term)");

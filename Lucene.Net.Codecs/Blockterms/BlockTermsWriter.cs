@@ -56,7 +56,6 @@ public class BlockTermsWriter : FieldsConsumer
         this.termsIndexWriter = termsIndexWriter;
         maxDoc = state.segmentInfo.MaxDoc();
         @out = state.directory.CreateOutput(termsFileName, state.context);
-        bool success = false;
         try
         {
             fieldInfos = state.fieldInfos;
@@ -67,14 +66,11 @@ public class BlockTermsWriter : FieldsConsumer
             // System.out.println("BTW.init seg=" + state.segmentName);
             // have consumer write its format/header
             postingsWriter.Init(@out, state);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(@out);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @out);
+            throw t;
         }
     }
 
@@ -243,7 +239,7 @@ public class BlockTermsWriter : FieldsConsumer
             fieldIndexWriter.Finish(this.pclass.@out.GetFilePointer());
             if (numTerms > 0)
             {
-                this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, termsStartPointer, fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0 ? sumTotalTermFreq : -1, sumDocFreq, docsSeen.Cardinality()));
+                this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, termsStartPointer, fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS) ? sumTotalTermFreq : -1, sumDocFreq, docsSeen.Cardinality()));
             }
         }
 

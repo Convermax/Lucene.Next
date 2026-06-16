@@ -51,6 +51,10 @@ public class RandomPostingsTester
         PARTIAL_DOC_CONSUME,
         // Sometimes don't fully consume positions at each doc
         PARTIAL_POS_CONSUME,
+        // Check DocIdSetIterator#intoBitSet
+        INTO_BIT_SET,
+        // Check PostingsEnum#nextDocsAndFreqs
+        NEXT_DOCS_AND_FREQS,
         // Sometimes check payloads
         PAYLOADS,
         // Test w/ multiple threads
@@ -250,7 +254,7 @@ public class RandomPostingsTester
             fixedPayloads = random.NextBoolean();
             byte[] payloadBytes = new byte[payloadSize];
             payload = new BytesRef(payloadBytes);
-            doPositions = IndexOptions.DOCS_AND_FREQS_AND_POSITIONS.CompareTo(options) <= 0;
+            doPositions = options.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override int NextDoc()
@@ -519,17 +523,17 @@ public class RandomPostingsTester
 
         public override bool HasFreqs()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
         }
 
         public override bool HasOffsets()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         }
 
         public override bool HasPositions()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override bool HasPayloads()
@@ -621,12 +625,12 @@ public class RandomPostingsTester
         {
             if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
             {
-                if (maxAllowed.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) < 0)
+                if (!maxAllowed.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
                 {
                     return null;
                 }
 
-                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.OFFSETS) && maxAllowed.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) < 0)
+                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.OFFSETS) && !maxAllowed.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS))
                 {
                     return null;
                 }
@@ -637,7 +641,7 @@ public class RandomPostingsTester
                 }
             }
 
-            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS) && maxAllowed.CompareTo(IndexOptions.DOCS_AND_FREQS) < 0)
+            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS) && !maxAllowed.Subsumes(IndexOptions.DOCS_AND_FREQS))
             {
                 return null;
             }
@@ -676,7 +680,7 @@ public class RandomPostingsTester
             // Randomly picked the IndexOptions to index this
             // field with:
             IndexOptions indexOptions = IndexOptions.Values()[alwaysTestMax ? maxIndexOption : TestUtil.NextInt(random, 1, maxIndexOption)];
-            bool doPayloads = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0 && allowPayloads;
+            bool doPayloads = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) && allowPayloads;
             newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
         }
 
@@ -684,7 +688,7 @@ public class RandomPostingsTester
         // Estimate that flushed segment size will be 25% of
         // what we use in RAM:
         long bytes = totalPostings * 8 + totalPayloadBytes;
-        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, newFieldInfos, null, new Lucene.Store.IOContext(new FlushInfo(maxDoc, bytes)));
+        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, newFieldInfos, null, IOContext.Flush(new FlushInfo(maxDoc, bytes)));
         Fields seedFields = new SeedFields(fields, newFieldInfos, maxAllowed, allowPayloads);
         NormsProducer fakeNorms = new AnonymousNormsProducer(newFieldInfos);
         FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(writeState);
@@ -803,11 +807,11 @@ public class RandomPostingsTester
         // NOTE: can be empty list if we are using liveDocs:
         SeedPostings expected = GetSeedPostings(term.Utf8ToString(), fields[field][term].seed, maxIndexOptions, true);
         AssertEquals(expected.docFreq, termsEnum.DocFreq());
-        bool allowFreqs = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0 && maxTestOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+        bool allowFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS) && maxTestOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
         bool doCheckFreqs = allowFreqs && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool allowPositions = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0 && maxTestOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+        bool allowPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) && maxTestOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         bool doCheckPositions = allowPositions && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool allowOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0 && maxTestOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+        bool allowOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) && maxTestOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         bool doCheckOffsets = allowOffsets && (alwaysTestMax || random.NextInt(3) <= 2);
         bool doCheckPayloads = options.Contains(Option.PAYLOADS) && allowPositions && fieldInfo.HasPayloads() && (alwaysTestMax || random.NextInt(3) <= 2);
         PostingsEnum prevPostingsEnum = null;
@@ -1133,7 +1137,7 @@ public class RandomPostingsTester
                             }
                         }
                     }
-                    else if (fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) < 0)
+                    else if (!fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS))
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
@@ -1156,7 +1160,7 @@ public class RandomPostingsTester
             }
             else
             {
-                docToNorm = ((doc) => 1L);
+                docToNorm = ((_) => 1L);
             }
 
             // First check impacts and block uptos
@@ -1210,7 +1214,7 @@ public class RandomPostingsTester
                     impactsEnum.AdvanceShallow(doc);
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
-                    impactsCopy = impacts.GetImpacts(0).Stream().Map(((i) => new Lucene.Index.Impact(i.freq, i.norm))).ToList();
+                    impactsCopy = CopyOf(impacts.GetImpacts(0));
                 }
 
                 freq = impactsEnum.Freq();
@@ -1257,7 +1261,7 @@ public class RandomPostingsTester
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
                         {
-                            impactsCopy = impacts.GetImpacts(level).Stream().Map(((i) => new Lucene.Index.Impact(i.freq, i.norm))).ToList();
+                            impactsCopy = CopyOf(impacts.GetImpacts(level));
                             break;
                         }
                     }
@@ -1307,7 +1311,7 @@ public class RandomPostingsTester
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
                         {
-                            impactsCopy = impacts.GetImpacts(level).Stream().Map(((i) => new Lucene.Index.Impact(i.freq, i.norm))).ToList();
+                            impactsCopy = CopyOf(impacts.GetImpacts(level));
                             break;
                         }
                     }
@@ -1324,6 +1328,136 @@ public class RandomPostingsTester
                 AssertTrue("Got " + new Lucene.Index.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
         }
+
+        if (options.Contains(Option.INTO_BIT_SET))
+        {
+            int flags = PostingsEnum.FREQS;
+            if (doCheckPositions)
+            {
+                flags |= PostingsEnum.POSITIONS;
+                if (doCheckOffsets)
+                {
+                    flags |= PostingsEnum.OFFSETS;
+                }
+
+                if (doCheckPayloads)
+                {
+                    flags |= PostingsEnum.PAYLOADS;
+                }
+            }
+
+            PostingsEnum pe1 = termsEnum.Postings(null, flags);
+            if (random.NextBoolean())
+            {
+                pe1.Advance(maxDoc / 2);
+                pe1 = termsEnum.Postings(pe1, flags);
+            }
+
+            PostingsEnum pe2 = termsEnum.Postings(null, flags);
+            FixedBitSet set1 = new FixedBitSet(1024);
+            FixedBitSet set2 = new FixedBitSet(1024);
+            while (true)
+            {
+                pe1.NextDoc();
+                pe2.NextDoc();
+                int offset = TestUtil.NextInt(random, Math.Max(0, pe1.DocID() - set1.Length()), pe1.DocID());
+                int upTo = offset + random.NextInt(set1.Length());
+                pe1.IntoBitSet(upTo, set1, offset);
+                for (int d = pe2.DocID(); d < upTo; d = pe2.NextDoc())
+                {
+                    set2.Set(d - offset);
+                }
+
+                AssertEquals(set1, set2);
+                AssertEquals(pe1.DocID(), pe2.DocID());
+                if (pe1.DocID() == DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    break;
+                }
+
+                set1.Clear();
+                set2.Clear();
+            }
+        }
+
+        if (options.Contains(Option.NEXT_DOCS_AND_FREQS))
+        {
+            int flags = PostingsEnum.FREQS;
+            if (doCheckPositions)
+            {
+                flags |= PostingsEnum.POSITIONS;
+                if (doCheckOffsets)
+                {
+                    flags |= PostingsEnum.OFFSETS;
+                }
+
+                if (doCheckPayloads)
+                {
+                    flags |= PostingsEnum.PAYLOADS;
+                }
+            }
+
+            foreach (bool impacts in new bool[]
+            {
+                false,
+                true
+            }
+
+            )
+            {
+                PostingsEnum pe1;
+                if (impacts)
+                {
+                    pe1 = termsEnum.Impacts(flags);
+                }
+                else
+                {
+                    pe1 = termsEnum.Postings(null, flags);
+                    if (random.NextBoolean())
+                    {
+                        // test reuse
+                        pe1.Advance(maxDoc / 2);
+                        pe1 = termsEnum.Postings(pe1, flags);
+                    }
+                }
+
+                PostingsEnum pe2 = termsEnum.Postings(null, flags);
+                pe1.NextDoc();
+                pe2.NextDoc();
+                DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
+                while (true)
+                {
+                    int curDoc = pe1.DocID();
+                    int upTo = TestUtil.NextInt(random, curDoc, (int)(Math.Min(int.MaxValue, curDoc + 512L)));
+                    pe1.NextPostings(upTo, buffer);
+                    AssertEquals(buffer.size == 0, curDoc >= upTo);
+                    for (int i = 0; i < buffer.size; ++i)
+                    {
+                        AssertTrue(buffer.docs[i] < upTo);
+                        AssertEquals(pe2.DocID(), buffer.docs[i]);
+                        AssertEquals(0F, pe2.Freq(), buffer.features[i]);
+                        pe2.NextDoc();
+                    }
+
+                    AssertEquals(pe1.DocID(), pe2.DocID());
+                    if (pe1.DocID() == DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private static IList<Lucene.Index.Impact> CopyOf(FreqAndNormBuffer buffer)
+    {
+        IList<Lucene.Index.Impact> impacts = new List();
+        for (int i = 0; i < buffer.size; ++i)
+        {
+            impacts.Add(new Lucene.Index.Impact(buffer.freqs[i], buffer.norms[i]));
+        }
+
+        return impacts;
     }
 
     private class TestThread : ThreadWrapper
@@ -1447,7 +1581,7 @@ public class RandomPostingsTester
                     {
                         termsEnum.SeekExact(fieldAndTerm.ord);
                     }
-                    catch (NotSupportedException uoe)
+                    catch (NotSupportedException _)
                     {
                         supportsOrds = false;
                         AssertTrue(termsEnum.SeekExact(fieldAndTerm.term));
@@ -1463,7 +1597,7 @@ public class RandomPostingsTester
                 termsEnum.SeekExact(fieldAndTerm.term, termState);
             }
 
-            // check we really seeked to the right place
+            // check we really seek()ed to the right place
             AssertEquals(fieldAndTerm.term, termsEnum.Term());
             long termOrd;
             if (supportsOrds)
@@ -1472,7 +1606,7 @@ public class RandomPostingsTester
                 {
                     termOrd = termsEnum.Ord();
                 }
-                catch (NotSupportedException uoe)
+                catch (NotSupportedException _)
                 {
                     supportsOrds = false;
                     termOrd = -1;
@@ -1612,7 +1746,7 @@ public class RandomPostingsTester
                 iterator.Remove();
                 throw new InvalidOperationException("Fields.iterator() allows for removal");
             }
-            catch (NotSupportedException expected)
+            catch (NotSupportedException _)
             {
             }
         }

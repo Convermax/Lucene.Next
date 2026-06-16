@@ -61,34 +61,14 @@ public sealed class NoMergePolicy : MergePolicy
         return null;
     }
 
-    public override bool UseCompoundFile(SegmentInfos segments, SegmentCommitInfo newSegment, MergeContext mergeContext)
-    {
-        return newSegment.info.GetUseCompoundFile();
-    }
-
     protected override long Size(SegmentCommitInfo info, MergeContext context)
     {
         return long.MaxValue;
     }
 
-    public override double GetNoCFSRatio()
+    public override SizeUnit GetSizeUnit()
     {
-        return base.GetNoCFSRatio();
-    }
-
-    public override double GetMaxCFSSegmentSizeMB()
-    {
-        return base.GetMaxCFSSegmentSizeMB();
-    }
-
-    public override void SetMaxCFSSegmentSizeMB(double v)
-    {
-        base.SetMaxCFSSegmentSizeMB(v);
-    }
-
-    public override void SetNoCFSRatio(double noCFSRatio)
-    {
-        base.SetNoCFSRatio(noCFSRatio);
+        return base.GetSizeUnit();
     }
 
     public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)

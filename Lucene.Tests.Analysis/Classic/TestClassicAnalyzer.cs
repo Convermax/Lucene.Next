@@ -94,7 +94,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
     public virtual void TestApostrophes()
     {
         // internal apostrophes: O'Reilly, you're, O'Reilly's
-        // possessives are actually removed by StardardFilter, not the tokenizer
+        // possessives are actually removed by StandardFilter, not the tokenizer
         AssertAnalyzesTo(a, "O'Reilly", new string[] { "o'reilly" });
         AssertAnalyzesTo(a, "you're", new string[] { "you're" });
         AssertAnalyzesTo(a, "she's", new string[] { "she" });

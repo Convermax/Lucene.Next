@@ -92,7 +92,7 @@ public class TestPagedBytes : LuceneTestCase
                 }
             }
 
-            AssertTrue(Arrays.Equals(answer, verify));
+            AssertTrue(DummyArrays.Equals(answer, verify));
             BytesRef slice = new BytesRef();
             for (int iter2 = 0; iter2 < 100; iter2++)
             {
@@ -169,7 +169,7 @@ public class TestPagedBytes : LuceneTestCase
                 }
             }
 
-            AssertTrue(Arrays.Equals(answer, verify));
+            AssertTrue(DummyArrays.Equals(answer, verify));
             BytesRef slice = new BytesRef();
             for (int iter2 = 0; iter2 < 100; iter2++)
             {

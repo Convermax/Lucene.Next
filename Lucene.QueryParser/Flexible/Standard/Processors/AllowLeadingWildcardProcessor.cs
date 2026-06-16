@@ -52,10 +52,9 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is WildcardQueryNode)
+        if (node is WildcardQueryNode wildcardNode)
         {
-            WildcardQueryNode wildcardNode = (WildcardQueryNode)(node);
-            if (wildcardNode.GetText().length() > 0)
+            if (!wildcardNode.GetText().IsEmpty())
             {
                 // Validate if the wildcard was escaped
                 if (UnescapedCharSequence.WasEscaped(wildcardNode.GetText(), 0))

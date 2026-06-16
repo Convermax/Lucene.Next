@@ -110,7 +110,7 @@ internal sealed class IntervalBuilder
             return sources[0];
         }
 
-        IntervalsSource[] sourcesArray = sources.ToArray(new IntervalsSource[0]);
+        IntervalsSource[] sourcesArray = sources.ToArray<IntervalsSource[]>();
         if (maxGaps == 0 && ordered)
         {
             return Intervals.Phrase(sourcesArray);
@@ -171,7 +171,7 @@ internal sealed class IntervalBuilder
                 }
                 else if (synonyms.Count > 1)
                 {
-                    terms.Add(Extend(Intervals.Or(synonyms.ToArray(new IntervalsSource[0])), spaces));
+                    terms.Add(Extend(Intervals.Or(synonyms.ToArray<IntervalsSource[]>()), spaces));
                 }
 
                 synonyms.Clear();
@@ -187,7 +187,7 @@ internal sealed class IntervalBuilder
         }
         else
         {
-            terms.Add(Extend(Intervals.Or(synonyms.ToArray(new IntervalsSource[0])), spaces));
+            terms.Add(Extend(Intervals.Or(synonyms.ToArray<IntervalsSource[]>()), spaces));
         }
 
         return CombineSources(terms, maxGaps, ordered);
@@ -229,7 +229,7 @@ internal sealed class IntervalBuilder
 
                 if (paths.Count > 0)
                 {
-                    clauses.Add(Intervals.Or(paths.ToArray(new IntervalsSource[0])));
+                    clauses.Add(Intervals.Or(paths.ToArray<IntervalsSource[]>()));
                 }
             }
             else

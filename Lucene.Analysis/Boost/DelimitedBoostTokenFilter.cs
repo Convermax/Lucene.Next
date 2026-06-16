@@ -40,7 +40,7 @@ public sealed class DelimitedBoostTokenFilter : TokenFilter
         if (input.IncrementToken())
         {
             char[] buffer = termAtt.Buffer();
-            int length = termAtt.length();
+            int length = termAtt.Length();
             for (int i = 0; i < length; i++)
             {
                 if (buffer[i] == delimiter)

@@ -25,7 +25,6 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
 {
-    [Test]
     public virtual void TestSetFilterIncrementToken()
     {
         CharArraySet set = new CharArraySet(5, true);
@@ -45,7 +44,6 @@ public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(new LowerCaseFilterMock(new SetKeywordMarkerFilter(WhitespaceMockTokenizer("The quIck browN LuceneFox Jumps"), set2)), output);
     }
 
-    [Test]
     public virtual void TestPatternFilterIncrementToken()
     {
         string[] output = new string[]

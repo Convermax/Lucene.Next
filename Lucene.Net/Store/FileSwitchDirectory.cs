@@ -136,7 +136,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
             throw exc;
         }
 
-        string[] result = files.ToArray(new string[files.Count]);
+        string[] result = files.ToArray<String[]>();
         DummyArrays.Sort(result);
         return result;
     }

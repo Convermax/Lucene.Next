@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Standard;
 public class TestMultiAnalyzerQPHelper : LuceneTestCase
 {
-    private static int multiToken = 0;
+    private int multiToken = 0;
     public virtual void TestMultiAnalyzer()
     {
         StandardQueryParser qp = new StandardQueryParser();
@@ -107,13 +107,13 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
 
         public override bool IncrementToken()
         {
-            if (multiToken > 0)
+            if (this.pclass.multiToken > 0)
             {
-                termAtt.SetEmpty().Append("multi" + (multiToken + 1));
+                termAtt.SetEmpty().Append("multi" + (this.pclass.multiToken + 1));
                 offsetAtt.SetOffset(prevStartOffset, prevEndOffset);
                 typeAtt.SetType(prevType);
                 posIncrAtt.SetPositionIncrement(0);
-                multiToken--;
+                this.pclass.multiToken--;
                 return true;
             }
             else
@@ -130,12 +130,12 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
                 string text = termAtt.ToString();
                 if (text.Equals("triplemulti"))
                 {
-                    multiToken = 2;
+                    this.pclass.multiToken = 2;
                     return true;
                 }
                 else if (text.Equals("multi"))
                 {
-                    multiToken = 1;
+                    this.pclass.multiToken = 1;
                     return true;
                 }
                 else
@@ -152,6 +152,8 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
             this.prevStartOffset = 0;
             this.prevEndOffset = 0;
         }
+
+        private readonly TestMultiAnalyzerQPHelper pclass;
     }
 
     /// <summary>

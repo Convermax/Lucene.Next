@@ -79,19 +79,20 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
 
     public virtual void TestFarAwayExceptions()
     {
-        string s = "01W" + IntStream.Range(0, 300).MapToObj(((i) => "a")).Collect(Collectors.Joining()) + "W.";
+        string s = "01W" + IntStream.Range(0, 300).MapToObj(((_) => "a")).Collect(Collectors.Joining()) + "W.";
         AssertTrue(DoTestCompress(s.GetBytes(StandardCharsets.UTF_8)));
     }
 
     public virtual void TestRandomAscii()
     {
-        for (int iter = 0; iter < 1000; ++iter)
+        var random = NonAssertingRandom(Random());
+        for (int iter = 0, max = AtLeast(100); iter < max; ++iter)
         {
-            int len = Random().NextInt(1000);
-            byte[] bytes = new byte[len + Random().NextInt(10)];
+            int len = random.NextInt(1000);
+            byte[] bytes = new byte[len + random.NextInt(10)];
             for (int i = 0; i < bytes.Length; ++i)
             {
-                bytes[i] = (byte)(TestUtil.NextInt(Random(), ' ', '~'));
+                bytes[i] = (byte)(TestUtil.NextInt(random, ' ', '~'));
             }
 
             DoTestCompress(bytes, len);
@@ -100,14 +101,15 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
 
     public virtual void TestRandomCompressibleAscii()
     {
-        for (int iter = 0; iter < 1000; ++iter)
+        var random = NonAssertingRandom(Random());
+        for (int iter = 0, max = AtLeast(100); iter < max; ++iter)
         {
-            int len = TestUtil.NextInt(Random(), 8, 1000);
-            byte[] bytes = new byte[len + Random().NextInt(10)];
+            int len = TestUtil.NextInt(random, 8, 1000);
+            byte[] bytes = new byte[len + random.NextInt(10)];
             for (int i = 0; i < bytes.Length; ++i)
             {
                 // only use always compressible bytes
-                int b = Random().NextInt(32);
+                int b = random.NextInt(32);
                 b = b | 0x20 | ((b & 0x20) << 1);
                 b -= 1;
                 bytes[i] = (byte)(b);
@@ -119,17 +121,18 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
 
     public virtual void TestRandomCompressibleAsciiWithExceptions()
     {
-        for (int iter = 0; iter < 1000; ++iter)
+        var random = NonAssertingRandom(Random());
+        for (int iter = 0, max = AtLeast(100); iter < max; ++iter)
         {
-            int len = TestUtil.NextInt(Random(), 8, 1000);
+            int len = TestUtil.NextInt(random, 8, 1000);
             int exceptions = 0;
             int maxExceptions = len >>> 5;
-            byte[] bytes = new byte[len + Random().NextInt(10)];
+            byte[] bytes = new byte[len + random.NextInt(10)];
             for (int i = 0; i < bytes.Length; ++i)
             {
-                if (exceptions == maxExceptions || Random().NextInt(100) != 0)
+                if (exceptions == maxExceptions || random.NextInt(100) != 0)
                 {
-                    int b = Random().NextInt(32);
+                    int b = random.NextInt(32);
                     b = b | 0x20 | ((b & 0x20) << 1);
                     b -= 1;
                     bytes[i] = (byte)(b);
@@ -137,7 +140,7 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
                 else
                 {
                     exceptions++;
-                    bytes[i] = (byte)(Random().NextInt(256));
+                    bytes[i] = (byte)(random.NextInt(256));
                 }
             }
 
@@ -147,11 +150,12 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
 
     public virtual void TestRandom()
     {
+        var random = NonAssertingRandom(Random());
         for (int iter = 0; iter < 1000; ++iter)
         {
-            int len = Random().NextInt(1000);
-            byte[] bytes = new byte[len + Random().NextInt(10)];
-            Random().NextBytes(bytes);
+            int len = random.NextInt(1000);
+            byte[] bytes = new byte[len + random.NextInt(10)];
+            random.NextBytes(bytes);
             DoTestCompress(bytes, len);
         }
     }

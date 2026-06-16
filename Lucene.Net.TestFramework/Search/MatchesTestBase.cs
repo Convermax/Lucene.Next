@@ -246,7 +246,7 @@ public abstract class MatchesTestBase : LuceneTestCase
                 continue;
             }
 
-            HashSet<string> expectedQueries = new HashSet(Arrays.AsList(expectedNames[i]));
+            HashSet<string> expectedQueries = new HashSet(DummyArrays.AsList(expectedNames[i]));
             HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(NamedMatches.GetName()).Collect(Collectors.ToSet());
             HashSet<string> unexpected = new HashSet(actualQueries);
             unexpected.RemoveAll(expectedQueries);
@@ -326,7 +326,7 @@ public abstract class MatchesTestBase : LuceneTestCase
         int upTo = 0;
         while (it.Next())
         {
-            HashSet<TermMatch> expectedMatches = new HashSet(Arrays.AsList(expected[upTo]));
+            HashSet<TermMatch> expectedMatches = new HashSet(DummyArrays.AsList(expected[upTo]));
             MatchesIterator submatches = it.GetSubMatches();
             while (submatches.Next())
             {

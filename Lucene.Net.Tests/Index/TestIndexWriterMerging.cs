@@ -3,6 +3,7 @@ using static Lucene.Index.IndexWriterConfig;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -288,6 +289,205 @@ public class TestIndexWriterMerging : LuceneTestCase
         }
     }
 
+    public virtual void TestForceMergeDeletesWithObserver()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter indexer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field idField = NewStringField("id", "" + i, Field.Store.NO);
+            doc.Add(idField);
+            indexer.AddDocument(doc);
+        }
+
+        indexer.Dispose();
+        IndexReader beforeDeleteReader = DirectoryReader.Open(dir);
+        AssertEquals(10, beforeDeleteReader.MaxDoc());
+        AssertEquals(10, beforeDeleteReader.NumDocs());
+        beforeDeleteReader.Dispose();
+        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        for (int i = 0; i < 10; i++)
+        {
+            if (i % 2 == 0)
+            {
+                deleter.DeleteDocuments(new Term("id", "" + i));
+            }
+        }
+
+        deleter.Dispose();
+        IndexReader afterDeleteReader = DirectoryReader.Open(dir);
+        AssertEquals(10, afterDeleteReader.MaxDoc());
+        AssertEquals(5, afterDeleteReader.NumDocs());
+        afterDeleteReader.Dispose();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        AssertEquals(10, iw.GetDocStats().maxDoc);
+        AssertEquals(5, iw.GetDocStats().numDocs);
+        MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(false);
+        AssertTrue("Should have scheduled merges", observer.NumMerges() > 0);
+        AssertTrue("Merges should complete within 30 seconds", observer.Await(30000, TimeUnit.MILLISECONDS));
+        AssertEquals("All merges should be completed after await() returns true", observer.NumMerges(), observer.NumCompletedMerges());
+        AssertEquals(5, iw.GetDocStats().maxDoc);
+        AssertEquals(5, iw.GetDocStats().numDocs);
+        iw.WaitForMerges();
+        iw.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestMergeObserverNoMerges()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.NO));
+        writer.AddDocument(doc);
+        writer.Commit();
+        MergePolicy.MergeObserver observer = writer.ForceMergeDeletes(false);
+        AssertEquals("Should have zero merges", 0, observer.NumMerges());
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestMergeObserverAwaitWithTimeout()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "" + i, Field.Store.NO));
+            iw.AddDocument(doc);
+        }
+
+        iw.Commit();
+        iw.DeleteDocuments(new Term("id", "0"));
+        iw.DeleteDocuments(new Term("id", "1"));
+        iw.DeleteDocuments(new Term("id", "2"));
+        iw.Commit();
+        MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(false);
+        AssertTrue("Merges should complete within 30 seconds", observer.Await(30000, TimeUnit.MILLISECONDS));
+        AssertEquals("All merges should be completed after await() returns true", observer.NumMerges(), observer.NumCompletedMerges());
+        iw.WaitForMerges();
+        iw.Dispose();
+        dir.Dispose();
+    }
+
+    [SuppressForbidden(reason: "Thread sleep")]
+    public virtual void TestMergeObserverAwaitTimeout()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        CountDownLatch mergeStarted = new CountDownLatch(1);
+        CountDownLatch allowMergeToFinish = new CountDownLatch(1);
+        ConcurrentMergeScheduler mergeScheduler = new AnonymousConcurrentMergeScheduler(mergeStarted, allowMergeToFinish);
+        Lucene.Index.IndexWriter indexer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetMergeScheduler(mergeScheduler));
+        for (int i = 0; i < 20; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "" + i, Field.Store.NO));
+            indexer.AddDocument(doc);
+        }
+
+        indexer.Commit();
+        for (int i = 0; i < 10; i++)
+        {
+            indexer.DeleteDocuments(new Term("id", "" + i));
+        }
+
+        indexer.Commit();
+        MergePolicy.MergeObserver observer = indexer.ForceMergeDeletes(false);
+        if (observer.NumMerges() > 0)
+        {
+            mergeStarted.Await();
+            AssertFalse("await should timeout", observer.Await(10, TimeUnit.MILLISECONDS));
+            allowMergeToFinish.CountDown();
+        }
+
+        indexer.WaitForMerges();
+        indexer.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
+    {
+        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        {
+            try
+            {
+                mergeStarted.CountDown();
+                // Block until test allows completion
+                allowMergeToFinish.Await();
+                base.DoMerge(mergeSource, merge);
+            }
+            catch (InterruptedException e)
+            {
+                Thread.CurrentThread().Interrupt();
+                throw new System.IO.IOException(e);
+            }
+        }
+
+        private readonly CountDownLatch mergeStarted;
+        private readonly CountDownLatch allowMergeToFinish;
+        public AnonymousConcurrentMergeScheduler(CountDownLatch mergeStarted, CountDownLatch allowMergeToFinish)
+        {
+            this.mergeStarted = mergeStarted;
+            this.allowMergeToFinish = allowMergeToFinish;
+        }
+    }
+
+    public virtual void TestForceMergeDeletesBlockingWithObserver()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter indexer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        for (int i = 0; i < 10; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Document.Field idField = NewStringField("id", "" + i, Field.Store.NO);
+            doc.Add(idField);
+            indexer.AddDocument(doc);
+        }
+
+        indexer.Dispose();
+        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        for (int i = 0; i < 10; i++)
+        {
+            if (i % 2 == 0)
+            {
+                deleter.DeleteDocuments(new Term("id", "" + i));
+            }
+        }
+
+        deleter.Dispose();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        AssertEquals(10, iw.GetDocStats().maxDoc);
+        AssertEquals(5, iw.GetDocStats().numDocs);
+        MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(true);
+        AssertTrue("Should have completed merges", observer.NumMerges() > 0);
+        AssertTrue("await should return true immediately", observer.Await());
+        AssertEquals(5, iw.GetDocStats().maxDoc);
+        AssertEquals(5, iw.GetDocStats().numDocs);
+        iw.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestBlockingModeWithNoMerges()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.NO));
+        iw.AddDocument(doc);
+        iw.Commit();
+        MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(true);
+        AssertEquals("Should have zero merges", 0, observer.NumMerges());
+        AssertTrue("await with timeout should return true", observer.Await(1, TimeUnit.SECONDS));
+        AssertTrue("await should return true", observer.Await());
+        CompletableFuture<DummyVoid> future = observer.AwaitAsync();
+        AssertTrue("Future should be done", future.IsDone());
+        AssertFalse("Future should not be exceptional", future.IsCompletedExceptionally());
+        iw.Dispose();
+        dir.Dispose();
+    }
+
     // LUCENE-1013
     public virtual void TestSetMaxMergeDocs()
     {
@@ -391,12 +591,12 @@ public class TestIndexWriterMerging : LuceneTestCase
                     {
                         finalWriter.AddDocument(doc);
                     }
-                    catch (ObjectDisposedException e)
+                    catch (ObjectDisposedException _)
                     {
                         done = true;
                         break;
                     }
-                    catch (NullReferenceException e)
+                    catch (NullReferenceException _)
                     {
                         done = true;
                         break;
@@ -422,6 +622,29 @@ public class TestIndexWriterMerging : LuceneTestCase
             this.finalWriter = finalWriter;
             this.doc = doc;
             this.failure = failure;
+        }
+    }
+
+    public virtual void TestAddEstimatedBytesToMerge()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewTextField("field", "content", Field.Store.YES));
+            for (int i = 0; i < 10; i++)
+            {
+                writer.AddDocument(doc);
+            }
+
+            writer.Flush();
+            // Create a merge with the segments
+            SegmentInfos segmentInfos = writer.CloneSegmentInfos();
+            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(segmentInfos.AsList());
+            writer.AddEstimatedBytesToMerge(merge);
+            AssertTrue(merge.estimatedMergeBytes > 0);
+            AssertTrue(merge.totalMergeBytes > 0);
+            AssertTrue(merge.estimatedMergeBytes <= merge.totalMergeBytes);
         }
     }
 }

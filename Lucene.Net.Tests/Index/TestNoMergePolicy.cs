@@ -29,7 +29,6 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         return NoMergePolicy.INSTANCE;
     }
 
-    [Test]
     public virtual void TestNoMergePolicy()
     {
         MergePolicy mp = MergePolicy();
@@ -38,7 +37,6 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         AssertNull(mp.FindForcedDeletesMerges(null, null));
     }
 
-    [Test]
     public virtual void TestFinalSingleton()
     {
         AssertTrue(Modifier.IsFinal(typeof(NoMergePolicy).GetModifiers()));
@@ -47,7 +45,6 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
 
-    [Test]
     public virtual void TestMethodsOverridden()
     {
         // Ensures that all methods of MergePolicy are overridden. That's important

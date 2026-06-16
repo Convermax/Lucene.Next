@@ -123,13 +123,8 @@ public class TestSortRandom : LuceneTestCase
             TopFieldDocs hits;
             SortField sf;
             bool sortMissingLast;
-            sf = new SortField("stringdv", type, reverse);
             sortMissingLast = Random().NextBoolean();
-            if (sortMissingLast)
-            {
-                sf.SetMissingValue(SortField.STRING_LAST);
-            }
-
+            sf = new SortField("stringdv", type, reverse, sortMissingLast ? SortField.STRING_LAST : null);
             Sort sort;
             if (random.NextBoolean())
             {
@@ -257,7 +252,7 @@ public class TestSortRandom : LuceneTestCase
         {
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
             {
-                FixedBitSet bits = this.pclass.bitsets.ComputeIfAbsent(context, ((ctx) =>
+                FixedBitSet bits = this.pclass.bitsets.ComputeIfAbsent(context, ((_) =>
                 {
                     Random random = new Random(context.docBase ^ seed);
                     int maxDoc = context.Reader().MaxDoc();

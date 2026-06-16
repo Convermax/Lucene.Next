@@ -31,7 +31,7 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
     /// <b>NOTE:</b> in case <code>prePopulate</code> is true, you should pop elements from the queue
     /// using the following code example:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// PriorityQueue&lt;ScoreDoc&gt; pq = new HitQueue(10, true); // pre-populate.
     /// ScoreDoc top = pq.top();
     /// 
@@ -50,38 +50,30 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
     /// for (int i = totalHits - 1; i &gt;= 0; i--) {
     ///   results[i] = (ScoreDoc) pq.pop();
     /// }
-    /// </pre>
+    /// </code></pre>
     /// 
     /// <p><b>NOTE</b>: This class pre-allocate a full array of length <code>size</code>.
     /// </summary>
     /// <param name = "size">the requested size of this queue.</param>
     /// <param name = "prePopulate">specifies whether to pre-populate the queue with sentinel values.</param>
-    public HitQueue(int size, bool prePopulate) : base(size, (() =>
+    public HitQueue(int size, bool prePopulate) : base(size, HitQueue.LessThan(), prePopulate ? (() =>
     {
-        if (prePopulate)
-        {
-            // Always set the doc Id to MAX_VALUE so that it won't be favored by
-            // lessThan. This generally should not happen since if score is not NEG_INF,
-            // TopScoreDocCollector will always add the object to the queue.
-            return new ScoreDoc(int.MaxValue, Float.NEGATIVE_INFINITY);
-        }
-        else
-        {
-            return null;
-        }
-    }))
+        // Always set the doc Id to MAX_VALUE so that it won't be favored by
+        // lessThan. This generally should not happen since if score is not NEG_INF,
+        // TopScoreDocCollector will always add the object to the queue.
+        return new ScoreDoc(int.MaxValue, Float.NEGATIVE_INFINITY);
+    }) : (() => null))
     {
     }
 
-    protected override bool LessThan(ScoreDoc hitA, ScoreDoc hitB)
+    private static bool LessThan(ScoreDoc hitA, ScoreDoc hitB)
     {
-        if (hitA.score == hitB.score)
+        int cmp = Float.Compare(hitA.score, hitB.score);
+        if (cmp == 0)
         {
             return hitA.doc > hitB.doc;
         }
-        else
-        {
-            return hitA.score < hitB.score;
-        }
+
+        return cmp < 0;
     }
 }

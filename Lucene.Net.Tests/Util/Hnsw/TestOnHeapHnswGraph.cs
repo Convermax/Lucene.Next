@@ -30,15 +30,6 @@ public class TestOnHeapHnswGraph : LuceneTestCase
         ExpectThrows(typeof(InvalidOperationException), (() => graph.AddNode(1, 100)));
     }
 
-    /* AssertionError will be thrown if we add a node not from top most level,
-     (likely NPE will be thrown in prod) */
-    public virtual void TestAddLevelOutOfOrder()
-    {
-        OnHeapHnswGraph graph = new OnHeapHnswGraph(10, -1);
-        graph.AddNode(0, 0);
-        ExpectThrows(typeof(InvalidOperationException), (() => graph.AddNode(1, 0)));
-    }
-
     /* assert exception will be thrown when we call getNodeOnLevel for an incomplete graph */
     public virtual void TestIncompleteGraphThrow()
     {

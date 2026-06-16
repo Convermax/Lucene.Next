@@ -144,8 +144,8 @@ public sealed class SpanContainingQuery : SpanContainQuery
                 return null;
             }
 
-            LeafSimScorer docScorer = GetSimScorer(context);
-            var scorer = new SpanScorer(spans, docScorer);
+            NumericDocValues norms = context.Reader().GetNormValues(field);
+            var scorer = new SpanScorer(spans, GetSimScorer(), norms);
             return new DefaultScorerSupplier(scorer);
         }
     }

@@ -36,7 +36,7 @@ public class TestSearchAfter : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        allSortFields = new List(Arrays.AsList(new SortField[] { new SortField("int", SortField.Type.INT, false), new SortField("long", SortField.Type.LONG, false), new SortField("float", SortField.Type.FLOAT, false), new SortField("double", SortField.Type.DOUBLE, false), new SortField("bytes", SortField.Type.STRING, false), new SortField("bytesval", SortField.Type.STRING_VAL, false), new SortField("int", SortField.Type.INT, true), new SortField("long", SortField.Type.LONG, true), new SortField("float", SortField.Type.FLOAT, true), new SortField("double", SortField.Type.DOUBLE, true), new SortField("bytes", SortField.Type.STRING, true), new SortField("bytesval", SortField.Type.STRING_VAL, true), SortField.FIELD_SCORE, SortField.FIELD_DOC }));
+        allSortFields = new List(DummyArrays.AsList(new SortField[] { new SortField("int", SortField.Type.INT, false), new SortField("long", SortField.Type.LONG, false), new SortField("float", SortField.Type.FLOAT, false), new SortField("double", SortField.Type.DOUBLE, false), new SortField("bytes", SortField.Type.STRING, false), new SortField("bytesval", SortField.Type.STRING_VAL, false), new SortField("int", SortField.Type.INT, true), new SortField("long", SortField.Type.LONG, true), new SortField("float", SortField.Type.FLOAT, true), new SortField("double", SortField.Type.DOUBLE, true), new SortField("bytes", SortField.Type.STRING, true), new SortField("bytesval", SortField.Type.STRING_VAL, true), SortField.FIELD_SCORE, SortField.FIELD_DOC }));
         // Also test missing first / last for the "string" sorts:
         foreach (string field in new string[]
         {
@@ -49,11 +49,9 @@ public class TestSearchAfter : LuceneTestCase
             for (int rev = 0; rev < 2; rev++)
             {
                 bool reversed = rev == 0;
-                SortField sf = new SortField(field, SortField.Type.STRING, reversed);
-                sf.SetMissingValue(SortField.STRING_FIRST);
+                SortField sf = new SortField(field, SortField.Type.STRING, reversed, SortField.STRING_FIRST);
                 allSortFields.Add(sf);
-                sf = new SortField(field, SortField.Type.STRING, reversed);
-                sf.SetMissingValue(SortField.STRING_LAST);
+                sf = new SortField(field, SortField.Type.STRING, reversed, SortField.STRING_LAST);
                 allSortFields.Add(sf);
             }
         }
@@ -70,11 +68,9 @@ public class TestSearchAfter : LuceneTestCase
             for (int rev = 0; rev < 2; rev++)
             {
                 bool reversed = rev == 0;
-                SortField sf = new SortField(field, SortField.Type.STRING_VAL, reversed);
-                sf.SetMissingValue(SortField.STRING_FIRST);
+                SortField sf = new SortField(field, SortField.Type.STRING_VAL, reversed, SortField.STRING_FIRST);
                 allSortFields.Add(sf);
-                sf = new SortField(field, SortField.Type.STRING_VAL, reversed);
-                sf.SetMissingValue(SortField.STRING_LAST);
+                sf = new SortField(field, SortField.Type.STRING_VAL, reversed, SortField.STRING_LAST);
                 allSortFields.Add(sf);
             }
         }
@@ -85,26 +81,22 @@ public class TestSearchAfter : LuceneTestCase
             SortField sf = allSortFields[i];
             if (sf.GetType() == SortField.Type.INT)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortField.Type.INT, sf.GetReverse());
-                sf2.SetMissingValue(Random().NextInt());
+                SortField sf2 = new SortField(sf.GetField(), SortField.Type.INT, sf.GetReverse(), Random().NextInt());
                 allSortFields.Add(sf2);
             }
             else if (sf.GetType() == SortField.Type.LONG)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortField.Type.LONG, sf.GetReverse());
-                sf2.SetMissingValue(Random().NextLong());
+                SortField sf2 = new SortField(sf.GetField(), SortField.Type.LONG, sf.GetReverse(), Random().NextLong());
                 allSortFields.Add(sf2);
             }
             else if (sf.GetType() == SortField.Type.FLOAT)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortField.Type.FLOAT, sf.GetReverse());
-                sf2.SetMissingValue(Random().NextFloat());
+                SortField sf2 = new SortField(sf.GetField(), SortField.Type.FLOAT, sf.GetReverse(), Random().NextFloat());
                 allSortFields.Add(sf2);
             }
             else if (sf.GetType() == SortField.Type.DOUBLE)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortField.Type.DOUBLE, sf.GetReverse());
-                sf2.SetMissingValue(Random().NextDouble());
+                SortField sf2 = new SortField(sf.GetField(), SortField.Type.DOUBLE, sf.GetReverse(), Random().NextDouble());
                 allSortFields.Add(sf2);
             }
         }
@@ -177,7 +169,7 @@ public class TestSearchAfter : LuceneTestCase
         int n = AtLeast(20);
         for (int i = 0; i < n; i++)
         {
-            AssertQuery(new MatchAllDocsQuery(), null);
+            AssertQuery(MatchAllDocsQuery.INSTANCE, null);
             AssertQuery(new TermQuery(new Term("english", "one")), null);
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
             bq.Add(new TermQuery(new Term("english", "one")), BooleanClause.Occur.SHOULD);
@@ -232,12 +224,12 @@ public class TestSearchAfter : LuceneTestCase
         }
         else if (sort == Sort.RELEVANCE)
         {
-            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue, true);
+            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
             doScores = true;
         }
         else
         {
-            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue, true);
+            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
             doScores = Random().NextBoolean();
         }
 
@@ -271,7 +263,7 @@ public class TestSearchAfter : LuceneTestCase
                     System.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
-                pagedManager = new TopScoreDocCollectorManager(pageSize, lastBottom, int.MaxValue, true);
+                pagedManager = new TopScoreDocCollectorManager(pageSize, lastBottom, int.MaxValue);
             }
             else
             {
@@ -280,7 +272,7 @@ public class TestSearchAfter : LuceneTestCase
                     System.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
-                pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue, true);
+                pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
             }
 
             paged = searcher.Search(query, pagedManager);

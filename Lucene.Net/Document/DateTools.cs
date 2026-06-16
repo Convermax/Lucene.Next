@@ -25,7 +25,7 @@ public class DateTools
 {
     internal static readonly TimeZone GMT = TimeZone.GetTimeZone("GMT");
     private static readonly ThreadLocal<Calendar> TL_CAL = new AnonymousThreadLocal();
-    private sealed class AnonymousThreadLocal : ThreadLocal<Calendar>
+    private sealed class AnonymousThreadLocal : ThreadLocal
     {
         protected Calendar InitialValue()
         {
@@ -35,7 +35,7 @@ public class DateTools
 
     // indexed by format length
     private static readonly ThreadLocal<SimpleDateFormat[]> TL_FORMATS = new AnonymousThreadLocal1();
-    private sealed class AnonymousThreadLocal1 : ThreadLocal<SimpleDateFormat[]>
+    private sealed class AnonymousThreadLocal1 : ThreadLocal
     {
         protected SimpleDateFormat[] InitialValue()
         {

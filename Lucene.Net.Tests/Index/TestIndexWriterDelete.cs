@@ -462,11 +462,11 @@ public class TestIndexWriterDelete : LuceneTestCase
     // Verify that we can call deleteAll repeatedly without leaking field numbers such that we trigger
     // OOME
     // on creation of FieldInfos. See https://issues.apache.org/jira/browse/LUCENE-9617
-    [Nightly]
+    [Monster("Takes 1-2 minutes but writes tons of files to disk.")]
     public virtual void TestDeleteAllRepeated()
     {
         int breakingFieldCount = 50000000;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir()))
         {
             // Avoid flushing until the end of the test to save time.
             Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMaxBufferedDocs(1000).SetRAMBufferSizeMB(1000).SetRAMPerThreadHardLimitMB(1000).SetCheckPendingFlushUpdate(false);
@@ -836,8 +836,6 @@ public class TestIndexWriterDelete : LuceneTestCase
         };
         MockDirectoryWrapper dir = NewMockDirectory();
         Lucene.Index.IndexWriter modifier = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetReaderPooling(false).SetMergePolicy(NewLogMergePolicy()));
-        MergePolicy lmp = modifier.GetConfig().GetMergePolicy();
-        lmp.SetNoCFSRatio(1.0);
         dir.FailOn(failure.Reset());
         FieldType custom1 = new FieldType();
         custom1.SetStored(true);
@@ -897,7 +895,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             modifier.Commit();
             writerClosed = false;
         }
-        catch (InvalidOperationException ise)
+        catch (InvalidOperationException _)
         {
             // The above exc struck during merge, and closed the writer
             writerClosed = true;

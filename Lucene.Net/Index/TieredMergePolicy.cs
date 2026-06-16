@@ -22,40 +22,17 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TieredMergePolicy : MergePolicy
 {
-    /// <summary>
-    /// Default noCFSRatio. If a merge's size is {@code >= 10%} of the index, then we disable compound
-    /// file for it.
-    /// </summary>
-    /// <remarks>@seeMergePolicy#setNoCFSRatio</remarks>
-    public static readonly double DEFAULT_NO_CFS_RATIO = 0.1;
-    // User-specified maxMergeAtOnce. In practice we always take the min of its
-    // value and segsPerTier to avoid suboptimal merging.
-    private int maxMergeAtOnce = 10;
     private long maxMergedSegmentBytes = 5 * 1024 * 1024 * 1024L;
-    private long floorSegmentBytes = 2 * 1024 * 1024L;
-    private double segsPerTier = 10.0;
+    private long floorSegmentBytes = 16 * 1024 * 1024L;
+    private double segsPerTier = 8.0;
     private double forceMergeDeletesPctAllowed = 10.0;
     private double deletesPctAllowed = 20.0;
     private int targetSearchConcurrency = 1;
     /// <summary>
     /// Sole constructor, setting all settings to their defaults.
     /// </summary>
-    public TieredMergePolicy() : base(DEFAULT_NO_CFS_RATIO, MergePolicy.DEFAULT_MAX_CFS_SEGMENT_SIZE)
+    public TieredMergePolicy()
     {
-    }
-
-    /// <summary>
-    /// Maximum number of segments to be merged at a time during "normal" merging. Default is 10.
-    /// </summary>
-    public virtual TieredMergePolicy SetMaxMergeAtOnce(int v)
-    {
-        if (v < 2)
-        {
-            throw new ArgumentException("maxMergeAtOnce must be > 1 (got " + v + ")");
-        }
-
-        maxMergeAtOnce = v;
-        return this;
     }
 
     private enum MERGE_TYPE
@@ -63,15 +40,6 @@ public class TieredMergePolicy : MergePolicy
         NATURAL,
         FORCE_MERGE,
         FORCE_MERGE_DELETES
-    }
-
-    /// <summary>
-    /// Returns the current maxMergeAtOnce setting.
-    /// </summary>
-    /// <remarks>@see#setMaxMergeAtOnce</remarks>
-    public virtual int GetMaxMergeAtOnce()
-    {
-        return maxMergeAtOnce;
     }
 
     // TODO: should addIndexes do explicit merging, too?  And,
@@ -103,20 +71,28 @@ public class TieredMergePolicy : MergePolicy
     }
 
     /// <summary>
-    /// Controls the maximum percentage of deleted documents that is tolerated in the index. Lower
-    /// values make the index more space efficient at the expense of increased CPU and I/O activity.
-    /// Values must be between 5 and 50. Default value is 20.
+    /// Sets the maximum percentage of doc id space taken by deleted docs. The denominator includes
+    /// both active and deleted documents. Lower values make the index more space efficient at the
+    /// expense of increased CPU and I/O activity. Values must be between 0 and 50. Default value is
+    /// 20.
     /// 
     /// <p>When the maximum delete percentage is lowered, the indexing thread will call for merges more
     /// often, meaning that write amplification factor will be increased. Write amplification factor
     /// measures the number of times each document in the index is written. A higher write
     /// amplification factor will lead to higher CPU and I/O activity as indicated above.
+    /// 
+    /// <p>Values below 5% can lead to exceptionally high merge cost where indexing will continuously
+    /// merge nearly all segments, and select newly merged segments immediately for merging again,
+    /// often forcing degenerate merge selection like singleton merges. If you venture into this dark
+    /// forest, consider limiting the maximum number of concurrent merges and threads (see {@link
+    /// ConcurrentMergeScheduler#setMaxMergesAndThreads}) as a coarse attempt to bound the otherwise
+    /// pathological indexing behavior.
     /// </summary>
     public virtual TieredMergePolicy SetDeletesPctAllowed(double v)
     {
-        if (v < 5 || v > 50)
+        if (v <= 0 || v > 50)
         {
-            throw new ArgumentException("indexPctDeletedTarget must be >= 5.0 and <= 50 (got " + v + ")");
+            throw new ArgumentException("indexPctDeletedTarget must be > 0 and <= 50 (got " + v + ")");
         }
 
         deletesPctAllowed = v;
@@ -142,7 +118,7 @@ public class TieredMergePolicy : MergePolicy
     /// </ul>
     /// 
     /// In both cases, this helps prevent frequent flushing of tiny segments to create a long tail of
-    /// small segments in the index. Default is 2MB.
+    /// small segments in the index. Default is 16MB.
     /// </summary>
     public virtual TieredMergePolicy SetFloorSegmentMB(double v)
     {
@@ -198,7 +174,7 @@ public class TieredMergePolicy : MergePolicy
     /// Sets the allowed number of segments per tier. Smaller values mean more merging but fewer
     /// segments.
     /// 
-    /// <p>Default is 10.0.
+    /// <p>Default is 8.0.
     /// </summary>
     public virtual TieredMergePolicy SetSegmentsPerTier(double v)
     {
@@ -245,28 +221,28 @@ public class TieredMergePolicy : MergePolicy
         return targetSearchConcurrency;
     }
 
-    private class SegmentSizeAndDocs
+    /// <summary>
+    /// Segment summary -- size and doc count -- for use when selecting merges.
+    /// </summary>
+    /// <param name = "segInfo">segment this wraps</param>
+    /// <param name = "sizeInBytes">size of all segment files in bytes</param>
+    /// <param name = "delCount">number of deleted documents in this segment</param>
+    /// <param name = "maxDoc">maxDoc in this segment</param>
+    /// <param name = "name">name of the segment</param>
+    record SegmentSizeAndDocs(SegmentCommitInfo segInfo, long sizeInBytes, int delCount, int maxDoc, string name)
     {
-        private readonly SegmentCommitInfo segInfo;
-        /// Size of the segment in bytes, pro-rated by the number of live documents.
-        private readonly long sizeInBytes;
-        private readonly int delCount;
-        private readonly int maxDoc;
-        private readonly string name;
-        internal SegmentSizeAndDocs(SegmentCommitInfo info, long sizeInBytes, int segDelCount)
+        /// <summary>
+        /// Creates a new SegmentSizeAndDocs from an info, the byte size and deleted doc count
+        /// </summary>
+        public SegmentSizeAndDocs(SegmentCommitInfo info, long sizeInBytes, int segDelCount) : this(info, sizeInBytes, segDelCount, info.info.MaxDoc(), info.info.name)
         {
-            segInfo = info;
-            this.name = info.info.name;
-            this.sizeInBytes = sizeInBytes;
-            this.delCount = segDelCount;
-            this.maxDoc = info.info.MaxDoc();
         }
     }
 
     /// <summary>
     /// Holds score and explanation for a single candidate merge.
     /// </summary>
-    protected abstract class MergeScore
+    internal abstract class MergeScore
     {
         /// <summary>
         /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
@@ -395,7 +371,7 @@ public class TieredMergePolicy : MergePolicy
         }
 
         allowedDelCount = Math.Max(0, allowedDelCount);
-        int mergeFactor = (int)(Math.Min(maxMergeAtOnce, segsPerTier));
+        int mergeFactor = (int)(segsPerTier);
         // Compute max allowed segments for the remainder of the index
         long levelSize = Math.Max(minSegmentBytes, floorSegmentBytes);
         long bytesLeft = totIndexBytes;
@@ -415,7 +391,10 @@ public class TieredMergePolicy : MergePolicy
 
         // allowedSegCount may occasionally be less than segsPerTier
         // if segment sizes are below the floor size
-        allowedSegCount = Math.Max(allowedSegCount, Math.Max(segsPerTier, targetSearchConcurrency));
+        allowedSegCount = Math.Max(allowedSegCount, segsPerTier);
+        // No need to merge if the total number of segments (including too big segments) is less than or
+        // equal to the target search concurrency.
+        allowedSegCount = Math.Max(allowedSegCount, targetSearchConcurrency - tooBigCount);
         int allowedDocCount = GetMaxAllowedDocs(totalMaxDoc, totalDelDocs);
         if (Verbose(mergeContext) && tooBigCount > 0)
         {
@@ -493,43 +472,38 @@ public class TieredMergePolicy : MergePolicy
             long bestMergeBytes = 0;
             for (int startIdx = 0; startIdx < sortedEligible.Count; startIdx++)
             {
-                long totAfterMergeBytes = 0;
                 IList<SegmentCommitInfo> candidate = new List();
                 bool hitTooLarge = false;
                 long bytesThisMerge = 0;
                 long docCountThisMerge = 0;
-                for (int idx = startIdx; idx < sortedEligible.Count && candidate.Count < mergeFactor && bytesThisMerge < maxMergedSegmentBytes && (bytesThisMerge < floorSegmentBytes || docCountThisMerge <= allowedDocCount); idx++)
+                for (int idx = startIdx; idx < sortedEligible.Count && (candidate.Count < mergeFactor || bytesThisMerge < floorSegmentBytes) && bytesThisMerge < maxMergedSegmentBytes && (bytesThisMerge < floorSegmentBytes || docCountThisMerge <= allowedDocCount); idx++)
                 {
                     SegmentSizeAndDocs segSizeDocs = sortedEligible[idx];
                     long segBytes = segSizeDocs.sizeInBytes;
                     int segDocCount = segSizeDocs.maxDoc - segSizeDocs.delCount;
-                    if (totAfterMergeBytes + segBytes > maxMergedSegmentBytes || (totAfterMergeBytes > floorSegmentBytes && docCountThisMerge + segDocCount > allowedDocCount))
+                    if (bytesThisMerge + segBytes > maxMergedSegmentBytes || (bytesThisMerge > floorSegmentBytes && docCountThisMerge + segDocCount > allowedDocCount))
                     {
                         // Only set hitTooLarge when reaching the maximum byte size, as this will create
                         // segments of the maximum size which will no longer be eligible for merging for a long
                         // time (until they accumulate enough deletes).
-                        hitTooLarge |= totAfterMergeBytes + segBytes > maxMergedSegmentBytes;
-                        if (candidate.Count == 0)
+                        hitTooLarge |= bytesThisMerge + segBytes > maxMergedSegmentBytes;
+                        // We should never have something coming in that _cannot_ be merged, so handle
+                        // singleton merges
+                        if (candidate.Count > 0)
                         {
-                            // We should never have something coming in that _cannot_ be merged, so handle
-                            // singleton merges
-                            candidate.Add(segSizeDocs.segInfo);
-                            bytesThisMerge += segBytes;
+                            // NOTE: we continue, so that we can try
+                            // "packing" smaller segments into this merge
+                            // to see if we can get closer to the max
+                            // size; this in general is not perfect since
+                            // this is really "bin packing" and we'd have
+                            // to try different permutations.
+                            continue;
                         }
-
-                        // NOTE: we continue, so that we can try
-                        // "packing" smaller segments into this merge
-                        // to see if we can get closer to the max
-                        // size; this in general is not perfect since
-                        // this is really "bin packing" and we'd have
-                        // to try different permutations.
-                        continue;
                     }
 
                     candidate.Add(segSizeDocs.segInfo);
                     bytesThisMerge += segBytes;
                     docCountThisMerge += segDocCount;
-                    totAfterMergeBytes += segBytes;
                 }
 
                 // We should never see an empty candidate: we iterated over maxMergeAtOnce
@@ -568,7 +542,7 @@ public class TieredMergePolicy : MergePolicy
                 MergeScore score = Score(candidate, hitTooLarge, segInfosSizes);
                 if (Verbose(mergeContext))
                 {
-                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "%.3f MB", totAfterMergeBytes / 1024. / 1024.), mergeContext);
+                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "%.3f MB", bytesThisMerge / 1024. / 1024.), mergeContext);
                 }
 
                 if ((bestScore == null || score.GetScore() < bestScore.GetScore()) && (!hitTooLarge || !maxMergeIsRunning))
@@ -576,7 +550,7 @@ public class TieredMergePolicy : MergePolicy
                     best = candidate;
                     bestScore = score;
                     bestTooLarge = hitTooLarge;
-                    bestMergeBytes = totAfterMergeBytes;
+                    bestMergeBytes = bytesThisMerge;
                 }
             }
 
@@ -613,9 +587,9 @@ public class TieredMergePolicy : MergePolicy
     }
 
     /// <summary>
-    /// Expert: scores one merge; subclasses can override.
+    /// Expert: scores one merge
     /// </summary>
-    protected virtual MergeScore Score(IList<SegmentCommitInfo> candidate, bool hitTooLarge, Dictionary<SegmentCommitInfo, SegmentSizeAndDocs> segmentsSizes)
+    internal virtual MergeScore Score(IList<SegmentCommitInfo> candidate, bool hitTooLarge, Dictionary<SegmentCommitInfo, SegmentSizeAndDocs> segmentsSizes)
     {
         long totBeforeMergeBytes = 0;
         long totAfterMergeBytes = 0;
@@ -641,7 +615,7 @@ public class TieredMergePolicy : MergePolicy
             // matter in this case because this merge will not
             // "cascade" and so it cannot lead to N^2 merge cost
             // over time:
-            int mergeFactor = (int)(Math.Min(maxMergeAtOnce, segsPerTier));
+            int mergeFactor = (int)(segsPerTier);
             skew = 1.0 / mergeFactor;
         }
         else
@@ -957,13 +931,10 @@ public class TieredMergePolicy : MergePolicy
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("[" + GetType().GetSimpleName() + ": ");
-        sb.Append("maxMergeAtOnce=").Append(maxMergeAtOnce).Append(", ");
         sb.Append("maxMergedSegmentMB=").Append(maxMergedSegmentBytes / 1024. / 1024.).Append(", ");
         sb.Append("floorSegmentMB=").Append(floorSegmentBytes / 1024. / 1024.).Append(", ");
         sb.Append("forceMergeDeletesPctAllowed=").Append(forceMergeDeletesPctAllowed).Append(", ");
         sb.Append("segmentsPerTier=").Append(segsPerTier).Append(", ");
-        sb.Append("maxCFSSegmentSizeMB=").Append(GetMaxCFSSegmentSizeMB()).Append(", ");
-        sb.Append("noCFSRatio=").Append(noCFSRatio).Append(", ");
         sb.Append("deletesPctAllowed=").Append(deletesPctAllowed).Append(", ");
         sb.Append("targetSearchConcurrency=").Append(targetSearchConcurrency);
         return sb.ToString();

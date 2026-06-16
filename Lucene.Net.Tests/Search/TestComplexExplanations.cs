@@ -47,7 +47,7 @@ public class TestComplexExplanations : BaseExplanationTestCase
 
     public virtual void TestMA3()
     {
-        Query q = new MatchAllDocsQuery();
+        Query q = MatchAllDocsQuery.INSTANCE;
         Bqtest(new BoostQuery(q, 0), new int[] { 0, 1, 2, 3 });
     }
 
@@ -71,7 +71,7 @@ public class TestComplexExplanations : BaseExplanationTestCase
         TermQuery boostedQuery = new TermQuery(new Term(FIELD, "w5"));
         query.Add(new BoostQuery(boostedQuery, 100), Occur.SHOULD);
         TermQuery xxBoostedQuery = new TermQuery(new Term(FIELD, "xx"));
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(query.Build(), new BoostQuery(xxBoostedQuery, 0)), 0.5F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(DummyArrays.AsList(query.Build(), new BoostQuery(xxBoostedQuery, 0)), 0.5F);
         Bqtest(new BoostQuery(q, 0), new int[] { 0, 2, 3 });
     }
 
@@ -131,5 +131,24 @@ public class TestComplexExplanations : BaseExplanationTestCase
         builder.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
         BooleanQuery query = builder.Build();
         Bqtest(new BoostQuery(query, 0), new int[] { 0, 1, 2, 3 });
+    }
+
+    public virtual void TestExplainFailingOptionalClauses()
+    {
+        // minShouldMatch not satisfied, show failing SHOULD.
+        BooleanQuery msm = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD, "xx")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD, "zz")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
+        string msmExpl = searcher.Explain(msm, 0).ToString();
+        AssertTrue(msmExpl.Contains("Failure to match minimum number of optional clauses: 2, matched: 1"));
+        AssertTrue(msmExpl.Contains("no match on optional clause (field:xx)"));
+        AssertTrue(msmExpl.Contains("no match on optional clause (field:zz)"));
+        AssertFalse(msmExpl.Contains("no match on optional clause (field:w1)"));
+        // nothing matches in disjunction, show failing SHOULD.
+        BooleanQuery disj = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD, "xx")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD, "zz")), Occur.SHOULD).Build();
+        string disjExpl = searcher.Explain(disj, 0).ToString();
+        AssertTrue(disjExpl.Contains("no match on optional clause (field:xx)"));
+        AssertTrue(disjExpl.Contains("no match on optional clause (field:zz)"));
+        // MUST clause fails, failing SHOULD are not shown.
+        BooleanQuery mustFail = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD, "missing")), Occur.MUST).Add(new TermQuery(new Term(FIELD, "xx")), Occur.SHOULD).Build();
+        AssertFalse(searcher.Explain(mustFail, 0).ToString().Contains("no match on optional clause"));
     }
 }

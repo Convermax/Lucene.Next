@@ -40,7 +40,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         conf.SetCodec(TestUtil.GetDefaultCodec());
         // Disable CFS, which makes it harder to test due to its double checksumming
         conf.SetUseCompoundFile(false);
-        conf.GetMergePolicy().SetNoCFSRatio(0.0);
+        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType textWithTermVectorsType = new FieldType(TextField.TYPE_STORED);

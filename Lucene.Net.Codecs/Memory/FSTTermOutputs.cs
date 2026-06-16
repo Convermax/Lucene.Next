@@ -66,7 +66,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 
         // NOTE: actually, FST nodes are seldom
         // identical when outputs on their arcs
-        // aren't NO_OUTPUTs.
+        // aren't NO_OUTPUT.
         public override int GetHashCode()
         {
             int hash = 0;
@@ -94,13 +94,13 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
             {
                 return true;
             }
-            else if (!(other_ is FSTTermOutputs.TermData))
+
+            if (other_ is FSTTermOutputs.TermData other)
             {
-                return false;
+                return StatsEqual(this, other) && BytesEqual(this, other);
             }
 
-            TermData other = (TermData)(other_);
-            return StatsEqual(this, other) && BytesEqual(this, other);
+            return false;
         }
     }
 

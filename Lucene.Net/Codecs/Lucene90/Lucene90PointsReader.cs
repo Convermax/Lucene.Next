@@ -40,14 +40,14 @@ public class Lucene90PointsReader : PointsReader
         string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.META_EXTENSION);
         string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.INDEX_EXTENSION);
         string dataFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.DATA_EXTENSION);
-        bool success = false;
         try
         {
-            indexIn = readState.directory.OpenInput(indexFileName, readState.context.WithReadAdvice(ReadAdvice.RANDOM_PRELOAD));
+            indexIn = readState.directory.OpenInput(indexFileName, readState.context.WithHints(FileTypeHint.INDEX));
             CodecUtil.CheckIndexHeader(indexIn, Lucene90PointsFormat.INDEX_CODEC_NAME, Lucene90PointsFormat.VERSION_START, Lucene90PointsFormat.VERSION_CURRENT, readState.segmentInfo.GetId(), readState.segmentSuffix);
             CodecUtil.RetrieveChecksum(indexIn);
             // Points read whole ranges of bytes at once, so pass ReadAdvice.NORMAL to perform readahead.
-            dataIn = readState.directory.OpenInput(dataFileName, readState.context.WithReadAdvice(ReadAdvice.NORMAL));
+            // DATA
+            dataIn = readState.directory.OpenInput(dataFileName, readState.context.WithHints(FileTypeHint.DATA));
             CodecUtil.CheckIndexHeader(dataIn, Lucene90PointsFormat.DATA_CODEC_NAME, Lucene90PointsFormat.VERSION_START, Lucene90PointsFormat.VERSION_CURRENT, readState.segmentInfo.GetId(), readState.segmentSuffix);
             CodecUtil.RetrieveChecksum(dataIn);
             long indexLength = -1, dataLength = -1;
@@ -90,14 +90,11 @@ public class Lucene90PointsReader : PointsReader
             // know that indexLength and dataLength are very likely correct.
             CodecUtil.RetrieveChecksum(indexIn, indexLength);
             CodecUtil.RetrieveChecksum(dataIn, dataLength);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 

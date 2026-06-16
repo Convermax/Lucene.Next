@@ -414,7 +414,28 @@ public class SegmentCommitInfo
     /// </summary>
     public virtual string ToString(int pendingDelCount)
     {
-        string s = info.ToString(delCount + pendingDelCount);
+        return info.ToString(delCount + pendingDelCount);
+    }
+
+    /// <summary>
+    /// Returns a description of this segment.
+    /// </summary>
+    public override string ToString()
+    {
+        return info.ToString();
+    }
+
+    /// <summary>
+    /// Returns a more verbose description of this segment for use in infostream logging
+    /// </summary>
+    internal virtual string ToStringVerbose()
+    {
+        string s = info.ToStringVerbose();
+        if (this.id != null)
+        {
+            s += " :id=" + StringHelper.IdToString(id);
+        }
+
         if (delGen != -1)
         {
             s += ":delGen=" + delGen;
@@ -435,17 +456,7 @@ public class SegmentCommitInfo
             s += " :softDel=" + softDelCount;
         }
 
-        if (this.id != null)
-        {
-            s += " :id=" + StringHelper.IdToString(id);
-        }
-
         return s;
-    }
-
-    public override string ToString()
-    {
-        return ToString(0);
     }
 
     public virtual SegmentCommitInfo Clone()

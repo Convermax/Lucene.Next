@@ -24,26 +24,6 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public sealed class SlowImpactsEnum : ImpactsEnum
 {
-    private static readonly Impacts DUMMY_IMPACTS = new AnonymousImpacts();
-    private sealed class AnonymousImpacts : Impacts
-    {
-        private readonly IList<Lucene.Index.Impact> impacts = Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
-        public override int NumLevels()
-        {
-            return 1;
-        }
-
-        public override int GetDocIdUpTo(int level)
-        {
-            return DocIdSetIterator.NO_MORE_DOCS;
-        }
-
-        public override IList<Lucene.Index.Impact> GetImpacts(int level)
-        {
-            return impacts;
-        }
-    }
-
     private readonly PostingsEnum @delegate;
     /// <summary>
     /// Wrap the given {@link PostingsEnum}.
@@ -104,6 +84,33 @@ public sealed class SlowImpactsEnum : ImpactsEnum
 
     public override Impacts GetImpacts()
     {
-        return DUMMY_IMPACTS;
+        return new AnonymousImpacts();
+    }
+
+    private sealed class AnonymousImpacts : Impacts
+    {
+        private readonly FreqAndNormBuffer impacts = new FreqAndNormBuffer();
+        AnonymousImpacts()
+        {
+            impacts.GrowNoCopy(1);
+        }
+
+        public override int NumLevels()
+        {
+            return 1;
+        }
+
+        public override int GetDocIdUpTo(int level)
+        {
+            return DocIdSetIterator.NO_MORE_DOCS;
+        }
+
+        public override FreqAndNormBuffer GetImpacts(int level)
+        {
+            impacts.freqs[0] = int.MaxValue;
+            impacts.norms[0] = 1L;
+            impacts.size = 1;
+            return impacts;
+        }
     }
 }

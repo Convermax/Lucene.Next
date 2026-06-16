@@ -85,7 +85,6 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     {
         this.compressionMode = compressionMode;
         string segment = si.name;
-        bool success = false;
         fieldInfos = fn;
         numDocs = si.MaxDoc();
         Lucene.Store.ChecksumIndexInput metaIn = null;
@@ -93,7 +92,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         {
             // Open the data file
             string vectorsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_EXTENSION);
-            vectorsStream = d.OpenInput(vectorsStreamFN, context.WithReadAdvice(ReadAdvice.RANDOM));
+            vectorsStream = d.OpenInput(vectorsStreamFN, context.WithHints(FileTypeHint.DATA, DataAccessHint.RANDOM));
             version = CodecUtil.CheckIndexHeader(vectorsStream, formatName, VERSION_START, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
                 Debug.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");
@@ -134,25 +133,24 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             metaIn.Dispose();
             this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
             DummyArrays.Fill(prefetchedBlockIDCache, -1);
-            success = true;
         }
         catch (Exception t)
         {
-            if (metaIn != null)
+            try
             {
-                CodecUtil.CheckFooter(metaIn, t);
-                throw new InvalidOperationException("unreachable");
+                if (metaIn != null)
+                {
+                    CodecUtil.CheckFooter(metaIn, t);
+                    throw new InvalidOperationException("unreachable");
+                }
+                else
+                {
+                    throw t;
+                }
             }
-            else
+            finally
             {
-                throw t;
-            }
-        }
-        finally
-        {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this, metaIn);
+                IOUtils.CloseWhileSuppressingExceptions(t, this, metaIn);
             }
         }
     }
@@ -867,7 +865,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             return new AnonymousIEnumerator(this);
         }
 
-        private sealed class AnonymousIEnumerator : IEnumerator<string>
+        private sealed class AnonymousIEnumerator : IEnumerator
         {
             internal int i = 0;
             public bool HasNext()
@@ -889,37 +887,6 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             public void Remove()
             {
                 throw new NotSupportedException();
-            }
-
-            string System.Collections.Generic.IEnumerator<string>.Current
-            {
-                get
-                {
-                    throw new NotImplementedException();
-                }
-            }
-
-            public bool MoveNext()
-            {
-                throw new NotImplementedException();
-            }
-
-            public void Reset()
-            {
-                throw new NotImplementedException();
-            }
-
-            object System.Collections.IEnumerator.Current
-            {
-                get
-                {
-                    throw new NotImplementedException();
-                }
-            }
-
-            public void Dispose()
-            {
-                throw new NotImplementedException();
             }
 
             private readonly TVFields pclass;
@@ -1183,9 +1150,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         public override PostingsEnum Postings(PostingsEnum reuse, int flags)
         {
             TVPostingsEnum docsEnum;
-            if (reuse != null && reuse is TVPostingsEnum)
+            if (reuse != null && reuse is TVPostingsEnum tvpe)
             {
-                docsEnum = (TVPostingsEnum)(reuse);
+                docsEnum = tvpe;
             }
             else
             {

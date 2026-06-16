@@ -40,9 +40,9 @@ public class TimeLimitingKnnCollectorManager : KnnCollectorManager
         return queryTimeout;
     }
 
-    public virtual KnnCollector NewCollector(int visitedLimit, LeafReaderContext context)
+    public virtual KnnCollector NewCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context)
     {
-        KnnCollector collector = @delegate.NewCollector(visitedLimit, context);
+        KnnCollector collector = @delegate.NewCollector(visitedLimit, searchStrategy, context);
         if (queryTimeout == null)
         {
             return collector;
@@ -51,52 +51,20 @@ public class TimeLimitingKnnCollectorManager : KnnCollectorManager
         return new TimeLimitingKnnCollector(collector);
     }
 
-    internal class TimeLimitingKnnCollector : KnnCollector
+    internal class TimeLimitingKnnCollector : KnnCollector.Decorator
     {
-        private readonly KnnCollector collector;
-        internal TimeLimitingKnnCollector(KnnCollector collector)
+        public TimeLimitingKnnCollector(KnnCollector collector) : base(collector)
         {
-            this.collector = collector;
         }
 
-        public virtual bool EarlyTerminated()
+        public override bool EarlyTerminated()
         {
-            return this.pclass.queryTimeout.ShouldExit() || collector.EarlyTerminated();
+            return this.pclass.queryTimeout.ShouldExit() || base.EarlyTerminated();
         }
 
-        public virtual void IncVisitedCount(int count)
+        public override TopDocs TopDocs()
         {
-            collector.IncVisitedCount(count);
-        }
-
-        public virtual long VisitedCount()
-        {
-            return collector.VisitedCount();
-        }
-
-        public virtual long VisitLimit()
-        {
-            return collector.VisitLimit();
-        }
-
-        public virtual int K()
-        {
-            return collector.K();
-        }
-
-        public virtual bool Collect(int docId, float similarity)
-        {
-            return collector.Collect(docId, similarity);
-        }
-
-        public virtual float MinCompetitiveSimilarity()
-        {
-            return collector.MinCompetitiveSimilarity();
-        }
-
-        public virtual TopDocs TopDocs()
-        {
-            TopDocs docs = collector.TopDocs();
+            TopDocs docs = base.TopDocs();
             // Mark results as partial if timeout is met
             TotalHits.Relation relation = this.pclass.queryTimeout.ShouldExit() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : docs.totalHits.Relation();
             return new TopDocs(new TotalHits(docs.totalHits.Value(), relation), docs.scoreDocs);

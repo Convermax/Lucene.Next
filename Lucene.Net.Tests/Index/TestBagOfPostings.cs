@@ -30,6 +30,8 @@ namespace Lucene.Index;
 [SuppressCodecs("Direct")]
 public class TestBagOfPostings : LuceneTestCase
 {
+    // TODO: incredibly slow (sometimes, maybe simpletext)
+    [Nightly]
     public virtual void Test()
     {
         IList<string> postingsList = new List();

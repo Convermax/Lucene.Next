@@ -148,7 +148,7 @@ internal sealed class SimpleTextBKDReader : PointValues
 
             // save the dimension we are going to change
             Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.BytesPerDim());
-            if (!(Arrays.CompareUnsigned(maxPackedValue, splitDimPos, splitDimPos + this.pclass.config.BytesPerDim(), this.pclass.splitPackedValues, address, address + this.pclass.config.BytesPerDim()) >= 0))
+            if (!(DummyArrays.CompareUnsigned(maxPackedValue, splitDimPos, splitDimPos + this.pclass.config.BytesPerDim(), this.pclass.splitPackedValues, address, address + this.pclass.config.BytesPerDim()) >= 0))
                 Debug.Fail("config.bytesPerDim()=" + this.pclass.config.BytesPerDim() + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.NumIndexDims() + " config.numDims=" + this.pclass.config.NumDims());
             nodeID *= 2;
             level++;
@@ -186,7 +186,7 @@ internal sealed class SimpleTextBKDReader : PointValues
                 Debug.Fail("splitDimValueStack[level]!=null");
             // save the dimension we are going to change
             Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.BytesPerDim());
-            if (!(Arrays.CompareUnsigned(minPackedValue, splitDimPos, splitDimPos + this.pclass.config.BytesPerDim(), this.pclass.splitPackedValues, address, address + this.pclass.config.BytesPerDim()) <= 0))
+            if (!(DummyArrays.CompareUnsigned(minPackedValue, splitDimPos, splitDimPos + this.pclass.config.BytesPerDim(), this.pclass.splitPackedValues, address, address + this.pclass.config.BytesPerDim()) <= 0))
                 Debug.Fail("config.bytesPerDim()=" + this.pclass.config.BytesPerDim() + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.NumIndexDims() + " config.numDims=" + this.pclass.config.NumDims());
             nodeID = 2 * nodeID + 1;
             level++;

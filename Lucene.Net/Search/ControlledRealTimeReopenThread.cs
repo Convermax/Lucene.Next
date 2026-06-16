@@ -29,39 +29,45 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     private readonly long targetMinStaleNS;
     private readonly Lucene.Index.IndexWriter writer;
     private volatile bool finish;
-    private volatile long waitingGen;
+    private readonly AtomicInt64 waitingGen = new AtomicInt64(0);
     private volatile long searchingGen;
-    private long refreshStartGen;
-    private readonly ReentrantLock reopenLock = new ReentrantLock();
-    private readonly Condition reopenCond = reopenLock.NewCondition();
     /// <summary>
-    /// Create ControlledRealTimeReopenThread, to periodically reopen the {@link ReferenceManager}.
+    /// /// Releasing a permit to this semaphore is a signal to the background thread to check again.
     /// </summary>
-    /// <param name = "targetMaxStaleSec">Maximum time until a new reader must be opened; this sets the upper
-    ///     bound on how slowly reopens may occur, when no caller is waiting for a specific generation
-    ///     to become visible.</param>
-    /// <param name = "targetMinStaleSec">Mininum time until a new reader can be opened; this sets the lower
-    ///     bound on how quickly reopens may occur, when a caller is waiting for a specific generation
-    ///     to become visible.</param>
-    public ControlledRealTimeReopenThread(Lucene.Index.IndexWriter writer, ReferenceManager<T> manager, double targetMaxStaleSec, double targetMinStaleSec)
+    private readonly Semaphore reloadRequests = new Semaphore(0);
+    private readonly object waitingRoom = new object ();
+    /// <summary>
+    /// Create a new thread instance.
+    /// 
+    /// <p>Potentially mark it as {@linkplain #setDaemon(boolean) a daemon} and {@link #start()} it
+    /// subsequently. Call {@link #close()} to cleanly stop this thread.
+    /// </summary>
+    /// <param name = "targetMaxStale">Maximum time until a new reader must be opened; this sets the upper bound
+    ///     on how slowly reopens may occur, when no caller is waiting for a specific generation to
+    ///     become visible.</param>
+    /// <param name = "targetMinStale">Minimum time until a new reader can be opened; if a refresh occurred
+    ///     recently, it will wait at least this time until another refresh, even if a thread is
+    ///     waiting for it.</param>
+    public ControlledRealTimeReopenThread(Lucene.Index.IndexWriter writer, ReferenceManager<T> manager, Duration targetMaxStale, Duration targetMinStale)
     {
-        if (targetMaxStaleSec < targetMinStaleSec)
-        {
-            throw new ArgumentException("targetMaxScaleSec (= " + targetMaxStaleSec + ") < targetMinStaleSec (=" + targetMinStaleSec + ")");
-        }
-
         this.writer = writer;
         this.manager = manager;
-        this.targetMaxStaleNS = (long)((1000000000 * targetMaxStaleSec));
-        this.targetMinStaleNS = (long)((1000000000 * targetMinStaleSec));
+        this.targetMaxStaleNS = targetMaxStale.ToNanos();
+        this.targetMinStaleNS = targetMinStale.ToNanos();
+        if (targetMaxStaleNS < targetMinStaleNS)
+        {
+            throw new ArgumentException("targetMaxScaleSec (= " + targetMaxStale + ") < targetMinStaleSec (=" + targetMinStale + ")");
+        }
+
         manager.AddListener(new HandleRefresh());
     }
 
     private class HandleRefresh : ReferenceManager.RefreshListener
     {
+        private long refreshStartGen;
         public virtual void BeforeRefresh()
         {
-            this.pclass.// Save the gen as of when we started the reopen; the
+            // Save the gen as of when we started the reopen; the
             // listener (HandleRefresh above) copies this to
             // searchingGen once the reopen completes:
             refreshStartGen = this.pclass.writer.GetMaxCompletedSequenceNumber();
@@ -69,52 +75,47 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
 
         public virtual void AfterRefresh(bool didRefresh)
         {
-            lock (this)
+            lock (this.pclass.waitingRoom)
             {
-                this.pclass.searchingGen = this.pclass.refreshStartGen;
-                this.NotifyAll();
+                this.pclass.searchingGen = refreshStartGen;
+                this.pclass.waitingRoom.NotifyAll();
             }
         }
 
         private readonly ControlledRealTimeReopenThread pclass;
     }
 
+    /// <summary>
+    /// Stop this thread. Blocks until it terminates.
+    /// </summary>
     public virtual void Dispose()
     {
-        lock (this)
+        finish = true;
+        // Wake up the background thread.
+        reloadRequests.Release();
+        try
         {
-            finish = true;
-            // So thread wakes up and notices it should finish:
-            reopenLock.Lock();
-            try
-            {
-                reopenCond.Signal();
-            }
-            finally
-            {
-                reopenLock.Unlock();
-            }
+            Join();
+        }
+        catch (InterruptedException ie)
+        {
+            throw new ThreadInterruptedException(ie);
+        }
 
-            try
-            {
-                Join();
-            }
-            catch (InterruptedException ie)
-            {
-                throw new ThreadInterruptedException(ie);
-            }
-
-            // Max it out so any waiting search threads will return:
-            searchingGen = long.MaxValue;
-            NotifyAll();
+        // Max it out so any waiting search threads will return:
+        searchingGen = long.MaxValue;
+        // Wake up waiters.
+        lock (waitingRoom)
+        {
+            waitingRoom.NotifyAll();
         }
     }
 
     /// <summary>
     /// Waits for the target generation to become visible in the searcher. If the current searcher is
-    /// older than the target generation, this method will block until the searcher is reopened, by
-    /// another via {@link ReferenceManager#maybeRefresh} or until the {@link ReferenceManager} is
-    /// closed.
+    /// older than the target generation, this method will block until the searcher is reopened by
+    /// another thread calling {@link ReferenceManager#maybeRefresh}, or until the {@link
+    /// ReferenceManager} is closed.
     /// </summary>
     /// <param name = "targetGen">the generation to wait for</param>
     public virtual void WaitForGeneration(long targetGen)
@@ -124,56 +125,47 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
 
     /// <summary>
     /// Waits for the target generation to become visible in the searcher, up to a maximum specified
-    /// milli-seconds. If the current searcher is older than the target generation, this method will
-    /// block until the searcher has been reopened by another thread via {@link
+    /// milliseconds. If the current searcher is older than the target generation, this method will
+    /// block until the searcher has been reopened by another thread calling {@link
     /// ReferenceManager#maybeRefresh}, the given waiting time has elapsed, or until the {@link
     /// ReferenceManager} is closed.
     /// 
-    /// <p>NOTE: if the waiting time elapses before the requested target generation is available the
-    /// current {@link SearcherManager} is returned instead.
+    /// <p>NOTE: if the waiting time elapses before the requested target generation is available, false
+    /// is returned.
     /// </summary>
     /// <param name = "targetGen">the generation to wait for</param>
     /// <param name = "maxMS">maximum milliseconds to wait, or -1 to wait indefinitely</param>
-    /// <returns>true if the targetGeneration is now available, or false if maxMS wait time was exceeded</returns>
+    /// <returns>true if the targetGen is now available, or false if maxMS wait time was exceeded or
+    ///     this instance was closed. True might also be returned if this call returned due to a {@link
+    ///     #close()}</returns>
     public virtual bool WaitForGeneration(long targetGen, int maxMS)
     {
-        lock (this)
+        lock (waitingRoom)
         {
             if (targetGen > searchingGen)
             {
+                waitingGen.UpdateAndGet(((v) => Math.Max(v, targetGen)));
                 // Notify the reopen thread that the waitingGen has
                 // changed, so it may wake up and realize it should
                 // not sleep for much or any longer before reopening:
-                reopenLock.Lock();
-                // Need to find waitingGen inside lock as it's used to determine
-                // stale time
-                waitingGen = Math.Max(waitingGen, targetGen);
-                try
-                {
-                    reopenCond.Signal();
-                }
-                finally
-                {
-                    reopenLock.Unlock();
-                }
-
-                long startMS = TimeUnit.NANOSECONDS.ToMillis(System.NanoTime());
+                reloadRequests.Release();
+                long startNS = DummySystem.NanoTime();
                 while (targetGen > searchingGen)
                 {
                     if (maxMS < 0)
                     {
-                        Wait();
+                        waitingRoom.Wait();
                     }
                     else
                     {
-                        long msLeft = (startMS + maxMS) - TimeUnit.NANOSECONDS.ToMillis(System.NanoTime());
+                        long msLeft = maxMS - NANOSECONDS.ToMillis(DummySystem.NanoTime() - startNS);
                         if (msLeft <= 0)
                         {
                             return false;
                         }
                         else
                         {
-                            Wait(msLeft);
+                            waitingRoom.Wait(msLeft);
                         }
                     }
                 }
@@ -185,59 +177,37 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
 
     public virtual void Run()
     {
-        // TODO: maybe use private thread ticktock timer, in
-        // case clock shift messes up nanoTime?
-        long lastReopenStartNS = System.NanoTime();
-        // System.out.println("reopen: start");
+        long lastReopenStartNS = DummySystem.NanoTime();
         while (!finish)
         {
-            // TODO: try to guestimate how long reopen might
-            // take based on past data?
-            // Loop until we've waiting long enough before the
-            // next reopen:
-            while (!finish)
+            // TODO: try to guesstimate how long reopen might take based on past data?
+            // True if we have someone waiting for reopened searcher:
+            bool hasWaiting = waitingGen.Get() > searchingGen;
+            long nextReopenStartNS = lastReopenStartNS + (hasWaiting ? targetMinStaleNS : targetMaxStaleNS);
+            long sleepNS = nextReopenStartNS - DummySystem.NanoTime();
+            if (sleepNS > 0)
             {
-                // Need lock before finding out if has waiting
-                reopenLock.Lock();
                 try
                 {
-                    // True if we have someone waiting for reopened searcher:
-                    bool hasWaiting = waitingGen > searchingGen;
-                    long nextReopenStartNS = lastReopenStartNS + (hasWaiting ? targetMinStaleNS : targetMaxStaleNS);
-                    long sleepNS = nextReopenStartNS - System.NanoTime();
-                    if (sleepNS > 0)
-                    {
-                        reopenCond.AwaitNanos(sleepNS);
-                    }
-                    else
-                    {
-                        break;
-                    }
+                    reloadRequests.TryAcquire(sleepNS, NANOSECONDS);
+                    reloadRequests.DrainPermits();
                 }
-                catch (InterruptedException ie)
+                catch (InterruptedException e)
                 {
-                    Thread.CurrentThread().Interrupt();
-                    return;
+                    throw new ThreadInterruptedException(e);
                 }
-                finally
+            }
+            else
+            {
+                lastReopenStartNS = DummySystem.NanoTime();
+                try
                 {
-                    reopenLock.Unlock();
+                    manager.MaybeRefreshBlocking();
                 }
-            }
-
-            if (finish)
-            {
-                break;
-            }
-
-            lastReopenStartNS = System.NanoTime();
-            try
-            {
-                manager.MaybeRefreshBlocking();
-            }
-            catch (System.IO.IOException ioe)
-            {
-                throw new Exception(ioe);
+                catch (System.IO.IOException ioe)
+                {
+                    throw new Exception(ioe);
+                }
             }
         }
     }

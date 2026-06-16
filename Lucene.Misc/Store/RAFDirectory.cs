@@ -120,7 +120,7 @@ public class RAFDirectory : FSDirectory
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            if (offset < 0 || length < 0 || offset + length > this.Length())
+            if ((length | offset) < 0 || length > this.Length() - offset)
             {
                 throw new ArgumentException("slice() " + sliceDescription + " out of bounds: " + this);
             }

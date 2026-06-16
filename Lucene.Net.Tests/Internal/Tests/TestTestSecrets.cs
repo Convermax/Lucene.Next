@@ -25,7 +25,7 @@ public class TestTestSecrets : LuceneTestCase
 {
     public virtual void TestCallerOfGetter()
     {
-        NotSupportedException expected = ExpectThrows(typeof(NotSupportedException), TestTestSecrets.IllegalCaller());
+        IllegalCallerException expected = ExpectThrows(typeof(IllegalCallerException), TestTestSecrets.IllegalCaller());
         AssertEquals("Lucene TestSecrets can only be used by the test-framework.", expected.GetMessage());
     }
 
@@ -36,9 +36,10 @@ public class TestTestSecrets : LuceneTestCase
 
     public virtual void TestCannotSet()
     {
-        ExpectThrows(typeof(InvalidOperationException), (() => TestSecrets.SetIndexWriterAccess(null)));
-        ExpectThrows(typeof(InvalidOperationException), (() => TestSecrets.SetConcurrentMergeSchedulerAccess(null)));
-        ExpectThrows(typeof(InvalidOperationException), (() => TestSecrets.SetIndexPackageAccess(null)));
-        ExpectThrows(typeof(InvalidOperationException), (() => TestSecrets.SetSegmentReaderAccess(null)));
+        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetIndexWriterAccess(null)));
+        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetConcurrentMergeSchedulerAccess(null)));
+        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetIndexPackageAccess(null)));
+        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetSegmentReaderAccess(null)));
+        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetFilterInputIndexAccess(null)));
     }
 }

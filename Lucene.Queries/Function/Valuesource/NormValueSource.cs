@@ -61,9 +61,9 @@ public class NormValueSource : ValueSource
 
         // Only works if the contribution of the tf is 1 when the freq is 1 and contribution of the idf
         // is 1 when docCount == docFreq == 1
-        Lucene.Search.Similarities.Similarity.SimScorer simScorer = similarity.Scorer(1F, new CollectionStatistics(field, 1, 1, 1, 1), new TermStatistics(new BytesRef("bogus"), 1, 1));
-        LeafSimScorer leafSimScorer = new LeafSimScorer(simScorer, readerContext.Reader(), field, true);
-        return new AnonymousFloatDocValues(this, leafSimScorer);
+        Lucene.Search.Similarities.Similarity.SimScorer simScorer = similarity.Scorer(1F, new FieldStats(field, 1, 1, 1, 1), new TermStats(new BytesRef("bogus"), 1, 1));
+        NumericDocValues norms = readerContext.Reader().GetNormValues(field);
+        return new AnonymousFloatDocValues(this, norms, simScorer);
     }
 
     private sealed class AnonymousFloatDocValues : FloatDocValues
@@ -77,14 +77,26 @@ public class NormValueSource : ValueSource
             }
 
             lastDocID = docID;
-            return leafSimScorer.Score(docID, 1F);
+            long norm = 1L;
+            if (norms != null && norms.AdvanceExact(docID))
+            {
+                norm = norms.LongValue();
+            }
+
+            return simScorer.Score(1F, norm);
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;
-        private readonly LeafSimScorer leafSimScorer;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, LeafSimScorer leafSimScorer) : base(vs)
+        private readonly NumericDocValues norms;
+        private readonly // Only works if the contribution of the tf is 1 when the freq is 1 and contribution of the idf
+        // is 1 when docCount == docFreq == 1
+        Lucene.Search.Similarities.Similarity.SimScorer simScorer;
+        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, NumericDocValues norms, // Only works if the contribution of the tf is 1 when the freq is 1 and contribution of the idf
+        // is 1 when docCount == docFreq == 1
+        Lucene.Search.Similarities.Similarity.SimScorer simScorer) : base(vs)
         {
-            this.leafSimScorer = leafSimScorer;
+            this.norms = norms;
+            this.simScorer = simScorer;
         }
     }
 

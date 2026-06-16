@@ -52,7 +52,6 @@ public class TestFilterIndexInput : TestIndexInput
         }
     }
 
-    [Test]
     public virtual void TestOverrides()
     {
         foreach (Method m in typeof(FilterIndexInput).GetMethods())

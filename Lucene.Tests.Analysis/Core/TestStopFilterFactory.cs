@@ -85,7 +85,6 @@ public class TestStopFilterFactory : BaseTokenStreamFactoryTestCase
         expected = ExpectThrows(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Stop", "format", "bogus");
-            Fail();
         }));
         msg = expected.GetMessage();
         AssertTrue(msg, msg.Contains("can not be specified"));

@@ -33,7 +33,7 @@ public class TestFilterMergePolicy : LuceneTestCase
             {
                 typeof(FilterMergePolicy).GetDeclaredMethod(m.GetName(), m.GetParameterTypes());
             }
-            catch (NoSuchMethodException e)
+            catch (NoSuchMethodException _)
             {
                 Fail("FilterMergePolicy needs to override '" + m + "'");
             }

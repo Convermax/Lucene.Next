@@ -250,12 +250,12 @@ internal class MergeReaderWrapper : LeafReader
         return @in.GetByteVectorValues(fieldName);
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }

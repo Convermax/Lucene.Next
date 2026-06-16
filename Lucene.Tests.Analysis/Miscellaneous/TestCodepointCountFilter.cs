@@ -78,9 +78,11 @@ public class TestCodepointCountFilter : BaseTokenStreamTestCase
     /// <summary>
     /// checking the validity of constructor arguments
     /// </summary>
-    [Test(expected: typeof(ArgumentException))]
     public virtual void TestIllegalArguments()
     {
-        new CodepointCountFilter(WhitespaceMockTokenizer("accept only valid arguments"), 4, 1);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new CodepointCountFilter(WhitespaceMockTokenizer("accept only valid arguments"), 4, 1);
+        }));
     }
 }

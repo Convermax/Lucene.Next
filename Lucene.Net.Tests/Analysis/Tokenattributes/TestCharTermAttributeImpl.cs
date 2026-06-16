@@ -202,7 +202,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("123456789012341234567890123456", t.ToString());
         t.Append((CharSequence)(new StringBuffer(t)));
         AssertEquals("123456789012341234567890123456123456789012341234567890123456", t.ToString());
-        // very wierd, to test if a subSlice is wrapped correct :)
+        // very weird, to test if a subSlice is wrapped correct :)
         CharBuffer buf = CharBuffer.Wrap("0123456789".ToCharArray(), 3, 5);
         AssertEquals("34567", buf.ToString());
         t.SetEmpty().Append((CharSequence)(buf), 1, 2);
@@ -235,12 +235,12 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals((CharSequence)("567890123456"), t.ToString());
         t.Append(new StringBuffer(t));
         AssertEquals((CharSequence)("567890123456567890123456"), t.ToString());
-        // very wierd, to test if a subSlice is wrapped correct :)
+        // very weird, to test if a subSlice is wrapped correct :)
         CharBuffer buf = CharBuffer.Wrap("012345678901234567890123456789".ToCharArray(), 3, 15);
         AssertEquals("345678901234567", buf.ToString());
         t.SetEmpty().Append(buf, 1, 14);
         AssertEquals("4567890123456", t.ToString());
-        // finally use a completely custom CharSequence that is not catched by instanceof checks
+        // finally use a completely custom CharSequence that is not caught by instanceof checks
         string longTestString = "012345678901234567890123456789";
         t.Append(new AnonymousCharSequence());
         AssertEquals("4567890123456" + longTestString, t.ToString());

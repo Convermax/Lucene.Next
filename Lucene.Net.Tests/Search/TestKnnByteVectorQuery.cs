@@ -1,5 +1,6 @@
 using Lucene.Document;
 using Lucene.Index;
+using Lucene.Search.Knn;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;
@@ -36,6 +37,11 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         return new ThrowingKnnVectorQuery(field, FloatToBytes(vec), k, query);
     }
 
+    internal override AbstractKnnVectorQuery GetCappedResultsThrowingKnnVectorQuery(string field, float[] vec, int k, Query query, int maxResults)
+    {
+        return new CappedResultsThrowingKnnVectorQuery(field, FloatToBytes(vec), k, query, maxResults);
+    }
+
     internal override float[] RandomVector(int dim)
     {
         byte[] b = TestVectorUtil.RandomVectorBytes(dim);
@@ -59,7 +65,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         return new KnnByteVectorField(name, FloatToBytes(vector), VectorSimilarityFunction.EUCLIDEAN);
     }
 
-    private static byte[] FloatToBytes(float[] query)
+    internal static byte[] FloatToBytes(float[] query)
     {
         byte[] bytes = new byte[query.Length];
         for (int i = 0; i < query.Length; i++)
@@ -80,6 +86,10 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0, 1 }, 10);
             AssertEquals("KnnByteVectorQuery:field[0,...][10]", query.ToString("ignored"));
             AssertDocScoreQueryToString(query.Rewrite(NewSearcher(reader)));
+            // test with filter
+            Query filter = new TermQuery(new Term("id", "text"));
+            query = GetKnnVectorQuery("field", new float[] { 0, 1 }, 10, filter);
+            AssertEquals("KnnByteVectorQuery:field[0,...][10][id:text]", query.ToString("ignored"));
         }
     }
 
@@ -99,7 +109,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             Query filter = null;
             if (Random().NextBoolean())
             {
-                filter = new MatchAllDocsQuery();
+                filter = MatchAllDocsQuery.INSTANCE;
             }
 
             AbstractKnnVectorQuery query = new KnnFloatVectorQuery("field", new float[] { 0, 1 }, 10, filter);
@@ -108,9 +118,9 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         }
     }
 
-    private class ThrowingKnnVectorQuery : KnnByteVectorQuery
+    internal class ThrowingKnnVectorQuery : KnnByteVectorQuery
     {
-        public ThrowingKnnVectorQuery(string field, byte[] target, int k, Query filter) : base(field, target, k, filter)
+        public ThrowingKnnVectorQuery(string field, byte[] target, int k, Query filter) : base(field, target, k, filter, new KnnSearchStrategy.Hnsw(0))
         {
         }
 
@@ -122,6 +132,24 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         public override string ToString(string field)
         {
             return null;
+        }
+    }
+
+    internal class CappedResultsThrowingKnnVectorQuery : ThrowingKnnVectorQuery
+    {
+        private readonly int maxResults;
+        public CappedResultsThrowingKnnVectorQuery(string field, byte[] target, int k, Query filter, int maxResults) : base(field, target, k, filter)
+        {
+            this.maxResults = maxResults;
+        }
+
+        protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        {
+            TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
+            long results = Math.Min(topDocs.totalHits.Value(), maxResults);
+            ScoreDoc[] scoreDocs = new ScoreDoc[(int)(results)];
+            Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
+            return new TopDocs(new TotalHits(results, TotalHits.Relation.EQUAL_TO), scoreDocs);
         }
     }
 }

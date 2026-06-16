@@ -37,11 +37,8 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         BytesRefBuilder scratch = new BytesRefBuilder();
         CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
         string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetDelGen());
-        Lucene.Store.ChecksumIndexInput @in = null;
-        bool success = false;
-        try
+        using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(fileName))
         {
-            @in = dir.OpenChecksumInput(fileName);
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), SIZE)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SIZE)");
@@ -58,19 +55,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
             }
 
             SimpleTextUtil.CheckFooter(@in);
-            success = true;
             return new SimpleTextBits(bits, size);
-        }
-        finally
-        {
-            if (success)
-            {
-                IOUtils.Dispose(@in);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(@in);
-            }
         }
     }
 
@@ -85,11 +70,8 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         int size = bits.Length();
         BytesRefBuilder scratch = new BytesRefBuilder();
         string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetNextDelGen());
-        Lucene.Store.IndexOutput @out = null;
-        bool success = false;
-        try
+        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, context))
         {
-            @out = dir.CreateOutput(fileName, context);
             SimpleTextUtil.Write(@out, SIZE);
             SimpleTextUtil.Write(@out, Convert.ToString(size), scratch);
             SimpleTextUtil.WriteNewline(@out);
@@ -106,18 +88,6 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
             SimpleTextUtil.Write(@out, END);
             SimpleTextUtil.WriteNewline(@out);
             SimpleTextUtil.WriteChecksum(@out, scratch);
-            success = true;
-        }
-        finally
-        {
-            if (success)
-            {
-                IOUtils.Dispose(@out);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(@out);
-            }
         }
     }
 

@@ -31,8 +31,8 @@ public sealed class CompositeReaderContext : IndexReaderContext
     }
 
     /// <summary>
-    /// Creates a {@link CompositeReaderContext} for intermediate readers that aren't not top-level
-    /// readers in the current context
+    /// Creates a {@link CompositeReaderContext} for intermediate readers that aren't top-level readers
+    /// in the current context
     /// </summary>
     internal CompositeReaderContext(CompositeReaderContext parent, CompositeReader reader, int ordInParent, int docbaseInParent, IList<IndexReaderContext> children) : this(parent, reader, ordInParent, docbaseInParent, children, null)
     {
@@ -89,9 +89,8 @@ public sealed class CompositeReaderContext : IndexReaderContext
 
         private IndexReaderContext Build(CompositeReaderContext parent, IndexReader reader, int ord, int docBase)
         {
-            if (reader is LeafReader)
+            if (reader is LeafReader ar)
             {
-                LeafReader ar = (LeafReader)(reader);
                 LeafReaderContext atomic = new LeafReaderContext(parent, ar, ord, docBase, leaves.Count, leafDocBase);
                 leaves.Add(atomic);
                 leafDocBase += reader.MaxDoc();

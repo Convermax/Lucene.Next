@@ -84,6 +84,31 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         while (aa != DocIdSetIterator.NO_MORE_DOCS);
     }
 
+    internal virtual void DoNextClearBit(java.util.BitSet a, FixedBitSet b)
+    {
+        AssertEquals(a.Cardinality(), b.Cardinality());
+        int len = b.Length();
+        int aa = -1;
+        int bb = -1;
+        do
+        {
+            int from = aa + 1;
+            if (from >= len)
+            {
+                aa = DocIdSetIterator.NO_MORE_DOCS;
+            }
+            else
+            {
+                int nc = a.NextClearBit(from);
+                aa = nc < len ? nc : DocIdSetIterator.NO_MORE_DOCS;
+            }
+
+            bb = bb < len - 1 ? b.NextClearBit(bb + 1) : DocIdSetIterator.NO_MORE_DOCS;
+            AssertEquals(aa, bb);
+        }
+        while (aa != DocIdSetIterator.NO_MORE_DOCS);
+    }
+
     internal virtual void DoPrevSetBit(java.util.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
@@ -121,29 +146,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     }
 
     // test interleaving different FixedBitSetIterator.next()/skipTo()
-    internal virtual void DoIterate(java.util.BitSet a, FixedBitSet b, int mode)
-    {
-        if (mode == 1)
-            DoIterate1(a, b);
-        if (mode == 2)
-            DoIterate2(a, b);
-    }
-
-    internal virtual void DoIterate1(java.util.BitSet a, FixedBitSet b)
-    {
-        AssertEquals(a.Cardinality(), b.Cardinality());
-        int aa = -1, bb = -1;
-        DocIdSetIterator iterator = new BitSetIterator(b, 0);
-        do
-        {
-            aa = a.NextSetBit(aa + 1);
-            bb = (bb < b.Length() && Random().NextBoolean()) ? iterator.NextDoc() : iterator.Advance(bb + 1);
-            AssertEquals(aa == -1 ? DocIdSetIterator.NO_MORE_DOCS : aa, bb);
-        }
-        while (aa >= 0);
-    }
-
-    internal virtual void DoIterate2(java.util.BitSet a, FixedBitSet b)
+    internal virtual void DoIterate(java.util.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int aa = -1, bb = -1;
@@ -157,7 +160,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         while (aa >= 0);
     }
 
-    internal virtual void DoRandomSets(int maxSize, int iter, int mode)
+    internal virtual void DoRandomSets(int maxSize, int iter)
     {
         java.util.BitSet a0 = null;
         FixedBitSet b0 = null;
@@ -206,7 +209,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             FixedBitSet bb = b.Clone();
             bb.Flip(fromIndex, toIndex);
             // a problem here is from flip or doIterate
-            DoIterate(aa, bb, mode);
+            DoIterate(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
             aa = (java.util.BitSet)(a.Clone());
@@ -215,6 +218,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             bb.Clear(fromIndex, toIndex);
             // a problem here is from clear() or nextSetBit
             DoNextSetBit(aa, bb);
+            DoNextClearBit(aa, bb);
             DoPrevSetBit(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
@@ -224,6 +228,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             bb[fromIndex] = toIndex;
             // a problem here is from set() or nextSetBit
             DoNextSetBit(aa, bb);
+            DoNextClearBit(aa, bb);
             DoPrevSetBit(aa, bb);
             if (b0 != null && b0.Length() <= b.Length())
             {
@@ -247,10 +252,10 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 b_andn.AndNot(b0);
                 AssertEquals(a0.Cardinality(), b0.Cardinality());
                 AssertEquals(a_or.Cardinality(), b_or.Cardinality());
-                DoIterate(a_and, b_and, mode);
-                DoIterate(a_or, b_or, mode);
-                DoIterate(a_andn, b_andn, mode);
-                DoIterate(a_xor, b_xor, mode);
+                DoIterate(a_and, b_and);
+                DoIterate(a_or, b_or);
+                DoIterate(a_andn, b_andn);
+                DoIterate(a_xor, b_xor);
                 AssertEquals(a_and.Cardinality(), b_and.Cardinality());
                 AssertEquals(a_or.Cardinality(), b_or.Cardinality());
                 AssertEquals(a_xor.Cardinality(), b_xor.Cardinality());
@@ -267,8 +272,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     public virtual void TestSmall()
     {
         int iters = TEST_NIGHTLY ? AtLeast(1000) : 100;
-        DoRandomSets(AtLeast(1200), iters, 1);
-        DoRandomSets(AtLeast(1200), iters, 2);
+        DoRandomSets(AtLeast(1200), iters);
     }
 
     public virtual void TestEquals()
@@ -632,5 +636,319 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         // Further changes are reflected
         set.Set(5);
         AssertTrue(bits[5]);
+    }
+
+    public virtual void TestScanIsEmpty()
+    {
+        FixedBitSet set = new FixedBitSet(0);
+        AssertTrue(set.ScanIsEmpty());
+        set = new FixedBitSet(13);
+        AssertTrue(set.ScanIsEmpty());
+        set.Set(10);
+        AssertFalse(set.ScanIsEmpty());
+        set = new FixedBitSet(1024);
+        AssertTrue(set.ScanIsEmpty());
+        set.Set(3);
+        AssertFalse(set.ScanIsEmpty());
+        set.Clear(3);
+        set.Set(1020);
+        AssertFalse(set.ScanIsEmpty());
+        set = new FixedBitSet(1030);
+        AssertTrue(set.ScanIsEmpty());
+        set.Set(3);
+        AssertFalse(set.ScanIsEmpty());
+        set.Clear(3);
+        set.Set(1028);
+        AssertFalse(set.ScanIsEmpty());
+    }
+
+    public virtual void TestOrRange()
+    {
+        FixedBitSet dest = new FixedBitSet(1000);
+        FixedBitSet source = new FixedBitSet(10000);
+        for (int i = 0; i < source.Length(); i += 3)
+        {
+            source.Set(i);
+        }
+
+        // Test all possible alignments, and both a "short" (less than 64) and a long length.
+        for (int sourceFrom = 64; sourceFrom < 128; ++sourceFrom)
+        {
+            for (int destFrom = 256; destFrom < 320; ++destFrom)
+            {
+                foreach (int length in new int[]
+                {
+                    0,
+                    TestUtil.NextInt(Random(), 1, (sizeof(long) * 8) - 1),
+                    TestUtil.NextInt(Random(), (sizeof(long) * 8), 512)
+                }
+
+                )
+                {
+                    dest.Clear();
+                    for (int i = 0; i < dest.Length(); i += 10)
+                    {
+                        dest.Set(i);
+                    }
+
+                    FixedBitSet.OrRange(source, sourceFrom, dest, destFrom, length);
+                    for (int i = 0; i < dest.Length(); ++i)
+                    {
+                        bool destSet = i % 10 == 0;
+                        if (i < destFrom || i >= destFrom + length)
+                        {
+                            // Outside of the range, unmodified
+                            AssertEquals("" + i, destSet, dest[i]);
+                        }
+                        else
+                        {
+                            bool sourceSet = source[sourceFrom + (i - destFrom)];
+                            AssertEquals(sourceSet || destSet, dest[i]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public virtual void TestAndRange()
+    {
+        FixedBitSet dest = new FixedBitSet(1000);
+        FixedBitSet source = new FixedBitSet(10000);
+        for (int i = 0; i < source.Length(); i += 3)
+        {
+            source.Set(i);
+        }
+
+        // Test all possible alignments, and both a "short" (less than 64) and a long length.
+        for (int sourceFrom = 64; sourceFrom < 128; ++sourceFrom)
+        {
+            for (int destFrom = 256; destFrom < 320; ++destFrom)
+            {
+                foreach (int length in new int[]
+                {
+                    0,
+                    TestUtil.NextInt(Random(), 1, (sizeof(long) * 8) - 1),
+                    TestUtil.NextInt(Random(), (sizeof(long) * 8), 512)
+                }
+
+                )
+                {
+                    dest.Clear();
+                    for (int i = 0; i < dest.Length(); i += 2)
+                    {
+                        dest.Set(i);
+                    }
+
+                    FixedBitSet.AndRange(source, sourceFrom, dest, destFrom, length);
+                    for (int i = 0; i < dest.Length(); ++i)
+                    {
+                        bool destSet = i % 2 == 0;
+                        if (i < destFrom || i >= destFrom + length)
+                        {
+                            // Outside of the range, unmodified
+                            AssertEquals("" + i, destSet, dest[i]);
+                        }
+                        else
+                        {
+                            bool sourceSet = source[sourceFrom + (i - destFrom)];
+                            AssertEquals("" + i, sourceSet && destSet, dest[i]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static int SlowCardinality(FixedBitSet bitSet, int from, int to)
+    {
+        BitSetIterator iterator = new BitSetIterator(bitSet, bitSet.Cardinality());
+        int cardinality = 0;
+        for (int i = iterator.Advance(from); i < to; i = iterator.NextDoc())
+        {
+            cardinality += 1;
+        }
+
+        return cardinality;
+    }
+
+    public virtual void TestRangeCardinality()
+    {
+        FixedBitSet bitSet = new FixedBitSet(0);
+        AssertEquals(0, bitSet.Cardinality(0, 0));
+        bitSet = new FixedBitSet(TestUtil.NextInt(Random(), 64, 4096));
+        for (int i = 0; i < bitSet.Length(); i += TestUtil.NextInt(Random(), 1, 16))
+        {
+            bitSet.Set(i);
+        }
+
+        AssertEquals(0, bitSet.Cardinality(0, 0));
+        AssertEquals(0, bitSet.Cardinality(bitSet.Length(), bitSet.Length()));
+        AssertEquals(SlowCardinality(bitSet, 0, 1), bitSet.Cardinality(0, 1));
+        AssertEquals(SlowCardinality(bitSet, bitSet.Length() - 1, bitSet.Length()), bitSet.Cardinality(bitSet.Length() - 1, bitSet.Length()));
+        AssertEquals(SlowCardinality(bitSet, 0, 63), bitSet.Cardinality(0, 63));
+        AssertEquals(SlowCardinality(bitSet, bitSet.Length() - 63, bitSet.Length()), bitSet.Cardinality(bitSet.Length() - 63, bitSet.Length()));
+        AssertEquals(SlowCardinality(bitSet, 1, bitSet.Length() - 1), bitSet.Cardinality(1, bitSet.Length() - 1));
+    }
+
+    public virtual void TestForEach()
+    {
+        FixedBitSet bitSet = new FixedBitSet(TestUtil.NextInt(Random(), 64, 4096));
+        for (int i = 0; i < bitSet.Length(); i += TestUtil.NextInt(Random(), 1, 16))
+        {
+            bitSet.Set(i);
+        }
+
+        for (int iter = 0; iter < 100; ++iter)
+        {
+            int from = TestUtil.NextInt(Random(), 0, bitSet.Length());
+            int to = TestUtil.NextInt(Random(), from, bitSet.Length());
+            DoTestForEach(bitSet, from, to);
+        }
+    }
+
+    private void DoTestForEach(FixedBitSet bitSet, int from, int to)
+    {
+        int @base = TestUtil.NextInt(Random(), 0, 100);
+        IList<int> expected = new List();
+        BitSetIterator iterator = new BitSetIterator(bitSet, bitSet.ApproximateCardinality());
+        for (int doc = iterator.Advance(from); doc < to; doc = iterator.NextDoc())
+        {
+            expected.Add(@base + doc);
+        }
+
+        IList<int> actual = new List();
+        bitSet.ForEach(from, to, @base, actual.Add());
+        AssertEquals(expected, actual);
+    }
+
+    public virtual void TestIntoArray()
+    {
+        for (int outerIter = 0; outerIter < 100; outerIter++)
+        {
+            int numBits = TestUtil.NextInt(Random(), 10, 1000);
+            int numSetBits = TestUtil.NextInt(Random(), 0, numBits);
+            FixedBitSet bitSet = new FixedBitSet(numBits);
+            while (bitSet.Cardinality() < numSetBits)
+            {
+                bitSet.Set(Random().NextInt(bitSet.Length()));
+            }
+
+            for (int innerIter = 0; innerIter < 100; ++innerIter)
+            {
+            }
+
+            int[] array = new int[TestUtil.NextInt(Random(), 0, numSetBits + 10)];
+            int from, to;
+            if (Random().NextBoolean())
+            {
+                from = 0;
+                to = bitSet.Length();
+            }
+            else
+            {
+                from = Random().NextInt(bitSet.Length());
+                to = from + Random().NextInt(bitSet.Length() - from);
+            }
+
+            int @base = Random().NextInt(1000);
+            int size = bitSet.IntoArray(from, to, @base, array);
+            if (size < array.Length)
+            {
+                // All set bits should have been copied
+                AssertEquals(bitSet.Cardinality(from, to), size);
+            }
+
+            int[] index = new int[]
+            {
+                0
+            };
+            bitSet.ForEach(from, to, @base, ((bit) =>
+            {
+                if (index[0] < array.length)
+                {
+                    AssertEquals(bit, array[index[0]++]);
+                }
+            }));
+            AssertEquals(size, index[0]);
+        }
+    }
+
+    /// <summary>
+    /// Tests that orMask produces the same result as setting bits individually.
+    /// </summary>
+    public virtual void TestOrMask()
+    {
+        Random rng = Random();
+        // Test with various mask lengths (simulating 2/4/8 SIMD lanes) and all alignments
+        foreach (int maskLen in new int[]
+        {
+            2,
+            4,
+            8
+        }
+
+        )
+        {
+            // Test all possible bit offsets within a word (0-63) to cover alignment cases
+            for (int startBit = 0; startBit < 128; startBit++)
+            {
+                long mask = rng.NextLong() & ((1L << maskLen) - 1);
+                FixedBitSet fast = new FixedBitSet(256);
+                FixedBitSet slow = new FixedBitSet(256);
+                // This is done to ensure some bits are already set and get don't wiped off.
+                for (int i = 0; i < 256; i += 7)
+                {
+                    fast.Set(i);
+                    slow.Set(i);
+                }
+
+                // Fast path: orMask
+                fast.OrMask(startBit, mask, maskLen);
+                // Slow path: per-bit set
+                long m = mask;
+                while (m != 0)
+                {
+                    int bit = Long.NumberOfTrailingZeros(m);
+                    slow.Set(startBit + bit);
+                    m &= m - 1;
+                }
+
+                // Verify fast and slow path bit matches
+                AssertEquals("orMask mismatch: startBit=" + startBit + ", mask=0b" + Long.ToBinaryString(mask) + ", maskLen=" + maskLen, slow, fast);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tests orMask at word boundaries (straddling two longs).
+    /// </summary>
+    public virtual void TestOrMaskStraddling()
+    {
+        // Force straddling: startBit near end of a 64-bit word
+        foreach (int maskLen in new int[]
+        {
+            4,
+            8
+        }
+
+        )
+        {
+            for (int bitOffset = 64 - maskLen + 1; bitOffset < 64; bitOffset++)
+            {
+                // positions 61-63 for maskLen=4, 57-63 for maskLen=8
+                // all bits set
+                long mask = (1L << maskLen) - 1;
+                FixedBitSet fast = new FixedBitSet(128);
+                fast.OrMask(bitOffset, mask, maskLen);
+                FixedBitSet slow = new FixedBitSet(128);
+                for (int i = 0; i < maskLen; i++)
+                {
+                    slow.Set(bitOffset + i);
+                }
+
+                AssertEquals("Straddling mismatch: startBit=" + bitOffset + ", maskLen=" + maskLen, slow, fast);
+            }
+        }
     }
 }

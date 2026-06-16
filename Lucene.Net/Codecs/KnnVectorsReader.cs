@@ -41,6 +41,15 @@ public abstract class KnnVectorsReader : IDisposable
     /// <remarks>@lucene.internal</remarks>
     public abstract void CheckIntegrity();
     /// <summary>
+    /// If this reader wraps another for {@code field}, return the underlying reader, else return
+    /// {@code this}
+    /// </summary>
+    public virtual KnnVectorsReader UnwrapReaderForField(string field)
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Returns the {@link FloatVectorValues} for the given {@code field}. The behavior is undefined if
     /// the given field doesn't have KNN vectors enabled on its {@link FieldInfo}. The return value is
     /// never {@code null}.
@@ -69,14 +78,14 @@ public abstract class KnnVectorsReader : IDisposable
     /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
     /// 
     /// <p>The behavior is undefined if the given field doesn't have KNN vectors enabled on its {@link
-    /// FieldInfo}. The return value is never {@code null}.
+    /// FieldInfo}.
     /// </summary>
     /// <param name = "field">the vector field to search</param>
     /// <param name = "target">the vector-valued query</param>
     /// <param name = "knnCollector">a KnnResults collector and relevant settings for gathering vector results</param>
     /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
     ///     if they are all allowed to match.</param>
-    public abstract void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs);
+    public abstract void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
     /// <summary>
     /// Return the k nearest neighbor documents as determined by comparison of their vector values for
     /// this field, to the given vector, by the field's similarity function. The score of each document
@@ -94,14 +103,14 @@ public abstract class KnnVectorsReader : IDisposable
     /// TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO}.
     /// 
     /// <p>The behavior is undefined if the given field doesn't have KNN vectors enabled on its {@link
-    /// FieldInfo}. The return value is never {@code null}.
+    /// FieldInfo}.
     /// </summary>
     /// <param name = "field">the vector field to search</param>
     /// <param name = "target">the vector-valued query</param>
     /// <param name = "knnCollector">a KnnResults collector and relevant settings for gathering vector results</param>
     /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
     ///     if they are all allowed to match.</param>
-    public abstract void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs);
+    public abstract void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be consumed in the thread
     /// that called {@link #getMergeInstance()}.
@@ -111,6 +120,60 @@ public abstract class KnnVectorsReader : IDisposable
     public virtual KnnVectorsReader GetMergeInstance()
     {
         return this;
+    }
+
+    /// <summary>
+    /// Optional: reset or close merge resources used in the reader
+    /// 
+    /// <p>The default implementation is empty
+    /// </summary>
+    public virtual void FinishMerge()
+    {
+    }
+
+    /// <summary>
+    /// Returns the desired size of off-heap memory for the given field. This size can be used to help
+    /// determine the memory requirements for optimal search performance, which can be greatly affected
+    /// by page faults when not enough memory is available.
+    /// 
+    /// <p>For reporting purposes, the size of the off-heap index structures is broken down by their
+    /// file extension, which provides a logical categorization of their purpose, e.g. the {@code
+    /// Lucene99HnswVectorsFormat} stores the HNSW graph neighbours lists in a file with the "vex"
+    /// extension.
+    /// 
+    /// <p>The long value is the size in bytes of the off-heap space needed if the associated index
+    /// structure were to be fully loaded in memory. While somewhat analogous to {@link
+    /// Accountable#ramBytesUsed()} (which reports actual on-heap memory usage), the sizes reported by
+    /// this method are not actual usage but rather the amount of available memory needed to fully load
+    /// the index into memory, rather than an actual RAM usage requirement.
+    /// 
+    /// <p>To determine the total desired off-heap memory size for the given field:
+    /// 
+    /// <pre>{@code
+    /// getOffHeapByteSize(field).values().stream().mapToLong(Long::longValue).sum();
+    /// }</pre>
+    /// 
+    /// <p>The default implementation returns an empty map.
+    /// </summary>
+    /// <param name = "fieldInfo">the fieldInfo</param>
+    /// <returns>a map of the desired off-heap memory requirements by category</returns>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+    {
+        return Map.Of();
+    }
+
+    /// <summary>
+    /// Merges the maps returned by {@link #getOffHeapByteSize(FieldInfo)}.
+    /// 
+    /// <p>This method is a convenience for aggregating the desired off-heap memory requirements for
+    /// several fields. The keys in the returned map are a union of the keys in the given maps. Entries
+    /// with the same key are summed.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public static Dictionary<string, long> MergeOffHeapByteSizeMaps(Dictionary<string, long> map1, Dictionary<string, long> map2)
+    {
+        return Stream.Of(map1, map2).FlatMap(((map) => map.EntrySet().Stream())).Collect(Collectors.ToMap(KeyValuePair.GetKey(), KeyValuePair.GetValue(), @long.Sum()));
     }
 
     public abstract void Dispose();

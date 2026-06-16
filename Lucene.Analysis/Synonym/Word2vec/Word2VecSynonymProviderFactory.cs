@@ -28,7 +28,7 @@ public class Word2VecSynonymProviderFactory
         DL4J
     }
 
-    private static Dictionary<string, Word2VecSynonymProvider> word2vecSynonymProviders = new ConcurrentDictionary();
+    private static readonly Dictionary<string, Word2VecSynonymProvider> word2vecSynonymProviders = new ConcurrentDictionary();
     public static Word2VecSynonymProvider GetSynonymProvider(ResourceLoader loader, string modelFileName, Word2VecSupportedFormats format)
     {
         Word2VecSynonymProvider synonymProvider = word2vecSynonymProviders[modelFileName];

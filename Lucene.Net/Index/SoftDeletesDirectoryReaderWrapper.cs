@@ -47,14 +47,14 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> readerCache = new Dictionary();
         foreach (LeafReader reader in GetSequentialSubReaders())
         {
-            // we try to reuse the life docs instances here if the reader cache key didn't change
-            if (reader is SoftDeletesFilterLeafReader && reader.GetReaderCacheHelper() != null)
+            // we try to reuse the live docs instances here if the reader cache key didn't change
+            if (reader is SoftDeletesFilterLeafReader sdflr && reader.GetReaderCacheHelper() != null)
             {
-                readerCache.Put(((SoftDeletesFilterLeafReader)(reader)).reader.GetReaderCacheHelper().GetKey(), reader);
+                readerCache.Put(sdflr.reader.GetReaderCacheHelper().GetKey(), reader);
             }
-            else if (reader is SoftDeletesFilterCodecReader && reader.GetReaderCacheHelper() != null)
+            else if (reader is SoftDeletesFilterCodecReader sdfcr && reader.GetReaderCacheHelper() != null)
             {
-                readerCache.Put(((SoftDeletesFilterCodecReader)(reader)).reader.GetReaderCacheHelper().GetKey(), reader);
+                readerCache.Put(sdfcr.reader.GetReaderCacheHelper().GetKey(), reader);
             }
         }
 
@@ -93,7 +93,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
                 }
             }
 
-            return wrapped.ToArray(new LeafReader[0]);
+            return wrapped.ToArray<LeafReader[]>();
         }
 
         public override LeafReader Wrap(LeafReader reader)
@@ -152,9 +152,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
     private static bool AssertDocCounts(int expectedNumDocs, int numSoftDeletes, LeafReader reader)
     {
-        if (reader is SegmentReader)
+        if (reader is SegmentReader segmentReader)
         {
-            SegmentReader segmentReader = (SegmentReader)(reader);
             SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
             if (segmentReader.isNRT == false)
             {

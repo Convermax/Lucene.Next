@@ -45,9 +45,11 @@ internal abstract class IntSet
     {
         if (this == o)
             return true;
-        if (!(o is IntSet))
+        if (!(o is IntSet that))
+        {
             return false;
-        IntSet that = (IntSet)(o);
+        }
+
         return LongHashCode() == that.LongHashCode() && DummyArrays.Equals(GetArray(), 0, Size(), that.GetArray(), 0, that.Count);
     }
 }

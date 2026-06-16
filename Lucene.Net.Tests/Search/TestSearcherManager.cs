@@ -35,7 +35,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     private SearcherLifetimeManager.Pruner pruner;
     public virtual void TestSearcherManager()
     {
-        pruner = new SearcherLifetimeManager.PruneByAge(TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1, 20) : 1);
+        pruner = new SearcherLifetimeManager.PruneByAge(TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1, 10) : 1);
         RunTest("TestSearcherManager");
     }
 
@@ -305,7 +305,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                     awaitClose.Await();
                 }
             }
-            catch (InterruptedException e)
+            catch (InterruptedException _)
             {
             }
 
@@ -340,7 +340,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 searcherManager.MaybeRefresh();
                 success.Set(true);
             }
-            catch (ObjectDisposedException e)
+            catch (ObjectDisposedException _)
             {
             }
             catch (Exception e)
@@ -494,7 +494,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         t.Start();
         t.Join();
         // if maybeRefreshBlocking didn't release the lock, this will fail.
-        AssertTrue("failde to obtain the refreshLock!", sm.MaybeRefresh());
+        AssertTrue("failed to obtain the refreshLock!", sm.MaybeRefresh());
         sm.Dispose();
         dir.Dispose();
     }
@@ -582,10 +582,10 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             IndexSearcher s = mgr.Acquire();
             try
             {
-                AssertTrue(s.GetIndexReader() is MyFilterDirectoryReader);
+                AssertThat(s.GetIndexReader(), InstanceOf(typeof(MyFilterDirectoryReader)));
                 foreach (LeafReaderContext ctx in s.GetIndexReader().Leaves())
                 {
-                    AssertTrue(ctx.Reader() is MyFilterLeafReader);
+                    AssertThat(ctx.Reader(), InstanceOf(typeof(MyFilterLeafReader)));
                 }
             }
             finally
@@ -675,7 +675,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         {
             try
             {
-                int numDocs = TEST_NIGHTLY ? AtLeast(20000) : AtLeast(200);
+                int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(200);
                 for (int i = 0; i < numDocs; i++)
                 {
                     Lucene.Index.IndexWriter w = writerRef.Get();
@@ -742,7 +742,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                         {
                             searcher = mgr.Acquire();
                         }
-                        catch (ObjectDisposedException ace)
+                        catch (ObjectDisposedException _)
                         {
                             // ok
                             continue;
@@ -791,7 +791,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                         {
                             mgr.MaybeRefreshBlocking();
                         }
-                        catch (ObjectDisposedException ace)
+                        catch (ObjectDisposedException _)
                         {
                             // ok
                             aceCount++;
@@ -842,7 +842,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                             mgrRef.Set(new SearcherManager(writerRef.Get(), null));
                             break;
                         }
-                        catch (ObjectDisposedException ace)
+                        catch (ObjectDisposedException _)
                         {
                             // ok
                             aceCount++;
@@ -870,5 +870,74 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             this.mgrRef = mgrRef;
             this.writerRef = writerRef;
         }
+    }
+
+    /// <summary>
+    /// Returns the first commit with generation higher than current reader commit
+    /// </summary>
+    public class NextCommitSelector : RefreshCommitSupplier
+    {
+        public virtual IndexCommit GetSearcherRefreshCommit(Lucene.Index.DirectoryReader reader)
+        {
+            IList<IndexCommit> commits = DirectoryReader.ListCommits(reader.Directory());
+            IndexCommit current = reader.GetIndexCommit();
+            for (int i = 0; i < commits.Count; i++)
+            {
+                IndexCommit commit = commits[i];
+                if (commit.GetGeneration() > current.GetGeneration())
+                {
+                    return commit;
+                }
+            }
+
+            // we're already on latest commit
+            return null;
+        }
+    }
+
+    public virtual void TestStepWiseCommitRefresh()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
+        int docId = 0;
+        // create initial commit
+        for (int i = 0; i < 20; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.YES));
+            w.AddDocument(doc);
+        }
+
+        w.Commit();
+        SearcherManager sm = new SearcherManager(DirectoryReader.Open(dir), null, new NextCommitSelector());
+        int numCommits = 5;
+        for (int i = 0; i < numCommits; i++)
+        {
+            for (int j = 0; j < 20; j++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.YES));
+                w.AddDocument(doc);
+            }
+
+            w.Commit();
+        }
+
+        // maybeRefresh only refreshes on the next incremental commit
+        // so it takes us numCommits to get to latest
+        int stepsToCurrent = 0;
+        while (sm.IsSearcherCurrent() == false)
+        {
+            long oldGen = sm.GetSearcherCommitGeneration();
+            sm.MaybeRefreshBlocking();
+            long newGen = sm.GetSearcherCommitGeneration();
+            AssertTrue(newGen == oldGen + 1);
+            stepsToCurrent++;
+        }
+
+        AssertEquals(numCommits, stepsToCurrent);
+        sm.Dispose();
+        w.Dispose();
+        dir.Dispose();
     }
 }

@@ -259,7 +259,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
 
             ExpectThrows(typeof(ObjectDisposedException), (() => queue.AddDelete(new Term("foo", "bar"))));
             ExpectThrows(typeof(ObjectDisposedException), (() => queue.FreezeGlobalBuffer(null)));
-            ExpectThrows(typeof(ObjectDisposedException), (() => queue.AddDelete(new MatchNoDocsQuery())));
+            ExpectThrows(typeof(ObjectDisposedException), (() => queue.AddDelete(MatchNoDocsQuery.INSTANCE)));
             ExpectThrows(typeof(ObjectDisposedException), (() => queue.AddDocValuesUpdates(new DocValuesUpdate.NumericDocValuesUpdate(new Term("foo", "bar"), "foo", 1))));
             ExpectThrows(typeof(ObjectDisposedException), (() => queue.Add(null)));
             // this is fine

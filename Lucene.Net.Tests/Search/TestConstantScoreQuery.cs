@@ -5,7 +5,6 @@ using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -44,116 +43,6 @@ public class TestConstantScoreQuery : LuceneTestCase
         QueryUtils.CheckUnequal(q2, q3);
         QueryUtils.CheckUnequal(q1, q3);
         QueryUtils.CheckUnequal(q1, new TermQuery(new Term("a", "b")));
-    }
-
-    private void CheckHits(IndexSearcher searcher, Query q, float expectedScore, Type innerScorerClass)
-    {
-        AtomicInt32 count = new AtomicInt32();
-        searcher.Search(q, new AnonymousCollectorManager());
-        AssertEquals("invalid number of results", 1, count.Get());
-    }
-
-    private sealed class AnonymousSimpleCollector : SimpleCollector
-    {
-        private Scorable scorer;
-        public override void SetScorer(Scorable scorer)
-        {
-            this.scorer = scorer;
-            if (innerScorerClass != null)
-            {
-                Scorable innerScorer = this.pclass.RootScorer(scorer);
-                AssertEquals("inner Scorer is implemented by wrong class", innerScorerClass, innerScorer.GetType());
-            }
-        }
-
-        public override void Collect(int doc)
-        {
-            AssertEquals("Score differs from expected", expectedScore, this.scorer.Score(), 0);
-            count.IncrementAndGet();
-        }
-
-        public override ScoreMode ScoreMode()
-        {
-            return ScoreMode.COMPLETE;
-        }
-
-        private readonly AnonymousCollectorManager pclass;
-        public AnonymousSimpleCollector(AnonymousCollectorManager pclass)
-        {
-            this.pclass = pclass;
-        }
-    }
-
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
-    {
-        public SimpleCollector NewCollector()
-        {
-            return new AnonymousSimpleCollector(this);
-        }
-
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
-        {
-            return null;
-        }
-    }
-
-    private Scorable RootScorer(Scorable s)
-    {
-        while (true)
-        {
-            try
-            {
-                Collection<Scorable.ChildScorable> children = s.GetChildren();
-                if (children.Count == 0)
-                    return s;
-                s = children.Stream().FindFirst().Get().Child();
-            }
-            catch (Exception e)
-            {
-                // If FakeScorer returns UnsupportedOperationException
-                // We catch Exception here to deal with the (impossible) IOException too
-                return s;
-            }
-        }
-    }
-
-    public virtual void TestWrapped2Times()
-    {
-        Lucene.Store.Directory directory = null;
-        IndexReader reader = null;
-        IndexSearcher searcher = null;
-        try
-        {
-            directory = NewDirectory();
-            RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewStringField("field", "term1", Field.Store.NO));
-            doc.Add(NewStringField("field", "term2", Field.Store.NO));
-            writer.AddDocument(doc);
-            reader = writer.GetReader();
-            writer.Dispose();
-            // we don't wrap with AssertingIndexSearcher in order to have the original scorer in
-            // setScorer.
-            searcher = NewSearcher(reader, true, false);
-            // to assert on scorer impl
-            searcher.SetQueryCache(null);
-            BoostQuery csq1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("field", "term1"))), 2F);
-            BoostQuery csq2 = new BoostQuery(new ConstantScoreQuery(new ConstantScoreQuery(new TermQuery(new Term("field", "term2")))), 5F);
-            BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(csq1, BooleanClause.Occur.SHOULD);
-            bq.Add(csq2, BooleanClause.Occur.SHOULD);
-            BoostQuery csqbq = new BoostQuery(new ConstantScoreQuery(bq.Build()), 17F);
-            CheckHits(searcher, csq1, csq1.GetBoost(), typeof(TermScorer));
-            CheckHits(searcher, csq2, csq2.GetBoost(), typeof(TermScorer));
-            // for the combined BQ, the scorer should always be BooleanScorer's BucketScorer, because our
-            // scorer supports out-of order collection!
-            Type bucketScorerClass = typeof(Score);
-            CheckHits(searcher, csqbq, csqbq.GetBoost(), bucketScorerClass);
-        }
-        finally
-        {
-            IOUtils.Dispose(reader, directory);
-        }
     }
 
     // a query for which other queries don't have special rewrite rules
@@ -244,7 +133,7 @@ public class TestConstantScoreQuery : LuceneTestCase
     public virtual void TestRewriteBubblesUpMatchNoDocsQuery()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        Query query = new ConstantScoreQuery(new MatchNoDocsQuery());
-        AssertEquals(new MatchNoDocsQuery(), searcher.Rewrite(query));
+        Query query = new ConstantScoreQuery(MatchNoDocsQuery.INSTANCE);
+        AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(query));
     }
 }

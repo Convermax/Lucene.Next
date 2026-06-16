@@ -39,7 +39,7 @@ internal abstract class ConjunctionSpans : Spans
             throw new ArgumentException("Less than 2 subSpans.size():" + subSpans.Count);
         }
 
-        this.subSpans = subSpans.ToArray(new Spans[subSpans.Count]);
+        this.subSpans = subSpans.ToArray<Spans[]>();
         this.conjunction = IntersectSpans(subSpans);
         // ensure for doc -1 that start/end positions are -1
         this.atFirstInCurrentDoc = true;

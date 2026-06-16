@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public sealed class DocsWithFieldSet : DocIdSet
 {
-    private static long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocsWithFieldSet));
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocsWithFieldSet));
     private FixedBitSet set;
     private int cardinality = 0;
     private int lastDocId = -1;
@@ -61,6 +61,46 @@ public sealed class DocsWithFieldSet : DocIdSet
 
         lastDocId = docID;
         cardinality++;
+    }
+
+    /// <summary>
+    /// Add a contiguous range of document IDs to the set.
+    /// </summary>
+    /// <param name = "from">first document ID (inclusive)</param>
+    /// <param name = "toExclusive">one past the last document ID (exclusive)</param>
+    public void AddRange(int from, int toExclusive)
+    {
+        if (from >= toExclusive)
+        {
+            if (from > toExclusive)
+            {
+                throw new ArgumentException("from=" + from + " must be <= toExclusive=" + toExclusive);
+            }
+
+            return;
+        }
+
+        if (from <= lastDocId)
+        {
+            throw new ArgumentException("Out of order doc ids: last=" + lastDocId + ", next=" + from);
+        }
+
+        int count = toExclusive - from;
+        if (set != null)
+        {
+            set = FixedBitSet.EnsureCapacity(set, toExclusive - 1);
+            set[from] = toExclusive;
+        }
+        else if (from != cardinality)
+        {
+            // migrate to a sparse encoding using a bit set
+            set = new FixedBitSet(toExclusive);
+            set[0] = cardinality;
+            set[from] = toExclusive;
+        }
+
+        lastDocId = toExclusive - 1;
+        cardinality += count;
     }
 
     public override long RamBytesUsed()

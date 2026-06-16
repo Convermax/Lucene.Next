@@ -42,8 +42,7 @@ public class RegexpQueryNodeBuilder : StandardQueryBuilder
             method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
         }
 
-        // TODO: make the maxStates configurable w/ a reasonable default (QueryParserBase uses 10000)
-        return new RegexpQuery(new Term(regexpNode.GetFieldAsString(), regexpNode.TextToBytesRef()), RegExp.ALL, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, method);
+        return new RegexpQuery(new Term(regexpNode.GetFieldAsString(), regexpNode.TextToBytesRef()), RegExp.ALL, 0, ((_) => null), method);
     }
 
     Lucene.Search.Query Lucene.Queryparser.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.Queryparser.Flexible.Core.Nodes.QueryNode queryNode)

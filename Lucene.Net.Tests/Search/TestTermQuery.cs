@@ -40,7 +40,7 @@ public class TestTermQuery : LuceneTestCase
         {
             context = multiReader.GetContext();
             IndexSearcher searcher = new IndexSearcher(context);
-            QueryUtils.CheckEqual(new TermQuery(new Term("foo", "bar")), new TermQuery(new Term("foo", "bar"), TermStates.Build(searcher, new Term("foo", "bar"), true)));
+            QueryUtils.CheckUnequal(new TermQuery(new Term("foo", "bar")), new TermQuery(new Term("foo", "bar"), TermStates.Build(searcher, new Term("foo", "bar"), true)));
         }
     }
 
@@ -146,7 +146,7 @@ public class TestTermQuery : LuceneTestCase
         Similarity existingSimilarity = searcher.GetSimilarity();
         foreach (ScoreMode scoreMode in ScoreMode.Values())
         {
-            AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference<ScoreMode>();
+            AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference();
             AtomicBoolean scorerCalled = new AtomicBoolean();
             searcher.SetSimilarity(new AnonymousSimilarity());
             TermQuery termQuery = new AnonymousTermQuery(new Term("foo", "bar"), scoreModeInWeight);
@@ -165,10 +165,10 @@ public class TestTermQuery : LuceneTestCase
             return existingSimilarity.ComputeNorm(state);
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             scorerCalled.Set(true);
-            return existingSimilarity.Scorer(boost, collectionStats, termStats);
+            return existingSimilarity.Scorer(boost, fieldStats, termStats);
         }
     }
 

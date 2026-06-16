@@ -61,7 +61,7 @@ public abstract class RateLimiter
         public SimpleRateLimiter(double mbPerSec)
         {
             SetMBPerSec(mbPerSec);
-            lastNS = System.NanoTime();
+            lastNS = DummySystem.NanoTime();
         }
 
         /// <summary>
@@ -95,7 +95,7 @@ public abstract class RateLimiter
         [SuppressForbidden(reason: "Thread sleep")]
         public override long Pause(long bytes)
         {
-            long startNS = System.NanoTime();
+            long startNS = DummySystem.NanoTime();
             double secondsToPause = (bytes / 1024. / 1024.) / mbPerSec;
             long targetNS;
             // Sync'd to read + write lastNS:
@@ -152,7 +152,7 @@ public abstract class RateLimiter
                         throw new ThreadInterruptedException(ie);
                     }
 
-                    curNS = System.NanoTime();
+                    curNS = DummySystem.NanoTime();
                     continue;
                 }
 

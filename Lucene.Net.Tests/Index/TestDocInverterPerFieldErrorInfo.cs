@@ -61,7 +61,6 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestInfoStreamGetsFieldName()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -82,7 +81,6 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestNoExtraNoise()
     {
         Lucene.Store.Directory dir = NewDirectory();

@@ -24,18 +24,6 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class OrdinalMap : Accountable
 {
-    private class TermsEnumPriorityQueue : PriorityQueue<TermsEnumIndex>
-    {
-        internal TermsEnumPriorityQueue(int size) : base(size)
-        {
-        }
-
-        protected override bool LessThan(TermsEnumIndex a, TermsEnumIndex b)
-        {
-            return a.CompareTermTo(b) < 0;
-        }
-    }
-
     private class SegmentMap : Accountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SegmentMap));
@@ -97,8 +85,8 @@ public class OrdinalMap : Accountable
         {
             newToOld = Map(weights);
             oldToNew = Inverse(newToOld);
-            if (!(Arrays.Equals(newToOld, Inverse(oldToNew))))
-                Debug.Fail("Arrays.Equals(newToOld,Inverse(oldToNew))");
+            if (!(DummyArrays.Equals(newToOld, Inverse(oldToNew))))
+                Debug.Fail("DummyArrays.Equals(newToOld,Inverse(oldToNew))");
         }
 
         internal virtual int NewToOld(int segment)
@@ -256,7 +244,7 @@ public class OrdinalMap : Accountable
         long[] ordDeltaBits = new long[subs.Length];
         long[] segmentOrds = new long[subs.Length];
         // Just merge-sorts by term:
-        TermsEnumPriorityQueue queue = new TermsEnumPriorityQueue(subs.Length);
+        PriorityQueue<TermsEnumIndex> queue = PriorityQueue.UsingComparator(subs.Length, TermsEnumIndex.CompareTermTo());
         for (int i = 0; i < subs.Length; i++)
         {
             TermsEnumIndex sub = new TermsEnumIndex(subs[segmentMap.NewToOld(i)], i);

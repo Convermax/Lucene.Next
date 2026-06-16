@@ -290,7 +290,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         TokenStream stream = WhitespaceMockTokenizer("Alice Bob Clara David");
         TokenStream t = new SkipMatchingFilter(stream, ((@in) =>
         {
-            TruncateTokenFilter truncateFilter = new TruncateTokenFilter(@in, 2);
+            TruncateTokenFilter truncateFilter = TruncateTokenFilter.TruncateAfterCodePoints(@in, 2);
             return new AssertingLowerCaseFilter(truncateFilter);
         }), ".*o.*");
         AssertTokenStreamContents(t, new string[] { "al", "Bob", "cl", "da" });

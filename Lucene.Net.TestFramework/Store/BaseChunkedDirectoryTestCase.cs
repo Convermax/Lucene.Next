@@ -51,7 +51,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
     {
         Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testCloneClose"));
         Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
-        long[] values = new long[]
+        int[] values = new int[]
         {
             0,
             7,
@@ -85,7 +85,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
     {
         Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testCloneSliceClose"));
         Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
-        long[] values = new long[]
+        int[] values = new int[]
         {
             0,
             7,

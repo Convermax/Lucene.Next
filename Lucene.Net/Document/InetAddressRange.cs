@@ -78,7 +78,7 @@ public class InetAddressRange : Lucene.Document.Field
         byte[] minEncoded = InetAddressPoint.Encode(min);
         byte[] maxEncoded = InetAddressPoint.Encode(max);
         // ensure min is lt max
-        if (Arrays.CompareUnsigned(minEncoded, 0, BYTES, maxEncoded, 0, BYTES) > 0)
+        if (DummyArrays.CompareUnsigned(minEncoded, 0, BYTES, maxEncoded, 0, BYTES) > 0)
         {
             throw new ArgumentException("min value cannot be greater than max value for InetAddressRange field");
         }
@@ -177,10 +177,8 @@ public class InetAddressRange : Lucene.Document.Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        byte[] min = new byte[BYTES];
-        Array.Copy(ranges, 0, min, 0, BYTES);
-        byte[] max = new byte[BYTES];
-        Array.Copy(ranges, BYTES, max, 0, BYTES);
+        byte[] min = ArrayUtil.CopyOfSubArray(ranges, 0, BYTES);
+        byte[] max = ArrayUtil.CopyOfSubArray(ranges, BYTES, BYTES + BYTES);
         return "[" + InetAddressPoint.Decode(min) + " : " + InetAddressPoint.Decode(max) + "]";
     }
 }

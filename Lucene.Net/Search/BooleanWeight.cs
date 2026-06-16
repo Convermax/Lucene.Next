@@ -60,6 +60,7 @@ internal sealed class BooleanWeight : Weight
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
         IList<Explanation> subs = new List();
+        IList<Explanation> failingOptionals = new List();
         bool fail = false;
         int matchCount = 0;
         int shouldMatchCount = 0;
@@ -99,6 +100,10 @@ internal sealed class BooleanWeight : Weight
                 subs.Add(Explanation.NoMatch("no match on required clause (" + c.Query().ToString() + ")", e));
                 fail = true;
             }
+            else if (c.Occur() == Occur.SHOULD)
+            {
+                failingOptionals.Add(Explanation.NoMatch("no match on optional clause (" + c.Query().ToString() + ")", e));
+            }
         }
 
         if (fail)
@@ -107,11 +112,13 @@ internal sealed class BooleanWeight : Weight
         }
         else if (matchCount == 0)
         {
+            subs.AddAll(failingOptionals);
             return Explanation.NoMatch("No matching clauses", subs);
         }
         else if (shouldMatchCount < minShouldMatch)
         {
-            return Explanation.NoMatch("Failure to match minimum number of optional clauses: " + minShouldMatch, subs);
+            subs.AddAll(failingOptionals);
+            return Explanation.NoMatch("Failure to match minimum number of optional clauses: " + minShouldMatch + ", matched: " + shouldMatchCount, subs);
         }
         else
         {
@@ -172,84 +179,6 @@ internal sealed class BooleanWeight : Weight
         }
 
         return MatchesUtils.FromSubMatches(matches);
-    }
-
-    // Return a BulkScorer for the optional clauses only,
-    // or null if it is not applicable
-    // pkg-private for forcing use of BooleanScorer in tests
-    internal BulkScorer OptionalBulkScorer(LeafReaderContext context)
-    {
-        if (scoreMode == ScoreMode.TOP_SCORES)
-        {
-            if (!query.IsPureDisjunction())
-            {
-                return null;
-            }
-
-            IList<ScorerSupplier> optional = new List();
-            foreach (WeightedBooleanClause wc in weightedClauses)
-            {
-                Weight w = wc.weight;
-                BooleanClause c = wc.clause;
-                if (c.Occur() != Occur.SHOULD)
-                {
-                    continue;
-                }
-
-                ScorerSupplier scorer = w.ScorerSupplier(context);
-                if (scorer != null)
-                {
-                    optional.Add(scorer);
-                }
-            }
-
-            if (optional.Count <= 1)
-            {
-                return null;
-            }
-
-            IList<Scorer> optionalScorers = new List();
-            foreach (ScorerSupplier ss in optional)
-            {
-                optionalScorers.Add(ss[long.MaxValue]);
-            }
-
-            return new MaxScoreBulkScorer(context.Reader().MaxDoc(), optionalScorers);
-        }
-
-        IList<BulkScorer> optional = new List<BulkScorer>();
-        foreach (WeightedBooleanClause wc in weightedClauses)
-        {
-            Weight w = wc.weight;
-            BooleanClause c = wc.clause;
-            if (c.Occur() != Occur.SHOULD)
-            {
-                continue;
-            }
-
-            BulkScorer subScorer = w.BulkScorer(context);
-            if (subScorer != null)
-            {
-                optional.Add(subScorer);
-            }
-        }
-
-        if (optional.Count == 0)
-        {
-            return null;
-        }
-
-        if (query.GetMinimumNumberShouldMatch() > optional.Count)
-        {
-            return null;
-        }
-
-        if (optional.Count == 1)
-        {
-            return optional[0];
-        }
-
-        return new BooleanScorer(optional, Math.Max(1, query.GetMinimumNumberShouldMatch()), scoreMode.NeedsScores());
     }
 
     public override int Count(LeafReaderContext context)

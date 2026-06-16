@@ -56,11 +56,6 @@ public class TestReadOnlyIndex : LuceneTestCase
 
     public virtual void TestReadOnlyIndex()
     {
-        RunWithRestrictedPermissions(this.DoTestReadOnlyIndex(), new RuntimePermission("*"), new PropertyPermission("*", "read"), new FilePermission(indexPath.ToString(), "read"), new FilePermission(indexPath.Resolve("-").ToString(), "read"));
-    }
-
-    private DummyVoid DoTestReadOnlyIndex()
-    {
         Lucene.Store.Directory dir = FSDirectory.Open(indexPath);
         IndexReader ireader = DirectoryReader.Open(dir);
         IndexSearcher isearcher = NewSearcher(ireader);
@@ -80,7 +75,5 @@ public class TestReadOnlyIndex : LuceneTestCase
         PhraseQuery phraseQuery = new PhraseQuery("fieldname", "to", "be");
         AssertEquals(1, isearcher.Count(phraseQuery));
         ireader.Dispose();
-        // void
-        return null;
     }
 }

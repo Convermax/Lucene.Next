@@ -63,7 +63,7 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
         int interval = INTERVAL;
         while (min < max)
         {
-            int newMax = (int)(Math.Min((long)(min) + interval, max));
+            int newMax = MathUtil.UnsignedMin(min + interval, max);
             int newInterval = interval + (interval >> 1); // increase the interval by 50% on each iteration
             // overflow check
             if (interval < newInterval)

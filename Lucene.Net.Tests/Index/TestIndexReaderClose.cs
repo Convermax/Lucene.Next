@@ -204,24 +204,24 @@ public class TestIndexReaderClose : LuceneTestCase
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         w.Dispose();
         // The reader is open, everything should work
-        r.GetReaderCacheHelper().AddClosedListener(((key) =>
+        r.GetReaderCacheHelper().AddClosedListener(((_) =>
         {
         }));
-        r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener(((key) =>
+        r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener(((_) =>
         {
         }));
-        r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener(((key) =>
+        r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener(((_) =>
         {
         }));
         // But now we close
         r.Dispose();
-        ExpectThrows(typeof(ObjectDisposedException), (() => r.GetReaderCacheHelper().AddClosedListener(((key) =>
+        ExpectThrows(typeof(ObjectDisposedException), (() => r.GetReaderCacheHelper().AddClosedListener(((_) =>
         {
         }))));
-        ExpectThrows(typeof(ObjectDisposedException), (() => r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener(((key) =>
+        ExpectThrows(typeof(ObjectDisposedException), (() => r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener(((_) =>
         {
         }))));
-        ExpectThrows(typeof(ObjectDisposedException), (() => r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener(((key) =>
+        ExpectThrows(typeof(ObjectDisposedException), (() => r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener(((_) =>
         {
         }))));
         dir.Dispose();

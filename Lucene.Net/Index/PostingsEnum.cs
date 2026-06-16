@@ -96,4 +96,50 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// anything (neither members of the returned BytesRef nor bytes in the byte[]).
     /// </summary>
     public abstract BytesRef GetPayload();
+    /// <summary>
+    /// Fill a buffer of doc IDs and frequencies with some number of doc IDs and their corresponding
+    /// frequencies, starting at the current doc ID, and ending before {@code upTo}. Because it starts
+    /// on the current doc ID, it is illegal to call this method if the {@link #docID() current doc ID}
+    /// is {@code -1}.
+    /// 
+    /// <p>An empty buffer after this method returns indicates that there are no postings left between
+    /// the current doc ID and {@code upTo}.
+    /// 
+    /// <p>Implementations should ideally fill the buffer with a number of entries comprised between 8
+    /// and a couple hundreds, to keep heap requirements contained, while still being large enough to
+    /// enable operations on the buffer to auto-vectorize efficiently.
+    /// 
+    /// <p>The default implementation is provided below:
+    /// 
+    /// <pre><code class="language-java">
+    /// int batchSize = 16; // arbitrary
+    /// buffer.growNoCopy(batchSize);
+    /// int size = 0;
+    /// for (int doc = docID(); doc &lt; upTo &amp; &amp; size &lt; batchSize; doc = nextDoc()) {
+    ///   buffer.docs[size] = doc;
+    ///   buffer.freqs[size] = freq();
+    ///   ++size;
+    /// }
+    /// buffer.size = size;
+    /// </code></pre>
+    /// 
+    /// <p><b>NOTE</b>: The provided {@link DocAndFloatFeatureBuffer} should not hold references to
+    /// internal data structures.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual void NextPostings(int upTo, DocAndFloatFeatureBuffer buffer)
+    {
+        // arbitrary
+        int batchSize = 16;
+        buffer.GrowNoCopy(batchSize);
+        int size = 0;
+        for (int doc = DocID(); doc < upTo && size < batchSize; doc = NextDoc())
+        {
+            buffer.docs[size] = doc;
+            buffer.features[size] = Freq();
+            ++size;
+        }
+
+        buffer.size = size;
+    }
 }

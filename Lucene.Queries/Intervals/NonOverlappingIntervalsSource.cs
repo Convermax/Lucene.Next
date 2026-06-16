@@ -43,10 +43,12 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is NonOverlappingIntervalsSource == false)
-            return false;
-        NonOverlappingIntervalsSource o = (NonOverlappingIntervalsSource)(other);
-        return Objects.Equals(this.minuend, o.minuend) && Objects.Equals(this.subtrahend, o.subtrahend);
+        if (other is NonOverlappingIntervalsSource o)
+        {
+            return Objects.Equals(this.minuend, o.minuend) && Objects.Equals(this.subtrahend, o.subtrahend);
+        }
+
+        return false;
     }
 
     public override string ToString()

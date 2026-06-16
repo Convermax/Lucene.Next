@@ -139,9 +139,8 @@ public class IfFunction : BoolFunction
 
     public override bool Equals(object o)
     {
-        if (!(o is IfFunction))
+        if (!(o is IfFunction other))
             return false;
-        IfFunction other = (IfFunction)(o);
         return ifSource.Equals(other.ifSource) && trueSource.Equals(other.trueSource) && falseSource.Equals(other.falseSource);
     }
 

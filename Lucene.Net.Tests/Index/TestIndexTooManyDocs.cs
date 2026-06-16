@@ -41,7 +41,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
         try
         {
             IndexWriter.SetMaxDocs(numMaxDoc);
-            int numThreads = 5 + Random().NextInt(5);
+            int numThreads = AtLeast(2);
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             CountDownLatch latch = new CountDownLatch(numThreads);
             CountDownLatch indexingDone = new CountDownLatch(numThreads - 2);

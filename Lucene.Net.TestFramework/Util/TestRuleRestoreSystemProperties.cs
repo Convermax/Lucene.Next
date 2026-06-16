@@ -23,7 +23,7 @@ namespace Lucene.Tests.Util;
 public class TestRuleRestoreSystemProperties : TestRuleAdapter
 {
     private readonly string[] propertyNames;
-    private readonly Dictionary<string, string> restore = new Dictionary<string, string>();
+    private readonly Dictionary<string, string> restore = new Dictionary();
     public TestRuleRestoreSystemProperties(params string[] propertyNames)
     {
         this.propertyNames = propertyNames;

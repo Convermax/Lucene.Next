@@ -47,7 +47,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MAX));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'baz' comes before 'foo'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -74,7 +74,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MAX));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'baz' comes before 'foo'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -103,10 +103,9 @@ public class TestSortedSetSelector : LuceneTestCase
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MAX);
-        sortField.SetMissingValue(SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MAX, SortField.STRING_FIRST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // null comes first
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -137,10 +136,9 @@ public class TestSortedSetSelector : LuceneTestCase
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MAX);
-        sortField.SetMissingValue(SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MAX, SortField.STRING_LAST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // 'baz' comes before 'foo'
         AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -168,7 +166,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MAX));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -197,7 +195,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'b' comes before 'c'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -226,7 +224,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MIDDLE_MIN));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'b' comes before 'c'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -257,10 +255,9 @@ public class TestSortedSetSelector : LuceneTestCase
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN);
-        sortField.SetMissingValue(SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN, SortField.STRING_FIRST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // null comes first
         AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -293,10 +290,9 @@ public class TestSortedSetSelector : LuceneTestCase
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN);
-        sortField.SetMissingValue(SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN, SortField.STRING_LAST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // 'b' comes before 'c'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -324,7 +320,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MIN));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -353,7 +349,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'b' comes before 'c'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -382,7 +378,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", true, SortedSetSelector.Type.MIDDLE_MAX));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'b' comes before 'c'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -413,10 +409,9 @@ public class TestSortedSetSelector : LuceneTestCase
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX);
-        sortField.SetMissingValue(SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX, SortField.STRING_FIRST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // null comes first
         AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -449,10 +444,9 @@ public class TestSortedSetSelector : LuceneTestCase
         writer.Dispose();
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
-        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX);
-        sortField.SetMissingValue(SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX, SortField.STRING_LAST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // 'b' comes before 'c'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -480,7 +474,7 @@ public class TestSortedSetSelector : LuceneTestCase
         // slow wrapper does not support random access ordinals (there is no need for that!)
         IndexSearcher searcher = NewSearcher(ir, false);
         Sort sort = new Sort(new SortedSetSortField("value", false, SortedSetSelector.Type.MIDDLE_MAX));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);

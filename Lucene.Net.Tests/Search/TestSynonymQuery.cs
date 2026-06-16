@@ -1,3 +1,4 @@
+using Lucene.Codecs;
 using Lucene.Document;
 using static Lucene.Document.Field;
 using Lucene.Index;
@@ -40,6 +41,15 @@ public class TestSynonymQuery : LuceneTestCase
         QueryUtils.CheckUnequal(new SynonymQuery.Builder("field").AddTerm(new Term("field", "a"), 0.4F).Build(), new SynonymQuery.Builder("field").AddTerm(new Term("field", "b"), 0.4F).Build());
         QueryUtils.CheckUnequal(new SynonymQuery.Builder("field").AddTerm(new Term("field", "a"), 0.2F).Build(), new SynonymQuery.Builder("field").AddTerm(new Term("field", "a"), 0.4F).Build());
         QueryUtils.CheckUnequal(new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "b"), 0.4F).Build(), new SynonymQuery.Builder("field2").AddTerm(new Term("field2", "b"), 0.4F).Build());
+    }
+
+    public virtual void TestHashCode()
+    {
+        Query q0 = new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), 0.4F).Build();
+        Query q1 = new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), 0.4F).Build();
+        Query q2 = new SynonymQuery.Builder("field2").AddTerm(new Term("field2", "a"), 0.4F).Build();
+        AssertEquals(q0.GetHashCode(), q1.GetHashCode());
+        AssertNotEquals(q0.GetHashCode(), q2.GetHashCode());
     }
 
     public virtual void TestGetField()
@@ -124,10 +134,6 @@ public class TestSynonymQuery : LuceneTestCase
         if (topDocs.totalHits.Value() < totalHitsThreshold)
         {
             AssertEquals(new TotalHits(11, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
-        }
-        else
-        {
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
         }
 
         // All docs must have the same score
@@ -226,8 +232,19 @@ public class TestSynonymQuery : LuceneTestCase
         for (int i = 0; i < impacts.Length; ++i)
         {
             AssertEquals(docIdUpTo[i], actual.GetDocIdUpTo(i));
-            AssertEquals(Arrays.AsList(impacts[i]), actual.GetImpacts(i));
+            AssertEquals(DummyArrays.AsList(impacts[i]), CopyOf(actual.GetImpacts(i)));
         }
+    }
+
+    private static IList<Lucene.Index.Impact> CopyOf(FreqAndNormBuffer buffer)
+    {
+        IList<Lucene.Index.Impact> copy = new List();
+        for (int i = 0; i < buffer.size; ++i)
+        {
+            copy.Add(new Lucene.Index.Impact(buffer.freqs[i], buffer.norms[i]));
+        }
+
+        return copy;
     }
 
     private class DummyImpactsEnum : ImpactsEnum
@@ -264,9 +281,11 @@ public class TestSynonymQuery : LuceneTestCase
                 return this.pclass.docIdUpTo[level];
             }
 
-            public override IList<Lucene.Index.Impact> GetImpacts(int level)
+            public override FreqAndNormBuffer GetImpacts(int level)
             {
-                return DummyArrays.AsList(this.pclass.impacts[level]);
+                FreqAndNormBuffer buffer = new FreqAndNormBuffer();
+                DummyArrays.Stream(this.pclass.impacts[level]).ForEach(((impact) => buffer.Add(impact.freq, impact.norm)));
+                return buffer;
             }
 
             private readonly DummyImpactsEnum pclass;
@@ -384,7 +403,7 @@ public class TestSynonymQuery : LuceneTestCase
         // zero length SynonymQuery is rewritten
         SynonymQuery q = new SynonymQuery.Builder("f").Build();
         AssertTrue(q.GetTerms().IsEmpty());
-        AssertEquals(searcher.Rewrite(q), new MatchNoDocsQuery());
+        AssertEquals(searcher.Rewrite(q), MatchNoDocsQuery.INSTANCE);
         // non-boosted single term SynonymQuery is rewritten
         q = new SynonymQuery.Builder("f").AddTerm(new Term("f"), 1F).Build();
         AssertEquals(q.GetTerms().Count, 1);

@@ -1,4 +1,5 @@
 using Lucene.Index;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,198 +22,456 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public sealed class DocValuesRangeIterator : TwoPhaseIterator
+public abstract class DocValuesRangeIterator : TwoPhaseIterator
 {
-    internal enum Match
+    /// <summary>
+    /// Creates a DocValuesRangeIterator over a NumericDocValues instance
+    /// </summary>
+    /// <param name = "values">the doc values</param>
+    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name = "min">skip documents with values lower than this</param>
+    /// <param name = "max">skip documents with values higher than this</param>
+    public static DocValuesRangeIterator ForRange(NumericDocValues values, DocValuesSkipper skipper, long min, long max)
     {
-        /// <summary>
-        /// None of the documents in the range match
-        /// </summary>
-        NO,
-        /// <summary>
-        /// Document values need to be checked to verify matches
-        /// </summary>
-        MAYBE,
-        /// <summary>
-        /// All documents in the range that have a value match
-        /// </summary>
-        IF_DOC_HAS_VALUE,
-        /// <summary>
-        /// All docs in the range match
-        /// </summary>
-        YES
+        IOBooleanSupplier check = (() =>
+        {
+            long v = values.LongValue();
+            return v >= min && v <= max;
+        });
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkNumericRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2, min, max);
     }
 
-    private readonly Approximation approximation;
-    private readonly TwoPhaseIterator innerTwoPhase;
-    public DocValuesRangeIterator(TwoPhaseIterator twoPhase, DocValuesSkipper skipper, long lowerValue, long upperValue, bool queryRangeHasGaps) : base(queryRangeHasGaps ? new RangeWithGapsApproximation(twoPhase.Approximation(), skipper, lowerValue, upperValue) : new RangeNoGapsApproximation(twoPhase.Approximation(), skipper, lowerValue, upperValue))
+    /// <summary>
+    /// Creates a DocValuesRangeIterator over a SortedNumericDocValues instance
+    /// </summary>
+    /// <param name = "values">the doc values</param>
+    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name = "min">skip documents with all values lower than this</param>
+    /// <param name = "max">skip documents with all values higher than this</param>
+    public static DocValuesRangeIterator ForRange(SortedNumericDocValues values, DocValuesSkipper skipper, long min, long max)
     {
-        this.approximation = (Approximation)(Approximation());
-        this.innerTwoPhase = twoPhase;
-    }
-
-    internal abstract class Approximation : DocIdSetIterator
-    {
-        private readonly DocIdSetIterator innerApproximation;
-        protected readonly DocValuesSkipper skipper;
-        protected readonly long lowerValue;
-        protected readonly long upperValue;
-        private int doc = -1;
-        // Track a decision for all doc IDs between the current doc ID and upTo inclusive.
-        internal Match match = Match.MAYBE;
-        internal int upTo = -1;
-        internal Approximation(DocIdSetIterator innerApproximation, DocValuesSkipper skipper, long lowerValue, long upperValue)
+        IOBooleanSupplier check = (() =>
         {
-            this.innerApproximation = innerApproximation;
-            this.skipper = skipper;
-            this.lowerValue = lowerValue;
-            this.upperValue = upperValue;
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(DocID() + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            while (true)
+            for (int i = 0; i < values.DocValueCount(); i++)
             {
-                if (target > upTo)
+                long v = values.NextValue();
+                if (v >= min)
                 {
-                    skipper.Advance(target);
-                    // If target doesn't have a value and is between two blocks, it is possible that advance()
-                    // moved to a block that doesn't contain `target`.
-                    target = Math.Max(target, skipper.MinDocID(0));
-                    if (target == NO_MORE_DOCS)
-                    {
-                        return doc = NO_MORE_DOCS;
-                    }
+                    return v <= max;
+                }
+            }
 
-                    upTo = skipper.MaxDocID(0);
-                    match = Match(0);
-                    // If we have a YES or NO decision, see if we still have the same decision on a higher
-                    // level (= on a wider range of doc IDs)
-                    int nextLevel = 1;
-                    while (match != Match.MAYBE && nextLevel < skipper.NumLevels() && match == Match(nextLevel))
-                    {
-                        upTo = skipper.MaxDocID(nextLevel);
-                        nextLevel++;
-                    }
+            return false;
+        });
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 5) : new BulkSortedNumericRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2, min, max);
+    }
+
+    /// <summary>
+    /// Creates a DocValuesRangeIterator over a SortedDocValues instance
+    /// </summary>
+    /// <param name = "values">the doc values</param>
+    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name = "min">skip documents with ordinal values lower than this</param>
+    /// <param name = "max">skip documents with ordinal values higher than this</param>
+    public static DocValuesRangeIterator ForOrdinalRange(SortedDocValues values, DocValuesSkipper skipper, long min, long max)
+    {
+        IOBooleanSupplier check = (() =>
+        {
+            long ord = values.OrdValue();
+            return ord >= min && ord <= max;
+        });
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkOrdinalRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2);
+    }
+
+    /// <summary>
+    /// Creates a DocValuesRangeIterator over a SortedSetDocValues instance
+    /// </summary>
+    /// <param name = "values">the doc values</param>
+    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name = "min">skip documents with all ordinal values lower than this</param>
+    /// <param name = "max">skip documents with all ordinal values higher than this</param>
+    public static DocValuesRangeIterator ForOrdinalRange(SortedSetDocValues values, DocValuesSkipper skipper, long min, long max)
+    {
+        IOBooleanSupplier check = (() =>
+        {
+            for (int i = 0; i < values.DocValueCount(); i++)
+            {
+                long v = values.NextOrd();
+                if (v >= min)
+                {
+                    return v <= max;
+                }
+            }
+
+            return false;
+        });
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 5) : new BulkOrdinalRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 5);
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <param name = "contiguous">true iff every ordinal in [min, max] is set, in which case the set is
+    ///     equivalent to the contiguous range [min, max] and a cheaper range check can be used in
+    ///     place of the per-doc bit lookup. Computed at construction time so callers don't have to
+    ///     trust an undocumented invariant about the bounds of set bits in {@code ords}.</param>
+    private record OrdinalSet(long min, long max, LongBitSet ords, bool contiguous)
+    {
+        internal virtual bool Disjoint(DocValuesSkipper skipper)
+        {
+            if (skipper == null)
+            {
+                return false;
+            }
+
+            return min > skipper.MaxValue() || max < skipper.MinValue();
+        }
+    }
+
+    private static OrdinalSet BuildOrdinalSet(Lucene.Index.TermsEnum termsEnum, long ordCount)
+    {
+        if (termsEnum.Next() == null)
+        {
+            return null;
+        }
+
+        // TODO can we be more memory efficient here? eg LongHashSet
+        LongBitSet ords = new LongBitSet(ordCount);
+        long min = termsEnum.Ord();
+        ords.Set(min);
+        long max = min;
+        // Count distinct ords via getAndSet so a TermsEnum that yields a duplicate ord doesn't fool
+        // the contiguity check below. The first set bit (min) is always new on a fresh bitset.
+        long distinctCount = 1;
+        while (termsEnum.Next() != null)
+        {
+            max = termsEnum.Ord();
+            if (ords.GetAndSet(max) == false)
+            {
+                distinctCount++;
+            }
+        }
+
+        // If every ord in [min, max] is set, the set is equivalent to forOrdinalRange and can use the
+        // cheaper range check + block-level YES short-circuit.
+        return new OrdinalSet(min, max, ords, distinctCount == max - min + 1);
+    }
+
+    /// <summary>
+    /// Creates a DocValuesRangeIterator over a SortedDocValues instance
+    /// </summary>
+    /// <param name = "values">the doc values</param>
+    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
+    public static DocValuesRangeIterator ForOrdinalSet(SortedDocValues values, DocValuesSkipper skipper, Lucene.Index.TermsEnum terms)
+    {
+        OrdinalSet ordinalSet = BuildOrdinalSet(terms, values.GetValueCount());
+        if (ordinalSet == null || ordinalSet.Disjoint(skipper))
+        {
+            return new EmptyRangeIterator();
+        }
+
+        if (ordinalSet.contiguous)
+        {
+            return ForOrdinalRange(values, skipper, ordinalSet.min, ordinalSet.max);
+        }
+
+        IOBooleanSupplier check = (() => ordinalSet.ords[values.OrdValue()]);
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.min, ordinalSet.max), check, 2);
+    }
+
+    /// <summary>
+    /// Creates a DocValuesRangeIterator over a SortedSetDocValues instance
+    /// </summary>
+    /// <param name = "values">the doc values</param>
+    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
+    public static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, Lucene.Index.TermsEnum terms)
+    {
+        OrdinalSet ordinalSet = BuildOrdinalSet(terms, values.GetValueCount());
+        return ForOrdinalSet(values, skipper, ordinalSet);
+    }
+
+    /// <summary>
+    /// Creates a DocValuesRangeIterator over a SortedSetDocValues instance
+    /// </summary>
+    /// <param name = "values">the doc values</param>
+    /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
+    /// <param name = "minOrd">skip documents with all ordinal values lower than this</param>
+    /// <param name = "maxOrd">skip documents with all ordinal values higher than this</param>
+    /// <param name = "ords">skip documents with all values not in this set</param>
+    public static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, long minOrd, long maxOrd, LongBitSet ords)
+    {
+        // Pass contiguous=false: callers of this overload aren't required by the javadoc to keep all
+        // set bits within [minOrd, maxOrd], so we can't infer contiguity from cardinality alone.
+        return ForOrdinalSet(values, skipper, new OrdinalSet(minOrd, maxOrd, ords, false));
+    }
+
+    private static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, OrdinalSet ordinalSet)
+    {
+        if (ordinalSet == null || ordinalSet.Disjoint(skipper))
+        {
+            return new EmptyRangeIterator();
+        }
+
+        if (ordinalSet.contiguous)
+        {
+            return ForOrdinalRange(values, skipper, ordinalSet.min, ordinalSet.max);
+        }
+
+        IOBooleanSupplier check = (() =>
+        {
+            for (int i = 0; i < values.DocValueCount(); i++)
+            {
+                long v = values.NextOrd();
+                if (v > ordinalSet.max)
+                {
+                    return false;
                 }
 
+                if (v >= ordinalSet.min && ordinalSet.ords[v])
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        });
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 5) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.min, ordinalSet.max), check, 5);
+    }
+
+    /// <summary>
+    /// Skip-indexed range iterator that confirms every candidate one doc at a time. Used for arbitrary
+    /// ordinal sets, where even a YES block (all docs have a value within the [min, max] ord bounds)
+    /// may contain docs whose ordinals fall in the gaps of the set, so there is no block-level
+    /// shortcut and {@code intoBitSet} falls back to the per-doc {@link TwoPhaseIterator} default.
+    /// 
+    /// <p>The block-aware bulk variants extend this class and override {@link #matches()}, {@link
+    /// #docIDRunEnd()} and {@link #intoBitSet} to exploit the block classification.
+    /// </summary>
+    private class DocValuesBlockRangeIterator : DocValuesRangeIterator
+    {
+        internal readonly SkipBlockRangeIterator blockIterator;
+        internal readonly DocIdSetIterator disi;
+        internal readonly IOBooleanSupplier predicate;
+        private readonly float matchCost;
+        private DocValuesBlockRangeIterator(DocIdSetIterator disi, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(blockIterator)
+        {
+            this.disi = disi;
+            this.blockIterator = blockIterator;
+            this.predicate = predicate;
+            this.matchCost = matchCost;
+        }
+
+        internal bool AdvanceDisi(int target)
+        {
+            if (disi.DocID() >= target)
+            {
+                return disi.DocID() == target;
+            }
+
+            return disi.Advance(target) == target;
+        }
+
+        public override bool Matches()
+        {
+            return AdvanceDisi(blockIterator.DocID()) && predicate.Get();
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return blockIterator.DocID() + 1;
+        }
+
+        public override float MatchCost()
+        {
+            return matchCost;
+        }
+    }
+
+    /// <summary>
+    /// Base class for the block-aware variants: a whole YES run is set in one shot, a YES_IF_PRESENT
+    /// run's present docs are marked via {@link DocIdSetIterator#intoBitSet}, and only MAYBE runs need
+    /// per-block confirmation. Subclasses supply the MAYBE handling in {@link #intoMaybeBlock}, which
+    /// is the only piece that depends on the underlying doc-values type.
+    /// </summary>
+    private abstract class BulkBlockRangeIterator : DocValuesBlockRangeIterator
+    {
+        private BulkBlockRangeIterator(DocIdSetIterator disi, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(disi, blockIterator, predicate, matchCost)
+        {
+        }
+
+        public override bool Matches()
+        {
+            return blockIterator.GetMatch() switch
+            {
+                YES => true,
+                YES_IF_PRESENT => AdvanceDisi(blockIterator.DocID()),
+                MAYBE => AdvanceDisi(blockIterator.DocID()) && predicate.Get()};
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return blockIterator.DocIDRunEnd();
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            while (blockIterator.DocID() < upTo)
+            {
+                int blockStart = blockIterator.DocID();
+                SkipBlockRangeIterator.Match match = blockIterator.GetMatch();
+                // For MAYBE blocks docIDRunEnd() is conservative (doc+1), so use the full block boundary to
+                // evaluate the whole block at once.
+                int blockEnd = match == SkipBlockRangeIterator.Match.MAYBE ? Math.Min(upTo, blockIterator.BlockEnd()) : Math.Min(upTo, blockIterator.DocIDRunEnd());
                 switch (match)
                 {
                     case YES:
-                        return doc = target;
+                        bitSet[blockStart - offset] = blockEnd - offset;
+                    case YES_IF_PRESENT:
+                    {
+                        // All present values are in range, so mark every doc that has a value. Delegate to
+                        // intoBitSet so dense codecs can bulk-set the run rather than probing one doc at a
+                        // time. Only advance forward; a preceding YES block leaves disi behind blockStart,
+                        // while MAYBE/YES_IF_PRESENT blocks leave it at or past it.
+                        if (disi.DocID() < blockStart)
+                        {
+                            disi.Advance(blockStart);
+                        }
+
+                        disi.IntoBitSet(blockEnd, bitSet, offset);
+                    }
+
                     case MAYBE:
-                    case IF_DOC_HAS_VALUE:
-                        if (target > innerApproximation.DocID())
-                        {
-                            target = innerApproximation.Advance(target);
-                        }
-
-                        if (target <= upTo)
-                        {
-                            return doc = target;
-                        }
-
-                        // Otherwise we are breaking the invariant that `doc` must always be <= upTo, so let
-                        // the loop run one more iteration to advance the skipper.
-                        break;
-                    case NO:
-                        if (upTo == DocIdSetIterator.NO_MORE_DOCS)
-                        {
-                            return doc = NO_MORE_DOCS;
-                        }
-
-                        target = upTo + 1;
-                        break;
-                    default:
-                        throw new InvalidOperationException("Unknown enum constant: " + match);
-                        break;
+                        IntoMaybeBlock(blockStart, blockEnd, bitSet, offset);
                 }
+
+                blockIterator.Advance(blockEnd);
             }
         }
 
-        public override long Cost()
-        {
-            return innerApproximation.Cost();
-        }
-
-        protected abstract Match Match(int level);
+        /// <summary>
+        /// Confirms the docs of a single MAYBE block in {@code [blockStart, blockEnd)}.
+        /// </summary>
+        internal abstract void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset);
     }
 
-    private sealed class RangeNoGapsApproximation : Approximation
+    /// <summary>
+    /// Bulk range iterator over single-valued numeric doc values.
+    /// </summary>
+    private sealed class BulkNumericRangeIterator : BulkBlockRangeIterator
     {
-        internal RangeNoGapsApproximation(DocIdSetIterator innerApproximation, DocValuesSkipper skipper, long lowerValue, long upperValue) : base(innerApproximation, skipper, lowerValue, upperValue)
+        private readonly NumericDocValues numericValues;
+        private readonly long minValue;
+        private readonly long maxValue;
+        private BulkNumericRangeIterator(NumericDocValues values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost, long minValue, long maxValue) : base(values, blockIterator, predicate, matchCost)
+        {
+            this.numericValues = values;
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+        }
+
+        internal override void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset)
+        {
+            // numericValues is the same instance as disi, so a preceding matches() call may have
+            // moved it beyond blockStart. Adjust the starting point to keep rangeIntoBitSet's
+            // advanceExact calls forward-only.
+            int from = Math.Max(blockStart, numericValues.DocID());
+            numericValues.RangeIntoBitSet(from, blockEnd, minValue, maxValue, bitSet, offset);
+        }
+    }
+
+    /// <summary>
+    /// Bulk range iterator over multi-valued sorted-numeric doc values.
+    /// </summary>
+    private sealed class BulkSortedNumericRangeIterator : BulkBlockRangeIterator
+    {
+        private readonly SortedNumericDocValues sortedNumericValues;
+        private readonly long minValue;
+        private readonly long maxValue;
+        private BulkSortedNumericRangeIterator(SortedNumericDocValues values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost, long minValue, long maxValue) : base(values, blockIterator, predicate, matchCost)
+        {
+            this.sortedNumericValues = values;
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+        }
+
+        internal override void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset)
+        {
+            // sortedNumericValues is the same instance as disi, so a preceding matches() call may have
+            // moved it beyond blockStart. Adjust the starting point to keep rangeIntoBitSet's
+            // advanceExact calls forward-only.
+            int from = Math.Max(blockStart, sortedNumericValues.DocID());
+            sortedNumericValues.RangeIntoBitSet(from, blockEnd, minValue, maxValue, bitSet, offset);
+        }
+    }
+
+    /// <summary>
+    /// Bulk range iterator over ordinal (sorted / sorted-set) doc values. There is no columnar
+    /// range-decode like the numeric path, so MAYBE blocks confirm the ordinal predicate one doc at a
+    /// time, visiting only docs that have a value.
+    /// </summary>
+    private sealed class BulkOrdinalRangeIterator : BulkBlockRangeIterator
+    {
+        private BulkOrdinalRangeIterator(DocIdSetIterator values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(values, blockIterator, predicate, matchCost)
         {
         }
 
-        protected override Match Match(int level)
+        internal override void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset)
         {
-            long minValue = skipper.MinValue(level);
-            long maxValue = skipper.MaxValue(level);
-            if (minValue > upperValue || maxValue < lowerValue)
+            if (disi.DocID() < blockStart)
             {
-                return Match.NO;
+                disi.Advance(blockStart);
             }
-            else if (minValue >= lowerValue && maxValue <= upperValue)
+
+            for (int doc = disi.DocID(); doc < blockEnd; doc = disi.NextDoc())
             {
-                if (skipper.DocCount(level) == skipper.MaxDocID(level) - skipper.MinDocID(level) + 1)
+                if (predicate.Get())
                 {
-                    return Match.YES;
-                }
-                else
-                {
-                    return Match.IF_DOC_HAS_VALUE;
+                    bitSet.Set(doc - offset);
                 }
             }
-            else
-            {
-                return Match.MAYBE;
-            }
         }
     }
 
-    private sealed class RangeWithGapsApproximation : Approximation
+    private sealed class DocValuesValueRangeIterator : DocValuesRangeIterator
     {
-        internal RangeWithGapsApproximation(DocIdSetIterator innerApproximation, DocValuesSkipper skipper, long lowerValue, long upperValue) : base(innerApproximation, skipper, lowerValue, upperValue)
+        private readonly IOBooleanSupplier predicate;
+        private readonly float matchCost;
+        private DocValuesValueRangeIterator(DocIdSetIterator disi, IOBooleanSupplier predicate, float matchCost) : base(disi)
         {
+            this.predicate = predicate;
+            this.matchCost = matchCost;
         }
 
-        protected override Match Match(int level)
+        public override bool Matches()
         {
-            long minValue = skipper.MinValue(level);
-            long maxValue = skipper.MaxValue(level);
-            if (minValue > upperValue || maxValue < lowerValue)
-            {
-                return Match.NO;
-            }
-            else
-            {
-                return Match.MAYBE;
-            }
+            return predicate.Get();
+        }
+
+        public override float MatchCost()
+        {
+            return matchCost;
         }
     }
 
-    public override bool Matches()
+    private sealed class EmptyRangeIterator : DocValuesRangeIterator
     {
-        return approximation.match switch
+        private EmptyRangeIterator() : base(DocIdSetIterator.Empty())
         {
-            YES => true,
-            IF_DOC_HAS_VALUE => true,
-            MAYBE => innerTwoPhase.Matches(),
-            NO => new InvalidOperationException("Unpositioned approximation")};
+        }
+
+        public override bool Matches()
+        {
+            return false;
+        }
+
+        public override float MatchCost()
+        {
+            return 0;
+        }
     }
 
-    public override float MatchCost()
+    private DocValuesRangeIterator(DocIdSetIterator approximation) : base(approximation)
     {
-        return innerTwoPhase.MatchCost();
     }
 }

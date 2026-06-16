@@ -304,6 +304,10 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     private record DocValuesSub<T>(T sub, int docStart, int ordStart)
     {
+        internal virtual DocValuesSub<T> Copy()
+        {
+            return new DocValuesSub((T)((sub.Copy())), docStart, ordStart);
+        }
     }
 
     private class MergedDocIterator<T> : KnnVectorValues.DocIndexIterator
@@ -433,9 +437,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 {
                     // uncached, or not a multi dv
                     SortedDocValues dv = MultiDocValues.GetSortedValues(new MultiReader(codecReaders), field.name);
-                    if (dv is MultiSortedDocValues)
+                    if (dv is MultiSortedDocValues msdv)
                     {
-                        map = ((MultiSortedDocValues)(dv)).mapping;
+                        map = msdv.mapping;
                         cachedOrdMaps.Put(field.name, map);
                     }
 
@@ -477,9 +481,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 {
                     // uncached, or not a multi dv
                     SortedSetDocValues dv = MultiDocValues.GetSortedSetValues(new MultiReader(codecReaders), field.name);
-                    if (dv is MultiSortedSetDocValues)
+                    if (dv is MultiSortedSetDocValues mssdv)
                     {
-                        map = ((MultiSortedSetDocValues)(dv)).mapping;
+                        map = mssdv.mapping;
                         cachedOrdMaps.Put(field.name, map);
                     }
 
@@ -926,11 +930,22 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return new MergedFloatVectorValues(dimension, size, subs);
         }
 
+        public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+        {
+            Dictionary<string, long> map = new Dictionary();
+            foreach (var reader in readers)
+            {
+                map = KnnVectorsReader.MergeOffHeapByteSizeMaps(map, reader.GetOffHeapByteSize(fieldInfo));
+            }
+
+            return map;
+        }
+
         internal class MergedFloatVectorValues : FloatVectorValues
         {
             internal readonly int dimension;
             internal readonly int size;
-            internal readonly DocValuesSub<object>[] subs;
+            internal readonly IList<DocValuesSub<FloatVectorValues>> subs;
             internal readonly MergedDocIterator<FloatVectorValues> iter;
             internal readonly int[] starts;
             internal int lastSubIndex;
@@ -938,7 +953,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             {
                 this.dimension = dimension;
                 this.size = size;
-                this.subs = subs.ToArray(new DocValuesSub<object>[0]);
+                this.subs = subs;
                 iter = new MergedDocIterator(subs);
                 // [0, start(1), ..., size] - we want the extra element
                 // to avoid checking for out-of-array bounds
@@ -969,9 +984,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             public override FloatVectorValues Copy()
             {
                 IList<DocValuesSub<FloatVectorValues>> subsCopy = new List();
-                foreach (object sub in subs)
+                foreach (DocValuesSub<FloatVectorValues> sub in subs)
                 {
-                    subsCopy.Add((DocValuesSub<FloatVectorValues>)(sub));
+                    subsCopy.Add(sub.Copy());
                 }
 
                 return new MergedFloatVectorValues(dimension, size, subsCopy);
@@ -984,9 +999,10 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
-                if (!(subs[lastSubIndex].sub != null))
-                    Debug.Fail("subs[lastSubIndex].sub!=null");
-                return ((FloatVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);
+                DocValuesSub<FloatVectorValues> sub = subs[lastSubIndex];
+                if (!(sub.sub != null))
+                    Debug.Fail("sub.sub!=null");
+                return (sub.sub).VectorValue(ord - sub.ordStart);
             }
         }
 
@@ -1020,7 +1036,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             internal readonly int dimension;
             internal readonly int size;
-            internal readonly DocValuesSub<object>[] subs;
+            internal readonly IList<DocValuesSub<ByteVectorValues>> subs;
             internal readonly MergedDocIterator<ByteVectorValues> iter;
             internal readonly int[] starts;
             internal int lastSubIndex;
@@ -1028,7 +1044,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             {
                 this.dimension = dimension;
                 this.size = size;
-                this.subs = subs.ToArray(new DocValuesSub<object>[0]);
+                this.subs = subs;
                 iter = new MergedDocIterator(subs);
                 // [0, start(1), ..., size] - we want the extra element
                 // to avoid checking for out-of-array bounds
@@ -1064,15 +1080,16 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 // SortingCodecReader that rely on it.  We maintain lastSubIndex since we expect some
                 // repetition.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
-                return ((ByteVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);
+                DocValuesSub<ByteVectorValues> sub = subs[lastSubIndex];
+                return sub.sub.VectorValue(ord - sub.ordStart);
             }
 
             public override ByteVectorValues Copy()
             {
                 IList<DocValuesSub<ByteVectorValues>> newSubs = new List();
-                foreach (object sub in subs)
+                foreach (DocValuesSub<ByteVectorValues> sub in subs)
                 {
-                    newSubs.Add((DocValuesSub<ByteVectorValues>)(sub));
+                    newSubs.Add(sub.Copy());
                 }
 
                 return new MergedByteVectorValues(dimension, size, newSubs);
@@ -1117,12 +1134,12 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             }
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }

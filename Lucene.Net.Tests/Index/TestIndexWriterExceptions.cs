@@ -63,7 +63,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             return new AnonymousIEnumerator(this);
         }
 
-        private sealed class AnonymousIEnumerator : IEnumerator<Lucene.Document.Document>
+        private sealed class AnonymousIEnumerator : IEnumerator
         {
             internal int upto;
             public bool HasNext()
@@ -82,42 +82,16 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 throw new NotSupportedException();
             }
 
-            Lucene.Document.Document System.Collections.Generic.IEnumerator<Lucene.Document.Document>.Current
-            {
-                get
-                {
-                    throw new NotImplementedException();
-                }
-            }
-
-            public bool MoveNext()
-            {
-                throw new NotImplementedException();
-            }
-
-            public void Reset()
-            {
-                throw new NotImplementedException();
-            }
-
-            object System.Collections.IEnumerator.Current
-            {
-                get
-                {
-                    throw new NotImplementedException();
-                }
-            }
-
-            public void Dispose()
-            {
-                throw new NotImplementedException();
-            }
-
-            private readonly TestIndexWriterExceptions pclass;
-            public AnonymousIEnumerator(TestIndexWriterExceptions pclass)
+            private readonly DocCopyIterator pclass;
+            public AnonymousIEnumerator(DocCopyIterator pclass)
             {
                 this.pclass = pclass;
             }
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 
@@ -246,6 +220,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         private readonly TestIndexWriterExceptions pclass;
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestRandomExceptions()
     {
         if (VERBOSE)
@@ -356,7 +332,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
     }
 
-    private static string CRASH_FAIL_MESSAGE = "I'm experiencing problems";
+    private static readonly string CRASH_FAIL_MESSAGE = "I'm experiencing problems";
     private class CrashingFilter : TokenFilter
     {
         internal string fieldName;
@@ -477,7 +453,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 w.AddDocument(doc);
             }
-            catch (Exception re)
+            catch (Exception _)
             {
                 break;
             }
@@ -487,7 +463,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             ((ConcurrentMergeScheduler)(w.GetConfig().GetMergeScheduler())).Sync();
         }
-        catch (InvalidOperationException ise)
+        catch (InvalidOperationException _)
         {
         }
 
@@ -648,18 +624,13 @@ public class TestIndexWriterExceptions : LuceneTestCase
             writer.AddDocument(doc);
             doc.Add(NewField("crash", "this should crash after 4 terms", DocCopyIterator.custom5));
             doc.Add(NewField("other", "this will not get indexed", DocCopyIterator.custom5));
-            try
+            Lucene.Index.IndexWriter finalWriter = writer;
+            Lucene.Document.Document finalDoc = doc;
+            System.IO.IOException ioe = ExpectThrows(typeof(System.IO.IOException), (() => finalWriter.AddDocument(finalDoc)));
+            if (VERBOSE)
             {
-                writer.AddDocument(doc);
-                Fail("did not hit expected exception");
-            }
-            catch (System.IO.IOException ioe)
-            {
-                if (VERBOSE)
-                {
-                    System.@out.Println("TEST: hit expected exception");
-                    ioe.PrintStackTrace(System.@out);
-                }
+                System.@out.Println("TEST: hit expected exception");
+                ioe.PrintStackTrace(System.@out);
             }
 
             if (0 == i)
@@ -974,13 +945,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             AddDoc(writer);
             if ((i - 1) % 2 == 0)
             {
-                try
-                {
-                    writer.Commit();
-                }
-                catch (System.IO.IOException ioe)
-                {
-                }
+                ExpectThrows(typeof(System.IO.IOException), (() => writer.Commit()));
             }
         }
 
@@ -1102,7 +1067,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 w.ForceMerge(1);
             }
-            catch (InvalidOperationException ise)
+            catch (InvalidOperationException _)
             {
             }
             catch (System.IO.IOException ioe)
@@ -1119,7 +1084,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 w.Dispose();
             }
-            catch (InvalidOperationException ise)
+            catch (InvalidOperationException _)
             {
             }
 
@@ -1181,7 +1146,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             writer.Dispose();
         }
-        catch (ArgumentException ok)
+        catch (ArgumentException _)
         {
         }
 
@@ -1324,11 +1289,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // we are corrupting it!
         dir.SetCheckIndexOnClose(false);
         Lucene.Index.IndexWriter writer = null;
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(true)).SetUseCompoundFile(true));
-        MergePolicy lmp = writer.GetConfig().GetMergePolicy();
+        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetUseCompoundFile(true));
         // Force creation of CFS:
-        lmp.SetNoCFSRatio(1.0);
-        lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        writer.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         // add 100 documents
         for (int i = 0; i < 100; i++)
         {
@@ -1344,7 +1308,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         foreach (SegmentCommitInfo si in sis)
         {
             AssertTrue(si.info.GetUseCompoundFile());
-            IList<string> victims = new List<string>(si.info.Files());
+            IList<string> victims = new List(si.info.Files());
             Collections.Shuffle(victims, Random());
             dir.DeleteFile(victims[0]);
             corrupted = true;
@@ -1727,7 +1691,6 @@ public class TestIndexWriterExceptions : LuceneTestCase
             Lucene.Document.Field theField = new StoredField("foo", v);
             doc.Add(theField);
             iw.AddDocument(doc);
-            Fail("didn't get expected exception");
         }));
         AssertNull(iw.GetTragicException());
         iw.Dispose();
@@ -1757,7 +1720,34 @@ public class TestIndexWriterExceptions : LuceneTestCase
             BytesRef v = null;
             theField.SetBytesValue(v);
             iw.AddDocument(doc);
-            Fail("didn't get expected exception");
+        }));
+        AssertNull(iw.GetTragicException());
+        iw.Dispose();
+        // make sure we see our good doc
+        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        AssertEquals(1, r.NumDocs());
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// test a null data input value doesn't abort the entire segment
+    /// </summary>
+    public virtual void TestNullStoredDataInputField()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Analyzer analyzer = new MockAnalyzer(Random());
+        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
+        // add good document
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        iw.AddDocument(doc);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            // set to null value
+            StoredFieldDataInput v = null;
+            Lucene.Document.Field theField = new StoredField("foo", v);
+            doc.Add(theField);
+            iw.AddDocument(doc);
         }));
         AssertNull(iw.GetTragicException());
         iw.Dispose();
@@ -1879,16 +1869,16 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 // This is fine: we tripped IW's assert that all files it's about to fsync do exist:
                 AssertTrue(ex.GetMessage().Matches("file .* does not exist; files=\\[.*\\]"));
             }
-            catch (Lucene.Index.CorruptIndexException ex)
+            catch (Lucene.Index.CorruptIndexException _)
             {
                 // Exceptions are fine - we are running out of file handlers here
                 continue;
             }
-            catch (FileNotFoundException ex)
+            catch (FileNotFoundException _)
             {
                 continue;
             }
-            catch (System.IO.FileNotFoundException ex)
+            catch (System.IO.FileNotFoundException _)
             {
                 continue;
             }
@@ -2090,7 +2080,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 iw.Rollback();
             }
-            catch (FakeIOException expected)
+            catch (FakeIOException _)
             {
             }
 
@@ -2137,9 +2127,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         dir.FailOn(new AnonymousFailure2());
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         MergePolicy mp = iwc.GetMergePolicy();
-        if (mp is TieredMergePolicy)
+        if (mp is TieredMergePolicy tmp)
         {
-            TieredMergePolicy tmp = (TieredMergePolicy)(mp);
             if (tmp.GetMaxMergedSegmentMB() < 0.2)
             {
                 tmp.SetMaxMergedSegmentMB(0.2);
@@ -2166,17 +2155,17 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     DirectoryReader.Open(w).Dispose();
                 }
             }
-            catch (ObjectDisposedException ace)
+            catch (ObjectDisposedException _)
             {
                 // OK: e.g. CMS hit the exc in BG thread and closed the writer
                 break;
             }
-            catch (FakeIOException fioe)
+            catch (FakeIOException _)
             {
                 // OK: e.g. SMS hit the exception
                 break;
             }
-            catch (InvalidOperationException ise)
+            catch (InvalidOperationException _)
             {
                 // OK: Merge-on-refresh refuses to run because IndexWriter hit a tragedy
                 break;
@@ -2230,22 +2219,15 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         AtomicBoolean once = new AtomicBoolean(false);
         InfoStream stream = new AnonymousInfoStream3(once);
-        try
+        using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Lucene.Index.IndexWriter writer = new AnonymousLuceneIndexIndexWriter1(dir, NewIndexWriterConfig().SetInfoStream(stream)))
             {
-                using (Lucene.Index.IndexWriter writer = new AnonymousLuceneIndexIndexWriter1(dir, NewIndexWriterConfig().SetInfoStream(stream)))
-                {
-                    writer.Rollback();
-                    Fail();
-                }
+                Exception e = ExpectThrows(typeof(Exception), (() => writer.Rollback()));
+                AssertEquals("boom", e.GetMessage());
+                AssertEquals("has suppressed exceptions: " + DummyArrays.ToString(e.GetSuppressed()), 0, e.GetSuppressed().length);
+                AssertNull(e.GetCause());
             }
-        }
-        catch (Exception e)
-        {
-            AssertEquals("boom", e.GetMessage());
-            AssertEquals("has suppressed exceptions: " + DummyArrays.ToString(e.GetSuppressed()), 0, e.GetSuppressed().length);
-            AssertNull(e.GetCause());
         }
     }
 
@@ -2325,16 +2307,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 writer.AddDocument(new Lucene.Document.Document());
             }
 
-            try
+            Exception expected = ExpectThrows(typeof(Exception), (() =>
             {
                 writer.Commit();
-                Fail();
-            }
-            catch (Exception e)
-            {
-                AssertEquals("boom", e.GetMessage());
-            }
-
+            }));
+            AssertEquals("boom", expected.GetMessage());
             try
             {
                 maybeFailDelete.Set(true);
@@ -2399,10 +2376,5 @@ public class TestIndexWriterExceptions : LuceneTestCase
             TokenStream stream = new CrashingFilter(fieldName, tokenizer);
             return new TokenStreamComponents(tokenizer, stream);
         }
-    }
-
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
-    {
-        return GetEnumerator();
     }
 }

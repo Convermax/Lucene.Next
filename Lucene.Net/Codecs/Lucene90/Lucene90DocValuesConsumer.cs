@@ -31,17 +31,16 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 {
-    internal Lucene.Store.IndexOutput data, meta;
+    internal Lucene.Store.IndexOutput data, meta, skipIndex;
     internal readonly int maxDoc;
     private byte[] termsDictBuffer;
     private readonly int skipIndexIntervalSize;
     /// <summary>
     /// expert: Creates a new writer
     /// </summary>
-    public Lucene90DocValuesConsumer(SegmentWriteState state, int skipIndexIntervalSize, string dataCodec, string dataExtension, string metaCodec, string metaExtension)
+    public Lucene90DocValuesConsumer(SegmentWriteState state, int skipIndexIntervalSize, string dataCodec, string dataExtension, string metaCodec, string metaExtension, string skipIndexCodec, string skipIndexExtension)
     {
         this.termsDictBuffer = new byte[1 << 14];
-        bool success = false;
         try
         {
             string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
@@ -50,52 +49,56 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
             meta = state.directory.CreateOutput(metaName, state.context);
             CodecUtil.WriteIndexHeader(meta, metaCodec, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            string skipIndexName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, skipIndexExtension);
+            skipIndex = state.directory.CreateOutput(skipIndexName, state.context);
+            CodecUtil.WriteIndexHeader(skipIndex, skipIndexCodec, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             maxDoc = state.segmentInfo.MaxDoc();
             this.skipIndexIntervalSize = skipIndexIntervalSize;
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 
     public override void Dispose()
     {
-        bool success = false;
         try
         {
-            if (meta != null)
+            try
             {
-                // write EOF marker
-                meta.WriteInt(-1);
-                // write checksum
-                CodecUtil.WriteFooter(meta);
+                if (meta != null)
+                {
+                    // write EOF marker
+                    meta.WriteInt(-1);
+                    // write checksum
+                    CodecUtil.WriteFooter(meta);
+                }
+
+                if (data != null)
+                {
+                    // write checksum
+                    CodecUtil.WriteFooter(data);
+                }
+
+                if (skipIndex != null)
+                {
+                    // write checksum
+                    CodecUtil.WriteFooter(skipIndex);
+                }
+            }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, data, meta, skipIndex);
+                throw t;
             }
 
-            if (data != null)
-            {
-                // write checksum
-                CodecUtil.WriteFooter(data);
-            }
-
-            success = true;
+            IOUtils.Dispose(data, meta, skipIndex);
         }
         finally
         {
-            if (success)
-            {
-                IOUtils.Dispose(data, meta);
-            }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(data, meta);
-            }
-
-            meta = data = null;
+            meta = data = skipIndex = null;
         }
     }
 
@@ -250,19 +253,22 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     {
         if (!(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE))
             Debug.Fail("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
-        long start = data.GetFilePointer();
+        long start = skipIndex.GetFilePointer();
         SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
         long globalMaxValue = long.MinValue;
         long globalMinValue = long.MaxValue;
         int globalDocCount = 0;
+        int globalMaxValueCount = 0;
         int maxDocId = -1;
         IList<SkipAccumulator> accumulators = new List();
         SkipAccumulator accumulator = null;
         int maxAccumulators = 1 << (SKIP_INDEX_LEVEL_SHIFT * (SKIP_INDEX_MAX_LEVEL - 1));
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
         {
+            int valueCount = values.DocValueCount();
             long firstValue = values.NextValue();
-            if (accumulator != null && accumulator.IsDone(skipIndexIntervalSize, values.DocValueCount(), firstValue, doc))
+            globalMaxValueCount = Math.Max(globalMaxValueCount, valueCount);
+            if (accumulator != null && accumulator.IsDone(skipIndexIntervalSize, valueCount, firstValue, doc))
             {
                 globalMaxValue = Math.Max(globalMaxValue, accumulator.maxValue);
                 globalMinValue = Math.Min(globalMinValue, accumulator.minValue);
@@ -284,7 +290,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
             accumulator.NextDoc(doc);
             accumulator.Accumulate(firstValue);
-            for (int i = 1, end = values.DocValueCount(); i < end; ++i)
+            for (int i = 1; i < valueCount; ++i)
             {
                 accumulator.Accumulate(values.NextValue());
             }
@@ -302,7 +308,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         // record the start in meta
         meta.WriteLong(start);
         // record the length
-        meta.WriteLong(data.GetFilePointer() - start);
+        meta.WriteLong(skipIndex.GetFilePointer() - start);
         if (!(globalDocCount == 0 || globalMaxValue >= globalMinValue))
             Debug.Fail("globalDocCount==0||globalMaxValue>=globalMinValue");
         meta.WriteLong(globalMaxValue);
@@ -311,6 +317,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             Debug.Fail("globalDocCount<=maxDocId+1");
         meta.WriteInt(globalDocCount);
         meta.WriteInt(maxDocId);
+        meta.WriteInt(globalMaxValueCount);
     }
 
     private void WriteLevels(IList<SkipAccumulator> accumulators)
@@ -328,17 +335,17 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // compute how many levels we need to write for the current accumulator
             int levels = GetLevels(index, totalAccumulators);
             // write the number of levels
-            data.WriteByte((byte)(levels));
+            skipIndex.WriteByte((byte)(levels));
             // write intervals in reverse order. This is done so we don't
             // need to read all of them in case of slipping
             for (int level = levels - 1; level >= 0; level--)
             {
                 SkipAccumulator accumulator = accumulatorsLevels[level][index >> (SKIP_INDEX_LEVEL_SHIFT * level)];
-                data.WriteInt(accumulator.maxDocID);
-                data.WriteInt(accumulator.minDocID);
-                data.WriteLong(accumulator.maxValue);
-                data.WriteLong(accumulator.minValue);
-                data.WriteInt(accumulator.docCount);
+                skipIndex.WriteInt(accumulator.maxDocID);
+                skipIndex.WriteInt(accumulator.minDocID);
+                skipIndex.WriteLong(accumulator.maxValue);
+                skipIndex.WriteLong(accumulator.minValue);
+                skipIndex.WriteInt(accumulator.docCount);
             }
         }
     }
@@ -817,6 +824,16 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             return sorted.Cost();
         }
 
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            sorted.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return sorted.DocIDRunEnd();
+        }
+
         private readonly SortedDocValues sorted;
         public AnonymousNumericDocValues(SortedDocValues sorted)
         {
@@ -1143,6 +1160,16 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         public override long Cost()
         {
             return values.Cost();
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            values.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return values.DocIDRunEnd();
         }
 
         private readonly SortedSetDocValues values;

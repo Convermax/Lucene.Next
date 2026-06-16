@@ -1,3 +1,4 @@
+using Lucene.Internal.Hppc;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -121,6 +122,15 @@ public sealed class Automata
     }
 
     /// <summary>
+    /// Returns a new (deterministic and minimal) automaton that accepts potentially multiple
+    /// codepoints of the given value that are case-insensitive equivalents.
+    /// </summary>
+    public static Lucene.Util.Automaton.Automaton MakeCaseInsensitiveChar(int c)
+    {
+        return MakeCharSet(ToCaseInsensitiveChar(c));
+    }
+
+    /// <summary>
     /// Appends the specified character to the specified state, returning a new state.
     /// </summary>
     public static int AppendChar(Lucene.Util.Automaton.Automaton a, int state, int c)
@@ -146,6 +156,44 @@ public sealed class Automata
         int s2 = a.CreateState();
         a.SetAccept(s2, true);
         a.AddTransition(s1, s2, min, max);
+        a.FinishState();
+        return a;
+    }
+
+    /// <summary>
+    /// Returns a new minimal automaton that accepts any of the provided codepoints
+    /// </summary>
+    public static Lucene.Util.Automaton.Automaton MakeCharSet(int[] codepoints)
+    {
+        return MakeCharClass(codepoints, codepoints);
+    }
+
+    /// <summary>
+    /// Returns a new minimal automaton that accepts any of the codepoint ranges
+    /// </summary>
+    public static Lucene.Util.Automaton.Automaton MakeCharClass(int[] starts, int[] ends)
+    {
+        Objects.RequireNonNull(starts);
+        Objects.RequireNonNull(ends);
+        if (starts.Length != ends.Length)
+        {
+            throw new ArgumentException("starts must match ends");
+        }
+
+        if (starts.Length == 0)
+        {
+            return MakeEmpty();
+        }
+
+        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        int s1 = a.CreateState();
+        int s2 = a.CreateState();
+        a.SetAccept(s2, true);
+        for (int i = 0; i < starts.Length; i++)
+        {
+            a.AddTransition(s1, s2, starts[i], ends[i]);
+        }
+
         a.FinishState();
         return a;
     }
@@ -547,6 +595,7 @@ public sealed class Automata
     ///     expressed with the given fixed number of digits</exception>
     public static Lucene.Util.Automaton.Automaton MakeDecimalInterval(int min, int max, int digits)
     {
+        // TODO: can this be improved to always return a DFA?
         string x = Convert.ToString(min);
         string y = Convert.ToString(max);
         if (min > max || (digits > 0 && y.Length() > digits))
@@ -596,7 +645,7 @@ public sealed class Automata
             a1.FinishState();
         }
 
-        return a1;
+        return Operations.RemoveDeadStates(a1);
     }
 
     /// <summary>
@@ -611,6 +660,35 @@ public sealed class Automata
             int state = a.CreateState();
             cp = s.CodePointAt(i);
             a.AddTransition(lastState, state, cp);
+            lastState = state;
+        }
+
+        a.SetAccept(lastState, true);
+        a.FinishState();
+        if (!(a.IsDeterministic()))
+            Debug.Fail("a.IsDeterministic()");
+        if (!(Operations.HasDeadStates(a) == false))
+            Debug.Fail("Operations.HasDeadStates(a)==false");
+        return a;
+    }
+
+    /// <summary>
+    /// Returns a new (deterministic and minimal) automaton that accepts the single given string and
+    /// the case-insensitive equivalents.
+    /// </summary>
+    public static Lucene.Util.Automaton.Automaton MakeCaseInsensitiveString(string s)
+    {
+        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        int lastState = a.CreateState();
+        for (int i = 0, cp = 0; i < s.Length(); i += Character.CharCount(cp))
+        {
+            int state = a.CreateState();
+            cp = s.CodePointAt(i);
+            foreach (int alt in ToCaseInsensitiveChar(cp))
+            {
+                a.AddTransition(lastState, state, alt);
+            }
+
             lastState = state;
         }
 
@@ -730,5 +808,24 @@ public sealed class Automata
     public static Lucene.Util.Automaton.Automaton MakeBinaryStringUnion(BytesRefIterator utf8Strings)
     {
         return StringsToAutomaton.Build(utf8Strings, true);
+    }
+
+    /// <summary>
+    /// This function handles uses the Unicode spec for generating case-insensitive alternates.
+    /// 
+    /// <p>See the {@link RegExp#CASE_INSENSITIVE} flag for details on case folding within the Unicode
+    /// spec.
+    /// </summary>
+    /// <param name = "codepoint">the Character code point to encode as an Automaton</param>
+    /// <returns>the original codepoint and the set of alternates</returns>
+    private static int[] ToCaseInsensitiveChar(int codepoint)
+    {
+        IntArrayList list = new IntArrayList();
+        CaseFolding.Expand(codepoint, ((int variant) =>
+        {
+            list.Add(variant);
+        }));
+        list.Sort();
+        return list.ToArray();
     }
 }

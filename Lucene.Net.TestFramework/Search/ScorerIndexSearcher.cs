@@ -1,6 +1,5 @@
 using Lucene.Index;
 using Lucene.Search;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -44,31 +43,46 @@ public class ScorerIndexSearcher : IndexSearcher
 
     protected override void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, Collector collector)
     {
-        // the default slices method does not create segment partitions, and we don't provide an
-        // executor to this searcher in our codebase, so we should not run into this problem. This class
-        // can though be used externally, hence it is better to provide a clear and hard error.
-        if (minDocId != 0 || maxDocId != DocIdSetIterator.NO_MORE_DOCS)
+        Weight filterWeight = new AnonymousFilterWeight(weight);
+        base.SearchLeaf(ctx, minDocId, maxDocId, filterWeight, collector);
+    }
+
+    private sealed class AnonymousScorerSupplier : ScorerSupplier
+    {
+        public override Scorer Get(long leadCost)
         {
-            throw new InvalidOperationException("intra-segment concurrency is not supported by this searcher");
+            return @in[leadCost];
         }
 
-        // we force the use of Scorer (not BulkScorer) to make sure
-        // that the scorer passed to LeafCollector.setScorer supports
-        // Scorer.getChildren
-        Scorer scorer = weight.Scorer(ctx);
-        if (scorer != null)
+        public override BulkScorer BulkScorer()
         {
-            DocIdSetIterator iterator = scorer.GetEnumerator();
-            LeafCollector leafCollector = collector.GetLeafCollector(ctx);
-            leafCollector.SetScorer(scorer);
-            Bits liveDocs = ctx.Reader().GetLiveDocs();
-            for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
+            // Don't delegate to `in` to make sure we get a DefaultBulkScorer
+            return base.BulkScorer();
+        }
+
+        public override long Cost()
+        {
+            return @in.Cost();
+        }
+
+        private readonly ScorerSupplier @in;
+        public AnonymousScorerSupplier(ScorerSupplier @in)
+        {
+            this.@in = @in;
+        }
+    }
+
+    private sealed class AnonymousFilterWeight : FilterWeight
+    {
+        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        {
+            ScorerSupplier @in = base.ScorerSupplier(context);
+            if (@in == null)
             {
-                if (liveDocs == null || liveDocs[doc])
-                {
-                    leafCollector.Collect(doc);
-                }
+                return null;
             }
+
+            return new AnonymousScorerSupplier(@in);
         }
     }
 }

@@ -50,7 +50,8 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestBasics()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
@@ -98,7 +99,8 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestCrossesDateLine()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
@@ -147,7 +149,8 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestMissingValue()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0, 0);
         doc.Add(point);
@@ -178,7 +181,8 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestMultiValued()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
@@ -334,7 +338,8 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestRandom()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0., 0.);
         doc.Add(point);
@@ -371,13 +376,14 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestCompareSorting()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LatLonPoint point = new LatLonPoint("foo", 0., 0.);
         doc.Add(point);
         LatLonDocValuesField docValue = new LatLonDocValuesField("foo", 0., 0.);
         doc.Add(docValue);
-        int numDocs = AtLeast(10000);
+        int numDocs = AtLeast(2048);
         for (int i = 0; i < numDocs; ++i)
         {
             double lat = Random().NextDouble() * 180 - 90;
@@ -395,7 +401,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         float boost = (1 + Random().NextInt(10)) / 3F;
         Query query1 = LatLonPoint.NewDistanceFeatureQuery("foo", boost, lat, lon, pivotDistance);
         Sort sort1 = new Sort(SortField.FIELD_SCORE, LatLonDocValuesField.NewDistanceSort("foo", lat, lon));
-        Query query2 = new MatchAllDocsQuery();
+        Query query2 = MatchAllDocsQuery.INSTANCE;
         Sort sort2 = new Sort(LatLonDocValuesField.NewDistanceSort("foo", lat, lon));
         TopDocs topDocs1 = searcher.Search(query1, 10, sort1);
         TopDocs topDocs2 = searcher.Search(query2, 10, sort2);

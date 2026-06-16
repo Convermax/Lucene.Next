@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Tokenattributes;
 public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToBytesRefAttribute
 {
-    private static int MIN_BUFFER_SIZE = 10;
+    private static readonly int MIN_BUFFER_SIZE = 10;
     private char[] termBuffer = new char[ArrayUtil.Oversize(MIN_BUFFER_SIZE, sizeof(char))];
     private int termLength = 0;
     /// <summary>
@@ -131,26 +131,25 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         if (len > 4)
         {
             // only use instanceof check series for longer CSQs, else simply iterate
-            if (csq is string)
+            if (csq is string str)
             {
-                ((string)(csq)).GetChars(start, end, termBuffer, termLength);
+                str.GetChars(start, end, termBuffer, termLength);
             }
-            else if (csq is StringBuilder)
+            else if (csq is StringBuilder sb)
             {
-                ((StringBuilder)(csq)).GetChars(start, end, termBuffer, termLength);
+                sb.GetChars(start, end, termBuffer, termLength);
             }
-            else if (csq is CharTermAttribute)
+            else if (csq is CharTermAttribute cta)
             {
-                Array.Copy(((CharTermAttribute)(csq)).Buffer(), start, termBuffer, termLength, len);
+                Array.Copy(cta.Buffer(), start, termBuffer, termLength, len);
             }
-            else if (csq is CharBuffer && ((CharBuffer)(csq)).HasArray())
+            else if (csq is CharBuffer cb && cb.HasArray())
             {
-                CharBuffer cb = (CharBuffer)(csq);
                 Array.Copy(cb.Array(), cb.ArrayOffset() + cb.Position() + start, termBuffer, termLength, len);
             }
-            else if (csq is StringBuffer)
+            else if (csq is StringBuffer sb)
             {
-                ((StringBuffer)(csq)).GetChars(start, end, termBuffer, termLength);
+                sb.GetChars(start, end, termBuffer, termLength);
             }
             else
             {
@@ -247,9 +246,8 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
             return true;
         }
 
-        if (other is CharTermAttributeImpl)
+        if (other is CharTermAttributeImpl o)
         {
-            CharTermAttributeImpl o = ((CharTermAttributeImpl)(other));
             if (termLength != o.termLength)
                 return false;
             for (int i = 0; i < termLength; i++)
@@ -284,50 +282,5 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         CharTermAttribute t = (CharTermAttribute)(target);
         t.CopyBuffer(termBuffer, 0, termLength);
-    }
-
-    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(char[]? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
-    {
-        return Append(value);
-    }
-
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(string? value)
-    {
-        return Append(value);
-    }
-
-    J2N.Text.IAppendable J2N.Text.IAppendable.Append(System.Text.StringBuilder? value)
-    {
-        return Append(value);
     }
 }

@@ -36,9 +36,8 @@ public class FSTTermsReader : FieldsProducer
     {
         string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FSTTermsWriter.TERMS_EXTENSION);
         this.postingsReader = postingsReader;
-        this.fstTermsInput = state.directory.OpenInput(termsFileName, state.context.WithReadAdvice(ReadAdvice.RANDOM_PRELOAD));
+        this.fstTermsInput = state.directory.OpenInput(termsFileName, state.context.WithHints(FileTypeHint.DATA, PreloadHint.INSTANCE));
         IndexInput @in = this.fstTermsInput;
-        bool success = false;
         try
         {
             CodecUtil.CheckIndexHeader(@in, FSTTermsWriter.TERMS_CODEC_NAME, FSTTermsWriter.TERMS_VERSION_START, FSTTermsWriter.TERMS_VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
@@ -60,15 +59,11 @@ public class FSTTermsReader : FieldsProducer
                 TermsReader previous = fields.Put(fieldInfo.name, current);
                 CheckFieldSummary(state.segmentInfo, @in, current, previous);
             }
-
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(@in);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @in);
+            throw t;
         }
     }
 
@@ -162,17 +157,17 @@ public class FSTTermsReader : FieldsProducer
 
         public override bool HasFreqs()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
         }
 
         public override bool HasOffsets()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         }
 
         public override bool HasPositions()
         {
-            return fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override bool HasPayloads()
@@ -824,7 +819,7 @@ public class FSTTermsReader : FieldsProducer
         List<FST.Arc<T>> queue = new List();
         Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
         FST.BytesReader reader = fst.GetBytesReader();
-        FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc<T>());
+        FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc());
         queue.Add(startArc);
         while (!queue.IsEmpty())
         {

@@ -1,10 +1,9 @@
-using Lucene.Analysis;
 using Lucene.Document;
+using static Lucene.Document.Field;
 using Lucene.Index;
 using Lucene.Queries.Function.Valuesource;
 using Lucene.Search;
 using Lucene.Search.Similarities;
-using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -33,71 +32,58 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Function;
 public class TestLongNormValueSource : LuceneTestCase
 {
-    internal static Lucene.Store.Directory dir;
-    internal static IndexReader reader;
-    internal static IndexSearcher searcher;
-    internal static Analyzer analyzer;
-    private static Similarity sim = new ClassicSimilarity();
-    [BeforeClass]
-    public static void BeforeClass()
+    public virtual void TestNorm()
     {
-        dir = NewDirectory();
-        analyzer = new MockAnalyzer(Random());
+        Similarity sim = new ClassicSimilarity();
+        var field = "text";
+        var analyzer = new MockAnalyzer(Random());
+        var dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         iwConfig.SetSimilarity(sim);
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new TextField("text", "this is a test test test", Field.Store.NO));
-        iw.AddDocument(doc);
-        doc = new Lucene.Document.Document();
-        doc.Add(new TextField("text", "second test", Field.Store.NO));
-        iw.AddDocument(doc);
-        reader = iw.GetReader();
-        searcher = NewSearcher(reader);
-        iw.Dispose();
-    }
-
-    [AfterClass]
-    public static void AfterClass()
-    {
-        searcher = null;
-        reader.Dispose();
-        reader = null;
-        dir.Dispose();
-        dir = null;
-        analyzer.Dispose();
-        analyzer = null;
-    }
-
-    public virtual void TestNorm()
-    {
-        Similarity saved = searcher.GetSimilarity();
         try
         {
-            // no norm field (so agnostic to indexed similarity)
-            searcher.SetSimilarity(sim);
-            AssertHits(new FunctionQuery(new NormValueSource("text")), new float[] { 0F, 0F });
+            using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig))
+            {
+                // the leading number is the number of terms / positions for that value
+                var store = Store.YES;
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new StringField("id", "6", store));
+                doc.Add(new TextField(field, "this is a test test test", store));
+                iw.AddDocument(doc);
+                doc = new Lucene.Document.Document();
+                doc.Add(new StringField("id", "2", store));
+                doc.Add(new TextField(field, "second test", store));
+                iw.AddDocument(doc);
+                IndexSearcher searcher;
+                using (var reader = iw.GetReader())
+                {
+                    searcher = NewSearcher(reader);
+                    searcher.SetSimilarity(sim);
+                    Query q = new FunctionQuery(new NormValueSource(field));
+                    TopDocs docs = searcher.Search(q, searcher.GetIndexReader().NumDocs(), new Sort(), true);
+                    var expectedDocIds = new int[]
+                    {
+                        1,
+                        0
+                    };
+                    var expectedScoreDocs = new ScoreDoc[]
+                    {
+                        new ScoreDoc(1, 0.70710677F),
+                        new ScoreDoc(0, 0.4082483F)
+                    };
+                    CheckHits.CheckHitsQuery(q, expectedScoreDocs, docs.scoreDocs, expectedDocIds);
+                    CheckHits.CheckExplanations(q, "", searcher);
+                    var storedFields = searcher.GetIndexReader().StoredFields();
+                    AssertEquals("2", storedFields.Document(expectedDocIds[0])["id"]);
+                    AssertEquals("6", storedFields.Document(expectedDocIds[1])["id"]);
+                }
+            }
         }
         finally
         {
-            searcher.SetSimilarity(saved);
+            dir.Dispose();
+            analyzer.Dispose();
         }
-    }
-
-    internal virtual void AssertHits(Query q, float[] scores)
-    {
-        ScoreDoc[] expected = new ScoreDoc[scores.Length];
-        int[] expectedDocs = new int[scores.Length];
-        for (int i = 0; i < expected.Length; i++)
-        {
-            expectedDocs[i] = i;
-            expected[i] = new ScoreDoc(i, scores[i]);
-        }
-
-        TopDocs docs = searcher.Search(q, 2, new Sort(new SortField("id", SortField.Type.STRING)));
-        CheckHits.CheckHits(Random(), q, "", searcher, expectedDocs);
-        CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
-        CheckHits.CheckExplanations(q, "", searcher);
     }
 }

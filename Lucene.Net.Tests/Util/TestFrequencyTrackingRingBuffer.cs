@@ -41,7 +41,7 @@ public class TestFrequencyTrackingRingBuffer : LuceneTestCase
             recentItems = items.SubList(items.Count - maxSize, items.Count);
         }
 
-        Dictionary<int, int> expectedFrequencies = new Dictionary<int, int>();
+        Dictionary<int, int> expectedFrequencies = new Dictionary();
         foreach (int item in recentItems)
         {
             int freq = expectedFrequencies[item];

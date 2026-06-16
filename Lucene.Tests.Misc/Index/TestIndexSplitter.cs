@@ -43,9 +43,9 @@ public class TestIndexSplitter : LuceneTestCase
         }
 
         MergePolicy mergePolicy = new LogByteSizeMergePolicy();
-        mergePolicy.SetNoCFSRatio(1.0);
-        mergePolicy.SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(fsDir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(mergePolicy));
+        iw.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        iw.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         for (int x = 0; x < 100; x++)
         {
             Lucene.Document.Document doc = DocHelper.CreateDocument(x, "index", 5);

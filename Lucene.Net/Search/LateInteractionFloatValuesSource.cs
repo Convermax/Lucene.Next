@@ -1,0 +1,172 @@
+using Lucene.Document;
+using Lucene.Index;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Search;
+public class LateInteractionFloatValuesSource : DoubleValuesSource
+{
+    private readonly string fieldName;
+    private readonly float[][] queryVector;
+    private readonly VectorSimilarityFunction vectorSimilarityFunction;
+    private readonly MultiVectorSimilarity scoreFunction;
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector) : this(fieldName, queryVector, VectorSimilarityFunction.COSINE, ScoreFunction.SUM_MAX_SIM)
+    {
+    }
+
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction) : this(fieldName, queryVector, vectorSimilarityFunction, ScoreFunction.SUM_MAX_SIM)
+    {
+    }
+
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction, MultiVectorSimilarity scoreFunction)
+    {
+        this.fieldName = Objects.RequireNonNull(fieldName);
+        this.queryVector = ValidateQueryVector(queryVector);
+        this.vectorSimilarityFunction = Objects.RequireNonNull(vectorSimilarityFunction);
+        this.scoreFunction = Objects.RequireNonNull(scoreFunction);
+    }
+
+    private float[][] ValidateQueryVector(float[][] queryVector)
+    {
+        if (queryVector == null || queryVector.Length == 0)
+        {
+            throw new ArgumentException("queryVector must not be null or empty");
+        }
+
+        if (queryVector[0] == null || queryVector[0].Length == 0)
+        {
+            throw new ArgumentException("composing token vectors in provided query vector should not be null or empty");
+        }
+
+        for (int i = 1; i < queryVector.Length; i++)
+        {
+            if (queryVector[i] == null || queryVector[i].Length != queryVector[0].Length)
+            {
+                throw new ArgumentException("all composing token vectors in provided query vector should have the same length");
+            }
+        }
+
+        return queryVector;
+    }
+
+    public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+    {
+        BinaryDocValues values = ctx.Reader().GetBinaryDocValues(fieldName);
+        if (values == null)
+        {
+            return DoubleValues.EMPTY;
+        }
+
+        return new AnonymousDoubleValues(this, values);
+    }
+
+    private sealed class AnonymousDoubleValues : DoubleValues
+    {
+        public override double DoubleValue()
+        {
+            return this.pclass.scoreFunction.Compare(this.pclass.queryVector, LateInteractionField.Decode(values.BinaryValue()), this.pclass.vectorSimilarityFunction);
+        }
+
+        public override bool AdvanceExact(int doc)
+        {
+            return values.AdvanceExact(doc);
+        }
+
+        private readonly LateInteractionFloatValuesSource pclass;
+        private readonly BinaryDocValues values;
+        public AnonymousDoubleValues(LateInteractionFloatValuesSource pclass, BinaryDocValues values)
+        {
+            this.pclass = pclass;
+            this.values = values;
+        }
+    }
+
+    public override bool NeedsScores()
+    {
+        return false;
+    }
+
+    public override DoubleValuesSource Rewrite(IndexSearcher reader)
+    {
+        return this;
+    }
+
+    public override int GetHashCode()
+    {
+        return Objects.Hash(fieldName, DummyArrays.DeepHashCode(queryVector), vectorSimilarityFunction, scoreFunction);
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (this == obj)
+            return true;
+        if (obj == null || GetType() != obj.GetType())
+            return false;
+        LateInteractionFloatValuesSource other = (LateInteractionFloatValuesSource)(obj);
+        return Objects.Equals(fieldName, other.fieldName) && vectorSimilarityFunction == other.vectorSimilarityFunction && scoreFunction == other.scoreFunction && DummyArrays.DeepEquals(queryVector, other.queryVector);
+    }
+
+    public override string ToString()
+    {
+        return "LateInteractionFloatValuesSource(fieldName=" + fieldName + " similarityFunction=" + vectorSimilarityFunction + " scoreFunction=" + scoreFunction.GetType() + " queryVector=" + DummyArrays.DeepToString(queryVector) + ")";
+    }
+
+    public override bool IsCacheable(LeafReaderContext ctx)
+    {
+        return true;
+    }
+
+    /// <summary>
+    /// Defines the function to compute similarity score between query and document multi-vectors
+    /// </summary>
+    public enum ScoreFunction
+    {
+        /// <summary>
+        /// Computes the sum of max similarity between query and document vectors
+        /// </summary>
+         // /**
+        //  * Computes the sum of max similarity between query and document vectors
+        //  */
+        // SUM_MAX_SIM {
+        // 
+        //     @Override
+        //     public float compare(float[][] queryVector, float[][] docVector, VectorSimilarityFunction vectorSimilarityFunction) {
+        //         if (docVector.length == 0) {
+        //             return float.MinValue;
+        //         }
+        //         float result = 0f;
+        //         for (float[] q : queryVector) {
+        //             float maxSim = float.MinValue;
+        //             for (float[] d : docVector) {
+        //                 if (q.length != d.length) {
+        //                     throw new IllegalArgumentException("Provided multi-vectors are incompatible. " + "Their composing token vectors should have the same dimension, got " + q.length + " != " + d.length);
+        //                 }
+        //                 maxSim = Float.max(maxSim, vectorSimilarityFunction.compare(q, d));
+        //             }
+        //             result += maxSim;
+        //         }
+        //         return result;
+        //     }
+        // }
+        // 
+        SUM_MAX_SIM
+    }
+}

@@ -27,17 +27,56 @@ using Xunit.Abstractions;
 namespace Lucene.Misc.Search;
 public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey>
 {
-    internal ScoreDocKey spare;
-    private ScoreDocKeyQueue globalQueue;
-    private int numHits;
-    private LongObjectHashMap<ScoreDocKeyQueue> perKeyQueues;
-    protected int maxNumPerKey;
-    private Deque<ScoreDocKeyQueue> sparePerKeyQueues = new ArrayDeque();
-    public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new ScoreDocKeyQueue(numHits))
+    /// <summary>
+    /// An internal PQ with remove(element) operation implemented using a linear scan of the heap.
+    /// </summary>
+    private sealed class PriorityQueueWithSlowRemove : PriorityQueue<ScoreDocKey>
     {
-        // Need to access pq.lessThan() which is protected so have to cast here...
-        this.globalQueue = (ScoreDocKeyQueue)(pq);
-        perKeyQueues = new LongObjectHashMap();
+        public PriorityQueueWithSlowRemove(int maxSize, LessThan<ScoreDocKey> lessThan) : base(maxSize, lessThan)
+        {
+        }
+
+        /// <summary>
+        /// Removes an existing element currently stored in the PriorityQueue. Cost is linear with the
+        /// size of the queue. Elements are compared by reference (not equality).
+        /// </summary>
+        internal bool Remove(ScoreDocKey element)
+        {
+            var heap = base.GetHeapArray();
+            for (int i = 1; i <= size; i++)
+            {
+                if (heap[i] == element)
+                {
+                    heap[i] = heap[size];
+                    // permit GC of objects
+                    heap[size] = null;
+                    size--;
+                    if (i <= size)
+                    {
+                        if (!UpHeap(i))
+                        {
+                            DownHeap(i);
+                        }
+                    }
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    internal ScoreDocKey spare;
+    private readonly PriorityQueueWithSlowRemove globalQueue;
+    private readonly int numHits;
+    private readonly LongObjectHashMap<PriorityQueue<ScoreDocKey>> perKeyQueues;
+    protected int maxNumPerKey;
+    private readonly Deque<PriorityQueue<ScoreDocKey>> sparePerKeyQueues = new ArrayDeque();
+    public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new PriorityQueueWithSlowRemove(numHits, ((a, b) => KEY_COMPARATOR.Compare(a, b) < 0)))
+    {
+        this.globalQueue = (PriorityQueueWithSlowRemove)(pq);
+        this.perKeyQueues = new LongObjectHashMap();
         this.numHits = numHits;
         this.maxNumPerKey = maxHitsPerKey;
     }
@@ -63,7 +102,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
 
     protected virtual ScoreDocKey Insert(ScoreDocKey addition, int docBase, NumericDocValues keys)
     {
-        if ((globalQueue.Count() >= numHits) && (globalQueue.LessThan(addition, globalQueue.Top())))
+        if (globalQueue.Count() >= numHits && KEY_COMPARATOR.Compare(addition, globalQueue.Top()) < 0)
         {
             // Queue is full and proposed addition is not a globally
             // competitive score
@@ -89,12 +128,12 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         addition.key = value;
         // For this to work the choice of key class needs to implement
         // hashcode and equals.
-        ScoreDocKeyQueue thisKeyQ = perKeyQueues[addition.key];
+        PriorityQueue<ScoreDocKey> thisKeyQ = perKeyQueues[addition.key];
         if (thisKeyQ == null)
         {
-            if (sparePerKeyQueues.Count() == 0)
+            if (sparePerKeyQueues.IsEmpty())
             {
-                thisKeyQ = new ScoreDocKeyQueue(maxNumPerKey);
+                thisKeyQ = PriorityQueue.UsingComparator(maxNumPerKey, KEY_COMPARATOR);
             }
             else
             {
@@ -139,7 +178,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
             return;
         }
 
-        ScoreDocKeyQueue q = perKeyQueues[globalOverflow.key];
+        PriorityQueue<ScoreDocKey> q = perKeyQueues[globalOverflow.key];
         ScoreDocKey perKeyLowest = q.Pop();
         // The least globally-competitive item should also always be the least
         // key-local item
@@ -199,25 +238,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         }
     }
 
-    internal class ScoreDocKeyQueue : PriorityQueue<ScoreDocKey>
-    {
-        internal ScoreDocKeyQueue(int size) : base(size)
-        {
-        }
-
-        protected override bool LessThan(ScoreDocKey hitA, ScoreDocKey hitB)
-        {
-            if (hitA.score == hitB.score)
-            {
-                return hitA.doc > hitB.doc;
-            }
-            else
-            {
-                return hitA.score < hitB.score;
-            }
-        }
-    }
-
+    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = FloatComparator.Comparing(((sd) => sd.score)).ThenComparing(Comparator.ComparingInt(((sd) => sd.doc)).Reversed());
     //
     /// <summary>
     /// An extension to ScoreDoc that includes a key used for grouping purposes

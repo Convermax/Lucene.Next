@@ -4,7 +4,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Mockfile;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -46,7 +45,8 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         secondaryDir.SetCheckIndexOnClose(false);
         FileSwitchDirectory fsd = new FileSwitchDirectory(fileExtensions, primaryDir, secondaryDir, true);
         // for now we wire the default codec because we rely upon its specific impl
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(fsd, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(false)).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(fsd, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         TestIndexWriterReader.CreateIndexNoClose(true, "ram", writer);
         IndexReader reader = DirectoryReader.Open(writer);
         AssertEquals(100, reader.MaxDoc());
@@ -176,7 +176,6 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     {
         // relies on windows semantics
         System.IO.DirectoryInfo path = CreateTempDir();
-        AssumeFalse("Irony we seem to not emulate windows well enough", Constants.WINDOWS);
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         System.IO.DirectoryInfo indexPath = provider.WrapPath(path);
         using (FileSwitchDirectory dir = new FileSwitchDirectory(Collections.Singleton("tim"), new NIOFSDirectory(indexPath), new NIOFSDirectory(indexPath), true))

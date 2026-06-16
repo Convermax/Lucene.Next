@@ -72,9 +72,8 @@ public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
             return true;
         }
 
-        if (other is PayloadAttributeImpl)
+        if (other is PayloadAttributeImpl o)
         {
-            PayloadAttributeImpl o = (PayloadAttributeImpl)(other);
             if (o.payload == null || payload == null)
             {
                 return o.payload == null && payload == null;

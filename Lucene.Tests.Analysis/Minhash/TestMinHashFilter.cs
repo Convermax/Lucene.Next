@@ -27,7 +27,6 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Minhash;
 public class TestMinHashFilter : BaseTokenStreamTestCase
 {
-    [Test]
     public virtual void TestIntHash()
     {
         LongPair hash = new LongPair();
@@ -36,17 +35,15 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         AssertEquals(6383328099726337777L, hash.val2);
     }
 
-    [Test]
     public virtual void TestStringHash()
     {
         LongPair hash = new LongPair();
-        byte[] bytes = "woof woof woof woof woof".GetBytes("UTF-16LE");
+        byte[] bytes = "woof woof woof woof woof".GetBytes(StandardCharsets.UTF_16LE);
         MinHashFilter.Murmurhash3_x64_128(bytes, 0, bytes.Length, 0, hash);
         AssertEquals(7638079586852243959L, hash.val1);
         AssertEquals(4378804943379391304L, hash.val2);
     }
 
-    [Test]
     public virtual void TestSimpleOrder()
     {
         LongPair hash1 = new LongPair();
@@ -59,7 +56,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
             Debug.Fail("(hash1.CompareTo(hash2)>0)");
     }
 
-    [Test]
     public virtual void TestHashOrder()
     {
         AssertTrue(!MinHashFilter.IsLessThanUnsigned(0L, 0L));
@@ -68,8 +64,8 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         AssertTrue(MinHashFilter.IsLessThanUnsigned(-2L, -1L));
         AssertTrue(MinHashFilter.IsLessThanUnsigned(1L, 2L));
         AssertTrue(MinHashFilter.IsLessThanUnsigned(long.MaxValue, long.MinValue));
-        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(500);
-        HashSet<LongPair> unadded = new HashSet<LongPair>();
+        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet(500);
+        HashSet<LongPair> unadded = new HashSet();
         for (int i = 0; i < 100; i++)
         {
             LongPair hash = new LongPair();
@@ -102,9 +98,9 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
 
     public virtual void TestCollisions()
     {
-        HashSet<LongPair> collisionDetection = new HashSet<LongPair>();
-        HashSet<LongPair> unadded = new HashSet<LongPair>();
-        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(500);
+        HashSet<LongPair> collisionDetection = new HashSet();
+        HashSet<LongPair> unadded = new HashSet();
+        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet(500);
         int numElements = TEST_NIGHTLY ? 1000000 : 10000;
         for (int i = 0; i < numElements; i++)
         {
@@ -149,11 +145,10 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         }
     }
 
-    [Test]
     public virtual void TestHashNotRepeated()
     {
-        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(500);
-        HashSet<LongPair> unadded = new HashSet<LongPair>();
+        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet(500);
+        HashSet<LongPair> unadded = new HashSet();
         for (int i = 0; i < 10000; i++)
         {
             LongPair hash = new LongPair();
@@ -194,14 +189,12 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         }
     }
 
-    [Test]
     public virtual void TestMockShingleTokenizer()
     {
         Tokenizer mockShingleTokenizer = CreateMockShingleTokenizer(5, "woof woof woof woof woof" + " " + "woof woof woof woof puff");
         AssertTokenStreamContents(mockShingleTokenizer, new string[] { "woof woof woof woof woof", "woof woof woof woof puff" });
     }
 
-    [Test]
     public virtual void TestTokenStreamSingleInput()
     {
         string[] hashes = new string[]
@@ -214,7 +207,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(ts, new string[] { new string (new char[] { 0, 0, 8449, 54077, 64133, 32857, 8605, 41409 }), new string (new char[] { 0, 1, 16887, 58164, 39536, 14926, 6529, 17276 }) }, new int[] { 0, 0 }, new int[] { 24, 24 }, new string[] { MinHashFilter.MIN_HASH_TYPE, MinHashFilter.MIN_HASH_TYPE }, new int[] { 1, 0 }, new int[] { 1, 1 }, 24, 0, null, true, null);
     }
 
-    [Test]
     public virtual void TestTokenStream1()
     {
         string[] hashes = new string[]
@@ -242,7 +234,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         return tokens;
     }
 
-    [Test]
     public virtual void TestTokenStream2()
     {
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof" + " " + "woof woof woof woof puff", 100, 1, 1, false);
@@ -251,7 +242,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         AssertEquals(100, tokens.Count);
     }
 
-    [Test]
     public virtual void TestTokenStream3()
     {
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof" + " " + "woof woof woof woof puff", 10, 1, 10, false);
@@ -260,7 +250,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         AssertEquals(20, tokens.Count);
     }
 
-    [Test]
     public virtual void TestTokenStream4()
     {
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof" + " " + "woof woof woof woof puff", 10, 10, 1, false);
@@ -273,7 +262,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         AssertEquals(100, tokens.Count);
     }
 
-    [Test]
     public virtual void TestTokenStream5()
     {
         TokenStream ts = CreateTokenStream(5, "woof woof woof woof woof" + " " + "woof woof woof woof puff", 1, 100, 1, false);

@@ -98,9 +98,8 @@ public class DoubleConstValueSource : ConstNumberSource
 
     public override bool Equals(object o)
     {
-        if (!(o is DoubleConstValueSource))
+        if (!(o is DoubleConstValueSource other))
             return false;
-        DoubleConstValueSource other = (DoubleConstValueSource)(o);
         return this.constant == other.constant;
     }
 

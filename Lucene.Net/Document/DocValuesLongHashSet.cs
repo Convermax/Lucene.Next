@@ -146,9 +146,8 @@ internal sealed class DocValuesLongHashSet : Accountable
 
     public override bool Equals(object obj)
     {
-        if (obj != null && obj is DocValuesLongHashSet)
+        if (obj is DocValuesLongHashSet that)
         {
-            DocValuesLongHashSet that = (DocValuesLongHashSet)(obj);
             return size == that.size && minValue == that.minValue && maxValue == that.maxValue && mask == that.mask && hasMissingValue == that.hasMissingValue && DummyArrays.Equals(table, that.table);
         }
 

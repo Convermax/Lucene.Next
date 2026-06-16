@@ -24,7 +24,6 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestIndexCommit : LuceneTestCase
 {
-    [Test]
     public virtual void TestEqualsHashCode()
     {
         // LUCENE-2417: equals and hashCode() impl was inconsistent

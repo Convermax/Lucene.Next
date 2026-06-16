@@ -27,10 +27,6 @@ public class FuzzyQueryNode : FieldQueryNode
     private int prefixLength;
     /// <summary>
     /// </summary>
-    /// <param name = "field">Name of the field query will use.</param>
-    /// <param name = "termStr">Term token to use for building term for the query</param>
-    /// <summary>
-    /// </summary>
     /// <param name = "field">- Field name</param>
     /// <param name = "term">- Value</param>
     /// <param name = "minSimilarity">- similarity value</param>

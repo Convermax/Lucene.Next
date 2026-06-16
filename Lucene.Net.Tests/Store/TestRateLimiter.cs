@@ -59,14 +59,14 @@ public sealed class TestRateLimiter : LuceneTestCase
             threads[i].Start();
         }
 
-        long startNS = System.NanoTime();
+        long startNS = DummySystem.NanoTime();
         startingGun.CountDown();
         foreach (ThreadWrapper thread in threads)
         {
             thread.Join();
         }
 
-        long endNS = System.NanoTime();
+        long endNS = DummySystem.NanoTime();
         double actualMBPerSec = (totBytes.Get() / 1024. / 1024.) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
         // TODO: this may false trip .... could be we can only assert that it never exceeds the max, so
         // slow jenkins doesn't trip:

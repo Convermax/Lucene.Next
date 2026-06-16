@@ -28,7 +28,6 @@ public class TestFilterDirectory : BaseDirectoryTestCase
         return new FilterDirectory(new ByteBuffersDirectory());
     }
 
-    [Test]
     public virtual void TestOverrides()
     {
         // verify that all methods of Directory are overridden by FilterDirectory,

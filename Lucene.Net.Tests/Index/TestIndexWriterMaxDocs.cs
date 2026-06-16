@@ -56,7 +56,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             AssertEquals(IndexWriter.MAX_DOCS, ir.MaxDoc());
             AssertEquals(IndexWriter.MAX_DOCS, ir.NumDocs());
             IndexSearcher searcher = new IndexSearcher(ir);
-            TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, null, int.MaxValue, true);
+            TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, null, int.MaxValue);
             TopDocs hits = searcher.Search(new TermQuery(new Term("field", "text")), collectorManager);
             AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.Value());
             // Sort by docID reversed:
@@ -419,7 +419,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.AddIndexes(dirs);
             Fail("didn't get expected exception");
         }
-        catch (ArgumentException expected)
+        catch (ArgumentException _)
         {
         }
         catch (System.IO.IOException fakeDiskFull)
@@ -480,7 +480,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.AddIndexes(readers);
             Fail("didn't get expected exception");
         }
-        catch (ArgumentException expected)
+        catch (ArgumentException _)
         {
         }
         catch (System.IO.IOException fakeDiskFull)

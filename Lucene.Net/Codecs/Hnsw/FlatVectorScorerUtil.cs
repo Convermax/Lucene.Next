@@ -36,4 +36,9 @@ public sealed class FlatVectorScorerUtil
     {
         return IMPL.GetLucene99FlatVectorsScorer();
     }
+
+    public static FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
+    {
+        return IMPL.GetLucene99ScalarQuantizedVectorsScorer();
+    }
 }

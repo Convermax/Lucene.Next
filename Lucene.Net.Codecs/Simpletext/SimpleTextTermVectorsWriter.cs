@@ -50,18 +50,14 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     private bool payloads;
     public SimpleTextTermVectorsWriter(Lucene.Store.Directory directory, string segment, Lucene.Store.IOContext context)
     {
-        bool success = false;
         try
         {
             @out = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, "", VECTORS_EXTENSION), context);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 

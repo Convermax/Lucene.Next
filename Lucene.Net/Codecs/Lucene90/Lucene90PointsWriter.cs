@@ -35,20 +35,21 @@ public class Lucene90PointsWriter : PointsWriter
     internal readonly SegmentWriteState writeState;
     internal readonly int maxPointsInLeafNode;
     internal readonly double maxMBSortInHeap;
+    internal readonly int version;
     private bool finished;
     /// <summary>
     /// Full constructor
     /// </summary>
-    public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap)
+    public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, int version)
     {
         if (!(writeState.fieldInfos.HasPointValues()))
             Debug.Fail("writeState.fieldInfos.HasPointValues()");
         this.writeState = writeState;
         this.maxPointsInLeafNode = maxPointsInLeafNode;
         this.maxMBSortInHeap = maxMBSortInHeap;
+        this.version = version;
         string dataFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.DATA_EXTENSION);
         dataOut = writeState.directory.CreateOutput(dataFileName, writeState.context);
-        bool success = false;
         try
         {
             CodecUtil.WriteIndexHeader(dataOut, Lucene90PointsFormat.DATA_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
@@ -58,22 +59,30 @@ public class Lucene90PointsWriter : PointsWriter
             string indexFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.INDEX_EXTENSION);
             indexOut = writeState.directory.CreateOutput(indexFileName, writeState.context);
             CodecUtil.WriteIndexHeader(indexOut, Lucene90PointsFormat.INDEX_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
+    }
+
+    public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap) : this(writeState, maxPointsInLeafNode, maxMBSortInHeap, Lucene90PointsFormat.VERSION_CURRENT)
+    {
     }
 
     /// <summary>
     /// Uses the defaults values for {@code maxPointsInLeafNode} (512) and {@code maxMBSortInHeap}
     /// (16.0)
     /// </summary>
-    public Lucene90PointsWriter(SegmentWriteState writeState) : this(writeState, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP)
+    public Lucene90PointsWriter(SegmentWriteState writeState) : this(writeState, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, Lucene90PointsFormat.VERSION_CURRENT)
+    {
+    }
+
+    /// <summary>
+    /// Constructor that takes a version. This is used for testing with older versions.
+    /// </summary>
+    internal Lucene90PointsWriter(SegmentWriteState writeState, int version) : this(writeState, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, version)
     {
     }
 
@@ -81,11 +90,11 @@ public class Lucene90PointsWriter : PointsWriter
     {
         PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
         BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
-        using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Count))
+        using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Count, Lucene90PointsFormat.BkdVersion(version)))
         {
-            if (values is MutablePointTree)
+            if (values is MutablePointTree mpt)
             {
-                IORunnable finalizer = writer.WriteField(metaOut, indexOut, dataOut, fieldInfo.name, (MutablePointTree)(values));
+                IORunnable finalizer = writer.WriteField(metaOut, indexOut, dataOut, fieldInfo.name, mpt);
                 if (finalizer != null)
                 {
                     metaOut.WriteInt(fieldInfo.number);
@@ -126,11 +135,11 @@ public class Lucene90PointsWriter : PointsWriter
 
     public override void Merge(MergeState mergeState)
     {
-        /// <summary>
-        /// If indexSort is activated and some of the leaves are not sorted the next test will catch that
-        /// and the non-optimized merge will run. If the readers are all sorted then it's safe to perform
-        /// a bulk merge of the points.
-        /// </summary>
+        /*
+         * If indexSort is activated and some of the leaves are not sorted the next test will catch that
+         * and the non-optimized merge will run. If the readers are all sorted then it's safe to perform
+         * a bulk merge of the points.
+         */
         foreach (PointsReader reader in mergeState.pointsReaders)
         {
             if (reader is Lucene90PointsReader == false)
@@ -180,7 +189,7 @@ public class Lucene90PointsWriter : PointsWriter
                     // Optimize the 1D case to use BKDWriter.merge, which does a single merge sort of the
                     // already sorted incoming segments, instead of trying to sort all points again as if
                     // we were simply reindexing them:
-                    using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, totMaxSize))
+                    using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, totMaxSize, Lucene90PointsFormat.BkdVersion(version)))
                     {
                         IList<PointValues> pointValues = new List();
                         IList<MergeState.DocMap> docMaps = new List();

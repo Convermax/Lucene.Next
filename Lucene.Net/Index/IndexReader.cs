@@ -36,7 +36,7 @@ public abstract class IndexReader : IDisposable
     /// 
     /// <p>Example: cache the number of documents that match a query per reader.
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// public class QueryCountCache {
     /// 
     ///   private final Query query;
@@ -67,7 +67,7 @@ public abstract class IndexReader : IDisposable
     ///   }
     /// 
     /// }
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
     public interface CacheHelper
@@ -90,8 +90,11 @@ public abstract class IndexReader : IDisposable
     /// </summary>
     public sealed class CacheKey
     {
-        // only instantiable by core impls
-        internal CacheKey()
+        /// <summary>
+        /// Default constructor.
+        /// </summary>
+         // only instantiable by core impls
+        public CacheKey()
         {
         }
     }
@@ -108,42 +111,12 @@ public abstract class IndexReader : IDisposable
         void OnClose(Lucene.Index.IndexReader.CacheKey key);
     }
 
-    private readonly HashSet<IndexReader> parentReaders = Collections.SynchronizedSet(Collections.NewSetFromMap(new WeakHashMap<IndexReader, bool>()));
-    /// <summary>
-    /// Expert: This method is called by {@code IndexReader}s which wrap other readers (e.g. {@link
-    /// CompositeReader} or {@link FilterLeafReader}) to register the parent at the child (this reader)
-    /// on construction of the parent. When this reader is closed, it will mark all registered parents
-    /// as closed, too. The references to parent readers are weak only, so they can be GCed once they
-    /// are no longer in use.
-    /// </summary>
-    /// <remarks>@lucene.experimental</remarks>
-    public void RegisterParentReader(IndexReader reader)
-    {
-        EnsureOpen();
-        parentReaders.Add(reader);
-    }
-
     /// <summary>
     /// For test framework use only.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
     protected virtual void NotifyReaderClosedListeners()
     {
-    }
-
-    private void ReportCloseToParentReaders()
-    {
-        lock (parentReaders)
-        {
-            foreach (IndexReader parent in parentReaders)
-            {
-                parent.closedByChild = true;
-                // cross memory barrier by a fake write:
-                parent.refCount.AddAndGet(0);
-                // recurse:
-                parent.ReportCloseToParentReaders();
-            }
-        }
     }
 
     /// <summary>
@@ -226,8 +199,7 @@ public abstract class IndexReader : IDisposable
         if (rc == 0)
         {
             closed = true;
-            using (IDisposable finalizer = this.ReportCloseToParentReaders())
-            using (IDisposable finalizer1 = this.NotifyReaderClosedListeners())
+            using (IDisposable _ = this.NotifyReaderClosedListeners())
             {
                 DoClose();
             }
@@ -287,13 +259,13 @@ public abstract class IndexReader : IDisposable
     /// 
     /// <p>Example:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// TopDocs hits = searcher.search(query, 10);
     /// TermVectors termVectors = reader.termVectors();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Fields vector = termVectors.get(hit.doc);
     /// }
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     /// <exception cref = "IOException">If there is a low-level IO error</exception>
     public abstract TermVectors TermVectors();
@@ -328,13 +300,13 @@ public abstract class IndexReader : IDisposable
     /// 
     /// <p>Example:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// TopDocs hits = searcher.search(query, 10);
     /// StoredFields storedFields = reader.storedFields();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Document doc = storedFields.document(hit.doc);
     /// }
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     /// <exception cref = "IOException">If there is a low-level IO error</exception>
     public abstract StoredFields StoredFields();

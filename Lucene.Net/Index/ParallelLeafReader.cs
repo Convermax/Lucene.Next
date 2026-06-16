@@ -172,8 +172,6 @@ public class ParallelLeafReader : LeafReader
             {
                 reader.IncRef();
             }
-
-            reader.RegisterParentReader(this);
         }
     }
 
@@ -332,7 +330,7 @@ public class ParallelLeafReader : LeafReader
             }
         }
 
-        return new AnonymousTermVectors(this, readerToTermVectors);
+        return new AnonymousTermVectors(readerToTermVectors);
     }
 
     private sealed class AnonymousTermVectors : TermVectors
@@ -350,30 +348,37 @@ public class ParallelLeafReader : LeafReader
         public override Fields Get(int docID)
         {
             ParallelFields fields = null;
-            foreach (KeyValuePair<string, LeafReader> ent in this.pclass.tvFieldToReader.EntrySet())
+            // Step 2: Fetch all term vectors once per reader
+            foreach (KeyValuePair<LeafReader, TermVectors> entry in readerToTermVectors.EntrySet())
             {
-                string fieldName = ent.GetKey();
-                TermVectors termVectors = readerToTermVectors[ent.GetValue()];
-                Terms vector = termVectors.Get(docID, fieldName);
-                if (vector != null)
+                TermVectors termVectors = entry.GetValue();
+                // Fetch all fields at once
+                Fields docFields = termVectors[docID];
+                if (docFields != null)
                 {
                     if (fields == null)
                     {
                         fields = new ParallelFields();
                     }
 
-                    fields.AddField(fieldName, vector);
+                    // Step 3: Aggregate only required fields
+                    foreach (string fieldName in docFields)
+                    {
+                        Terms vector = docFields.Terms(fieldName);
+                        if (vector != null)
+                        {
+                            fields.AddField(fieldName, vector);
+                        }
+                    }
                 }
             }
 
             return fields;
         }
 
-        private readonly ParallelLeafReader pclass;
         private readonly Dictionary<LeafReader, TermVectors> readerToTermVectors;
-        public AnonymousTermVectors(ParallelLeafReader pclass, Dictionary<LeafReader, TermVectors> readerToTermVectors)
+        public AnonymousTermVectors(Dictionary<LeafReader, TermVectors> readerToTermVectors)
         {
-            this.pclass = pclass;
             this.readerToTermVectors = readerToTermVectors;
         }
     }
@@ -480,7 +485,7 @@ public class ParallelLeafReader : LeafReader
         return reader == null ? null : reader.GetByteVectorValues(fieldName);
     }
 
-    public override void SearchNearestVectors(string fieldName, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string fieldName, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         LeafReader reader = fieldToReader[fieldName];
@@ -490,7 +495,7 @@ public class ParallelLeafReader : LeafReader
         }
     }
 
-    public override void SearchNearestVectors(string fieldName, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string fieldName, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         LeafReader reader = fieldToReader[fieldName];

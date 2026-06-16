@@ -171,9 +171,9 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
         try
         {
             TokenizerFactory tokFactory = clazz.GetConstructor(typeof(Dictionary)).NewInstance(tokArgs);
-            if (tokFactory is ResourceLoaderAware)
+            if (tokFactory is ResourceLoaderAware rla)
             {
-                ((ResourceLoaderAware)(tokFactory)).Inform(loader);
+                rla.Inform(loader);
             }
 
             return tokFactory;
@@ -190,9 +190,9 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
         try
         {
             Analyzer analyzer = clazz.GetConstructor().NewInstance();
-            if (analyzer is ResourceLoaderAware)
+            if (analyzer is ResourceLoaderAware rla)
             {
-                ((ResourceLoaderAware)(analyzer)).Inform(loader);
+                rla.Inform(loader);
             }
 
             return analyzer;

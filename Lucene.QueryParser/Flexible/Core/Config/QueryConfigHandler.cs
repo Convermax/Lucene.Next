@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Core.Config;
 public abstract class QueryConfigHandler : AbstractQueryConfig
 {
-    private readonly LinkedList<FieldConfigListener> listeners = new LinkedList();
+    private readonly Collection<FieldConfigListener> listeners = new List();
     /// <summary>
     /// Returns an implementation of {@link FieldConfig} for a specific field name. If the implemented
     /// {@link QueryConfigHandler} does not know a specific field name, it may return <code>null</code>

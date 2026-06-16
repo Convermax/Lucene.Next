@@ -54,7 +54,8 @@ public class TestBPIndexReorderer : LuceneTestCase
     public virtual void DoTestSingleTerm(ForkJoinPool pool)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
@@ -130,7 +131,8 @@ public class TestBPIndexReorderer : LuceneTestCase
     private void DoTestSingleTermWithBlocks(ForkJoinPool pool)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetParentField("parent").SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetParentField("parent").SetMergePolicy(NewLogMergePolicy()));
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         // 0-2
         w.AddDocuments(CreateBlock("1", "lucene", "search", "lucene"));
         // 3
@@ -220,7 +222,8 @@ public class TestBPIndexReorderer : LuceneTestCase
     public virtual void TestMultiTerm()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy(Random().NextBoolean())));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);

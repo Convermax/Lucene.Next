@@ -57,9 +57,9 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         }
 
         deduplicated.Add(RepeatingIntervalsSource.Build(current[0], current.Count));
-        if (deduplicated.Count == 1 && deduplicated[0] is RepeatingIntervalsSource)
+        if (deduplicated.Count == 1 && deduplicated[0] is RepeatingIntervalsSource ris)
         {
-            ((RepeatingIntervalsSource)(deduplicated[0])).SetName("ORDERED");
+            ris.SetName("ORDERED");
         }
 
         return deduplicated;
@@ -97,10 +97,12 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is OrderedIntervalsSource == false)
-            return false;
-        OrderedIntervalsSource s = (OrderedIntervalsSource)(other);
-        return Objects.Equals(subSources, s.subSources);
+        if (other is OrderedIntervalsSource s)
+        {
+            return Objects.Equals(subSources, s.subSources);
+        }
+
+        return false;
     }
 
     public override string ToString()
@@ -133,52 +135,74 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
             start = end = slop = IntervalIterator.NO_MORE_INTERVALS;
             int lastStart = int.MaxValue;
             bool minimizing = false;
+            var subIterators = this.subIterators;
+            int currentIndex = i;
             while (true)
             {
+                int prevEnd = subIterators[currentIndex - 1].End();
                 while (true)
                 {
-                    if (subIterators[i - 1].End() >= lastStart)
+                    if (prevEnd >= lastStart)
                     {
+                        i = currentIndex;
                         return start;
                     }
 
-                    if (i == subIterators.Count || (minimizing && subIterators[i].Start() > subIterators[i - 1].End()))
+                    if (currentIndex == subIterators.Count)
                     {
                         break;
                     }
 
+                    IntervalIterator current = subIterators[currentIndex];
+                    if (minimizing && (current.Start() > prevEnd))
+                    {
+                        break;
+                    }
+
+                    int currentStart;
                     do
                     {
-                        if (subIterators[i].End() >= lastStart || subIterators[i].NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+                        if (current.End() >= lastStart || (currentStart = current.NextInterval()) == IntervalIterator.NO_MORE_INTERVALS)
                         {
+                            i = currentIndex;
                             return start;
                         }
                     }
-                    while (subIterators[i].Start() <= subIterators[i - 1].End());
-                    i++;
+                    while (currentStart <= prevEnd);
+                    currentIndex++;
+                    prevEnd = current.End();
                 }
 
-                start = subIterators[0].Start();
+                var first = subIterators[0];
+                int start = first.Start();
+                this.start = start;
                 if (start == NO_MORE_INTERVALS)
                 {
+                    i = currentIndex;
                     return end = NO_MORE_INTERVALS;
                 }
 
-                end = subIterators[subIterators.Count - 1].End();
-                slop = end - start + 1;
-                foreach (IntervalIterator subIterator in subIterators)
+                var last = subIterators.GetLast();
+                int end = last.End();
+                this.end = end;
+                int slop = end - start + 1;
+                // use indexed loop since this is always a random access capable list to avoid allocations
+                // in a hot nested loop
+                for (int j = 0, n = subIterators.Count; j < n; j++)
                 {
-                    slop -= subIterator.Width();
+                    slop -= subIterators[j].Width();
                 }
 
+                this.slop = slop;
                 onMatch.OnMatch();
-                lastStart = subIterators[subIterators.Count - 1].Start();
-                i = 1;
-                if (subIterators[0].NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
+                currentIndex = 1;
+                if (first.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
                 {
+                    i = currentIndex;
                     return start;
                 }
 
+                lastStart = last.Start();
                 minimizing = true;
             }
         }

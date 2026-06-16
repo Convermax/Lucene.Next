@@ -87,7 +87,7 @@ internal class FreqProxFields : Fields
 
         public override bool HasFreqs()
         {
-            return terms.indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            return terms.indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
         }
 
         public override bool HasOffsets()
@@ -95,7 +95,7 @@ internal class FreqProxFields : Fields
             // NOTE: the in-memory buffer may have indexed offsets
             // because that's what FieldInfo said when we started,
             // but during indexing this may have been downgraded:
-            return terms.indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            return terms.indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         }
 
         public override bool HasPositions()
@@ -103,7 +103,7 @@ internal class FreqProxFields : Fields
             // NOTE: the in-memory buffer may have indexed positions
             // because that's what FieldInfo said when we started,
             // but during indexing this may have been downgraded:
-            return terms.indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            return terms.indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override bool HasPayloads()
@@ -251,9 +251,9 @@ internal class FreqProxFields : Fields
                     throw new ArgumentException("did not index offsets");
                 }
 
-                if (reuse is FreqProxPostingsEnum)
+                if (reuse is FreqProxPostingsEnum fppe)
                 {
-                    posEnum = (FreqProxPostingsEnum)(reuse);
+                    posEnum = fppe;
                     if (posEnum.postingsArray != postingsArray)
                     {
                         posEnum = new FreqProxPostingsEnum(terms, postingsArray);
@@ -276,9 +276,9 @@ internal class FreqProxFields : Fields
                 throw new ArgumentException("did not index freq");
             }
 
-            if (reuse is FreqProxDocsEnum)
+            if (reuse is FreqProxDocsEnum fpde)
             {
-                docsEnum = (FreqProxDocsEnum)(reuse);
+                docsEnum = fpde;
                 if (docsEnum.postingsArray != postingsArray)
                 {
                     docsEnum = new FreqProxDocsEnum(terms, postingsArray);

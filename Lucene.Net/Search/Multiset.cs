@@ -37,7 +37,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         return new AnonymousIEnumerator(mapIterator);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<T>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal T current;
         internal int remaining;
@@ -59,37 +59,6 @@ public sealed class Multiset<T> : AbstractCollection<T>
                 Debug.Fail("remaining>0");
             remaining -= 1;
             return current;
-        }
-
-        T System.Collections.Generic.IEnumerator<T>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly IEnumerator<KeyValuePair<T, int>> mapIterator;

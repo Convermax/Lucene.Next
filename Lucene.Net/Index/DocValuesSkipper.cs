@@ -89,6 +89,19 @@ public abstract class DocValuesSkipper
     /// </summary>
     public abstract int DocCount();
     /// <summary>
+    /// Return the global maximum number of values that any single document has for the field. Returns
+    /// {@code -1} if the exact value is unavailable (e.g., the segment was written by an older codec
+    /// that did not persist this metadata and it could not be inferred from other metadata).
+    /// 
+    /// <p>This returns {@code 0} if {@link #docCount()} is {@code 0}. A field is known to be
+    /// single-valued if this method returns {@code 1}.
+    /// </summary>
+    public virtual int MaxValueCount()
+    {
+        return DocCount() == 0 ? 0 : -1;
+    }
+
+    /// <summary>
     /// Advance this skipper so that all levels intersects the range given by {@code minValue} and
     /// {@code maxValue}. If there are no intersecting levels, the skipper is exhausted.
     /// </summary>
@@ -114,5 +127,89 @@ public abstract class DocValuesSkipper
 
             Advance(maxDocID + 1);
         }
+    }
+
+    /// <summary>
+    /// Returns the minimum value for a field across all segments, or {@link Long#MIN_VALUE} if not
+    /// available
+    /// </summary>
+    /// <param name = "reader">the index reader to be queried</param>
+    /// <param name = "field">the field to retrieve values for</param>
+    public static long GlobalMinValue(IndexReader reader, string field)
+    {
+        long minValue = long.MaxValue;
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            if (ctx.Reader().GetFieldInfos().FieldInfo(field) == null)
+            {
+                // no field values in this segment, so we can ignore it
+                continue;
+            }
+
+            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            if (skipper == null)
+            {
+                // minimum cannot be computed correctly since skipper is not enabled for some leaf
+                return long.MinValue;
+            }
+            else
+            {
+                minValue = Math.Min(minValue, skipper.MinValue());
+            }
+        }
+
+        return minValue;
+    }
+
+    /// <summary>
+    /// Returns the maximum value for a field across all segments, or {@link Long#MIN_VALUE} if not
+    /// available
+    /// </summary>
+    /// <param name = "reader">the index reader to be queried</param>
+    /// <param name = "field">the field to retrieve values for</param>
+    public static long GlobalMaxValue(IndexReader reader, string field)
+    {
+        long maxValue = long.MinValue;
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            if (ctx.Reader().GetFieldInfos().FieldInfo(field) == null)
+            {
+                // no field values in this segment, so we can ignore it
+                continue;
+            }
+
+            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            if (skipper == null)
+            {
+                // maximum cannot be computed correctly since skipper is not enabled for some leaf
+                return long.MaxValue;
+            }
+            else
+            {
+                maxValue = Math.Max(maxValue, skipper.MaxValue());
+            }
+        }
+
+        return maxValue;
+    }
+
+    /// <summary>
+    /// Returns the total skipper document count for a field across all segments
+    /// </summary>
+    /// <param name = "reader">the index reader to be queried</param>
+    /// <param name = "field">the field to retrieve values for</param>
+    public static int GlobalDocCount(IndexReader reader, string field)
+    {
+        int docCount = 0;
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            if (skipper != null)
+            {
+                docCount += skipper.DocCount();
+            }
+        }
+
+        return docCount;
     }
 }

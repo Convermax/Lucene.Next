@@ -127,7 +127,7 @@ public abstract class FSDirectory : BaseDirectory
             }
         }
 
-        string[] array = entries.ToArray(new string[0]);
+        string[] array = entries.ToArray<String[]>();
         // Directory.listAll javadocs state that we sort the results here, so we don't let filesystem
         // specifics leak out of this abstraction:
         DummyArrays.Sort(array);
@@ -183,7 +183,7 @@ public abstract class FSDirectory : BaseDirectory
 
                 return new FSIndexOutput(name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW);
             }
-            catch (FileAlreadyExistsException faee)
+            catch (FileAlreadyExistsException _)
             {
             }
         }
@@ -342,7 +342,7 @@ public abstract class FSDirectory : BaseDirectory
                 throw e;
             }
         }
-        catch (System.IO.IOException ioe)
+        catch (System.IO.IOException _)
         {
             // On windows, a file delete can fail because there's still an open
             // file handle against it.  We record this in pendingDeletes and
@@ -359,8 +359,11 @@ public abstract class FSDirectory : BaseDirectory
     internal sealed class FSIndexOutput : OutputStreamIndexOutput
     {
         /// <summary>
-        /// The maximum chunk size is 8192 bytes, because file channel mallocs a native buffer outside of
-        /// stack if the write buffer size is larger.
+        /// We set the chunk size to 8192 bytes as the maximum I/O unit. Under the hood, {@link
+        /// java.nio.channels.FileChannel#write} with a heap ByteBuffer allocates a thread-local
+        /// temporary direct ByteBuffer and copies data into it before issuing the native write. Capping
+        /// the chunk size prevents bloating that native buffer, which is cached per-thread and reused
+        /// across writes.
         /// </summary>
         internal static readonly int CHUNK_SIZE = 8192;
         public FSIndexOutput(string name) : this(name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW)

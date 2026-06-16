@@ -43,7 +43,7 @@ public class SortedNumericSortField : SortField
     /// <param name = "field">Name of field to sort by. Must not be null.</param>
     /// <param name = "type">Type of values</param>
     /// <param name = "reverse">True if natural order should be reversed.</param>
-    public SortedNumericSortField(string field, SortField.Type type, bool reverse) : this(field, type, reverse, SortedNumericSelector.Type.MIN)
+    public SortedNumericSortField(string field, SortField.Type type, bool reverse) : this(field, type, reverse, SortedNumericSelector.Type.MIN, null)
     {
     }
 
@@ -55,7 +55,20 @@ public class SortedNumericSortField : SortField
     /// <param name = "type">Type of values</param>
     /// <param name = "reverse">True if natural order should be reversed.</param>
     /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
-    public SortedNumericSortField(string field, SortField.Type type, bool reverse, SortedNumericSelector.Type selector) : base(field, SortField.Type.CUSTOM, reverse)
+    public SortedNumericSortField(string field, SortField.Type type, bool reverse, SortedNumericSelector.Type selector) : this(field, type, reverse, selector, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates a sort, possibly in reverse, specifying how the sort value from the document's set is
+    /// selected.
+    /// </summary>
+    /// <param name = "field">Name of field to sort by. Must not be null.</param>
+    /// <param name = "type">Type of values</param>
+    /// <param name = "reverse">True if natural order should be reversed.</param>
+    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name = "missingValue">the sort value to use for documents with no value in the field</param>
+    public SortedNumericSortField(string field, SortField.Type type, bool reverse, SortedNumericSelector.Type selector, object missingValue) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
     {
         if (selector == null)
         {
@@ -89,36 +102,22 @@ public class SortedNumericSortField : SortField
 
         public override SortField ReadSortField(Lucene.Store.DataInput @in)
         {
-            SortedNumericSortField sf = new SortedNumericSortField(@in.ReadString(), ReadType(@in), @in.ReadInt() == 1, ReadSelectorType(@in));
+            string field = @in.ReadString();
+            Type type = ReadType(@in);
+            bool reverse = @in.ReadInt() == 1;
+            SortedNumericSelector.Type selectorType = ReadSelectorType(@in);
             if (@in.ReadInt() == 1)
             {
-                switch (sf.type)
+                return type switch
                 {
-                    case INT:
-                        sf.SetMissingValue(@in.ReadInt());
-                        break;
-                    case LONG:
-                        sf.SetMissingValue(@in.ReadLong());
-                        break;
-                    case FLOAT:
-                        sf.SetMissingValue(NumericUtils.SortableIntToFloat(@in.ReadInt()));
-                        break;
-                    case DOUBLE:
-                        sf.SetMissingValue(NumericUtils.SortableLongToDouble(@in.ReadLong()));
-                        break;
-                    case CUSTOM:
-                    case DOC:
-                    case REWRITEABLE:
-                    case STRING_VAL:
-                    case SCORE:
-                    case STRING:
-                    default:
-                        throw new InvalidOperationException();
-                        break;
-                }
+                    INT => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadInt()),
+                    LONG => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadLong()),
+                    FLOAT => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableIntToFloat(@in.ReadInt())),
+                    DOUBLE => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableLongToDouble(@in.ReadLong())),
+                    _ => new InvalidOperationException()};
             }
 
-            return sf;
+            return new SortedNumericSortField(field, type, reverse, selectorType, null);
         }
 
         public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
@@ -241,11 +240,6 @@ public class SortedNumericSortField : SortField
         return buffer.ToString();
     }
 
-    public override void SetMissingValue(object missingValue)
-    {
-        this.missingValue = missingValue;
-    }
-
     public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
     {
         FieldComparator<object> fieldComparator;
@@ -327,7 +321,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousFloatComparator : FloatComparator
     {
-        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
             return new AnonymousFloatLeafComparator(context, this);
         }

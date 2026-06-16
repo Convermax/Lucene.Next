@@ -60,8 +60,8 @@ public class DoubleRange : Lucene.Document.Field
     /// <summary>
     /// Changes the values of the field.
     /// </summary>
-    /// <param name = "min">array of min values. (accepts {@code Double.NEGATIVE_INFINITY})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.POSITIVE_INFINITY})</param>
+    /// <param name = "min">array of min values. (accepts {@code double.NegativeInfinity})</param>
+    /// <param name = "max">array of max values. (accepts {@code double.PositiveInfinity})</param>
     /// <exception cref = "IllegalArgumentException">if {@code min} or {@code max} is invalid</exception>
     public virtual void SetRangeValues(double[] min, double[] max)
     {
@@ -118,7 +118,7 @@ public class DoubleRange : Lucene.Document.Field
     }
 
     /// <summary>
-    /// encode the ranges into a sortable byte array ({@code Double.NaN} not allowed)
+    /// encode the ranges into a sortable byte array ({@code double.NaN} not allowed)
     /// 
     /// <p>example for 4 dimensions (8 bytes per dimension value): minD1 ... minD4 | maxD1 ... maxD4
     /// </summary>
@@ -128,12 +128,12 @@ public class DoubleRange : Lucene.Document.Field
         {
             if (Double.IsNaN(min[d]))
             {
-                throw new ArgumentException("invalid min value (" + Double.NaN + ")" + " in DoubleRange");
+                throw new ArgumentException("invalid min value (" + double.NaN + ")" + " in DoubleRange");
             }
 
             if (Double.IsNaN(max[d]))
             {
-                throw new ArgumentException("invalid max value (" + Double.NaN + ")" + " in DoubleRange");
+                throw new ArgumentException("invalid max value (" + double.NaN + ")" + " in DoubleRange");
             }
 
             if (min[d] > max[d])
@@ -198,8 +198,8 @@ public class DoubleRange : Lucene.Document.Field
     /// Create a query for matching indexed ranges that intersect the defined range.
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Double.NEGATIVE_INFINITY})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.POSITIVE_INFINITY})</param>
+    /// <param name = "min">array of min values. (accepts {@code double.NegativeInfinity})</param>
+    /// <param name = "max">array of max values. (accepts {@code double.PositiveInfinity})</param>
     /// <returns>query for matching intersecting ranges (overlap, within, or contains)</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -213,7 +213,7 @@ public class DoubleRange : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code double.MaxValue})</param>
     /// <returns>query for matching ranges that contain the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -227,7 +227,7 @@ public class DoubleRange : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code double.MaxValue})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -243,7 +243,7 @@ public class DoubleRange : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code double.MaxValue})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>

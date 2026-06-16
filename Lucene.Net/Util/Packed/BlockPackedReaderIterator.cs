@@ -142,9 +142,8 @@ public sealed class BlockPackedReaderIterator
 
     private void SkipBytes(long count)
     {
-        if (@in is IndexInput)
+        if (@in is IndexInput iin)
         {
-            IndexInput iin = (IndexInput)(@in);
             iin.Seek(iin.GetFilePointer() + count);
         }
         else

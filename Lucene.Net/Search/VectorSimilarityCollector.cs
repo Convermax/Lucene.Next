@@ -1,3 +1,5 @@
+using static Lucene.Search.AbstractVectorSimilarityQuery;
+using Lucene.Search.Knn;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -22,44 +24,63 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal class VectorSimilarityCollector : AbstractKnnCollector
 {
-    private readonly float traversalSimilarity, resultSimilarity;
-    private float maxSimilarity;
+    private readonly float resultSimilarity, decay;
     private readonly IList<ScoreDoc> scoreDocList;
+    private float minCompetitiveSimilarity;
     /// <summary>
-    /// Perform a similarity-based graph search. The graph is traversed till better scoring nodes are
-    /// available, or the best candidate is below {@link #traversalSimilarity}. All traversed nodes
-    /// above {@link #resultSimilarity} are collected.
+    /// Perform a similarity-based graph search, using the default {@link KnnSearchStrategy} of
+    /// {@linkplain AbstractVectorSimilarityQuery#DEFAULT_STRATEGY similarity-threshold queries}.
     /// </summary>
-    /// <param name = "traversalSimilarity">(lower) similarity score for graph traversal.</param>
-    /// <param name = "resultSimilarity">(higher) similarity score for result collection.</param>
+    /// <param name = "resultSimilarity">similarity score for result collection.</param>
+    /// <param name = "decay">decay factor for graph traversal buffer.</param>
     /// <param name = "visitLimit">limit on number of nodes to visit.</param>
-    public VectorSimilarityCollector(float traversalSimilarity, float resultSimilarity, long visitLimit) : base(1, visitLimit)
+    public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit) : this(resultSimilarity, decay, visitLimit, AbstractVectorSimilarityQuery.DEFAULT_STRATEGY)
     {
-        if (traversalSimilarity > resultSimilarity)
-        {
-            throw new ArgumentException("traversalSimilarity should be <= resultSimilarity");
-        }
+    }
 
-        this.traversalSimilarity = traversalSimilarity;
+    /// <summary>
+    /// Perform a similarity-based graph search, using a caller-supplied {@link KnnSearchStrategy}.
+    /// </summary>
+    /// <param name = "resultSimilarity">similarity score for result collection.</param>
+    /// <param name = "decay">decay factor for graph traversal buffer.</param>
+    /// <param name = "visitLimit">limit on number of nodes to visit.</param>
+    /// <param name = "searchStrategy">the {@link KnnSearchStrategy} to use during graph search. If {@code
+    ///     null}, the {@linkplain AbstractVectorSimilarityQuery#DEFAULT_STRATEGY default strategy} is
+    ///     used.</param>
+    public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit, KnnSearchStrategy searchStrategy) : base(1, visitLimit, searchStrategy == null ? AbstractVectorSimilarityQuery.DEFAULT_STRATEGY : searchStrategy)
+    {
+        if (!(Float.IsNaN(resultSimilarity) == false))
+            Debug.Fail("resultSimilarity must have a valid value; got " + resultSimilarity);
+        if (!(Float.IsNaN(decay) == false))
+            Debug.Fail("decay must have a valid value; got " + decay);
+        if (!(decay >= DECAY_MAX_APPROXIMATION && decay <= DECAY_MAX_QUALITY))
+            Debug.Fail("decay must lie in range [DECAY_MAX_APPROXIMATION = 0, DECAY_MAX_QUALITY = 1]; got " + decay);
         this.resultSimilarity = resultSimilarity;
-        this.maxSimilarity = Float.NEGATIVE_INFINITY;
+        this.decay = decay;
         this.scoreDocList = new List();
+        this.minCompetitiveSimilarity = Math.NextUp(Float.NEGATIVE_INFINITY);
     }
 
     public override bool Collect(int docId, float similarity)
     {
-        maxSimilarity = Math.Max(maxSimilarity, similarity);
+        // Returns true / false based on whether minCompetitiveSimilarity has been updated
         if (similarity >= resultSimilarity)
         {
             scoreDocList.Add(new ScoreDoc(docId, similarity));
         }
+        else if (decay < DECAY_MAX_QUALITY)
+        {
+            // decay buffer towards score of current node
+            minCompetitiveSimilarity = (float)((similarity + ((double)(minCompetitiveSimilarity) - similarity) * decay));
+            return true;
+        }
 
-        return true;
+        return false;
     }
 
     public override float MinCompetitiveSimilarity()
     {
-        return Math.Min(traversalSimilarity, maxSimilarity);
+        return minCompetitiveSimilarity;
     }
 
     public override TopDocs TopDocs()

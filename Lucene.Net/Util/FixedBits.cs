@@ -22,28 +22,24 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 internal sealed class FixedBits : Bits
 {
-    internal readonly long[] bits;
-    internal readonly int length;
+    internal readonly FixedBitSet bitSet;
     internal FixedBits(long[] bits, int length)
     {
-        this.bits = bits;
-        this.length = length;
+        this.bitSet = new FixedBitSet(bits, length);
     }
 
     public bool Get(int index)
     {
-        if (!(index >= 0 && index < length))
-            Debug.Fail("index=" + index + ", numBits=" + length);
-        // div 64
-        int i = index >> 6;
-        // signed shift will keep a negative index and force an
-        // array-index-out-of-bounds-exception, removing the need for an explicit check.
-        long bitmask = 1L << index;
-        return (bits[i] & bitmask) != 0;
+        return bitSet[index];
+    }
+
+    public void ApplyMask(FixedBitSet dest, int offset)
+    {
+        bitSet.ApplyMask(dest, offset);
     }
 
     public int Length()
     {
-        return length;
+        return bitSet.Length();
     }
 }

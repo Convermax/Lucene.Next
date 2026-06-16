@@ -1,9 +1,6 @@
-using Lucene.Document;
-using Lucene.Index;
 using static Lucene.Index.PointValues;
 using Lucene.Store;
 using Lucene.Tests.Util;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,6 +25,11 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Bkd;
 public class TestDocIdsWriter : LuceneTestCase
 {
+    private static readonly int[] VERSIONS = new int[]
+    {
+        BKDWriter.VERSION_META_FILE,
+        BKDWriter.VERSION_CURRENT
+    };
     public virtual void TestRandom()
     {
         int numIters = AtLeast(100);
@@ -35,7 +37,8 @@ public class TestDocIdsWriter : LuceneTestCase
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
-                int[] docIDs = new int[1 + Random().NextInt(5000)];
+                int count = Random().NextBoolean() ? 1 + Random().NextInt(5000) : BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE;
+                int[] docIDs = new int[count];
                 int bpv = TestUtil.NextInt(Random(), 1, 32);
                 for (int i = 0; i < docIDs.Length; ++i)
                 {
@@ -74,7 +77,8 @@ public class TestDocIdsWriter : LuceneTestCase
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
-                int[] docIDs = new int[1 + Random().NextInt(5000)];
+                int count = Random().NextBoolean() ? 1 + Random().NextInt(5000) : BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE;
+                int[] docIDs = new int[count];
                 int min = Random().NextInt(1000);
                 int bpv = TestUtil.NextInt(Random(), 1, 16);
                 for (int i = 0; i < docIDs.Length; ++i)
@@ -95,7 +99,7 @@ public class TestDocIdsWriter : LuceneTestCase
             for (int iter = 0; iter < numIters; ++iter)
             {
                 int size = 1 + Random().NextInt(5000);
-                HashSet<int> set = CollectionUtil.NewHashSet(size);
+                HashSet<int> set = HashSet.NewHashSet(size);
                 int small = Random().NextInt(1000);
                 while (set.Count < size)
                 {
@@ -131,7 +135,9 @@ public class TestDocIdsWriter : LuceneTestCase
     private void Test(Lucene.Store.Directory dir, int[] ints)
     {
         long len;
-        DocIdsWriter docIdsWriter = new DocIdsWriter(ints.Length);
+        // It is hard to get BPV24-encoded docs in TextLuceneXXPointsFormat, test bwc here as well.
+        int version = VERSIONS[Random().NextInt(VERSIONS.Length)];
+        DocIdsWriter docIdsWriter = new DocIdsWriter(ints.Length, version);
         using (Lucene.Store.IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
         {
             docIdsWriter.WriteDocIds(ints, 0, ints.Length, @out);
@@ -154,7 +160,7 @@ public class TestDocIdsWriter : LuceneTestCase
         using (IndexInput @in = dir.OpenInput("tmp", IOContext.READONCE))
         {
             int[] read = new int[ints.Length];
-            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousLuceneIndexPointValuesIntersectVisitor());
+            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousLuceneIndexPointValuesIntersectVisitor(), new int[ints.Length]);
             AssertArrayEquals(ints, read);
             AssertEquals(len, @in.GetFilePointer());
         }
@@ -178,26 +184,6 @@ public class TestDocIdsWriter : LuceneTestCase
         public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             throw new NotSupportedException();
-        }
-    }
-
-    // This simple test tickles a JVM C2 JIT crash on JDK's less than 21.0.1
-    // Crashes only when run with HotSpot C2.
-    // Regardless of whether C2 is enabled or not, the test should never fail.
-    public virtual void TestCrash()
-    {
-        AssumeTrue("Requires HotSpot C2 compiler (won't work on client VM).", Constants.IS_HOTSPOT_VM && !Constants.IS_CLIENT_VM);
-        int itrs = AtLeast(100);
-        for (int i = 0; i < itrs; i++)
-        {
-            using (Lucene.Store.Directory dir = NewDirectory())
-            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null)))
-            {
-                for (int d = 0; d < 20000; d++)
-                {
-                    iw.AddDocument(List.Of(new IntPoint("foo", 0), new SortedNumericDocValuesField("bar", 0)));
-                }
-            }
         }
     }
 }

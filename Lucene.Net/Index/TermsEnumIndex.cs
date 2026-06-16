@@ -24,7 +24,6 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal class TermsEnumIndex
 {
-    internal static readonly TermsEnumIndex[] EMPTY_ARRAY = new TermsEnumIndex[0];
     /// <summary>
     /// Copy the first 8 bytes of the given term as a comparable unsigned long. In case the term has
     /// less than 8 bytes, missing bytes will be replaced with zeroes. Note that two terms that produce
@@ -152,8 +151,8 @@ internal class TermsEnumIndex
         if (currentTermPrefix8 != that.currentTermPrefix8)
         {
             int cmp = Long.CompareUnsigned(currentTermPrefix8, that.currentTermPrefix8);
-            if (!(Integer.Signum(cmp) == Integer.Signum(Arrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length))))
-                Debug.Fail("Integer.Signum(cmp)==Integer.Signum(Arrays.CompareUnsigned(currentTerm.bytes,currentTerm.offset,currentTerm.offset+currentTerm.length,that.currentTerm.bytes,that.currentTerm.offset,that.currentTerm.offset+that.currentTerm.length))");
+            if (!(Integer.Signum(cmp) == Integer.Signum(DummyArrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length))))
+                Debug.Fail("Integer.Signum(cmp)==Integer.Signum(DummyArrays.CompareUnsigned(currentTerm.bytes,currentTerm.offset,currentTerm.offset+currentTerm.length,that.currentTerm.bytes,that.currentTerm.offset,that.currentTerm.offset+that.currentTerm.length))");
             return cmp;
         }
 

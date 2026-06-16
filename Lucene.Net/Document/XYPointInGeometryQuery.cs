@@ -81,6 +81,11 @@ internal sealed class XYPointInGeometryQuery : Query
             adder.Add(iterator);
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            adder.Add(@ref);
+        }
+
         public void Visit(int docID, byte[] packedValue)
         {
             double x = XYEncodingUtils.Decode(packedValue, 0);
@@ -128,7 +133,7 @@ internal sealed class XYPointInGeometryQuery : Query
     private sealed class AnonymousScorerSupplier : ScorerSupplier
     {
         internal long cost = -1;
-        internal DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
         internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result, tree);
         public override Scorer Get(long leadCost)
         {
@@ -149,12 +154,10 @@ internal sealed class XYPointInGeometryQuery : Query
             return cost;
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
         private readonly LeafReader reader;
         private readonly PointValues values;
-        public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, LeafReader reader, PointValues values)
+        public AnonymousScorerSupplier(LeafReader reader, PointValues values)
         {
-            this.pclass = pclass;
             this.reader = reader;
             this.values = values;
         }
@@ -180,7 +183,7 @@ internal sealed class XYPointInGeometryQuery : Query
             }
 
             XYPointField.CheckCompatible(fieldInfo);
-            return new AnonymousScorerSupplier(this, reader, values);
+            return new AnonymousScorerSupplier(reader, values);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)

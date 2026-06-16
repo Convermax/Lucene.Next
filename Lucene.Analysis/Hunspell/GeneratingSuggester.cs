@@ -50,9 +50,6 @@ internal class GeneratingSuggester
     private IList<Weighted<Root<string>>> FindSimilarDictionaryEntries(string word, WordCase originalCase)
     {
         PriorityQueue<Weighted<Root<string>>> roots = new PriorityQueue(Comparator.ReverseOrder());
-        char[] excludeFlags = dictionary.AllNonSuggestibleFlags();
-        FlagEnumerator.Lookup flagLookup = dictionary.flagLookup;
-        Func<int, bool> isSuggestible = ((formId) => !flagLookup.HasAnyFlag(formId, excludeFlags));
         bool ignoreTitleCaseRoots = originalCase == WordCase.LOWER && !dictionary.HasLanguage("de");
         TrigramAutomaton automaton = new TrigramAutomaton(word);
         ProcessSuggestibleWords(Math.Max(1, word.Length() - MAX_ROOT_LENGTH_DIFF), word.Length() + MAX_ROOT_LENGTH_DIFF, ((entry) =>
@@ -79,15 +76,13 @@ internal class GeneratingSuggester
             speller.checkCanceled.Run();
             string root = rootChars.ToString();
             IntsRef forms = entry.Forms();
-            for (int i = 0; i < forms.length; i++)
+            for (int i = 0; i < forms.length; i += dictionary.FormStep())
             {
-                if (isSuggestible.Test(forms.ints[forms.offset + i]))
+                int form = forms.ints[forms.offset + i];
+                roots.Add(new Weighted(new Root(root, form), sc));
+                if (roots.Count() > MAX_ROOTS)
                 {
-                    roots.Add(new Weighted(new Root(root, forms.ints[forms.offset + i]), sc));
-                    if (roots.Count() == MAX_ROOTS)
-                    {
-                        roots.Poll();
-                    }
+                    roots.Poll();
                 }
             }
         }));

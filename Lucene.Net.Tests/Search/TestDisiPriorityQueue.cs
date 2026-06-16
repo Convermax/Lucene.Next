@@ -24,6 +24,39 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestDisiPriorityQueue : LuceneTestCase
 {
+    public virtual void TestDisiPriorityQueue2()
+    {
+        Random r = Random();
+        DisiWrapper w1 = Wrapper(RandomDisi(r));
+        DisiWrapper w2 = Wrapper(RandomDisi(r));
+        DisiWrapper w3 = Wrapper(RandomDisi(r));
+        DisiPriorityQueue pq = DisiPriorityQueue.OfMaxSize(2);
+        w1.doc = 1;
+        w2.doc = 0;
+        AssertNull(pq.Top());
+        AssertEquals(0, pq.Count);
+        AssertSame(w1, pq.Add(w1));
+        AssertSame(w1, pq.Top());
+        AssertEquals(1, pq.Count);
+        AssertSame(w2, pq.Add(w2));
+        AssertSame(w2, pq.Top());
+        AssertEquals(2, pq.Count);
+        ExpectThrows(typeof(InvalidOperationException), (() => pq.Add(w3)));
+        w2.doc = 1;
+        AssertSame(w2, pq.UpdateTop());
+        DisiWrapper topList = pq.TopList();
+        AssertSame(w1, topList);
+        AssertSame(w2, topList.next);
+        AssertNull(topList.next.next);
+        w2.doc = 2;
+        AssertSame(w1, pq.UpdateTop());
+        topList = pq.TopList();
+        AssertSame(w1, topList);
+        AssertNull(topList.next);
+        AssertSame(w1, pq.Pop());
+        AssertSame(w2, pq.Top());
+    }
+
     public virtual void TestRandom()
     {
         Random r = Random();
@@ -36,7 +69,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
             all[i] = w;
         }
 
-        DisiPriorityQueue pq = new DisiPriorityQueue(size);
+        DisiPriorityQueue pq = DisiPriorityQueue.OfMaxSize(size);
         if (r.NextBoolean())
         {
             foreach (DisiWrapper w in all)
@@ -83,7 +116,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
     {
         Query q = new DummyQuery(iterator);
         Scorer s = q.CreateWeight(null, ScoreMode.COMPLETE_NO_SCORES, 1.0F).Scorer(null);
-        return new DisiWrapper(s);
+        return new DisiWrapper(s, Random().NextBoolean());
     }
 
     private static DocIdSetIterator RandomDisi(Random r)
@@ -139,12 +172,21 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
     private class DummyQuery : Query
     {
-        private static int COUNTER = 0;
+        private static readonly IntSupplier COUNTER = new AnonymousIntSupplier();
+        private sealed class AnonymousIntSupplier : IntSupplier
+        {
+            internal int counter = 0;
+            public int GetAsInt()
+            {
+                return counter++;
+            }
+        }
+
         private readonly int id;
         private readonly DocIdSetIterator disi;
         internal DummyQuery(DocIdSetIterator disi)
         {
-            id = COUNTER++;
+            id = COUNTER.GetAsInt();
             this.disi = disi;
         }
 

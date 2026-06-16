@@ -27,7 +27,7 @@ public class CloseableThreadLocal<T> : IDisposable
     // GC'able, its entry may be removed:
     private Dictionary<ThreadWrapper, T> hardRefs = new WeakHashMap();
     // Increase this to decrease frequency of purging in get:
-    private static int PURGE_MULTIPLIER = 20;
+    private static readonly int PURGE_MULTIPLIER = 20;
     // On each get or set we decrement this; when it hits 0 we
     // purge.  After purge, we set this to
     // PURGE_MULTIPLIER * stillAliveCount.  This keeps

@@ -41,12 +41,11 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is TermRangeQueryNode)
+        if (node is TermRangeQueryNode termRangeNode)
         {
             QueryConfigHandler config = GetQueryConfigHandler();
             if (config != null)
             {
-                TermRangeQueryNode termRangeNode = (TermRangeQueryNode)(node);
                 FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(termRangeNode.GetField()));
                 if (fieldConfig != null)
                 {

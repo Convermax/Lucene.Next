@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Ext;
 public class TestExtendableQueryParser : TestQueryParser
 {
-    private static char[] DELIMITERS = new char[]
+    private static readonly char[] DELIMITERS = new char[]
     {
         Extensions.DEFAULT_EXTENSION_FIELD_DELIMITER,
         '-',
@@ -58,7 +58,7 @@ public class TestExtendableQueryParser : TestQueryParser
         }));
     }
 
-    public virtual void TestExtFieldUnqoted()
+    public virtual void TestExtFieldUnquoted()
     {
         for (int i = 0; i < DELIMITERS.Length; i++)
         {
@@ -69,7 +69,7 @@ public class TestExtendableQueryParser : TestQueryParser
             Query query = parser.Parse(String.Format(Locale.ROOT, "%s:foo bar", field));
             AssertTrue("expected instance of BooleanQuery but was " + query.GetType(), query is BooleanQuery);
             BooleanQuery bquery = (BooleanQuery)(query);
-            BooleanClause[] clauses = bquery.Clauses().ToArray(new BooleanClause[0]);
+            BooleanClause[] clauses = bquery.Clauses().ToArray<BooleanClause[]>();
             AssertEquals(2, clauses.Length);
             BooleanClause booleanClause = clauses[0];
             query = booleanClause.Query();

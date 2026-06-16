@@ -77,7 +77,7 @@ public class TestFlex : LuceneTestCase
         {
             AssertEquals(0, terms.Ord());
         }
-        catch (NotSupportedException uoe)
+        catch (NotSupportedException _)
         {
         }
 

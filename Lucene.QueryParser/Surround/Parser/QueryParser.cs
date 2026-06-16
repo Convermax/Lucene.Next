@@ -1,5 +1,5 @@
-using Lucene.Queryparser.Surround.Query;
 using Lucene.Queryparser.Charstream;
+using Lucene.Queryparser.Surround.Query;
 using J2N;
 using J2N.IO;
 using J2N.Collections;

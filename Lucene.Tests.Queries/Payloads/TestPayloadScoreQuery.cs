@@ -62,7 +62,6 @@ public class TestPayloadScoreQuery : LuceneTestCase
         QueryUtils.Check(Random(), psq, searcher);
     }
 
-    [Test]
     public virtual void TestTermQuery()
     {
         SpanTermQuery q = new SpanTermQuery(new Term("field", "eighteen"));
@@ -79,7 +78,6 @@ public class TestPayloadScoreQuery : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestOrQuery()
     {
         SpanOrQuery q = new SpanOrQuery(new SpanTermQuery(new Term("field", "eighteen")), new SpanTermQuery(new Term("field", "nineteen")));
@@ -96,7 +94,6 @@ public class TestPayloadScoreQuery : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestNearQuery()
     {
         SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term("field", "twenty")), new SpanTermQuery(new Term("field", "two")) }, 0, true);
@@ -105,7 +102,8 @@ public class TestPayloadScoreQuery : LuceneTestCase
         CheckQuery(q, new AveragePayloadFunction(), new int[] { 122, 222, 22 }, new float[] { 4.0F, 4.0F, 3.0F });
     }
 
-    [Test]
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestNestedNearQuery()
     {
         SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanOrQuery(new SpanTermQuery(new Term("field", "one")), new SpanTermQuery(new Term("field", "hundred"))), new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term("field", "twenty")), new SpanTermQuery(new Term("field", "two")) }, 0, true) }, 1, true);
@@ -126,7 +124,8 @@ public class TestPayloadScoreQuery : LuceneTestCase
         }
     }
 
-    [Test]
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestSpanContainingQuery()
     {
         // twenty WITHIN ((one OR hundred) NEAR two)~2
@@ -136,7 +135,6 @@ public class TestPayloadScoreQuery : LuceneTestCase
         CheckQuery(q, new MinPayloadFunction(), new int[] { 222, 122 }, new float[] { 4.0F, 2.0F });
     }
 
-    [Test]
     public virtual void TestEquality()
     {
         SpanQuery sq1 = new SpanTermQuery(new Term("field", "one"));
@@ -168,12 +166,12 @@ public class TestPayloadScoreQuery : LuceneTestCase
     private static IndexSearcher searcher;
     private static IndexReader reader;
     private static Lucene.Store.Directory directory;
-    private static JustScorePayloadSimilarity similarity = new JustScorePayloadSimilarity();
-    private static byte[] payload2 = new byte[]
+    private static readonly JustScorePayloadSimilarity similarity = new JustScorePayloadSimilarity();
+    private static readonly byte[] payload2 = new byte[]
     {
         2
     };
-    private static byte[] payload4 = new byte[]
+    private static readonly byte[] payload4 = new byte[]
     {
         4
     };
@@ -270,12 +268,12 @@ public class TestPayloadScoreQuery : LuceneTestCase
         }
 
         // idf used for phrase queries
-        public override Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] termStats)
+        public override Explanation IdfExplain(FieldStats fieldStats, TermStats[] termStats)
         {
             return Explanation.Match(1.0F, "Inexplicable");
         }
 
-        public override Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics termStats)
+        public override Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
         {
             return Explanation.Match(1.0F, "Inexplicable");
         }

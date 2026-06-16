@@ -52,7 +52,7 @@ public class HighFreqTerms
                 {
                     numTerms = int.Parse(args[i]);
                 }
-                catch (NumberFormatException e)
+                catch (NumberFormatException _)
                 {
                     field = args[i];
                 }
@@ -80,7 +80,7 @@ public class HighFreqTerms
     /// </summary>
     public static TermStats[] GetHighFreqTerms(IndexReader reader, int numTerms, string field, IComparer<TermStats> comparator)
     {
-        TermStatsQueue tiq = null;
+        PriorityQueue<TermStats> tiq = null;
         if (field != null)
         {
             Terms terms = MultiTerms.GetTerms(reader, field);
@@ -90,39 +90,29 @@ public class HighFreqTerms
             }
 
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
-            tiq = new TermStatsQueue(numTerms, comparator);
-            tiq.Fill(field, termsEnum);
+            tiq = PriorityQueue.UsingComparator(numTerms, comparator);
+            Fill(tiq, field, termsEnum);
         }
         else
         {
             Collection<string> fields = FieldInfos.GetIndexedFields(reader);
-            if (fields.Count == 0)
+            if (fields.IsEmpty())
             {
                 throw new Exception("no fields found for this index");
             }
 
-            tiq = new TermStatsQueue(numTerms, comparator);
+            tiq = PriorityQueue.UsingComparator(numTerms, comparator);
             foreach (string fieldName in fields)
             {
                 Terms terms = MultiTerms.GetTerms(reader, fieldName);
                 if (terms != null)
                 {
-                    tiq.Fill(fieldName, terms.GetEnumerator());
+                    Fill(tiq, fieldName, terms.GetEnumerator());
                 }
             }
         }
 
-        TermStats[] result = new TermStats[tiq.Count()];
-        // we want highest first so we read the queue and populate the array
-        // starting at the end and work backwards
-        int count = tiq.Count() - 1;
-        while (tiq.Count() != 0)
-        {
-            result[count] = tiq.Pop();
-            count--;
-        }
-
-        return result;
+        return tiq.DrainToArrayHighestFirst(TermStats[].New());
     }
 
     /// <summary>
@@ -167,29 +157,12 @@ public class HighFreqTerms
         }
     }
 
-    /// <summary>
-    /// Priority queue for TermStats objects
-    /// </summary>
-    internal sealed class TermStatsQueue : PriorityQueue<TermStats>
+    private static void Fill(PriorityQueue<TermStats> queue, string field, Lucene.Index.TermsEnum termsEnum)
     {
-        internal readonly IComparer<TermStats> comparator;
-        internal TermStatsQueue(int size, IComparer<TermStats> comparator) : base(size)
+        BytesRef term = null;
+        while ((term = termsEnum.Next()) != null)
         {
-            this.comparator = comparator;
-        }
-
-        protected override bool LessThan(TermStats termInfoA, TermStats termInfoB)
-        {
-            return comparator.Compare(termInfoA, termInfoB) < 0;
-        }
-
-        protected void Fill(string field, Lucene.Index.TermsEnum termsEnum)
-        {
-            BytesRef term = null;
-            while ((term = termsEnum.Next()) != null)
-            {
-                InsertWithOverflow(new TermStats(field, term, termsEnum.DocFreq(), termsEnum.TotalTermFreq()));
-            }
+            queue.InsertWithOverflow(new TermStats(field, term, termsEnum.DocFreq(), termsEnum.TotalTermFreq()));
         }
     }
 }

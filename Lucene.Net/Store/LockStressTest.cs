@@ -29,7 +29,7 @@ public class LockStressTest
     {
         if (args.Length != 7)
         {
-            System.@out.Println("Usage: java org.apache.lucene.store.LockStressTest myID verifierHost verifierPort lockFactoryClassName lockDirName sleepTimeMS count\n" + "\n" + "  myID = int from 0 .. 255 (should be unique for test process)\n" + "  verifierHost = hostname that LockVerifyServer is listening on\n" + "  verifierPort = port that LockVerifyServer is listening on\n" + "  lockFactoryClassName = primary FSLockFactory class that we will use\n" + "  lockDirName = path to the lock directory\n" + "  sleepTimeMS = milliseconds to pause betweeen each lock obtain/release\n" + "  count = number of locking tries\n" + "\n" + "You should run multiple instances of this process, each with its own\n" + "unique ID, and each pointing to the same lock directory, to verify\n" + "that locking is working correctly.\n" + "\n" + "Make sure you are first running LockVerifyServer.");
+            System.@out.Println("Usage: java org.apache.lucene.store.LockStressTest myID verifierHost verifierPort lockFactoryClassName lockDirName sleepTimeMS count\n" + "\n" + "  myID = int from 0 .. 255 (should be unique for test process)\n" + "  verifierHost = hostname that LockVerifyServer is listening on\n" + "  verifierPort = port that LockVerifyServer is listening on\n" + "  lockFactoryClassName = primary FSLockFactory class that we will use\n" + "  lockDirName = path to the lock directory\n" + "  sleepTimeMS = milliseconds to pause between each lock obtain/release\n" + "  count = number of locking tries\n" + "\n" + "You should run multiple instances of this process, each with its own\n" + "unique ID, and each pointing to the same lock directory, to verify\n" + "that locking is working correctly.\n" + "\n" + "Make sure you are first running LockVerifyServer.");
             System.Exit(1);
         }
 
@@ -80,7 +80,7 @@ public class LockStressTest
             {
                 try
                 {
-                    using (Lucene.Store.Lock l = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
+                    using (var _ = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
                     {
                         if (rnd.NextInt(10) == 0)
                         {
@@ -91,12 +91,12 @@ public class LockStressTest
 
                             try
                             {
-                                using (Lucene.Store.Lock secondLock = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
+                                using (var _ = verifyLF.ObtainLock(lockDir, LOCK_FILE_NAME))
                                 {
                                     throw new System.IO.IOException("Double obtain");
                                 }
                             }
-                            catch (LockObtainFailedException loe)
+                            catch (LockObtainFailedException _)
                             {
                             }
                         }
@@ -104,7 +104,7 @@ public class LockStressTest
                         Thread.Sleep(sleepTimeMS);
                     }
                 }
-                catch (LockObtainFailedException loe)
+                catch (LockObtainFailedException _)
                 {
                 }
 
@@ -128,7 +128,7 @@ public class LockStressTest
         {
             return (FSLockFactory)(Class.ForName(lockFactoryClassName).GetField("INSTANCE")[null ]);
         }
-        catch (ReflectiveOperationException e)
+        catch (ReflectiveOperationException _)
         {
         }
 
@@ -137,10 +137,10 @@ public class LockStressTest
         {
             return Class.ForName(lockFactoryClassName).AsSubclass(typeof(FSLockFactory)).GetConstructor().NewInstance();
         }
-        catch (ReflectiveOperationException e)
+        catch (ReflectiveOperationException _)
         {
         }
-        catch (InvalidCastException e)
+        catch (InvalidCastException _)
         {
         }
 

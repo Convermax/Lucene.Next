@@ -1,3 +1,4 @@
+using Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +24,10 @@ namespace Lucene.Search;
 public class DisiWrapper
 {
     public readonly DocIdSetIterator iterator;
+    // Same as `iterator` if `iterator` is an instance of PostingsEnum, null otherwise
+    internal readonly PostingsEnum postingsEnum;
     public readonly Scorer scorer;
+    public readonly Scorable scorable;
     public readonly long cost;
     // the match cost for two-phase iterators, 0 otherwise
     public readonly float matchCost;
@@ -41,10 +45,26 @@ public class DisiWrapper
     internal long scaledMaxScore;
     // for MaxScoreBulkScorer
     internal float maxWindowScore;
-    public DisiWrapper(Scorer scorer)
+    // for CombinedFieldQuery (BM25F)
+    internal readonly float weight;
+    public DisiWrapper(Scorer scorer, bool impacts) : this(scorer, impacts, 1F)
     {
-        this.scorer = scorer;
-        this.iterator = scorer.GetEnumerator();
+    }
+
+    internal DisiWrapper(Scorer scorer, bool impacts, float weight)
+    {
+        this.scorer = Objects.RequireNonNull(scorer);
+        this.scorable = ScorerUtil.LikelyTermScorer(scorer);
+        if (impacts)
+        {
+            this.iterator = ScorerUtil.LikelyImpactsEnum(scorer.GetEnumerator());
+        }
+        else
+        {
+            this.iterator = scorer.GetEnumerator();
+        }
+
+        this.postingsEnum = iterator is PostingsEnum pe ? pe : null;
         this.cost = iterator.Cost();
         this.doc = -1;
         this.twoPhaseView = scorer.TwoPhaseIterator();
@@ -58,5 +78,7 @@ public class DisiWrapper
             approximation = iterator;
             matchCost = 0F;
         }
+
+        this.weight = weight;
     }
 }

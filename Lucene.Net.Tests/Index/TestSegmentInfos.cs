@@ -113,16 +113,20 @@ public class TestSegmentInfos : LuceneTestCase
         Dictionary<string, string> attributes = Map.Of("akey1", "value1", "akey2", "value2");
         // diagnostics X, attributes X
         si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
-        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]", si.ToString());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]", si.ToStringVerbose());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000", si.ToString());
         // diagnostics O, attributes X
         si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
-        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]", si.ToString());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]", si.ToStringVerbose());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000", si.ToString());
         // diagnostics X, attributes O
         si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), attributes, Sort.INDEXORDER);
-        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[attributes=" + attributes + "]", si.ToString());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[attributes=" + attributes + "]", si.ToStringVerbose());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000", si.ToString());
         // diagnostics O, attributes O
         si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), attributes, Sort.INDEXORDER);
-        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]" + ":[attributes=" + attributes + "]", si.ToString());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]" + ":[attributes=" + attributes + "]", si.ToStringVerbose());
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000", si.ToString());
         dir.Dispose();
     }
 
@@ -201,7 +205,7 @@ public class TestSegmentInfos : LuceneTestCase
                         return;
                     }
                 }
-                catch (Lucene.Index.CorruptIndexException e)
+                catch (Lucene.Index.CorruptIndexException _)
                 {
                 }
 
@@ -214,7 +218,7 @@ public class TestSegmentInfos : LuceneTestCase
         }
 
         AssertTrue("No segments file found", corrupt);
-        ExpectThrowsAnyOf(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
+        ExpectThrowsAnyOf(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
         dir.Dispose();
         corruptDir.Dispose();
     }

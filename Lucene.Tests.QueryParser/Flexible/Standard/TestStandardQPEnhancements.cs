@@ -50,56 +50,47 @@ public class TestStandardQPEnhancements : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestMinShouldMatchOperator()
     {
         Query parsed = ParsedQuery(String.Format(Locale.ROOT, "(%s:foo OR %s:bar OR %s:baz)@2", FLD_WHITESPACE, FLD_WHITESPACE, FLD_WHITESPACE));
         MatcherAssert.AssertThat(((BooleanQuery)(parsed)).GetMinimumNumberShouldMatch(), Matchers.EqualTo(2));
     }
 
-    [Test]
     public virtual void TestAtLeast()
     {
         CheckIntervalQueryNode("fn:atleast(3 FOO BAR baz)");
     }
 
-    [Test]
     public virtual void TestMaxWidth()
     {
         CheckIntervalQueryNode("fn:maxwidth(3 fn:atleast(2 foo bar baz))");
     }
 
-    [Test]
     public virtual void TestQuotedTerm()
     {
         CheckIntervalQueryNode("fn:atleast(2 \"foo\" \"BAR baz\")");
     }
 
-    [Test]
     public virtual void TestMaxGaps()
     {
         CheckIntervalQueryNode("fn:maxgaps(2 fn:unordered(foo BAR baz))");
     }
 
-    [Test]
     public virtual void TestOrdered()
     {
         CheckIntervalQueryNode("fn:ordered(foo BAR baz)");
     }
 
-    [Test]
     public virtual void TestUnordered()
     {
         CheckIntervalQueryNode("fn:unordered(foo BAR baz)");
     }
 
-    [Test]
     public virtual void TestOr()
     {
         CheckIntervalQueryNode("fn:or(foo baz)");
     }
 
-    [Test]
     public virtual void TestWildcard()
     {
         CheckIntervalQueryNode("fn:wildcard(foo*)");
@@ -107,85 +98,71 @@ public class TestStandardQPEnhancements : LuceneTestCase
         CheckIntervalQueryNode("fn:wildcard(foo* 128)");
     }
 
-    [Test]
     public virtual void TestPhrase()
     {
         CheckIntervalQueryNode("fn:phrase(abc def fn:or(baz boo))");
     }
 
-    [Test]
     public virtual void TestBefore()
     {
         CheckIntervalQueryNode("fn:before(abc fn:ordered(foo bar))");
     }
 
-    [Test]
     public virtual void TestAfter()
     {
         CheckIntervalQueryNode("fn:after(abc fn:ordered(foo bar))");
     }
 
-    [Test]
     public virtual void TestContaining()
     {
         CheckIntervalQueryNode("fn:containing(big small)");
     }
 
-    [Test]
     public virtual void TestContainedBy()
     {
         CheckIntervalQueryNode("fn:containedBy(small big)");
     }
 
-    [Test]
     public virtual void TestNotContaining()
     {
         CheckIntervalQueryNode("fn:notContaining(minuend subtrahend)");
     }
 
-    [Test]
     public virtual void TestNotContainedBy()
     {
         CheckIntervalQueryNode("fn:notContainedBy(small big)");
     }
 
-    [Test]
     public virtual void TestWithin()
     {
         CheckIntervalQueryNode("fn:within(small 2 fn:ordered(big foo))");
     }
 
-    [Test]
     public virtual void TestNotWithin()
     {
         CheckIntervalQueryNode("fn:notWithin(small 2 fn:ordered(big foo))");
     }
 
-    [Test]
     public virtual void TestOverlapping()
     {
         CheckIntervalQueryNode("fn:overlapping(fn:ordered(big foo) small)");
     }
 
-    [Test]
     public virtual void TestNonOverlapping()
     {
         CheckIntervalQueryNode("fn:nonOverlapping(fn:ordered(big foo) small)");
     }
 
-    [Test]
     public virtual void TestUnorderedNoOverlaps()
     {
         CheckIntervalQueryNode("fn:unorderedNoOverlaps(fn:ordered(big foo) small)");
     }
 
-    [Test]
     public virtual void TestExtend()
     {
         CheckIntervalQueryNode("fn:extend(fn:ordered(big foo) 2 5)");
     }
 
-    [Test]
     public virtual void TestFuzzy()
     {
         CheckIntervalQueryNode("fn:fuzzyTerm(dfe)");

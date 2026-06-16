@@ -45,17 +45,16 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// </summary>
      // TODO: we should just pre-strip "entries" and append segment name up-front like simpletext?
     // this need not be a "general purpose" directory anymore (it only writes index files)
-    public Lucene90CompoundReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public Lucene90CompoundReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si)
     {
         this.directory = directory;
         this.segmentName = si.name;
         string dataFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DATA_EXTENSION);
         string entriesFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.ENTRIES_EXTENSION);
         this.entries = ReadEntries(si.GetId(), directory, entriesFileName);
-        bool success = false;
         // find the last FileEntry in the map (largest offset+length) and add length of codec footer:
         long expectedLength = entries.Values().Stream().MapToLong(((e) => e.offset + e.length)).Max().OrElseGet((() => CodecUtil.IndexHeaderLength(Lucene90CompoundFormat.DATA_CODEC, ""))) + CodecUtil.FooterLength();
-        handle = directory.OpenInput(dataFileName, context);
+        handle = directory.OpenInput(dataFileName, IOContext.DEFAULT);
         try
         {
             CodecUtil.CheckIndexHeader(handle, Lucene90CompoundFormat.DATA_CODEC, version, version, si.GetId(), "");
@@ -70,15 +69,11 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             {
                 throw new Lucene.Index.CorruptIndexException("length should be " + expectedLength + " bytes, but is " + handle.Length() + " instead", handle);
             }
-
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(handle);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, handle);
+            throw t;
         }
     }
 
@@ -112,7 +107,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     private Dictionary<string, FileEntry> ReadMapping(IndexInput entriesStream)
     {
         int numEntries = entriesStream.ReadVInt();
-        Dictionary<string, FileEntry> mapping = CollectionUtil.NewHashMap(numEntries);
+        Dictionary<string, FileEntry> mapping = HashMap.NewHashMap(numEntries);
         for (int i = 0; i < numEntries; i++)
         {
             FileEntry fileEntry = new FileEntry();
@@ -146,7 +141,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             throw new FileNotFoundException("No sub-file with id " + id + " found in compound file \"" + datFileName + "\" (fileName=" + name + " files: " + entries.KeySet() + ")");
         }
 
-        return handle.Slice(name, entry.offset, entry.length);
+        return handle.Slice(name, entry.offset, entry.length, context);
     }
 
     /// <summary>
@@ -155,7 +150,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     public override string[] ListAll()
     {
         EnsureOpen();
-        string[] res = entries.KeySet().ToArray(new string[entries.Count]);
+        string[] res = entries.KeySet().ToArray<String[]>();
         // Add the segment name
         for (int i = 0; i < res.Length; i++)
         {

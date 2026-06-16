@@ -353,9 +353,9 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     }
 
     /// <summary>
-    /// Sets the number of stored elements to zero. Releases and initializes the internal storage array
-    /// to default values. To clear the list without cleaning the buffer, simply set the {@link
-    /// #elementsCount} field to zero.
+    /// Sets the number of stored elements to zero. Initializes the internal storage array to default
+    /// values. To clear the list without cleaning the buffer, simply set the {@link #elementsCount}
+    /// field to zero.
     /// </summary>
     public virtual void Clear()
     {

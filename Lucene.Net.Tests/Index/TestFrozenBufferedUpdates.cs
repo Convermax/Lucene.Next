@@ -28,6 +28,44 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestFrozenBufferedUpdates : LuceneTestCase
 {
+    private class PreferSeekExactLeafReader : FilterLeafReader
+    {
+        public PreferSeekExactLeafReader(LeafReader @in) : base(@in)
+        {
+        }
+
+        public override Terms Terms(string field)
+        {
+            return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(@in.Terms(field));
+        }
+
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
+        {
+            public override bool PreferSeekExact()
+            {
+                return true;
+            }
+        }
+
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
+        {
+            public override Lucene.Index.TermsEnum GetEnumerator()
+            {
+                return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in.GetEnumerator());
+            }
+        }
+
+        public override IndexReader.CacheHelper GetCoreCacheHelper()
+        {
+            return this.@in.GetCoreCacheHelper();
+        }
+
+        public override IndexReader.CacheHelper GetReaderCacheHelper()
+        {
+            return this.@in.GetReaderCacheHelper();
+        }
+    }
+
     public virtual void TestTermDocsIterator()
     {
         for (int j = 0; j < 5; j++)
@@ -80,9 +118,16 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
                 {
                     bool sorted = Random().NextBoolean();
+                    bool preferSeekExact = Random().NextBoolean();
                     BytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder()) : array.GetEnumerator();
                     AssertEquals(1, reader.Leaves().Count);
-                    TermDocsIterator iterator = new TermDocsIterator(reader.Leaves()[0].Reader(), sorted);
+                    LeafReader leafReader = reader.Leaves()[0].Reader();
+                    if (preferSeekExact)
+                    {
+                        leafReader = new PreferSeekExactLeafReader(leafReader);
+                    }
+
+                    TermDocsIterator iterator = new TermDocsIterator(leafReader, sorted);
                     FixedBitSet bitSet = new FixedBitSet(reader.MaxDoc());
                     BytesRef @ref;
                     while ((@ref = values.Next()) != null)

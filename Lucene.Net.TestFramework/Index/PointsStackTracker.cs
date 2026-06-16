@@ -45,13 +45,13 @@ public class PointsStackTracker
             {
                 int offset = dim * this.pclass.bytesPerDim;
                 // other.min < min?
-                if (Arrays.CompareUnsigned(other.minPackedValue, offset, offset + this.pclass.bytesPerDim, minPackedValue, offset, offset + this.pclass.bytesPerDim) < 0)
+                if (DummyArrays.CompareUnsigned(other.minPackedValue, offset, offset + this.pclass.bytesPerDim, minPackedValue, offset, offset + this.pclass.bytesPerDim) < 0)
                 {
                     return false;
                 }
 
                 // other.max > max?
-                if (Arrays.CompareUnsigned(other.maxPackedValue, offset, offset + this.pclass.bytesPerDim, maxPackedValue, offset, offset + this.pclass.bytesPerDim) > 0)
+                if (DummyArrays.CompareUnsigned(other.maxPackedValue, offset, offset + this.pclass.bytesPerDim, maxPackedValue, offset, offset + this.pclass.bytesPerDim) > 0)
                 {
                     return false;
                 }

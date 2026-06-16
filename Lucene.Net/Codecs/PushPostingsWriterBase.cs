@@ -80,9 +80,9 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
     {
         this.fieldInfo = fieldInfo;
         indexOptions = fieldInfo.GetIndexOptions();
-        writeFreqs = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
-        writePositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-        writeOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+        writeFreqs = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
+        writePositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        writeOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         writePayloads = fieldInfo.HasPayloads();
         if (writeFreqs == false)
         {

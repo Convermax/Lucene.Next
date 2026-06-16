@@ -72,6 +72,27 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
         return binaryValue;
     }
 
+    public override void Prefetch(int[] ordsToPrefetch, int numOrds)
+    {
+        if (ordsToPrefetch == null)
+        {
+            return;
+        }
+
+        int finalNumOrds = Math.Min(numOrds, ordsToPrefetch.Length);
+        if (finalNumOrds <= 1)
+        {
+            return;
+        }
+
+        // 1. calculate offset and prefetch immediately
+        for (int i = 0; i < finalNumOrds; i++)
+        {
+            long offset = (long)(ordsToPrefetch[i]) * byteSize;
+            slice.Prefetch(offset, byteSize);
+        }
+    }
+
     public virtual IndexInput GetSlice()
     {
         return slice;
@@ -144,6 +165,11 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             public DocIdSetIterator GetEnumerator()
             {
                 return iterator;
+            }
+
+            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            {
+                return Bulk.FromRandomScorerDense(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;
@@ -222,7 +248,8 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
         {
             SparseOffHeapVectorValues copy = Copy();
             RandomVectorScorer scorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
-            return new AnonymousVectorScorer1(scorer, copy);
+            DocIndexIterator iterator = copy.GetEnumerator();
+            return new AnonymousVectorScorer1(scorer, copy, iterator);
         }
 
         private sealed class AnonymousVectorScorer1 : VectorScorer
@@ -234,15 +261,22 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
 
             public DocIdSetIterator GetEnumerator()
             {
-                return copy.disi;
+                return iterator;
+            }
+
+            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            {
+                return Bulk.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;
             private readonly SparseOffHeapVectorValues copy;
-            public AnonymousVectorScorer1(RandomVectorScorer scorer, SparseOffHeapVectorValues copy)
+            private readonly DocIndexIterator iterator;
+            public AnonymousVectorScorer1(RandomVectorScorer scorer, SparseOffHeapVectorValues copy, DocIndexIterator iterator)
             {
                 this.scorer = scorer;
                 this.copy = copy;
+                this.iterator = iterator;
             }
         }
 

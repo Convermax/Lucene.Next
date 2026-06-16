@@ -202,7 +202,7 @@ public class RandomIndexWriter : IDisposable
         return seqNo;
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<IEnumerable<T>>
+    private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal bool done;
         public bool HasNext()
@@ -224,37 +224,6 @@ public class RandomIndexWriter : IDisposable
 
             done = true;
             return doc;
-        }
-
-        System.Collections.Generic.IEnumerable<System.T> System.Collections.Generic.IEnumerator<System.Collections.Generic.IEnumerable<System.T>>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -532,16 +501,22 @@ public class RandomIndexWriter : IDisposable
 
     private bool doRandomForceMerge;
     private bool doRandomForceMergeAssert;
-    public virtual void ForceMergeDeletes(bool doWait)
+    /// <summary>
+    /// </summary>
+    /// <remarks>@seeIndexWriter#forceMergeDeletes(boolean)</remarks>
+    public virtual MergePolicy.MergeObserver ForceMergeDeletes(bool doWait)
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
-        w.ForceMergeDeletes(doWait);
+        return w.ForceMergeDeletes(doWait);
     }
 
-    public virtual void ForceMergeDeletes()
+    /// <summary>
+    /// </summary>
+    /// <remarks>@seeIndexWriter#forceMergeDeletes()</remarks>
+    public virtual MergePolicy.MergeObserver ForceMergeDeletes()
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
-        w.ForceMergeDeletes();
+        return w.ForceMergeDeletes();
     }
 
     public virtual void SetDoRandomForceMerge(bool v)

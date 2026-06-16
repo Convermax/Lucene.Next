@@ -30,7 +30,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestCodecs : LuceneTestCase
 {
-    private static string[] fieldNames = new string[]
+    private static readonly string[] fieldNames = new string[]
     {
         "one",
         "two",
@@ -399,7 +399,7 @@ public class TestCodecs : LuceneTestCase
                     termsEnum.SeekExact(idx);
                     success = true;
                 }
-                catch (NotSupportedException uoe)
+                catch (NotSupportedException _)
                 {
                 }
 
@@ -452,7 +452,7 @@ public class TestCodecs : LuceneTestCase
                         AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq());
                         AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(field.terms[i].text2)));
                     }
-                    catch (NotSupportedException uoe)
+                    catch (NotSupportedException _)
                     {
                     }
                 }
@@ -569,7 +569,7 @@ public class TestCodecs : LuceneTestCase
             return new AnonymousIEnumerator(this);
         }
 
-        private sealed class AnonymousIEnumerator : IEnumerator<string>
+        private sealed class AnonymousIEnumerator : IEnumerator
         {
             internal int upto = -1;
             public bool HasNext()
@@ -586,37 +586,6 @@ public class TestCodecs : LuceneTestCase
             public void Remove()
             {
                 throw new NotSupportedException();
-            }
-
-            string System.Collections.Generic.IEnumerator<string>.Current
-            {
-                get
-                {
-                    throw new NotImplementedException();
-                }
-            }
-
-            public bool MoveNext()
-            {
-                throw new NotImplementedException();
-            }
-
-            public void Reset()
-            {
-                throw new NotImplementedException();
-            }
-
-            object System.Collections.IEnumerator.Current
-            {
-                get
-                {
-                    throw new NotImplementedException();
-                }
-            }
-
-            public void Dispose()
-            {
-                throw new NotImplementedException();
             }
 
             private readonly DataFields pclass;
@@ -681,17 +650,17 @@ public class TestCodecs : LuceneTestCase
 
         public override bool HasFreqs()
         {
-            return fieldData.fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
         }
 
         public override bool HasOffsets()
         {
-            return fieldData.fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         }
 
         public override bool HasPositions()
         {
-            return fieldData.fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override bool HasPayloads()

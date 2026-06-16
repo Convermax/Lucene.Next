@@ -25,14 +25,23 @@ public class MatchNoDocsQuery : Query
 {
     private readonly string reason;
     /// <summary>
+    /// A singleton instance with a blank reason
+    /// </summary>
+    /// <remarks>@see#MatchNoDocsQuery(String)</remarks>
+    public static readonly MatchNoDocsQuery INSTANCE = new MatchNoDocsQuery();
+    /// <summary>
     /// Default constructor
     /// </summary>
+    /// <remarks>@deprecatedUse either {@link MatchAllDocsQuery#INSTANCE} or {@link #MatchNoDocsQuery(String)}</remarks>
     public MatchNoDocsQuery() : this("")
     {
     }
 
     /// <summary>
-    /// Provides a reason explaining why this query was used
+    /// Provides a reason explaining why this query was used.
+    /// 
+    /// <p>NOTE: All instances of this class are equal, even if they were constructed with distinct
+    /// reasons.
     /// </summary>
     public MatchNoDocsQuery(string reason)
     {

@@ -80,7 +80,11 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
 
         reader = iw.GetReader();
         s1 = NewSearcher(reader);
+        // Disable the query cache, which converts two-phase iterators to normal iterators, while we
+        // want to make sure two-phase iterators are exercised.
+        s1.SetQueryCache(null);
         s2 = NewSearcher(reader);
+        s2.SetQueryCache(null);
         iw.Dispose();
     }
 
@@ -102,7 +106,6 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
     /// </summary>
     internal static string RandomFieldContents()
     {
-        // TODO: zipf-like distribution
         StringBuilder sb = new StringBuilder();
         int numTerms = Random().NextInt(15);
         for (int i = 0; i < numTerms; i++)
@@ -124,7 +127,15 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
     /// </summary>
     internal static char RandomChar()
     {
-        return (char)(TestUtil.NextInt(Random(), 'a', 'z'));
+        char c = (char)(TestUtil.NextInt(Random(), 'a', 'z'));
+        if (Random().NextBoolean())
+        {
+            // bias towards earlier chars, so that chars have a ~ zipfian distribution with earlier chars
+            // having a higher frequency
+            c = (char)(TestUtil.NextInt(Random(), 'a', c));
+        }
+
+        return c;
     }
 
     /// <summary>

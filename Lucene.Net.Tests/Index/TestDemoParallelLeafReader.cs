@@ -305,9 +305,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
             public override bool Equals(object _other)
             {
-                if (_other is SegmentIDAndGen)
+                if (_other is SegmentIDAndGen other)
                 {
-                    SegmentIDAndGen other = (SegmentIDAndGen)(_other);
                     return segID.Equals(other.segID) && schemaGen == other.schemaGen;
                 }
                 else
@@ -408,7 +407,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             // Marker file, telling us this index is in fact done.  This way if we crash while
                             // doing the reindexing for a given segment, we will
                             // later try again:
-                            dir.CreateOutput("done", IOContext.DEFAULT).Dispose();
+                            dir.CreateOutput("done", this.pclass.IOContext.DEFAULT).Dispose();
                         }
                         else
                         {
@@ -421,7 +420,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
                         if (!(infos.Count() == 1))
                             Debug.Fail("infos.Count==1");
-                        LeafReader parLeafReader = new SegmentReader(infos.Info(0), Version.LATEST.major, IOContext.DEFAULT);
+                        LeafReader parLeafReader = new SegmentReader(infos.Info(0), Version.LATEST.major, this.pclass.IOContext.DEFAULT);
                         if (DEBUG)
                             System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: opened parallel reader: " + parLeafReader);
                         if (doCache)
@@ -658,11 +657,6 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             public override Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
             {
                 return Wrap(@in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext));
-            }
-
-            public override bool UseCompoundFile(SegmentInfos segments, SegmentCommitInfo newSegment, MergeContext mergeContext)
-            {
-                return @in.UseCompoundFile(segments, newSegment, mergeContext);
             }
 
             public override string ToString()
@@ -1550,7 +1544,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
     private static void TestNumericDVSort(IndexSearcher s)
     {
         // Confirm we can sort by the new DV field:
-        TopDocs hits = s.Search(new MatchAllDocsQuery(), 100, new Sort(new SortField("number", SortField.Type.LONG)));
+        TopDocs hits = s.Search(MatchAllDocsQuery.INSTANCE, 100, new Sort(new SortField("number", SortField.Type.LONG)));
         StoredFields storedFields = s.StoredFields();
         long last = long.MinValue;
         foreach (ScoreDoc scoreDoc in hits.scoreDocs)

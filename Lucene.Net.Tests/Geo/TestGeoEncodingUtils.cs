@@ -34,8 +34,8 @@ public class TestGeoEncodingUtils : LuceneTestCase
     public virtual void TestLatitudeQuantization()
     {
         double LATITUDE_DECODE = 180.0D / (0x1L << 32);
-        Random random = Random();
-        for (int i = 0; i < 10000; i++)
+        Random random = NonAssertingRandom(Random());
+        for (int i = 0; i < RandomizedTest.RandomIntBetween(1000, 10000); i++)
         {
             int encoded = random.NextInt();
             double min = MIN_LAT_INCL + (encoded - (long)(int.MinValue)) * LATITUDE_DECODE;
@@ -85,8 +85,8 @@ public class TestGeoEncodingUtils : LuceneTestCase
     public virtual void TestLongitudeQuantization()
     {
         double LONGITUDE_DECODE = 360.0D / (0x1L << 32);
-        Random random = Random();
-        for (int i = 0; i < 10000; i++)
+        Random random = NonAssertingRandom(Random());
+        for (int i = 0; i < RandomizedTest.RandomIntBetween(1000, 10000); i++)
         {
             int encoded = random.NextInt();
             double min = MIN_LON_INCL + (encoded - (long)(int.MinValue)) * LONGITUDE_DECODE;

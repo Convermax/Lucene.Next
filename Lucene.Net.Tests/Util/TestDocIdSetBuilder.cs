@@ -151,16 +151,26 @@ public class TestDocIdSetBuilder : LuceneTestCase
             {
                 int l = TestUtil.NextInt(Random(), 1, array.Length - j);
                 DocIdSetBuilder.BulkAdder adder = null;
-                for (int k = 0, budget = 0; k < l; ++k)
+                if (Usually())
                 {
-                    if (budget == 0 || Rarely())
+                    for (int k = 0, budget = 0; k < l; ++k)
                     {
-                        budget = TestUtil.NextInt(Random(), 1, l - k + 5);
-                        adder = builder.Grow(budget);
-                    }
+                        if (budget == 0 || Rarely())
+                        {
+                            budget = TestUtil.NextInt(Random(), 1, l - k + 5);
+                            adder = builder.Grow(budget);
+                        }
 
-                    adder.Add(array[j++]);
-                    budget--;
+                        adder.Add(array[j++]);
+                        budget--;
+                    }
+                }
+                else
+                {
+                    IntsRef intsRef = new IntsRef(array, j, l);
+                    adder = builder.Grow(l);
+                    adder.Add(intsRef);
+                    j += l;
                 }
             }
 
@@ -195,7 +205,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
     public virtual void TestEmptyPoints()
     {
         PointValues values = new DummyPointValues(0, 0);
-        DocIdSetBuilder builder = new DocIdSetBuilder(1, values, "foo");
+        DocIdSetBuilder builder = new DocIdSetBuilder(1, values);
         AssertEquals(1D, builder.numValuesPerDoc, 0D);
     }
 
@@ -203,7 +213,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
     {
         // single-valued points
         PointValues values = new DummyPointValues(42, 42);
-        DocIdSetBuilder builder = new DocIdSetBuilder(100, values, "foo");
+        DocIdSetBuilder builder = new DocIdSetBuilder(100, values);
         AssertEquals(1D, builder.numValuesPerDoc, 0D);
         AssertFalse(builder.multivalued);
         DocIdSetBuilder.BulkAdder adder = builder.Grow(2);
@@ -214,7 +224,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
         AssertEquals(2, set.GetEnumerator().Cost());
         // multi-valued points
         values = new DummyPointValues(42, 63);
-        builder = new DocIdSetBuilder(100, values, "foo");
+        builder = new DocIdSetBuilder(100, values);
         AssertEquals(1.5, builder.numValuesPerDoc, 0D);
         AssertTrue(builder.multivalued);
         adder = builder.Grow(2);
@@ -226,11 +236,11 @@ public class TestDocIdSetBuilder : LuceneTestCase
         AssertEquals(1, set.GetEnumerator().Cost());
         // incomplete stats
         values = new DummyPointValues(42, -1);
-        builder = new DocIdSetBuilder(100, values, "foo");
+        builder = new DocIdSetBuilder(100, values);
         AssertEquals(1D, builder.numValuesPerDoc, 0D);
         AssertTrue(builder.multivalued);
         values = new DummyPointValues(-1, 84);
-        builder = new DocIdSetBuilder(100, values, "foo");
+        builder = new DocIdSetBuilder(100, values);
         AssertEquals(1D, builder.numValuesPerDoc, 0D);
         AssertTrue(builder.multivalued);
         // single-valued terms

@@ -72,8 +72,8 @@ public class TestPayloadFilteredInterval : LuceneTestCase
 
     public virtual void TestPayloadFilteredTermIntervalsSourceEquals()
     {
-        IntervalsSource interval = Intervals.Term("test", ((payload) => true));
-        IntervalsSource sameInterval = Intervals.Term("test", ((payload) => true));
+        IntervalsSource interval = Intervals.Term("test", ((_) => true));
+        IntervalsSource sameInterval = Intervals.Term("test", ((_) => true));
         IntervalsSource differentInterval = Intervals.Term("test");
         AssertTrue(interval.Equals(sameInterval));
         AssertFalse(interval.Equals(differentInterval));

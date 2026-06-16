@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queryparser.Flexible.Standard.Processors;
 public class RemoveEmptyNonLeafQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    private LinkedList<QueryNode> childrenBuffer = new LinkedList();
+    private readonly Collection<QueryNode> childrenBuffer = new List();
     public RemoveEmptyNonLeafQueryNodeProcessor()
     {
     }

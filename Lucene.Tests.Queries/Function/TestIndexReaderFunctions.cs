@@ -146,7 +146,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
 
     internal virtual void AssertCacheable(DoubleValuesSource vs, bool expected)
     {
-        Query q = new FunctionScoreQuery(new MatchAllDocsQuery(), vs);
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, vs);
         Weight w = searcher.CreateWeight(q, ScoreMode.COMPLETE, 1);
         LeafReaderContext ctx = reader.Leaves()[0];
         AssertEquals(expected, w.IsCacheable(ctx));
@@ -154,7 +154,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
 
     internal virtual void AssertCacheable(LongValuesSource vs, bool expected)
     {
-        Query q = new FunctionScoreQuery(new MatchAllDocsQuery(), vs.ToDoubleValuesSource());
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, vs.ToDoubleValuesSource());
         Weight w = searcher.CreateWeight(q, ScoreMode.COMPLETE, 1);
         LeafReaderContext ctx = reader.Leaves()[0];
         AssertEquals(expected, w.IsCacheable(ctx));
@@ -162,7 +162,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
 
     internal virtual void AssertHits(DoubleValuesSource vs, float[] scores)
     {
-        Query q = new FunctionScoreQuery(new MatchAllDocsQuery(), vs);
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, vs);
         ScoreDoc[] expected = new ScoreDoc[scores.Length];
         int[] expectedDocs = new int[scores.Length];
         for (int i = 0; i < expected.Length; i++)
@@ -188,7 +188,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
             expectedDocs[i] = expected[i].doc;
         }
 
-        TopDocs docs = searcher.Search(new MatchAllDocsQuery(), expected.Length, new Sort(vs.GetSortField(reversed)));
-        CheckHits.CheckHitsQuery(new MatchAllDocsQuery(), expected, docs.scoreDocs, expectedDocs);
+        TopDocs docs = searcher.Search(MatchAllDocsQuery.INSTANCE, expected.Length, new Sort(vs.GetSortField(reversed)));
+        CheckHits.CheckHitsQuery(MatchAllDocsQuery.INSTANCE, expected, docs.scoreDocs, expectedDocs);
     }
 }

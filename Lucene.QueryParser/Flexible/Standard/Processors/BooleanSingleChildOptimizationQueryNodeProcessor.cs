@@ -39,9 +39,8 @@ public class BooleanSingleChildOptimizationQueryNodeProcessor : QueryNodeProcess
             if (children != null && children.Count == 1)
             {
                 QueryNode child = children[0];
-                if (child is ModifierQueryNode)
+                if (child is ModifierQueryNode modNode)
                 {
-                    ModifierQueryNode modNode = (ModifierQueryNode)(child);
                     if (modNode is BooleanModifierNode || modNode.GetModifier() == Modifier.MOD_NONE)
                     {
                         return child;

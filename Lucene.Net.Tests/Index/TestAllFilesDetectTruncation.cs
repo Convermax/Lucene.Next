@@ -53,7 +53,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         if (cfs == false)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetMergePolicy().SetNoCFSRatio(0.0);
+            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         }
 
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
@@ -138,7 +138,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                             // file has been truncated. We just skip the test is this rare case.
                             return;
                         }
-                        catch (Lucene.Index.CorruptIndexException e)
+                        catch (Lucene.Index.CorruptIndexException _)
                         {
                         }
                     }

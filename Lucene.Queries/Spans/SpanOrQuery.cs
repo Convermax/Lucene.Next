@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -60,7 +61,7 @@ public sealed class SpanOrQuery : SpanQuery
     /// </summary>
     public SpanQuery[] GetClauses()
     {
-        return clauses.ToArray(new SpanQuery[clauses.Count]);
+        return clauses.ToArray<SpanQuery[]>();
     }
 
     public override string GetField()
@@ -200,7 +201,7 @@ public sealed class SpanOrQuery : SpanQuery
                 byDocQueue.Add(new SpanDisiWrapper(spans));
             }
 
-            SpanPositionQueue byPositionQueue = new SpanPositionQueue(subSpans.Count); // when empty use -1
+            PriorityQueue<Spans> byPositionQueue = PriorityQueue.UsingComparator(subSpans.Count, Comparator.ComparingInt(this.pclass.Spans.StartPosition()).ThenComparingInt(this.pclass.Spans.EndPosition()));
             return new AnonymousSpans(byDocQueue, byPositionQueue, subSpans);
         }
 
@@ -452,9 +453,9 @@ public sealed class SpanOrQuery : SpanQuery
             }
 
             private readonly SpanDisiPriorityQueue byDocQueue;
-            private readonly SpanPositionQueue byPositionQueue;
+            private readonly PriorityQueue<Spans> byPositionQueue;
             private readonly List<Spans> subSpans;
-            public AnonymousSpans(SpanDisiPriorityQueue byDocQueue, SpanPositionQueue byPositionQueue, List<Spans> subSpans)
+            public AnonymousSpans(SpanDisiPriorityQueue byDocQueue, PriorityQueue<Spans> byPositionQueue, List<Spans> subSpans)
             {
                 this.byDocQueue = byDocQueue;
                 this.byPositionQueue = byPositionQueue;

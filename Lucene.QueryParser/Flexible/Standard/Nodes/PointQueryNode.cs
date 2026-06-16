@@ -61,13 +61,7 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
         this.field = fieldName;
     }
 
-    /// <summary>
-    /// This method is used to get the value converted to {@link String} and escaped using the given
-    /// {@link EscapeQuerySyntax}.
-    /// </summary>
-    /// <param name = "escaper">the {@link EscapeQuerySyntax} used to escape the value {@link String}</param>
-    /// <returns>the value converted to {@link String} and escaped</returns>
-    protected virtual CharSequence GetTermEscaped(EscapeQuerySyntax escaper)
+    public virtual CharSequence GetTermEscaped(EscapeQuerySyntax escaper)
     {
         return escaper.Escape(numberFormat.Format(this.value), Locale.ROOT, Type.NORMAL);
     }
@@ -115,7 +109,7 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
     /// Sets the numeric value.
     /// </summary>
     /// <param name = "value">the numeric value</param>
-    public virtual void SetValue(Number value)
+    public override void SetValue(Number value)
     {
         this.value = value;
     }

@@ -38,7 +38,7 @@ public class PrintStreamInfoStream : InfoStream
 
     public override void Message(string component, string message)
     {
-        stream.Println(component + " " + messageID + " " + message);
+        stream.Println(component + " " + messageID + " [" + GetTimestamp() + "; " + Thread.CurrentThread().GetName() + "]: " + message);
     }
 
     public override bool IsEnabled(string component)

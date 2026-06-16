@@ -1,4 +1,4 @@
-using Lucene.Internal.Hppc;
+using static Lucene.Internal.Hppc.HashContainers;
 using Lucene.Util;
 using J2N;
 using J2N.IO;

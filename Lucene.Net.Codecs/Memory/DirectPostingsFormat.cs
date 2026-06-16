@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -49,12 +49,12 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        return PostingsFormat.ForName("Lucene912").FieldsConsumer(state);
+        return PostingsFormat.ForName("Lucene104").FieldsConsumer(state);
     }
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        FieldsProducer postings = PostingsFormat.ForName("Lucene912").FieldsProducer(state);
+        FieldsProducer postings = PostingsFormat.ForName("Lucene104").FieldsProducer(state);
         if (state.context.Context() != IOContext.Context.MERGE)
         {
             FieldsProducer loadedPostings;
@@ -233,8 +233,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public int[] Get()
             {
-                int[] arr = new int[upto];
-                Array.Copy(ints, 0, arr, 0, upto);
+                int[] arr = ArrayUtil.CopyOfSubArray(ints, 0, upto);
                 upto = 0;
                 return arr;
             }
@@ -256,9 +255,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             termOffsets = new int[1 + numTerms];
             byte[] termBytes = new byte[1024];
             this.minSkipCount = minSkipCount;
-            hasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS) > 0;
-            hasPos = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) > 0;
-            hasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) > 0;
+            hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+            hasPos = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+            hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
             hasPayloads = fieldInfo.HasPayloads();
             BytesRef term;
             PostingsEnum postingsEnum = null;
@@ -417,9 +416,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                         BytesRef payload = docsAndPositionsEnum.GetPayload();
                                         if (payload != null)
                                         {
-                                            byte[] payloadBytes = new byte[payload.length];
-                                            Array.Copy(payload.bytes, payload.offset, payloadBytes, 0, payload.length);
-                                            payloads[upto][pos] = payloadBytes;
+                                            payloads[upto][pos] = ArrayUtil.CopyOfSubArray(payload.bytes, payload.offset, payload.offset + payload.length);
                                         }
                                     }
 
@@ -449,8 +446,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             // End sentinel:
             termOffsets[count] = termOffset;
             FinishSkips();
-            this.termBytes = new byte[termOffset];
-            Array.Copy(termBytes, 0, this.termBytes, 0, termOffset);
+            this.termBytes = ArrayUtil.CopyOfSubArray(termBytes, 0, termOffset);
             // Pack skips:
             this.skips = new int[skipCount];
             this.skipOffsets = new int[1 + numTerms];
@@ -834,9 +830,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override int DocFreq()
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).docFreq;
+                    return lowFreqTerm.docFreq;
                 }
                 else
                 {
@@ -846,9 +842,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override long TotalTermFreq()
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                    return lowFreqTerm.totalTermFreq;
                 }
                 else
                 {
@@ -863,16 +859,15 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 // TODO: the logic of which enum impl to choose should be refactored to be simpler...
                 if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
                 {
-                    if (this.pclass.terms[termOrd] is LowFreqTerm)
+                    if (this.pclass.terms[termOrd] is LowFreqTerm term)
                     {
-                        LowFreqTerm term = ((LowFreqTerm)(this.pclass.terms[termOrd]));
                         int[] postings = term.postings;
                         if (this.pclass.hasFreq == false)
                         {
                             LowFreqDocsEnumNoTF docsEnum;
-                            if (reuse is LowFreqDocsEnumNoTF)
+                            if (reuse is LowFreqDocsEnumNoTF reuseEnum)
                             {
-                                docsEnum = (LowFreqDocsEnumNoTF)(reuse);
+                                docsEnum = reuseEnum;
                             }
                             else
                             {
@@ -884,9 +879,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         else if (this.pclass.hasPos == false)
                         {
                             LowFreqDocsEnumNoPos docsEnum;
-                            if (reuse is LowFreqDocsEnumNoPos)
+                            if (reuse is LowFreqDocsEnumNoPos reuseEnum)
                             {
-                                docsEnum = (LowFreqDocsEnumNoPos)(reuse);
+                                docsEnum = reuseEnum;
                             }
                             else
                             {
@@ -913,9 +908,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     }
                 }
 
-                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    int[] postings = ((LowFreqTerm)(this.pclass.terms[termOrd])).postings;
+                    int[] postings = lowFreqTerm.postings;
                     if (this.pclass.hasFreq)
                     {
                         if (this.pclass.hasPos)
@@ -936,9 +931,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                             }
 
                             LowFreqDocsEnum docsEnum;
-                            if (reuse is LowFreqDocsEnum)
+                            if (reuse is LowFreqDocsEnum reuseEnum)
                             {
-                                docsEnum = (LowFreqDocsEnum)(reuse);
+                                docsEnum = reuseEnum;
                                 if (!docsEnum.CanReuse(posLen))
                                 {
                                     docsEnum = new LowFreqDocsEnum(posLen);
@@ -954,9 +949,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         else
                         {
                             LowFreqDocsEnumNoPos docsEnum;
-                            if (reuse is LowFreqDocsEnumNoPos)
+                            if (reuse is LowFreqDocsEnumNoPos reuseEnum)
                             {
-                                docsEnum = (LowFreqDocsEnumNoPos)(reuse);
+                                docsEnum = reuseEnum;
                             }
                             else
                             {
@@ -969,9 +964,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     else
                     {
                         LowFreqDocsEnumNoTF docsEnum;
-                        if (reuse is LowFreqDocsEnumNoTF)
+                        if (reuse is LowFreqDocsEnumNoTF reuseEnum)
                         {
-                            docsEnum = (LowFreqDocsEnumNoTF)(reuse);
+                            docsEnum = reuseEnum;
                         }
                         else
                         {
@@ -985,9 +980,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 {
                     HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
                     HighFreqDocsEnum docsEnum;
-                    if (reuse is HighFreqDocsEnum)
+                    if (reuse is HighFreqDocsEnum reuseEnum)
                     {
-                        docsEnum = (HighFreqDocsEnum)(reuse);
+                        docsEnum = reuseEnum;
                     }
                     else
                     {
@@ -1533,9 +1528,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override int DocFreq()
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).docFreq;
+                    return lowFreqTerm.docFreq;
                 }
                 else
                 {
@@ -1545,9 +1540,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override long TotalTermFreq()
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                    return lowFreqTerm.totalTermFreq;
                 }
                 else
                 {
@@ -1562,9 +1557,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 // TODO: the logic of which enum impl to choose should be refactored to be simpler...
                 if (this.pclass.hasPos && PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
                 {
-                    if (this.pclass.terms[termOrd] is LowFreqTerm)
+                    if (this.pclass.terms[termOrd] is LowFreqTerm term)
                     {
-                        LowFreqTerm term = ((LowFreqTerm)(this.pclass.terms[termOrd]));
                         int[] postings = term.postings;
                         byte[] payloads = term.payloads;
                         return new LowFreqPostingsEnum(this.pclass.hasOffsets, this.pclass.hasPayloads).Reset(postings, payloads);
@@ -1576,9 +1570,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     }
                 }
 
-                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    int[] postings = ((LowFreqTerm)(this.pclass.terms[termOrd])).postings;
+                    int[] postings = lowFreqTerm.postings;
                     if (this.pclass.hasFreq)
                     {
                         if (this.pclass.hasPos)
@@ -2084,7 +2078,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             {
                 return docID = docIDs[upto];
             }
-            catch (IndexOutOfBoundsException e)
+            catch (IndexOutOfBoundsException _)
             {
             }
 

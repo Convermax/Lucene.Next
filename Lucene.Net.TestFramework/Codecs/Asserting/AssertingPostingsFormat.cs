@@ -128,9 +128,9 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                 Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 BytesRefBuilder lastTerm = null;
                 PostingsEnum postingsEnum = null;
-                bool hasFreqs = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
-                bool hasPositions = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-                bool hasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+                bool hasFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+                bool hasPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+                bool hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                 bool hasPayloads = terms.HasPayloads();
                 if (!(hasPositions == terms.HasPositions()))
                     Debug.Fail("hasPositions==terms.HasPositions()");

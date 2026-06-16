@@ -45,7 +45,7 @@ public class TestFunctionScoreExplanations : BaseExplanationTestCase
         Query q = new TermQuery(new Term(FIELD, "w1"));
         FunctionScoreQuery csq = new FunctionScoreQuery(q, DoubleValuesSource.Constant(5));
         BooleanQuery.Builder bqB = new BooleanQuery.Builder();
-        bqB.Add(new MatchAllDocsQuery(), BooleanClause.Occur.MUST);
+        bqB.Add(MatchAllDocsQuery.INSTANCE, BooleanClause.Occur.MUST);
         bqB.Add(csq, BooleanClause.Occur.MUST);
         BooleanQuery bq = bqB.Build();
         Qtest(new BoostQuery(bq, 6), new int[] { 0, 1, 2, 3 });
@@ -64,7 +64,7 @@ public class TestFunctionScoreExplanations : BaseExplanationTestCase
 
     public virtual void TestSubExplanations()
     {
-        Query query = new FunctionScoreQuery(new MatchAllDocsQuery(), DoubleValuesSource.Constant(5));
+        Query query = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, DoubleValuesSource.Constant(5));
         IndexSearcher searcher = NewSearcher(BaseExplanationTestCase.searcher.GetIndexReader());
         searcher.SetSimilarity(new BM25Similarity());
         Explanation expl = searcher.Explain(query, 0);

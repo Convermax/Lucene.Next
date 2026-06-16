@@ -23,15 +23,15 @@ namespace Lucene.Geo;
 public sealed class Circle : LatLonGeometry
 {
     /// <summary>
-    /// Center latitude
+    /// Center latitude of the circle in degrees (-90 to 90)
     /// </summary>
     private readonly double lat;
     /// <summary>
-    /// Center longitude
+    /// Center longitude of the circle in degrees (-180 to 180)
     /// </summary>
     private readonly double lon;
     /// <summary>
-    /// radius in meters
+    /// radius of the circle in meters
     /// </summary>
     private readonly double radiusMeters;
     /// <summary>
@@ -84,9 +84,11 @@ public sealed class Circle : LatLonGeometry
     {
         if (this == o)
             return true;
-        if (!(o is Circle))
+        if (!(o is Circle circle))
+        {
             return false;
-        Circle circle = (Circle)(o);
+        }
+
         return Double.Compare(lat, circle.lat) == 0 && Double.Compare(lon, circle.lon) == 0 && Double.Compare(radiusMeters, circle.radiusMeters) == 0;
     }
 

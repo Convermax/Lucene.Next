@@ -1,6 +1,7 @@
 using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.ByteBlockPool;
 using Lucene.Codecs;
+using Lucene.Document.Column;
 using Lucene.Search;
 using Lucene.Util;
 using static Lucene.Util.BytesRefHash;
@@ -37,13 +38,15 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     private long bytesUsed;
     private readonly FieldInfo fieldInfo;
     private int lastDocID = -1;
+    private readonly SharedIndexingScratch scratch;
     private PackedLongValues finalOrds;
     private int[] finalSortedValues;
     private int[] finalOrdMap;
-    public SortedDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed, ByteBlockPool pool)
+    public SortedDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed, ByteBlockPool pool, SharedIndexingScratch scratch)
     {
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
+        this.scratch = scratch;
         hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
         pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
         docsWithField = new DocsWithFieldSet();
@@ -91,6 +94,109 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
 
         pending.Add(termID);
         UpdateBytesUsed();
+    }
+
+    /// <summary>
+    /// Bulk-adds dictionary-encoded values from a tuple cursor. Each {@code (docID, ordinal)} pair is
+    /// translated to the writer's internal hash term ID on first sight per distinct ordinal;
+    /// subsequent docs that use the same ordinal pay only an array lookup. Doc-ids from the cursor are
+    /// batch-local and are offset by {@code baseDocID} to produce segment-level ids; they must be
+    /// strictly increasing (at most one value per doc).
+    /// 
+    /// <p>All ordinals must be in {@code [0, dictionary.length)}.
+    /// </summary>
+    internal virtual void AddOrdinalTuples(int baseDocID, IList<BytesRef> dictionary, OrdinalsTupleCursor cursor)
+    {
+        int dictSize = dictionary.Count;
+        int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
+        DummyArrays.Fill(ordToHash, 0, dictSize, -1);
+        int batchDocID;
+        while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        {
+            int docID = baseDocID + batchDocID;
+            if (docID <= lastDocID)
+            {
+                throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
+            }
+
+            int ord = cursor.OrdValue();
+            int id = LookupOrTranslate(ord, dictionary, ordToHash);
+            pending.Add(id);
+            docsWithField.Add(docID);
+            lastDocID = docID;
+        }
+
+        UpdateBytesUsed();
+    }
+
+    /// <summary>
+    /// Bulk-adds one dictionary-encoded value per consecutive doc-id starting at {@code firstDocID}.
+    /// The cursor provides exactly one ordinal per doc; all ordinals must be in {@code [0,
+    /// dictionary.length)}.
+    /// 
+    /// <p>This path performs one {@code BytesRefHash} lookup per distinct used dictionary entry rather
+    /// than one per document.
+    /// </summary>
+    internal virtual void AddDenseOrdinalValues(int firstDocID, IList<BytesRef> dictionary, OrdinalsCursor cursor)
+    {
+        int n = cursor.Count();
+        if (n == 0)
+        {
+            return;
+        }
+
+        if (!(firstDocID > lastDocID))
+            Debug.Fail("firstDocID>lastDocID");
+        int dictSize = dictionary.Count;
+        int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
+        DummyArrays.Fill(ordToHash, 0, dictSize, -1);
+        int processed = 0;
+        try
+        {
+            while (processed < n)
+            {
+                int ord = cursor.NextOrd();
+                int id = LookupOrTranslate(ord, dictionary, ordToHash);
+                pending.Add(id);
+                processed++;
+            }
+        }
+        finally
+        {
+            if (processed > 0)
+            {
+                docsWithField.AddRange(firstDocID, firstDocID + processed);
+                lastDocID = firstDocID + processed - 1;
+            }
+
+            UpdateBytesUsed();
+        }
+    }
+
+    private int LookupOrTranslate(int ord, IList<BytesRef> dictionary, int[] ordToHash)
+    {
+        if (ord < 0 || ord >= dictionary.Count)
+        {
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\": ordinal " + ord + " is out of range [0, " + dictionary.Count + ")");
+        }
+
+        int id = ordToHash[ord];
+        if (id < 0)
+        {
+            id = hash.Add(dictionary[ord]);
+            if (id < 0)
+            {
+                id = -id - 1;
+            }
+            else
+            {
+                iwBytesUsed.AddAndGet(2 * sizeof(int));
+            }
+
+            ordToHash[ord] = id;
+        }
+
+        return id;
     }
 
     private void UpdateBytesUsed()
@@ -242,6 +348,16 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         public override long Cost()
         {
             return docsWithField.Cost();
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            docsWithField.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return docsWithField.DocIDRunEnd();
         }
 
         public override int OrdValue()

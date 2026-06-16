@@ -117,4 +117,78 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         orCopy.Or(new BitSetIterator(original, size));
         AssertTrue(Math.Abs(original.RamBytesUsed() - orCopy.RamBytesUsed()) <= 64L);
     }
+
+    private static int BruteNextUnset(SparseFixedBitSet set, int from, int upperBound)
+    {
+        for (int i = from; i < upperBound; i++)
+        {
+            if (set[i] == false)
+            {
+                return i;
+            }
+        }
+
+        return DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    public virtual void TestSetRange()
+    {
+        Random random = Random();
+        int numBits = 1 + random.NextInt(100000);
+        foreach (float percentSet in new float[]
+        {
+            0,
+            0.01F,
+            0.1F,
+            0.5F,
+            0.9F,
+            0.99F,
+            1F
+        }
+
+        )
+        {
+            FixedBitSet expected = new FixedBitSet(numBits);
+            int numInitial = (int)((percentSet * numBits));
+            for (int j = 0; j < numInitial; j++)
+            {
+                expected.Set(random.NextInt(numBits));
+            }
+
+            SparseFixedBitSet set = CopyOf(expected, numBits);
+            int iters = AtLeast(random, 10);
+            for (int i = 0; i < iters; ++i)
+            {
+                int from = random.NextInt(numBits);
+                int to = random.NextInt(numBits + 1);
+                expected[from] = to;
+                set[from] = to;
+                AssertEquals(expected, set, numBits);
+            }
+        }
+    }
+
+    public virtual void TestNextClearBit()
+    {
+        Random rand = Random();
+        int outer = TEST_NIGHTLY ? 300 : 60;
+        for (int iter = 0; iter < outer; iter++)
+        {
+            int n = TestUtil.NextInt(rand, 1, 40000);
+            SparseFixedBitSet set = new SparseFixedBitSet(n);
+            int numSets = TestUtil.NextInt(rand, 0, Math.Min(n, 8000));
+            for (int s = 0; s < numSets; s++)
+            {
+                set.Set(rand.NextInt(n));
+            }
+
+            for (int t = 0; t < 300; t++)
+            {
+                int from = rand.NextInt(n);
+                AssertEquals(BruteNextUnset(set, from, n), set.NextClearBit(from));
+                int ub = from + 1 + rand.NextInt(n - from);
+                AssertEquals(BruteNextUnset(set, from, ub), set.NextClearBit(from, ub));
+            }
+        }
+    }
 }

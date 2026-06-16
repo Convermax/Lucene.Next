@@ -23,7 +23,7 @@ namespace Lucene.Util;
 public abstract class BytesRefComparator : IComparer<BytesRef>
 {
     /// <summary>
-    /// Comparing ByteRefs in natual order.
+    /// Comparing ByteRefs in natural order.
     /// </summary>
     public static readonly BytesRefComparator NATURAL = new AnonymousBytesRefComparator(int.MaxValue);
     private sealed class AnonymousBytesRefComparator : BytesRefComparator

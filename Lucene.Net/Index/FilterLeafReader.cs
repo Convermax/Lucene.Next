@@ -30,9 +30,9 @@ public abstract class FilterLeafReader : LeafReader
     /// </summary>
     public static LeafReader Unwrap(LeafReader reader)
     {
-        while (reader is FilterLeafReader)
+        while (reader is FilterLeafReader flr)
         {
-            reader = ((FilterLeafReader)(reader)).GetDelegate();
+            reader = flr.GetDelegate();
         }
 
         return reader;
@@ -341,7 +341,6 @@ public abstract class FilterLeafReader : LeafReader
         }
 
         this.@in = @in;
-        @in.RegisterParentReader(this);
     }
 
     public override Bits GetLiveDocs()
@@ -370,12 +369,12 @@ public abstract class FilterLeafReader : LeafReader
         return @in.GetByteVectorValues(field);
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }

@@ -1,4 +1,4 @@
-using Lucene.Analysis.Util;
+using static Lucene.Analysis.Util.StemmerUtil;
 using Lucene.Analysis;
 using J2N;
 using J2N.IO;
@@ -282,7 +282,7 @@ public abstract class RSLPStemmerBase
             }
 
             if (line.EndsWith(";"))
-                return rules.ToArray(new Rule[rules.Count]);
+                return rules.ToArray<Rule[]>();
         }
 
         return null;

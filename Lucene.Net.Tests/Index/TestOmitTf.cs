@@ -49,7 +49,7 @@ public class TestOmitTf : LuceneTestCase
             return 1.0F;
         }
 
-        public override Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] termStats)
+        public override Explanation IdfExplain(FieldStats fieldStats, TermStats[] termStats)
         {
             return Explanation.Match(1.0F, "Inexplicable");
         }
@@ -111,8 +111,8 @@ public class TestOmitTf : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
-        lmp.SetNoCFSRatio(0.0);
         Lucene.Document.Document d = new Lucene.Document.Document();
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", omitType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)

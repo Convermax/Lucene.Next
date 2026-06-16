@@ -58,4 +58,23 @@ public class ScoreDoc
     {
         return "doc=" + doc + " score=" + score + " shardIndex=" + shardIndex;
     }
+
+    /// <summary>
+    /// Utility comparator that sorts by score descending, then by docId ascending
+    /// </summary>
+    public static readonly IComparer<ScoreDoc> COMPARATOR = ((a, b) =>
+    {
+        if (a.score > b.score)
+        {
+            return -1;
+        }
+        else if (a.score < b.score)
+        {
+            return 1;
+        }
+        else
+        {
+            return a.doc - b.doc;
+        }
+    });
 }

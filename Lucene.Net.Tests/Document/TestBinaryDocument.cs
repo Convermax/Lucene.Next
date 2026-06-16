@@ -38,32 +38,56 @@ public class TestBinaryDocument : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(binaryFldStored);
         doc.Add(stringFldStored);
-        /// <summary>
-        /// test for field count
-        /// </summary>
+        /* test for field count */
         AssertEquals(2, doc.GetFields().Count);
-        /// <summary>
-        /// add the doc to a ram index
-        /// </summary>
+        /* add the doc to a ram index */
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(doc);
-        /// <summary>
-        /// open a reader and fetch the document
-        /// </summary>
+        /* open a reader and fetch the document */
         IndexReader reader = writer.GetReader();
         Lucene.Document.Document docFromReader = reader.StoredFields().Document(0);
         AssertTrue(docFromReader != null);
-        /// <summary>
-        /// fetch the binary stored field and compare its content with the original one
-        /// </summary>
+        /* fetch the binary stored field and compare its content with the original one */
         BytesRef bytes = docFromReader.GetBinaryValue("binaryStored");
         AssertNotNull(bytes);
         string binaryFldStoredTest = new string (bytes.bytes, bytes.offset, bytes.length, StandardCharsets.UTF_8);
         AssertTrue(binaryFldStoredTest.Equals(binaryValStored));
-        /// <summary>
-        /// fetch the string field and compare its content with the original one
-        /// </summary>
+        /* fetch the string field and compare its content with the original one */
+        string stringFldStoredTest = docFromReader["stringStored"];
+        AssertTrue(stringFldStoredTest.Equals(binaryValStored));
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestBinaryFieldFromDataInputInIndex()
+    {
+        FieldType ft = new FieldType();
+        ft.SetStored(true);
+        byte[] byteArray = binaryValStored.GetBytes(StandardCharsets.UTF_8);
+        StoredFieldDataInput storedFieldDataInput = new StoredFieldDataInput(new ByteArrayDataInput(byteArray));
+        StoredField binaryFldStored = new StoredField("binaryStored", storedFieldDataInput);
+        Lucene.Document.Field stringFldStored = new Lucene.Document.Field("stringStored", binaryValStored, ft);
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        doc.Add(binaryFldStored);
+        doc.Add(stringFldStored);
+        /* test for field count */
+        AssertEquals(2, doc.GetFields().Count);
+        /* add the doc to a ram index */
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        writer.AddDocument(doc);
+        /* open a reader and fetch the document */
+        IndexReader reader = writer.GetReader();
+        Lucene.Document.Document docFromReader = reader.StoredFields().Document(0);
+        AssertTrue(docFromReader != null);
+        /* fetch the binary stored field and compare its content with the original one */
+        BytesRef bytes = docFromReader.GetBinaryValue("binaryStored");
+        AssertNotNull(bytes);
+        string binaryFldStoredTest = new string (bytes.bytes, bytes.offset, bytes.length, StandardCharsets.UTF_8);
+        AssertTrue(binaryFldStoredTest.Equals(binaryValStored));
+        /* fetch the string field and compare its content with the original one */
         string stringFldStoredTest = docFromReader["stringStored"];
         AssertTrue(stringFldStoredTest.Equals(binaryValStored));
         writer.Dispose();

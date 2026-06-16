@@ -72,7 +72,7 @@ public sealed class TwoPhaseCommitTool
                 {
                     tpc.Rollback();
                 }
-                catch (Exception t)
+                catch (Exception _)
                 {
                 }
             }

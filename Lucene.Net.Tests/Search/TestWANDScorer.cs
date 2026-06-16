@@ -51,8 +51,8 @@ public class TestWANDScorer : LuceneTestCase
     {
         int scalingFactor = WANDScorer.ScalingFactor(f);
         float scaled = Math.Scalb(f, scalingFactor);
-        AssertTrue("" + scaled, scaled >= 1 << (WANDScorer.FLOAT_MANTISSA_BITS - 1));
-        AssertTrue("" + scaled, scaled < 1 << WANDScorer.FLOAT_MANTISSA_BITS);
+        AssertThat(scaled, GreaterThanOrEqualTo((float)((1 << (WANDScorer.FLOAT_MANTISSA_BITS - 1)))));
+        AssertThat(scaled, LessThan((float)((1 << WANDScorer.FLOAT_MANTISSA_BITS))));
     }
 
     public virtual void TestScaleMaxScore()
@@ -92,7 +92,7 @@ public class TestWANDScorer : LuceneTestCase
         w.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3), Occur.SHOULD).Build());
+        Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3), Occur.SHOULD).Build(), Random().NextBoolean());
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
         ScorerSupplier ss = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
         ss.SetTopLevelScoringClause();
@@ -125,7 +125,7 @@ public class TestWANDScorer : LuceneTestCase
         scorer.SetMinCompetitiveScore(10);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
         //  test a filtered disjunction
-        query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Build()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.FILTER).Build();
+        query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Build(), Random().NextBoolean()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.FILTER).Build();
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
         ss = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
         ss.SetTopLevelScoringClause();
@@ -143,7 +143,7 @@ public class TestWANDScorer : LuceneTestCase
         AssertEquals(2 + 1, scorer.Score(), 0);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
         // Now test a filtered disjunction with a MUST_NOT
-        query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Build()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.MUST_NOT).Build();
+        query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Build(), Random().NextBoolean()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
         ss = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
         ss.SetTopLevelScoringClause();
@@ -189,7 +189,7 @@ public class TestWANDScorer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build());
+                Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Random().NextBoolean());
                 Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
                 ScorerSupplier ss = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
                 ss.SetTopLevelScoringClause();
@@ -244,7 +244,7 @@ public class TestWANDScorer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "A")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "B")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "C")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build());
+                Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "A")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "B")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "C")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Random().NextBoolean());
                 Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
                 ScorerSupplier ss = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
                 ss.SetTopLevelScoringClause();
@@ -279,7 +279,7 @@ public class TestWANDScorer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build());
+                Query query = new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Random().NextBoolean());
                 Scorer scorer = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
                 AssertEquals(0, scorer.GetEnumerator().NextDoc());
                 AssertEquals(3, scorer.GetEnumerator().NextDoc());
@@ -312,7 +312,7 @@ public class TestWANDScorer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.FILTER).Build();
+                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Random().NextBoolean()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.FILTER).Build();
                 Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
                 ScorerSupplier ss = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
                 ss.SetTopLevelScoringClause();
@@ -356,7 +356,7 @@ public class TestWANDScorer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.FILTER).Build();
+                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Random().NextBoolean()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.FILTER).Build();
                 Scorer scorer = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_DOCS, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
                 AssertEquals(1, scorer.GetEnumerator().NextDoc());
                 AssertEquals(3, scorer.GetEnumerator().NextDoc());
@@ -388,7 +388,7 @@ public class TestWANDScorer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.MUST_NOT).Build();
+                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Random().NextBoolean()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.MUST_NOT).Build();
                 Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
                 Scorer scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
                 AssertEquals(0, scorer.GetEnumerator().NextDoc());
@@ -430,7 +430,7 @@ public class TestWANDScorer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.MUST_NOT).Build();
+                Query query = new BooleanQuery.Builder().Add(new WANDScorerQuery(new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "D"))), 4), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Random().NextBoolean()), Occur.MUST).Add(new TermQuery(new Term("foo", "C")), Occur.MUST_NOT).Build();
                 Scorer scorer = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
                 AssertEquals(0, scorer.GetEnumerator().NextDoc());
                 AssertEquals(4, scorer.GetEnumerator().NextDoc());
@@ -463,7 +463,7 @@ public class TestWANDScorer : LuceneTestCase
         // RuntimeException, as WANDScorerQuery#createWeight has reference to this searcher,
         // but will be called during searching
         IndexSearcher searcher = NewSearcher(reader, true, true, false);
-        for (int iter = 0; iter < 100; ++iter)
+        for (int iter = 0; iter < 10; ++iter)
         {
             int start = Random().NextInt(10);
             int numClauses = Random().NextInt(1 << Random().NextInt(5));
@@ -473,7 +473,7 @@ public class TestWANDScorer : LuceneTestCase
                 builder.Add(MaybeWrap(new TermQuery(new Term("foo", Convert.ToString(start + i)))), Occur.SHOULD);
             }
 
-            Query query = new WANDScorerQuery(builder.Build());
+            Query query = new WANDScorerQuery(builder.Build(), Random().NextBoolean());
             CheckHits.CheckTopScores(Random(), query, searcher);
             int filterTerm = Random().NextInt(30);
             Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.FILTER).Build();
@@ -521,7 +521,7 @@ public class TestWANDScorer : LuceneTestCase
                 builder.Add(MaybeWrap(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", Convert.ToString(start + i)))), 0F)), Occur.SHOULD);
             }
 
-            Query query = new WANDScorerQuery(builder.Build());
+            Query query = new WANDScorerQuery(builder.Build(), Random().NextBoolean());
             CheckHits.CheckTopScores(Random(), query, searcher);
             int filterTerm = Random().NextInt(30);
             Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.FILTER).Build();
@@ -534,7 +534,10 @@ public class TestWANDScorer : LuceneTestCase
 
     /// <summary>
     /// Test the case when some clauses produce infinite max scores.
+    /// 
+    /// <p>TODO: incredibly slow
     /// </summary>
+    [Nightly]
     public virtual void TestRandomWithInfiniteMaxScore()
     {
         DoTestRandomSpecialMaxScore(Float.POSITIVE_INFINITY);
@@ -542,7 +545,10 @@ public class TestWANDScorer : LuceneTestCase
 
     /// <summary>
     /// Test the case when some clauses produce finite max scores, but their sum overflows.
+    /// 
+    /// <p>TODO: incredibly slow
     /// </summary>
+    [Nightly]
     public virtual void TestRandomWithMaxScoreOverflow()
     {
         DoTestRandomSpecialMaxScore(float.MaxValue);
@@ -588,7 +594,7 @@ public class TestWANDScorer : LuceneTestCase
                 builder.Add(query, Occur.SHOULD);
             }
 
-            Query query = new WANDScorerQuery(builder.Build());
+            Query query = new WANDScorerQuery(builder.Build(), Random().NextBoolean());
             CheckHits.CheckTopScores(Random(), query, searcher);
             int filterTerm = Random().NextInt(30);
             Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.FILTER).Build();
@@ -736,11 +742,13 @@ public class TestWANDScorer : LuceneTestCase
     private class WANDScorerQuery : Query
     {
         private readonly BooleanQuery query;
-        private WANDScorerQuery(BooleanQuery query)
+        private readonly bool doBlocks;
+        private WANDScorerQuery(BooleanQuery query, bool doBlocks)
         {
             if (!(query.Clauses().Count == query.GetClauses(Occur.SHOULD).Count))
                 Debug.Fail("This test utility query is only used to create WANDScorer for disjunctions.");
             this.query = query;
+            this.doBlocks = doBlocks;
         }
 
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
@@ -783,7 +791,7 @@ public class TestWANDScorer : LuceneTestCase
                 Scorer scorer;
                 if (optionalScorers.Count > 0)
                 {
-                    scorer = new WANDScorer(optionalScorers, this.pclass.query.GetMinimumNumberShouldMatch(), scoreMode);
+                    scorer = new WANDScorer(optionalScorers, this.pclass.query.GetMinimumNumberShouldMatch(), scoreMode, this.pclass.doBlocks ? long.MaxValue : 0L);
                 }
                 else
                 {

@@ -39,26 +39,17 @@ public sealed class Operations
     /// 
     /// <p>Complexity: linear in total number of states.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Concatenate(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
-    {
-        return Concatenate(Arrays.AsList(a1, a2));
-    }
-
-    /// <summary>
-    /// Returns an automaton that accepts the concatenation of the languages of the given automata.
-    /// 
-    /// <p>Complexity: linear in total number of states.
-    /// </summary>
-    public static Lucene.Util.Automaton.Automaton Concatenate(IList<Lucene.Util.Automaton.Automaton> l)
+    /// <param name = "list">List of automata to be joined</param>
+    public static Lucene.Util.Automaton.Automaton Concatenate(IList<Lucene.Util.Automaton.Automaton> list)
     {
         Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
         // First pass: create all states
-        foreach (Lucene.Util.Automaton.Automaton a in l)
+        foreach (Lucene.Util.Automaton.Automaton a in list)
         {
             if (a.GetNumStates() == 0)
             {
-                result.FinishState();
-                return result;
+                // concatenation with empty is empty
+                return Automata.MakeEmpty();
             }
 
             int numStates = a.GetNumStates();
@@ -72,11 +63,11 @@ public sealed class Operations
         // states of A to init state of next A:
         int stateOffset = 0;
         Transition t = new Transition();
-        for (int i = 0; i < l.Count; i++)
+        for (int i = 0; i < list.Count; i++)
         {
-            Lucene.Util.Automaton.Automaton a = l[i];
+            Lucene.Util.Automaton.Automaton a = list[i];
             int numStates = a.GetNumStates();
-            Lucene.Util.Automaton.Automaton nextA = (i == l.Count - 1) ? null : l[i + 1];
+            Lucene.Util.Automaton.Automaton nextA = (i == list.Count - 1) ? null : list[i + 1];
             for (int s = 0; s < numStates; s++)
             {
                 int numTransitions = a.InitTransition(s, t);
@@ -107,7 +98,7 @@ public sealed class Operations
                             {
                                 // Keep chaining if followA accepts empty string
                                 followOffset += followA.GetNumStates();
-                                followA = (upto == l.Count - 1) ? null : l[upto + 1];
+                                followA = (upto == list.Count - 1) ? null : list[upto + 1];
                                 upto++;
                             }
                             else
@@ -133,7 +124,7 @@ public sealed class Operations
         }
 
         result.FinishState();
-        return result;
+        return Operations.RemoveDeadStates(result);
     }
 
     /// <summary>
@@ -351,7 +342,7 @@ public sealed class Operations
             prevAcceptStates = ToSet(a, numStates);
         }
 
-        return builder.Finish();
+        return Operations.RemoveDeadStates(builder.Finish());
     }
 
     private static IntHashSet ToSet(Lucene.Util.Automaton.Automaton a, int offset)
@@ -378,6 +369,11 @@ public sealed class Operations
     /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
     ///     allow more complex queries and lower to prevent memory exhaustion. {@link
     ///     #DEFAULT_DETERMINIZE_WORK_LIMIT} is a good starting default.</param>
+    /// <remarks>
+    /// @deprecatedThis operation can be slow and is not recommended for production use. It will be
+    ///     removed in Lucene 12.
+    /// </remarks>
+    [Obsolete("Obsolete")]
     public static Lucene.Util.Automaton.Automaton Complement(Lucene.Util.Automaton.Automaton a, int determinizeWorkLimit)
     {
         a = Totalize(Determinize(a, determinizeWorkLimit));
@@ -403,6 +399,11 @@ public sealed class Operations
     /// <param name = "determinizeWorkLimit">maximum effort to spend determinizing the automaton. Set higher to
     ///     allow more complex queries and lower to prevent memory exhaustion. {@link
     ///     #DEFAULT_DETERMINIZE_WORK_LIMIT} is a good starting default.</param>
+    /// <remarks>
+    /// @deprecatedThis operation can be slow and is not recommended for production use. For testing,
+    ///     use {@code AutomatonTestUtil.minus()} instead. This method will be removed in Lucene 12.
+    /// </remarks>
+    [Obsolete("Obsolete")]
     public static Lucene.Util.Automaton.Automaton Minus(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2, int determinizeWorkLimit)
     {
         if (Operations.IsEmpty(a1) || a1 == a2)
@@ -528,30 +529,21 @@ public sealed class Operations
     /// 
     /// <p>Complexity: linear in number of states.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Union(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
-    {
-        return Union(Arrays.AsList(a1, a2));
-    }
-
-    /// <summary>
-    /// Returns an automaton that accepts the union of the languages of the given automata.
-    /// 
-    /// <p>Complexity: linear in number of states.
-    /// </summary>
-    public static Lucene.Util.Automaton.Automaton Union(Collection<Lucene.Util.Automaton.Automaton> l)
+    /// <param name = "list">List of automata to be unioned.</param>
+    public static Lucene.Util.Automaton.Automaton Union(Collection<Lucene.Util.Automaton.Automaton> list)
     {
         Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
         // Create initial state:
         result.CreateState();
         // Copy over all automata
-        foreach (Lucene.Util.Automaton.Automaton a in l)
+        foreach (Lucene.Util.Automaton.Automaton a in list)
         {
             result.Copy(a);
         }
 
         // Add epsilon transition from new initial state
         int stateOffset = 1;
-        foreach (Lucene.Util.Automaton.Automaton a in l)
+        foreach (Lucene.Util.Automaton.Automaton a in list)
         {
             if (a.GetNumStates() == 0)
             {
@@ -563,7 +555,7 @@ public sealed class Operations
         }
 
         result.FinishState();
-        return RemoveDeadStates(result);
+        return MergeAcceptStatesWithNoTransition(RemoveDeadStates(result));
     }
 
     // Simple custom ArrayList<Transition>
@@ -778,7 +770,7 @@ public sealed class Operations
         while (worklist.Count() > 0)
         {
             // TODO (LUCENE-9983): these int sets really do not need to be sorted, and we are paying
-            // a high (unecessary) price for that!  really we just need a low-overhead Map<int,int>
+            // a high (unnecessary) price for that!  really we just need a low-overhead Map<int,int>
             // that implements equals/hash based only on the keys (ignores the values).  fixing this
             // might be a bigspeedup for determinizing complex automata
             FrozenIntSet s = worklist.RemoveFirst();
@@ -1089,7 +1081,7 @@ public sealed class Operations
     private static Lucene.Util.BitSet GetLiveStatesToAccept(Lucene.Util.Automaton.Automaton a)
     {
         Automaton.Builder builder = new Automaton.Builder();
-        // NOTE: not quite the same thing as what SpecialOperations.reverse does:
+        // NOTE: not quite the same thing as what reverse() does:
         Transition t = new Transition();
         int numStates = a.GetNumStates();
         for (int s = 0; s < numStates; s++)
@@ -1184,6 +1176,94 @@ public sealed class Operations
         if (!(HasDeadStates(result) == false))
             Debug.Fail("HasDeadStates(result)==false");
         return result;
+    }
+
+    /// <summary>
+    /// Merge all accept states that don't have outgoing transitions to a single shared state. This is
+    /// a subset of minimization that is much cheaper. This helper is useful because operations like
+    /// concatenation need to connect accept states of an automaton with the start state of the next
+    /// one, so having fewer accept states makes the produced automata simpler.
+    /// </summary>
+    internal static Lucene.Util.Automaton.Automaton MergeAcceptStatesWithNoTransition(Lucene.Util.Automaton.Automaton a)
+    {
+        int numStates = a.GetNumStates();
+        int numAcceptStatesWithNoTransition = 0;
+        int[] acceptStatesWithNoTransition = new int[0];
+        Lucene.Util.BitSet acceptStates = a.GetAcceptStates();
+        for (int i = 0; i < numStates; ++i)
+        {
+            if (acceptStates[i] && a.GetNumTransitions(i) == 0)
+            {
+                acceptStatesWithNoTransition = ArrayUtil.Grow(acceptStatesWithNoTransition, 1 + numAcceptStatesWithNoTransition);
+                acceptStatesWithNoTransition[numAcceptStatesWithNoTransition++] = i;
+            }
+        }
+
+        if (numAcceptStatesWithNoTransition <= 1)
+        {
+            // No states to merge
+            return a;
+        }
+
+        // Shrink for simplicity.
+        acceptStatesWithNoTransition = ArrayUtil.CopyOfSubArray(acceptStatesWithNoTransition, 0, numAcceptStatesWithNoTransition);
+        // Now copy states, preserving accept states.
+        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        for (int s = 0; s < numStates; s++)
+        {
+            int remappedS = Remap(s, acceptStatesWithNoTransition);
+            while (result.GetNumStates() <= remappedS)
+            {
+                result.CreateState();
+            }
+
+            if (acceptStates[s])
+            {
+                result.SetAccept(remappedS, true);
+            }
+        }
+
+        // Now copy transitions, making sure to remap states.
+        Transition t = new Transition();
+        for (int s = 0; s < numStates; ++s)
+        {
+            int remappedSource = Remap(s, acceptStatesWithNoTransition);
+            int numTransitions = a.InitTransition(s, t);
+            for (int j = 0; j < numTransitions; j++)
+            {
+                a.GetNextTransition(t);
+                int remappedDest = Remap(t.dest, acceptStatesWithNoTransition);
+                result.AddTransition(remappedSource, remappedDest, t.min, t.max);
+            }
+        }
+
+        result.FinishState();
+        return result;
+    }
+
+    private static int Remap(int s, int[] combinedStates)
+    {
+        int idx = DummyArrays.BinarySearch(combinedStates, s);
+        if (idx >= 0)
+        {
+            // This state is part of the states that get combined, remap to the first one.
+            return combinedStates[0];
+        }
+        else
+        {
+            idx = -1 - idx;
+            if (idx <= 1)
+            {
+                // There is either no combined state before the current state, or only the first one, which
+                // we're preserving: no renumbering needed.
+                return s;
+            }
+            else
+            {
+                // Subtract the number of states that get combined into the first combined state.
+                return s - (idx - 1);
+            }
+        }
     }
 
     /// <summary>
@@ -1334,7 +1414,7 @@ public sealed class Operations
     public static BytesRef GetCommonSuffixBytesRef(Lucene.Util.Automaton.Automaton a)
     {
         // reverse the language of the automaton, then reverse its common prefix.
-        Lucene.Util.Automaton.Automaton r = RemoveDeadStates(Reverse(a));
+        Lucene.Util.Automaton.Automaton r = Reverse(a);
         BytesRef @ref = GetCommonPrefixBytesRef(r);
         ReverseBytes(@ref);
         return @ref;
@@ -1357,14 +1437,6 @@ public sealed class Operations
     /// Returns an automaton accepting the reverse language.
     /// </summary>
     public static Lucene.Util.Automaton.Automaton Reverse(Lucene.Util.Automaton.Automaton a)
-    {
-        return Reverse(a, null);
-    }
-
-    /// <summary>
-    /// Reverses the automaton, returning the new initial states.
-    /// </summary>
-    public static Lucene.Util.Automaton.Automaton Reverse(Lucene.Util.Automaton.Automaton a, HashSet<int> initialStates)
     {
         if (Operations.IsEmpty(a))
         {
@@ -1401,16 +1473,11 @@ public sealed class Operations
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
         {
             result.AddEpsilon(0, s + 1);
-            if (initialStates != null)
-            {
-                initialStates.Add(s + 1);
-            }
-
             s++;
         }
 
         result.FinishState();
-        return result;
+        return RemoveDeadStates(result);
     }
 
     /// <summary>
@@ -1489,9 +1556,7 @@ public sealed class Operations
         if (upto < states.Length)
         {
             // There were dead states
-            int[] newStates = new int[upto];
-            Array.Copy(states, 0, newStates, 0, upto);
-            states = newStates;
+            states = ArrayUtil.CopyOfSubArray(states, 0, upto);
         }
 
         // Reverse the order:

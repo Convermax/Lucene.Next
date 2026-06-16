@@ -60,8 +60,7 @@ public class GroupQueryNode : QueryNodeImpl
 
     public override QueryNode CloneTree()
     {
-        GroupQueryNode clone = (GroupQueryNode)(base.CloneTree());
-        return clone;
+        return base.CloneTree();
     }
 
     public virtual void SetChild(QueryNode child)

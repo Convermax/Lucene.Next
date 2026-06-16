@@ -20,10 +20,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class FilteredDocIdSetIterator : DocIdSetIterator
+public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
 {
     protected DocIdSetIterator _innerIter;
-    private int doc;
     /// <summary>
     /// Constructor.
     /// </summary>
@@ -54,11 +53,6 @@ public abstract class FilteredDocIdSetIterator : DocIdSetIterator
     /// <returns>true if input docid should be in the result set, false otherwise.</returns>
     /// <remarks>@see#FilteredDocIdSetIterator(DocIdSetIterator)</remarks>
     protected abstract bool Match(int doc);
-    public override int DocID()
-    {
-        return doc;
-    }
-
     public override int NextDoc()
     {
         while ((doc = _innerIter.NextDoc()) != NO_MORE_DOCS)

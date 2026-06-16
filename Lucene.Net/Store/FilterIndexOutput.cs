@@ -28,9 +28,9 @@ public class FilterIndexOutput : Lucene.Store.IndexOutput
     /// </summary>
     public static Lucene.Store.IndexOutput Unwrap(Lucene.Store.IndexOutput @out)
     {
-        while (@out is FilterIndexOutput)
+        while (@out is FilterIndexOutput fio)
         {
-            @out = ((FilterIndexOutput)(@out)).@out;
+            @out = fio.@out;
         }
 
         return @out;

@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -39,4 +40,43 @@ public abstract class SortedNumericDocValues : DocValuesIterator
     /// It is illegal to call this method after {@link #advanceExact(int)} returned {@code false}.
     /// </summary>
     public abstract int DocValueCount();
+    /// <summary>
+    /// Fills a {@link FixedBitSet} with the doc IDs in {@code [fromDoc, toDoc)} whose sorted numeric
+    /// values contain at least one value in {@code [minValue, maxValue]}.
+    /// 
+    /// <p>The default implementation falls back to per-doc evaluation via {@link #advanceExact(int)},
+    /// {@link #docValueCount()}, and {@link #nextValue()}. Subclasses with random-access storage can
+    /// override this to avoid per-doc virtual dispatch.
+    /// 
+    /// <p>Callers should not rely on the final iterator position after this method returns.
+    /// Implementations may advance through some or all of the requested range.
+    /// </summary>
+    /// <param name = "fromDoc">first doc ID to evaluate (inclusive)</param>
+    /// <param name = "toDoc">last doc ID to evaluate (exclusive)</param>
+    /// <param name = "minValue">lower bound of the range (inclusive)</param>
+    /// <param name = "maxValue">upper bound of the range (inclusive)</param>
+    /// <param name = "bitSet">the bitset to fill</param>
+    /// <param name = "offset">subtracted from each doc ID before setting the bit</param>
+    public virtual void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+    {
+        for (int doc = fromDoc; doc < toDoc; doc++)
+        {
+            if (AdvanceExact(doc))
+            {
+                for (int i = 0, count = DocValueCount(); i < count; i++)
+                {
+                    long value = NextValue();
+                    if (value >= minValue)
+                    {
+                        if (value <= maxValue)
+                        {
+                            bitSet.Set(doc - offset);
+                        }
+
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }

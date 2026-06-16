@@ -320,8 +320,8 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
             if (!(Score(min) >= minScore))
                 Debug.Fail("Score(min)>=minScore");
-            if (!(min == Double.MaxValue || Score(min + 1) < minScore))
-                Debug.Fail("min==Double.MaxValue||Score(min+1)<minScore");
+            if (!(min == double.MaxValue || Score(min + 1) < minScore))
+                Debug.Fail("min==double.MaxValue||Score(min+1)<minScore");
             return min;
         }
 

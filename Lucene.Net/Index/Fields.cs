@@ -43,10 +43,6 @@ public abstract class Fields : IEnumerable<string>
     /// 0, {@link #iterator} will return as many field names.
     /// </summary>
     public abstract int Size();
-    /// <summary>
-    /// Zero-length {@code Fields} array.
-    /// </summary>
-    public static readonly Fields[] EMPTY_ARRAY = new Fields[0];
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
     {
         return GetEnumerator();

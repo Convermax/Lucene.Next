@@ -47,9 +47,9 @@ public sealed class BlendedTermQuery : Query
         /// BlendedTermQuery#DISJUNCTION_MAX_REWRITE}.
         /// </summary>
         /// <remarks>@seeRewriteMethod</remarks>
-        public virtual Lucene.Search.BooleanQuery.Builder SetRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod rewiteMethod)
+        public virtual Lucene.Search.BooleanQuery.Builder SetRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
         {
-            this.rewriteMethod = rewiteMethod;
+            this.rewriteMethod = rewriteMethod;
             return this;
         }
 
@@ -169,7 +169,7 @@ public sealed class BlendedTermQuery : Query
 
         public virtual Query Rewrite(Query[] subQueries)
         {
-            return new DisjunctionMaxQuery(Arrays.AsList(subQueries), tieBreakerMultiplier);
+            return new DisjunctionMaxQuery(DummyArrays.AsList(subQueries), tieBreakerMultiplier);
         }
 
         public override bool Equals(object obj)

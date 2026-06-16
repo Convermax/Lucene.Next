@@ -112,14 +112,14 @@ public class TestTermdocPerf : LuceneTestCase
     public virtual int DoTest(int iter, int ndocs, int maxTF, float percentDocs)
     {
         Lucene.Store.Directory dir = NewDirectory();
-        long start = System.NanoTime();
+        long start = DummySystem.NanoTime();
         AddDocs(Random(), dir, ndocs, "foo", "val", maxTF, percentDocs);
-        long end = System.NanoTime();
+        long end = DummySystem.NanoTime();
         if (VERBOSE)
             System.@out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         IndexReader reader = DirectoryReader.Open(dir);
         Lucene.Index.TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
-        start = System.NanoTime();
+        start = DummySystem.NanoTime();
         int ret = 0;
         PostingsEnum tdocs = null;
         Random random = new Random(Random().NextLong());
@@ -133,7 +133,7 @@ public class TestTermdocPerf : LuceneTestCase
             }
         }
 
-        end = System.NanoTime();
+        end = DummySystem.NanoTime();
         if (VERBOSE)
             System.@out.Println("milliseconds for " + iter + " TermDocs iteration: " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         return ret;

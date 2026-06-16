@@ -30,6 +30,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     internal readonly bool hasFreq;
     internal readonly bool hasProx;
     internal readonly bool hasOffsets;
+    internal readonly bool isTermDoc;
     internal PayloadAttribute payloadAttribute;
     internal OffsetAttribute offsetAttribute;
     internal TermFrequencyAttribute termFreqAtt;
@@ -37,13 +38,14 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     /// Set to true if any token had a payload in the current segment.
     /// </summary>
     internal bool sawPayloads;
-    internal FreqProxTermsWriterPerField(FieldInvertState invertState, TermsHash termsHash, FieldInfo fieldInfo, TermsHashPerField nextPerField) : base(fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0 ? 2 : 1, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, nextPerField, fieldInfo.name, fieldInfo.GetIndexOptions())
+    internal FreqProxTermsWriterPerField(FieldInvertState invertState, TermsHash termsHash, FieldInfo fieldInfo, TermsHashPerField nextPerField) : base(fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) ? 2 : 1, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, nextPerField, fieldInfo.name, fieldInfo.GetIndexOptions())
     {
         this.fieldState = invertState;
         this.fieldInfo = fieldInfo;
-        hasFreq = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
-        hasProx = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-        hasOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+        hasFreq = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
+        hasProx = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        isTermDoc = fieldInfo.IsTermDocField();
     }
 
     internal override void Finish()
@@ -206,6 +208,11 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         }
         else
         {
+            if (isTermDoc)
+            {
+                throw new DuplicateTermException("field '" + GetFieldName() + "' has duplicate term");
+            }
+
             postings.termFreqs[termID] = Math.AddExact(postings.termFreqs[termID], GetTermFreq());
             fieldState.maxTermFrequency = Math.Max(fieldState.maxTermFrequency, postings.termFreqs[termID]);
             if (hasProx)
@@ -240,9 +247,9 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal override ParallelPostingsArray CreatePostingsArray(int size)
     {
-        bool hasFreq = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
-        bool hasProx = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-        bool hasOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+        bool hasFreq = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
+        bool hasProx = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         return new Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray(size, hasFreq, hasProx, hasOffsets);
     }
 

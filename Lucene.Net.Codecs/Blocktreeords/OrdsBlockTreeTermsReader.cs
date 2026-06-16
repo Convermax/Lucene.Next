@@ -42,7 +42,6 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
         this.postingsReader = postingsReader;
         string termsFile = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, OrdsBlockTreeTermsWriter.TERMS_EXTENSION);
         @in = state.directory.OpenInput(termsFile, state.context);
-        bool success = false;
         IndexInput indexIn = null;
         try
         {
@@ -123,15 +122,11 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
             }
 
             indexIn.Dispose();
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                // this.close() will close in:
-                IOUtils.CloseWhileHandlingException(indexIn, this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, indexIn, this);
+            throw t;
         }
     }
 

@@ -210,9 +210,9 @@ public sealed class DocValues
     /// </summary>
     public static SortedDocValues UnwrapSingleton(SortedSetDocValues dv)
     {
-        if (dv is SingletonSortedSetDocValues)
+        if (dv is SingletonSortedSetDocValues ssdv)
         {
-            return ((SingletonSortedSetDocValues)(dv)).GetSortedDocValues();
+            return ssdv.GetSortedDocValues();
         }
         else
         {
@@ -226,9 +226,9 @@ public sealed class DocValues
     /// </summary>
     public static NumericDocValues UnwrapSingleton(SortedNumericDocValues dv)
     {
-        if (dv is SingletonSortedNumericDocValues)
+        if (dv is SingletonSortedNumericDocValues ssndv)
         {
-            return ((SingletonSortedNumericDocValues)(dv)).GetNumericDocValues();
+            return ssndv.GetNumericDocValues();
         }
         else
         {

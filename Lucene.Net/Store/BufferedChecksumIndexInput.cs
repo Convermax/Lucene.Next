@@ -23,7 +23,7 @@ namespace Lucene.Store;
 public class BufferedChecksumIndexInput : Lucene.Store.ChecksumIndexInput
 {
     internal readonly IndexInput main;
-    internal readonly Checksum digest;
+    internal readonly BufferedChecksum digest;
     /// <summary>
     /// Creates a new BufferedChecksumIndexInput
     /// </summary>
@@ -44,6 +44,33 @@ public class BufferedChecksumIndexInput : Lucene.Store.ChecksumIndexInput
     {
         main.ReadBytes(b, offset, len);
         digest.Update(b, offset, len);
+    }
+
+    public override short ReadShort()
+    {
+        short v = main.ReadShort();
+        digest.UpdateShort(v);
+        return v;
+    }
+
+    public override int ReadInt()
+    {
+        int v = main.ReadInt();
+        digest.UpdateInt(v);
+        return v;
+    }
+
+    public override long ReadLong()
+    {
+        long v = main.ReadLong();
+        digest.UpdateLong(v);
+        return v;
+    }
+
+    public override void ReadLongs(long[] dst, int offset, int length)
+    {
+        main.ReadLongs(dst, offset, length);
+        digest.UpdateLongs(dst, offset, length);
     }
 
     public override long GetChecksum()

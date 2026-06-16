@@ -33,7 +33,7 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
     /// <param name = "tieBreakerMultiplier">Multiplier applied to non-maximum-scoring subqueries for a document
     ///     as they are summed into the result.</param>
     /// <param name = "subScorers">The sub scorers this Scorer should iterate on</param>
-    internal DisjunctionMaxScorer(float tieBreakerMultiplier, IList<Scorer> subScorers, ScoreMode scoreMode) : base(subScorers, scoreMode)
+    internal DisjunctionMaxScorer(float tieBreakerMultiplier, IList<Scorer> subScorers, ScoreMode scoreMode, long leadCost) : base(subScorers, scoreMode, leadCost)
     {
         this.subScorers = subScorers;
         this.tieBreakerMultiplier = tieBreakerMultiplier;
@@ -58,7 +58,7 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
         double otherScoreSum = 0;
         for (DisiWrapper w = topList; w != null; w = w.next)
         {
-            float subScore = w.scorer.Score();
+            float subScore = w.scorable.Score();
             if (subScore >= scoreMax)
             {
                 otherScoreSum += scoreMax;

@@ -76,7 +76,7 @@ public sealed class Explanation
         this.match = match;
         this.value = Objects.RequireNonNull(value);
         this.description = Objects.RequireNonNull(description);
-        this.details = Collections.UnmodifiableList(new List(details));
+        this.details = List.CopyOf(details);
         foreach (Explanation detail in details)
         {
             Objects.RequireNonNull(detail);
@@ -84,7 +84,7 @@ public sealed class Explanation
     }
 
     /// <summary>
-    /// Indicates whether or not this Explanation models a match.
+    /// Indicates whether this Explanation models a match.
     /// </summary>
     public bool IsMatch()
     {
@@ -117,7 +117,7 @@ public sealed class Explanation
     /// </summary>
     public Explanation[] GetDetails()
     {
-        return details.ToArray(new Explanation[0]);
+        return details.ToArray<Explanation[]>();
     }
 
     /// <summary>

@@ -23,9 +23,8 @@ namespace Lucene.Queryparser.Flexible.Core.Nodes;
 public interface FieldableNode : QueryNode
 {
     /// <summary>
-    /// Returns the field associated to the node and every node under it.
     /// </summary>
-    /// <returns>the field name</returns>
+    /// <returns>name of the filed associated to the node and every node under it</returns>
     CharSequence GetField();
     /// <summary>
     /// Associates the node to a field.

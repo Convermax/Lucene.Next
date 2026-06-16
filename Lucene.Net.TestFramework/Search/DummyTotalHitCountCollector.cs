@@ -76,7 +76,7 @@ public class DummyTotalHitCountCollector : Collector
         return new AnonymousCollectorManager();
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<DummyTotalHitCountCollector, int>
+    private sealed class AnonymousCollectorManager : CollectorManager
     {
         public DummyTotalHitCountCollector NewCollector()
         {

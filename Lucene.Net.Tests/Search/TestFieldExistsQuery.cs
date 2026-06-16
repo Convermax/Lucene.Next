@@ -46,7 +46,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         iw.Commit();
         IndexReader reader = iw.GetReader();
         iw.Dispose();
-        AssertTrue((new FieldExistsQuery("f")).Rewrite(NewSearcher(reader)) is MatchAllDocsQuery);
+        AssertThat(new FieldExistsQuery("f").Rewrite(NewSearcher(reader)), InstanceOf(typeof(MatchAllDocsQuery)));
         reader.Dispose();
         dir.Dispose();
     }
@@ -67,7 +67,27 @@ public class TestFieldExistsQuery : LuceneTestCase
         iw.Commit();
         IndexReader reader = iw.GetReader();
         iw.Dispose();
-        AssertTrue(new FieldExistsQuery("dim").Rewrite(NewSearcher(reader)) is MatchAllDocsQuery);
+        AssertThat(new FieldExistsQuery("dim").Rewrite(NewSearcher(reader)), InstanceOf(typeof(MatchAllDocsQuery)));
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestDocValuesRewriteWithDocValuesSkipperPresent()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        int numDocs = AtLeast(100);
+        for (int i = 0; i < numDocs; ++i)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NumericDocValuesField.IndexedField("dim", 2));
+            iw.AddDocument(doc);
+        }
+
+        iw.Commit();
+        IndexReader reader = iw.GetReader();
+        iw.Dispose();
+        AssertEquals(MatchAllDocsQuery.INSTANCE, new FieldExistsQuery("dim").Rewrite(NewSearcher(reader)));
         reader.Dispose();
         dir.Dispose();
     }
@@ -97,8 +117,8 @@ public class TestFieldExistsQuery : LuceneTestCase
         IndexReader reader = iw.GetReader();
         iw.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertFalse((new FieldExistsQuery("dim")).Rewrite(searcher) is MatchAllDocsQuery);
-        AssertFalse((new FieldExistsQuery("f")).Rewrite(searcher) is MatchAllDocsQuery);
+        AssertThat(new FieldExistsQuery("dim").Rewrite(searcher), Not(InstanceOf(typeof(MatchAllDocsQuery))));
+        AssertThat(new FieldExistsQuery("f").Rewrite(searcher), Not(InstanceOf(typeof(MatchAllDocsQuery))));
         reader.Dispose();
         dir.Dispose();
     }
@@ -121,9 +141,9 @@ public class TestFieldExistsQuery : LuceneTestCase
         IndexReader reader = iw.GetReader();
         iw.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        AssertFalse((new FieldExistsQuery("dv1")).Rewrite(searcher) is MatchAllDocsQuery);
-        AssertFalse((new FieldExistsQuery("dv2")).Rewrite(searcher) is MatchAllDocsQuery);
-        AssertFalse((new FieldExistsQuery("dv3")).Rewrite(searcher) is MatchAllDocsQuery);
+        AssertThat(new FieldExistsQuery("dv1").Rewrite(searcher), Not(InstanceOf(typeof(MatchAllDocsQuery))));
+        AssertThat(new FieldExistsQuery("dv2").Rewrite(searcher), Not(InstanceOf(typeof(MatchAllDocsQuery))));
+        AssertThat(new FieldExistsQuery("dv3").Rewrite(searcher), Not(InstanceOf(typeof(MatchAllDocsQuery))));
         reader.Dispose();
         dir.Dispose();
     }
@@ -347,7 +367,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         IndexSearcher searcher2 = new IndexSearcher(reader2);
         Query testQuery = new FieldExistsQuery("long");
         Weight weight2 = searcher2.CreateWeight(testQuery, ScoreMode.COMPLETE, 1);
-        AssertEquals(weight2.Count(reader2.Leaves()[0]), -1);
+        AssertEquals(-1, weight2.Count(reader2.Leaves()[0]));
         IOUtils.Dispose(reader, reader2, w, dir);
     }
 
@@ -651,7 +671,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 Query query = new FieldExistsQuery("vector");
-                AssertTrue(searcher.Rewrite(query) is MatchAllDocsQuery);
+                AssertThat(searcher.Rewrite(query), InstanceOf(typeof(MatchAllDocsQuery)));
                 AssertEquals(100, searcher.Count(query));
             }
         }
@@ -724,7 +744,7 @@ public class TestFieldExistsQuery : LuceneTestCase
                 Lucene.Search.BooleanClause.Occur occur = Random().NextBoolean() ? Occur.MUST : Occur.FILTER;
                 BooleanQuery booleanQuery = new BooleanQuery.Builder().Add(new TermQuery(new Term("field", "value1")), occur).Add(new FieldExistsQuery("vector"), Occur.FILTER).Build();
                 int count = searcher.Count(booleanQuery);
-                AssertTrue(count <= numVectors);
+                AssertThat(count, LessThanOrEqualTo(numVectors));
                 if (allDocsHaveVector)
                 {
                     AssertEquals(numDocs / 2, count);
@@ -765,6 +785,47 @@ public class TestFieldExistsQuery : LuceneTestCase
         return v;
     }
 
+    public virtual void TestDeleteDocValues()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
+        {
+            int numDocs = AtLeast(100);
+            bool allDocsHaveValue = Random().NextBoolean();
+            Lucene.Util.BitSet docWithValue = new FixedBitSet(numDocs);
+            for (int i = 0; i < numDocs; ++i)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                if (allDocsHaveValue || Random().NextBoolean())
+                {
+                    doc.Add(NumericDocValuesField.IndexedField("num", i));
+                    docWithValue.Set(i);
+                }
+
+                doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
+                iw.AddDocument(doc);
+            }
+
+            if (Random().NextBoolean())
+            {
+                int numDeleted = Random().NextInt(numDocs) + 1;
+                for (int i = 0; i < numDeleted; ++i)
+                {
+                    int id = Random().NextInt(numDocs);
+                    iw.DeleteDocuments(new Term("id", Convert.ToString(id)));
+                    docWithValue.Clear(id);
+                }
+            }
+
+            using (IndexReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                int count = searcher.Count(new FieldExistsQuery("num"));
+                AssertEquals(docWithValue.Cardinality(), count);
+            }
+        }
+    }
+
     public virtual void TestDeleteAllPointDocs()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -787,7 +848,8 @@ public class TestFieldExistsQuery : LuceneTestCase
             iw.ForceMerge(1);
             using (IndexReader reader = iw.GetReader())
             {
-                AssertTrue(reader.Leaves().Count == 1 && reader.HasDeletions() == false);
+                AssertThat(reader.Leaves(), HasSize(1));
+                AssertFalse(reader.HasDeletions());
                 IndexSearcher searcher = NewSearcher(reader);
                 AssertEquals(0, searcher.Count(new FieldExistsQuery("long")));
             }
@@ -816,7 +878,8 @@ public class TestFieldExistsQuery : LuceneTestCase
             iw.ForceMerge(1);
             using (IndexReader reader = iw.GetReader())
             {
-                AssertTrue(reader.Leaves().Count == 1 && reader.HasDeletions() == false);
+                AssertThat(reader.Leaves(), HasSize(1));
+                AssertFalse(reader.HasDeletions());
                 IndexSearcher searcher = NewSearcher(reader);
                 AssertEquals(0, searcher.Count(new FieldExistsQuery("str")));
             }

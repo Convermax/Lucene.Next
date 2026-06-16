@@ -30,9 +30,9 @@ public abstract class FilterCodecReader : CodecReader
     /// </summary>
     public static CodecReader Unwrap(CodecReader reader)
     {
-        while (reader is FilterCodecReader)
+        while (reader is FilterCodecReader fcr)
         {
-            reader = ((FilterCodecReader)(reader)).GetDelegate();
+            reader = fcr.GetDelegate();
         }
 
         return reader;

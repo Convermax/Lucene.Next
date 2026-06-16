@@ -374,9 +374,9 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     {
         MultiPostingsEnum docsEnum;
         // Can only reuse if incoming enum is also a MultiDocsEnum
-        if (reuse != null && reuse is MultiPostingsEnum)
+        if (reuse != null && reuse is MultiPostingsEnum mpe)
         {
-            docsEnum = (MultiPostingsEnum)(reuse);
+            docsEnum = mpe;
             // ... and was previously created w/ this MultiTermsEnum:
             if (!docsEnum.CanReuse(this))
             {
@@ -432,18 +432,13 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     private sealed class TermMergeQueue : PriorityQueue<TermsEnumWithSlice>
     {
         internal readonly int[] stack;
-        internal TermMergeQueue(int size) : base(size)
+        internal TermMergeQueue(int size) : base(size, ((a, b) => a.CompareTermTo(b) < 0))
         {
             this.stack = new int[size];
         }
 
-        protected override bool LessThan(TermsEnumWithSlice termsA, TermsEnumWithSlice termsB)
-        {
-            return termsA.CompareTermTo(termsB) < 0;
-        }
-
         /// <summary>
-        /// Add the {@link #top()} slice as well as all slices that are positionned on the same term to
+        /// Add the {@link #top()} slice as well as all slices that are positioned on the same term to
         /// {@code tops} and return how many of them there are.
         /// </summary>
         internal int FillTop(TermsEnumWithSlice[] tops)
@@ -464,7 +459,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 int leftChild = index << 1;
                 for (int child = leftChild, end = Math.Min(size, leftChild + 1); child <= end; ++child)
                 {
-                    TermsEnumWithSlice te = Get(child);
+                    TermsEnumWithSlice te = (TermsEnumWithSlice)(GetHeapArray()[child]);
                     if (te.CompareTermTo(tops[0]) == 0)
                     {
                         tops[numTop++] = te;
@@ -474,11 +469,6 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             }
 
             return numTop;
-        }
-
-        private TermsEnumWithSlice Get(int i)
-        {
-            return (TermsEnumWithSlice)(GetHeapArray()[i]);
         }
     }
 

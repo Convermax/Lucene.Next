@@ -59,13 +59,26 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
 
     public virtual void TestMemoryAccountingBitsetCollectorMemoryLimit()
     {
-        long perCollectorMemoryLimit = 150;
-        CollectorMemoryTracker tracker = new CollectorMemoryTracker("testMemoryTracker", perCollectorMemoryLimit);
-        MemoryAccountingBitsetCollector bitSetCollector = new MemoryAccountingBitsetCollector(tracker);
-        IndexSearcher searcher = new IndexSearcher(reader);
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        long collectorMemoryLimit = 150;
+        CollectorMemoryTracker tracker = new CollectorMemoryTracker("testMemoryTracker", collectorMemoryLimit);
+        MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
+        IndexSearcher searcher = NewSearcher(reader);
+        ExpectThrows(typeof(InvalidOperationException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, bitsetCollectorManager)));
+    }
+
+    public virtual void TestCollectedResult()
+    {
+        CollectorMemoryTracker tracker = new CollectorMemoryTracker("testMemoryTracker", long.MaxValue);
+        MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
+        IndexSearcher searcher = NewSearcher(reader);
+        MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(MatchAllDocsQuery.INSTANCE, bitsetCollectorManager);
+        AssertEquals(1000, result.BitSet().Cardinality());
+        for (int i = 0; i < 1000; i++)
         {
-            searcher.Search(new MatchAllDocsQuery(), bitSetCollector);
-        }));
+            AssertTrue(result.BitSet()[i]);
+        }
+
+        // For collector with collecting only 1 doc, 80 bytes are required.
+        AssertTrue(result.TotalBytesUsed() >= 80);
     }
 }

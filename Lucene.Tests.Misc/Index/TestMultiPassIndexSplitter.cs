@@ -81,7 +81,7 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         AssertEquals("0", doc["id"]);
         Lucene.Index.TermsEnum te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("1")));
-        AssertNotSame("1", te.Term().Utf8ToString());
+        AssertNotEquals("1", te.Term().Utf8ToString());
         ir.Dispose();
         ir = DirectoryReader.Open(dirs[1]);
         AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
@@ -89,7 +89,7 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         AssertEquals("1", doc["id"]);
         te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("0")));
-        AssertNotSame("0", te.Term().Utf8ToString());
+        AssertNotEquals("0", te.Term().Utf8ToString());
         ir.Dispose();
         ir = DirectoryReader.Open(dirs[2]);
         AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
@@ -97,9 +97,9 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         AssertEquals("2", doc["id"]);
         te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("1")));
-        AssertNotSame("1", te.Term());
+        AssertNotEquals("1", te.Term().Utf8ToString());
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("0")));
-        AssertNotSame("0", te.Term().Utf8ToString());
+        AssertNotEquals("0", te.Term().Utf8ToString());
         ir.Dispose();
         foreach (Lucene.Store.Directory d in dirs)
             d.Dispose();
@@ -139,7 +139,7 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         Lucene.Index.TermsEnum te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
         Term t = new Term("id", (NUM_DOCS - 1) + "");
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef(t.Text())));
-        AssertNotSame(t.Text(), te.Term().Utf8ToString());
+        AssertNotEquals(t.Text(), te.Term().Utf8ToString());
         ir.Dispose();
         foreach (Lucene.Store.Directory d in dirs)
             d.Dispose();

@@ -251,9 +251,8 @@ public class VectorValueSource : MultiValueSource
     {
         if (this == o)
             return true;
-        if (!(o is VectorValueSource))
+        if (!(o is VectorValueSource that))
             return false;
-        VectorValueSource that = (VectorValueSource)(o);
         return sources.Equals(that.sources);
     }
 

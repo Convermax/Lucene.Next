@@ -25,13 +25,8 @@ public class TestPriorityQueue : LuceneTestCase
 {
     private class IntegerQueue : PriorityQueue<int>
     {
-        public IntegerQueue(int count) : base(count)
+        public IntegerQueue(int count) : base(count, ((a, b) => a < b))
         {
-        }
-
-        protected override bool LessThan(int a, int b)
-        {
-            return (a < b);
         }
 
         protected void CheckValidity()
@@ -42,10 +37,7 @@ public class TestPriorityQueue : LuceneTestCase
                 int parent = i >>> 1;
                 if (parent > 1)
                 {
-                    if (LessThan((int)(heapArray[parent]), (int)(heapArray[i])) == false)
-                    {
-                        AssertEquals(heapArray[parent], heapArray[i]);
-                    }
+                    AssertThat((int)(heapArray[i]), GreaterThanOrEqualTo((int)(heapArray[parent])));
                 }
             }
         }
@@ -63,7 +55,7 @@ public class TestPriorityQueue : LuceneTestCase
 
     public virtual void TestNoExtraWorkOnEqualElements()
     {
-        PriorityQueue<Value> pq = new AnonymousPriorityQueue(5);
+        PriorityQueue<Value> pq = new PriorityQueue(5, ((a, b) => a.value < b.value));
         // Make all elements equal but record insertion order.
         for (int i = 0; i < 100; i++)
         {
@@ -78,7 +70,7 @@ public class TestPriorityQueue : LuceneTestCase
 
         // All elements are "equal" so we should have exactly the indexes of those elements that were
         // added first.
-        MatcherAssert.AssertThat(indexes, Matchers.ContainsInAnyOrder(0, 1, 2, 3, 4));
+        AssertThat(indexes, Matchers.ContainsInAnyOrder(0, 1, 2, 3, 4));
     }
 
     internal class Value
@@ -92,22 +84,20 @@ public class TestPriorityQueue : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousPriorityQueue : PriorityQueue
-    {
-        protected bool LessThan(Value a, Value b)
-        {
-            return a.value < b.value;
-        }
-    }
-
     public virtual void TestPQ()
     {
-        TestPQ(AtLeast(10000), Random());
+        int size = AtLeast(10000);
+        TestPQ(new IntegerQueue(size), size, Random());
     }
 
-    public static void TestPQ(int count, Random gen)
+    public virtual void TestComparatorPQ()
     {
-        PriorityQueue<int> pq = new IntegerQueue(count);
+        int size = AtLeast(10000);
+        TestPQ(PriorityQueue.UsingComparator(size, @int.CompareTo()), size, Random());
+    }
+
+    public static void TestPQ(PriorityQueue<int> pq, int count, Random gen)
+    {
         int sum = 0, sum2 = 0;
         for (int i = 0; i < count; i++)
         {
@@ -120,7 +110,7 @@ public class TestPriorityQueue : LuceneTestCase
         for (int i = 0; i < count; i++)
         {
             int next = pq.Pop();
-            AssertTrue(next.IntValue() >= last);
+            AssertThat(next, GreaterThanOrEqualTo(last));
             last = next.IntValue();
             sum2 += last;
         }
@@ -167,11 +157,85 @@ public class TestPriorityQueue : LuceneTestCase
         AssertNull(pq.InsertWithOverflow(i3));
         AssertNull(pq.InsertWithOverflow(i4));
         // i3 should have been dropped
-        AssertTrue(pq.InsertWithOverflow(i5) == i3);
+        AssertThat(pq.InsertWithOverflow(i5), EqualTo(i3));
         // i6 should not have been inserted
-        AssertTrue(pq.InsertWithOverflow(i6) == i6);
-        AssertEquals(size, pq.Count);
-        AssertEquals((int)(2), pq.Top());
+        AssertThat(pq.InsertWithOverflow(i6), EqualTo(i6));
+        AssertThat(pq.Count, EqualTo(size));
+        AssertThat(pq.Top(), EqualTo(2));
+    }
+
+    public virtual void TestAddAllWithStream()
+    {
+        PriorityQueue<int> pq = new IntegerQueue(6);
+        IList<string> elements = new List();
+        foreach (string s in DummyArrays.AsList("a", "b", "c", "d", "e", "f"))
+        {
+            if (Random().NextBoolean())
+            {
+                elements.AddFirst(s);
+            }
+            else
+            {
+                elements.AddLast(s);
+            }
+        }
+
+        pq.AddAll(elements.Stream().Map(@string.GetHashCode()));
+        AssertEquals("a".GetHashCode(), pq.Top().IntValue());
+    }
+
+    public virtual void TestAddAllWithStreamNotFitIntoQueue()
+    {
+        PriorityQueue<int> pq = new IntegerQueue(10);
+        IList<string> elements = new List();
+        foreach (string s in DummyArrays.AsList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"))
+        {
+            if (Random().NextBoolean())
+            {
+                elements.AddFirst(s);
+            }
+            else
+            {
+                elements.AddLast(s);
+            }
+        }
+
+        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfBoundsException), (() => pq.AddAll(elements.Stream().Map(@string.GetHashCode()))));
+        // Partly added.
+        AssertEquals(10, pq.Count);
+        AssertTrue(AssertHeap(pq));
+    }
+
+    private bool AssertHeap(PriorityQueue<int> pq)
+    {
+        object[] heapArray = pq.GetHeapArray();
+        // The loop goes down to 1 as heap is 1-based not 0-based.
+        for (int i = (heapArray.Length >>> 1); i >= 1; i--)
+        {
+            int left = i << 1;
+            int right = left + 1;
+            if (right < heapArray.Length)
+            {
+                if ((int)(heapArray[i]) > (int)(heapArray[right]))
+                {
+                    return false;
+                }
+
+                if ((int)(heapArray[i]) > (int)(heapArray[left]))
+                {
+                    return false;
+                }
+            }
+            else if (left < heapArray.Length)
+            {
+                if ((int)(heapArray[i]) > (int)(heapArray[left]))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     public virtual void TestAddAllToEmptyQueue()
@@ -222,69 +286,49 @@ public class TestPriorityQueue : LuceneTestCase
             pq.Add(random.NextInt());
         }
 
+        AssertEquals(11, pq.Count);
         AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 9", typeof(IndexOutOfBoundsException), (() => pq.AddAll(list)));
+        // Partly added.
+        AssertEquals(20, pq.Count);
+        AssertTrue(AssertHeap(pq));
     }
 
-    public virtual void TestRemovalsAndInsertions()
+    /// <summary>
+    /// Randomly add some elements, comparing against the reference java.util.PriorityQueue.
+    /// </summary>
+    public virtual void TestRandomAdditionsAgainstJavaPq()
     {
-        Random random = Random();
-        int numDocsInPQ = TestUtil.NextInt(random, 1, 100);
-        IntegerQueue pq = new IntegerQueue(numDocsInPQ);
-        int lastLeast = null;
-        // Basic insertion of new content
-        List<int> sds = new List<int>(numDocsInPQ);
-        for (int i = 0; i < numDocsInPQ * 10; i++)
+        int maxElement = RandomNumbers.RandomIntBetween(Random(), 1, 500);
+        int size = maxElement / 2 + 1;
+        var reference = new java.util.PriorityQueue<int>();
+        var pq = new IntegerQueue(size);
+        Random localRandom = NonAssertingRandom(Random());
+        // Lucene's PriorityQueue.remove uses reference equality, not .equals to determine which
+        // elements
+        // to remove (!).
+        Dictionary<int, int> ints = new Dictionary();
+        for (int i = 0, iters = size * 2; i < iters; i++)
         {
-            int newEntry = Math.Abs(random.NextInt());
-            sds.Add(newEntry);
-            int evicted = pq.InsertWithOverflow(newEntry);
-            pq.CheckValidity();
-            if (evicted != null)
+            int element = ints.ComputeIfAbsent(localRandom.NextInt(maxElement), ((k) => k));
+            // additions.
+            var dropped = pq.InsertWithOverflow(element);
+            reference.Add(element);
+            int droppedReference;
+            if (reference.Count() > size)
             {
-                AssertTrue(sds.Remove(evicted));
-                if (evicted != newEntry)
-                {
-                    AssertSame(evicted, lastLeast);
-                }
+                droppedReference = reference.Remove();
+            }
+            else
+            {
+                droppedReference = null;
             }
 
-            int newLeast = pq.Top();
-            if ((lastLeast != null) && (newLeast != newEntry) && (newLeast != lastLeast))
-            {
-                // If there has been a change of least entry and it wasn't our new
-                // addition we expect the scores to increase
-                AssertTrue(newLeast <= newEntry);
-                AssertTrue(newLeast >= lastLeast);
-            }
-
-            lastLeast = newLeast;
+            AssertEquals("insertWithOverflow() difference.", dropped, droppedReference);
+            AssertEquals("insertWithOverflow() size difference?", reference.Count, pq.Count);
+            AssertEquals("top() difference?", reference.Peek(), pq.Top());
         }
 
-        // Try many random additions to existing entries - we should always see
-        // increasing scores in the lowest entry in the PQ
-        for (int p = 0; p < 500000; p++)
-        {
-            int element = (int)((random.NextFloat() * (sds.Count - 1)));
-            int objectToRemove = sds[element];
-            AssertSame(sds.Remove(element), objectToRemove);
-            AssertTrue(pq.Remove(objectToRemove));
-            pq.CheckValidity();
-            int newEntry = Math.Abs(random.NextInt());
-            sds.Add(newEntry);
-            AssertNull(pq.InsertWithOverflow(newEntry));
-            pq.CheckValidity();
-            int newLeast = pq.Top();
-            if ((objectToRemove != lastLeast) && (lastLeast != null) && (newLeast != newEntry))
-            {
-                // If there has been a change of least entry and it wasn't our new
-                // addition or the loss of our randomly removed entry we expect the
-                // scores to increase
-                AssertTrue(newLeast <= newEntry);
-                AssertTrue(newLeast >= lastLeast);
-            }
-
-            lastLeast = newLeast;
-        }
+        pq.CheckValidity();
     }
 
     public virtual void TestIteratorEmpty()
@@ -362,19 +406,7 @@ public class TestPriorityQueue : LuceneTestCase
 
     public virtual void TestMaxIntSize()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
-        {
-            new AnonymousPriorityQueue1(int.MaxValue);
-        }));
-    }
-
-    private sealed class AnonymousPriorityQueue1 : PriorityQueue<bool>
-    {
-        public override bool LessThan(bool a, bool b)
-        {
-            // uncalled
-            return true;
-        }
+        ExpectThrows(typeof(ArgumentException), (() => new PriorityQueue<bool>(int.MaxValue, ((_, _) => true))));
     }
 
     private void AssertOrderedWhenDrained(IntegerQueue pq, IList<int> referenceDataList)

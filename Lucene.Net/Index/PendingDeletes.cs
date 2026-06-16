@@ -28,9 +28,9 @@ internal class PendingDeletes
     protected readonly SegmentCommitInfo info;
     // Read-only live docs, null until live docs are initialized or if all docs are alive
     private Bits liveDocs;
-    // Writeable live docs, null if this instance is not ready to accept writes, in which
+    // Writable live docs, null if this instance is not ready to accept writes, in which
     // case getMutableBits needs to be called
-    private FixedBitSet writeableLiveDocs;
+    private FixedBitSet writableLiveDocs;
     protected int pendingDeleteCount;
     internal bool liveDocsInitialized;
     internal PendingDeletes(SegmentReader reader, SegmentCommitInfo info) : this(info, reader.GetLiveDocs(), true)
@@ -56,7 +56,7 @@ internal class PendingDeletes
         // this means we receive deletes without having the bitset that is on-disk ready to be cloned
         if (!(liveDocsInitialized))
             Debug.Fail("can't delete if liveDocs are not initialized");
-        if (writeableLiveDocs == null)
+        if (writableLiveDocs == null)
         {
             // Copy on write: this means we've cloned a
             // SegmentReader sharing the current liveDocs
@@ -64,18 +64,18 @@ internal class PendingDeletes
             // change it:
             if (liveDocs != null)
             {
-                writeableLiveDocs = FixedBitSet.CopyOf(liveDocs);
+                writableLiveDocs = FixedBitSet.CopyOf(liveDocs);
             }
             else
             {
-                writeableLiveDocs = new FixedBitSet(info.info.MaxDoc());
-                writeableLiveDocs[0] = info.info.MaxDoc();
+                writableLiveDocs = new FixedBitSet(info.info.MaxDoc());
+                writableLiveDocs[0] = info.info.MaxDoc();
             }
 
-            liveDocs = writeableLiveDocs.AsReadOnlyBits();
+            liveDocs = writableLiveDocs.AsReadOnlyBits();
         }
 
-        return writeableLiveDocs;
+        return writableLiveDocs;
     }
 
     /// <summary>
@@ -106,7 +106,7 @@ internal class PendingDeletes
     internal virtual Bits GetLiveDocs()
     {
         // Prevent modifications to the returned live docs
-        writeableLiveDocs = null;
+        writableLiveDocs = null;
         return liveDocs;
     }
 
@@ -133,8 +133,8 @@ internal class PendingDeletes
     {
         if (liveDocsInitialized == false)
         {
-            if (!(writeableLiveDocs == null))
-                Debug.Fail("writeableLiveDocs==null");
+            if (!(writableLiveDocs == null))
+                Debug.Fail("writableLiveDocs==null");
             if (reader.HasDeletions())
             {
                 // we only initialize this once either in the ctor or here
@@ -182,7 +182,7 @@ internal class PendingDeletes
         StringBuilder sb = new StringBuilder();
         sb.Append("PendingDeletes(seg=").Append(info);
         sb.Append(" numPendingDeletes=").Append(pendingDeleteCount);
-        sb.Append(" writeable=").Append(writeableLiveDocs != null);
+        sb.Append(" writable=").Append(writableLiveDocs != null);
         return sb.ToString();
     }
 
@@ -209,26 +209,23 @@ internal class PendingDeletes
         // We can write directly to the actual name (vs to a
         // .tmp & renaming it) because the file is not live
         // until segments file is written:
-        bool success = false;
         try
         {
             Codec codec = info.info.GetCodec();
             codec.LiveDocsFormat().WriteLiveDocs(liveDocs, trackingDir, info, pendingDeleteCount, IOContext.DEFAULT);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
+            // Advance only the nextWriteDelGen so that a 2nd
+            // attempt to write will write to a new file
+            info.AdvanceNextWriteDelGen();
+            // Delete any partially created file(s):
+            foreach (string fileName in trackingDir.GetCreatedFiles())
             {
-                // Advance only the nextWriteDelGen so that a 2nd
-                // attempt to write will write to a new file
-                info.AdvanceNextWriteDelGen();
-                // Delete any partially created file(s):
-                foreach (string fileName in trackingDir.GetCreatedFiles())
-                {
-                    IOUtils.DeleteFilesIgnoringExceptions(dir, fileName);
-                }
+                IOUtils.DeleteFilesIgnoringExceptions(dir, fileName);
             }
+
+            throw t;
         }
 
         // If we hit an exc in the line above (eg disk full)

@@ -157,7 +157,7 @@ internal class ClassicTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length() - 1;
         while (i < l)
         {
             int high = packed.CharAt(i++) << 16;
@@ -170,17 +170,17 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// The transition table of the DFA
     /// </summary>
-    private static readonly int[] ZZ_TRANS = ZzUnpackTrans();
+    private static readonly int[] ZZ_TRANS = ZzUnpacktrans();
     private static readonly string ZZ_TRANS_PACKED_0 = "\u0006\u0002\u0001\u0003\u0001\u0002\u0001\u0004\u0001\u0002\u0001\u0005\u0001\u0006\u000f\0" + "\u0001\a\u0001\b\u0001\t\u0001\u0003\u0001\n\u0001\u0003\u0001\b\u0001\u0005" + "\u0002\0\u0001\v\u0001\f\u0001\r\u0001\u000e\u0001\u000f\u0001\u0003\u0001\u0010" + "\u0001\u0011\u0001\u000e\u0001\u0005\u0004\0\u0001\r\u0001\u000e\u0001\u0012\u0001\u0005" + "\u0001\n\u0001\u0005\u0001\u000e\u0001\u0005\a\0\u0001\u0013\u0001\0\u0001\u0014" + "\u0001\0\u0001\u0015\a\0\u0001\u0016\u0001\0\u0001\u0017\u0001\0\u0001\u0018" + "\a\0\u0001\u0019\u0001\0\u0001\u001a\u0001\0\u0001\u001b\a\0\u0001\u001c" + "\u0001\0\u0001\u001c\u0001\0\u0001\u001c\t\0\u0001\u001d\v\0\u0001\u001e" + "\t\0\u0001\u001f\u0001\0\u0001\r\t\0\u0001 \u0001\0\u0001!" + "\u0001\0\u0001\"\a\0\u0001#\u0001\0\u0001$\u0001\0\u0001%" + "\a\0\u0001\u001c\u0001\0\u0001&\u0001\0\u0001\u001c\u0002\0\u0001\v" + "\u0001\f\u0001\r\u0001\u000e\u0001\u0012\u0001\u0003\u0001\u0010\u0001\u0011\u0001\u000e" + "\u0001\u0005\a\0\u0001#\u0001\0\u0001'\u0001\0\u0001%\u0004\0" + "\u0003\a\u0001\u0013\u0001\0\u0001\u0013\u0001\a\u0001\u0015\u0004\0\u0003\r" + "\u0001\u0013\u0001\0\u0001\u0014\u0001\r\u0001\u0015\u0004\0\u0003\r\u0001\u0015" + "\u0001\0\u0001\u0015\u0001\r\u0001\u0015\u0004\0\u0001\a\u0002\b\u0001\u0016" + "\u0001\n\u0001\u0016\u0001\b\u0001\u0018\u0004\0\u0001\r\u0002\u000e\u0001\u0016" + "\u0001\n\u0001\u0017\u0001\u000e\u0001\u0018\u0004\0\u0001\r\u0002\u000e\u0001\u0018" + "\u0001\n\u0001\u0018\u0001\u000e\u0001\u0018\u0004\0\u0001\a\u0001\b\u0001(" + "\u0001\u0019\u0001\n\u0001\u0019\u0001\b\u0001\u001b\u0004\0\u0001\r\u0001\u000e" + "\u0001)\u0001\u0019\u0001\n\u0001\u001a\u0001\u000e\u0001\u001b\u0004\0\u0001\r" + "\u0001\u000e\u0001)\u0001\u001b\u0001\n\u0001\u001b\u0001\u000e\u0001\u001b\u0005\0" + "\u0002*\u0001\u001c\u0001\0\u0001\u001c\u0001\0\u0001\u001c\u0003\0\u0001\f" + "\u0005\0\u0001\u001e\u0006\0\u0003+\u0001\u001f\u0001\0\u0001\u001f\u0001+" + "\u0005\0\u0001+\u0002,\u0001 \u0001\n\u0001 \u0001,\u0001\"" + "\u0005\0\u0002-\u0001 \u0001\n\u0001!\u0001-\u0001\"\u0005\0" + "\u0002-\u0001\"\u0001\n\u0001\"\u0001-\u0001\"\u0004\0\u0001+" + "\u0001,\u0001.\u0001#\u0001\n\u0001#\u0001,\u0001%\u0005\0" + "\u0001-\u0001/\u0001#\u0001\n\u0001'\u0001-\u0001%\u0005\0" + "\u0001-\u00010\u0001%\u0001\n\u0001%\u0001-\u0001%\u0005\0" + "\u0002*\u0001\u001c\u0001\0\u0001&\u0001\0\u0001\u001c\u0005\0\u0001-" + "\u00010\u0001#\u0001\n\u0001'\u0001-\u0001%\a\0\u00011" + "\u0001\0\u00011\u0001\0\u00011\a\0\u0001\u0015\u0001\0\u0001\u0015" + "\u0001\0\u0001\u0015\a\0\u0001\u0018\u0001\0\u0001\u0018\u0001\0\u0001\u0018" + "\a\0\u0001\"\u0001\0\u0001\"\u0001\0\u0001\"\a\0\u0001\u001b" + "\u0001\0\u0001\u001b\u0001\0\u0001\u001b\a\0\u0001%\u0001\0\u00012" + "\u0001\0\u0001%\a\0\u0001%\u0001\0\u0001%\u0001\0\u0001%" + "\u0005\0\u0002*\u00011\u0001\0\u00011\u0001\0\u00011\u0005\0" + "\u0001-\u0001/\u0001%\u0001\n\u0001%\u0001-\u0001%\u0001\0";
-    private static int[] ZzUnpackTrans()
+    private static int[] ZzUnpacktrans()
     {
         int[] result = new int[552];
         int offset = 0;
-        offset = ZzUnpackTrans(ZZ_TRANS_PACKED_0, offset, result);
+        offset = ZzUnpacktrans(ZZ_TRANS_PACKED_0, offset, result);
         return result;
     }
 
-    private static int ZzUnpackTrans(string packed, int offset, int[] result)
+    private static int ZzUnpacktrans(string packed, int offset, int[] result)
     {
         int i = 0;
         /* index in packed string  */
@@ -353,6 +353,22 @@ internal class ClassicTokenizerImpl
     internal ClassicTokenizerImpl(java.io.Reader @in)
     {
         this.zzReader = @in;
+    }
+
+    /// <summary>
+    /// Returns the maximum size of the scanner buffer, which limits the size of tokens.
+    /// </summary>
+    private int ZzMaxBufferLen()
+    {
+        return int.MaxValue;
+    }
+
+    /// <summary>
+    /// Whether the scanner buffer can grow to accommodate a larger token.
+    /// </summary>
+    private bool ZzCanGrow()
+    {
+        return true;
     }
 
     /// <summary>
@@ -691,7 +707,6 @@ internal class ClassicTokenizerImpl
                 {
                     case 1:
                     {
-                        /* Break so we don't hit fall-through warning: */
                         break; /* ignore */
                     }
 

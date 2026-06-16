@@ -35,7 +35,7 @@ public class TestReproduceMessage : WithNestedTests
             }
         }
 
-        public TestRule rule = ((@base, description) => new AnonymousStatement());
+        public TestRule rule = ((@base, _) => new AnonymousStatement());
         private sealed class AnonymousStatement : Statement
         {
             public void Evaluate()

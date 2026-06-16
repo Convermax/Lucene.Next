@@ -140,7 +140,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Store.Directory nrtDir1 = new AnonymousNRTCachingDirectory(dir, 1, 1);
-        Lucene.Store.IOContext ioContext = new Lucene.Store.IOContext(new FlushInfo(3, 42));
+        Lucene.Store.IOContext ioContext = IOContext.Flush(new FlushInfo(3, 42));
         nrtDir1.CreateOutput("foo", ioContext).Dispose();
         nrtDir1.CreateTempOutput("bar", "baz", ioContext).Dispose();
         Lucene.Store.Directory nrtDir2 = new AnonymousNRTCachingDirectory1(dir, 1, 1);
@@ -172,7 +172,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
 
     public virtual void TestCacheSizeAfterDelete()
     {
-        Lucene.Store.IOContext ioContext = new Lucene.Store.IOContext(new FlushInfo(3, 40));
+        Lucene.Store.IOContext ioContext = IOContext.Flush(new FlushInfo(3, 40));
         string fn = "f1";
         using (Lucene.Store.Directory dir = NewDirectory())
         using (NRTCachingDirectory nrt = new NRTCachingDirectory(dir, 1, 1))

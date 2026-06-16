@@ -61,10 +61,9 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
             return true;
         }
 
-        if (other is TypeAttributeImpl)
+        if (other is TypeAttributeImpl o)
         {
-            TypeAttributeImpl o = (TypeAttributeImpl)(other);
-            return (this.type == null ? o.type == null : this.type.Equals(o.type));
+            return Objects.Equals(this.type, o.type);
         }
 
         return false;

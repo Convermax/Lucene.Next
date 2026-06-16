@@ -22,8 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public sealed class ScoreCachingWrappingScorer : Scorable
 {
-    private int lastDoc = -1;
-    private int curDoc = -1;
+    private bool scoreIsCached;
     private float curScore;
     private readonly Scorable @in;
     /// <summary>
@@ -57,7 +56,8 @@ public sealed class ScoreCachingWrappingScorer : Scorable
         {
             if (scorer != null)
             {
-                scorer.curDoc = doc;
+                // Invalidate cache when collecting a new doc
+                scorer.scoreIsCached = false;
             }
 
             base.Collect(doc);
@@ -79,10 +79,10 @@ public sealed class ScoreCachingWrappingScorer : Scorable
 
     public override float Score()
     {
-        if (lastDoc != curDoc)
+        if (scoreIsCached == false)
         {
             curScore = @in.Score();
-            curDoc = lastDoc;
+            scoreIsCached = true;
         }
 
         return curScore;

@@ -91,7 +91,7 @@ public class TestMultiSliceMerge : LuceneTestCase
             new IndexSearcher(reader1, executor1),
             new IndexSearcher(reader2, executor2)
         };
-        Query query = new MatchAllDocsQuery();
+        Query query = MatchAllDocsQuery.INSTANCE;
         TopDocs topDocs1 = searchers[0].Search(query, int.MaxValue);
         TopDocs topDocs2 = searchers[1].Search(query, int.MaxValue);
         CheckHits.CheckEqual(query, topDocs1.scoreDocs, topDocs2.scoreDocs);
@@ -106,7 +106,7 @@ public class TestMultiSliceMerge : LuceneTestCase
             new IndexSearcher(reader1, executor1),
             new IndexSearcher(reader2, executor2)
         };
-        Query query = new MatchAllDocsQuery();
+        Query query = MatchAllDocsQuery.INSTANCE;
         TopDocs topDocs1 = searchers[0].Search(query, int.MaxValue);
         TopDocs topDocs2 = searchers[1].Search(query, int.MaxValue);
         AssertEquals(topDocs1.scoreDocs.Length, topDocs2.scoreDocs.Length);

@@ -35,36 +35,6 @@ public sealed class NotDocIdSet : DocIdSet
         this.@in = @in;
     }
 
-    public override Bits Bits()
-    {
-        Bits inBits = @in.Bits();
-        if (inBits == null)
-        {
-            return null;
-        }
-
-        return new AnonymousBits(inBits);
-    }
-
-    private sealed class AnonymousBits : Bits
-    {
-        public bool Get(int index)
-        {
-            return !inBits[index];
-        }
-
-        public int Length()
-        {
-            return inBits.Length();
-        }
-
-        private readonly Bits inBits;
-        public AnonymousBits(Bits inBits)
-        {
-            this.inBits = inBits;
-        }
-    }
-
     public override long RamBytesUsed()
     {
         return BASE_RAM_BYTES_USED + @in.RamBytesUsed();
@@ -73,12 +43,11 @@ public sealed class NotDocIdSet : DocIdSet
     public override DocIdSetIterator GetEnumerator()
     {
         DocIdSetIterator inIterator = @in.GetEnumerator();
-        return new AnonymousDocIdSetIterator(this, inIterator);
+        return new AnonymousAbstractDocIdSetIterator(this, inIterator);
     }
 
-    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+    private sealed class AnonymousAbstractDocIdSetIterator : AbstractDocIdSetIterator
     {
-        internal int doc = -1;
         internal int nextSkippedDoc = -1;
         public override int NextDoc()
         {
@@ -112,9 +81,13 @@ public sealed class NotDocIdSet : DocIdSet
             }
         }
 
-        public override int DocID()
+        public override int DocIDRunEnd()
         {
-            return doc;
+            if (!(doc != NO_MORE_DOCS))
+                Debug.Fail("doc!=NO_MORE_DOCS");
+            if (!(nextSkippedDoc > doc))
+                Debug.Fail("nextSkippedDoc>doc");
+            return Math.Min(nextSkippedDoc, this.pclass.maxDoc);
         }
 
         public override long Cost()
@@ -126,7 +99,7 @@ public sealed class NotDocIdSet : DocIdSet
 
         private readonly NotDocIdSet pclass;
         private readonly DocIdSetIterator inIterator;
-        public AnonymousDocIdSetIterator(NotDocIdSet pclass, DocIdSetIterator inIterator)
+        public AnonymousAbstractDocIdSetIterator(NotDocIdSet pclass, DocIdSetIterator inIterator)
         {
             this.pclass = pclass;
             this.inIterator = inIterator;

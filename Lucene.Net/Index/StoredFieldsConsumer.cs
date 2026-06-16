@@ -86,6 +86,9 @@ internal class StoredFieldsConsumer
             case BINARY:
                 writer.WriteField(info, value.GetBinaryValue());
                 break;
+            case DATA_INPUT:
+                writer.WriteField(info, value.GetDataInputValue());
+                break;
             case STRING:
                 writer.WriteField(info, value.GetStringValue());
                 break;
@@ -104,9 +107,8 @@ internal class StoredFieldsConsumer
     {
         while (lastDoc < maxDoc - 1)
         {
-            StartDocument(lastDoc);
+            StartDocument(lastDoc + 1);
             FinishDocument();
-            ++lastDoc;
         }
     }
 

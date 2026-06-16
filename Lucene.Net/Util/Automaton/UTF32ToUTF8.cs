@@ -38,7 +38,7 @@ public sealed class UTF32ToUTF8
         65535,
         1114111
     };
-    internal static byte[] MASKS = new byte[8];
+    private static readonly byte[] MASKS = new byte[8];
     static UTF32ToUTF8()
     {
         for (int i = 0; i < 7; i++)

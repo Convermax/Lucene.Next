@@ -1,4 +1,6 @@
 using Lucene.Index;
+using Lucene.Internal.Vectorization;
+using Lucene.Search;
 using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
@@ -162,6 +164,19 @@ public class TestVectorUtil : LuceneTestCase
         ExpectThrows(typeof(ArgumentException), (() => VectorUtil.L2normalize(v)));
     }
 
+    public virtual void TestNormalizeToUnitInterval()
+    {
+        for (int i = 0; i < 100; i++)
+        {
+            // Generates a float in the range [-1.0, 1.0)
+            float f = Random().NextFloat() * 2 - 1;
+            float v = VectorUtil.NormalizeToUnitInterval(f);
+            AssertTrue(v >= 0);
+            AssertTrue(v <= 1);
+            AssertEquals(Math.Max((1 + f) / 2, 0), v, 0.0F);
+        }
+    }
+
     public virtual void TestExtremeNumerics()
     {
         float[] v1 = new float[1536];
@@ -219,6 +234,17 @@ public class TestVectorUtil : LuceneTestCase
         for (int i = 0; i < v.Length; i++)
         {
             l2 += v[i] * v[i];
+        }
+
+        return l2;
+    }
+
+    private static float Uint8L2(byte[] v)
+    {
+        float l2 = 0;
+        for (int i = 0; i < v.Length; i++)
+        {
+            l2 += (uint)(v[i]) * (uint)(v[i]);
         }
 
         return l2;
@@ -354,6 +380,53 @@ public class TestVectorUtil : LuceneTestCase
         AssertEquals(4 * L2(v), VectorUtil.SquareDistance(u, v), DELTA);
     }
 
+    public virtual void TestBasicDotProductUint8()
+    {
+        byte[] a = new byte[]
+        {
+            1,
+            2,
+            3
+        };
+        byte[] b = new byte[]
+        {
+            -10,
+            0,
+            5
+        };
+        AssertEquals(261, VectorUtil.Uint8DotProduct(a, b), 0);
+        byte[] min = new byte[]
+        {
+            -128,
+            -128
+        };
+        byte[] max = new byte[]
+        {
+            127,
+            127
+        };
+        AssertEquals(32512, VectorUtil.Uint8DotProduct(min, max), DELTA);
+    }
+
+    public virtual void TestSelfDotProductUint8()
+    {
+        // the dot product of a vector with itself is equal to the sum of the squares of its components
+        byte[] v = RandomVectorBytes();
+        AssertEquals(Uint8L2(v), VectorUtil.Uint8DotProduct(v, v), DELTA);
+    }
+
+    public virtual void TestSelfSquareDistanceUint8()
+    {
+        // the l2 distance of a vector with itself is zero
+        byte[] v = RandomVectorBytes();
+        AssertEquals(0, VectorUtil.Uint8SquareDistance(v, v), DELTA);
+    }
+
+    public virtual void TestBasicSquareDistanceUint8()
+    {
+        AssertEquals(64524, VectorUtil.Uint8SquareDistance(new byte[] { 1, 2, 3 }, new byte[] { -1, 0, 5 }), 0);
+    }
+
     public virtual void TestBasicCosineBytes()
     {
         AssertEquals(0.11952F, VectorUtil.Cosine(new byte[] { 1, 2, 3 }, new byte[] { -10, 0, 5 }), DELTA);
@@ -447,6 +520,541 @@ public class TestVectorUtil : LuceneTestCase
                     res++;
                 x = (byte)(((x & 0xFF) >> 1));
                 y = (byte)(((y & 0xFF) >> 1));
+            }
+        }
+
+        return res;
+    }
+
+    public virtual void TestFindNextGEQ()
+    {
+        int padding = TestUtil.NextInt(Random(), 0, 5);
+        int[] values = new int[128 + padding];
+        int v = 0;
+        for (int i = 0; i < 128; ++i)
+        {
+            v += TestUtil.NextInt(Random(), 1, 1000);
+            values[i] = v;
+        }
+
+        // Now duel with slowFindFirstGreater
+        for (int iter = 0; iter < 1000; ++iter)
+        {
+            int from = TestUtil.NextInt(Random(), 0, 127);
+            int target = TestUtil.NextInt(Random(), values[from], Math.Max(values[from], values[127])) + Random().NextInt(10) - 5;
+            AssertEquals(SlowFindNextGEQ(values, 128, target, from), VectorUtil.FindNextGEQ(values, target, from, 128));
+        }
+    }
+
+    private static int SlowFindNextGEQ(int[] buffer, int length, int target, int from)
+    {
+        for (int i = from; i < length; ++i)
+        {
+            if (buffer[i] >= target)
+            {
+                return i;
+            }
+        }
+
+        return length;
+    }
+
+    public virtual void TestFilterByScore()
+    {
+        for (int iter = 0; iter < 1000; ++iter)
+        {
+            int padding = TestUtil.NextInt(Random(), 0, 5);
+            DocAndScoreAccBuffer b1 = new DocAndScoreAccBuffer();
+            DocAndScoreAccBuffer b2 = new DocAndScoreAccBuffer();
+            b1.GrowNoCopy(128 + padding);
+            b2.GrowNoCopy(128 + padding);
+            int doc = 0;
+            for (int i = 0; i < 128 + padding; ++i)
+            {
+                doc += TestUtil.NextInt(Random(), 1, 1000);
+                b1.docs[i] = b2.docs[i] = doc;
+                b1.scores[i] = b2.scores[i] = Random().NextDouble();
+            }
+
+            double minScoreInclusive = Random().NextDouble();
+            int upTo = TestUtil.NextInt(Random(), 0, 127);
+            b1.size = SlowFilterByScore(b1.docs, b1.scores, minScoreInclusive, upTo);
+            b2.size = VectorUtil.FilterByScore(b2.docs, b2.scores, minScoreInclusive, upTo);
+            AssertEquals(b1.size, b2.size);
+            AssertTrue(DummyArrays.Equals(b1.docs, 0, b1.size, b2.docs, 0, b2.size));
+            // two double array should be exactly the same, so just use simple DummyArrays.equals
+            AssertTrue(DummyArrays.Equals(b1.scores, 0, b1.size, b2.scores, 0, b2.size));
+        }
+    }
+
+    private static int SlowFilterByScore(int[] docBuffer, double[] scoreBuffer, double minScoreInclusive, int upTo)
+    {
+        int newSize = 0;
+        for (int i = 0; i < upTo; i++)
+        {
+            if (scoreBuffer[i] >= minScoreInclusive)
+            {
+                docBuffer[newSize] = docBuffer[i];
+                scoreBuffer[newSize] = scoreBuffer[i];
+                newSize++;
+            }
+        }
+
+        return newSize;
+    }
+
+    public virtual void TestInt4BitDotProductInvariants()
+    {
+        int iterations = AtLeast(10);
+        for (int i = 0; i < iterations; i++)
+        {
+            int size = RandomIntBetween(Random(), 1, 10);
+            var d = new byte[size];
+            var q = new byte[size * 4 - 1];
+            ExpectThrows(typeof(ArgumentException), (() => VectorUtil.Int4BitDotProduct(q, d)));
+        }
+    }
+
+    public virtual void TestInt4DibitDotProductInvariants()
+    {
+        int iterations = AtLeast(10);
+        for (int i = 0; i < iterations; i++)
+        {
+            int size = RandomIntBetween(Random(), 1, 10);
+            var d = new byte[size];
+            var q = new byte[size * 2 - 1];
+            ExpectThrows(typeof(ArgumentException), (() => VectorUtil.Int4DibitDotProduct(q, d)));
+        }
+    }
+
+    internal static readonly VectorizationProvider defaultedProvider = BaseVectorizationTestCase.DefaultProvider();
+    internal static readonly VectorizationProvider defOrPanamaProvider = BaseVectorizationTestCase.MaybePanamaOrNativeProvider();
+    public virtual void TestBasicInt4BitDotProduct()
+    {
+        TestBasicInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct());
+        TestBasicInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct());
+        TestBasicInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct());
+    }
+
+    public interface Int4BitDotProduct
+    {
+        long Apply(byte[] q, byte[] d);
+    }
+
+    internal virtual void TestBasicInt4BitDotProductImpl(Int4BitDotProduct Int4BitDotProductFunc)
+    {
+        AssertEquals(15L, Int4BitDotProductFunc.Apply(new byte[] { 1, 1, 1, 1 }, new byte[] { 1 }));
+        AssertEquals(30L, Int4BitDotProductFunc.Apply(new byte[] { 1, 2, 1, 2, 1, 2, 1, 2 }, new byte[] { 1, 2 }));
+        var d = new byte[]
+        {
+            1,
+            2,
+            3
+        };
+        var q = new byte[]
+        {
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3
+        };
+        // 4 + 8 + 16 + 32
+        if (!(ScalarInt4BitDotProduct(q, d) == 60L))
+            Debug.Fail("ScalarInt4BitDotProduct(q,d)==60L");
+        AssertEquals(60L, Int4BitDotProductFunc.Apply(q, d));
+        d = new byte[]
+        {
+            1,
+            2,
+            3,
+            4
+        };
+        q = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            1,
+            2,
+            3,
+            4,
+            1,
+            2,
+            3,
+            4,
+            1,
+            2,
+            3,
+            4
+        };
+        // 5 + 10 + 20 + 40
+        if (!(ScalarInt4BitDotProduct(q, d) == 75L))
+            Debug.Fail("ScalarInt4BitDotProduct(q,d)==75L");
+        AssertEquals(75L, Int4BitDotProductFunc.Apply(q, d));
+        d = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5
+        };
+        q = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            1,
+            2,
+            3,
+            4,
+            5,
+            1,
+            2,
+            3,
+            4,
+            5,
+            1,
+            2,
+            3,
+            4,
+            5
+        };
+        // 7 + 14 + 28 + 56
+        if (!(ScalarInt4BitDotProduct(q, d) == 105L))
+            Debug.Fail("ScalarInt4BitDotProduct(q,d)==105L");
+        AssertEquals(105L, Int4BitDotProductFunc.Apply(q, d));
+        d = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+        };
+        q = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+        };
+        // 9 + 18 + 36 + 72
+        if (!(ScalarInt4BitDotProduct(q, d) == 135L))
+            Debug.Fail("ScalarInt4BitDotProduct(q,d)==135L");
+        AssertEquals(135L, Int4BitDotProductFunc.Apply(q, d));
+        d = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+        };
+        q = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+        };
+        // 12 + 24 + 48 + 96
+        if (!(ScalarInt4BitDotProduct(q, d) == 180L))
+            Debug.Fail("ScalarInt4BitDotProduct(q,d)==180L");
+        AssertEquals(180L, Int4BitDotProductFunc.Apply(q, d));
+        d = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+        };
+        q = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+        };
+        // 13 + 26 + 52 + 104
+        if (!(ScalarInt4BitDotProduct(q, d) == 195L))
+            Debug.Fail("ScalarInt4BitDotProduct(q,d)==195L");
+        AssertEquals(195L, Int4BitDotProductFunc.Apply(q, d));
+        d = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+        };
+        q = new byte[]
+        {
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+        };
+        // 15 + 30 + 60 + 120
+        if (!(ScalarInt4BitDotProduct(q, d) == 225L))
+            Debug.Fail("ScalarInt4BitDotProduct(q,d)==225L");
+        AssertEquals(225L, Int4BitDotProductFunc.Apply(q, d));
+    }
+
+    public virtual void TestInt4BitDotProduct()
+    {
+        TestInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct());
+        TestInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct());
+        TestInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct());
+    }
+
+    internal virtual void TestInt4BitDotProductImpl(Int4BitDotProduct Int4BitDotProductFunc)
+    {
+        int iterations = AtLeast(50);
+        for (int i = 0; i < iterations; i++)
+        {
+            int size = Random().NextInt(5000);
+            var d = new byte[size];
+            var q = new byte[size * 4];
+            Random().NextBytes(d);
+            Random().NextBytes(q);
+            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc.Apply(q, d));
+            DummyArrays.Fill(d, byte.MaxValue);
+            DummyArrays.Fill(q, byte.MaxValue);
+            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc.Apply(q, d));
+            DummyArrays.Fill(d, byte.MinValue);
+            DummyArrays.Fill(q, byte.MinValue);
+            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc.Apply(q, d));
+        }
+    }
+
+    internal static int ScalarInt4BitDotProduct(byte[] q, byte[] d)
+    {
+        int res = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            res += (Popcount(q, i * d.Length, d, d.Length) << i);
+        }
+
+        return res;
+    }
+
+    public virtual void TestBasicInt4DibitDotProduct()
+    {
+        TestBasicInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct());
+        TestBasicInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct());
+        TestBasicInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct());
+    }
+
+    public interface Int4DibitDotProduct
+    {
+        long Apply(byte[] q, byte[] d);
+    }
+
+    internal virtual void TestBasicInt4DibitDotProductImpl(Int4DibitDotProduct int4DibitDotProductFunc)
+    {
+        // q is 4 stripes, d is 2 stripes (lower bits first, then upper bits)
+        AssertEquals(45L, int4DibitDotProductFunc.Apply(new byte[] { 1, 1, 1, 1 }, new byte[] { 1, 1 }));
+        AssertEquals(90L, int4DibitDotProductFunc.Apply(new byte[] { 3, 3, 3, 3 }, new byte[] { 3, 3 }));
+        AssertEquals(1L, int4DibitDotProductFunc.Apply(new byte[] { 1, 2, 4, 8 }, new byte[] { 1, 0 }));
+        // Multi-stripe deterministic cases (stripe sizes 2 and 3)
+        AssertEquals(90L, int4DibitDotProductFunc.Apply(new byte[] { 1, 2, 1, 2, 1, 2, 1, 2 }, new byte[] { 1, 2, 1, 2 }));
+        AssertEquals(180L, int4DibitDotProductFunc.Apply(new byte[] { 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3 }, new byte[] { 1, 2, 3, 1, 2, 3 }));
+    }
+
+    public virtual void TestInt4DibitDotProduct()
+    {
+        TestInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct());
+        TestInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct());
+        TestInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct());
+    }
+
+    internal virtual void TestInt4DibitDotProductImpl(Int4DibitDotProduct int4DibitDotProductFunc)
+    {
+        int iterations = AtLeast(50);
+        for (int i = 0; i < iterations; i++)
+        {
+            int size = Random().NextInt(5000);
+            var d = new byte[size];
+            var q = new byte[size * 2];
+            Random().NextBytes(d);
+            Random().NextBytes(q);
+            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc.Apply(q, d));
+            DummyArrays.Fill(d, byte.MaxValue);
+            DummyArrays.Fill(q, byte.MaxValue);
+            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc.Apply(q, d));
+            DummyArrays.Fill(d, byte.MinValue);
+            DummyArrays.Fill(q, byte.MinValue);
+            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc.Apply(q, d));
+        }
+    }
+
+    // Independent reference: int4 query (4 bit-plane stripes) dot dibit doc (2 bit-plane stripes).
+    // value = sum over query plane i and doc plane j of popcount(q_i AND d_j) << (i + j).
+    internal static long ScalarInt4DibitDotProduct(byte[] q, byte[] d)
+    {
+        int stripeSize = d.Length / 2;
+        long res = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            for (int j = 0; j < 2; j++)
+            {
+                res += ((long)(DibitPopcount(q, i * stripeSize, d, j * stripeSize, stripeSize))) << (i + j);
+            }
+        }
+
+        return res;
+    }
+
+    internal static int DibitPopcount(byte[] a, int aOffset, byte[] b, int bOffset, int length)
+    {
+        int res = 0;
+        for (int k = 0; k < length; k++)
+        {
+            res += Integer.BitCount((a[aOffset + k] & b[bOffset + k]) & 0xFF);
+        }
+
+        return res;
+    }
+
+    public static int Popcount(byte[] a, int aOffset, byte[] b, int length)
+    {
+        int res = 0;
+        for (int j = 0; j < length; j++)
+        {
+            int value = (a[aOffset + j] & b[j]) & 0xFF;
+            for (int k = 0; k < (sizeof(byte) * 8); k++)
+            {
+                if ((value & (1 << k)) != 0)
+                {
+                    ++res;
+                }
             }
         }
 

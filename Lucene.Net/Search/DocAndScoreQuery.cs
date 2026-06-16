@@ -1,0 +1,277 @@
+using static Lucene.Search.DocIdSetIterator;
+using Lucene.Index;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Search;
+internal class DocAndScoreQuery : Query
+{
+    private readonly int[] docs;
+    private readonly float[] scores;
+    private readonly float maxScore;
+    private readonly int[] segmentStarts;
+    private readonly long visited;
+    private readonly object contextIdentity;
+    private readonly int reentryCount;
+    /// <summary>
+    /// Constructor
+    /// </summary>
+    /// <param name = "docs">the global docids of documents that match, in ascending order</param>
+    /// <param name = "scores">the scores of the matching documents</param>
+    /// <param name = "maxScore">the max of those scores? why do we need to pass in?</param>
+    /// <param name = "segmentStarts">the indexes in docs and scores corresponding to the first matching
+    ///     document in each segment. If a segment has no matching documents, it should be assigned the
+    ///     index of the next segment that does. There should be a final entry that is always
+    ///     docs.length-1.</param>
+    /// <param name = "visited">the number of graph nodes that were visited, and for which vector distance
+    ///     scores were evaluated.</param>
+    /// <param name = "contextIdentity">an object identifying the reader context that was used to build this
+    ///     query</param>
+    internal DocAndScoreQuery(int[] docs, float[] scores, float maxScore, int[] segmentStarts, long visited, object contextIdentity, int reentryCount)
+    {
+        this.docs = docs;
+        this.scores = scores;
+        this.maxScore = maxScore;
+        this.segmentStarts = segmentStarts;
+        this.visited = visited;
+        this.contextIdentity = contextIdentity;
+        this.reentryCount = reentryCount;
+    }
+
+    internal static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount)
+    {
+        int len = topK.scoreDocs.Length;
+        if (!(len > 0))
+            Debug.Fail("len>0");
+        float maxScore = topK.scoreDocs[0].score;
+        DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt(((a) => a.doc)));
+        int[] docs = new int[len];
+        float[] scores = new float[len];
+        for (int i = 0; i < len; i++)
+        {
+            docs[i] = topK.scoreDocs[i].doc;
+            scores[i] = topK.scoreDocs[i].score;
+        }
+
+        int[] segmentStarts = FindSegmentStarts(reader.Leaves(), docs);
+        return new DocAndScoreQuery(docs, scores, maxScore, segmentStarts, topK.totalHits.Value(), reader.GetContext().Id(), reentryCount);
+    }
+
+    internal static int[] FindSegmentStarts(IList<LeafReaderContext> leaves, int[] docs)
+    {
+        int[] starts = new int[leaves.Count + 1];
+        starts[starts.Length - 1] = docs.Length;
+        if (starts.Length == 2)
+        {
+            return starts;
+        }
+
+        int resultIndex = 0;
+        for (int i = 1; i < starts.Length - 1; i++)
+        {
+            int upper = leaves[i].docBase;
+            resultIndex = DummyArrays.BinarySearch(docs, resultIndex, docs.Length, upper);
+            if (resultIndex < 0)
+            {
+                resultIndex = -1 - resultIndex;
+            }
+
+            starts[i] = resultIndex;
+        }
+
+        return starts;
+    }
+
+    internal virtual int ReentryCount()
+    {
+        return reentryCount;
+    }
+
+    public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+    {
+        if (searcher.GetIndexReader().GetContext().Id() != contextIdentity)
+        {
+            throw new InvalidOperationException("This DocAndScore query was created by a different reader");
+        }
+
+        return new AnonymousWeight(this, this, boost);
+    }
+
+    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+    {
+        public override int DocID()
+        {
+            return DocIdNoShadow();
+        }
+
+        public override int NextDoc()
+        {
+            if (upTo == -1)
+            {
+                upTo = lower;
+            }
+            else
+            {
+                ++upTo;
+            }
+
+            return DocIdNoShadow();
+        }
+
+        public override int Advance(int target)
+        {
+            return SlowAdvance(target);
+        }
+
+        public override long Cost()
+        {
+            return upper - lower;
+        }
+    }
+
+    private sealed class AnonymousScorer : Scorer
+    {
+        internal readonly int lower = this.pclass.segmentStarts[context.ord];
+        internal readonly int upper = this.pclass.segmentStarts[context.ord + 1];
+        internal int upTo = -1;
+        public override DocIdSetIterator GetEnumerator()
+        {
+            return new AnonymousDocIdSetIterator();
+        }
+
+        public override float GetMaxScore(int docId)
+        {
+            return this.pclass.maxScore * boost;
+        }
+
+        public override float Score()
+        {
+            return this.pclass.scores[upTo] * boost;
+        }
+
+        /// <summary>
+        /// move the implementation of docID() into a differently-named method so we can call
+        /// it from DocIDSetIterator.docID() even though this class is anonymous
+        /// </summary>
+        /// <returns>the current docid</returns>
+        private int DocIdNoShadow()
+        {
+            if (upTo == -1)
+            {
+                return -1;
+            }
+
+            if (upTo >= upper)
+            {
+                return NO_MORE_DOCS;
+            }
+
+            return this.pclass.docs[upTo] - context.docBase;
+        }
+
+        public override int DocID()
+        {
+            return DocIdNoShadow();
+        }
+
+        private readonly AnonymousWeight pclass;
+        private readonly LeafReaderContext context;
+        public AnonymousScorer(AnonymousWeight pclass, LeafReaderContext context)
+        {
+            this.pclass = pclass;
+            this.context = context;
+        }
+    }
+
+    private sealed class AnonymousWeight : Weight
+    {
+        public override Explanation Explain(LeafReaderContext context, int doc)
+        {
+            int found = DummyArrays.BinarySearch(this.pclass.docs, doc + context.docBase);
+            if (found < 0)
+            {
+                return Explanation.NoMatch("not in top " + this.pclass.docs.length + " docs");
+            }
+
+            return Explanation.Match(this.pclass.scores[found] * boost, "within top " + this.pclass.docs.length + " docs");
+        }
+
+        public override int Count(LeafReaderContext context)
+        {
+            return this.pclass.segmentStarts[context.ord + 1] - this.pclass.segmentStarts[context.ord];
+        }
+
+        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        {
+            if (this.pclass.segmentStarts[context.ord] == this.pclass.segmentStarts[context.ord + 1])
+            {
+                return null;
+            }
+
+            var scorer = new AnonymousScorer(this, context);
+            return new DefaultScorerSupplier(scorer);
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return true;
+        }
+
+        private readonly Lucene.Search.Query query;
+        private readonly DocAndScoreQuery pclass;
+        private readonly float boost;
+        public AnonymousWeight(Lucene.Search.Query query, DocAndScoreQuery pclass, float boost) : base(query)
+        {
+            this.pclass = pclass;
+            this.boost = boost;
+        }
+    }
+
+    public override string ToString(string field)
+    {
+        return "DocAndScoreQuery[" + docs[0] + ",...][" + scores[0] + ",...]," + maxScore;
+    }
+
+    public override void Visit(QueryVisitor visitor)
+    {
+        visitor.VisitLeaf(this);
+    }
+
+    public virtual long Visited()
+    {
+        return visited;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (SameClassAs(obj) == false)
+        {
+            return false;
+        }
+
+        return contextIdentity == ((DocAndScoreQuery)(obj)).contextIdentity && DummyArrays.Equals(docs, ((DocAndScoreQuery)(obj)).docs) && DummyArrays.Equals(scores, ((DocAndScoreQuery)(obj)).scores);
+    }
+
+    public override int GetHashCode()
+    {
+        return Objects.Hash(ClassHash(), contextIdentity, DummyArrays.GetHashCode(docs), DummyArrays.GetHashCode(scores));
+    }
+}

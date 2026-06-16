@@ -24,6 +24,9 @@ using Xunit.Abstractions;
 namespace Lucene.Geo;
 internal sealed class ComponentTree : Component2D
 {
+    private static readonly IComparer<Component2D> X_COMPARATOR = Comparator.ComparingDouble(Component2D.GetMinX()).ThenComparingDouble(Component2D.GetMaxX());
+    private static readonly IComparer<Component2D> Y_COMPARATOR = Comparator.ComparingDouble(Component2D.GetMinY()).ThenComparingDouble(Component2D.GetMaxY());
+    private static readonly bool ROOT_SPLITX = false;
     /// <summary>
     /// minimum Y of this geometry's bounding box area
     /// </summary>
@@ -43,25 +46,19 @@ internal sealed class ComponentTree : Component2D
     // child components, or null. Note internal nodes might mot have
     // a consistent bounding box. Internal nodes should not be accessed
     // outside if this class.
-    private Component2D left;
-    private Component2D right;
-    /// <summary>
-    /// which dimension was this node split on
-    /// </summary>
-     // TODO: its implicit based on level, but boolean keeps code simple
-    private readonly bool splitX;
+    private ComponentTree left;
+    private ComponentTree right;
     /// <summary>
     /// root node of edge tree
     /// </summary>
     private readonly Component2D component;
-    private ComponentTree(Component2D component, bool splitX)
+    private ComponentTree(Component2D component)
     {
         this.minY = component.GetMinY();
         this.maxY = component.GetMaxY();
         this.minX = component.GetMinX();
         this.maxX = component.GetMaxX();
         this.component = component;
-        this.splitX = splitX;
     }
 
     public double GetMinX()
@@ -86,6 +83,11 @@ internal sealed class ComponentTree : Component2D
 
     public bool Contains(double x, double y)
     {
+        return Contains(x, y, ROOT_SPLITX);
+    }
+
+    private bool Contains(double x, double y, bool splitX)
+    {
         if (y <= this.maxY && x <= this.maxX)
         {
             if (component.Contains(x, y))
@@ -95,7 +97,7 @@ internal sealed class ComponentTree : Component2D
 
             if (left != null)
             {
-                if (left.Contains(x, y))
+                if (left.Contains(x, y, !splitX))
                 {
                     return true;
                 }
@@ -103,10 +105,7 @@ internal sealed class ComponentTree : Component2D
 
             if (right != null && ((splitX == false && y >= this.component.GetMinY()) || (splitX && x >= this.component.GetMinX())))
             {
-                if (right.Contains(x, y))
-                {
-                    return true;
-                }
+                return right.Contains(x, y, !splitX);
             }
         }
 
@@ -114,6 +113,11 @@ internal sealed class ComponentTree : Component2D
     }
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
+    {
+        return IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, ROOT_SPLITX);
+    }
+
+    private bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, bool splitX)
     {
         if (minY <= this.maxY && minX <= this.maxX)
         {
@@ -124,7 +128,7 @@ internal sealed class ComponentTree : Component2D
 
             if (left != null)
             {
-                if (left.IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY))
+                if (left.IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, !splitX))
                 {
                     return true;
                 }
@@ -132,10 +136,7 @@ internal sealed class ComponentTree : Component2D
 
             if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
             {
-                if (right.IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY))
-                {
-                    return true;
-                }
+                return right.IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, !splitX);
             }
         }
 
@@ -143,6 +144,11 @@ internal sealed class ComponentTree : Component2D
     }
 
     public bool IntersectsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
+    {
+        return IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, ROOT_SPLITX);
+    }
+
+    private bool IntersectsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY, bool splitX)
     {
         if (minY <= this.maxY && minX <= this.maxX)
         {
@@ -153,7 +159,7 @@ internal sealed class ComponentTree : Component2D
 
             if (left != null)
             {
-                if (left.IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY))
+                if (left.IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, !splitX))
                 {
                     return true;
                 }
@@ -161,10 +167,7 @@ internal sealed class ComponentTree : Component2D
 
             if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
             {
-                if (right.IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY))
-                {
-                    return true;
-                }
+                return right.IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, !splitX);
             }
         }
 
@@ -172,6 +175,11 @@ internal sealed class ComponentTree : Component2D
     }
 
     public bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
+    {
+        return ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, ROOT_SPLITX);
+    }
+
+    private bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, bool splitX)
     {
         if (minY <= this.maxY && minX <= this.maxX)
         {
@@ -182,7 +190,7 @@ internal sealed class ComponentTree : Component2D
 
             if (left != null)
             {
-                if (left.ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY))
+                if (left.ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, !splitX))
                 {
                     return true;
                 }
@@ -190,10 +198,7 @@ internal sealed class ComponentTree : Component2D
 
             if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
             {
-                if (right.ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY))
-                {
-                    return true;
-                }
+                return right.ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, !splitX);
             }
         }
 
@@ -201,6 +206,11 @@ internal sealed class ComponentTree : Component2D
     }
 
     public bool ContainsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
+    {
+        return ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, ROOT_SPLITX);
+    }
+
+    private bool ContainsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY, bool splitX)
     {
         if (minY <= this.maxY && minX <= this.maxX)
         {
@@ -211,7 +221,7 @@ internal sealed class ComponentTree : Component2D
 
             if (left != null)
             {
-                if (left.ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY))
+                if (left.ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, !splitX))
                 {
                     return true;
                 }
@@ -219,10 +229,7 @@ internal sealed class ComponentTree : Component2D
 
             if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
             {
-                if (right.ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY))
-                {
-                    return true;
-                }
+                return right.ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, !splitX);
             }
         }
 
@@ -261,6 +268,11 @@ internal sealed class ComponentTree : Component2D
 
     public Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
+        return Relate(minX, maxX, minY, maxY, ROOT_SPLITX);
+    }
+
+    private Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY, bool splitX)
+    {
         if (minY <= this.maxY && minX <= this.maxX)
         {
             Lucene.Index.PointValues.Relation relation = component.Relate(minX, maxX, minY, maxY);
@@ -271,7 +283,7 @@ internal sealed class ComponentTree : Component2D
 
             if (left != null)
             {
-                relation = left.Relate(minX, maxX, minY, maxY);
+                relation = left.Relate(minX, maxX, minY, maxY, !splitX);
                 if (relation != Relation.CELL_OUTSIDE_QUERY)
                 {
                     return relation;
@@ -280,11 +292,8 @@ internal sealed class ComponentTree : Component2D
 
             if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
             {
-                relation = right.Relate(minX, maxX, minY, maxY);
-                if (relation != Relation.CELL_OUTSIDE_QUERY)
-                {
-                    return relation;
-                }
+                relation = right.Relate(minX, maxX, minY, maxY, !splitX);
+                return relation;
             }
         }
 
@@ -301,7 +310,7 @@ internal sealed class ComponentTree : Component2D
             return components[0];
         }
 
-        ComponentTree root = CreateTree(components, 0, components.Length - 1, false);
+        ComponentTree root = CreateTree(components, 0, components.Length - 1, ROOT_SPLITX);
         // pull up min values for the root node so it contains a consistent bounding box
         foreach (Component2D component in components)
         {
@@ -325,38 +334,17 @@ internal sealed class ComponentTree : Component2D
         int mid = (low + high) >>> 1;
         if (low < high)
         {
-            IComparer<Component2D> comparator;
             if (splitX)
             {
-                comparator = ((left, right) =>
-                {
-                    int ret = Double.Compare(left.GetMinX(), right.GetMinX());
-                    if (ret == 0)
-                    {
-                        ret = Double.Compare(left.GetMaxX(), right.GetMaxX());
-                    }
-
-                    return ret;
-                });
+                ArrayUtil.Select(components, low, high + 1, mid, X_COMPARATOR);
             }
             else
             {
-                comparator = ((left, right) =>
-                {
-                    int ret = Double.Compare(left.GetMinY(), right.GetMinY());
-                    if (ret == 0)
-                    {
-                        ret = Double.Compare(left.GetMaxY(), right.GetMaxY());
-                    }
-
-                    return ret;
-                });
+                ArrayUtil.Select(components, low, high + 1, mid, Y_COMPARATOR);
             }
-
-            ArrayUtil.Select(components, low, high + 1, mid, comparator);
         }
 
-        ComponentTree newNode = new ComponentTree(components[mid], splitX);
+        ComponentTree newNode = new ComponentTree(components[mid]);
         // find children
         newNode.left = CreateTree(components, low, mid - 1, !splitX);
         newNode.right = CreateTree(components, mid + 1, high, !splitX);

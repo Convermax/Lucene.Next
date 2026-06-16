@@ -154,9 +154,20 @@ public class KeywordField : Lucene.Document.Field
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(values, "values must not be null");
-        Query indexQuery = new TermInSetQuery(field, values);
-        Query dvQuery = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, values);
-        return new IndexOrDocValuesQuery(indexQuery, dvQuery);
+        return TermInSetQuery.NewIndexOrDocValuesQuery(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, field, values);
+    }
+
+    /// <summary>
+    /// Create a new {@link SortField} for {@link BytesRef} values.
+    /// </summary>
+    /// <param name = "field">field name. must not be {@code null}.</param>
+    /// <param name = "reverse">true if natural order should be reversed.</param>
+    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    public static SortField NewSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue)
+    {
+        Objects.RequireNonNull(field, "field must not be null");
+        Objects.RequireNonNull(selector, "selector must not be null");
+        return new SortedSetSortField(field, reverse, selector, missingValue);
     }
 
     /// <summary>
@@ -169,6 +180,6 @@ public class KeywordField : Lucene.Document.Field
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(selector, "selector must not be null");
-        return new SortedSetSortField(field, reverse, selector);
+        return new SortedSetSortField(field, reverse, selector, null);
     }
 }

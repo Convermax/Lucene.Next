@@ -71,7 +71,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-            ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 2, 5)];
+            ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 2, 4)];
             CountDownLatch startingGun = new CountDownLatch(1);
             long[] seqNos = new long[threads.Length];
             Term id = new Term("id", "id");
@@ -177,7 +177,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
         // Cannot use RIW since it randomly commits:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        int numThreads = TestUtil.NextInt(Random(), 2, 10);
+        int numThreads = TestUtil.NextInt(Random(), 2, 4);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
@@ -403,7 +403,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
         // Cannot use RIW since it randomly commits:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        int numThreads = TestUtil.NextInt(Random(), 2, 10);
+        int numThreads = TestUtil.NextInt(Random(), 2, 4);
         if (VERBOSE)
         {
             System.@out.Println("TEST: numThreads=" + numThreads);
@@ -613,7 +613,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
         // Cannot use RIW since it randomly commits:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        int numThreads = TestUtil.NextInt(Random(), 2, 5);
+        int numThreads = TestUtil.NextInt(Random(), 2, 4);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);

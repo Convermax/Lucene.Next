@@ -57,9 +57,9 @@ public sealed class SynonymGraphFilter : TokenFilter
     private int lookaheadNextRead;
     private int lookaheadNextWrite;
     private RollingBuffer<BufferedInputToken> lookahead = new AnonymousRollingBuffer();
-    private sealed class AnonymousRollingBuffer : RollingBuffer<BufferedInputToken>
+    private sealed class AnonymousRollingBuffer : RollingBuffer
     {
-        protected override BufferedInputToken NewInstance()
+        protected BufferedInputToken NewInstance()
         {
             return new BufferedInputToken();
         }

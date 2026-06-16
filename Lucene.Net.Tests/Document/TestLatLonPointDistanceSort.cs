@@ -51,7 +51,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 3, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
         AssertEquals(462.1028401330431, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
@@ -82,13 +82,13 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 3, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
         AssertEquals(462.1028401330431D, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
         AssertEquals(1054.9842850974826, (double)(d.fields[0]), 0.0D);
         d = (FieldDoc)(td.scoreDocs[2]);
-        AssertEquals(Double.POSITIVE_INFINITY, (double)(d.fields[0]), 0.0D);
+        AssertEquals(double.PositiveInfinity, (double)(d.fields[0]), 0.0D);
         reader.Dispose();
         dir.Dispose();
     }
@@ -208,7 +208,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         {
             double lat = GeoTestUtil.NextLatitude();
             double lon = GeoTestUtil.NextLongitude();
-            double missingValue = Double.POSITIVE_INFINITY;
+            double missingValue = double.PositiveInfinity;
             Result[] expected = new Result[reader.MaxDoc()];
             for (int doc = 0; doc < reader.MaxDoc(); doc++)
             {
@@ -235,9 +235,8 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc());
             // sort by distance, then ID
             SortField distanceSort = LatLonDocValuesField.NewDistanceSort("field", lat, lon);
-            distanceSort.SetMissingValue(missingValue);
             Sort sort = new Sort(distanceSort, new SortField("id", SortField.Type.INT));
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), topN, sort);
+            TopDocs topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, topN, sort);
             for (int resultNumber = 0; resultNumber < topN; resultNumber++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[resultNumber]);
@@ -249,7 +248,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             if (topN < reader.MaxDoc())
             {
                 int page2 = TestUtil.NextInt(Random(), 1, reader.MaxDoc() - topN);
-                TopDocs topDocs2 = searcher.SearchAfter(topDocs.scoreDocs[topN - 1], new MatchAllDocsQuery(), page2, sort);
+                TopDocs topDocs2 = searcher.SearchAfter(topDocs.scoreDocs[topN - 1], MatchAllDocsQuery.INSTANCE, page2, sort);
                 for (int resultNumber = 0; resultNumber < page2; resultNumber++)
                 {
                     FieldDoc fieldDoc = (FieldDoc)(topDocs2.scoreDocs[resultNumber]);

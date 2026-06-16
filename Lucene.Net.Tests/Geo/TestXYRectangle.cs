@@ -136,19 +136,20 @@ public class TestXYRectangle : LuceneTestCase
     /// </summary>
     public virtual void TestRandomCircleToBBox()
     {
+        var random = NonAssertingRandom(Random());
         int iters = AtLeast(100);
         for (int iter = 0; iter < iters; iter++)
         {
-            float centerX = ShapeTestUtil.NextFloat(Random());
-            float centerY = ShapeTestUtil.NextFloat(Random());
+            float centerX = ShapeTestUtil.NextFloat(random);
+            float centerY = ShapeTestUtil.NextFloat(random);
             float radius;
-            if (Random().NextBoolean())
+            if (random.NextBoolean())
             {
-                radius = Random().NextFloat() * TestUtil.NextInt(Random(), 1, 100000);
+                radius = random.NextFloat() * TestUtil.NextInt(random, 1, 100000);
             }
             else
             {
-                radius = Math.Abs(ShapeTestUtil.NextFloat(Random()));
+                radius = Math.Abs(ShapeTestUtil.NextFloat(random));
             }
 
             XYRectangle bbox = XYRectangle.FromPointDistance(centerX, centerY, radius);
@@ -157,23 +158,23 @@ public class TestXYRectangle : LuceneTestCase
             for (int i = 0; i < numPointsToTry; i++)
             {
                 double x;
-                if (Random().NextBoolean())
+                if (random.NextBoolean())
                 {
-                    x = Math.Min(float.MaxValue, centerX + radius + Random().NextDouble());
+                    x = Math.Min(float.MaxValue, centerX + radius + random.NextDouble());
                 }
                 else
                 {
-                    x = Math.Max(-float.MaxValue, centerX + radius - Random().NextDouble());
+                    x = Math.Max(-float.MaxValue, centerX + radius - random.NextDouble());
                 }
 
                 double y;
-                if (Random().NextBoolean())
+                if (random.NextBoolean())
                 {
-                    y = Math.Min(float.MaxValue, centerY + radius + Random().NextDouble());
+                    y = Math.Min(float.MaxValue, centerY + radius + random.NextDouble());
                 }
                 else
                 {
-                    y = Math.Max(-float.MaxValue, centerY + radius - Random().NextDouble());
+                    y = Math.Max(-float.MaxValue, centerY + radius - random.NextDouble());
                 }
 
                 // cartesian says it's within the circle:

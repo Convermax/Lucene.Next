@@ -214,7 +214,7 @@ public class TestPerformance : LuceneTestCase
             {
             }));
         }
-        catch (SuggestionTimeoutException e)
+        catch (SuggestionTimeoutException _)
         {
             System.@out.Println("Timeout happened for " + word + ", skipping");
             return false;

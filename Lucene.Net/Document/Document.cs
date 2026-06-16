@@ -88,15 +88,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// </summary>
     public void RemoveFields(string name)
     {
-        IEnumerator<IndexableField> it = fields.GetEnumerator();
-        while (it.HasNext())
-        {
-            IndexableField field = it.Next();
-            if (field.Name().Equals(name))
-            {
-                it.Remove();
-            }
-        }
+        fields.RemoveIf(((field) => field.Name().Equals(name)));
     }
 
     /// <summary>
@@ -121,7 +113,7 @@ public sealed class Document : IEnumerable<IndexableField>
             }
         }
 
-        return result.ToArray(new BytesRef[result.Count]);
+        return result.ToArray<BytesRef[]>();
     }
 
     /// <summary>
@@ -182,7 +174,7 @@ public sealed class Document : IEnumerable<IndexableField>
             }
         }
 
-        return result.ToArray(new IndexableField[result.Count]);
+        return result.ToArray<IndexableField[]>();
     }
 
     /// <summary>
@@ -222,7 +214,7 @@ public sealed class Document : IEnumerable<IndexableField>
             return NO_STRINGS;
         }
 
-        return result.ToArray(new string[result.Count]);
+        return result.ToArray<String[]>();
     }
 
     /// <summary>

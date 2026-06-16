@@ -24,28 +24,19 @@ using Xunit.Abstractions;
 namespace Lucene.Internal.Tests;
 public sealed class TestSecrets
 {
-    static TestSecrets()
+    private static readonly MethodHandles.Lookup LOOKUP = MethodHandles.Lookup();
+    private static readonly StackWalker SW_CLASSNAME = StackWalker.GetInstance(Set.Of(Option.DROP_METHOD_INFO), 3);
+    private static readonly StackWalker SW_CLASSREF = StackWalker.GetInstance(Set.Of(Option.DROP_METHOD_INFO, Option.RETAIN_CLASS_REFERENCE), 3);
+    private static void EnsureInitialized(Type clazz)
     {
-        Action<Type> ensureInitialized = ((clazz) =>
+        try
         {
-            try
-            {
-                // A no-op forName here has a side-effect of ensuring the class is loaded and
-                // initialized.
-                // This only happens once. We could just leverage the JLS and invoke a static
-                // method (or a constructor) on the target class but the method below seems simpler.
-                // TODO: In Java 15 there's MethodHandles.lookup().ensureInitialized(clazz)
-                Class.ForName(clazz.GetName());
-            }
-            catch (ClassNotFoundException e)
-            {
-                throw new Exception(e);
-            }
-        });
-        ensureInitialized.Accept(typeof(ConcurrentMergeScheduler));
-        ensureInitialized.Accept(typeof(SegmentReader));
-        ensureInitialized.Accept(typeof(Lucene.Index.IndexWriter));
-        ensureInitialized.Accept(typeof(FilterIndexInput));
+            LOOKUP.EnsureInitialized(clazz);
+        }
+        catch (IllegalAccessException e)
+        {
+            throw new InvalidOperationException(e);
+        }
     }
 
     private static IndexPackageAccess indexPackageAccess;
@@ -62,7 +53,12 @@ public sealed class TestSecrets
     /// </summary>
     public static IndexPackageAccess GetIndexPackageAccess()
     {
-        EnsureCaller();
+        EnsureCallerForGetter();
+        if (indexWriterAccess == null)
+        {
+            EnsureInitialized(typeof(Lucene.Index.IndexWriter));
+        }
+
         return Objects.RequireNonNull(indexPackageAccess);
     }
 
@@ -71,7 +67,12 @@ public sealed class TestSecrets
     /// </summary>
     public static ConcurrentMergeSchedulerAccess GetConcurrentMergeSchedulerAccess()
     {
-        EnsureCaller();
+        EnsureCallerForGetter();
+        if (cmsAccess == null)
+        {
+            EnsureInitialized(typeof(ConcurrentMergeScheduler));
+        }
+
         return Objects.RequireNonNull(cmsAccess);
     }
 
@@ -80,7 +81,12 @@ public sealed class TestSecrets
     /// </summary>
     public static SegmentReaderAccess GetSegmentReaderAccess()
     {
-        EnsureCaller();
+        EnsureCallerForGetter();
+        if (segmentReaderAccess == null)
+        {
+            EnsureInitialized(typeof(SegmentReader));
+        }
+
         return Objects.RequireNonNull(segmentReaderAccess);
     }
 
@@ -89,7 +95,12 @@ public sealed class TestSecrets
     /// </summary>
     public static IndexWriterAccess GetIndexWriterAccess()
     {
-        EnsureCaller();
+        EnsureCallerForGetter();
+        if (indexWriterAccess == null)
+        {
+            EnsureInitialized(typeof(Lucene.Index.IndexWriter));
+        }
+
         return Objects.RequireNonNull(indexWriterAccess);
     }
 
@@ -98,7 +109,12 @@ public sealed class TestSecrets
     /// </summary>
     public static FilterIndexInputAccess GetFilterInputIndexAccess()
     {
-        EnsureCaller();
+        EnsureCallerForGetter();
+        if (filterIndexInputAccess == null)
+        {
+            EnsureInitialized(typeof(FilterIndexInput));
+        }
+
         return Objects.RequireNonNull(filterIndexInputAccess);
     }
 
@@ -107,7 +123,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetIndexWriterAccess(IndexWriterAccess indexWriterAccess)
     {
-        EnsureNull(TestSecrets.indexWriterAccess);
+        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), TestSecrets.indexWriterAccess);
         TestSecrets.indexWriterAccess = indexWriterAccess;
     }
 
@@ -116,7 +132,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetIndexPackageAccess(IndexPackageAccess indexPackageAccess)
     {
-        EnsureNull(TestSecrets.indexPackageAccess);
+        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), TestSecrets.indexPackageAccess);
         TestSecrets.indexPackageAccess = indexPackageAccess;
     }
 
@@ -125,7 +141,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetConcurrentMergeSchedulerAccess(ConcurrentMergeSchedulerAccess cmsAccess)
     {
-        EnsureNull(TestSecrets.cmsAccess);
+        EnsureCallerForSetter(typeof(ConcurrentMergeScheduler), TestSecrets.cmsAccess);
         TestSecrets.cmsAccess = cmsAccess;
     }
 
@@ -134,7 +150,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetSegmentReaderAccess(SegmentReaderAccess segmentReaderAccess)
     {
-        EnsureNull(TestSecrets.segmentReaderAccess);
+        EnsureCallerForSetter(typeof(SegmentReader), TestSecrets.segmentReaderAccess);
         TestSecrets.segmentReaderAccess = segmentReaderAccess;
     }
 
@@ -143,24 +159,25 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetFilterInputIndexAccess(FilterIndexInputAccess filterIndexInputAccess)
     {
-        EnsureNull(TestSecrets.filterIndexInputAccess);
+        EnsureCallerForSetter(typeof(FilterIndexInput), TestSecrets.filterIndexInputAccess);
         TestSecrets.filterIndexInputAccess = filterIndexInputAccess;
     }
 
-    private static void EnsureNull(object ob)
+    private static void EnsureCallerForSetter(Type allowedCaller, object needsNull)
     {
-        if (ob != null)
+        bool validCaller = SW_CLASSREF.Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetDeclaringClass()).AnyMatch(allowedCaller.Equals())));
+        if (!validCaller || needsNull != null)
         {
-            throw new InvalidOperationException("The accessor is already set. It can only be called from inside Lucene Core.");
+            throw new IllegalCallerException("The accessor can only be set once by " + allowedCaller.GetName() + ".");
         }
     }
 
-    private static void EnsureCaller()
+    private static void EnsureCallerForGetter()
     {
-        bool validCaller = StackWalker.GetInstance().Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetClassName()).AllMatch(((c) => c.StartsWith("org.apache.lucene.tests.")))));
+        bool validCaller = SW_CLASSNAME.Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetClassName()).AnyMatch(((c) => c.StartsWith("org.apache.lucene.tests.") || c.Equals("org.apache.lucene.index.TestClassloadingDeadlock")))));
         if (!validCaller)
         {
-            throw new NotSupportedException("Lucene TestSecrets can only be used by the test-framework.");
+            throw new IllegalCallerException("Lucene TestSecrets can only be used by the test-framework.");
         }
     }
 }

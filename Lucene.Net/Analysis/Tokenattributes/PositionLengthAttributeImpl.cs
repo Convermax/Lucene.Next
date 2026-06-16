@@ -58,9 +58,8 @@ public class PositionLengthAttributeImpl : AttributeImpl, PositionLengthAttribut
             return true;
         }
 
-        if (other is PositionLengthAttributeImpl)
+        if (other is PositionLengthAttributeImpl _other)
         {
-            PositionLengthAttributeImpl _other = (PositionLengthAttributeImpl)(other);
             return positionLength == _other.positionLength;
         }
 

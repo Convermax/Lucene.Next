@@ -139,12 +139,14 @@ public abstract class LZ4TestCase : LuceneTestCase
         AssertArrayEquals(compressed, out2.ToArrayCopy());
         // Now restore and compare bytes
         byte[] restored = new byte[length + Random().NextInt(10)];
-        LZ4.Decompress(new ByteArrayDataInput(compressed), length, restored, 0);
+        int restoreOffsetEnd = LZ4.Decompress(new ByteArrayDataInput(compressed), length, restored, 0);
+        AssertEquals(length, restoreOffsetEnd);
         AssertArrayEquals(ArrayUtil.CopyOfSubArray(data, offset, offset + length), ArrayUtil.CopyOfSubArray(restored, 0, length));
         // Now restore with an offset
         int restoreOffset = TestUtil.NextInt(Random(), 1, 10);
         restored = new byte[restoreOffset + length + Random().NextInt(10)];
-        LZ4.Decompress(new ByteArrayDataInput(compressed), length, restored, restoreOffset);
+        restoreOffsetEnd = LZ4.Decompress(new ByteArrayDataInput(compressed), length, restored, restoreOffset);
+        AssertEquals(length, restoreOffsetEnd - restoreOffset);
         AssertArrayEquals(ArrayUtil.CopyOfSubArray(data, offset, offset + length), ArrayUtil.CopyOfSubArray(restored, restoreOffset, restoreOffset + length));
     }
 
@@ -190,20 +192,20 @@ public abstract class LZ4TestCase : LuceneTestCase
 
     public virtual void TestEmpty()
     {
-        // literals and matchs lengths <= 15
+        // literals and matches lengths <= 15
         byte[] data = "".GetBytes(StandardCharsets.UTF_8);
         DoTest(data, NewHashTable());
     }
 
-    public virtual void TestShortLiteralsAndMatchs()
+    public virtual void TestShortLiteralsAndMatches()
     {
-        // literals and matchs lengths <= 15
+        // literals and matches lengths <= 15
         byte[] data = "1234562345673456745678910123".GetBytes(StandardCharsets.UTF_8);
         DoTest(data, NewHashTable());
         DoTestWithDictionary(data, NewHashTable());
     }
 
-    public virtual void TestLongMatchs()
+    public virtual void TestLongMatches()
     {
         // match length >= 20
         byte[] data = new byte[RandomNumbers.RandomIntBetween(Random(), 300, 1024)];

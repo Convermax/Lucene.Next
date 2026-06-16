@@ -82,9 +82,9 @@ internal sealed class PerFieldMergeState
                     this.filtered.Add(fi);
                     hasVectors |= fi.HasTermVectors();
                     hasPostings |= fi.GetIndexOptions() != IndexOptions.NONE;
-                    hasProx |= fi.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+                    hasProx |= fi.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
                     hasFreq |= fi.GetIndexOptions() != IndexOptions.DOCS;
-                    hasOffsets |= fi.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+                    hasOffsets |= fi.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                     hasNorms |= fi.HasNorms();
                     hasDocValues |= fi.GetDocValuesType() != DocValuesType.NONE;
                     hasPayloads |= fi.HasPayloads();

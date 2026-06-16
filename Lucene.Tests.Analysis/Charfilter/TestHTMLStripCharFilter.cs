@@ -629,6 +629,67 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         AssertEquals("Test\n\n\n\nSome text.", result.ToString().Trim());
     }
 
+    public virtual void TestForIssue10520Regression()
+    {
+        string test = "<!DOCTYPE html><html lang=\"en\"><head><title>Test</title></head><a href=\"https://www.somewhere.com?data=\">a link</a> some text <a href=\"https://www.elsewhere.com\">another link</a></html>";
+        System.IO.TextReader reader = new System.IO.StringReader(test);
+        HTMLStripCharFilter filter = new HTMLStripCharFilter(reader);
+        System.IO.StringWriter result = new System.IO.StringWriter();
+        filter.TransferTo(result);
+        AssertEquals("Test\n\na link some text another link", result.ToString().Trim());
+    }
+
+    public virtual void TestEqualsAtEndOfAttributeBug()
+    {
+        // Input: The first tag's attribute ends with =" followed by >
+        string input = "<a href=\"https://www.example.com/?test=\">example</a> this gets discarded <a href=\"next\">example2</a>";
+        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(input));
+        StringBuilder sb = new StringBuilder();
+        char[] buffer = new char[1024];
+        int len;
+        while ((len = reader.Read(buffer)) != -1)
+        {
+            sb.Append(buffer, 0, len);
+        }
+
+        string actual = sb.ToString().Trim().ReplaceAll("\\s+", " ");
+        // This fails because the output is just "example2"
+        AssertEquals("example this gets discarded example2", actual);
+    }
+
+    public virtual void TestSingleQuoteEqualsAtEndOfAttributeBug()
+    {
+        // Input: The first tag's attribute ends with =' followed by >
+        string input = "<a href='https://www.example.com/?test='>example</a> this gets discarded <a href='next'>example2</a>";
+        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(input));
+        StringBuilder sb = new StringBuilder();
+        char[] buffer = new char[1024];
+        int len;
+        while ((len = reader.Read(buffer)) != -1)
+        {
+            sb.Append(buffer, 0, len);
+        }
+
+        string actual = sb.ToString().Trim().ReplaceAll("\\s+", " ");
+        AssertEquals("example this gets discarded example2", actual);
+    }
+
+    public virtual void TestSpaceAfterEquals()
+    {
+        string input = "<a href=\"https://www.example.com/?test= \">example</a> this gets discarded <a href=\"next\">example2</a>";
+        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(input));
+        StringBuilder sb = new StringBuilder();
+        char[] buffer = new char[1024];
+        int len;
+        while ((len = reader.Read(buffer)) != -1)
+        {
+            sb.Append(buffer, 0, len);
+        }
+
+        string actual = sb.ToString().Trim().ReplaceAll("\\s+", " ");
+        AssertEquals("example this gets discarded example2", actual);
+    }
+
     public static void AssertHTMLStripsTo(string input, string gold, HashSet<string> escapedTags)
     {
         AssertHTMLStripsTo(new System.IO.StringReader(input), gold, escapedTags);

@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search.Similarities;
+using static Lucene.Search.Similarities.Similarity;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -91,7 +92,7 @@ public sealed class SynonymQuery : Query
         public virtual SynonymQuery Build()
         {
             terms.Sort(Comparator.Comparing(((a) => a.term)));
-            return new SynonymQuery(terms.ToArray(new TermAndBoost[0]), field);
+            return new SynonymQuery(terms.ToArray<TermAndBoost[]>(), field);
         }
     }
 
@@ -147,7 +148,7 @@ public sealed class SynonymQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + DummyArrays.GetHashCode(terms);
+        return 31 * ClassHash() + DummyArrays.GetHashCode(terms) + field.GetHashCode();
     }
 
     public override bool Equals(object other)
@@ -213,7 +214,7 @@ public sealed class SynonymQuery : Query
             if (!(scoreMode.NeedsScores()))
                 Debug.Fail("scoreMode.NeedsScores()");
             this.scoreMode = scoreMode;
-            CollectionStatistics collectionStats = searcher.CollectionStatistics(this.pclass.field);
+            FieldStats fieldStats = searcher.FieldStats(this.pclass.field);
             long docFreq = 0;
             long totalTermFreq = 0;
             termStates = new TermStates[this.pclass.terms.length];
@@ -224,7 +225,7 @@ public sealed class SynonymQuery : Query
                 termStates[i] = ts;
                 if (ts.DocFreq() > 0)
                 {
-                    TermStatistics termStats = searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq());
+                    TermStats termStats = searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq());
                     docFreq = Math.Max(termStats.DocFreq(), docFreq);
                     totalTermFreq += termStats.TotalTermFreq();
                 }
@@ -233,8 +234,8 @@ public sealed class SynonymQuery : Query
             this.similarity = searcher.GetSimilarity();
             if (docFreq > 0)
             {
-                TermStatistics pseudoStats = new TermStatistics(new BytesRef("synonym pseudo-term"), docFreq, totalTermFreq);
-                this.simWeight = similarity.Scorer(boost, collectionStats, pseudoStats);
+                TermStats pseudoStats = new TermStats(new BytesRef("synonym pseudo-term"), docFreq, totalTermFreq);
+                this.simWeight = similarity.Scorer(boost, fieldStats, pseudoStats);
             }
             else
             {
@@ -264,13 +265,13 @@ public sealed class SynonymQuery : Query
                 if (newDoc == doc)
                 {
                     float freq;
-                    if (scorer is SynonymScorer)
+                    if (scorer is SynonymScorer ss)
                     {
-                        freq = ((SynonymScorer)(scorer)).Freq();
+                        freq = ss.Freq();
                     }
-                    else if (scorer is FreqBoostTermScorer)
+                    else if (scorer is FreqBoostTermScorer fbts)
                     {
-                        freq = ((FreqBoostTermScorer)(scorer)).Freq();
+                        freq = fbts.Freq();
                     }
                     else
                     {
@@ -279,9 +280,15 @@ public sealed class SynonymQuery : Query
                         freq = ((TermScorer)(scorer)).Freq();
                     }
 
-                    LeafSimScorer docScorer = new LeafSimScorer(simWeight, context.Reader(), this.pclass.field, true);
                     Explanation freqExplanation = Explanation.Match(freq, "termFreq=" + freq);
-                    Explanation scoreExplanation = docScorer.Explain(doc, freqExplanation);
+                    NumericDocValues norms = context.Reader().GetNormValues(this.pclass.field);
+                    long norm = 1L;
+                    if (norms != null && norms.AdvanceExact(doc))
+                    {
+                        norm = norms.LongValue();
+                    }
+
+                    Explanation scoreExplanation = simWeight.Explain(freqExplanation, norm);
                     return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
                 }
             }
@@ -357,47 +364,48 @@ public sealed class SynonymQuery : Query
                     return new ConstantScoreScorer(0F, this.pclass.scoreMode, DocIdSetIterator.Empty());
                 }
 
-                LeafSimScorer simScorer = new LeafSimScorer(this.pclass.simWeight, context.Reader(), this.pclass.pclass.field, true);
+                NumericDocValues norms = context.Reader().GetNormValues(this.pclass.pclass.field);
                 // we must optimize this case (term not in segment), disjunctions require >= 2 subs
                 if (iterators.Count == 1)
                 {
                     TermScorer scorer;
                     if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                     {
-                        scorer = new TermScorer(impacts[0], simScorer);
+                        scorer = new TermScorer(impacts[0], this.pclass.simWeight, norms);
                     }
                     else
                     {
-                        scorer = new TermScorer(iterators[0], simScorer);
+                        scorer = new TermScorer(iterators[0], this.pclass.simWeight, norms);
                     }
 
                     float boost = termBoosts[0];
-                    return this.pclass.scoreMode == ScoreMode.COMPLETE_NO_SCORES || boost == 1F ? scorer : new FreqBoostTermScorer(boost, scorer, simScorer);
+                    return this.pclass.scoreMode == ScoreMode.COMPLETE_NO_SCORES || boost == 1F ? scorer : new FreqBoostTermScorer(boost, scorer, this.pclass.simWeight, norms);
                 }
                 else
                 {
                     // we use termscorers + disjunction as an impl detail
-                    DisiPriorityQueue queue = new DisiPriorityQueue(iterators.Count);
+                    IList<DisiWrapper> wrappers = new List();
                     for (int i = 0; i < iterators.Count; i++)
                     {
                         PostingsEnum postings = iterators[i];
-                        TermScorer termScorer = new TermScorer(postings, simScorer);
+                        TermScorer termScorer = new TermScorer(postings, this.pclass.simWeight, norms);
                         float boost = termBoosts[i];
                         DisiWrapperFreq wrapper = new DisiWrapperFreq(termScorer, boost);
-                        queue.Add(wrapper);
+                        wrappers.Add(wrapper);
                     }
 
                     // Even though it is called approximation, it is accurate since none of
                     // the sub iterators are two-phase iterators.
-                    DocIdSetIterator iterator = new DisjunctionDISIApproximation(queue);
+                    DisjunctionDISIApproximation disjunctionIterator = new DisjunctionDISIApproximation(wrappers, leadCost);
+                    DocIdSetIterator iterator = disjunctionIterator;
                     float[] boosts = new float[impacts.Count];
                     for (int i = 0; i < boosts.Length; i++)
                     {
                         boosts[i] = termBoosts[i];
                     }
 
-                    ImpactsSource impactsSource = MergeImpacts(impacts.ToArray(new ImpactsEnum[0]), boosts);
-                    MaxScoreCache maxScoreCache = new MaxScoreCache(impactsSource, simScorer.GetSimScorer());
+                    ImpactsSource impactsSource = MergeImpacts(impacts.ToArray<ImpactsEnum[]>(), boosts);
+                    MaxScoreCache maxScoreCache = new MaxScoreCache(impactsSource, this.pclass.simWeight);
                     ImpactsDISI impactsDisi = new ImpactsDISI(iterator, maxScoreCache);
                     if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                     {
@@ -407,7 +415,7 @@ public sealed class SynonymQuery : Query
                         iterator = impactsDisi;
                     }
 
-                    return new SynonymScorer(queue, iterator, impactsDisi, simScorer);
+                    return new SynonymScorer(iterator, disjunctionIterator, impactsDisi, this.pclass.simWeight, norms);
                 }
             }
 
@@ -455,25 +463,6 @@ public sealed class SynonymQuery : Query
         return new AnonymousImpactsSource(impactsEnums, boosts);
     }
 
-    private sealed class AnonymousPriorityQueue : PriorityQueue
-    {
-        protected bool LessThan(SubIterator a, SubIterator b)
-        {
-            if (a.current == null)
-            {
-                // means iteration is finished
-                return false;
-            }
-
-            if (b.current == null)
-            {
-                return true;
-            }
-
-            return Long.CompareUnsigned(a.current.norm, b.current.norm) < 0;
-        }
-    }
-
     private sealed class AnonymousImpacts : Impacts
     {
         public override int NumLevels()
@@ -505,10 +494,11 @@ public sealed class SynonymQuery : Query
             return -1;
         }
 
-        public override IList<Lucene.Index.Impact> GetImpacts(int level)
+        public override FreqAndNormBuffer GetImpacts(int level)
         {
             int docIdUpTo = GetDocIdUpTo(level);
-            IList<IList<Lucene.Index.Impact>> toMerge = new List();
+            IList<FreqAndNormBuffer> toMerge = new List();
+            FreqAndNormBuffer mergedImpacts = new FreqAndNormBuffer();
             for (int i = 0; i < impactsEnums.length; ++i)
             {
                 if (impactsEnums[i].DocID() <= docIdUpTo)
@@ -518,14 +508,28 @@ public sealed class SynonymQuery : Query
                     {
                         // One instance doesn't have impacts that cover up to docIdUpTo
                         // Return impacts that trigger the maximum score
-                        return Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
+                        mergedImpacts.GrowNoCopy(1);
+                        mergedImpacts.freqs[0] = int.MaxValue;
+                        mergedImpacts.norms[0] = 1L;
+                        mergedImpacts.size = 1;
+                        return mergedImpacts;
                     }
 
-                    IList<Lucene.Index.Impact> impactList;
+                    FreqAndNormBuffer impactList;
                     if (boosts[i] != 1F)
                     {
+                        FreqAndNormBuffer unboostedImpacts = impacts[i].GetImpacts(impactsLevel);
+                        FreqAndNormBuffer boostedImpacts = new FreqAndNormBuffer();
+                        boostedImpacts.GrowNoCopy(unboostedImpacts.size);
+                        boostedImpacts.size = unboostedImpacts.size;
+                        Array.Copy(unboostedImpacts.norms, 0, boostedImpacts.norms, 0, unboostedImpacts.size);
                         float boost = boosts[i];
-                        impactList = impacts[i].GetImpacts(impactsLevel).Stream().Map(((impact) => new Lucene.Index.Impact((int)(Math.Ceil(impact.freq * boost)), impact.norm))).ToList();
+                        for (int j = 0; j < unboostedImpacts.size; ++j)
+                        {
+                            boostedImpacts.freqs[j] = (int)(Math.Ceil(unboostedImpacts.freqs[j] * boost));
+                        }
+
+                        impactList = boostedImpacts;
                     }
                     else
                     {
@@ -544,42 +548,51 @@ public sealed class SynonymQuery : Query
                 return toMerge[0];
             }
 
-            PriorityQueue<SubIterator> pq = new AnonymousPriorityQueue(impacts.length);
-            foreach (IList<Lucene.Index.Impact> impacts in toMerge)
+            PriorityQueue<SubIterator> pq = PriorityQueue.UsingComparator(impacts.length, ((a, b) =>
             {
-                pq.Add(new SubIterator(impacts.GetEnumerator()));
+                int cmp = Boolean.Compare(a.exhausted, b.exhausted);
+                if (cmp != 0)
+                {
+                    return cmp;
+                }
+
+                return Long.CompareUnsigned(a.norm, b.norm);
+            }));
+            foreach (FreqAndNormBuffer impacts in toMerge)
+            {
+                pq.Add(new SubIterator(impacts));
             }
 
-            IList<Lucene.Index.Impact> mergedImpacts = new List();
             long sumTf = 0;
             SubIterator top = pq.Top();
             do
             {
-                long norm = top.current.norm;
+                long norm = top.norm;
                 do
                 {
-                    sumTf += top.current.freq - top.previousFreq;
+                    sumTf += top.freq - top.previousFreq;
                     top.Next();
                     top = pq.UpdateTop();
                 }
-                while (top.current != null && top.current.norm == norm);
+                while (top.exhausted == false && top.norm == norm);
                 int freqUpperBound = (int)(Math.Min(int.MaxValue, sumTf));
-                if (mergedImpacts.IsEmpty())
+                if (mergedImpacts.size == 0)
                 {
-                    mergedImpacts.Add(new Lucene.Index.Impact(freqUpperBound, norm));
+                    mergedImpacts.Add(freqUpperBound, norm);
                 }
                 else
                 {
-                    Lucene.Index.Impact prevImpact = mergedImpacts[mergedImpacts.Count - 1];
-                    if (!(Long.CompareUnsigned(prevImpact.norm, norm) < 0))
-                        Debug.Fail("Long.CompareUnsigned(prevImpact.norm,norm)<0");
-                    if (freqUpperBound > prevImpact.freq)
+                    int prevFreq = mergedImpacts.freqs[mergedImpacts.size - 1];
+                    long prevNorm = mergedImpacts.norms[mergedImpacts.size - 1];
+                    if (!(Long.CompareUnsigned(prevNorm, norm) < 0))
+                        Debug.Fail("Long.CompareUnsigned(prevNorm,norm)<0");
+                    if (freqUpperBound > prevFreq)
                     {
-                        mergedImpacts.Add(new Lucene.Index.Impact(freqUpperBound, norm));
+                        mergedImpacts.Add(freqUpperBound, norm);
                     } // otherwise the previous impact is already more competitive
                 }
             }
-            while (top.current != null);
+            while (top.exhausted == false);
             return mergedImpacts;
         }
 
@@ -596,25 +609,31 @@ public sealed class SynonymQuery : Query
     {
         internal class SubIterator
         {
-            internal readonly IEnumerator<Lucene.Index.Impact> iterator;
+            internal readonly FreqAndNormBuffer buffer;
+            internal int index;
             internal int previousFreq;
-            internal Lucene.Index.Impact current;
-            internal SubIterator(IEnumerator<Lucene.Index.Impact> iterator)
+            internal int freq;
+            internal long norm;
+            internal bool exhausted;
+            internal SubIterator(FreqAndNormBuffer buffer)
             {
-                this.iterator = iterator;
-                this.current = iterator.Next();
+                this.buffer = buffer;
+                this.index = 0;
+                Next();
             }
 
             internal virtual void Next()
             {
-                previousFreq = current.freq;
-                if (iterator.HasNext() == false)
+                previousFreq = freq;
+                if (index >= buffer.size)
                 {
-                    current = null;
+                    exhausted = true;
                 }
                 else
                 {
-                    current = iterator.Next();
+                    freq = buffer.freqs[index];
+                    norm = buffer.norms[index];
+                    index++;
                 }
             }
         }
@@ -658,18 +677,20 @@ public sealed class SynonymQuery : Query
 
     private class SynonymScorer : Scorer
     {
-        private readonly DisiPriorityQueue queue;
         private readonly DocIdSetIterator iterator;
+        private readonly DisjunctionDISIApproximation disjunctionDisi;
         private readonly MaxScoreCache maxScoreCache;
         private readonly ImpactsDISI impactsDisi;
-        private readonly LeafSimScorer simScorer;
-        internal SynonymScorer(DisiPriorityQueue queue, DocIdSetIterator iterator, ImpactsDISI impactsDisi, LeafSimScorer simScorer)
+        private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+        private readonly NumericDocValues norms;
+        internal SynonymScorer(DocIdSetIterator iterator, DisjunctionDISIApproximation disjunctionDisi, ImpactsDISI impactsDisi, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms)
         {
-            this.queue = queue;
             this.iterator = iterator;
+            this.disjunctionDisi = disjunctionDisi;
             this.maxScoreCache = impactsDisi.GetMaxScoreCache();
             this.impactsDisi = impactsDisi;
-            this.simScorer = simScorer;
+            this.scorer = scorer;
+            this.norms = norms;
         }
 
         public override int DocID()
@@ -679,7 +700,7 @@ public sealed class SynonymQuery : Query
 
         internal virtual float Freq()
         {
-            DisiWrapperFreq w = (DisiWrapperFreq)(queue.TopList());
+            DisiWrapperFreq w = (DisiWrapperFreq)(disjunctionDisi.TopList());
             float freq = w.Freq();
             for (w = (DisiWrapperFreq)(w.next); w != null; w = (DisiWrapperFreq)(w.next))
             {
@@ -691,7 +712,13 @@ public sealed class SynonymQuery : Query
 
         public override float Score()
         {
-            return simScorer.Score(iterator.DocID(), Freq());
+            long norm = 1L;
+            if (norms != null && norms.AdvanceExact(iterator.DocID()))
+            {
+                norm = norms.LongValue();
+            }
+
+            return scorer.Score(Freq(), norm);
         }
 
         public override DocIdSetIterator GetEnumerator()
@@ -719,7 +746,7 @@ public sealed class SynonymQuery : Query
     {
         internal readonly PostingsEnum pe;
         internal readonly float boost;
-        internal DisiWrapperFreq(Scorer scorer, float boost) : base(scorer)
+        internal DisiWrapperFreq(Scorer scorer, float boost) : base(scorer, false)
         {
             this.pe = (PostingsEnum)(scorer.GetEnumerator());
             this.boost = boost;
@@ -735,8 +762,9 @@ public sealed class SynonymQuery : Query
     {
         internal readonly float boost;
         internal readonly TermScorer @in;
-        internal readonly LeafSimScorer docScorer;
-        public FreqBoostTermScorer(float boost, TermScorer @in, LeafSimScorer docScorer) : base(@in)
+        internal readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+        internal readonly NumericDocValues norms;
+        public FreqBoostTermScorer(float boost, TermScorer @in, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(@in)
         {
             if (Float.IsNaN(boost) || Float.Compare(boost, 0F) < 0 || Float.Compare(boost, 1F) > 0)
             {
@@ -745,7 +773,8 @@ public sealed class SynonymQuery : Query
 
             this.boost = boost;
             this.@in = @in;
-            this.docScorer = docScorer;
+            this.scorer = scorer;
+            this.norms = norms;
         }
 
         internal virtual float Freq()
@@ -755,9 +784,13 @@ public sealed class SynonymQuery : Query
 
         public override float Score()
         {
-            if (!(DocID() != DocIdSetIterator.NO_MORE_DOCS))
-                Debug.Fail("DocID()!=DocIdSetIterator.NO_MORE_DOCS");
-            return docScorer.Score(@in.DocID(), Freq());
+            long norm = 1L;
+            if (norms != null && norms.AdvanceExact(@in.DocID()))
+            {
+                norm = norms.LongValue();
+            }
+
+            return scorer.Score(Freq(), norm);
         }
 
         public override float GetMaxScore(int upTo)

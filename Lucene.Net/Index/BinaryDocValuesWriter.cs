@@ -43,6 +43,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
     private long bytesUsed;
     private int lastDocID = -1;
     private int maxLength = 0;
+    private bool frozen;
     private PackedLongValues finalLengths;
     internal BinaryDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed)
     {
@@ -97,6 +98,18 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         bytesUsed = newBytesUsed;
     }
 
+    // Freezes the PagedBytes exactly once. getDocValues() may be called before flush() (e.g. when
+    // index sorting on this field reads the in-RAM values), so we cannot rely on flush() being the
+    // first to freeze.
+    private void FreezeBytes()
+    {
+        if (frozen == false)
+        {
+            bytes.Freeze(false);
+            frozen = true;
+        }
+    }
+
     internal override BinaryDocValues GetDocValues()
     {
         if (finalLengths == null)
@@ -104,12 +117,13 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
             finalLengths = this.lengths.Build();
         }
 
+        FreezeBytes();
         return new BufferedBinaryDocValues(finalLengths, maxLength, bytes.GetDataInput(), docsWithField.GetEnumerator());
     }
 
     public override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
-        bytes.Freeze(false);
+        FreezeBytes();
         if (finalLengths == null)
         {
             finalLengths = this.lengths.Build();
@@ -195,6 +209,16 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         public override long Cost()
         {
             return docsWithField.Cost();
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            docsWithField.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return docsWithField.DocIDRunEnd();
         }
 
         public override BytesRef BinaryValue()

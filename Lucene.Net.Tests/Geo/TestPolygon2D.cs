@@ -495,7 +495,7 @@ public class TestPolygon2D : LuceneTestCase
                     polygon.GetPolyLat(j - 1),
                     polygon.GetPolyLon(j - 1)
                 };
-                // occassionally test pancake triangles
+                // occasionally test pancake triangles
                 double[] c = Random().NextBoolean() ? new double[]
                 {
                     polygon.GetPolyLat(j),

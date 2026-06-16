@@ -135,11 +135,11 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             -0.0D,
             +0.0D,
-            Double.NEGATIVE_INFINITY,
-            Double.POSITIVE_INFINITY,
+            double.NegativeInfinity,
+            double.PositiveInfinity,
             double.MinValue,
-            Double.MaxValue,
-            Double.NaN
+            double.MaxValue,
+            double.NaN
         };
         foreach (double x in special)
         {

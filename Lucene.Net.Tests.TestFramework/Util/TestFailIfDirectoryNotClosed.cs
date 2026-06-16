@@ -1,4 +1,5 @@
 using Lucene.Store;
+using Org.Assertj.Core.Api;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -42,6 +43,9 @@ public class TestFailIfDirectoryNotClosed : WithNestedTests
         Result r = JUnitCore.RunClasses(typeof(Nested1));
         RandomizedTest.AssumeTrue("Ignoring nested test, very likely zombie threads present.", r.GetIgnoreCount() == 0);
         AssertFailureCount(1, r);
-        DummyAssert.AssertTrue(r.GetFailures()[0].ToString().Contains("Resource in scope SUITE failed to close"));
+        Assertions.AssertThat(r.GetFailures()).AnyMatch(((failure) =>
+        {
+            return failure.ToString().Contains(AssertDirectoryClosed.MSG_PREFIX);
+        }));
     }
 }

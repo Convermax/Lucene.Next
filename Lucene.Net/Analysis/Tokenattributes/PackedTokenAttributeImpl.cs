@@ -178,10 +178,9 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     {
         if (obj == this)
             return true;
-        if (obj is PackedTokenAttributeImpl)
+        if (obj is PackedTokenAttributeImpl other)
         {
-            PackedTokenAttributeImpl other = (PackedTokenAttributeImpl)(obj);
-            return (startOffset == other.startOffset && endOffset == other.endOffset && positionIncrement == other.positionIncrement && positionLength == other.positionLength && (type == null ? other.type == null : type.Equals(other.type)) && termFrequency == other.termFrequency && base.Equals(obj));
+            return (startOffset == other.startOffset && endOffset == other.endOffset && positionIncrement == other.positionIncrement && positionLength == other.positionLength && Objects.Equals(type, other.type) && termFrequency == other.termFrequency && base.Equals(obj));
         }
         else
         {
@@ -204,9 +203,8 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
 
     public override void CopyTo(AttributeImpl target)
     {
-        if (target is PackedTokenAttributeImpl)
+        if (target is PackedTokenAttributeImpl to)
         {
-            PackedTokenAttributeImpl to = (PackedTokenAttributeImpl)(target);
             to.CopyBuffer(Buffer(), 0, Length());
             to.positionIncrement = positionIncrement;
             to.positionLength = positionLength;

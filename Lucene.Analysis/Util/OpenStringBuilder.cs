@@ -190,48 +190,8 @@ public class OpenStringBuilder : IAppendable, CharSequence
         return newbuf;
     }
 
-    public override string ToString()
+    public virtual string ToString()
     {
         return new string (buf, 0, Size());
-    }
-
-    public J2N.Text.IAppendable Append(string? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(char[]? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
     }
 }

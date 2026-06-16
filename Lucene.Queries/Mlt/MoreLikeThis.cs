@@ -458,7 +458,7 @@ public sealed class MoreLikeThis
         {
             // gather list of valid fields from lucene
             Collection<string> fields = FieldInfos.GetIndexedFields(ir);
-            fieldNames = fields.ToArray(new string[fields.Count]);
+            fieldNames = fields.ToArray<String[]>();
         }
 
         return CreateQuery(RetrieveTerms(docNum));
@@ -474,7 +474,7 @@ public sealed class MoreLikeThis
         {
             // gather list of valid fields from lucene
             Collection<string> fields = FieldInfos.GetIndexedFields(ir);
-            fieldNames = fields.ToArray(new string[fields.Count]);
+            fieldNames = fields.ToArray<String[]>();
         }
 
         return CreateQuery(RetrieveTerms(filteredDocument));
@@ -522,7 +522,7 @@ public sealed class MoreLikeThis
             {
                 query.Add(tq, BooleanClause.Occur.SHOULD);
             }
-            catch (IndexSearcher.TooManyClauses ignore)
+            catch (IndexSearcher.TooManyClauses _)
             {
                 break;
             }
@@ -540,8 +540,7 @@ public sealed class MoreLikeThis
     {
         // have collected all words in doc and their freqs
         int limit = Math.Min(maxQueryTerms, this.GetTermsCount(perFieldTermFrequencies));
-        // will order words by score
-        FreqQ queue = new FreqQ(limit);
+        PriorityQueue<ScoreTerm> queue = PriorityQueue.UsingComparator(limit, FloatComparator.Comparing(((st) => st.score)));
         foreach (KeyValuePair<string, Dictionary<string, Int>> entry in perFieldTermFrequencies.EntrySet())
         {
             Dictionary<string, Int> perWordTermFrequencies = entry.GetValue();
@@ -716,7 +715,7 @@ public sealed class MoreLikeThis
     /// <param name = "vector">List of terms and their frequencies for a doc/field</param>
     private void AddTermFrequencies(Dictionary<string, Dictionary<string, Int>> field2termFreqMap, Terms vector, string fieldName)
     {
-        Dictionary<string, Int> termFreqMap = field2termFreqMap.ComputeIfAbsent(fieldName, ((k) => new Dictionary()));
+        Dictionary<string, Int> termFreqMap = field2termFreqMap.ComputeIfAbsent(fieldName, ((_) => new Dictionary()));
         Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
         CharsRefBuilder spare = new CharsRefBuilder();
         BytesRef text;
@@ -758,7 +757,7 @@ public sealed class MoreLikeThis
             throw new NotSupportedException("To use MoreLikeThis without " + "term vectors, you must provide an Analyzer");
         }
 
-        Dictionary<string, Int> termFreqMap = perFieldTermFrequencies.ComputeIfAbsent(fieldName, ((k) => new Dictionary()));
+        Dictionary<string, Int> termFreqMap = perFieldTermFrequencies.ComputeIfAbsent(fieldName, ((_) => new Dictionary()));
         using (TokenStream ts = analyzer.TokenStream(fieldName, r))
         {
             int tokenCount = 0;
@@ -897,21 +896,6 @@ public sealed class MoreLikeThis
 
         string[] res = new string[al.Count];
         return al.ToArray(res);
-    }
-
-    /// <summary>
-    /// PriorityQueue that orders words by score.
-    /// </summary>
-    private class FreqQ : PriorityQueue<ScoreTerm>
-    {
-        internal FreqQ(int maxSize) : base(maxSize)
-        {
-        }
-
-        protected override bool LessThan(ScoreTerm a, ScoreTerm b)
-        {
-            return a.score < b.score;
-        }
     }
 
     private class ScoreTerm

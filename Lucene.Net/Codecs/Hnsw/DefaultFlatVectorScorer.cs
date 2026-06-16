@@ -78,37 +78,41 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     private sealed class ByteScoringSupplier : RandomVectorScorerSupplier
     {
         private readonly ByteVectorValues vectors;
-        private readonly ByteVectorValues vectors1;
-        private readonly ByteVectorValues vectors2;
+        private readonly ByteVectorValues targetVectors;
         private readonly VectorSimilarityFunction similarityFunction;
         private ByteScoringSupplier(ByteVectorValues vectors, VectorSimilarityFunction similarityFunction)
         {
             this.vectors = vectors;
-            vectors1 = vectors.Copy();
-            vectors2 = vectors.Copy();
+            targetVectors = vectors.Copy();
             this.similarityFunction = similarityFunction;
         }
 
-        public RandomVectorScorer Scorer(int ord)
+        public UpdateableRandomVectorScorer Scorer()
         {
-            return new AnonymousAbstractRandomVectorScorer(vectors, this, ord);
+            byte[] vector = new byte[vectors.Dimension()];
+            return new AnonymousAbstractUpdateableRandomVectorScorer(vectors, this, vector);
         }
 
-        private sealed class AnonymousAbstractRandomVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
+            public override void SetScoringOrdinal(int node)
+            {
+                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.length);
+            }
+
             public override float Score(int node)
             {
-                return this.pclass.similarityFunction.Compare(this.pclass.vectors1.VectorValue(ord), this.pclass.vectors2.VectorValue(node));
+                return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.VectorValue(node));
             }
 
             private readonly Lucene.Index.KnnVectorValues vectors;
             private readonly ByteScoringSupplier pclass;
-            private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer(Lucene.Index.KnnVectorValues vectors, ByteScoringSupplier pclass, int ord) : base(vectors)
+            private readonly byte[] vector;
+            public AnonymousAbstractUpdateableRandomVectorScorer(Lucene.Index.KnnVectorValues vectors, ByteScoringSupplier pclass, byte[] vector) : base(vectors)
             {
                 this.vectors = vectors;
                 this.pclass = pclass;
-                this.ord = ord;
+                this.vector = vector;
             }
         }
 
@@ -129,37 +133,41 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     private sealed class FloatScoringSupplier : RandomVectorScorerSupplier
     {
         private readonly FloatVectorValues vectors;
-        private readonly FloatVectorValues vectors1;
-        private readonly FloatVectorValues vectors2;
+        private readonly FloatVectorValues targetVectors;
         private readonly VectorSimilarityFunction similarityFunction;
         private FloatScoringSupplier(FloatVectorValues vectors, VectorSimilarityFunction similarityFunction)
         {
             this.vectors = vectors;
-            vectors1 = vectors.Copy();
-            vectors2 = vectors.Copy();
+            targetVectors = vectors.Copy();
             this.similarityFunction = similarityFunction;
         }
 
-        public RandomVectorScorer Scorer(int ord)
+        public UpdateableRandomVectorScorer Scorer()
         {
-            return new AnonymousAbstractRandomVectorScorer1(vectors, this, ord);
+            float[] vector = new float[vectors.Dimension()];
+            return new AnonymousAbstractUpdateableRandomVectorScorer1(vectors, this, vector);
         }
 
-        private sealed class AnonymousAbstractRandomVectorScorer1 : RandomVectorScorer.AbstractRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
             public override float Score(int node)
             {
-                return this.pclass.similarityFunction.Compare(this.pclass.vectors1.VectorValue(ord), this.pclass.vectors2.VectorValue(node));
+                return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.VectorValue(node));
+            }
+
+            public override void SetScoringOrdinal(int node)
+            {
+                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.length);
             }
 
             private readonly Lucene.Index.KnnVectorValues vectors;
             private readonly FloatScoringSupplier pclass;
-            private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer1(Lucene.Index.KnnVectorValues vectors, FloatScoringSupplier pclass, int ord) : base(vectors)
+            private readonly float[] vector;
+            public AnonymousAbstractUpdateableRandomVectorScorer1(Lucene.Index.KnnVectorValues vectors, FloatScoringSupplier pclass, float[] vector) : base(vectors)
             {
                 this.vectors = vectors;
                 this.pclass = pclass;
-                this.ord = ord;
+                this.vector = vector;
             }
         }
 

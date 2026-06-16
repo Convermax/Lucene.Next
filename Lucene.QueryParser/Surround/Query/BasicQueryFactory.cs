@@ -90,9 +90,8 @@ public class BasicQueryFactory
     /// </summary>
     public override bool Equals(object obj)
     {
-        if (!(obj is BasicQueryFactory))
+        if (!(obj is BasicQueryFactory other))
             return false;
-        BasicQueryFactory other = (BasicQueryFactory)(obj);
         return AtMax() == other.AtMax();
     }
 }

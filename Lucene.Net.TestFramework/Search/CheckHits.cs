@@ -139,7 +139,7 @@ public class CheckHits
     /// </summary>
     /// <param name = "query">the query to test</param>
     /// <param name = "searcher">the searcher to test the query against</param>
-    /// <param name = "defaultFieldName">used for displaing the query in assertion messages</param>
+    /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
     /// <param name = "results">a list of documentIds that must match the query</param>
     /// <remarks>@see#checkHitCollector</remarks>
     public static void CheckHits(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
@@ -270,7 +270,7 @@ public class CheckHits
     /// </summary>
     /// <param name = "query">the query to test</param>
     /// <param name = "searcher">the searcher to test the query against</param>
-    /// <param name = "defaultFieldName">used for displaing the query in assertion messages</param>
+    /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
     /// <remarks>
     /// @seeExplanationAsserter
     /// @see#checkExplanations(Query, String, IndexSearcher, boolean) for a "deep" testing of the
@@ -287,7 +287,7 @@ public class CheckHits
     /// </summary>
     /// <param name = "query">the query to test</param>
     /// <param name = "searcher">the searcher to test the query against</param>
-    /// <param name = "defaultFieldName">used for displaing the query in assertion messages</param>
+    /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
     /// <param name = "deep">indicates whether a deep comparison of sub-Explanation details should be executed</param>
     /// <remarks>@seeExplanationAsserter</remarks>
     public static void CheckExplanations(Query query, string defaultFieldName, IndexSearcher searcher, bool deep)
@@ -351,7 +351,7 @@ public class CheckHits
         {
             AssertEquals(score, value, 0D);
         }
-        catch (Exception e)
+        catch (Exception _)
         {
             Fail(q + ": score(doc=" + doc + ")=" + score + " != explanationScore=" + value + " Explanation: " + expl);
         }
@@ -411,7 +411,7 @@ public class CheckHits
                                 maxTimesOthers = true;
                             }
                         }
-                        catch (NumberFormatException e)
+                        catch (NumberFormatException _)
                         {
                         }
                     }
@@ -473,7 +473,7 @@ public class CheckHits
                 {
                     AssertEquals(combined, value, maxError);
                 }
-                catch (Exception e)
+                catch (Exception _)
                 {
                     Fail(q + ": actual subDetails combined==" + combined + " != value=" + value + " Explanation: " + expl);
                 }
@@ -657,9 +657,8 @@ public class CheckHits
 
     private static void DoCheckTopScores(Query query, IndexSearcher searcher, int numHits)
     {
-        bool supportsConcurrency = searcher.GetSlices().Length > 1;
-        TopScoreDocCollectorManager complete = new TopScoreDocCollectorManager(numHits, null, int.MaxValue, supportsConcurrency); // COMPLETE
-        TopScoreDocCollectorManager topScores = new TopScoreDocCollectorManager(numHits, null, 1, supportsConcurrency); // TOP_SCORES
+        TopScoreDocCollectorManager complete = new TopScoreDocCollectorManager(numHits, null, int.MaxValue); // COMPLETE
+        TopScoreDocCollectorManager topScores = new TopScoreDocCollectorManager(numHits, null, 1); // TOP_SCORES
         TopDocs completeTopDocs = searcher.Search(query, complete);
         TopDocs topScoresTopDocs = searcher.Search(query, topScores);
         CheckEqual(query, completeTopDocs.scoreDocs, topScoresTopDocs.scoreDocs);

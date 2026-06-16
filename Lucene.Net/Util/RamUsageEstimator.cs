@@ -97,9 +97,7 @@ public sealed class RamUsageEstimator
     /// For testing only
     /// </summary>
     internal static readonly bool JVM_IS_HOTSPOT_64BIT;
-    /// <summary>
-    /// Initialize constants and try to collect information about the JVM internals.
-    /// </summary>
+    /* Initialize constants and try to collect information about the JVM internals. */
     static RamUsageEstimator()
     {
         if (Constants.JRE_IS_64BIT)
@@ -392,9 +390,9 @@ public sealed class RamUsageEstimator
                 return;
             }
 
-            if (query is Accountable)
+            if (query is Accountable a)
             {
-                total += ((Accountable)(query)).RamBytesUsed();
+                total += a.RamBytesUsed();
             }
             else
             {
@@ -431,9 +429,9 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(Query q, long defSize)
     {
-        if (q is Accountable)
+        if (q is Accountable a)
         {
-            return ((Accountable)(q)).RamBytesUsed();
+            return a.RamBytesUsed();
         }
         else
         {
@@ -472,80 +470,53 @@ public sealed class RamUsageEstimator
         }
 
         long size;
-        if (o is Accountable)
+        switch (o)
         {
-            size = ((Accountable)(o)).RamBytesUsed();
-        }
-        else if (o is string)
-        {
-            size = SizeOf((string)(o));
-        }
-        else if (o is bool[])
-        {
-            size = SizeOf((bool[])(o));
-        }
-        else if (o is byte[])
-        {
-            size = SizeOf((byte[])(o));
-        }
-        else if (o is char[])
-        {
-            size = SizeOf((char[])(o));
-        }
-        else if (o is double[])
-        {
-            size = SizeOf((double[])(o));
-        }
-        else if (o is float[])
-        {
-            size = SizeOf((float[])(o));
-        }
-        else if (o is int[])
-        {
-            size = SizeOf((int[])(o));
-        }
-        else if (o is int)
-        {
-            size = SizeOf((int)(o));
-        }
-        else if (o is long)
-        {
-            size = SizeOf((long)(o));
-        }
-        else if (o is long[])
-        {
-            size = SizeOf((long[])(o));
-        }
-        else if (o is short[])
-        {
-            size = SizeOf((short[])(o));
-        }
-        else if (o is string[])
-        {
-            size = SizeOf((string[])(o));
-        }
-        else if (o is Query)
-        {
-            size = SizeOf((Query)(o), defSize);
-        }
-        else if (o is Dictionary)
-        {
-            size = SizeOfMap((Dictionary<object, object>)(o), ++depth, defSize);
-        }
-        else if (o is Collection)
-        {
-            size = SizeOfCollection((Collection<object>)(o), ++depth, defSize);
-        }
-        else
-        {
-            if (defSize > 0)
+            case Accountable a:
+                size = a.RamBytesUsed();
+            case string s:
+                size = SizeOf(s);
+            case bool[] ba:
+                size = SizeOf(ba);
+            case byte[] ba:
+                size = SizeOf(ba);
+            case char[] ca:
+                size = SizeOf(ca);
+            case double[] da:
+                size = SizeOf(da);
+            case float[] fa:
+                size = SizeOf(fa);
+            case int[] ia:
+                size = SizeOf(ia);
+            case int i:
+                size = SizeOf(i);
+            case long l:
+                size = SizeOf(l);
+            case long[] la:
+                size = SizeOf(la);
+            case short[] sa:
+                size = SizeOf(sa);
+            case string[] sa:
+                size = SizeOf(sa);
+            case Query q:
+                size = SizeOf(q, defSize);
+            case Dictionary<object, object> m:
+                size = SizeOfMap(m, ++depth, defSize);
+            case Collection<object> c:
+                size = SizeOfCollection(c, ++depth, defSize);
+            default:
             {
-                size = defSize;
+                if (defSize > 0)
+                {
+                    size = defSize;
+                }
+                else
+                {
+                    size = ShallowSizeOf(o);
+                }
             }
-            else
-            {
-                size = ShallowSizeOf(o);
-            }
+
+                break;
         }
 
         return size;
@@ -688,17 +659,7 @@ public sealed class RamUsageEstimator
         // Walk type hierarchy
         for (; clazz != null; clazz = clazz.GetSuperclass())
         {
-            Type target = clazz;
-            Lucene.Document.Field[] fields;
-            try
-            {
-                fields = DoPrivileged((PrivilegedAction<Lucene.Document.Field[]>)(target.GetDeclaredFields()));
-            }
-            catch (UnauthorizedAccessException e)
-            {
-                throw new Exception("Can't access fields of class: " + target, e);
-            }
-
+            Lucene.Document.Field[] fields = clazz.GetDeclaredFields();
             foreach (Lucene.Document.Field f in fields)
             {
                 if (!Modifier.IsStatic(f.GetModifiers()))
@@ -709,13 +670,6 @@ public sealed class RamUsageEstimator
         }
 
         return AlignObjectSize(size);
-    }
-
-    // Extracted to a method to give the SuppressForbidden annotation the smallest possible scope
-    [SuppressForbidden(reason: "security manager")]
-    private static T DoPrivileged<T>(PrivilegedAction<T> action)
-    {
-        return AccessController.DoPrivileged(action);
     }
 
     /// <summary>

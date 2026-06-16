@@ -140,27 +140,25 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
         this.policy = policy;
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_META_EXTENSION);
         string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_INDEX_EXTENSION);
-        bool success = false;
         try
         {
             metaOut = state.directory.CreateOutput(metaFileName, state.context);
             @out = state.directory.CreateOutput(indexFileName, state.context);
             CodecUtil.WriteIndexHeader(metaOut, META_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             CodecUtil.WriteIndexHeader(@out, CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 
     public override FieldWriter AddField(FieldInfo field, long termsFilePointer)
     {
-        //// System.out.println("VGW: field=" + field.name);
+        /// <summary>
+        /// //// System.out.println("VGW: field=" + field.name);
+        /// </summary>
         policy.NewField(field);
         return new FSTFieldWriter(field, termsFilePointer);
     }
@@ -202,8 +200,10 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
             fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
-            //// System.out.println("VGW: field=" + fieldInfo.name);
-            // Always put empty string in
+            /// <summary>
+            /// //// System.out.println("VGW: field=" + fieldInfo.name);
+            /// </summary>
+             // Always put empty string in
             fstCompiler.Add(new IntsRef(), termsFilePointer);
             startTermsFilePointer = termsFilePointer;
         }
@@ -238,7 +238,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             }
 
             int lengthSave = text.length;
-            text.length = IndexedTermPrefixLength(lastTerm.Get(), text);
+            text.length = this.pclass.IndexedTermPrefixLength(lastTerm.Get(), text);
             try
             {
                 fstCompiler.Add(Util.ToIntsRef(text, scratchIntsRef), termsFilePointer);

@@ -53,20 +53,16 @@ public sealed class FieldsIndexWriter : IDisposable
         this.blockShift = blockShift;
         this.ioContext = ioContext;
         this.docsOut = dir.CreateTempOutput(name, codecName + "-doc_ids", ioContext);
-        bool success = false;
         try
         {
             CodecUtil.WriteHeader(docsOut, codecName + "Docs", VERSION_CURRENT);
             filePointersOut = dir.CreateTempOutput(name, codecName + "file_pointers", ioContext);
             CodecUtil.WriteHeader(filePointersOut, codecName + "FilePointers", VERSION_CURRENT);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                Dispose();
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 

@@ -105,7 +105,7 @@ public class TestFunctionQuerySort : LuceneTestCase
         SortField sf = src.GetSortField(false).Rewrite(searcher);
         Sort orderBy = new Sort(sf);
         // Get hits sorted by our FunctionValues (ascending values)
-        Query q = new MatchAllDocsQuery();
+        Query q = MatchAllDocsQuery.INSTANCE;
         TopDocs hits = searcher.Search(q, reader.MaxDoc(), orderBy);
         AssertEquals(NUM_VALS, hits.scoreDocs.Length);
         // Verify that sorting works in general

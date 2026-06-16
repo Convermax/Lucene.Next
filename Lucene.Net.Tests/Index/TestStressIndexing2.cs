@@ -30,20 +30,13 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestStressIndexing2 : LuceneTestCase
 {
-    internal static int maxFields = 4;
-    internal static int bigFieldSize = 10;
-    internal static bool sameFieldOrder = false;
-    internal static int mergeFactor = 3;
-    internal static int maxBufferedDocs = 3;
-    internal static int seed = 0;
-    private static Dictionary<string, FieldType> fieldTypes;
-    [Before]
-    public override void SetUp()
-    {
-        base.SetUp();
-        fieldTypes = new ConcurrentDictionary();
-    }
-
+    internal int maxFields = 4;
+    internal int bigFieldSize = 10;
+    internal bool sameFieldOrder = false;
+    internal int mergeFactor = 3;
+    internal int maxBufferedDocs = 3;
+    internal int seed = 0;
+    private readonly Dictionary<string, FieldType> fieldTypes = new ConcurrentDictionary();
     public virtual void TestRandomIWReader()
     {
         Lucene.Store.Directory dir = NewMaybeVirusCheckingDirectory();
@@ -115,15 +108,7 @@ public class TestStressIndexing2 : LuceneTestCase
     }
 
     internal IndexingThread[] threads;
-    internal static IComparer<IndexableField> fieldNameComparator = new AnonymousIComparer();
-    private sealed class AnonymousIComparer : IComparer<IndexableField>
-    {
-        public int Compare(IndexableField o1, IndexableField o2)
-        {
-            return o1.Name().CompareTo(o2.Name());
-        }
-    }
-
+    private static readonly IComparer<IndexableField> fieldNameComparator = Comparator.Comparing(IndexableField.Name());
     public class DocsAndWriter
     {
         internal Dictionary<string, Lucene.Document.Document> docs;
@@ -136,7 +121,7 @@ public class TestStressIndexing2 : LuceneTestCase
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
         w.Commit();
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
-        lmp.SetNoCFSRatio(0.0);
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         lmp.SetMergeFactor(mergeFactor);
         threads = new IndexingThread[nThreads];
         for (int i = 0; i < threads.Length; i++)
@@ -180,7 +165,7 @@ public class TestStressIndexing2 : LuceneTestCase
         Dictionary<string, Lucene.Document.Document> docs = new Dictionary();
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
-        lmp.SetNoCFSRatio(0.0);
+        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         lmp.SetMergeFactor(mergeFactor);
         threads = new IndexingThread[nThreads];
         for (int i = 0; i < threads.Length; i++)
@@ -826,12 +811,12 @@ public class TestStressIndexing2 : LuceneTestCase
             string idString = GetIdString();
             Lucene.Document.Field idField = NewField("id", idString, customType1);
             fields.Add(idField);
-            int nFields = NextInt(maxFields);
+            int nFields = NextInt(this.pclass.maxFields);
             for (int i = 0; i < nFields; i++)
             {
                 string fieldName = "f" + NextInt(100);
                 // Use the same field type if we already added this field to the index
-                FieldType fieldType = fieldTypes.ComputeIfAbsent(fieldName, ((fn) =>
+                FieldType fieldType = this.pclass.fieldTypes.ComputeIfAbsent(fieldName, ((_) =>
                 {
                     FieldType ft = new FieldType();
                     switch (NextInt(4))
@@ -879,11 +864,11 @@ public class TestStressIndexing2 : LuceneTestCase
                     return ft;
                 }));
                 int nTokens = NextInt(3);
-                nTokens = nTokens < 2 ? nTokens : bigFieldSize;
+                nTokens = nTokens < 2 ? nTokens : this.pclass.bigFieldSize;
                 fields.Add(NewField(fieldName, GetString(nTokens), fieldType));
             }
 
-            if (sameFieldOrder)
+            if (this.pclass.sameFieldOrder)
             {
                 Collections.Sort(fields, fieldNameComparator);
             }
@@ -936,7 +921,7 @@ public class TestStressIndexing2 : LuceneTestCase
         {
             try
             {
-                r = new Random(@base + range + seed);
+                r = new Random(@base + range + this.pclass.seed);
                 for (int i = 0; i < iterations; i++)
                 {
                     int what = NextInt(100);
@@ -964,5 +949,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 docs.Count;
             }
         }
+
+        private readonly TestStressIndexing2 pclass;
     }
 }

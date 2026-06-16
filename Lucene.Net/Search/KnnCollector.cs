@@ -1,3 +1,4 @@
+using Lucene.Search.Knn;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -71,4 +72,66 @@ public interface KnnCollector
     /// </summary>
     /// <returns>The collected top documents</returns>
     TopDocs TopDocs();
+    /// <summary>
+    /// </summary>
+    /// <returns>the search strategy used by this collector, can be null</returns>
+    KnnSearchStrategy GetSearchStrategy();
+    /// <summary>
+    /// KnnCollector.Decorator is the base class for decorators of KnnCollector objects, which extend
+    /// the object with new behaviors.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    internal abstract class Decorator : KnnCollector
+    {
+        protected readonly KnnCollector collector;
+        public Decorator(KnnCollector collector)
+        {
+            this.collector = collector;
+        }
+
+        public virtual bool EarlyTerminated()
+        {
+            return collector.EarlyTerminated();
+        }
+
+        public virtual void IncVisitedCount(int count)
+        {
+            collector.IncVisitedCount(count);
+        }
+
+        public virtual long VisitedCount()
+        {
+            return collector.VisitedCount();
+        }
+
+        public virtual long VisitLimit()
+        {
+            return collector.VisitLimit();
+        }
+
+        public virtual int K()
+        {
+            return collector.K();
+        }
+
+        public virtual bool Collect(int docId, float similarity)
+        {
+            return collector.Collect(docId, similarity);
+        }
+
+        public virtual float MinCompetitiveSimilarity()
+        {
+            return collector.MinCompetitiveSimilarity();
+        }
+
+        public virtual TopDocs TopDocs()
+        {
+            return collector.TopDocs();
+        }
+
+        public virtual KnnSearchStrategy GetSearchStrategy()
+        {
+            return collector.GetSearchStrategy();
+        }
+    }
 }

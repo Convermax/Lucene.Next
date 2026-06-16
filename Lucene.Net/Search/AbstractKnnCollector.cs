@@ -1,3 +1,4 @@
+using Lucene.Search.Knn;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -24,11 +25,17 @@ public abstract class AbstractKnnCollector : KnnCollector
 {
     protected long visitedCount;
     private readonly long visitLimit;
+    private readonly KnnSearchStrategy searchStrategy;
     private readonly int k;
-    protected AbstractKnnCollector(int k, long visitLimit)
+    protected AbstractKnnCollector(int k, long visitLimit, KnnSearchStrategy searchStrategy)
     {
-        this.visitLimit = visitLimit;
         this.k = k;
+        this.searchStrategy = searchStrategy;
+        this.visitLimit = visitLimit;
+    }
+
+    protected AbstractKnnCollector(int k, long visitLimit) : this(k, visitLimit, null)
+    {
     }
 
     public bool EarlyTerminated()
@@ -38,8 +45,8 @@ public abstract class AbstractKnnCollector : KnnCollector
 
     public void IncVisitedCount(int count)
     {
-        if (!(count > 0))
-            Debug.Fail("count>0");
+        if (!(count >= 0))
+            Debug.Fail("count>=0");
         this.visitedCount += count;
     }
 
@@ -62,4 +69,8 @@ public abstract class AbstractKnnCollector : KnnCollector
     public abstract int NumCollected();
     public abstract float MinCompetitiveSimilarity();
     public abstract TopDocs TopDocs();
+    public virtual KnnSearchStrategy GetSearchStrategy()
+    {
+        return searchStrategy;
+    }
 }

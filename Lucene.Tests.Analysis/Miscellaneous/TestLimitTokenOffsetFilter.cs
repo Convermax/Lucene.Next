@@ -42,9 +42,11 @@ public class TestLimitTokenOffsetFilter : BaseTokenStreamTestCase
         }
     }
 
-    [Test(expected: typeof(ArgumentException))]
     public virtual void TestIllegalArguments()
     {
-        new LimitTokenOffsetFilter(WhitespaceMockTokenizer("A1 B2 C3 D4 E5 F6"), -1);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new LimitTokenOffsetFilter(WhitespaceMockTokenizer("A1 B2 C3 D4 E5 F6"), -1);
+        }));
     }
 }

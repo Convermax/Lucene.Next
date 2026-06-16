@@ -347,7 +347,7 @@ public class TestValueSources : LuceneTestCase
         AssertNoneExist(vs);
     }
 
-    public virtual void TestQueryWrapedFuncWrapedQuery()
+    public virtual void TestQueryWrappedFuncWrappedQuery()
     {
         ValueSource vs = new QueryValueSource(new FunctionQuery(new ConstValueSource(2F)), 0F);
         AssertHits(new FunctionQuery(vs), new float[] { 2F, 2F });
@@ -366,7 +366,7 @@ public class TestValueSources : LuceneTestCase
             ValueSource vs = new QueryValueSource(new TermQuery(new Term("string", "bar")), 42F);
             AssertHits(new FunctionQuery(vs), new float[] { 42F, 1.4054651F });
             // valuesource should exist only for things matching the term query
-            // sanity check via quick & dirty wrapper arround tf
+            // sanity check via quick & dirty wrapper around tf
             ValueSource expected = new AnonymousMultiFloatFunction(new ValueSource[] { new TFValueSource("bogus", "bogus", "string", new BytesRef("bar")) });
             AssertExists(expected, vs);
             // Query matches all docs, func exists for all docs
@@ -376,7 +376,7 @@ public class TestValueSources : LuceneTestCase
             vs = new QueryValueSource(new TermQuery(new Term("bogus", "does not exist")), 0F);
             AssertNoneExist(vs);
             // doc doesn't match the query, so default value should be returned
-            vs = new QueryValueSource(new MatchNoDocsQuery(), 5.0F);
+            vs = new QueryValueSource(MatchNoDocsQuery.INSTANCE, 5.0F);
             LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
             FunctionValues fv = vs.GetValues(ValueSource.NewContext(searcher), leaf);
             AssertEquals(5.0F, fv.ObjectVal(1));
@@ -522,7 +522,7 @@ public class TestValueSources : LuceneTestCase
         AssertAllExist(vs);
     }
 
-    public virtual void TestMultiFunctionHelperEquivilence()
+    public virtual void TestMultiFunctionHelperEquivalence()
     {
         // the 2 arg versions of these methods should return the exact same results as
         // the multi arg versions with a 2 element array
@@ -543,7 +543,7 @@ public class TestValueSources : LuceneTestCase
         AssertFalse(MultiFunction.AllExists(1, new FunctionValues[] { ALL, NONE }));
         AssertFalse(MultiFunction.AnyExists(1, NONE, NONE));
         AssertFalse(MultiFunction.AnyExists(1, new FunctionValues[] { NONE, NONE }));
-        // iterate all permutations and verify equivilence
+        // iterate all permutations and verify equivalence
         foreach (FunctionValues firstArg in new FunctionValues[]
         {
             ALL,
@@ -562,12 +562,24 @@ public class TestValueSources : LuceneTestCase
             {
                 AssertEquals("allExists(" + firstArg + "," + secondArg + ")", MultiFunction.AllExists(1, firstArg, secondArg), MultiFunction.AllExists(1, new FunctionValues[] { firstArg, secondArg }));
                 AssertEquals("anyExists(" + firstArg + "," + secondArg + ")", MultiFunction.AnyExists(1, firstArg, secondArg), MultiFunction.AnyExists(1, new FunctionValues[] { firstArg, secondArg }));
-                // future proof against posibility of someone "optimizing" the array method
-                // if .length==2 ... redundent third arg should give same results as well...
+                // future proof against possibility of someone "optimizing" the array method
+                // if .length==2 ... redundant third arg should give same results as well...
                 AssertEquals("allExists(" + firstArg + "," + secondArg + "," + secondArg + ")", MultiFunction.AllExists(1, firstArg, secondArg), MultiFunction.AllExists(1, new FunctionValues[] { firstArg, secondArg, secondArg }));
                 AssertEquals("anyExists(" + firstArg + "," + secondArg + "," + secondArg + ")", MultiFunction.AnyExists(1, firstArg, secondArg), MultiFunction.AnyExists(1, new FunctionValues[] { firstArg, secondArg, secondArg }));
             }
         }
+    }
+
+    public virtual void TestReWrappingAsDoubleValues()
+    {
+        ValueSource original = new DoubleFieldSource("double");
+        AssertSame(original, ValueSource.FromDoubleValuesSource(original.AsDoubleValuesSource()));
+    }
+
+    public virtual void TestUnWrappingDoubleValues()
+    {
+        DoubleValuesSource original = DoubleValuesSource.FromDoubleField("double");
+        AssertSame(original, ValueSource.FromDoubleValuesSource(original).AsDoubleValuesSource());
     }
 
     public virtual void TestWrappingAsDoubleValues()
@@ -712,6 +724,30 @@ public class TestValueSources : LuceneTestCase
     {
         DoubleValuesSource dvs = ValueSource.FromDoubleValuesSource(DoubleValuesSource.FromDoubleField("double")).AsDoubleValuesSource();
         AssertHits(new FunctionQuery(ValueSource.FromDoubleValuesSource(dvs)), new float[] { 3.63F, 5.65F });
+    }
+
+    public virtual void TestFromDoubleValuesSortWithScore()
+    {
+        // Create a query that matches all documents
+        var query = new TermQuery(new Term("text", "test"));
+        // Get the original scores
+        TopDocs originalDocs = searcher.Search(query, documents.Count);
+        ScoreDoc[] originalScoreDocs = originalDocs.scoreDocs;
+        // Use a DoubleValuesSource that references the score and convert it to a ValueSource
+        ValueSource scoreSource = ValueSource.FromDoubleValuesSource(DoubleValuesSource.SCORES);
+        // true for reverse (descending)
+        SortField sortField = scoreSource.GetSortField(true);
+        Sort sort = new Sort(sortField);
+        // Search with the sort.
+        //   note: used to fail with an assertion before fromDoubleValuesSource's impl was improved
+        TopDocs sortedDocs = searcher.Search(query, documents.Count, sort);
+        ScoreDoc[] sortedScoreDocs = sortedDocs.scoreDocs;
+        // Verify we got the same docs in-order but don't check the scores
+        AssertEquals(originalScoreDocs.Length, sortedScoreDocs.Length);
+        for (int i = 0; i < originalScoreDocs.Length; i++)
+        {
+            AssertEquals(originalScoreDocs[i].doc, sortedScoreDocs[i].doc);
+        }
     }
 
     /// <summary>

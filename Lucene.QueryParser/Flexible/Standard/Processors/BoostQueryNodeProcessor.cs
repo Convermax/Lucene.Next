@@ -30,9 +30,8 @@ public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
 {
     protected override QueryNode PostProcessNode(QueryNode node)
     {
-        if (node is FieldableNode && (node.GetParent() == null || !(node.GetParent() is FieldableNode)))
+        if (node is FieldableNode fieldNode && (node.GetParent() == null || !(node.GetParent() is FieldableNode)))
         {
-            FieldableNode fieldNode = (FieldableNode)(node);
             QueryConfigHandler config = GetQueryConfigHandler();
             if (config != null)
             {

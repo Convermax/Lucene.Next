@@ -264,9 +264,8 @@ public class LatLonShape
         if (latLonGeometries.Length == 1)
         {
             LatLonGeometry geometry = latLonGeometries[0];
-            if (geometry is Rectangle)
+            if (geometry is Rectangle rect)
             {
-                Rectangle rect = (Rectangle)(geometry);
                 return NewBoxQuery(field, queryRelation, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
             }
             else
@@ -302,10 +301,9 @@ public class LatLonShape
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         foreach (LatLonGeometry geometry in latLonGeometries)
         {
-            if (geometry is Rectangle)
+            if (geometry is Rectangle rect)
             {
                 // this handles rectangles across the dateline
-                Rectangle rect = (Rectangle)(geometry);
                 builder.Add(NewBoxQuery(field, QueryRelation.CONTAINS, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon), BooleanClause.Occur.MUST);
             }
             else

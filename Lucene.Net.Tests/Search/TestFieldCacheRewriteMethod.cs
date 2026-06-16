@@ -30,9 +30,9 @@ public class TestFieldCacheRewriteMethod : TestRegexpRandom2
     /// </summary>
     protected override void AssertSame(string regexp)
     {
-        RegexpQuery fieldCache = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, new DocValuesRewriteMethod());
-        RegexpQuery filter = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, MultiTermQuery.CONSTANT_SCORE_REWRITE);
-        RegexpQuery filter2 = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
+        RegexpQuery fieldCache = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
+        RegexpQuery filter = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((_) => null), MultiTermQuery.CONSTANT_SCORE_REWRITE);
+        RegexpQuery filter2 = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((_) => null), MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
         TopDocs fieldCacheDocs = searcher1.Search(fieldCache, 25);
         TopDocs filterDocs = searcher2.Search(filter, 25);
         TopDocs filter2Docs = searcher2.Search(filter2, 25);
@@ -52,9 +52,9 @@ public class TestFieldCacheRewriteMethod : TestRegexpRandom2
         }
 
         {
-            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, new DocValuesRewriteMethod());
-            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, new DocValuesRewriteMethod());
-            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, new DocValuesRewriteMethod());
+            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
+            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
+            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
             AssertEquals(a1, a2);
             AssertFalse(a1.Equals(b));
             QueryUtils.Check(a1);

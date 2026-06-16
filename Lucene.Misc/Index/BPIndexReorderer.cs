@@ -27,45 +27,22 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Misc.Index;
-public sealed class BPIndexReorderer
+public sealed class BPIndexReorderer : AbstractBPReorderer
 {
-    /// <summary>
-    /// Exception that is thrown when not enough RAM is available.
-    /// </summary>
-    public class NotEnoughRAMException : Exception
-    {
-        private NotEnoughRAMException(string message) : base(message)
-        {
-        }
-    }
-
     /// <summary>
     /// Block size for terms in the forward index
     /// </summary>
     private static readonly int TERM_IDS_BLOCK_SIZE = 17;
     /// <summary>
-    /// Minimum problem size that will result in tasks being splitted.
+    /// Minimum problem size that will result in tasks being split.
     /// </summary>
     private static readonly int FORK_THRESHOLD = 8192;
     /// <summary>
     /// Minimum required document frequency for terms to be considered: 4,096.
     /// </summary>
     public static readonly int DEFAULT_MIN_DOC_FREQ = 4096;
-    /// <summary>
-    /// Minimum size of partitions. The algorithm will stop recursing when reaching partitions below
-    /// this number of documents: 32.
-    /// </summary>
-    public static readonly int DEFAULT_MIN_PARTITION_SIZE = 32;
-    /// <summary>
-    /// Default maximum number of iterations per recursion level: 20. Higher numbers of iterations
-    /// typically don't help significantly.
-    /// </summary>
-    public static readonly int DEFAULT_MAX_ITERS = 20;
     private int minDocFreq;
     private float maxDocFreq;
-    private int minPartitionSize;
-    private int maxIters;
-    private double ramBudgetMB;
     private HashSet<string> fields;
     /// <summary>
     /// Constructor.
@@ -74,10 +51,6 @@ public sealed class BPIndexReorderer
     {
         SetMinDocFreq(DEFAULT_MIN_DOC_FREQ);
         SetMaxDocFreq(1F);
-        SetMinPartitionSize(DEFAULT_MIN_PARTITION_SIZE);
-        SetMaxIters(DEFAULT_MAX_ITERS);
-        // 10% of the available heap size by default
-        SetRAMBudgetMB(Runtime.GetRuntime().TotalMemory() / 1024D / 1024D / 10D);
         SetFields(null);
     }
 
@@ -108,44 +81,6 @@ public sealed class BPIndexReorderer
         }
 
         this.maxDocFreq = maxDocFreq;
-    }
-
-    /// <summary>
-    /// Set the minimum partition size, when the algorithm stops recursing, 32 by default.
-    /// </summary>
-    public void SetMinPartitionSize(int minPartitionSize)
-    {
-        if (minPartitionSize < 1)
-        {
-            throw new ArgumentException("minPartitionSize must be at least 1, got " + minPartitionSize);
-        }
-
-        this.minPartitionSize = minPartitionSize;
-    }
-
-    /// <summary>
-    /// Set the maximum number of iterations on each recursion level, 20 by default. Experiments
-    /// suggests that values above 20 do not help much. However, values below 20 can be used to trade
-    /// effectiveness for faster reordering.
-    /// </summary>
-    public void SetMaxIters(int maxIters)
-    {
-        if (maxIters < 1)
-        {
-            throw new ArgumentException("maxIters must be at least 1, got " + maxIters);
-        }
-
-        this.maxIters = maxIters;
-    }
-
-    /// <summary>
-    /// Set the amount of RAM that graph partitioning is allowed to use. More RAM allows running
-    /// faster. If not enough RAM is provided, a {@link NotEnoughRAMException} will be thrown. This is
-    /// 10% of the total heap size by default.
-    /// </summary>
-    public void SetRAMBudgetMB(double ramBudgetMB)
-    {
-        this.ramBudgetMB = ramBudgetMB;
     }
 
     /// <summary>
@@ -487,8 +422,6 @@ public sealed class BPIndexReorderer
                     }
                 }
             }
-
-            private readonly IndexReorderingTask pclass;
         }
 
         private sealed class AnonymousIntroSorter : IntroSorter
@@ -824,7 +757,7 @@ public sealed class BPIndexReorderer
     /// enable integration into {@link BPReorderingMergePolicy}, {@link #reorder(CodecReader,
     /// Directory, Executor)} should be preferred in general.
     /// </summary>
-    public Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Lucene.Store.Directory tempDir, Executor executor)
+    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Lucene.Store.Directory tempDir, Executor executor)
     {
         if (DocRAMRequirements(reader.MaxDoc()) >= ramBudgetMB * 1024 * 1024)
         {
@@ -917,52 +850,43 @@ public sealed class BPIndexReorderer
         }
 
         int maxDoc = reader.MaxDoc();
-        ForwardIndex forwardIndex = null;
-        Lucene.Store.IndexOutput postingsOutput = null;
-        bool success = false;
         try
         {
-            postingsOutput = trackingDir.CreateTempOutput("postings", "", IOContext.DEFAULT);
-            int numTerms = WritePostings(reader, fields, trackingDir, postingsOutput, parallelism);
-            CodecUtil.WriteFooter(postingsOutput);
-            postingsOutput.Dispose();
-            ForwardIndex finalForwardIndex = forwardIndex = BuildForwardIndex(trackingDir, postingsOutput.GetName(), maxDoc, numTerms);
-            trackingDir.DeleteFile(postingsOutput.GetName());
-            postingsOutput = null;
-            int[] sortedDocs = new int[maxDoc];
-            for (int i = 0; i < maxDoc; ++i)
+            int numTerms;
+            string postingsName;
+            using (Lucene.Store.IndexOutput postingsOutput = trackingDir.CreateTempOutput("postings", "", IOContext.DEFAULT))
             {
-                sortedDocs[i] = i;
+                numTerms = WritePostings(reader, fields, trackingDir, postingsOutput, parallelism);
+                CodecUtil.WriteFooter(postingsOutput);
+                postingsName = postingsOutput.GetName();
             }
 
-            Lucene.Util.BitSet parents = null;
-            string parentField = reader.GetFieldInfos().GetParentField();
-            if (parentField != null)
+            using (ForwardIndex forwardIndex = BuildForwardIndex(trackingDir, postingsName, maxDoc, numTerms))
             {
-                parents = BitSet.Of(DocValues.GetNumeric(reader, parentField), maxDoc);
-            }
+                trackingDir.DeleteFile(postingsName);
+                int[] sortedDocs = new int[maxDoc];
+                DummyArrays.SetAll(sortedDocs, IntUnaryOperator.Identity());
+                Lucene.Util.BitSet parents = null;
+                string parentField = reader.GetFieldInfos().GetParentField();
+                if (parentField != null)
+                {
+                    parents = BitSet.Of(DocValues.GetNumeric(reader, parentField), maxDoc);
+                }
 
-            using (CloseableThreadLocal<PerThreadState> threadLocal = new AnonymousCloseableThreadLocal(numTerms, finalForwardIndex))
-            {
-                IntsRef docs = new IntsRef(sortedDocs, 0, sortedDocs.Length);
-                new IndexReorderingTask(docs, new float[maxDoc], threadLocal, parents, executor, 0).Call();
-            }
+                using (CloseableThreadLocal<PerThreadState> threadLocal = new AnonymousCloseableThreadLocal(numTerms))
+                {
+                    IntsRef docs = new IntsRef(sortedDocs, 0, sortedDocs.Length);
+                    new IndexReorderingTask(docs, new float[maxDoc], threadLocal, parents, executor, 0).Call();
+                }
 
-            success = true;
-            return sortedDocs;
-        }
-        finally
-        {
-            if (success)
-            {
-                IOUtils.Dispose(forwardIndex);
                 IOUtils.DeleteFiles(trackingDir, trackingDir.GetCreatedFiles());
+                return sortedDocs;
             }
-            else
-            {
-                IOUtils.CloseWhileHandlingException(postingsOutput, forwardIndex);
-                IOUtils.DeleteFilesIgnoringExceptions(trackingDir, trackingDir.GetCreatedFiles());
-            }
+        }
+        catch (Exception t)
+        {
+            IOUtils.DeleteFilesSuppressingExceptions(t, trackingDir, trackingDir.GetCreatedFiles());
+            throw t;
         }
     }
 
@@ -970,15 +894,13 @@ public sealed class BPIndexReorderer
     {
         protected PerThreadState InitialValue()
         {
-            return new PerThreadState(numTerms, finalForwardIndex.Clone());
+            return new PerThreadState(numTerms, forwardIndex.Clone());
         }
 
         private readonly int numTerms;
-        private readonly ForwardIndex finalForwardIndex;
-        public AnonymousCloseableThreadLocal(int numTerms, ForwardIndex finalForwardIndex)
+        public AnonymousCloseableThreadLocal(int numTerms)
         {
             this.numTerms = numTerms;
-            this.finalForwardIndex = finalForwardIndex;
         }
     }
 
@@ -1220,7 +1142,7 @@ public sealed class BPIndexReorderer
 
         private void Consume(string fileName, LongConsumer consumer)
         {
-            using (IndexInput @in = directory.OpenInput(fileName, IOContext.READONCE))
+            using (IndexInput @in = directory.OpenInput(fileName, this.pclass.IOContext.READONCE))
             {
                 long end = @in.Length() - CodecUtil.FooterLength();
                 while (@in.GetFilePointer() < end)
@@ -1234,8 +1156,8 @@ public sealed class BPIndexReorderer
 
         private void Consume(string fileName, long indexFP, LongConsumer consumer)
         {
-            using (IndexInput index = directory.OpenInput(fileName, IOContext.READONCE))
-            using (IndexInput value = directory.OpenInput(fileName, IOContext.READONCE))
+            using (IndexInput index = directory.OpenInput(fileName, this.pclass.IOContext.READONCE))
+            using (IndexInput value = directory.OpenInput(fileName, this.pclass.IOContext.READONCE))
             {
                 index.Seek(indexFP);
                 for (int i = 0; i < buckets.Length; i++)
@@ -1303,7 +1225,7 @@ public sealed class BPIndexReorderer
             long indexFP = -1;
             for (int shift = 0; shift < bitsRequired; shift += 8)
             {
-                using (Lucene.Store.IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput output = directory.CreateTempOutput(fileName, "sort", this.pclass.IOContext.DEFAULT))
                 {
                     DummyArrays.Stream(buckets).ForEach(((b) => b.Reset(output)));
                     if (shift == 0)
@@ -1331,6 +1253,8 @@ public sealed class BPIndexReorderer
 
             Consume(sourceFileName, indexFP, consumer);
         }
+
+        private readonly BPIndexReorderer pclass;
     }
 
     public interface LongConsumer

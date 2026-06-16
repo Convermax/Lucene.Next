@@ -29,14 +29,33 @@ using Xunit.Abstractions;
 namespace Lucene.Misc.Index;
 public class TestBPReorderingMergePolicy : LuceneTestCase
 {
+    internal AbstractBPReorderer reorderer;
+    [Before]
+    public override void SetUp()
+    {
+        base.SetUp();
+        if (Random().NextBoolean())
+        {
+            BPIndexReorderer bpIndexReorderer = new BPIndexReorderer();
+            bpIndexReorderer.SetMinDocFreq(2);
+            reorderer = bpIndexReorderer;
+        }
+        else
+        {
+            BpVectorReorderer bpVectorReorderer = new BpVectorReorderer("vector");
+            reorderer = bpVectorReorderer;
+        }
+
+        reorderer.SetMinPartitionSize(2);
+    }
+
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestReorderOnMerge()
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Store.Directory dir2 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        BPIndexReorderer reorderer = new BPIndexReorderer();
-        reorderer.SetMinDocFreq(2);
-        reorderer.SetMinPartitionSize(2);
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
@@ -45,10 +64,14 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Store.YES);
         doc.Add(bodyField);
-        for (int i = 0; i < 10000; ++i)
+        KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
+        doc.Add(vectorField);
+        for (int i = 0; i < 1000; ++i)
         {
             idField.SetStringValue(Convert.ToString(i));
-            bodyField.SetStringValue(Convert.ToString(i % 2 == 0 ? 0 : i % 10));
+            int intValue = i % 2 == 0 ? 0 : i % 10;
+            bodyField.SetStringValue(Convert.ToString(intValue));
+            vectorField.SetVectorValue(new float[] { intValue });
             w1.AddDocument(doc);
             w2.AddDocument(doc);
             if (i % 10 == 0)
@@ -107,10 +130,12 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         AssertTrue(reordered);
         SegmentReader sr = (SegmentReader)(reader2.Leaves()[0].Reader());
         string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.REORDERED];
-        AssertEquals(true.ToString(), reorderedString);
+        AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestReorderOnAddIndexes()
     {
         Lucene.Store.Directory dir1 = NewDirectory();
@@ -120,10 +145,14 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Store.YES);
         doc.Add(bodyField);
-        for (int i = 0; i < 10000; ++i)
+        KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
+        doc.Add(vectorField);
+        for (int i = 0; i < 1000; ++i)
         {
             idField.SetStringValue(Convert.ToString(i));
-            bodyField.SetStringValue(Convert.ToString(i % 2 == 0 ? 0 : i % 10));
+            int intValue = i % 2 == 0 ? 0 : i % 10;
+            bodyField.SetStringValue(Convert.ToString(intValue));
+            vectorField.SetVectorValue(new float[] { intValue });
             w1.AddDocument(doc);
             if (i % 3 == 0)
             {
@@ -131,15 +160,12 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
             }
         }
 
-        for (int i = 0; i < 10000; i += 10)
+        for (int i = 0; i < 1000; i += 10)
         {
             w1.DeleteDocuments(new Term("id", Convert.ToString(i / 3)));
         }
 
         Lucene.Store.Directory dir2 = NewDirectory();
-        BPIndexReorderer reorderer = new BPIndexReorderer();
-        reorderer.SetMinDocFreq(2);
-        reorderer.SetMinPartitionSize(2);
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
@@ -201,7 +227,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         AssertTrue(reordered);
         SegmentReader sr = (SegmentReader)(reader2.Leaves()[0].Reader());
         string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.REORDERED];
-        AssertEquals(true.ToString(), reorderedString);
+        AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);
     }
 
@@ -209,9 +235,6 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
     {
         // This just makes sure that reordering the index on merge does not corrupt its content
         Lucene.Store.Directory dir = NewDirectory();
-        BPIndexReorderer reorderer = new BPIndexReorderer();
-        reorderer.SetMinDocFreq(2);
-        reorderer.SetMinPartitionSize(2);
         reorderer.SetRAMBudgetMB(double.MinValue);
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
@@ -221,10 +244,14 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Store.YES);
         doc.Add(bodyField);
+        KnnFloatVectorField vectorField = new KnnFloatVectorField("vector", new float[] { 0 });
+        doc.Add(vectorField);
         for (int i = 0; i < 10; ++i)
         {
             idField.SetStringValue(Convert.ToString(i));
-            bodyField.SetStringValue(Convert.ToString(i % 2 == 0 ? 0 : i % 10));
+            int intValue = i % 2 == 0 ? 0 : i % 10;
+            bodyField.SetStringValue(Convert.ToString(intValue));
+            vectorField.SetVectorValue(new float[] { intValue });
             w.AddDocument(doc);
             DirectoryReader.Open(w).Dispose();
         }

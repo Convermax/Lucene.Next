@@ -658,6 +658,30 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 AssertEquals(NO_MORE_DOCS, actual.NextDoc());
+                // Now check bulk fetching
+                expected = r.GetNumericDocValues("dv");
+                actual = r.GetNormValues("indexed");
+                int[] docs = new int[16];
+                long[] expectedValues = new long[16];
+                long[] actualValues = new long[16];
+                for (int doc = -1; doc < r.MaxDoc();)
+                {
+                    int size = 0;
+                    for (int j = 0; j < docs.Length; ++j)
+                    {
+                        doc += 1 + (j & 0x03);
+                        if (doc >= r.MaxDoc())
+                        {
+                            break;
+                        }
+
+                        docs[size++] = doc;
+                    }
+
+                    expected.LongValues(size, docs, expectedValues, size);
+                    actual.LongValues(size, docs, actualValues, size);
+                    AssertArrayEquals(expectedValues, actualValues);
+                }
             }
         }
     }
@@ -685,7 +709,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -888,7 +912,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    public virtual void TestIndependantIterators()
+    public virtual void TestIndependentIterators()
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
@@ -924,7 +948,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         IOUtils.Dispose(r, writer, dir);
     }
 
-    public virtual void TestIndependantSparseIterators()
+    public virtual void TestIndependentSparseIterators()
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());

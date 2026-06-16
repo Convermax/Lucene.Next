@@ -152,7 +152,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         if (positionCount == 1)
                         {
                             // simple case: only one position, with synonyms
-                            LinkedList<QueryNode> children = new LinkedList();
+                            IList<QueryNode> children = new List();
                             for (int i = 0; i < numTokens; i++)
                             {
                                 string term = null;

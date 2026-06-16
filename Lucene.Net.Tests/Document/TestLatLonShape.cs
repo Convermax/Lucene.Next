@@ -32,11 +32,11 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 public class TestLatLonShape : LuceneTestCase
 {
-    protected static string FIELDNAME = "field";
+    private static readonly string FIELDNAME = "field";
     /// <summary>
     /// quantizes a latitude value to be consistent with index encoding
     /// </summary>
-    protected static double QuantizeLat(double rawLat)
+    private static double QuantizeLat(double rawLat)
     {
         return DecodeLatitude(EncodeLatitude(rawLat));
     }
@@ -44,12 +44,12 @@ public class TestLatLonShape : LuceneTestCase
     /// <summary>
     /// quantizes a longitude value to be consistent with index encoding
     /// </summary>
-    protected static double QuantizeLon(double rawLon)
+    private static double QuantizeLon(double rawLon)
     {
         return DecodeLongitude(EncodeLongitude(rawLon));
     }
 
-    protected virtual void AddPolygonsToDoc(string field, Lucene.Document.Document doc, Polygon polygon)
+    private void AddPolygonsToDoc(string field, Lucene.Document.Document doc, Polygon polygon)
     {
         Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(field, polygon, Random().NextBoolean());
         foreach (Lucene.Document.Field f in fields)
@@ -58,7 +58,7 @@ public class TestLatLonShape : LuceneTestCase
         }
     }
 
-    protected virtual void AddLineToDoc(string field, Lucene.Document.Document doc, Line line)
+    private void AddLineToDoc(string field, Lucene.Document.Document doc, Line line)
     {
         Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(field, line);
         foreach (Lucene.Document.Field f in fields)
@@ -67,7 +67,7 @@ public class TestLatLonShape : LuceneTestCase
         }
     }
 
-    protected virtual Query NewRectQuery(string field, double minLat, double maxLat, double minLon, double maxLon)
+    private Query NewRectQuery(string field, double minLat, double maxLat, double minLon, double maxLon)
     {
         return LatLonShape.NewBoxQuery(field, QueryRelation.INTERSECTS, minLat, maxLat, minLon, maxLon);
     }
@@ -126,8 +126,10 @@ public class TestLatLonShape : LuceneTestCase
         Line l = new Line(lats, lons);
         AddLineToDoc(FIELDNAME, document, l);
         writer.AddDocument(document);
-        ////// search /////
-        // search an intersecting bbox
+        /// <summary>
+        /// ////// search /////
+        /// </summary>
+         // search an intersecting bbox
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -182,8 +184,10 @@ public class TestLatLonShape : LuceneTestCase
         Line l = new Line(lats, lons);
         AddLineToDoc(FIELDNAME, document, l);
         writer.AddDocument(document);
-        ////// search /////
-        // search a Polygon
+        /// <summary>
+        /// ////// search /////
+        /// </summary>
+         // search a Polygon
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -227,7 +231,9 @@ public class TestLatLonShape : LuceneTestCase
         Lucene.Document.Document document = new Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
         writer.AddDocument(document);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -264,8 +270,10 @@ public class TestLatLonShape : LuceneTestCase
         document = new Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
         writer.AddDocument(document);
-        ////// search /////
-        // search an intersecting bbox
+        /// <summary>
+        /// ////// search /////
+        /// </summary>
+         // search an intersecting bbox
         IndexReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -291,7 +299,9 @@ public class TestLatLonShape : LuceneTestCase
         AddPolygonsToDoc("test", doc, indexPoly2);
         w.AddDocument(doc);
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -330,7 +340,9 @@ public class TestLatLonShape : LuceneTestCase
         AddPolygonsToDoc("test", doc, indexPoly2);
         w.AddDocument(doc);
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -363,7 +375,9 @@ public class TestLatLonShape : LuceneTestCase
         Lucene.Document.Document document = new Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, poly);
         writer.AddDocument(document);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -389,7 +403,9 @@ public class TestLatLonShape : LuceneTestCase
         }
 
         writer.AddDocument(document);
-        //// search
+        /// <summary>
+        /// //// search
+        /// </summary>
         IndexReader r = writer.GetReader();
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
@@ -410,7 +426,9 @@ public class TestLatLonShape : LuceneTestCase
         AddPolygonsToDoc(FIELDNAME, doc, indexPoly2);
         w.AddDocument(doc);
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -509,7 +527,9 @@ public class TestLatLonShape : LuceneTestCase
         AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Document.Document(), indexPoly4);
         w.AddDocument(doc);
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -562,7 +582,9 @@ public class TestLatLonShape : LuceneTestCase
         AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Document.Document(), indexPoly2);
         w.AddDocument(doc);
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -597,7 +619,7 @@ public class TestLatLonShape : LuceneTestCase
                 Tessellator.Tessellate(polygon, Random().NextBoolean());
                 break;
             }
-            catch (Exception e)
+            catch (Exception _)
             {
             }
         }
@@ -605,7 +627,9 @@ public class TestLatLonShape : LuceneTestCase
         AddPolygonsToDoc(FIELDNAME, doc, polygon);
         w.AddDocument(doc);
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -631,7 +655,9 @@ public class TestLatLonShape : LuceneTestCase
         }
 
         writer.AddDocument(document);
-        //// search
+        /// <summary>
+        /// //// search
+        /// </summary>
         IndexReader r = writer.GetReader();
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
@@ -686,7 +712,9 @@ public class TestLatLonShape : LuceneTestCase
         Lucene.Document.Document document = new Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, polygon);
         writer.AddDocument(document);
-        //// search
+        /// <summary>
+        /// //// search
+        /// </summary>
         IndexReader r = writer.GetReader();
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
@@ -721,7 +749,9 @@ public class TestLatLonShape : LuceneTestCase
         Lucene.Document.Document document = new Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, polygon);
         writer.AddDocument(document);
-        //// search
+        /// <summary>
+        /// //// search
+        /// </summary>
         IndexReader r = writer.GetReader();
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
@@ -823,7 +853,9 @@ public class TestLatLonShape : LuceneTestCase
         }
 
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);

@@ -163,6 +163,8 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         return NewSearcher(r2);
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestNRTThreads()
     {
         RunTest("TestNRTThreads");

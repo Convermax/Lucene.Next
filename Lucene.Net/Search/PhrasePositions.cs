@@ -41,6 +41,8 @@ internal sealed class PhrasePositions
     internal int rptInd;
     // for repetitions initialization
     internal readonly Term[] terms;
+    // cached frequency for the current document
+    internal int freq;
     internal PhrasePositions(PostingsEnum postings, int o, int ord, Term[] terms)
     {
         this.postings = postings;
@@ -51,8 +53,8 @@ internal sealed class PhrasePositions
 
     internal void FirstPosition()
     {
-        // read first pos
-        count = postings.Freq();
+        // use cached frequency
+        count = freq;
         NextPosition();
     }
 

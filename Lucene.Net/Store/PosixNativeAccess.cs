@@ -75,36 +75,41 @@ internal sealed class PosixNativeAccess : NativeAccess
 
     static PosixNativeAccess()
     {
-        Linker linker = Linker.NativeLinker();
-        SymbolLookup stdlib = linker.DefaultLookup();
         MethodHandle adviseHandle = null;
         int pagesize = -1;
         PosixNativeAccess instance = null;
-        try
+        if (ValueLayout.ADDRESS.ByteSize() == Long.BYTES)
         {
-            adviseHandle = LookupMadvise(linker, stdlib);
-            pagesize = (int)(LookupGetPageSize(linker, stdlib).InvokeExact());
-            instance = new PosixNativeAccess();
-        }
-        catch (NotSupportedException uoe)
-        {
-            LOG.Warning(uoe.GetMessage());
-        }
-        catch (IllegalCallerException ice)
-        {
-            LOG.Warning(String.Format(Locale.ENGLISH, "Lucene has no access to native functions. To enable access to native functions, " + "pass the following on command line: --enable-native-access=%s", Optional.OfNullable(typeof(PosixNativeAccess).GetModule().GetName()).OrElse("ALL-UNNAMED")));
-        }
-        catch (Exception e)
-        {
-            throw e;
-        }
-        catch (Exception e)
-        {
-            throw e;
-        }
-        catch (Exception e)
-        {
-            throw new InvalidOperationException(e);
+
+            // we only support 64 bits at the moment
+            try
+            {
+                Linker linker = Linker.NativeLinker();
+                SymbolLookup stdlib = linker.DefaultLookup();
+                adviseHandle = LookupMadvise(linker, stdlib);
+                pagesize = (int)(LookupGetPageSize(linker, stdlib).InvokeExact());
+                instance = new PosixNativeAccess();
+            }
+            catch (NotSupportedException uoe)
+            {
+                LOG.Warning("Cannot initialize native function bindings: " + uoe.GetMessage());
+            }
+            catch (IllegalCallerException _)
+            {
+                LOG.Warning(String.Format(Locale.ENGLISH, "Lucene has no access to native functions. To enable access to native functions, " + "pass the following on command line: --enable-native-access=%s", Optional.OfNullable(typeof(PosixNativeAccess).GetModule().GetName()).OrElse("ALL-UNNAMED")));
+            }
+            catch (Exception re)
+            {
+                LOG.Warning("Cannot initialize native function bindings (linker is incompatible): " + re.ToString());
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+            catch (Exception e)
+            {
+                throw new InvalidOperationException(e);
+            }
         }
 
         MH$posix_madvise = adviseHandle;
@@ -131,13 +136,6 @@ internal sealed class PosixNativeAccess : NativeAccess
     public override void Madvise(MemorySegment segment, ReadAdvice readAdvice)
     {
         int advice = MapReadAdvice(readAdvice);
-        if (advice == null)
-        {
-
-            // do nothing
-            return;
-        }
-
         Madvise(segment, advice);
     }
 
@@ -179,8 +177,7 @@ internal sealed class PosixNativeAccess : NativeAccess
         {
             NORMAL => POSIX_MADV_NORMAL,
             RANDOM => POSIX_MADV_RANDOM,
-            SEQUENTIAL => POSIX_MADV_SEQUENTIAL,
-            RANDOM_PRELOAD => POSIX_MADV_NORMAL
+            SEQUENTIAL => POSIX_MADV_SEQUENTIAL
         };
     }
 

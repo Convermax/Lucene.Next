@@ -81,7 +81,7 @@ public class TestNeedsScores : LuceneTestCase
         // COMPLETE_NO_SCORES
         Query constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.COMPLETE_NO_SCORES));
         AssertEquals(5, searcher.Count(constantScore));
-        TopDocs hits = searcher.Search(constantScore, new TopScoreDocCollectorManager(5, null, int.MaxValue, true));
+        TopDocs hits = searcher.Search(constantScore, new TopScoreDocCollectorManager(5, null, int.MaxValue));
         AssertEquals(5, hits.totalHits.Value());
         // Queries that support dynamic pruning like top-score or top-doc queries that do not compute
         // the hit count should use TOP_DOCS
@@ -96,7 +96,7 @@ public class TestNeedsScores : LuceneTestCase
     /// </summary>
     public virtual void TestSortByField()
     {
-        Query query = new AssertNeedsScores(new MatchAllDocsQuery(), ScoreMode.TOP_DOCS);
+        Query query = new AssertNeedsScores(MatchAllDocsQuery.INSTANCE, ScoreMode.TOP_DOCS);
         AssertEquals(5, searcher.Search(query, 5, Sort.INDEXORDER).totalHits.Value());
     }
 
@@ -105,7 +105,7 @@ public class TestNeedsScores : LuceneTestCase
     /// </summary>
     public virtual void TestSortByScore()
     {
-        Query query = new AssertNeedsScores(new MatchAllDocsQuery(), ScoreMode.TOP_SCORES);
+        Query query = new AssertNeedsScores(MatchAllDocsQuery.INSTANCE, ScoreMode.TOP_SCORES);
         AssertEquals(5, searcher.Search(query, 5, Sort.RELEVANCE).totalHits.Value());
     }
 

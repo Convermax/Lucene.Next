@@ -46,19 +46,15 @@ public class RefCount<T>
         int rc = refCount.DecrementAndGet();
         if (rc == 0)
         {
-            bool success = false;
             try
             {
                 Release();
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
-                {
-                    // Put reference back on failure
-                    refCount.IncrementAndGet();
-                }
+                // Put reference back on failure
+                refCount.IncrementAndGet();
+                throw t;
             }
         }
         else if (rc < 0)

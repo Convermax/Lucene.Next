@@ -91,15 +91,15 @@ public class SortField
     /// Represents sorting by document number (index order).
     /// </summary>
     public static readonly SortField FIELD_DOC = new SortField(null, Type.DOC);
-    private string field;
+    private readonly string field;
     // defaults to determining type dynamically
-    private Type type;
+    private readonly Type type;
     // defaults to natural order
-    internal bool reverse = false;
+    protected readonly bool reverse;
     // Used for CUSTOM sort
     private FieldComparatorSource comparatorSource;
     // Used for 'sortMissingFirst/Last'
-    protected object missingValue = null;
+    protected readonly object missingValue;
     // Indicates if sort should be optimized with indexed data. Set to true by default.
     private bool optimizeSortWithIndexedData = true;
     /// <summary>
@@ -108,9 +108,18 @@ public class SortField
     /// <param name = "field">Name of field to sort by. Can be <code>null</code> if <code>type</code> is SCORE
     ///     or DOC.</param>
     /// <param name = "type">Type of values in the terms.</param>
-    public SortField(string field, Type type)
+    public SortField(string field, Type type) : this(field, type, false, null)
     {
-        InitFieldType(field, type);
+    }
+
+    /// <summary>
+    /// Creates a sort by terms in the given field with the type of term values explicitly given.
+    /// </summary>
+    /// <param name = "field">Name of field to sort by. Can be <code>null</code> if <code>type</code> is SCORE
+    ///     or DOC.</param>
+    /// <param name = "type">Type of values in the terms.</param>
+    public SortField(string field, Type type, bool reverse) : this(field, type, reverse, null)
+    {
     }
 
     /// <summary>
@@ -121,10 +130,39 @@ public class SortField
     ///     or DOC.</param>
     /// <param name = "type">Type of values in the terms.</param>
     /// <param name = "reverse">True if natural order should be reversed.</param>
-    public SortField(string field, Type type, bool reverse)
+    public SortField(string field, Type type, bool reverse, object missingValue)
     {
-        InitFieldType(field, type);
+        this.field = field;
+        this.type = type;
         this.reverse = reverse;
+        this.missingValue = missingValue;
+        ValidateField(field, type, missingValue);
+    }
+
+    /// <summary>
+    /// Creates a sort with a custom comparison function.
+    /// </summary>
+    /// <param name = "field">Name of field to sort by; cannot be <code>null</code>.</param>
+    /// <param name = "comparator">Returns a comparator for sorting hits.</param>
+    public SortField(string field, FieldComparatorSource comparator) : this(field, comparator, false)
+    {
+    }
+
+    /// <summary>
+    /// Creates a sort, possibly in reverse, with a custom comparison function.
+    /// </summary>
+    /// <param name = "field">Name of field to sort by; cannot be <code>null</code>.</param>
+    /// <param name = "comparator">Returns a comparator for sorting hits.</param>
+    /// <param name = "reverse">True if natural order should be reversed.</param>
+    public SortField(string field, FieldComparatorSource comparator, bool reverse)
+    {
+        this.field = field;
+        this.type = Type.CUSTOM;
+        this.reverse = reverse;
+        this.comparatorSource = comparator;
+        // missingValue factored into comparator source
+        this.missingValue = null;
+        ValidateField(field, type, null);
     }
 
     /// <summary>
@@ -145,48 +183,45 @@ public class SortField
 
         public override SortField ReadSortField(Lucene.Store.DataInput @in)
         {
-            SortField sf = new SortField(@in.ReadString(), ReadType(@in), @in.ReadInt() == 1);
+            string field = @in.ReadString();
+            Type type = ReadType(@in);
+            bool reverse = @in.ReadInt() == 1;
             if (@in.ReadInt() == 1)
             {
                 // missing object
-                switch (sf.type)
+                switch (type)
                 {
                     case STRING:
                         int missingString = @in.ReadInt();
                         if (missingString == 1)
                         {
-                            sf.SetMissingValue(STRING_FIRST);
+                            return new SortField(field, type, reverse, STRING_FIRST);
                         }
                         else
                         {
-                            sf.SetMissingValue(STRING_LAST);
+                            return new SortField(field, type, reverse, STRING_LAST);
                         }
 
-                        break;
                     case INT:
-                        sf.SetMissingValue(@in.ReadInt());
-                        break;
+                        return new SortField(field, type, reverse, @in.ReadInt());
                     case LONG:
-                        sf.SetMissingValue(@in.ReadLong());
-                        break;
+                        return new SortField(field, type, reverse, @in.ReadLong());
                     case FLOAT:
-                        sf.SetMissingValue(NumericUtils.SortableIntToFloat(@in.ReadInt()));
-                        break;
+                        return new SortField(field, type, reverse, NumericUtils.SortableIntToFloat(@in.ReadInt()));
                     case DOUBLE:
-                        sf.SetMissingValue(NumericUtils.SortableLongToDouble(@in.ReadLong()));
-                        break;
+                        return new SortField(field, type, reverse, NumericUtils.SortableLongToDouble(@in.ReadLong()));
                     case CUSTOM:
                     case DOC:
                     case REWRITEABLE:
                     case STRING_VAL:
                     case SCORE:
                     default:
-                        throw new ArgumentException("Cannot deserialize sort of type " + sf.type);
+                        throw new ArgumentException("Cannot deserialize sort of type " + type);
                         break;
                 }
             }
 
-            return sf;
+            return new SortField(field, type, reverse, null);
         }
 
         public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
@@ -262,7 +297,7 @@ public class SortField
     }
 
     /// <summary>
-    /// Pass this to {@link #setMissingValue} to have missing string values sort first.
+    /// Pass this as a missingValue constructor parameter to have missing string values sort first.
     /// </summary>
     public static readonly object STRING_FIRST = new Anonymousobject();
     private sealed class Anonymousobject : object
@@ -274,7 +309,7 @@ public class SortField
     }
 
     /// <summary>
-    /// Pass this to {@link #setMissingValue} to have missing string values sort last.
+    /// Pass this as a missingValue constructor parameter to have missing string values sort last.
     /// </summary>
     public static readonly object STRING_LAST = new Anonymousobject1();
     private sealed class Anonymousobject1 : object
@@ -294,75 +329,10 @@ public class SortField
         return missingValue;
     }
 
-    /// <summary>
-    /// Set the value to use for documents that don't have a value.
-    /// </summary>
-    public virtual void SetMissingValue(object missingValue)
-    {
-        if (type == Type.STRING || type == Type.STRING_VAL)
-        {
-            if (missingValue != STRING_FIRST && missingValue != STRING_LAST)
-            {
-                throw new ArgumentException("For STRING type, missing value must be either STRING_FIRST or STRING_LAST");
-            }
-        }
-        else if (type == Type.INT)
-        {
-            if (missingValue != null && missingValue.GetType() != typeof(int))
-                throw new ArgumentException("Missing values for Type.INT can only be of type java.lang.Integer, but got " + missingValue.GetType());
-        }
-        else if (type == Type.LONG)
-        {
-            if (missingValue != null && missingValue.GetType() != typeof(long))
-                throw new ArgumentException("Missing values for Type.LONG can only be of type java.lang.Long, but got " + missingValue.GetType());
-        }
-        else if (type == Type.FLOAT)
-        {
-            if (missingValue != null && missingValue.GetType() != typeof(float))
-                throw new ArgumentException("Missing values for Type.FLOAT can only be of type java.lang.Float, but got " + missingValue.GetType());
-        }
-        else if (type == Type.DOUBLE)
-        {
-            if (missingValue != null && missingValue.GetType() != typeof(double))
-                throw new ArgumentException("Missing values for Type.DOUBLE can only be of type java.lang.Double, but got " + missingValue.GetType());
-        }
-        else
-        {
-            throw new ArgumentException("Missing value only works for numeric or STRING types");
-        }
-
-        this.missingValue = missingValue;
-    }
-
-    /// <summary>
-    /// Creates a sort with a custom comparison function.
-    /// </summary>
-    /// <param name = "field">Name of field to sort by; cannot be <code>null</code>.</param>
-    /// <param name = "comparator">Returns a comparator for sorting hits.</param>
-    public SortField(string field, FieldComparatorSource comparator)
-    {
-        InitFieldType(field, Type.CUSTOM);
-        this.comparatorSource = comparator;
-    }
-
-    /// <summary>
-    /// Creates a sort, possibly in reverse, with a custom comparison function.
-    /// </summary>
-    /// <param name = "field">Name of field to sort by; cannot be <code>null</code>.</param>
-    /// <param name = "comparator">Returns a comparator for sorting hits.</param>
-    /// <param name = "reverse">True if natural order should be reversed.</param>
-    public SortField(string field, FieldComparatorSource comparator, bool reverse)
-    {
-        InitFieldType(field, Type.CUSTOM);
-        this.reverse = reverse;
-        this.comparatorSource = comparator;
-    }
-
     // Sets field & type, and ensures field is not NULL unless
     // type is SCORE or DOC
-    private void InitFieldType(string field, Type type)
+    private void ValidateField(string field, Type type, object missingValue)
     {
-        this.type = type;
         if (field == null)
         {
             if (type != Type.SCORE && type != Type.DOC)
@@ -370,9 +340,13 @@ public class SortField
                 throw new ArgumentException("field can only be null when type is SCORE or DOC");
             }
         }
-        else
+
+        if (type == Type.STRING)
         {
-            this.field = field;
+            if (missingValue != null && missingValue != STRING_FIRST && missingValue != STRING_LAST)
+            {
+                throw new ArgumentException("For Type.STRING, missing value must be either STRING_FIRST or STRING_LAST");
+            }
         }
     }
 
@@ -470,9 +444,11 @@ public class SortField
     {
         if (this == o)
             return true;
-        if (!(o is SortField))
+        if (!(o is SortField other))
+        {
             return false;
-        SortField other = (SortField)(o);
+        }
+
         return (Objects.Equals(other.field, this.field) && other.type == this.type && other.reverse == this.reverse && Objects.Equals(this.comparatorSource, other.comparatorSource) && Objects.Equals(this.missingValue, other.missingValue));
     }
 
@@ -483,17 +459,6 @@ public class SortField
     public override int GetHashCode()
     {
         return Objects.Hash(field, type, reverse, comparatorSource, missingValue);
-    }
-
-    private IComparer<BytesRef> bytesComparator = Comparator.NaturalOrder();
-    public virtual void SetBytesComparator(IComparer<BytesRef> b)
-    {
-        bytesComparator = b;
-    }
-
-    public virtual IComparer<BytesRef> GetBytesComparator()
-    {
-        return bytesComparator;
     }
 
     /// <summary>

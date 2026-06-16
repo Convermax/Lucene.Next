@@ -84,24 +84,22 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         lock (this)
         {
             IndexCommit ic = base.Snapshot();
-            bool success = false;
             try
             {
                 Persist();
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
+                try
                 {
-                    try
-                    {
-                        base.Release(ic);
-                    }
-                    catch (Exception e)
-                    {
-                    }
+                    base.Release(ic);
                 }
+                catch (Exception e)
+                {
+                    t.AddSuppressed(e);
+                }
+
+                throw t;
             }
 
             return ic;
@@ -118,24 +116,22 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         lock (this)
         {
             base.Release(commit);
-            bool success = false;
             try
             {
                 Persist();
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
+                try
                 {
-                    try
-                    {
-                        IncRef(commit);
-                    }
-                    catch (Exception e)
-                    {
-                    }
+                    IncRef(commit);
                 }
+                catch (Exception e)
+                {
+                    t.AddSuppressed(e);
+                }
+
+                throw t;
             }
         }
     }
@@ -162,7 +158,6 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         lock (this)
         {
             string fileName = SNAPSHOTS_PREFIX + nextWriteGen;
-            bool success = false;
             try
             {
                 using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
@@ -174,16 +169,12 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                         @out.WriteVLong(ent.GetKey());
                         @out.WriteVInt(ent.GetValue());
                     }
-
-                    success = true;
                 }
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
-                {
-                    IOUtils.DeleteFilesIgnoringExceptions(dir, fileName);
-                }
+                IOUtils.DeleteFilesSuppressingExceptions(t, dir, fileName);
+                throw t;
             }
 
             dir.Sync(Collections.SingletonList(fileName));

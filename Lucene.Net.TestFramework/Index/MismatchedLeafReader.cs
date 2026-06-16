@@ -88,7 +88,7 @@ public class MismatchedLeafReader : FilterLeafReader
             shuffled[i] = newInfo;
         }
 
-        return new FieldInfos(shuffled.ToArray(new FieldInfo[shuffled.Count]));
+        return new FieldInfos(shuffled.ToArray<FieldInfo[]>());
     }
 
     /// <summary>

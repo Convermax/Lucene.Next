@@ -82,7 +82,6 @@ public class UniformSplitTermsWriter : FieldsConsumer
         ValidateSettings(targetNumBlockLines, deltaNumLines);
         Lucene.Store.IndexOutput blockOutput = null;
         Lucene.Store.IndexOutput dictionaryOutput = null;
-        bool success = false;
         try
         {
             this.fieldInfos = state.fieldInfos;
@@ -101,14 +100,11 @@ public class UniformSplitTermsWriter : FieldsConsumer
             postingsWriter.Init(blockOutput, state);
             this.blockOutput = blockOutput;
             this.dictionaryOutput = dictionaryOutput;
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(blockOutput, dictionaryOutput);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, blockOutput, dictionaryOutput);
+            throw t;
         }
     }
 

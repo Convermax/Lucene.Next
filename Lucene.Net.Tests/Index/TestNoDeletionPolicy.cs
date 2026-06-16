@@ -26,7 +26,6 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestNoDeletionPolicy : LuceneTestCase
 {
-    [Test]
     public virtual void TestNoDeletionPolicy()
     {
         IndexDeletionPolicy idp = NoDeletionPolicy.INSTANCE;
@@ -34,7 +33,6 @@ public class TestNoDeletionPolicy : LuceneTestCase
         idp.OnCommit(null);
     }
 
-    [Test]
     public virtual void TestFinalSingleton()
     {
         AssertTrue(Modifier.IsFinal(typeof(NoDeletionPolicy).GetModifiers()));
@@ -43,7 +41,6 @@ public class TestNoDeletionPolicy : LuceneTestCase
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
 
-    [Test]
     public virtual void TestMethodsOverridden()
     {
         // Ensures that all methods of IndexDeletionPolicy are
@@ -66,7 +63,6 @@ public class TestNoDeletionPolicy : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestAllCommitsRemain()
     {
         Lucene.Store.Directory dir = NewDirectory();

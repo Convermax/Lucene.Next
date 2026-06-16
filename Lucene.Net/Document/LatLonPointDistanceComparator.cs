@@ -131,7 +131,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
 
         if (doc < currentDocs.DocID())
         {
-            return Double.Compare(bottom, Double.POSITIVE_INFINITY);
+            return Double.Compare(bottom, double.PositiveInfinity);
         }
 
         SetValues();
@@ -205,7 +205,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
             currentDocs.Advance(doc);
         }
 
-        double minValue = Double.POSITIVE_INFINITY;
+        double minValue = double.PositiveInfinity;
         if (doc == currentDocs.DocID())
         {
             SetValues();

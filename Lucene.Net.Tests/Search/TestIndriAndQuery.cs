@@ -90,7 +90,7 @@ public class TestIndriAndQuery : LuceneTestCase
     {
         BooleanClause clause1 = new BooleanClause(Tq("body", "george"), Occur.SHOULD);
         BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.SHOULD);
-        IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
+        IndriAndQuery q = new IndriAndQuery(DummyArrays.AsList(clause1, clause2));
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
         {
@@ -107,7 +107,7 @@ public class TestIndriAndQuery : LuceneTestCase
     {
         BooleanClause clause1 = new BooleanClause(Tq("body", "president"), Occur.SHOULD);
         BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.SHOULD);
-        IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
+        IndriAndQuery q = new IndriAndQuery(DummyArrays.AsList(clause1, clause2));
         ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
         try
         {

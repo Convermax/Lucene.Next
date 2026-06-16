@@ -39,30 +39,15 @@ public class WildcardQuery : AutomatonQuery
     /// <summary>
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
-    public WildcardQuery(Term term) : this(term, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT)
+    public WildcardQuery(Term term) : this(term, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
     /// <summary>
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
-    /// <param name = "determinizeWorkLimit">maximum effort to spend while compiling the automaton from this
-    ///     wildcard. Set higher to allow more complex queries and lower to prevent memory exhaustion.
-    ///     Use {@link Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't
-    ///     otherwise know what to specify.</param>
-    public WildcardQuery(Term term, int determinizeWorkLimit) : this(term, determinizeWorkLimit, CONSTANT_SCORE_BLENDED_REWRITE)
-    {
-    }
-
-    /// <summary>
-    /// Constructs a query for terms matching <code>term</code>.
-    /// </summary>
-    /// <param name = "determinizeWorkLimit">maximum effort to spend while compiling the automaton from this
-    ///     wildcard. Set higher to allow more complex queries and lower to prevent memory exhaustion.
-    ///     Use {@link Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't
-    ///     otherwise know what to specify.</param>
     /// <param name = "rewriteMethod">the rewrite method to use when building the final query</param>
-    public WildcardQuery(Term term, int determinizeWorkLimit, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term, determinizeWorkLimit), false, rewriteMethod)
+    public WildcardQuery(Term term, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term), false, rewriteMethod)
     {
     }
 
@@ -70,7 +55,7 @@ public class WildcardQuery : AutomatonQuery
     /// Convert Lucene wildcard syntax into an automaton.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Lucene.Util.Automaton.Automaton ToAutomaton(Term wildcardquery, int determinizeWorkLimit)
+    public static Lucene.Util.Automaton.Automaton ToAutomaton(Term wildcardquery)
     {
         IList<Lucene.Util.Automaton.Automaton> automata = new List();
         string wildcardText = wildcardquery.Text();
@@ -104,7 +89,7 @@ public class WildcardQuery : AutomatonQuery
             i += length;
         }
 
-        return Operations.Determinize(Operations.Concatenate(automata), determinizeWorkLimit);
+        return Operations.Concatenate(automata);
     }
 
     /// <summary>

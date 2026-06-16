@@ -1,11 +1,11 @@
 using static Lucene.Tests.Index.BaseKnnVectorsFormatTestCase;
 using Lucene.Codecs;
-using Lucene.Codecs.Lucene100;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Index;
+using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -32,15 +32,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 {
     protected override Codec GetCodec()
     {
-        return new AnonymousLucene100Codec();
-    }
-
-    private sealed class AnonymousLucene100Codec : Lucene100Codec
-    {
-        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
-        {
-            return new HnswBitVectorsFormat();
-        }
+        return TestUtil.AlwaysKnnVectorsFormat(new HnswBitVectorsFormat());
     }
 
     protected override void AddRandomFields(Lucene.Document.Document doc)
@@ -108,7 +100,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
             {
                 LeafReader r = GetOnlyLeafReader(reader);
                 TopKnnCollector collector = new TopKnnCollector(3, int.MaxValue);
-                r.SearchNearestVectors("v1", vectors[0], collector, null);
+                r.SearchNearestVectors("v1", vectors[0], collector, AcceptDocs.FromLiveDocs(null, r.MaxDoc()));
                 TopDocs topDocs = collector.TopDocs();
                 AssertEquals(3, topDocs.scoreDocs.Length);
                 StoredFields fields = r.StoredFields();

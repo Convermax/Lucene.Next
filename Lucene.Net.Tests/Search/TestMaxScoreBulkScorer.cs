@@ -3,6 +3,7 @@ using static Lucene.Document.Field;
 using Lucene.Index;
 using static Lucene.Search.BooleanClause;
 using Lucene.Store;
+using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using J2N;
@@ -29,23 +30,6 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestMaxScoreBulkScorer : LuceneTestCase
 {
-    private class CapMaxScoreWindowAt2048Scorer : FilterScorer
-    {
-        public CapMaxScoreWindowAt2048Scorer(Scorer @in) : base(@in)
-        {
-        }
-
-        public override int AdvanceShallow(int target)
-        {
-            return Math.Min(target | 0x7FF, @in.AdvanceShallow(target));
-        }
-
-        public override float GetMaxScore(int upTo)
-        {
-            return @in.GetMaxScore(upTo);
-        }
-    }
-
     private void WriteDocuments(Lucene.Store.Directory dir)
     {
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
@@ -81,10 +65,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
                 LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer1 = new CapMaxScoreWindowAt2048Scorer(scorer1);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2));
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), null);
                 scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
@@ -130,6 +112,123 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
+    public virtual void TestFilteredDisjunction()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            WriteDocuments(dir);
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
+                Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "C")));
+                Query filter = new TermQuery(new Term("foo", "B"));
+                if (Random().NextBoolean())
+                {
+                    clause1 = new RandomApproximationQuery(clause1, Random());
+                    clause2 = new RandomApproximationQuery(clause2, Random());
+                }
+
+                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+    }
+
+    private sealed class AnonymousLeafCollector1 : LeafCollector
+    {
+        private int i;
+        private Scorable scorer;
+        public void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+        }
+
+        public void Collect(int doc)
+        {
+            switch (i++)
+            {
+                case 0:
+                    AssertEquals(0, doc);
+                    AssertEquals(2, scorer.Score(), 0);
+                    break;
+                case 1:
+                    AssertEquals(12288, doc);
+                    AssertEquals(2 + 1, scorer.Score(), 0);
+                    break;
+                case 2:
+                    AssertEquals(20480, doc);
+                    AssertEquals(1, scorer.Score(), 0);
+                    break;
+                default:
+                    Fail();
+                    break;
+            }
+        }
+    }
+
+    public virtual void TestFilteredDisjunctionWithSkipping()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            WriteDocuments(dir);
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
+                Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "C")));
+                Query filter = new TermQuery(new Term("foo", "B"));
+                if (Random().NextBoolean())
+                {
+                    clause1 = new RandomApproximationQuery(clause1, Random());
+                    clause2 = new RandomApproximationQuery(clause2, Random());
+                }
+
+                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                scorer.Score(new AnonymousLeafCollector2(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+    }
+
+    private sealed class AnonymousLeafCollector2 : LeafCollector
+    {
+        private int i;
+        private Scorable scorer;
+        public void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+        }
+
+        public void Collect(int doc)
+        {
+            switch (i++)
+            {
+                case 0:
+                    AssertEquals(0, doc);
+                    AssertEquals(2, scorer.Score(), 0);
+                    scorer.SetMinCompetitiveScore(Math.NextUp(2));
+                    break;
+                case 1:
+                    AssertEquals(12288, doc);
+                    AssertEquals(2 + 1, scorer.Score(), 0);
+                    scorer.SetMinCompetitiveScore(Math.NextUp(2 + 1));
+                    break;
+                default:
+                    System.@out.Println(i);
+                    Fail();
+                    break;
+            }
+        }
+    }
+
     public virtual void TestBasicsWithTwoDisjunctionClausesAndSkipping()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -142,16 +241,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
                 LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer1 = new CapMaxScoreWindowAt2048Scorer(scorer1);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2));
-                scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), null);
+                scorer.Score(new AnonymousLeafCollector3(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector3 : LeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -199,18 +296,15 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause3 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3);
                 LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer1 = new CapMaxScoreWindowAt2048Scorer(scorer1);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
                 Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer3 = new CapMaxScoreWindowAt2048Scorer(scorer3);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3));
-                scorer.Score(new AnonymousLeafCollector2(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3), null);
+                scorer.Score(new AnonymousLeafCollector4(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
 
-    private sealed class AnonymousLeafCollector2 : LeafCollector
+    private sealed class AnonymousLeafCollector4 : LeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -263,18 +357,15 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause3 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3);
                 LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
                 Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer1 = new CapMaxScoreWindowAt2048Scorer(scorer1);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
                 Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TOP_SCORES, 1F).Scorer(context);
-                scorer3 = new CapMaxScoreWindowAt2048Scorer(scorer3);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3));
-                scorer.Score(new AnonymousLeafCollector3(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3), null);
+                scorer.Score(new AnonymousLeafCollector5(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
 
-    private sealed class AnonymousLeafCollector3 : LeafCollector
+    private sealed class AnonymousLeafCollector5 : LeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -400,7 +491,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         )
         {
             BulkScorer scorer = weight.BulkScorer(searcher.GetIndexReader().Leaves()[0]);
-            LeafCollector collector = new AnonymousLeafCollector4();
+            LeafCollector collector = new AnonymousLeafCollector6();
             scorer.Score(collector, liveDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
             collector.Finish();
         }
@@ -422,7 +513,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector4 : LeafCollector
+    private sealed class AnonymousLeafCollector6 : LeafCollector
     {
         internal int i = 0;
         public void SetScorer(Scorable scorer)
@@ -442,6 +533,189 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Test that the bitset-based filter path in MaxScoreBulkScorer is exercised when the filter is
+    /// dense enough. This creates a filter whose cost exceeds maxDoc/32 (the density threshold) so
+    /// that filterMatches is non-null and fillScoreBufferViaBitSet is used.
+    /// </summary>
+    public virtual void TestFilteredDisjunctionWithDenseFilter()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            // We need maxDoc >= INNER_WINDOW_SIZE (4096) and filter.cost >= maxDoc/32.
+            // Create INNER_WINDOW_SIZE + 1 docs. Add the filter term "F" to all of them,
+            // and scoring terms "A" and "C" to specific docs.
+            int numDocs = MaxScoreBulkScorer.INNER_WINDOW_SIZE + 1;
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    // Dense filter: every doc matches
+                    doc.Add(new StringField("foo", "F", Field.Store.NO));
+                    if (i == 0 || i == 1)
+                    {
+                        doc.Add(new StringField("foo", "A", Field.Store.NO));
+                    }
+
+                    if (i == 1 || i == 2)
+                    {
+                        doc.Add(new StringField("foo", "C", Field.Store.NO));
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
+                Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "C")));
+                Query filter = new TermQuery(new Term("foo", "F"));
+                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+                // Verify the filter is dense enough to trigger the bitset path
+                Scorer filterCheck = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                AssertTrue("filter should be dense enough for bitset path", filterCheck.GetEnumerator().Cost() >= context.Reader().MaxDoc() / DenseConjunctionBulkScorer.DENSITY_THRESHOLD_INVERSE);
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                // Doc 0: has A (score=2), filter matches
+                // Doc 1: has A+C (score=2+1=3), filter matches
+                // Doc 2: has C (score=1), filter matches
+                scorer.Score(new AnonymousLeafCollector7(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+    }
+
+    private sealed class AnonymousLeafCollector7 : LeafCollector
+    {
+        private int i;
+        private Scorable scorer;
+        public void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+        }
+
+        public void Collect(int doc)
+        {
+            switch (i++)
+            {
+                case 0:
+                    AssertEquals(0, doc);
+                    AssertEquals(2, scorer.Score(), 0);
+                    break;
+                case 1:
+                    AssertEquals(1, doc);
+                    AssertEquals(2 + 1, scorer.Score(), 0);
+                    break;
+                case 2:
+                    AssertEquals(2, doc);
+                    AssertEquals(1, scorer.Score(), 0);
+                    break;
+                default:
+                    Fail();
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Test the bitset-based filter path with acceptDocs (live docs) to verify that deleted docs are
+    /// correctly excluded when the filter is loaded into a bitset.
+    /// </summary>
+    public virtual void TestFilteredDisjunctionWithDenseFilterAndAcceptDocs()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            int numDocs = MaxScoreBulkScorer.INNER_WINDOW_SIZE + 1;
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(new StringField("foo", "F", Field.Store.NO));
+                    if (i == 0 || i == 1 || i == 2)
+                    {
+                        doc.Add(new StringField("foo", "A", Field.Store.NO));
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
+                Query filter = new TermQuery(new Term("foo", "F"));
+                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                // Need at least 2 scoring clauses for MaxScoreBulkScorer
+                Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "A")));
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                // acceptDocs that excludes doc 1
+                Bits acceptDocs = new AnonymousBits1(numDocs);
+                bulkScorer.Score(new AnonymousLeafCollector8(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+    }
+
+    private sealed class AnonymousBits1 : Bits
+    {
+        public bool Get(int index)
+        {
+            return index != 1;
+        }
+
+        public int Length()
+        {
+            return numDocs;
+        }
+
+        private readonly int numDocs;
+        public AnonymousBits1(int numDocs)
+        {
+            this.numDocs = numDocs;
+        }
+    }
+
+    private sealed class AnonymousLeafCollector8 : LeafCollector
+    {
+        private int i;
+        private Scorable scorer;
+        public void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+        }
+
+        public void Collect(int doc)
+        {
+            switch (i++)
+            {
+                case 0:
+                    AssertEquals(0, doc);
+                    AssertEquals(2 + 1, scorer.Score(), 0);
+                    break;
+                case 1:
+                    // doc 1 skipped by acceptDocs
+                    AssertEquals(2, doc);
+                    AssertEquals(2 + 1, scorer.Score(), 0);
+                    break;
+                default:
+                    Fail();
+                    break;
+            }
+        }
+    }
+
     // This test simulates what happens over time for the query `the quick fox` as collection
     // progresses and the minimum competitive score increases.
     public virtual void TestPartition()
@@ -455,14 +729,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         FakeScorer fox = new FakeScorer("fox");
         fox.cost = 900;
         fox.maxScore = 1.1F;
-        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, DummyArrays.AsList(the, quick, fox));
+        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, DummyArrays.AsList(the, quick, fox), null);
         the.docID = 4;
         the.maxScoreUpTo = 130;
         quick.docID = 4;
         quick.maxScoreUpTo = 999;
         fox.docID = 10;
         fox.maxScoreUpTo = 1200;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are essential
@@ -470,8 +744,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         // no required clauses
         AssertEquals(3, scorer.firstRequiredScorer);
         // less than the minimum score of every clause
-        scorer.minCompetitiveScore = 0.09F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 0.09F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are still essential
@@ -479,8 +753,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         // no required clauses
         AssertEquals(3, scorer.firstRequiredScorer);
         // equal to the maximum score of `the`
-        scorer.minCompetitiveScore = 0.1F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 0.1F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are still essential
@@ -488,8 +762,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         // no required clauses
         AssertEquals(3, scorer.firstRequiredScorer);
         // gt than the minimum score of `the`
-        scorer.minCompetitiveScore = 0.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 0.11F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the is non essential
@@ -498,8 +772,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         AssertSame(the, scorer.allScorers[0].scorer);
         // equal to the sum of the max scores of the and quick
-        scorer.minCompetitiveScore = 1.1F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 1.1F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the is non essential
@@ -508,8 +782,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         AssertSame(the, scorer.allScorers[0].scorer);
         // greater than the sum of the max scores of the and quick
-        scorer.minCompetitiveScore = 1.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 1.11F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -520,8 +794,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(quick, scorer.allScorers[1].scorer);
         AssertSame(fox, scorer.allScorers[2].scorer);
         // equal to the sum of the max scores of the and fox
-        scorer.minCompetitiveScore = 1.2F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 1.2F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -532,8 +806,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(quick, scorer.allScorers[1].scorer);
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of the and fox
-        scorer.minCompetitiveScore = 1.21F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 1.21F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -544,8 +818,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(quick, scorer.allScorers[1].scorer);
         AssertSame(fox, scorer.allScorers[2].scorer);
         // equal to the sum of the max scores of quick and fox
-        scorer.minCompetitiveScore = 2.1F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 2.1F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -556,8 +830,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(quick, scorer.allScorers[1].scorer);
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of quick and fox
-        scorer.minCompetitiveScore = 2.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 2.11F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -568,8 +842,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(quick, scorer.allScorers[1].scorer);
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of quick and fox
-        scorer.minCompetitiveScore = 2.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 2.11F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -580,8 +854,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(quick, scorer.allScorers[1].scorer);
         AssertSame(fox, scorer.allScorers[2].scorer);
         // equal to the sum of the max scores of all terms
-        scorer.minCompetitiveScore = 2.2F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 2.2F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -592,10 +866,352 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(quick, scorer.allScorers[1].scorer);
         AssertSame(fox, scorer.allScorers[2].scorer);
         // greater than the sum of the max scores of all terms
-        scorer.minCompetitiveScore = 2.21F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        scorer.scorable.minCompetitiveScore = 2.21F;
+        Collections.Shuffle(DummyArrays.AsList(scorer.allScorers), Random());
         scorer.UpdateMaxWindowScores(4, 100);
         // no possible match in this window
         AssertFalse(scorer.PartitionScorers());
+    }
+
+    /// <summary>
+    /// Test that fillScoreBufferViaBitSet doesn't produce a negative innerWindowSize when the filter
+    /// iterator gets advanced past the outer window max, causing essentials to advance past max on the
+    /// next inner window iteration.
+    /// </summary>
+    public virtual void TestFilteredDisjunctionWithFilterGapCausingNegativeWindowSize()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        {
+            // Need 2 * INNER_WINDOW_SIZE docs so there's room for a second inner window.
+            // Filter only matches first INNER_WINDOW_SIZE docs, creating a gap.
+            int numDocs = 2 * MaxScoreBulkScorer.INNER_WINDOW_SIZE;
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            {
+                for (int i = 0; i < numDocs; i++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    if (i < MaxScoreBulkScorer.INNER_WINDOW_SIZE)
+                    {
+                        // Dense filter: matches only in the first window
+                        doc.Add(new StringField("filter", "F", Field.Store.NO));
+                    }
+
+                    if (i == 0)
+                    {
+                        doc.Add(new StringField("foo", "A", Field.Store.NO));
+                        doc.Add(new StringField("foo", "B", Field.Store.NO));
+                    }
+
+                    // Place a scoring match beyond the filter range but within outerWindowMax
+                    if (i == MaxScoreBulkScorer.INNER_WINDOW_SIZE + 4)
+                    {
+                        doc.Add(new StringField("foo", "A", Field.Store.NO));
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
+                Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
+                Query filter = new TermQuery(new Term("filter", "F"));
+                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+                // Verify filter is dense enough for bitset path
+                Scorer filterCheck = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                AssertTrue("filter should be dense enough for bitset path", filterCheck.GetEnumerator().Cost() >= context.Reader().MaxDoc() / DenseConjunctionBulkScorer.DENSITY_THRESHOLD_INVERSE);
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2), filterScorer);
+                // Score with a max that allows a second inner window.
+                // After the first window, filter.doc = NO_MORE_DOCS (no filter matches >= 4096).
+                // Essential queue top is at INNER_WINDOW_SIZE + 4 (< max), triggering the bug
+                // in scoreInnerWindowWithFilter where the while loop advances essentials past max.
+                bulkScorer.Score(new AnonymousLeafCollector9(), null, 0, numDocs);
+            }
+        }
+    }
+
+    private sealed class AnonymousLeafCollector9 : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+            // Doc 0 is the only doc matching both filter and scoring clauses
+            AssertEquals(0, doc);
+        }
+    }
+
+    /// <summary>
+    /// When the filter is sparse relative to the scorers, MaxScoreBulkScorer should use the leap-frog
+    /// path (calling advance() on the filter) rather than the bitset path (calling intoBitSet()). This
+    /// simulates a FilteredOrHighMed scenario: one dense scorer + one scorer sparser than the filter.
+    /// </summary>
+    public virtual void TestSparseFilterUsesLeapFrog()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        for (int i = 0; i < 10000; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new TextField("body", "high", Field.Store.NO));
+            if (i % 50 == 0)
+            {
+                doc.Add(new TextField("body", "medium", Field.Store.NO));
+            }
+
+            if (i % 20 == 0)
+            {
+                doc.Add(new TextField("filter", "yes", Field.Store.NO));
+            }
+
+            w.AddDocument(doc);
+        }
+
+        w.Dispose();
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+        searcher.SetQueryCache(null);
+        // minScorerCost = min(10000, 200) = 200 < filter.cost(500) → leap-frog
+        int[] intoBitSetCalls = new[]
+        {
+            0
+        };
+        int[] advanceCalls = new[]
+        {
+            0
+        };
+        Query filterQuery = new CountingFilterQuery(new TermQuery(new Term("filter", "yes")), intoBitSetCalls, advanceCalls);
+        BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "high")), Occur.SHOULD).Add(new TermQuery(new Term("body", "medium")), Occur.SHOULD).Build();
+        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.MUST).Add(filterQuery, Occur.FILTER).Build();
+        Query rewritten = searcher.Rewrite(outerQuery);
+        Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TOP_SCORES, 1F);
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            ScorerSupplier ss = weight.ScorerSupplier(ctx);
+            if (ss != null)
+            {
+                BulkScorer bs = ss.BulkScorer();
+                AssertTrue("Expected MaxScoreBulkScorer but got " + bs.GetType().GetSimpleName(), bs is MaxScoreBulkScorer);
+                bs.Score(new AnonymousLeafCollector10(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+
+        AssertTrue("Expected advance() calls (leap-frog) but got intoBitSet=" + intoBitSetCalls[0] + " advance=" + advanceCalls[0], advanceCalls[0] > 0);
+        AssertEquals("Expected no intoBitSet() calls for sparse filter", 0, intoBitSetCalls[0]);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousLeafCollector10 : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+        }
+    }
+
+    /// <summary>
+    /// When all scorers are individually denser than the filter, MaxScoreBulkScorer should use the
+    /// bitset path (calling intoBitSet() on the filter). This simulates a FilteredOrHighHigh scenario:
+    /// both scorers have higher cost than the filter.
+    /// </summary>
+    public virtual void TestDenseScorersUseBitSet()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        for (int i = 0; i < 10000; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            if (i % 2 == 0)
+            {
+                doc.Add(new TextField("body", "dense1", Field.Store.NO));
+            }
+
+            if (i % 2 == 1)
+            {
+                doc.Add(new TextField("body", "dense2", Field.Store.NO));
+            }
+
+            if (i % 20 == 1)
+            {
+                doc.Add(new TextField("filter", "yes", Field.Store.NO));
+            }
+
+            w.AddDocument(doc);
+        }
+
+        w.Dispose();
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = new IndexSearcher(reader);
+        searcher.SetQueryCache(null);
+        // minScorerCost = min(5000, 5000) = 5000 >= filter.cost(500) → bitset path
+        int[] intoBitSetCalls = new[]
+        {
+            0
+        };
+        int[] advanceCalls = new[]
+        {
+            0
+        };
+        Query filterQuery = new CountingFilterQuery(new TermQuery(new Term("filter", "yes")), intoBitSetCalls, advanceCalls);
+        BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "dense1")), Occur.SHOULD).Add(new TermQuery(new Term("body", "dense2")), Occur.SHOULD).Build();
+        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.MUST).Add(filterQuery, Occur.FILTER).Build();
+        Query rewritten = searcher.Rewrite(outerQuery);
+        Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TOP_SCORES, 1F);
+        foreach (LeafReaderContext ctx in reader.Leaves())
+        {
+            ScorerSupplier ss = weight.ScorerSupplier(ctx);
+            if (ss != null)
+            {
+                BulkScorer bs = ss.BulkScorer();
+                AssertTrue("Expected MaxScoreBulkScorer but got " + bs.GetType().GetSimpleName(), bs is MaxScoreBulkScorer);
+                bs.Score(new AnonymousLeafCollector11(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            }
+        }
+
+        AssertTrue("Expected intoBitSet() calls (bitset path) but got intoBitSet=" + intoBitSetCalls[0] + " advance=" + advanceCalls[0], intoBitSetCalls[0] > 0);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousLeafCollector11 : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+        }
+
+        public void Collect(int doc)
+        {
+        }
+    }
+
+    /// <summary>
+    /// A query wrapper that counts intoBitSet() and advance() calls on the filter iterator. This lets
+    /// us detect which path MaxScoreBulkScorer takes without exposing internal state.
+    /// </summary>
+    private class CountingFilterQuery : Query
+    {
+        private readonly Query @delegate;
+        private readonly int[] intoBitSetCalls;
+        private readonly int[] advanceCalls;
+        internal CountingFilterQuery(Query @delegate, int[] intoBitSetCalls, int[] advanceCalls)
+        {
+            this.@delegate = @delegate;
+            this.intoBitSetCalls = intoBitSetCalls;
+            this.advanceCalls = advanceCalls;
+        }
+
+        public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+        {
+            Weight inner = @delegate.CreateWeight(searcher, scoreMode, boost);
+            return new AnonymousFilterWeight(this, inner, inner);
+        }
+
+        private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
+        {
+            public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+            {
+                this.pclass.intoBitSetCalls[0]++;
+                @in.IntoBitSet(upTo, bitSet, offset);
+            }
+
+            public override int Advance(int target)
+            {
+                this.pclass.advanceCalls[0]++;
+                return @in.Advance(target);
+            }
+
+            public override int NextDoc()
+            {
+                return @in.NextDoc();
+            }
+
+            public override int DocID()
+            {
+                return @in.DocID();
+            }
+
+            private readonly Lucene.Search.DocIdSetIterator innerIter;
+            private readonly AnonymousScorerSupplier pclass;
+            public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator innerIter, AnonymousScorerSupplier pclass) : base(innerIter)
+            {
+                this.innerIter = innerIter;
+                this.pclass = pclass;
+            }
+        }
+
+        private sealed class AnonymousScorerSupplier : ScorerSupplier
+        {
+            public override Scorer Get(long leadCost)
+            {
+                Scorer innerScorer = innerSS[leadCost];
+                DocIdSetIterator innerIter = innerScorer.GetEnumerator();
+                DocIdSetIterator countingIter = new AnonymousFilterDocIdSetIterator(innerIter, this);
+                return new ConstantScoreScorer(0F, scoreMode, countingIter);
+            }
+
+            public override long Cost()
+            {
+                return innerSS.Cost();
+            }
+
+            private readonly ScorerSupplier innerSS;
+            public AnonymousScorerSupplier(ScorerSupplier innerSS)
+            {
+                this.innerSS = innerSS;
+            }
+        }
+
+        private sealed class AnonymousFilterWeight : FilterWeight
+        {
+            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            {
+                ScorerSupplier innerSS = inner.ScorerSupplier(context);
+                if (innerSS == null)
+                    return null;
+                return new AnonymousScorerSupplier(innerSS);
+            }
+
+            private readonly Lucene.Search.Query query;
+            private readonly Lucene.Search.Weight inner;
+            private readonly Weight inner;
+            public AnonymousFilterWeight(Lucene.Search.Query query, Lucene.Search.Weight inner, Weight inner) : base(query, inner)
+            {
+                this.inner = inner;
+                this.inner = inner;
+            }
+        }
+
+        public override void Visit(QueryVisitor visitor)
+        {
+            @delegate.Visit(visitor);
+        }
+
+        public override string ToString(string field)
+        {
+            return "CountingFilter(" + @delegate.ToString(field) + ")";
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is CountingFilterQuery cfq && @delegate.Equals(cfq.@delegate);
+        }
+
+        public override int GetHashCode()
+        {
+            return 31 * ClassHash() + @delegate.GetHashCode();
+        }
     }
 }

@@ -37,13 +37,18 @@ public abstract class PhraseMatcher
     /// </summary>
     internal abstract ImpactsDISI ImpactsApproximation();
     /// <summary>
-    /// An upper bound on the number of possible matches on this document
+    /// An upper bound on the number of possible matches on this document.
+    /// 
+    /// <p>This may be called before {@link #resetPositions()} to enable early termination of
+    /// non-competitive documents in {@link ScoreMode#TOP_SCORES} mode, as long as the {@link
+    /// #approximation()} has been advanced to the target document. Implementations must lazily load
+    /// any required state (e.g. term frequencies) on first access per document.
     /// </summary>
     internal abstract float MaxFreq();
     /// <summary>
-    /// Called after {@link #approximation} has been advanced
+    /// Called after {@link #approximation} has been advanced to load positions for matching.
     /// </summary>
-    public abstract void Reset();
+    public abstract void ResetPositions();
     /// <summary>
     /// Find the next match on the current document, returning {@code false} if there are none.
     /// </summary>

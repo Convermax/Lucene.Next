@@ -56,7 +56,7 @@ public class TestOperations : LuceneTestCase
             eachIndividual[i++] = Automata.MakeString(bref.Utf8ToString());
         }
 
-        return Operations.Determinize(Operations.Union(Arrays.AsList(eachIndividual)), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(Operations.Union(DummyArrays.AsList(eachIndividual)), DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
 
     /// <summary>
@@ -64,8 +64,8 @@ public class TestOperations : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyLanguageConcatenate()
     {
-        Lucene.Util.Automaton.Automaton a = Automata.MakeString("a");
-        Lucene.Util.Automaton.Automaton concat = Operations.Concatenate(a, Automata.MakeEmpty());
+        Lucene.Util.Automaton.Automaton concat = Operations.Concatenate(List.Of(Automata.MakeString("a"), Automata.MakeEmpty()));
+        AutomatonTestUtil.AssertMinimalDFA(concat);
         AssertTrue(Operations.IsEmpty(concat));
     }
 
@@ -116,9 +116,12 @@ public class TestOperations : LuceneTestCase
         Lucene.Util.Automaton.Automaton singleton = Automata.MakeString("");
         Lucene.Util.Automaton.Automaton expandedSingleton = singleton;
         // an NFA (two transitions for 't' from initial state)
-        Lucene.Util.Automaton.Automaton nfa = Operations.Union(Automata.MakeString("this"), Automata.MakeString("three"));
-        Lucene.Util.Automaton.Automaton concat1 = Operations.Concatenate(expandedSingleton, nfa);
-        Lucene.Util.Automaton.Automaton concat2 = Operations.Concatenate(singleton, nfa);
+        Lucene.Util.Automaton.Automaton nfa = Operations.Union(List.Of(Automata.MakeString("this"), Automata.MakeString("three")));
+        AutomatonTestUtil.AssertCleanNFA(nfa);
+        Lucene.Util.Automaton.Automaton concat1 = Operations.Concatenate(List.Of(expandedSingleton, nfa));
+        AutomatonTestUtil.AssertCleanNFA(concat1);
+        Lucene.Util.Automaton.Automaton concat2 = Operations.Concatenate(List.Of(singleton, nfa));
+        AutomatonTestUtil.AssertCleanNFA(concat2);
         AssertFalse(concat2.IsDeterministic());
         AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(concat1, 100), Operations.Determinize(concat2, 100)));
         AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(nfa, 100), Operations.Determinize(concat1, 100)));
@@ -131,10 +134,11 @@ public class TestOperations : LuceneTestCase
         int ITER2 = AtLeast(100);
         for (int i = 0; i < ITER1; i++)
         {
-            RegExp re = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
+            string text = AutomatonTestUtil.RandomRegexp(Random());
+            RegExp re = new RegExp(text, RegExp.NONE);
             // System.out.println("TEST i=" + i + " re=" + re);
             Lucene.Util.Automaton.Automaton a = Operations.Determinize(re.ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
-            AssertFalse(Operations.IsEmpty(a));
+            AssertFalse("empty: " + text, Operations.IsEmpty(a));
             AutomatonTestUtil.RandomAcceptedStrings rx = new AutomatonTestUtil.RandomAcceptedStrings(a);
             for (int j = 0; j < ITER2; j++)
             {
@@ -172,7 +176,7 @@ public class TestOperations : LuceneTestCase
         string bigString1 = new string (chars);
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
         string bigString2 = new string (chars);
-        Lucene.Util.Automaton.Automaton a = Operations.Union(Automata.MakeString(bigString1), Automata.MakeString(bigString2));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(List.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
         ArgumentException exc = ExpectThrows(typeof(ArgumentException), (() => AutomatonTestUtil.IsFinite(a)));
         AssertTrue(exc.GetMessage().Contains("input automaton is too large"));
     }
@@ -187,14 +191,14 @@ public class TestOperations : LuceneTestCase
         AssertFalse(Operations.IsTotal(Automata.MakeNonEmptyBinary(), 0, 255));
         // deterministic, but not minimal
         AssertTrue(Operations.IsTotal(Operations.Repeat(Automata.MakeAnyChar())));
-        Lucene.Util.Automaton.Automaton tricky = Operations.Repeat(Operations.Union(Automata.MakeCharRange(Character.MIN_CODE_POINT, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT)));
+        Lucene.Util.Automaton.Automaton tricky = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT))));
         AssertTrue(Operations.IsTotal(tricky));
         // not total, but close
-        Lucene.Util.Automaton.Automaton tricky2 = Operations.Repeat(Operations.Union(Automata.MakeCharRange(Character.MIN_CODE_POINT + 1, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT)));
+        Lucene.Util.Automaton.Automaton tricky2 = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT + 1, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT))));
         AssertFalse(Operations.IsTotal(tricky2));
-        Lucene.Util.Automaton.Automaton tricky3 = Operations.Repeat(Operations.Union(Automata.MakeCharRange(Character.MIN_CODE_POINT, 99), Automata.MakeCharRange(101, Character.MAX_CODE_POINT)));
+        Lucene.Util.Automaton.Automaton tricky3 = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT, 99), Automata.MakeCharRange(101, Character.MAX_CODE_POINT))));
         AssertFalse(Operations.IsTotal(tricky3));
-        Lucene.Util.Automaton.Automaton tricky4 = Operations.Repeat(Operations.Union(Automata.MakeCharRange(Character.MIN_CODE_POINT, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT - 1)));
+        Lucene.Util.Automaton.Automaton tricky4 = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT - 1))));
         AssertFalse(Operations.IsTotal(tricky4));
     }
 
@@ -289,54 +293,115 @@ public class TestOperations : LuceneTestCase
         return a;
     }
 
-    public virtual void TestRepeat()
+    public virtual void TestRepeatEmptyLanguage()
     {
-        Lucene.Util.Automaton.Automaton emptyLanguage = Automata.MakeEmpty();
-        AssertSame(emptyLanguage, Operations.Repeat(emptyLanguage));
-        Lucene.Util.Automaton.Automaton emptyString = Automata.MakeEmptyString();
-        AssertSame(emptyString, Operations.Repeat(emptyString));
-        Lucene.Util.Automaton.Automaton a = Automata.MakeChar('a');
-        Lucene.Util.Automaton.Automaton @as = new Lucene.Util.Automaton.Automaton();
-        @as.CreateState();
-        @as.SetAccept(0, true);
-        @as.AddTransition(0, 0, 'a');
-        @as.FinishState();
-        AssertTrue(AutomatonTestUtil.SameLanguage(@as, Operations.Repeat(a)));
-        AssertSame(@as, Operations.Repeat(@as));
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeEmpty();
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(expected);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertSame(expected, actual);
+    }
+
+    public virtual void TestRepeatEmptyString()
+    {
+        Lucene.Util.Automaton.Automaton expected = Automata.MakeEmptyString();
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(expected);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertSame(expected, actual);
+    }
+
+    public virtual void TestRepeatChar()
+    {
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(Automata.MakeChar('a'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = new Lucene.Util.Automaton.Automaton();
+        expected.CreateState();
+        expected.SetAccept(0, true);
+        expected.AddTransition(0, 0, 'a');
+        expected.FinishState();
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestRepeatOptionalChar()
+    {
         Lucene.Util.Automaton.Automaton aOrEmpty = new Lucene.Util.Automaton.Automaton();
         aOrEmpty.CreateState();
         aOrEmpty.SetAccept(0, true);
         aOrEmpty.CreateState();
         aOrEmpty.SetAccept(1, true);
         aOrEmpty.AddTransition(0, 1, 'a');
-        AssertTrue(AutomatonTestUtil.SameLanguage(@as, Operations.Repeat(aOrEmpty)));
-        Lucene.Util.Automaton.Automaton ab = Automata.MakeString("ab");
-        Lucene.Util.Automaton.Automaton abs = new Lucene.Util.Automaton.Automaton();
-        abs.CreateState();
-        abs.CreateState();
-        abs.SetAccept(0, true);
-        abs.AddTransition(0, 1, 'a');
-        abs.FinishState();
-        abs.AddTransition(1, 0, 'b');
-        abs.FinishState();
-        AssertTrue(AutomatonTestUtil.SameLanguage(abs, Operations.Repeat(ab)));
-        AssertSame(abs, Operations.Repeat(abs));
-        Lucene.Util.Automaton.Automaton absThenC = Operations.Concatenate(abs, Automata.MakeChar('c'));
-        Lucene.Util.Automaton.Automaton absThenCs = new Lucene.Util.Automaton.Automaton();
-        absThenCs.CreateState();
-        absThenCs.CreateState();
-        absThenCs.CreateState();
-        absThenCs.SetAccept(0, true);
-        absThenCs.AddTransition(0, 1, 'a');
-        absThenCs.AddTransition(0, 0, 'c');
-        absThenCs.FinishState();
-        absThenCs.AddTransition(1, 2, 'b');
-        absThenCs.FinishState();
-        absThenCs.AddTransition(2, 1, 'a');
-        absThenCs.AddTransition(2, 0, 'c');
-        absThenCs.FinishState();
-        AssertTrue(AutomatonTestUtil.SameLanguage(absThenCs, Operations.Repeat(absThenC)));
-        AssertSame(absThenCs, Operations.Repeat(absThenCs));
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(aOrEmpty);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        Lucene.Util.Automaton.Automaton expected = Operations.Repeat(Automata.MakeChar('a'));
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestRepeatTwoChar()
+    {
+        Lucene.Util.Automaton.Automaton expected = new Lucene.Util.Automaton.Automaton();
+        expected.CreateState();
+        expected.CreateState();
+        expected.SetAccept(0, true);
+        expected.AddTransition(0, 1, 'a');
+        expected.FinishState();
+        expected.AddTransition(1, 0, 'b');
+        expected.FinishState();
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(Automata.MakeString("ab"));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestRepeatOptionalTwoChar()
+    {
+        Lucene.Util.Automaton.Automaton expected = Operations.Repeat(Automata.MakeString("ab"));
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(expected);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestRepeatConcatenation()
+    {
+        Lucene.Util.Automaton.Automaton expected = new Lucene.Util.Automaton.Automaton();
+        expected.CreateState();
+        expected.CreateState();
+        expected.CreateState();
+        expected.SetAccept(0, true);
+        expected.AddTransition(0, 1, 'a');
+        expected.AddTransition(0, 0, 'c');
+        expected.FinishState();
+        expected.AddTransition(1, 2, 'b');
+        expected.FinishState();
+        expected.AddTransition(2, 1, 'a');
+        expected.AddTransition(2, 0, 'c');
+        expected.FinishState();
+        Lucene.Util.Automaton.Automaton abs = Operations.Repeat(Automata.MakeString("ab"));
+        Lucene.Util.Automaton.Automaton absThenC = Operations.Concatenate(List.Of(abs, Automata.MakeChar('c')));
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(absThenC);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestRepeatOptionalConcatenation()
+    {
+        Lucene.Util.Automaton.Automaton abs = Operations.Repeat(Automata.MakeString("ab"));
+        Lucene.Util.Automaton.Automaton absThenC = Operations.Concatenate(List.Of(abs, Automata.MakeChar('c')));
+        Lucene.Util.Automaton.Automaton expected = Operations.Repeat(absThenC);
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(expected);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertSame(expected, Operations.Repeat(actual));
+    }
+
+    public virtual void TestRepeatConcatenateOptional()
+    {
+        Lucene.Util.Automaton.Automaton expected = new Lucene.Util.Automaton.Automaton();
+        expected.CreateState();
+        expected.CreateState();
+        expected.SetAccept(0, true);
+        expected.AddTransition(0, 0, 'a');
+        expected.AddTransition(0, 1, 'a');
+        expected.FinishState();
+        expected.AddTransition(1, 0, 'b');
+        expected.FinishState();
+        expected = Operations.Determinize(expected, int.MaxValue);
         Lucene.Util.Automaton.Automaton aOrAb = new Lucene.Util.Automaton.Automaton();
         aOrAb.CreateState();
         aOrAb.CreateState();
@@ -347,16 +412,53 @@ public class TestOperations : LuceneTestCase
         aOrAb.FinishState();
         aOrAb.AddTransition(1, 2, 'b');
         aOrAb.FinishState();
-        Lucene.Util.Automaton.Automaton aOrAbs = new Lucene.Util.Automaton.Automaton();
-        aOrAbs.CreateState();
-        aOrAbs.CreateState();
-        aOrAbs.SetAccept(0, true);
-        aOrAbs.AddTransition(0, 0, 'a');
-        aOrAbs.AddTransition(0, 1, 'a');
-        aOrAbs.FinishState();
-        aOrAbs.AddTransition(1, 0, 'b');
-        aOrAbs.FinishState();
-        AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(aOrAbs, int.MaxValue), Operations.Determinize(Operations.Repeat(aOrAb), int.MaxValue)));
+        Lucene.Util.Automaton.Automaton actual = Operations.Repeat(aOrAb);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestMergeAcceptStatesWithNoTransition()
+    {
+        Lucene.Util.Automaton.Automaton emptyLanguage = Automata.MakeEmpty();
+        AssertSame(emptyLanguage, Operations.MergeAcceptStatesWithNoTransition(emptyLanguage));
+        Lucene.Util.Automaton.Automaton a = Automata.MakeString("a");
+        AssertSame(a, Operations.MergeAcceptStatesWithNoTransition(a));
+        // All accept states get combined
+        Lucene.Util.Automaton.Automaton aOrC = new Lucene.Util.Automaton.Automaton();
+        aOrC.CreateState();
+        aOrC.CreateState();
+        aOrC.CreateState();
+        aOrC.AddTransition(0, 1, 'a');
+        aOrC.SetAccept(1, true);
+        aOrC.AddTransition(0, 2, 'c');
+        aOrC.SetAccept(2, true);
+        Lucene.Util.Automaton.Automaton aOrCSingleAcceptState = Operations.MergeAcceptStatesWithNoTransition(aOrC);
+        AssertEquals(1, aOrCSingleAcceptState.GetAcceptStates().Cardinality());
+        AssertTrue(AutomatonTestUtil.SameLanguage(aOrC, aOrCSingleAcceptState));
+        // Two accept states get combined, but not the 3rd one since it has an outgoing transition
+        Lucene.Util.Automaton.Automaton aOrCOrXStar = new Lucene.Util.Automaton.Automaton();
+        aOrCOrXStar.CreateState();
+        aOrCOrXStar.CreateState();
+        aOrCOrXStar.CreateState();
+        aOrCOrXStar.CreateState();
+        aOrCOrXStar.AddTransition(0, 1, 'a');
+        aOrCOrXStar.SetAccept(1, true);
+        aOrCOrXStar.AddTransition(0, 2, 'c');
+        aOrCOrXStar.SetAccept(2, true);
+        aOrCOrXStar.AddTransition(0, 3, 'x');
+        aOrCOrXStar.AddTransition(3, 3, 'x');
+        aOrCOrXStar.SetAccept(3, true);
+        Lucene.Util.Automaton.Automaton aOrCOrXStarSingleAcceptState = Operations.MergeAcceptStatesWithNoTransition(aOrCOrXStar);
+        AssertEquals(2, aOrCOrXStarSingleAcceptState.GetAcceptStates().Cardinality());
+        AssertTrue(AutomatonTestUtil.SameLanguage(aOrCOrXStar, aOrCOrXStarSingleAcceptState));
+        int iters = AtLeast(100);
+        for (int iter = 0; iter < iters; iter++)
+        {
+            // sameLanguage requires a deterministic automaton
+            Lucene.Util.Automaton.Automaton expected = Operations.Determinize(AutomatonTestUtil.RandomAutomaton(Random()), int.MaxValue);
+            Lucene.Util.Automaton.Automaton actual = Operations.MergeAcceptStatesWithNoTransition(expected);
+            AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+        }
     }
 
     public virtual void TestDuelRepeat()
@@ -412,19 +514,43 @@ public class TestOperations : LuceneTestCase
 
     public virtual void TestOptional()
     {
-        Lucene.Util.Automaton.Automaton a = Automata.MakeChar('a');
-        Lucene.Util.Automaton.Automaton optionalA = new Lucene.Util.Automaton.Automaton();
-        optionalA.CreateState();
-        optionalA.SetAccept(0, true);
-        optionalA.FinishState();
-        optionalA.CreateState();
-        optionalA.SetAccept(1, true);
-        optionalA.AddTransition(0, 1, 'a');
-        optionalA.FinishState();
-        AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Optional(a), optionalA));
-        AssertSame(optionalA, Operations.Optional(optionalA));
-        // Now test an automaton that has a transition to state 0. a(ba)*
-        a = new Lucene.Util.Automaton.Automaton();
+        Lucene.Util.Automaton.Automaton expected = new Lucene.Util.Automaton.Automaton();
+        expected.CreateState();
+        expected.SetAccept(0, true);
+        expected.FinishState();
+        expected.CreateState();
+        expected.SetAccept(1, true);
+        expected.AddTransition(0, 1, 'a');
+        expected.FinishState();
+        Lucene.Util.Automaton.Automaton actual = Operations.Optional(Automata.MakeChar('a'));
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestOptionalOptional()
+    {
+        Lucene.Util.Automaton.Automaton expected = Operations.Optional(Automata.MakeChar('a'));
+        Lucene.Util.Automaton.Automaton actual = Operations.Optional(expected);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    // test an automaton that has a transition to state 0. a(ba)*
+    public virtual void TestOptionalAcceptsState0()
+    {
+        Lucene.Util.Automaton.Automaton expected = new Lucene.Util.Automaton.Automaton();
+        expected.CreateState();
+        expected.SetAccept(0, true);
+        expected.CreateState();
+        expected.CreateState();
+        expected.SetAccept(2, true);
+        expected.AddTransition(0, 2, 'a');
+        expected.FinishState();
+        expected.AddTransition(1, 2, 'a');
+        expected.FinishState();
+        expected.AddTransition(2, 1, 'b');
+        expected.FinishState();
+        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         a.CreateState();
         a.CreateState();
         a.SetAccept(1, true);
@@ -432,20 +558,25 @@ public class TestOperations : LuceneTestCase
         a.FinishState();
         a.AddTransition(1, 0, 'b');
         a.FinishState();
-        optionalA = new Lucene.Util.Automaton.Automaton();
-        optionalA.CreateState();
-        optionalA.SetAccept(0, true);
-        optionalA.CreateState();
-        optionalA.CreateState();
-        optionalA.SetAccept(2, true);
-        optionalA.AddTransition(0, 2, 'a');
-        optionalA.FinishState();
-        optionalA.AddTransition(1, 2, 'a');
-        optionalA.FinishState();
-        optionalA.AddTransition(2, 1, 'b');
-        optionalA.FinishState();
-        AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Optional(a), optionalA));
-        AssertSame(optionalA, Operations.Optional(optionalA));
+        Lucene.Util.Automaton.Automaton actual = Operations.Optional(a);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
+    }
+
+    public virtual void TestOptionalOptionalAcceptsState0()
+    {
+        Lucene.Util.Automaton.Automaton expected = new Lucene.Util.Automaton.Automaton();
+        expected.CreateState();
+        expected.CreateState();
+        expected.SetAccept(1, true);
+        expected.AddTransition(0, 1, 'a');
+        expected.FinishState();
+        expected.AddTransition(1, 0, 'b');
+        expected.FinishState();
+        expected = Operations.Optional(expected);
+        Lucene.Util.Automaton.Automaton actual = Operations.Optional(expected);
+        AutomatonTestUtil.AssertMinimalDFA(actual);
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
     }
 
     public virtual void TestDuelOptional()

@@ -63,8 +63,8 @@ public abstract class PhraseWeight : Weight
         PhraseMatcher matcher = GetPhraseMatcher(context, stats, false);
         if (matcher == null)
             return null;
-        LeafSimScorer simScorer = new LeafSimScorer(stats, context.Reader(), field, scoreMode.NeedsScores());
-        var scorer = new PhraseScorer(matcher, scoreMode, simScorer);
+        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader().GetNormValues(field) : null;
+        var scorer = new PhraseScorer(matcher, scoreMode, stats, norms);
         return new DefaultScorerSupplier(scorer);
     }
 
@@ -76,7 +76,7 @@ public abstract class PhraseWeight : Weight
             return Explanation.NoMatch("no matching terms");
         }
 
-        matcher.Reset();
+        matcher.ResetPositions();
         if (matcher.NextMatch() == false)
         {
             return Explanation.NoMatch("no matching phrase");
@@ -88,9 +88,15 @@ public abstract class PhraseWeight : Weight
             freq += matcher.SloppyWeight();
         }
 
-        LeafSimScorer docScorer = new LeafSimScorer(stats, context.Reader(), field, scoreMode.NeedsScores());
         Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + freq);
-        Explanation scoreExplanation = docScorer.Explain(doc, freqExplanation);
+        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader().GetNormValues(field) : null;
+        long norm = 1L;
+        if (norms != null && norms.AdvanceExact(doc))
+        {
+            norm = norms.LongValue();
+        }
+
+        Explanation scoreExplanation = stats.Explain(freqExplanation, norm);
         return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
     }
 
@@ -104,7 +110,7 @@ public abstract class PhraseWeight : Weight
                 return null;
             }
 
-            matcher.Reset();
+            matcher.ResetPositions();
             if (matcher.NextMatch() == false)
             {
                 return null;

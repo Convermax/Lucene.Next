@@ -50,19 +50,14 @@ public class NIOFSDirectory : FSDirectory
         EnsureCanRead(name);
         System.IO.DirectoryInfo path = GetDirectory().Resolve(name);
         FileChannel fc = FileChannel.Open(path, StandardOpenOption.READ);
-        bool success = false;
         try
         {
-            NIOFSIndexInput indexInput = new NIOFSIndexInput("NIOFSIndexInput(path=\"" + path + "\")", fc, context);
-            success = true;
-            return indexInput;
+            return new NIOFSIndexInput("NIOFSIndexInput(path=\"" + path + "\")", fc, context);
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(fc);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, fc);
+            throw t;
         }
     }
 
@@ -123,7 +118,7 @@ public class NIOFSDirectory : FSDirectory
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            if (offset < 0 || length < 0 || offset + length > this.Length())
+            if ((length | offset) < 0 || length > this.Length() - offset)
             {
                 throw new ArgumentException("slice() " + sliceDescription + " out of bounds: offset=" + offset + ",length=" + length + ",fileLength=" + this.Length() + ": " + this);
             }

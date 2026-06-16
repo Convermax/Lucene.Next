@@ -125,7 +125,7 @@ internal sealed class ISO8859_14Decoder : CharsetDecoder
     {
     }
 
-    protected CoderResult DecodeLoop(ByteBuffer @in, CharBuffer @out)
+    protected override CoderResult DecodeLoop(ByteBuffer @in, CharBuffer @out)
     {
         while (@in.HasRemaining() && @out.HasRemaining())
         {

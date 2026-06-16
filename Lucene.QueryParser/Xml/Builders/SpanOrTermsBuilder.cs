@@ -52,7 +52,7 @@ public class SpanOrTermsBuilder : SpanBuilderBase
                 }
 
                 ts.End();
-                return new SpanOrQuery(clausesList.ToArray(new SpanQuery[clausesList.Count]));
+                return new SpanOrQuery(clausesList.ToArray<SpanQuery[]>());
             }
         }
         catch (System.IO.IOException ioe)

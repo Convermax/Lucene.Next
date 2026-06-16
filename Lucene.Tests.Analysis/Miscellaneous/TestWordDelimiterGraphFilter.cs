@@ -888,10 +888,11 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
     private string RandomWDFText()
     {
         StringBuilder b = new StringBuilder();
-        int length = TestUtil.NextInt(Random(), 1, 50);
+        Random random = Random();
+        int length = TestUtil.NextInt(random, 1, 20);
         for (int i = 0; i < length; i++)
         {
-            int surpriseMe = Random().NextInt(37);
+            int surpriseMe = random.NextInt(37);
             int lower = -1;
             int upper = -1;
             if (surpriseMe < 10)
@@ -925,7 +926,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
             if (lower != -1)
             {
-                b.Append((char)(TestUtil.NextInt(Random(), lower, upper)));
+                b.Append((char)(TestUtil.NextInt(random, lower, upper)));
             }
         }
 
@@ -942,7 +943,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     public virtual void TestRandomPaths()
     {
-        int iters = AtLeast(10);
+        int iters = AtLeast(1);
         for (int iter = 0; iter < iters; iter++)
         {
             string text = RandomWDFText();

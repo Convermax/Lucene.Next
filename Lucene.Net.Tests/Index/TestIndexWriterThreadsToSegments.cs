@@ -311,7 +311,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         {
             w.Dispose();
         }
-        catch (InvalidOperationException ise)
+        catch (InvalidOperationException _)
         {
         }
 
@@ -338,7 +338,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                     w.AddDocument(doc);
                 }
             }
-            catch (ObjectDisposedException ace)
+            catch (ObjectDisposedException _)
             {
             }
             catch (Exception e)

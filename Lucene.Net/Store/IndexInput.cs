@@ -106,14 +106,16 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// </summary>
     public abstract IndexInput Slice(string sliceDescription, long offset, long length);
     /// <summary>
-    /// Create a slice with a specific {@link ReadAdvice}. This is typically used by {@link
-    /// CompoundFormat} implementations to honor the {@link ReadAdvice} of each file within the
-    /// compound file.
+    /// Create a slice with a new {@link IOContext}. This is typically used by {@link CompoundFormat}
+    /// implementations to modify the {@link IOContext} for specific files within the compound file.
+    /// 
+    /// <p><b>NOTE</b>: only certain {@link IOContext} may be usable here, depending on how this
+    /// instance was opened.
     /// 
     /// <p>The default implementation delegates to {@link #slice(String, long, long)} and ignores the
-    /// {@link ReadAdvice}.
+    /// {@link IOContext}.
     /// </summary>
-    public virtual IndexInput Slice(string sliceDescription, long offset, long length, ReadAdvice readAdvice)
+    public virtual IndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
     {
         return Slice(sliceDescription, offset, length);
     }
@@ -144,10 +146,10 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     public virtual RandomAccessInput RandomAccessSlice(long offset, long length)
     {
         IndexInput slice = Slice("randomaccess", offset, length);
-        if (slice is RandomAccessInput)
+        if (slice is RandomAccessInput rai)
         {
             // slice() already supports random access
-            return (RandomAccessInput)(slice);
+            return rai;
         }
         else
         {
@@ -195,9 +197,9 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
             return slice.ReadLong();
         }
 
-        public void Prefetch(long offset, long length)
+        public bool Prefetch(long offset, long length)
         {
-            slice.Prefetch(offset, length);
+            return slice.Prefetch(offset, length);
         }
 
         public override string ToString()
@@ -223,7 +225,36 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// </summary>
     /// <param name = "offset">start offset</param>
     /// <param name = "length">the number of bytes to prefetch</param>
-    public virtual void Prefetch(long offset, long length)
+    /// <returns>true if prefetch actually prefetched something, hence user can benefit from deferring
+    ///     reading the prefetched memory block.</returns>
+    public virtual bool Prefetch(long offset, long length)
     {
+        return false;
+    }
+
+    /// <summary>
+    /// Optional method: Updates the {@code IOContext} to specify a new read access pattern. IndexInput
+    /// implementations may take advantage of this hint to optimize reads from storage.
+    /// 
+    /// <p>The default implementation is a no-op.
+    /// </summary>
+    public virtual void UpdateIOContext(Lucene.Store.IOContext context)
+    {
+    }
+
+    /// <summary>
+    /// Returns a hint whether all the contents of this input are resident in physical memory. It's a
+    /// hint because the operating system may have paged out some of the data by the time this method
+    /// returns. If the optional is true, then it's likely that the contents of this input are resident
+    /// in physical memory. A value of false does not imply that the contents are not resident in
+    /// physical memory. An empty optional is returned if it is not possible to determine.
+    /// 
+    /// <p>This runs in linear time with the {@link #length()} of this input / page size.
+    /// 
+    /// <p>The default implementation returns an empty optional.
+    /// </summary>
+    public virtual Optional<bool> IsLoaded()
+    {
+        return Optional.Empty();
     }
 }

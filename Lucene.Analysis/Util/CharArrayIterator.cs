@@ -222,7 +222,7 @@ public abstract class CharArrayIterator : CharacterIterator
             bi.Next();
             v = false;
         }
-        catch (Exception e)
+        catch (Exception _)
         {
             v = true;
         }

@@ -48,7 +48,8 @@ public class TestAddIndexes : LuceneTestCase
         AssertEquals(100, writer.GetDocStats().maxDoc);
         writer.Dispose();
         TestUtil.CheckIndex(dir);
-        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy(false)));
+        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy()));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         // add 40 documents in separate files
         AddDocs(writer, 40);
         AssertEquals(40, writer.GetDocStats().maxDoc);
@@ -231,11 +232,13 @@ public class TestAddIndexes : LuceneTestCase
         AddDocs(writer, 100);
         AssertEquals(100, writer.GetDocStats().maxDoc);
         writer.Dispose();
-        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy(false)));
+        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy()));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         // add 140 documents in separate files
         AddDocs(writer, 40);
         writer.Dispose();
-        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy(false)));
+        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy()));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         AddDocs(writer, 100);
         writer.Dispose();
         // cannot add self
@@ -466,7 +469,8 @@ public class TestAddIndexes : LuceneTestCase
         AssertEquals(1000, writer.GetDocStats().maxDoc);
         AssertEquals(1, writer.GetSegmentCount());
         writer.Dispose();
-        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy(false, 10)));
+        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy(10)));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         // add 30 documents in 3 segments
         for (int i = 0; i < 3; i++)
         {
@@ -480,7 +484,8 @@ public class TestAddIndexes : LuceneTestCase
             }
 
             writer.Dispose();
-            writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy(false, 10)));
+            writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(1000).SetMergePolicy(NewLogMergePolicy(10)));
+            writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         }
 
         AssertEquals(30, writer.GetDocStats().maxDoc);
@@ -493,9 +498,9 @@ public class TestAddIndexes : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         LogByteSizeMergePolicy lmp = new LogByteSizeMergePolicy();
-        lmp.SetNoCFSRatio(0.0);
         lmp.SetMergeFactor(100);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(5).SetMergePolicy(lmp));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
@@ -517,9 +522,9 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Store.Directory dir2 = NewDirectory();
         lmp = new LogByteSizeMergePolicy();
         lmp.SetMinMergeMB(0.0001);
-        lmp.SetNoCFSRatio(0.0);
         lmp.SetMergeFactor(4);
         writer = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(lmp));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         writer.AddIndexes(dir);
         writer.Dispose();
         dir.Dispose();
@@ -634,7 +639,7 @@ public class TestAddIndexes : LuceneTestCase
 
                 if (mergesTriggered >= mergesToDo)
                 {
-                    merge.Dispose(false, false, ((mr) =>
+                    merge.Dispose(false, false, ((_) =>
                     {
                     }));
                     mergeSource.OnMergeFinished(merge);
@@ -669,7 +674,7 @@ public class TestAddIndexes : LuceneTestCase
         {
             if (merge.GetMergeInfo() != null)
             {
-                AssertFalse(Arrays.Stream(c.destDir.ListAll()).Collect(Collectors.ToSet()).ContainsAll(merge.GetMergeInfo().Files()));
+                AssertFalse(Set.Of(c.destDir.ListAll()).ContainsAll(merge.GetMergeInfo().Files()));
             }
         }
 
@@ -1307,7 +1312,8 @@ public class TestAddIndexes : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         TestUtil.CheckIndex(dir);
-        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(codec).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(false)));
+        writer = NewWriter(aux, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(codec).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         // add 40 documents in separate files
         AddDocs(writer, 40);
         AssertEquals(40, writer.GetDocStats().maxDoc);
@@ -1369,11 +1375,10 @@ public class TestAddIndexes : LuceneTestCase
             DirectoryReader.Open(dirs[1])
         };
         MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(true));
-        MergePolicy lmp = conf.GetMergePolicy();
+        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
         // Force creation of CFS:
-        lmp.SetNoCFSRatio(1.0);
-        lmp.SetMaxCFSSegmentSizeMB(Double.POSITIVE_INFINITY);
+        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        conf.GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         Lucene.Index.IndexWriter w3 = new Lucene.Index.IndexWriter(dir, conf);
         TestUtil.AddIndexesSlowly(w3, readers);
         w3.Dispose();
@@ -1911,9 +1916,9 @@ public class TestAddIndexes : LuceneTestCase
         iwc1.SetParentField("foobar");
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
         Lucene.Document.Document parent = new Lucene.Document.Document();
-        w1.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
+        w1.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
         w1.Commit();
-        w1.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
+        w1.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
         w1.Commit();
         // so the index sort is in fact burned into the index:
         w1.ForceMerge(1);

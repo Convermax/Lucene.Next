@@ -122,9 +122,9 @@ public class PatternParser : DefaultHandler
         if (space)
         {
             // chars.delete(0,i);
-            for (int countr = i; countr < chars.Length(); countr++)
+            for (int counter = i; counter < chars.Length(); counter++)
             {
-                chars.SetCharAt(countr - i, chars.CharAt(countr));
+                chars.SetCharAt(counter - i, chars.CharAt(counter));
             }
 
             chars.SetLength(chars.Length() - i);
@@ -148,9 +148,9 @@ public class PatternParser : DefaultHandler
 
         token.Append(chars, 0, i);
         // chars.delete(0,i);
-        for (int countr = i; countr < chars.Length(); countr++)
+        for (int counter = i; counter < chars.Length(); counter++)
         {
-            chars.SetCharAt(countr - i, chars.CharAt(countr));
+            chars.SetCharAt(counter - i, chars.CharAt(counter));
         }
 
         chars.SetLength(chars.Length() - i);
@@ -186,9 +186,8 @@ public class PatternParser : DefaultHandler
         for (int i = 0; i < ex.Count; i++)
         {
             object item = ex[i];
-            if (item is string)
+            if (item is string str)
             {
-                string str = (string)(item);
                 StringBuilder buf = new StringBuilder();
                 for (int j = 0; j < str.Length(); j++)
                 {
@@ -229,9 +228,9 @@ public class PatternParser : DefaultHandler
         for (int i = 0; i < ex.Count; i++)
         {
             object item = ex[i];
-            if (item is string)
+            if (item is string s)
             {
-                res.Append((string)(item));
+                res.Append(s);
             }
             else
             {
@@ -280,7 +279,7 @@ public class PatternParser : DefaultHandler
             return new InputSource(this.GetType().GetResource("hyphenation.dtd").ToExternalForm());
         }
 
-        return null;
+        throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"%s\" systemId=\"%s\"", publicId, systemId));
     }
 
     //

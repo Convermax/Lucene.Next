@@ -1338,171 +1338,172 @@ internal class KStemmer
         DictEntry defaultEntry;
         DictEntry entry;
         CharArrayMap<DictEntry> d = new CharArrayMap(1000, false);
-        for (int i = 0; i < exceptionWords.Length; i++)
+        foreach (string exceptionWord in exceptionWords)
         {
-            if (!d.ContainsKey(exceptionWords[i]))
+            if (!d.ContainsKey(exceptionWord))
             {
-                entry = new DictEntry(exceptionWords[i], true);
-                d.Put(exceptionWords[i], entry);
+                entry = new DictEntry(exceptionWord, true);
+                d.Put(exceptionWord, entry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + exceptionWords[i] + "] already in dictionary 1");
+                throw new Exception("Warning: Entry [" + exceptionWord + "] already in dictionary 1");
             }
         }
 
-        for (int i = 0; i < directConflations.Length; i++)
+        foreach (string[] directConflation in directConflations)
         {
-            if (!d.ContainsKey(directConflations[i][0]))
+            if (!d.ContainsKey(directConflation[0]))
             {
-                entry = new DictEntry(directConflations[i][1], false);
-                d.Put(directConflations[i][0], entry);
+                entry = new DictEntry(directConflation[1], false);
+                d.Put(directConflation[0], entry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + directConflations[i][0] + "] already in dictionary 2");
+                throw new Exception("Warning: Entry [" + directConflation[0] + "] already in dictionary 2");
             }
         }
 
-        for (int i = 0; i < countryNationality.Length; i++)
+        foreach (string[] strings in countryNationality)
         {
-            if (!d.ContainsKey(countryNationality[i][0]))
+            if (!d.ContainsKey(strings[0]))
             {
-                entry = new DictEntry(countryNationality[i][1], false);
-                d.Put(countryNationality[i][0], entry);
+                entry = new DictEntry(strings[1], false);
+                d.Put(strings[0], entry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + countryNationality[i][0] + "] already in dictionary 3");
+                throw new Exception("Warning: Entry [" + strings[0] + "] already in dictionary 3");
             }
         }
 
         defaultEntry = new DictEntry(null, false);
         string[] array;
         array = KStemData1.data;
-        for (int i = 0; i < array.Length; i++)
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(array[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(array[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + array[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
         array = KStemData2.data;
-        for (int i = 0; i < array.Length; i++)
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(array[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(array[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + array[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
         array = KStemData3.data;
-        for (int i = 0; i < array.Length; i++)
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(array[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(array[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + array[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
         array = KStemData4.data;
-        for (int i = 0; i < array.Length; i++)
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(array[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(array[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + array[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
         array = KStemData5.data;
-        for (int i = 0; i < array.Length; i++)
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(array[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(array[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + array[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
         array = KStemData6.data;
-        for (int i = 0; i < array.Length; i++)
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(array[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(array[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + array[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
         array = KStemData7.data;
-        for (int i = 0; i < array.Length; i++)
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(array[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(array[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + array[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
-        for (int i = 0; i < KStemData8.data.Length; i++)
+        array = KStemData8.data;
+        foreach (string s in array)
         {
-            if (!d.ContainsKey(KStemData8.data[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(KStemData8.data[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + KStemData8.data[i] + "] already in dictionary 4");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 4");
             }
         }
 
-        for (int i = 0; i < supplementDict.Length; i++)
+        foreach (string s in supplementDict)
         {
-            if (!d.ContainsKey(supplementDict[i]))
+            if (!d.ContainsKey(s))
             {
-                d.Put(supplementDict[i], defaultEntry);
+                d.Put(s, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + supplementDict[i] + "] already in dictionary 5");
+                throw new Exception("Warning: Entry [" + s + "] already in dictionary 5");
             }
         }
 
-        for (int i = 0; i < properNouns.Length; i++)
+        foreach (string properNoun in properNouns)
         {
-            if (!d.ContainsKey(properNouns[i]))
+            if (!d.ContainsKey(properNoun))
             {
-                d.Put(properNouns[i], defaultEntry);
+                d.Put(properNoun, defaultEntry);
             }
             else
             {
-                throw new Exception("Warning: Entry [" + properNouns[i] + "] already in dictionary 6");
+                throw new Exception("Warning: Entry [" + properNoun + "] already in dictionary 6");
             }
         }
 
@@ -1581,13 +1582,12 @@ internal class KStemmer
 
     private DictEntry WordInDict()
     {
-        /// <summary>
-        /// if (matchedEntry != null) { if (dict_ht.get(word.getArray(), 0,
-        /// word.size()) != matchedEntry) {
-        /// System.out.println("Uh oh... cached entry doesn't match"); } return
-        /// matchedEntry; }
-        /// *
-        /// </summary>
+        /*
+         * if (matchedEntry != null) { if (dict_ht.get(word.getArray(), 0,
+         * word.size()) != matchedEntry) {
+         * System.out.println("Uh oh... cached entry doesn't match"); } return
+         * matchedEntry; }
+         */
         if (matchedEntry != null)
             return matchedEntry;
         DictEntry e = dict_ht.Get(word.GetArray(), 0, word.Length());
@@ -1630,13 +1630,11 @@ internal class KStemmer
                  * noun (a type of racket used in lacrosse), but the verb is much more
                  * common
                  */
-                /// <summary>
-                /// *
-                /// YCS: this was the one place where lookup was not followed by return.
-                /// So restructure it. if ((j>0)& &(lookup(word.toString())) & &
-                /// !((word.charAt(j) == 's') & & (word.charAt(j-1) == 's'))) return;
-                /// ***
-                /// </summary>
+                /*
+         * YCS: this was the one place where lookup was not followed by return.
+         * So restructure it. if ((j>0)&&(lookup(word.toString())) &&
+         * !((word.charAt(j) == 's') && (word.charAt(j-1) == 's'))) return;
+         */
                 bool tryE = j > 0 && !((word.CharAt(j) == 's') && (word.CharAt(j - 1) == 's'));
                 if (tryE && Lookup())
                     return;
@@ -2148,10 +2146,10 @@ internal class KStemmer
         return;
     }
 
-    private static char[] ization = "ization".ToCharArray();
-    private static char[] ition = "ition".ToCharArray();
-    private static char[] ation = "ation".ToCharArray();
-    private static char[] ication = "ication".ToCharArray();
+    private static readonly char[] ization = "ization".ToCharArray();
+    private static readonly char[] ition = "ition".ToCharArray();
+    private static readonly char[] ation = "ation".ToCharArray();
+    private static readonly char[] ication = "ication".ToCharArray();
     /* handle some derivational endings */
     /*
    * this routine deals with -ion, -ition, -ation, -ization, and -ication. The
@@ -2184,12 +2182,11 @@ internal class KStemmer
             word.UnsafeWrite('e');
             k = j + 1;
             if (Lookup())
-                /*
-                 * remove -ition and add `e', and check against the
-                 * dictionary
-                 */
-                return;
-            /* (e.g., definition->define, opposition->oppose) */
+            {
+                // remove -ition and add `e', and check against the
+                return; /* (e.g., definition->define, opposition->oppose) */
+            }
+
             /* restore original values */
             word.SetLength(j + 1);
             word.Append("ition");
@@ -2201,22 +2198,19 @@ internal class KStemmer
             word.UnsafeWrite('e');
             k = j + 3;
             if (Lookup())
+            {
                 /* remove -ion and add `e', and check against the dictionary */
-                return;
+                return; /* (elimination -> eliminate) */
+            }
+
             word.SetLength(j + 1);
             word.UnsafeWrite('e');
-            /*
-             * remove -ation and add `e', and check against the
-             * dictionary
-             */
+            // remove -ation and add `e', and check against the dictionary
             k = j + 1;
             if (Lookup())
                 return;
             word.SetLength(j + 1);
-            /*
-             * just remove -ation (resignation->resign) and
-             * check dictionary
-             */
+            // just remove -ation (resignation->resign) and check dictionary
             k = j;
             if (Lookup())
                 return;
@@ -2232,12 +2226,11 @@ internal class KStemmer
             word.UnsafeWrite('y');
             k = j + 1;
             if (Lookup())
-                /*
-                 * remove -ication and add `y', and check against the
-                 * dictionary
-                 */
-                return;
-            /* (e.g., amplification -> amplify) */
+            {
+                // remove -ication and add `y', and check against the dictionary
+                return; /* (e.g., amplification -> amplify) */
+            }
+
             /* restore original values */
             word.SetLength(j + 1);
             word.Append("ication");
@@ -2605,13 +2598,12 @@ internal class KStemmer
     internal string result;
     private bool Matched()
     {
-        /// <summary>
-        /// if (!lookups.contains(word.toString())) { throw new
-        /// RuntimeException("didn't look up "+word.toString()+" prev="+prevLookup);
-        /// }
-        /// *
-        /// </summary>
-         // lookup();
+        /*
+         * if (!lookups.contains(word.toString())) { throw new
+         * RuntimeException("didn't look up "+word.toString()+" prev="+prevLookup);
+         * }
+         */
+        // lookup();
         return matchedEntry != null;
     }
 
@@ -2657,15 +2649,14 @@ internal class KStemmer
         }
 
         matchedEntry = null;
-        /// <summary>
-        /// lookups.clear(); lookups.add(word.toString());
-        /// *
-        /// </summary>
-         /*
-         * This while loop will never be executed more than one time; it is here
-         * only to allow the break statement to be used to escape as soon as a word
-         * is recognized
+        /*
+         * lookups.clear(); lookups.add(word.toString());
          */
+        /*
+     * This while loop will never be executed more than one time; it is here
+     * only to allow the break statement to be used to escape as soon as a word
+     * is recognized
+     */
         while (true)
         {
             // YCS: extra lookup()s were inserted so we don't need to
@@ -2735,19 +2726,20 @@ internal class KStemmer
             result = entry.root;
         }
 
-        /// <summary>
-        /// caching off is normally faster if (cache != null & & cache.size() <
-        ///maxCacheSize ) { char [ ] key  =  new  char [ len ] ; System.arraycopy ( term , 0 , ///key , 0 , len ) ; if ( result !  =  null ) { cache.put ( key , result ) ; } else { ///cache.put ( key , word.toString ( ) ) ; } } ///*
-        /// </summary>
-        /// <summary>
-        /// if (entry == null) { if (!word.toString().equals(new String(term,0,len)))
-        /// { System.out.println("CASE:" + word.toString() + "," + new
-        /// String(term,0,len));
-        /// 
-        /// } }
-        /// *
-        /// </summary>
-         // no entry matched means result is "word"
+        /*
+         * caching off is normally faster if (cache != null && cache.size() <
+         * maxCacheSize) { char[] key = new char[len]; System.arraycopy(term, 0,
+         * key, 0, len); if (result != null) { cache.put(key, result); } else {
+         * cache.put(key, word.toString()); } }
+         */
+        /*
+     * if (entry == null) { if (!word.toString().equals(new String(term,0,len)))
+     * { System.out.println("CASE:" + word.toString() + "," + new
+     * String(term,0,len));
+     *
+     * } }
+     */
+        // no entry matched means result is "word"
         return true;
     }
 }

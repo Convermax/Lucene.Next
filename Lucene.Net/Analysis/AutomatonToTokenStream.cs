@@ -55,10 +55,10 @@ public class AutomatonToTokenStream
             throw new ArgumentException("Start node has incoming edges, creating cycle");
         }
 
-        LinkedList<RemapNode> noIncomingEdges = new LinkedList();
+        Deque<RemapNode> noIncomingEdges = new ArrayDeque();
         IntIntHashMap idToPos = new IntIntHashMap();
         noIncomingEdges.AddLast(new RemapNode(0, 0));
-        while (noIncomingEdges.IsEmpty() == false)
+        while (!noIncomingEdges.IsEmpty())
         {
             RemapNode currState = noIncomingEdges.RemoveFirst();
             for (int i = 0; i < transitions[currState.id].Length; i++)

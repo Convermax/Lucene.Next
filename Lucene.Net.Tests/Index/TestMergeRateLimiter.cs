@@ -33,7 +33,7 @@ public class TestMergeRateLimiter : LuceneTestCase
         w.AddDocument(new Lucene.Document.Document());
         w.Dispose();
         MergeRateLimiter rateLimiter = new MergeRateLimiter(new MergePolicy.OneMergeProgress());
-        AssertEquals(Double.POSITIVE_INFINITY, rateLimiter.GetMBPerSec(), 0.0);
+        AssertEquals(double.PositiveInfinity, rateLimiter.GetMBPerSec(), 0.0);
         AssertTrue(rateLimiter.GetMinPauseCheckBytes() > 0);
         dir.Dispose();
     }

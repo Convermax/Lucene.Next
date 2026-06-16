@@ -83,10 +83,10 @@ public class SpanNearClauseFactory
     {
         if (q.GetType() == typeof(MatchNoDocsQuery))
             return;
-        if (!(q is SpanQuery))
+        if (!(q is SpanQuery sq))
             throw new InvalidOperationException("Expected SpanQuery: " + q.ToString(GetFieldName()));
         float boost = 1F;
-        AddSpanQueryWeighted((SpanQuery)(q), boost);
+        AddSpanQueryWeighted(sq, boost);
     }
 
     public virtual SpanQuery MakeSpanClause()

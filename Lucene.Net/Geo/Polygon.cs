@@ -182,7 +182,7 @@ public sealed class Polygon : LatLonGeometry
     }
 
     /// <summary>
-    /// Returns the winding order (CW, COLINEAR, CCW) for the polygon shell
+    /// Returns the winding order (CW, COLLINEAR, CCW) for the polygon shell
     /// </summary>
     public Lucene.Geo.GeoUtils.WindingOrder GetWindingOrder()
     {
@@ -221,11 +221,11 @@ public sealed class Polygon : LatLonGeometry
         if (GetType() != obj.GetType())
             return false;
         Polygon other = (Polygon)(obj);
-        if (!Arrays.Equals(holes, other.holes))
+        if (!DummyArrays.Equals(holes, other.holes))
             return false;
-        if (!Arrays.Equals(polyLats, other.polyLats))
+        if (!DummyArrays.Equals(polyLats, other.polyLats))
             return false;
-        if (!Arrays.Equals(polyLons, other.polyLons))
+        if (!DummyArrays.Equals(polyLons, other.polyLons))
             return false;
         return true;
     }

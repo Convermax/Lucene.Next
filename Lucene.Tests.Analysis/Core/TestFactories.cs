@@ -151,10 +151,10 @@ public class TestFactories : BaseTokenStreamTestCase
             {
                 ((ResourceLoaderAware)(factory)).Inform(new StringMockResourceLoader(""));
             }
-            catch (System.IO.IOException ignored)
+            catch (System.IO.IOException _)
             {
             }
-            catch (ArgumentException ignored)
+            catch (ArgumentException _)
             {
             }
         }
@@ -163,7 +163,7 @@ public class TestFactories : BaseTokenStreamTestCase
     }
 
     // some silly classes just so we can use checkRandomData
-    private TokenizerFactory assertingTokenizer = new AnonymousTokenizerFactory(new Dictionary<string, string>());
+    private TokenizerFactory assertingTokenizer = new AnonymousTokenizerFactory(new Dictionary());
     private sealed class AnonymousTokenizerFactory : TokenizerFactory
     {
         public override MockTokenizer Create(AttributeFactory factory)

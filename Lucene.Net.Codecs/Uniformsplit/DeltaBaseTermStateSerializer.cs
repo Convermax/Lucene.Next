@@ -1,6 +1,6 @@
-using static Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
+using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
 using Lucene.Codecs;
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
@@ -79,15 +79,15 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// <summary>
     /// Writes a {@link BlockTermState} to the provided {@link DataOutput}.
     /// 
-    /// <p>Simpler variant of {@link Lucene912PostingsWriter#encodeTerm(DataOutput, FieldInfo,
+    /// <p>Simpler variant of {@link Lucene104PostingsWriter#encodeTerm(DataOutput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>
     public virtual void WriteTermState(Lucene.Store.DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;
-        bool hasPositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-        bool hasOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+        bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+        bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         bool hasPayloads = fieldInfo.HasPayloads();
         Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState);
         termStatesOutput.WriteVInt(intTermState.docFreq);
@@ -140,7 +140,7 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// <summary>
     /// Reads a {@link BlockTermState} from the provided {@link DataInput}.
     /// 
-    /// <p>Simpler variant of {@link Lucene912PostingsReader#decodeTerm(DataInput, FieldInfo,
+    /// <p>Simpler variant of {@link Lucene104PostingsReader#decodeTerm(DataInput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>
     /// <param name = "reuse">{@link BlockTermState} to reuse; or null to create a new one.</param>
@@ -148,7 +148,7 @@ public class DeltaBaseTermStateSerializer : Accountable
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;
-        bool hasPositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+        bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = reuse != null ? Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(reuse)) : new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
         intTermState.docFreq = termStatesInput.ReadVInt();
         intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
@@ -166,7 +166,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         if (hasPositions)
         {
             intTermState.posStartFP = basePosStartFP + termStatesInput.ReadVLong();
-            bool hasOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
             if (hasOffsets || fieldInfo.HasPayloads())
             {
                 intTermState.payStartFP = basePayStartFP + termStatesInput.ReadVLong();

@@ -181,12 +181,6 @@ public class MockRandomMergePolicy : MergePolicy
         return null;
     }
 
-    public override bool UseCompoundFile(SegmentInfos infos, SegmentCommitInfo mergedInfo, MergeContext mergeContext)
-    {
-        // 80% of the time we create CFS:
-        return random.NextInt(5) != 1;
-    }
-
     internal class MockRandomOneMerge : Lucene.Index.MergePolicy.OneMerge
     {
         internal readonly Random r;

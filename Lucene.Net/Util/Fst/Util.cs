@@ -487,11 +487,11 @@ public sealed class Util
     /// Dumps an {@link FST} to a GraphViz's <code>dot</code> language description for visualization.
     /// Example of use:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// PrintWriter pw = new PrintWriter(&quot;out.dot&quot;);
     /// Util.toDot(fst, pw, true, true);
     /// pw.close();
-    /// </pre>
+    /// </code></pre>
     /// 
     /// and then, from command line:
     /// 
@@ -786,12 +786,13 @@ public sealed class Util
     /// </summary>
     public static IntsRef ToIntsRef(BytesRef input, IntsRefBuilder scratch)
     {
-        scratch.Clear();
+        scratch.GrowNoCopy(input.length);
         for (int i = 0; i < input.length; i++)
         {
-            scratch.Append(input.bytes[i + input.offset] & 0xFF);
+            scratch.SetIntAt(i, input.bytes[i + input.offset] & 0xFF);
         }
 
+        scratch.SetLength(input.length);
         return scratch.Get();
     }
 

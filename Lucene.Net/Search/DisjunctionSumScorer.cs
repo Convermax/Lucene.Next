@@ -28,7 +28,7 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
     /// Construct a <code>DisjunctionScorer</code>.
     /// </summary>
     /// <param name = "subScorers">Array of at least two subscorers.</param>
-    internal DisjunctionSumScorer(IList<Scorer> subScorers, ScoreMode scoreMode) : base(subScorers, scoreMode)
+    internal DisjunctionSumScorer(IList<Scorer> subScorers, ScoreMode scoreMode, long leadCost) : base(subScorers, scoreMode, leadCost)
     {
         this.scorers = subScorers;
     }
@@ -38,7 +38,7 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
         double score = 0;
         for (DisiWrapper w = topList; w != null; w = w.next)
         {
-            score += w.scorer.Score();
+            score += w.scorable.Score();
         }
 
         return (float)(score);

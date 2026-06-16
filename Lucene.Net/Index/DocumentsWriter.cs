@@ -1,3 +1,4 @@
+using Lucene.Document.Column;
 using static Lucene.Index.DocumentsWriterPerThread;
 using Lucene.Search;
 using Lucene.Store;
@@ -151,7 +152,6 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     {
         lock (this)
         {
-            bool success = false;
             try
             {
                 deleteQueue.Clear();
@@ -160,7 +160,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     infoStream.Message("DW", "abort");
                 }
 
-                foreach (DocumentsWriterPerThread perThread in perThreadPool.FilterAndLock(((x) => true)))
+                foreach (DocumentsWriterPerThread perThread in perThreadPool.FilterAndLock(((_) => true)))
                 {
                     try
                     {
@@ -176,22 +176,23 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                 flushControl.WaitForFlush();
                 if (!(perThreadPool.Count() == 0))
                     Debug.Fail("There are still active DWPT in the pool: " + perThreadPool.Count());
-                success = true;
-            }
-            finally
-            {
-                if (success)
-                {
-                    if (!(flushControl.GetFlushingBytes() == 0))
-                        Debug.Fail("flushingBytes has unexpected value 0 != " + flushControl.GetFlushingBytes());
-                    if (!(flushControl.NetBytes() == 0))
-                        Debug.Fail("netBytes has unexpected value 0 != " + flushControl.NetBytes());
-                }
-
+                if (!(flushControl.GetFlushingBytes() == 0))
+                    Debug.Fail("flushingBytes has unexpected value 0 != " + flushControl.GetFlushingBytes());
+                if (!(flushControl.NetBytes() == 0))
+                    Debug.Fail("netBytes has unexpected value 0 != " + flushControl.NetBytes());
                 if (infoStream.IsEnabled("DW"))
                 {
-                    infoStream.Message("DW", "done abort success=" + success);
+                    infoStream.Message("DW", "done abort success=true");
                 }
+            }
+            catch (Exception t)
+            {
+                if (infoStream.IsEnabled("DW"))
+                {
+                    infoStream.Message("DW", "done abort success=false");
+                }
+
+                throw t;
             }
         }
     }
@@ -265,7 +266,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             {
                 deleteQueue.Clear();
                 perThreadPool.LockNewWriters();
-                writers.AddAll(perThreadPool.FilterAndLock(((x) => true)));
+                writers.AddAll(perThreadPool.FilterAndLock(((_) => true)));
                 foreach (DocumentsWriterPerThread perThread in writers)
                 {
                     if (!(perThread.IsHeldByCurrentThread()))
@@ -455,6 +456,57 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         return seqNo;
     }
 
+    internal long UpdateBatch(ColumnBatch columnBatch, DocumentsWriterDeleteQueue.Node<object> delNode)
+    {
+        bool hasEvents = PreUpdate();
+        DocumentsWriterPerThread dwpt = flushControl.ObtainAndLock();
+        DocumentsWriterPerThread flushingDWPT;
+        long seqNo;
+        try
+        {
+            // This must happen after we've pulled the DWPT because IW.close
+            // waits for all DWPT to be released:
+            EnsureOpen();
+            try
+            {
+                seqNo = dwpt.UpdateBatch(columnBatch, delNode, flushNotifications, numDocsInRAM.AddAndGet());
+            }
+            finally
+            {
+                if (dwpt.IsAborted())
+                {
+                    flushControl.DoOnAbort(dwpt);
+                }
+            }
+
+            flushingDWPT = flushControl.DoAfterDocument(dwpt);
+        }
+        finally
+        {
+            lock (flushControl)
+            {
+                if (dwpt.IsFlushPending() || dwpt.IsAborted() || dwpt.IsQueueAdvanced())
+                {
+                    dwpt.Unlock();
+                }
+                else
+                {
+                    perThreadPool.MarksAsFreeAndUnlock(dwpt);
+                }
+            }
+
+            if (!(dwpt.IsHeldByCurrentThread() == false))
+                Debug.Fail("we didn't release the dwpt even on abort");
+        }
+
+        if (PostUpdate(flushingDWPT, hasEvents))
+        {
+            seqNo = -seqNo;
+        }
+
+        return seqNo;
+    }
+
     private bool MaybeFlush()
     {
         DocumentsWriterPerThread flushingDWPT = flushControl.NextPendingFlush();
@@ -475,7 +527,6 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         {
             if (!(flushingDWPT.HasFlushed() == false))
                 Debug.Fail("flushingDWPT.HasFlushed()==false");
-            bool success = false;
             DocumentsWriterFlushQueue.FlushTicket ticket = null;
             try
             {
@@ -493,7 +544,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                  * flush 'B' starts and freezes all deletes occurred since 'A' has
                  * started. if 'B' finishes before 'A' we need to wait until 'A' is done
                  * otherwise the deletes frozen by 'B' are not applied to 'A' and we
-                 * might miss to deletes documents in 'A'.
+                 * might miss to delete documents in 'A'.
                  */
                 try
                 {
@@ -524,21 +575,20 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                         {
                             flushNotifications.FlushFailed(flushingDWPT.GetSegmentInfo());
                         }
-                    }
-
-                    // flush was successful once we reached this point - new seg. has been assigned to the
-                    // ticket!
-                    success = true;
+                    } // flush was successful once we reached this point - new seg. has been assigned to the
+                // ticket!
                 }
-                finally
+                catch (Exception t)
                 {
-                    if (!success && ticket != null)
+                    if (ticket != null)
                     {
                         // In the case of a failure make sure we are making progress and
                         // apply all the deletes since the segment flush failed since the flush
                         // ticket could hold global deletes see FlushTicket#canPublish()
                         ticketQueue.MarkTicketFailed(ticket);
                     }
+
+                    throw t;
                 }
 
                 /*

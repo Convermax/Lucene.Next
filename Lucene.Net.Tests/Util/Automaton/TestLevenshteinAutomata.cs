@@ -1,4 +1,3 @@
-using static Lucene.Util.Automaton.Operations;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 using J2N;
@@ -125,14 +124,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton NaiveLev1(string s)
     {
-        Lucene.Util.Automaton.Automaton a = Automata.MakeString(s);
-        a = Operations.Union(a, InsertionsOf(s));
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        a = Operations.Union(a, DeletionsOf(s));
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        a = Operations.Union(a, SubstitutionsOf(s));
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        return a;
+        return Operations.Determinize(Operations.Union(List.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
 
     /// <summary>
@@ -141,10 +133,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton NaiveLev1T(string s)
     {
-        Lucene.Util.Automaton.Automaton a = NaiveLev1(s);
-        a = Operations.Union(a, TranspositionsOf(s));
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        return a;
+        return Operations.Determinize(Operations.Union(List.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s), TranspositionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
 
     /// <summary>
@@ -155,15 +144,13 @@ public class TestLevenshteinAutomata : LuceneTestCase
         IList<Lucene.Util.Automaton.Automaton> list = new List();
         for (int i = 0; i <= s.Length(); i++)
         {
-            Lucene.Util.Automaton.Automaton a = Automata.MakeString(s.Substring(0, i));
-            a = Operations.Concatenate(a, Automata.MakeAnyChar());
-            a = Operations.Concatenate(a, Automata.MakeString(s.Substring(i)));
-            list.Add(a);
+            Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
+            Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
+            Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i));
+            list.Add(Operations.Concatenate(List.Of(pre, middle, post)));
         }
 
-        Lucene.Util.Automaton.Automaton a = Operations.Union(list);
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        return a;
+        return Operations.Union(list);
     }
 
     /// <summary>
@@ -174,14 +161,12 @@ public class TestLevenshteinAutomata : LuceneTestCase
         IList<Lucene.Util.Automaton.Automaton> list = new List();
         for (int i = 0; i < s.Length(); i++)
         {
-            Lucene.Util.Automaton.Automaton a = Automata.MakeString(s.Substring(0, i));
-            a = Operations.Concatenate(a, Automata.MakeString(s.Substring(i + 1)));
-            list.Add(a);
+            Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
+            Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i + 1));
+            list.Add(Operations.Concatenate(List.Of(pre, post)));
         }
 
-        Lucene.Util.Automaton.Automaton a = Operations.Union(list);
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        return a;
+        return Operations.Union(list);
     }
 
     /// <summary>
@@ -192,15 +177,13 @@ public class TestLevenshteinAutomata : LuceneTestCase
         IList<Lucene.Util.Automaton.Automaton> list = new List();
         for (int i = 0; i < s.Length(); i++)
         {
-            Lucene.Util.Automaton.Automaton a = Automata.MakeString(s.Substring(0, i));
-            a = Operations.Concatenate(a, Automata.MakeAnyChar());
-            a = Operations.Concatenate(a, Automata.MakeString(s.Substring(i + 1)));
-            list.Add(a);
+            Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
+            Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
+            Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i + 1));
+            list.Add(Operations.Concatenate(List.Of(pre, middle, post)));
         }
 
-        Lucene.Util.Automaton.Automaton a = Operations.Union(list);
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        return a;
+        return Operations.Union(list);
     }
 
     /// <summary>
@@ -228,9 +211,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             }
         }
 
-        Lucene.Util.Automaton.Automaton a = Operations.Union(list);
-        a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        return a;
+        return Operations.Union(list);
     }
 
     private void AssertBruteForce(string input, Lucene.Util.Automaton.Automaton dfa, int distance)

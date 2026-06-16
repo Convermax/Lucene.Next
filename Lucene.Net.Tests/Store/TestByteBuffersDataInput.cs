@@ -22,9 +22,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Store;
-public sealed class TestByteBuffersDataInput : RandomizedTest
+public sealed class TestByteBuffersDataInput : LuceneTestCase
 {
-    [Test]
     public void TestSanity()
     {
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
@@ -50,13 +49,11 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         AssertEquals(1, o2.Position());
     }
 
-    [Test]
     public void TestRandomReads()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
-        long seed = RandomLong();
         int max = LuceneTestCase.TEST_NIGHTLY ? 1000000 : 100000;
-        IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, new Xoroshiro128PlusRandom(seed), max);
+        IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
         ByteBuffersDataInput src = dst.ToDataInput();
         foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
         {
@@ -69,7 +66,6 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         }));
     }
 
-    [Test]
     public void TestRandomReadsOnSlices()
     {
         for (int reps = RandomIntBetween(1, 20); --reps > 0;)
@@ -77,9 +73,8 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
             ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
             byte[] prefix = new byte[RandomIntBetween(0, 1024 * 8)];
             dst.WriteBytes(prefix);
-            long seed = RandomLong();
-            int max = 10000;
-            IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, new Xoroshiro128PlusRandom(seed), max);
+            int max = AtLeast(5000);
+            IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
             byte[] suffix = new byte[RandomIntBetween(0, 1024 * 8)];
             dst.WriteBytes(suffix);
             ByteBuffersDataInput src = dst.ToDataInput().Slice(prefix.Length, dst.Count() - prefix.Length - suffix.Length);
@@ -97,7 +92,6 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         }
     }
 
-    [Test]
     public void TestSeekEmpty()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
@@ -114,7 +108,6 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         }));
     }
 
-    [Test]
     public void TestSeekAndSkip()
     {
         for (int reps = RandomIntBetween(1, 200); --reps > 0;)
@@ -129,9 +122,8 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
                 dst.WriteBytes(prefix);
             }
 
-            long seed = RandomLong();
             int max = 1000;
-            IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, new Xoroshiro128PlusRandom(seed), max);
+            IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, Random(), max);
             ByteBuffersDataInput @in = dst.ToDataInput().Slice(prefix.Length, dst.Count() - prefix.Length);
             @in.Seek(0);
             foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
@@ -179,7 +171,6 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         }
     }
 
-    [Test]
     public void TestSlicingWindow()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
@@ -197,7 +188,6 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
         AssertEquals(0, @in.Slice((int)(dst.Count), 0).Length());
     }
 
-    [Test]
     [Timeout(millis: 5000)]
     public void TestEofOnArrayReadPastBufferSize()
     {
@@ -216,7 +206,6 @@ public sealed class TestByteBuffersDataInput : RandomizedTest
     }
 
     // https://issues.apache.org/jira/browse/LUCENE-8625
-    [Test]
     public void TestSlicingLargeBuffers()
     {
         // Simulate a "large" (> 4GB) input by duplicating

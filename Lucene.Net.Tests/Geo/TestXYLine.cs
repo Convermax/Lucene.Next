@@ -118,7 +118,7 @@ public class TestXYLine : LuceneTestCase
         AssertEquals(line, copy);
         AssertEquals(line.GetHashCode(), copy.GetHashCode());
         XYLine otherLine = ShapeTestUtil.NextLine();
-        if (Arrays.Equals(line.GetX(), otherLine.GetX()) == false || DummyArrays.Equals(line.GetY(), otherLine.GetY()) == false)
+        if (DummyArrays.Equals(line.GetX(), otherLine.GetX()) == false || DummyArrays.Equals(line.GetY(), otherLine.GetY()) == false)
         {
             AssertNotEquals(line, otherLine);
             AssertNotEquals(line.GetHashCode(), otherLine.GetHashCode());

@@ -1,0 +1,711 @@
+using Lucene.Store;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Codecs.Lucene103.Blocktree;
+internal class TrieBuilder
+{
+    internal static readonly int SIGN_NO_CHILDREN = 0x00;
+    internal static readonly int SIGN_SINGLE_CHILD_WITH_OUTPUT = 0x01;
+    internal static readonly int SIGN_SINGLE_CHILD_WITHOUT_OUTPUT = 0x02;
+    internal static readonly int SIGN_MULTI_CHILDREN = 0x03;
+    internal static readonly int LEAF_NODE_HAS_TERMS = 1 << 5;
+    internal static readonly int LEAF_NODE_HAS_FLOOR = 1 << 6;
+    internal static readonly long NON_LEAF_NODE_HAS_TERMS = 1L << 1;
+    internal static readonly long NON_LEAF_NODE_HAS_FLOOR = 1L << 0;
+    /// <summary>
+    /// The output describing the term block the prefix point to.
+    /// </summary>
+    /// <param name = "fp">the file pointer to the on-disk terms block which a trie node points to.</param>
+    /// <param name = "hasTerms">false if this on-disk block consists entirely of pointers to child blocks.</param>
+    /// <param name = "floorData">will be non-null when a large block of terms sharing a single trie prefix is
+    ///     split into multiple on-disk blocks.</param>
+    record Output(long fp, bool hasTerms, BytesRef floorData)
+    {
+    }
+
+    // ====== Prefix-coded buffer entry format ======
+    // Each entry:
+    //   [prefixLen: vInt] [suffixLen: vInt] [suffix: bytes]
+    //   [fp: vLong] [hasTerms: byte (0/1)] [floorDataLen: vInt] [floorData: bytes]
+    //
+    // The first non-empty-key entry (minKey) is stored separately and NOT in the buffer.
+    // Buffer entries start from the second entry onward, prefix-encoded against their predecessor.
+    /// <summary>
+    /// Output for the empty ("") key, if any.
+    /// </summary>
+    private Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output emptyOutput;
+    /// <summary>
+    /// The first non-empty key, stored separately from the buffer.
+    /// </summary>
+    private readonly BytesRef minKey;
+    /// <summary>
+    /// Output for minKey. Null if there is no non-empty key entry.
+    /// </summary>
+    private Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output minOutput;
+    /// <summary>
+    /// Buffer holding all entries after minKey, prefix-encoded.
+    /// </summary>
+    private readonly ByteBuffersDataOutput buffer = new ByteBuffersDataOutput();
+    /// <summary>
+    /// The last key appended. Since entries are always appended in sorted order this doubles as the
+    /// lexicographically largest key for ordered-append assertions.
+    /// </summary>
+    private readonly BytesRefBuilder lastKey = new BytesRefBuilder();
+    /// <summary>
+    /// The maximum key length across all entries.
+    /// </summary>
+    private int maxKeyDepth;
+    internal static TrieBuilder BytesRefToTrie(BytesRef k, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output v)
+    {
+        return new TrieBuilder(k, v);
+    }
+
+    private TrieBuilder(BytesRef k, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output v)
+    {
+        minKey = BytesRef.DeepCopyOf(k);
+        maxKeyDepth = k.length;
+        if (k.length == 0)
+        {
+            emptyOutput = v;
+        }
+        else
+        {
+            minOutput = v;
+            lastKey.CopyBytes(k);
+        }
+    }
+
+    /// <summary>
+    /// Append all (K, V) pairs from the given trie into this one. The given trie builder need to
+    /// ensure its keys greater or equals than max key of this one.
+    /// </summary>
+    internal virtual void Append(TrieBuilder other)
+    {
+        if (!(this.lastKey.Get().CompareTo(other.minKey) < 0))
+            Debug.Fail("this.lastKey.Get().CompareTo(other.minKey)<0");
+        if (other.emptyOutput != null && this.emptyOutput == null)
+        {
+            this.emptyOutput = other.emptyOutput;
+        }
+
+        if (other.minOutput != null)
+        {
+            try
+            {
+                // Encode and append the min entry in 'other' into the buffer, prefix-encoded against
+                // lastKey.
+                BytesRef lastKeyRef = lastKey.Get();
+                int mismatch = DummyArrays.Mismatch(lastKeyRef.bytes, lastKeyRef.offset, lastKeyRef.offset + lastKeyRef.length, other.minKey.bytes, other.minKey.offset, other.minKey.offset + other.minKey.length);
+                if (mismatch == -1)
+                {
+                    mismatch = Math.Min(lastKeyRef.length, other.minKey.length);
+                }
+
+                int suffixLen = other.minKey.length - mismatch;
+                buffer.WriteVInt(mismatch);
+                buffer.WriteVInt(suffixLen);
+                buffer.WriteBytes(other.minKey.bytes, other.minKey.offset + mismatch, suffixLen);
+                buffer.WriteVLong(other.minOutput.fp);
+                buffer.WriteByte((byte)((other.minOutput.hasTerms ? 1 : 0)));
+                if (other.minOutput.floorData != null)
+                {
+                    BytesRef floorData = other.minOutput.floorData;
+                    buffer.WriteVInt(floorData.length);
+                    buffer.WriteBytes(floorData.bytes, floorData.offset, floorData.length);
+                }
+                else
+                {
+                    buffer.WriteVInt(0);
+                }
+
+                // Remaining buffer entries in 'other' are prefix-encoded against other.minKey which now
+                // equals our lastKey, so bulk-copy is safe without re-encoding.
+                if (other.buffer.Count() > 0)
+                {
+                    ByteBuffersDataInput otherIn = other.buffer.ToDataInput();
+                    buffer.CopyBytes(otherIn, otherIn.Length());
+                }
+            }
+            catch (System.IO.IOException e)
+            {
+                throw new System.IO.IOException("should not happen on in-memory buffer", e);
+            }
+        }
+
+        lastKey.CopyBytes(other.lastKey);
+        this.maxKeyDepth = Math.Max(this.maxKeyDepth, other.maxKeyDepth);
+    }
+
+    internal virtual Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output GetEmptyOutput()
+    {
+        return emptyOutput;
+    }
+
+    // ====== Entry iteration (shared by visit and saveNodes) ======
+    /// <summary>
+    /// Iterates over all non-empty-key entries: first the separately-stored minKey, then the
+    /// prefix-coded buffer entries. Maintains a reusable key buffer and exposes the prefix length from
+    /// the encoding, which equals the common prefix length with the preceding key.
+    /// 
+    /// <p>Supports two-phase iteration via {@link #readHeader()} and {@link #readBody()}: after
+    /// readHeader(), {@link #key} still holds the previous key's bytes (the new suffix has not been
+    /// written yet), and {@link #prefixLen} gives the boundary for freezing. After readBody(), {@link
+    /// #key} is updated to the current key.
+    /// </summary>
+    internal class EntryIterator
+    {
+        private readonly ByteBuffersDataInput @in;
+        private bool minKeyConsumed;
+        internal bool headerRead = false;
+        // header
+        internal int suffixLen;
+        internal int prefixLen;
+        // body
+        internal byte[] key;
+        internal int keyLen;
+        internal Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output;
+        internal EntryIterator()
+        {
+            key = new byte[Math.Max(this.pclass.maxKeyDepth, 1)];
+            Array.Copy(this.pclass.minKey.bytes, this.pclass.minKey.offset, key, 0, this.pclass.minKey.length);
+            keyLen = 0;
+            minKeyConsumed = (this.pclass.minOutput == null);
+            @in = this.pclass.buffer.Count > 0 ? this.pclass.buffer.ToDataInput() : null;
+        }
+
+        internal virtual bool HasNext()
+        {
+            if (!minKeyConsumed)
+                return true;
+            return @in != null && @in.Position() < @in.Length();
+        }
+
+        /// <summary>
+        /// Phase 1: Read only the header (prefixLen and suffixLen).
+        /// 
+        /// <p>After this call, {@link #key}[0..keyLen) still contains the <em>previous</em> key's bytes
+        /// because the new suffix has not been written yet. This allows the caller to use key[] safely
+        /// for freezing nodes between depth keyLen and prefixLen.
+        /// </summary>
+        internal virtual void ReadHeader()
+        {
+            if (!(headerRead == false))
+                Debug.Fail("headerRead==false");
+            headerRead = true;
+            if (!minKeyConsumed)
+            {
+                prefixLen = 0;
+                suffixLen = this.pclass.minKey.length;
+                return;
+            }
+
+            prefixLen = @in.ReadVInt();
+            suffixLen = @in.ReadVInt();
+        }
+
+        /// <summary>
+        /// Phase 2: Read the suffix bytes (overwriting key[prefixLen..]) and the output.
+        /// 
+        /// <p>After this call, {@link #key}[0..keyLen) holds the <em>current</em> key and {@link
+        /// #output} holds the current entry's output.
+        /// </summary>
+        internal virtual void ReadBody()
+        {
+            if (!(headerRead == true))
+                Debug.Fail("headerRead==true");
+            headerRead = false;
+            if (!minKeyConsumed)
+            {
+                keyLen = this.pclass.minKey.length;
+                output = this.pclass.minOutput;
+                minKeyConsumed = true;
+                return;
+            }
+
+            keyLen = prefixLen + suffixLen;
+            @in.ReadBytes(key, prefixLen, suffixLen);
+            long fp = @in.ReadVLong();
+            bool hasTerms = @in.ReadByte() == 1;
+            int floorDataLen = @in.ReadVInt();
+            BytesRef floorData = null;
+            if (floorDataLen > 0)
+            {
+                byte[] fd = new byte[floorDataLen];
+                @in.ReadBytes(fd, 0, floorDataLen);
+                floorData = new BytesRef(fd);
+            }
+
+            output = new Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output(fp, hasTerms, floorData);
+        }
+    }
+
+    internal virtual void Save(Lucene.Store.DataOutput meta, Lucene.Store.IndexOutput index)
+    {
+        meta.WriteVLong(index.GetFilePointer());
+        meta.WriteVLong(SaveNodes(index));
+        // additional 8 bytes for over-reading
+        index.WriteLong(0L);
+        meta.WriteVLong(index.GetFilePointer());
+    }
+
+    // ====== Frontier-based save ======
+    /// <summary>
+    /// A frontier slot for one depth level. frontier[d] represents the trie node at depth d on the
+    /// path from root to the last inserted key.
+    /// </summary>
+    private class FrontierNode
+    {
+        internal Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output;
+        internal int childrenNum;
+        internal int[] childLabels;
+        internal long[] childFps;
+        internal FrontierNode()
+        {
+            childLabels = new int[4];
+            childFps = new long[4];
+        }
+
+        internal virtual void Reset()
+        {
+            output = null;
+            childrenNum = 0;
+        }
+
+        internal virtual void AddChild(int label, long fp)
+        {
+            childLabels = ArrayUtil.Grow(childLabels, childrenNum + 1);
+            childFps = ArrayUtil.Grow(childFps, childrenNum + 1);
+            childLabels[childrenNum] = label;
+            childFps[childrenNum] = fp;
+            childrenNum++;
+        }
+    }
+
+    /// <summary>
+    /// Reconstruct the trie from the prefix-coded entries and serialize it to disk.
+    /// 
+    /// <p>Uses a two-phase iteration: readHeader() exposes the prefixLen (which is the common prefix
+    /// length with the previous key, already encoded in the buffer at append time) while key[] still
+    /// holds the previous key's content — this allows freezeFrom() to read the correct labels without
+    /// maintaining a separate prevKey copy. readBody() then overwrites key[] with the current entry.
+    /// </summary>
+    internal virtual long SaveNodes(Lucene.Store.IndexOutput index)
+    {
+        long startFP = index.GetFilePointer();
+        FrontierNode[] frontier = new FrontierNode[maxKeyDepth + 1];
+        for (int i = 0; i <= maxKeyDepth; i++)
+        {
+            frontier[i] = new FrontierNode();
+        }
+
+        frontier[0].output = emptyOutput;
+        EntryIterator iter = new EntryIterator();
+        while (iter.HasNext())
+        {
+            // Phase 1: read prefixLen only; iter.key still holds the previous key's bytes.
+            int prevKeyLen = iter.keyLen;
+            iter.ReadHeader();
+            // Freeze frontier nodes from prevKeyLen down to iter.prefixLen.
+            // On the first entry prevKeyLen == 0 and prefixLen == 0, so the loop is a no-op.
+            FreezeFrom(iter.key, prevKeyLen, iter.prefixLen, frontier, startFP, index);
+            // Phase 2: read suffix + output; iter.key now holds the current key.
+            iter.ReadBody();
+            frontier[iter.keyLen].output = iter.output;
+        }
+
+        // Freeze all remaining nodes for the last key.
+        FreezeFrom(iter.key, iter.keyLen, 0, frontier, startFP, index);
+        return FreezeNode(frontier[0], startFP, index);
+    }
+
+    /// <summary>
+    /// Freeze frontier nodes from depth {@code keyLen} down to depth {@code toDepth + 1}. Each frozen
+    /// node's fp is registered as a child of its parent (one level up).
+    /// </summary>
+    private void FreezeFrom(byte[] key, int keyLen, int toDepth, FrontierNode[] frontier, long startFP, Lucene.Store.IndexOutput index)
+    {
+        for (int d = keyLen; d > toDepth; d--)
+        {
+            long fp = FreezeNode(frontier[d], startFP, index);
+            frontier[d - 1].AddChild(key[d - 1] & 0xFF, fp);
+            frontier[d].Reset();
+        }
+    }
+
+    /// <summary>
+    /// Serialize a single frontier node to the index output and return its fp (relative to startFP).
+    /// </summary>
+    private long FreezeNode(FrontierNode node, long startFP, Lucene.Store.IndexOutput index)
+    {
+        int childrenNum = node.childrenNum;
+        if (childrenNum == 0)
+        {
+            if (!(node.output != null))
+                Debug.Fail("leaf nodes should have output.");
+            long bottomFp = index.GetFilePointer() - startFP;
+            Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = node.output;
+            int outputFpBytes = BytesRequiredVLong(output.fp);
+            int header = SIGN_NO_CHILDREN | ((outputFpBytes - 1) << 2) | (output.hasTerms ? LEAF_NODE_HAS_TERMS : 0) | (output.floorData != null ? LEAF_NODE_HAS_FLOOR : 0);
+            index.WriteByte(((byte)(header)));
+            WriteLongNBytes(output.fp, outputFpBytes, index);
+            if (output.floorData != null)
+            {
+                index.WriteBytes(output.floorData.bytes, output.floorData.offset, output.floorData.length);
+            }
+
+            return bottomFp;
+        }
+
+        if (childrenNum == 1)
+        {
+            long bottomFp = index.GetFilePointer() - startFP;
+            long childDeltaFp = bottomFp - node.childFps[0];
+            if (!(childDeltaFp > 0))
+                Debug.Fail("parent node is always written after children: " + childDeltaFp);
+            int childFpBytes = BytesRequiredVLong(childDeltaFp);
+            int encodedOutputFpBytes = node.output == null ? 0 : BytesRequiredVLong(node.output.fp << 2);
+            int sign = node.output != null ? SIGN_SINGLE_CHILD_WITH_OUTPUT : SIGN_SINGLE_CHILD_WITHOUT_OUTPUT;
+            int header = sign | ((childFpBytes - 1) << 2) | ((encodedOutputFpBytes - 1) << 5);
+            index.WriteByte((byte)(header));
+            index.WriteByte((byte)(node.childLabels[0]));
+            WriteLongNBytes(childDeltaFp, childFpBytes, index);
+            if (node.output != null)
+            {
+                Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = node.output;
+                long encodedFp = EncodeFP(output);
+                WriteLongNBytes(encodedFp, encodedOutputFpBytes, index);
+                if (output.floorData != null)
+                {
+                    index.WriteBytes(output.floorData.bytes, output.floorData.offset, output.floorData.length);
+                }
+            }
+
+            return bottomFp;
+        }
+
+        // Multi-children
+        long bottomFp = index.GetFilePointer() - startFP;
+        int minLabel = node.childLabels[0];
+        int maxLabel = node.childLabels[childrenNum - 1];
+        if (!(maxLabel > minLabel))
+            Debug.Fail("maxLabel>minLabel");
+        ChildSaveStrategy childSaveStrategy = ChildSaveStrategy.Choose(minLabel, maxLabel, childrenNum);
+        int strategyBytes = childSaveStrategy.NeedBytes(minLabel, maxLabel, childrenNum);
+        if (!(strategyBytes > 0 && strategyBytes <= 32))
+            Debug.Fail("strategyBytes>0&&strategyBytes<=32");
+        long maxChildDeltaFp = bottomFp - node.childFps[0];
+        if (!(maxChildDeltaFp > 0))
+            Debug.Fail("parent always written after all children");
+        int childrenFpBytes = BytesRequiredVLong(maxChildDeltaFp);
+        int encodedOutputFpBytes = node.output == null ? 1 : BytesRequiredVLong(node.output.fp << 2);
+        int header = SIGN_MULTI_CHILDREN | ((childrenFpBytes - 1) << 2) | ((node.output != null ? 1 : 0) << 5) | ((encodedOutputFpBytes - 1) << 6) | (childSaveStrategy.code << 9) | ((strategyBytes - 1) << 11) | (minLabel << 16);
+        WriteLongNBytes(header, 3, index);
+        if (node.output != null)
+        {
+            Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = node.output;
+            long encodedFp = EncodeFP(output);
+            WriteLongNBytes(encodedFp, encodedOutputFpBytes, index);
+            if (output.floorData != null)
+            {
+                index.WriteByte((byte)((childrenNum - 1)));
+            }
+        }
+
+        long strategyStartFp = index.GetFilePointer();
+        childSaveStrategy.Save(node.childLabels, childrenNum, strategyBytes, index);
+        if (!(index.GetFilePointer() == strategyStartFp + strategyBytes))
+            Debug.Fail(childSaveStrategy.Name() + " strategy bytes compute error, computed: " + strategyBytes + " actual: " + (index.GetFilePointer() - strategyStartFp));
+        for (int i = 0; i < childrenNum; i++)
+        {
+            if (!(bottomFp > node.childFps[i]))
+                Debug.Fail("parent always written after all children");
+            WriteLongNBytes(bottomFp - node.childFps[i], childrenFpBytes, index);
+        }
+
+        if (node.output != null && node.output.floorData != null)
+        {
+            BytesRef floorData = node.output.floorData;
+            index.WriteBytes(floorData.bytes, floorData.offset, floorData.length);
+        }
+
+        return bottomFp;
+    }
+
+    private long EncodeFP(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
+    {
+        if (!(output.fp < 1L << 62))
+            Debug.Fail("output.fp<1L<<62");
+        return (output.floorData != null ? NON_LEAF_NODE_HAS_FLOOR : 0) | (output.hasTerms ? NON_LEAF_NODE_HAS_TERMS : 0) | (output.fp << 2);
+    }
+
+    private static int BytesRequiredVLong(long v)
+    {
+        return sizeof(long) - (Long.NumberOfLeadingZeros(v | 1) >>> 3);
+    }
+
+    /// <summary>
+    /// Write the first (LSB order) n bytes of the given long v into the DataOutput.
+    /// 
+    /// <p>This differs from writeVLong because it can write more bytes than would be needed for vLong
+    /// when the incoming int n is larger.
+    /// </summary>
+    private static void WriteLongNBytes(long v, int n, Lucene.Store.DataOutput @out)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            @out.WriteByte((byte)(v));
+            v >>>= 8;
+        }
+
+        if (!(v == 0))
+            Debug.Fail("v==0");
+    }
+
+    internal enum ChildSaveStrategy
+    {
+        /// <summary>
+        /// Store children labels in a bitset, this is likely the most efficient storage as we can
+        /// compute position with bitCount instruction, so we give it the highest priority.
+        /// </summary>
+         // /**
+        //  * Store children labels in a bitset, this is likely the most efficient storage as we can
+        //  * compute position with bitCount instruction, so we give it the highest priority.
+        //  */
+        // BITS(2) {
+        // 
+        //     @Override
+        //     int needBytes(int minLabel, int maxLabel, int labelCnt) {
+        //         int byteDistance = maxLabel - minLabel + 1;
+        //         return (byteDistance + 7) >>> 3;
+        //     }
+        // 
+        //     @Override
+        //     void save(int[] childLabels, int labelCnt, int strategyBytes, IndexOutput output) throws IOException {
+        //         // The first arc is always present.
+        //         byte presenceBits = 1;
+        //         int presenceIndex = 0;
+        //         int previousLabel = childLabels[0];
+        //         for (int i = 1; i < labelCnt; i++) {
+        //             int label = childLabels[i];
+        //             assert label > previousLabel;
+        //             presenceIndex += label - previousLabel;
+        //             while (presenceIndex >= (sizeof(byte) * 8)) {
+        //                 output.writeByte(presenceBits);
+        //                 presenceBits = 0;
+        //                 presenceIndex -= (sizeof(byte) * 8);
+        //             }
+        //             presenceBits |= 1 << presenceIndex;
+        //             previousLabel = label;
+        //         }
+        //         output.writeByte(presenceBits);
+        //     }
+        // 
+        //     @Override
+        //     int lookup(int targetLabel, RandomAccessInput in, long offset, int strategyBytes, int minLabel) throws IOException {
+        //         int bitIndex = targetLabel - minLabel;
+        //         if (bitIndex >= (strategyBytes << 3)) {
+        //             return -1;
+        //         }
+        //         int wordIndex = bitIndex >>> 6;
+        //         long wordFp = offset + (wordIndex << 3);
+        //         long word = in.readLong(wordFp);
+        //         long mask = 1L << bitIndex;
+        //         if ((word & mask) == 0) {
+        //             return -1;
+        //         }
+        //         int pos = 0;
+        //         for (long fp = offset; fp < wordFp; fp += 8L) {
+        //             pos += Long.bitCount(in.readLong(fp));
+        //         }
+        //         pos += Long.bitCount(word & (mask - 1));
+        //         return pos;
+        //     }
+        // }
+        // 
+        BITS,
+        /// <summary>
+        /// Store labels in an array and lookup with binary search.
+        /// 
+        /// <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
+        /// </summary>
+         // /**
+        //  * Store labels in an array and lookup with binary search.
+        //  *
+        //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
+        //  */
+        // ARRAY(1) {
+        // 
+        //     @Override
+        //     int needBytes(int minLabel, int maxLabel, int labelCnt) {
+        //         return labelCnt - 1;
+        //     }
+        // 
+        //     @Override
+        //     void save(int[] childLabels, int labelCnt, int strategyBytes, IndexOutput output) throws IOException {
+        //         for (int i = 1; i < labelCnt; i++) {
+        //             output.writeByte((byte) childLabels[i]);
+        //         }
+        //     }
+        // 
+        //     @Override
+        //     int lookup(int targetLabel, RandomAccessInput in, long offset, int strategyBytes, int minLabel) throws IOException {
+        //         int low = 0;
+        //         int high = strategyBytes - 1;
+        //         while (low <= high) {
+        //             int mid = (low + high) >>> 1;
+        //             int midLabel = in.readByte(offset + mid) & 0xFF;
+        //             if (midLabel < targetLabel) {
+        //                 low = mid + 1;
+        //             } else if (midLabel > targetLabel) {
+        //                 high = mid - 1;
+        //             } else {
+        //                 return mid + 1;
+        //             }
+        //         }
+        //         return -1;
+        //     }
+        // }
+        // 
+        ARRAY,
+        /// <summary>
+        /// Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
+        /// label) for [1, 2, 4, 6, 7, 8, 9, 10].
+        /// 
+        /// <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
+        /// </summary>
+         // /**
+        //  * Store labels that not existing within the range. E.g. store 10(max label) and 3, 5(absent
+        //  * label) for [1, 2, 4, 6, 7, 8, 9, 10].
+        //  *
+        //  * <p>TODO: Can we use VectorAPI to speed up the lookup? we can check 64 labels once on AVX512!
+        //  */
+        // REVERSE_ARRAY(0) {
+        // 
+        //     @Override
+        //     int needBytes(int minLabel, int maxLabel, int labelCnt) {
+        //         int byteDistance = maxLabel - minLabel + 1;
+        //         return byteDistance - labelCnt + 1;
+        //     }
+        // 
+        //     @Override
+        //     void save(int[] childLabels, int labelCnt, int strategyBytes, IndexOutput output) throws IOException {
+        //         output.writeByte((byte) childLabels[labelCnt - 1]);
+        //         int lastLabel = childLabels[0];
+        //         for (int i = 1; i < labelCnt; i++) {
+        //             while (++lastLabel < childLabels[i]) {
+        //                 output.writeByte((byte) lastLabel);
+        //             }
+        //         }
+        //     }
+        // 
+        //     @Override
+        //     int lookup(int targetLabel, RandomAccessInput in, long offset, int strategyBytes, int minLabel) throws IOException {
+        //         int maxLabel = in.readByte(offset++) & 0xFF;
+        //         if (targetLabel >= maxLabel) {
+        //             return targetLabel == maxLabel ? maxLabel - minLabel - strategyBytes + 1 : -1;
+        //         }
+        //         if (strategyBytes == 1) {
+        //             return targetLabel - minLabel;
+        //         }
+        //         int low = 0;
+        //         int high = strategyBytes - 2;
+        //         while (low <= high) {
+        //             int mid = (low + high) >>> 1;
+        //             int midLabel = in.readByte(offset + mid) & 0xFF;
+        //             if (midLabel < targetLabel) {
+        //                 low = mid + 1;
+        //             } else if (midLabel > targetLabel) {
+        //                 high = mid - 1;
+        //             } else {
+        //                 return -1;
+        //             }
+        //         }
+        //         return targetLabel - minLabel - low;
+        //     }
+        // }
+        // 
+        REVERSE_ARRAY
+    // --------------------
+    // TODO enum body members
+    // private static final ChildSaveStrategy[] STRATEGIES_IN_PRIORITY_ORDER = new ChildSaveStrategy[] { BITS, ARRAY, REVERSE_ARRAY };
+    // private static final ChildSaveStrategy[] STRATEGIES_BY_CODE;
+    // static {
+    //     STRATEGIES_BY_CODE = new ChildSaveStrategy[ChildSaveStrategy.values().length];
+    //     for (ChildSaveStrategy strategy : ChildSaveStrategy.values()) {
+    //         assert STRATEGIES_BY_CODE[strategy.code] == null;
+    //         STRATEGIES_BY_CODE[strategy.code] = strategy;
+    //     }
+    // }
+    // final int code;
+    // ChildSaveStrategy(int code) {
+    //     this.code = code;
+    // }
+    // abstract int needBytes(int minLabel, int maxLabel, int labelCnt);
+    // abstract void save(int[] childLabels, int labelCnt, int strategyBytes, IndexOutput output) throws IOException;
+    // abstract int lookup(int targetLabel, RandomAccessInput in, long offset, int strategyBytes, int minLabel) throws IOException;
+    // static ChildSaveStrategy byCode(int code) {
+    //     return STRATEGIES_BY_CODE[code];
+    // }
+    // static ChildSaveStrategy choose(int minLabel, int maxLabel, int labelCnt) {
+    //     ChildSaveStrategy childSaveStrategy = null;
+    //     int strategyBytes = int.MaxValue;
+    //     for (ChildSaveStrategy strategy : ChildSaveStrategy.STRATEGIES_IN_PRIORITY_ORDER) {
+    //         int strategyCost = strategy.needBytes(minLabel, maxLabel, labelCnt);
+    //         if (strategyCost < strategyBytes) {
+    //             childSaveStrategy = strategy;
+    //             strategyBytes = strategyCost;
+    //         }
+    //     }
+    //     assert childSaveStrategy != null;
+    //     assert strategyBytes > 0 && strategyBytes <= 32;
+    //     return childSaveStrategy;
+    // }
+    // --------------------
+    }
+
+    /// <summary>
+    /// Used for tests only.
+    /// </summary>
+    internal virtual void Visit(Action<BytesRef, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> consumer)
+    {
+        if (emptyOutput != null)
+        {
+            consumer.Accept(new BytesRef(), emptyOutput);
+        }
+
+        try
+        {
+            EntryIterator iter = new EntryIterator();
+            while (iter.HasNext())
+            {
+                iter.ReadHeader();
+                iter.ReadBody();
+                consumer.Accept(new BytesRef(ArrayUtil.CopyOfSubArray(iter.key, 0, iter.keyLen)), iter.output);
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new System.IO.IOException("should not happen on in-memory buffer", e);
+        }
+    }
+}

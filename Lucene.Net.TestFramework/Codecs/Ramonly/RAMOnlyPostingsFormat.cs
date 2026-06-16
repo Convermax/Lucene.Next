@@ -99,17 +99,17 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public override bool HasFreqs()
         {
-            return info.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
+            return info.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
         }
 
         public override bool HasOffsets()
         {
-            return info.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+            return info.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         }
 
         public override bool HasPositions()
         {
-            return info.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
+            return info.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         }
 
         public override bool HasPayloads()
@@ -180,7 +180,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
                 Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-                if (fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0)
+                if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS))
                 {
                     throw new NotSupportedException("this codec cannot index offsets");
                 }
@@ -194,9 +194,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                 PostingsEnum postingsEnum = null;
                 int enumFlags;
                 IndexOptions indexOptions = fieldInfo.GetIndexOptions();
-                bool writeFreqs = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS) >= 0;
-                bool writePositions = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
-                bool writeOffsets = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) >= 0;
+                bool writeFreqs = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
+                bool writePositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+                bool writeOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                 bool writePayloads = fieldInfo.HasPayloads();
                 if (writeFreqs == false)
                 {

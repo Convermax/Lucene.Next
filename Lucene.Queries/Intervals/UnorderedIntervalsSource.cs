@@ -45,7 +45,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         Dictionary<IntervalsSource, int> counts = new LinkedHashMap();
         foreach (IntervalsSource source in sources)
         {
-            counts.Compute(source, ((k, v) => v == null ? 1 : v + 1));
+            counts.Compute(source, ((_, v) => v == null ? 1 : v + 1));
         }
 
         IList<IntervalsSource> deduplicated = new List();
@@ -54,9 +54,9 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
             deduplicated.Add(RepeatingIntervalsSource.Build(source, counts[source]));
         }
 
-        if (deduplicated.Count == 1 && deduplicated[0] is RepeatingIntervalsSource)
+        if (deduplicated.Count == 1 && deduplicated[0] is RepeatingIntervalsSource ris)
         {
-            ((RepeatingIntervalsSource)(deduplicated[0])).SetName("UNORDERED");
+            ris.SetName("UNORDERED");
         }
 
         return deduplicated;
@@ -94,10 +94,12 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is UnorderedIntervalsSource == false)
-            return false;
-        UnorderedIntervalsSource o = (UnorderedIntervalsSource)(other);
-        return Objects.Equals(this.subSources, o.subSources);
+        if (other is UnorderedIntervalsSource o)
+        {
+            return Objects.Equals(this.subSources, o.subSources);
+        }
+
+        return false;
     }
 
     public override string ToString()
@@ -113,20 +115,12 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         internal int start = -1, end = -1, slop, queueEnd;
         internal UnorderedIntervalIterator(IList<IntervalIterator> subIterators, MatchCallback onMatch) : base(subIterators)
         {
-            this.queue = new AnonymousPriorityQueue(subIterators.Count);
+            this.queue = PriorityQueue.UsingComparator(subIterators.Count, Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.End()).Reversed()));
             this.subIterators = new IntervalIterator[subIterators.Count];
             this.onMatch = onMatch;
             for (int i = 0; i < subIterators.Count; i++)
             {
                 this.subIterators[i] = subIterators[i];
-            }
-        }
-
-        private sealed class AnonymousPriorityQueue : PriorityQueue<IntervalIterator>
-        {
-            protected override bool LessThan(IntervalIterator a, IntervalIterator b)
-            {
-                return a.Start() < b.Start() || (a.Start() == b.Start() && a.End() >= b.End());
             }
         }
 
@@ -212,5 +206,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 UpdateRightExtreme(it);
             }
         }
+
+        private readonly UnorderedIntervalsSource pclass;
     }
 }

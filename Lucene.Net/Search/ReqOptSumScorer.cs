@@ -77,7 +77,7 @@ internal class ReqOptSumScorer : Scorer
             reqScorer.AdvanceShallow(0);
             optScorer.AdvanceShallow(0);
             this.reqMaxScore = reqScorer.GetMaxScore(NO_MORE_DOCS);
-            this.approximation = new AnonymousDocIdSetIterator(this);
+            this.approximation = new AnonymousFilterDocIdSetIterator(reqApproximation, this);
         }
 
         if (reqTwoPhase == null && optTwoPhase == null)
@@ -90,7 +90,7 @@ internal class ReqOptSumScorer : Scorer
         }
     }
 
-    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+    private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
     {
         internal int upTo = -1;
         internal float maxScore;
@@ -203,19 +203,11 @@ internal class ReqOptSumScorer : Scorer
                 }
         }
 
-        public override int DocID()
-        {
-            return this.pclass.reqApproximation.DocID();
-        }
-
-        public override long Cost()
-        {
-            return this.pclass.reqApproximation.Cost();
-        }
-
+        private readonly Lucene.Search.DocIdSetIterator reqApproximation;
         private readonly ReqOptSumScorer pclass;
-        public AnonymousDocIdSetIterator(ReqOptSumScorer pclass)
+        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator reqApproximation, ReqOptSumScorer pclass) : base(reqApproximation)
         {
+            this.reqApproximation = reqApproximation;
             this.pclass = pclass;
         }
     }

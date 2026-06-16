@@ -155,7 +155,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     {
         public readonly Dictionary<int, int> docCounts = new Dictionary();
         private readonly HashSet<Scorer> tqsSet = new HashSet();
-        internal MyCollector() : base(new TopScoreDocCollectorManager(10, null, int.MaxValue, false).NewCollector())
+        internal MyCollector() : base(new TopScoreDocCollectorManager(10, null, int.MaxValue).NewCollector())
         {
         }
 
@@ -263,14 +263,10 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         query.Add(new TermQuery(new Term(F2, "web")), Occur.SHOULD);
         query.Add(new TermQuery(new Term(F2, "crawler")), Occur.SHOULD);
         query.SetMinimumNumberShouldMatch(2);
-        query.Add(new MatchAllDocsQuery(), Occur.MUST);
+        query.Add(MatchAllDocsQuery.INSTANCE, Occur.MUST);
         ScoreSummary scoreSummary = searcher.Search(query.Build(), new ScorerSummarizingCollectorManager());
         AssertEquals(1, scoreSummary.numHits.Get());
-        AssertFalse(scoreSummary.summaries.IsEmpty());
-        foreach (string summary in scoreSummary.summaries)
-        {
-            AssertEquals("ConjunctionScorer\n" + "    MUST ConstantScoreScorer\n" + "    MUST WANDScorer\n" + "            SHOULD TermScorer\n" + "            SHOULD TermScorer\n" + "            SHOULD TermScorer", summary);
-        }
+        AssertThat(scoreSummary.summaries, EveryItem(EqualTo("                ConjunctionScorer\r\n                    MUST ConstantScoreScorer\r\n                    MUST WANDScorer\r\n                            SHOULD TermScorer\r\n                            SHOULD TermScorer\r\n                            SHOULD TermScorer")));
     }
 
     public virtual void TestGetChildrenBoosterScorer()
@@ -280,11 +276,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         query.Add(new TermQuery(new Term(F2, "miss")), Occur.SHOULD);
         ScoreSummary scoreSummary = scorerSearcher.Search(query.Build(), new ScorerSummarizingCollectorManager());
         AssertEquals(1, scoreSummary.numHits.Get());
-        AssertFalse(scoreSummary.summaries.IsEmpty());
-        foreach (string summary in scoreSummary.summaries)
-        {
-            AssertEquals("TermScorer", summary);
-        }
+        AssertThat(scoreSummary.summaries, Contains("TermScorer"));
     }
 
     private class ScoreSummary

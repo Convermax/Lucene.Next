@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Payloads;
 public class TestPayloadExplanations : BaseExplanationTestCase
 {
-    private static PayloadFunction[] functions = new PayloadFunction[]
+    private static readonly PayloadFunction[] functions = new PayloadFunction[]
     {
         new AveragePayloadFunction(),
         new MinPayloadFunction(),

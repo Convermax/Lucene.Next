@@ -1,8 +1,8 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Blockterms;
 using Lucene.Codecs.Blocktreeords;
-using Lucene.Codecs.Lucene90.Blocktree;
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene103.Blocktree;
+using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Memory;
 using Lucene.Index;
 using Lucene.Store;
@@ -98,7 +98,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         Random random = new Random(seed);
         // consume a random for buffersize
         random.NextInt();
-        PostingsWriterBase postingsWriter = new Lucene912PostingsWriter(state);
+        PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state);
         FieldsConsumer fields;
         int t1 = random.NextInt(4);
         if (t1 == 0)
@@ -131,7 +131,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             bool success = false;
             try
             {
-                fields = new Lucene90BlockTreeTermsWriter(state, postingsWriter, minTermsInBlock, maxTermsInBlock);
+                fields = new Lucene103BlockTreeTermsWriter(state, postingsWriter, minTermsInBlock, maxTermsInBlock);
                 success = true;
             }
             finally
@@ -304,7 +304,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             System.@out.Println("MockRandomCodec: readBufferSize=" + readBufferSize);
         }
 
-        PostingsReaderBase postingsReader = new Lucene912PostingsReader(state);
+        PostingsReaderBase postingsReader = new Lucene104PostingsReader(state);
         FieldsProducer fields;
         int t1 = random.NextInt(4);
         if (t1 == 0)
@@ -334,7 +334,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             bool success = false;
             try
             {
-                fields = new Lucene90BlockTreeTermsReader(postingsReader, state);
+                fields = new Lucene103BlockTreeTermsReader(postingsReader, state);
                 success = true;
             }
             finally

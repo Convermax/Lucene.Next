@@ -66,7 +66,7 @@ public class TestNorms : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             int boost = TestUtil.NextInt(random, 1, 255);
-            string value = IntStream.Range(0, boost).MapToObj(((k) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
+            string value = IntStream.Range(0, boost).MapToObj(((_) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
             Lucene.Document.Field f = new TextField(BYTE_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);
@@ -100,7 +100,7 @@ public class TestNorms : LuceneTestCase
             return state.GetLength();
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }

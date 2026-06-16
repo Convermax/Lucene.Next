@@ -263,7 +263,7 @@ public class CompiledAutomaton : Accountable
             this.automaton = null;
             this.runAutomaton = null;
             this.sinkState = -1;
-            this.nfaRunAutomaton = new NFARunAutomaton(binary, 0xff);
+            this.nfaRunAutomaton = new NFARunAutomaton(binary, 0x100);
         }
         else
         {
@@ -390,7 +390,7 @@ public class CompiledAutomaton : Accountable
             switch (type)
             {
                 case NORMAL:
-                    visitor.ConsumeTermsMatching(parent, field, (() => runAutomaton));
+                    visitor.ConsumeTermsMatching(parent, field, this.GetByteRunnable());
                     break;
                 case NONE:
                     break;
@@ -586,6 +586,7 @@ public class CompiledAutomaton : Accountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(nfaRunAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
+        // this.automaton is accounted via runAutomaton.ramBytesUsed()
+        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(nfaRunAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
     }
 }

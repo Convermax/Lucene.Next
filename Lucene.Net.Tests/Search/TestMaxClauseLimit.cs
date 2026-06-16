@@ -49,7 +49,7 @@ public class TestMaxClauseLimit : LuceneTestCase
         {
             searcher.Rewrite(query);
         }));
-        AssertFalse("Should have been caught during flattening and not required full nested walk", e is IndexSearcher.TooManyNestedClauses);
+        AssertThat("Should have been caught during flattening and not required full nested walk", e, Not(InstanceOf(typeof(IndexSearcher.TooManyNestedClauses))));
     }
 
     public virtual void TestLargeTermsNestedFirst()
@@ -116,7 +116,7 @@ public class TestMaxClauseLimit : LuceneTestCase
 
         PhraseQuery pq = new PhraseQuery("field", new string[0]);
         clausesQueryArray[1049] = pq;
-        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(Arrays.AsList(clausesQueryArray), 0.5F);
+        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(DummyArrays.AsList(clausesQueryArray), 0.5F);
         // Can't be flattened, but high clause count should still be cause during nested walk...
         ExpectThrows(typeof(IndexSearcher.TooManyNestedClauses), (() =>
         {

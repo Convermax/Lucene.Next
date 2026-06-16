@@ -196,25 +196,13 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     private bool started = false;
     private DisjunctionMatchesIterator(IList<MatchesIterator> matches)
     {
-        queue = new AnonymousPriorityQueue(matches.Count);
-        foreach (MatchesIterator mi in matches)
-        {
-            if (mi.Next())
-            {
-                queue.Add(mi);
-            }
-        }
-    }
-
-    private sealed class AnonymousPriorityQueue : PriorityQueue<MatchesIterator>
-    {
-        protected override bool LessThan(MatchesIterator a, MatchesIterator b)
+        queue = PriorityQueue.UsingLessThan(matches.Count, ((a, b) =>
         {
             if (a.StartPosition() == -1 && b.StartPosition() == -1)
             {
                 try
                 {
-                    return a.StartOffset() < b.StartOffset() || (a.StartOffset() == b.StartOffset() && a.EndOffset() < b.EndOffset()) || (a.StartOffset() == b.StartOffset() && a.EndOffset() == b.EndOffset());
+                    return a.StartOffset() < b.StartOffset() || (a.StartOffset() == b.StartOffset() && a.EndOffset() <= b.EndOffset());
                 }
                 catch (System.IO.IOException e)
                 {
@@ -222,7 +210,14 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
                 }
             }
 
-            return a.StartPosition() < b.StartPosition() || (a.StartPosition() == b.StartPosition() && a.EndPosition() < b.EndPosition()) || (a.StartPosition() == b.StartPosition() && a.EndPosition() == b.EndPosition());
+            return a.StartPosition() < b.StartPosition() || (a.StartPosition() == b.StartPosition() && a.EndPosition() <= b.EndPosition());
+        }));
+        foreach (MatchesIterator mi in matches)
+        {
+            if (mi.Next())
+            {
+                queue.Add(mi);
+            }
         }
     }
 

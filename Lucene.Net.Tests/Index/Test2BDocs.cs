@@ -41,7 +41,7 @@ public class Test2BDocs : LuceneTestCase
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(false, 10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         Lucene.Document.Field field = new Lucene.Document.Field("f1", "a", StringField.TYPE_NOT_STORED);
         doc.Add(field);
@@ -65,7 +65,7 @@ public class Test2BDocs : LuceneTestCase
         term.length = 1;
         long skips = 0;
         Random rnd = Random();
-        long start = System.NanoTime();
+        long start = DummySystem.NanoTime();
         foreach (LeafReaderContext context in r.Leaves())
         {
             LeafReader reader = context.Reader();
@@ -109,7 +109,7 @@ public class Test2BDocs : LuceneTestCase
 
         r.Dispose();
         dir.Dispose();
-        long end = System.NanoTime();
+        long end = DummySystem.NanoTime();
         System.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
         if (!(skips > 0))
             Debug.Fail("skips>0");

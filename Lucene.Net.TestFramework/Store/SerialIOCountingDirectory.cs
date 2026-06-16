@@ -31,9 +31,9 @@ public class SerialIOCountingDirectory : FilterDirectory
     private static readonly int PAGE_READAHEAD = 4;
     private readonly LongAdder counter = new LongAdder();
     private readonly CloseableThreadLocal<bool> pendingFetch = new AnonymousCloseableThreadLocal();
-    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<bool>
+    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal
     {
-        protected override bool InitialValue()
+        protected bool InitialValue()
         {
             return false;
         }
@@ -69,33 +69,33 @@ public class SerialIOCountingDirectory : FilterDirectory
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
-        if (context.ReadAdvice() == ReadAdvice.RANDOM_PRELOAD)
+        if (context.Hints().Contains(FileTypeHint.INDEX))
         {
-            // expected to be loaded in memory, only count 1 at open time
+            // expected to be small and fit in the page cache, only count 1 at open time
             counter.Increment();
             return base.OpenInput(name, context);
         }
 
-        return new SerializedIOCountingIndexInput(base.OpenInput(name, context), context.ReadAdvice());
+        return new SerializedIOCountingIndexInput(base.OpenInput(name, context), context);
     }
 
     private class SerializedIOCountingIndexInput : IndexInput
     {
         private readonly IndexInput @in;
         private readonly long sliceOffset, sliceLength;
-        private readonly ReadAdvice readAdvice;
+        private readonly Lucene.Store.IOContext context;
         private readonly LongHashSet pendingPages = new LongHashSet();
         private long currentPage = long.MinValue;
-        public SerializedIOCountingIndexInput(IndexInput @in, ReadAdvice readAdvice) : this(@in, readAdvice, 0L, @in.Length())
+        public SerializedIOCountingIndexInput(IndexInput @in, Lucene.Store.IOContext context) : this(@in, context, 0L, @in.Length())
         {
         }
 
-        public SerializedIOCountingIndexInput(IndexInput @in, ReadAdvice readAdvice, long offset, long length) : base(@in.ToString())
+        public SerializedIOCountingIndexInput(IndexInput @in, Lucene.Store.IOContext context, long offset, long length) : base(@in.ToString())
         {
             this.@in = @in;
             this.sliceOffset = offset;
             this.sliceLength = length;
-            this.readAdvice = readAdvice;
+            this.context = context;
         }
 
         private void OnRead(long offset, int len)
@@ -110,7 +110,7 @@ public class SerialIOCountingDirectory : FilterDirectory
             for (long page = firstPage; page <= lastPage; ++page)
             {
                 long readAheadUpto;
-                if (readAdvice == ReadAdvice.RANDOM)
+                if (context.Hints().Contains(DataAccessHint.RANDOM))
                 {
                     readAheadUpto = currentPage;
                 }
@@ -131,12 +131,12 @@ public class SerialIOCountingDirectory : FilterDirectory
             this.pclass.pendingFetch.Set(false);
         }
 
-        public override void Prefetch(long offset, long length)
+        public override bool Prefetch(long offset, long length)
         {
             long firstPage = (sliceOffset + offset) >> PAGE_SHIFT;
             long lastPage = (sliceOffset + offset + length - 1) >> PAGE_SHIFT;
             long readAheadUpto;
-            if (readAdvice == ReadAdvice.RANDOM)
+            if (context.Hints().Contains(DataAccessHint.RANDOM))
             {
                 readAheadUpto = currentPage;
             }
@@ -162,6 +162,8 @@ public class SerialIOCountingDirectory : FilterDirectory
             {
                 pendingPages.Add(page);
             }
+
+            return true;
         }
 
         public override byte ReadByte()
@@ -198,25 +200,30 @@ public class SerialIOCountingDirectory : FilterDirectory
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            return Slice(sliceDescription, offset, length, readAdvice);
+            return Slice(sliceDescription, offset, length, context);
         }
 
-        public override IndexInput Slice(string sliceDescription, long offset, long length, ReadAdvice readAdvice)
+        public override IndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
         {
-            if (offset < 0 || offset + length > sliceLength)
+            if ((length | offset) < 0 || length > sliceLength - offset)
             {
                 throw new ArgumentException();
             }
 
             IndexInput clone = @in.Clone();
             clone.Seek(sliceOffset + offset);
-            return new SerializedIOCountingIndexInput(clone, readAdvice, sliceOffset + offset, length);
+            return new SerializedIOCountingIndexInput(clone, context, sliceOffset + offset, length);
         }
 
         public override IndexInput Clone()
         {
             IndexInput clone = @in.Clone();
-            return new SerializedIOCountingIndexInput(clone, readAdvice, sliceOffset, sliceLength);
+            return new SerializedIOCountingIndexInput(clone, context, sliceOffset, sliceLength);
+        }
+
+        public override Optional<bool> IsLoaded()
+        {
+            return @in.IsLoaded();
         }
 
         private readonly SerialIOCountingDirectory pclass;

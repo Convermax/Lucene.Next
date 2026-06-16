@@ -67,7 +67,12 @@ internal sealed class ReqExclBulkScorer : BulkScorer
 
             if (exclDoc == upTo)
             {
-                if (exclTwoPhase == null || exclTwoPhase.Matches())
+                if (exclTwoPhase == null)
+                {
+                    // from upTo to docIdRunEnd() are excluded, so we scored up to docIdRunEnd()
+                    upTo = Math.Min(exclApproximation.DocIDRunEnd(), max);
+                }
+                else if (exclTwoPhase.Matches())
                 {
                     // upTo is excluded so we can consider that we scored up to upTo+1
                     upTo += 1;

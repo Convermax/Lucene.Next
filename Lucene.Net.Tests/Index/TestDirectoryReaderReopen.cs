@@ -118,9 +118,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                         int n = j + k * M;
                         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor();
                         reader.StoredFields().Document(n, visitor);
-                        Lucene.Document.Document prevItereationDoc = visitor.GetDocument();
-                        AssertNotNull(prevItereationDoc);
-                        string id = prevItereationDoc["id"];
+                        Lucene.Document.Document prevIterationDoc = visitor.GetDocument();
+                        AssertNotNull(prevIterationDoc);
+                        string id = prevIterationDoc["id"];
                         AssertEquals(k + "_" + j, id);
                     }
                 }
@@ -499,7 +499,17 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     public static void CreateIndex(Random random, Lucene.Store.Directory dir, bool multiSegment)
     {
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random)).SetMergePolicy(new LogDocMergePolicy()));
+        MergePolicy mp;
+        if (multiSegment)
+        {
+            mp = NoMergePolicy.INSTANCE;
+        }
+        else
+        {
+            mp = new LogDocMergePolicy();
+        }
+
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random)).SetMergePolicy(mp));
         for (int i = 0; i < 100; i++)
         {
             w.AddDocument(CreateDocument(i, 4));
@@ -563,7 +573,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                     System.@out.Println("TEST: modify index");
                 }
 
-                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
                 w.DeleteDocuments(new Term("field2", "a11"));
                 w.DeleteDocuments(new Term("field2", "b30"));
                 w.Dispose();
@@ -591,7 +601,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
             case 3:
             {
-                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+                Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
                 w.AddDocument(CreateDocument(101, 4));
                 w.Dispose();
                 break;
@@ -1109,5 +1119,891 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         AssertEquals(3, reader.MaxDoc());
         AssertEquals(0, reader.NumDeletedDocs());
         IOUtils.Dispose(reader, writer, dir);
+    }
+
+    public virtual void TestReopenWithExecutor()
+    {
+        Lucene.Store.Directory dir1 = NewDirectory();
+        ExecutorService executorService1 = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            CreateIndex(Random(), dir1, false);
+            PerformDefaultTests(new AnonymousTestReopen3());
+        }
+        finally
+        {
+            executorService1.Shutdown();
+        }
+
+        dir1.Dispose();
+        Lucene.Store.Directory dir2 = NewDirectory();
+        ExecutorService executorService2 = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            CreateIndex(Random(), dir2, true);
+            PerformDefaultTests(new AnonymousTestReopen4());
+        }
+        finally
+        {
+            executorService2.Shutdown();
+        }
+
+        dir2.Dispose();
+    }
+
+    private sealed class AnonymousTestReopen3 : TestReopen
+    {
+        protected override void ModifyIndex(int i)
+        {
+            TestDirectoryReaderReopen.ModifyIndex(i, dir1);
+        }
+
+        protected override Lucene.Index.DirectoryReader OpenReader()
+        {
+            return DirectoryReader.Open(dir1, executorService1);
+        }
+    }
+
+    private sealed class AnonymousTestReopen4 : TestReopen
+    {
+        protected override void ModifyIndex(int i)
+        {
+            TestDirectoryReaderReopen.ModifyIndex(i, dir2);
+        }
+
+        protected override Lucene.Index.DirectoryReader OpenReader()
+        {
+            return DirectoryReader.Open(dir2, executorService2);
+        }
+    }
+
+    public virtual void TestCommitReopenWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            DoTestReopenWithCommit(Random(), dir, true, executorService);
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+
+        dir.Dispose();
+    }
+
+    private void DoTestReopenWithCommit(Random random, Lucene.Store.Directory dir, bool withReopen, ExecutorService executorService)
+    {
+        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetOpenMode(OpenMode.CREATE).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(NewLogMergePolicy()));
+        iwriter.Commit();
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir, executorService);
+        try
+        {
+            int M = 3;
+            FieldType customType = new FieldType(TextField.TYPE_STORED);
+            customType.SetTokenized(false);
+            FieldType customType2 = new FieldType(TextField.TYPE_STORED);
+            customType2.SetTokenized(false);
+            customType2.SetOmitNorms(true);
+            FieldType customType3 = new FieldType();
+            customType3.SetStored(true);
+            for (int i = 0; i < 4; i++)
+            {
+                for (int j = 0; j < M; j++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(NewField("id", i + "_" + j, customType));
+                    doc.Add(NewField("id2", i + "_" + j, customType2));
+                    doc.Add(NewField("id3", i + "_" + j, customType3));
+                    if (i > 0)
+                    {
+                        int k = i - 1;
+                        int n = j + k * M;
+                        Lucene.Document.Document prevIterationDoc = reader.StoredFields().Document(n);
+                        AssertNotNull(prevIterationDoc);
+                        string id = prevIterationDoc["id"];
+                        AssertEquals(k + "_" + j, id);
+                    }
+
+                    iwriter.AddDocument(doc);
+                }
+
+                iwriter.Commit();
+                if (withReopen)
+                {
+                    Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(reader, executorService);
+                    if (r2 != null)
+                    {
+                        reader.Dispose();
+                        reader = r2;
+                    }
+                }
+                else
+                {
+                    reader.Dispose();
+                    reader = DirectoryReader.Open(dir, executorService);
+                }
+            }
+        }
+        finally
+        {
+            iwriter.Dispose();
+            reader.Dispose();
+        }
+    }
+
+    public virtual void TestCommitRecreateWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            DoTestReopenWithCommit(Random(), dir, false, executorService);
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+
+        dir.Dispose();
+    }
+
+    public virtual void TestThreadSafetyWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        // NOTE: this also controls the number of threads!
+        int n = TestUtil.NextInt(Random(), 20, 40);
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            for (int i = 0; i < n; i++)
+            {
+                writer.AddDocument(CreateDocument(i, 3));
+            }
+
+            writer.ForceMerge(1);
+            writer.Dispose();
+            TestReopen test = new AnonymousTestReopen5(dir, n, executorService);
+            IList<ReaderCouple> readers = Collections.SynchronizedList(new List<ReaderCouple>());
+            Lucene.Index.DirectoryReader firstReader = DirectoryReader.Open(dir, executorService);
+            Lucene.Index.DirectoryReader reader = firstReader;
+            ReaderThread[] threads = new ReaderThread[n];
+            HashSet<Lucene.Index.DirectoryReader> readersToClose = Collections.SynchronizedSet(new HashSet<Lucene.Index.DirectoryReader>());
+            for (int i = 0; i < n; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    Lucene.Index.DirectoryReader refreshed = DirectoryReader.OpenIfChanged(reader, executorService);
+                    if (refreshed != null)
+                    {
+                        readersToClose.Add(reader);
+                        reader = refreshed;
+                    }
+                }
+
+                Lucene.Index.DirectoryReader r = reader;
+                int index = i;
+                ReaderThreadTask task;
+                if (i < 4 || (i >= 10 && i < 14) || i > 18)
+                {
+                    task = new AnonymousReaderThreadTask2(index, r, test, readersToClose, readers, executorService);
+                }
+                else
+                {
+                    task = new AnonymousReaderThreadTask3(readers);
+                }
+
+                threads[i] = new ReaderThread(task);
+                threads[i].Start();
+            }
+
+            lock (this)
+            {
+                Wait(1000);
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                if (threads[i] != null)
+                {
+                    threads[i].StopThread();
+                }
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                if (threads[i] != null)
+                {
+                    threads[i].Join();
+                    if (threads[i].error != null)
+                    {
+                        string msg = "Error occurred in thread " + threads[i].GetName() + ":\n" + threads[i].error.GetMessage();
+                        Fail(msg);
+                    }
+                }
+            }
+
+            foreach (Lucene.Index.DirectoryReader readerToClose in readersToClose)
+            {
+                readerToClose.Dispose();
+            }
+
+            firstReader.Dispose();
+            reader.Dispose();
+            foreach (Lucene.Index.DirectoryReader readerToClose in readersToClose)
+            {
+                AssertReaderClosed(readerToClose, true);
+            }
+
+            AssertReaderClosed(reader, true);
+            AssertReaderClosed(firstReader, true);
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    private sealed class AnonymousTestReopen5 : TestReopen
+    {
+        protected override void ModifyIndex(int i)
+        {
+            Lucene.Index.IndexWriter modifier = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+            modifier.AddDocument(CreateDocument(n + i, 6));
+            modifier.Dispose();
+        }
+
+        protected override Lucene.Index.DirectoryReader OpenReader()
+        {
+            return DirectoryReader.Open(dir, executorService);
+        }
+
+        private readonly Lucene.Store.Directory dir;
+        private readonly // NOTE: this also controls the number of threads!
+        int n;
+        private readonly ExecutorService executorService;
+        public AnonymousTestReopen5(Lucene.Store.Directory dir, // NOTE: this also controls the number of threads!
+        int n, ExecutorService executorService)
+        {
+            this.dir = dir;
+            this.n = n;
+            this.executorService = executorService;
+        }
+    }
+
+    private sealed class AnonymousReaderThreadTask2 : ReaderThreadTask
+    {
+        public override void Run()
+        {
+            Random rnd = LuceneTestCase.Random();
+            while (!stopped)
+            {
+                if (index % 2 == 0)
+                {
+                    // refresh reader synchronized
+                    ReaderCouple c = (RefreshReader(r, test, index, true));
+                    readersToClose.Add(c.newReader);
+                    readersToClose.Add(c.refreshedReader);
+                    readers.Add(c);
+                    // prevent too many readers
+                    break;
+                }
+                else
+                {
+                    // not synchronized
+                    Lucene.Index.DirectoryReader refreshed = DirectoryReader.OpenIfChanged(r, executorService);
+                    if (refreshed == null)
+                    {
+                        refreshed = r;
+                    }
+
+                    IndexSearcher searcher = NewSearcher(refreshed);
+                    ScoreDoc[] hits = searcher.Search(new TermQuery(new Term("field1", "a" + rnd.NextInt(refreshed.MaxDoc()))), 1000).scoreDocs;
+                    if (hits.Length > 0)
+                    {
+                        searcher.StoredFields().Document(hits[0].doc);
+                    }
+
+                    if (refreshed != r)
+                    {
+                        refreshed.Dispose();
+                    }
+                }
+
+                lock (this)
+                {
+                    Wait(TestUtil.NextInt(Random(), 1, 100));
+                }
+            }
+        }
+
+        private readonly int index;
+        private readonly Lucene.Index.DirectoryReader r;
+        private readonly TestReopen test;
+        private readonly HashSet<Lucene.Index.DirectoryReader> readersToClose;
+        private readonly IList<ReaderCouple> readers;
+        private readonly ExecutorService executorService;
+        public AnonymousReaderThreadTask2(int index, Lucene.Index.DirectoryReader r, TestReopen test, HashSet<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers, ExecutorService executorService)
+        {
+            this.index = index;
+            this.r = r;
+            this.test = test;
+            this.readersToClose = readersToClose;
+            this.readers = readers;
+            this.executorService = executorService;
+        }
+    }
+
+    private sealed class AnonymousReaderThreadTask3 : ReaderThreadTask
+    {
+        public override void Run()
+        {
+            Random rnd = LuceneTestCase.Random();
+            while (!stopped)
+            {
+                int numReaders = readers.Count;
+                if (numReaders > 0)
+                {
+                    ReaderCouple c = readers[rnd.NextInt(numReaders)];
+                    TestDirectoryReader.AssertIndexEquals(c.newReader, c.refreshedReader);
+                }
+
+                lock (this)
+                {
+                    Wait(TestUtil.NextInt(Random(), 1, 100));
+                }
+            }
+        }
+
+        private readonly IList<ReaderCouple> readers;
+        public AnonymousReaderThreadTask3(IList<ReaderCouple> readers)
+        {
+            this.readers = readers;
+        }
+    }
+
+    public virtual void TestReopenOnCommitWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new KeepAllCommits()).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+            for (int i = 0; i < 4; i++)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(NewStringField("id", "" + i, Field.Store.NO));
+                writer.AddDocument(doc);
+                Dictionary<string, string> data = new Dictionary();
+                data.Put("index", i + "");
+                writer.SetLiveCommitData(data.EntrySet());
+                writer.Commit();
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                writer.DeleteDocuments(new Term("id", "" + i));
+                Dictionary<string, string> data = new Dictionary();
+                data.Put("index", (4 + i) + "");
+                writer.SetLiveCommitData(data.EntrySet());
+                writer.Commit();
+            }
+
+            writer.Dispose();
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir, executorService);
+            AssertEquals(0, r.NumDocs());
+            Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+            foreach (IndexCommit commit in commits)
+            {
+                Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r, commit);
+                AssertNotNull(r2);
+                AssertTrue(r2 != r);
+                Dictionary<string, string> s = commit.GetUserData();
+                int v;
+                if (s.Count == 0)
+                {
+                    v = -1;
+                }
+                else
+                {
+                    v = int.Parse(s["index"]);
+                }
+
+                if (v < 4)
+                {
+                    AssertEquals(1 + v, r2.NumDocs());
+                }
+                else
+                {
+                    AssertEquals(7 - v, r2.NumDocs());
+                }
+
+                r.Dispose();
+                r = r2;
+            }
+
+            r.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestOpenIfChangedNRTToCommitWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("field", "value", Field.Store.NO));
+            w.AddDocument(doc);
+            w.Commit();
+            IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+            AssertEquals(1, commits.Count);
+            w.AddDocument(doc);
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+            AssertEquals(2, r.NumDocs());
+            IndexReader r2 = DirectoryReader.OpenIfChanged(r, commits[0], executorService);
+            AssertNotNull(r2);
+            r.Dispose();
+            AssertEquals(1, r2.NumDocs());
+            w.Dispose();
+            r2.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestOverDecRefDuringReopenWithExecutor()
+    {
+        MockDirectoryWrapper dir = NewMockDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+            iwc.SetCodec(TestUtil.GetDefaultCodec());
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id", Field.Store.NO));
+            w.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id2", Field.Store.NO));
+            w.AddDocument(doc);
+            w.Commit();
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir, executorService);
+            w.DeleteDocuments(new Term("id", "id"));
+            w.Commit();
+            dir.FailOn(new AnonymousFailure1());
+            ExpectThrows(typeof(FakeIOException), (() =>
+            {
+                DirectoryReader.OpenIfChanged(r, executorService);
+            }));
+            IndexSearcher s = NewSearcher(r);
+            AssertEquals(1, s.Count(new TermQuery(new Term("id", "id"))));
+            r.Dispose();
+            w.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    private sealed class AnonymousFailure1 : MockDirectoryWrapper.Failure
+    {
+        internal bool failed;
+        public override void Eval(MockDirectoryWrapper dir)
+        {
+            if (failed)
+            {
+                return;
+            }
+
+            if (CallStackContainsAnyOf("readLiveDocs"))
+            {
+                if (VERBOSE)
+                {
+                    System.@out.Println("TEST: now fail; exc:");
+                    new Exception().PrintStackTrace(System.@out);
+                }
+
+                failed = true;
+                throw new FakeIOException();
+            }
+        }
+    }
+
+    public virtual void TestNPEAfterInvalidReindex1WithExecutor()
+    {
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id", Field.Store.NO));
+            w.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id2", Field.Store.NO));
+            w.AddDocument(doc);
+            w.DeleteDocuments(new Term("id", "id"));
+            w.Commit();
+            w.Dispose();
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir, executorService);
+            foreach (string fileName in dir.ListAll())
+            {
+                dir.DeleteFile(fileName);
+            }
+
+            w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id", Field.Store.NO));
+            doc.Add(new NumericDocValuesField("ndv", 13));
+            w.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id2", Field.Store.NO));
+            w.AddDocument(doc);
+            w.Commit();
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id2", Field.Store.NO));
+            w.AddDocument(doc);
+            w.UpdateNumericDocValue(new Term("id", "id"), "ndv", 17L);
+            w.Commit();
+            w.Dispose();
+            ExpectThrows(typeof(InvalidOperationException), (() =>
+            {
+                DirectoryReader.OpenIfChanged(r, executorService);
+            }));
+            r.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestNPEAfterInvalidReindex2WithExecutor()
+    {
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id", Field.Store.NO));
+            w.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id2", Field.Store.NO));
+            w.AddDocument(doc);
+            w.DeleteDocuments(new Term("id", "id"));
+            w.Commit();
+            w.Dispose();
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir, executorService);
+            foreach (string name in dir.ListAll())
+            {
+                dir.DeleteFile(name);
+            }
+
+            w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id", Field.Store.NO));
+            doc.Add(new NumericDocValuesField("ndv", 13));
+            w.AddDocument(doc);
+            w.Commit();
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("id", "id2", Field.Store.NO));
+            w.AddDocument(doc);
+            w.Commit();
+            w.Dispose();
+            ExpectThrows(typeof(InvalidOperationException), (() =>
+            {
+                DirectoryReader.OpenIfChanged(r, executorService);
+            }));
+            r.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestNRTMdeletesWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+            SnapshotDeletionPolicy snapshotter = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
+            iwc.SetIndexDeletionPolicy(snapshotter);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+            writer.Commit();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value1", Field.Store.YES));
+            writer.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value2", Field.Store.YES));
+            writer.AddDocument(doc);
+            writer.Commit();
+            IndexCommit ic1 = snapshotter.Snapshot();
+            doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value3", Field.Store.YES));
+            writer.UpdateDocument(new Term("key", "value1"), doc);
+            writer.Commit();
+            IndexCommit ic2 = snapshotter.Snapshot();
+            Lucene.Index.DirectoryReader latest = DirectoryReader.Open(ic2, executorService);
+            AssertEquals(2, latest.Leaves().Count);
+            Lucene.Index.DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
+            AssertEquals(1, oldest.Leaves().Count);
+            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            latest.Dispose();
+            oldest.Dispose();
+            snapshotter.Release(ic1);
+            snapshotter.Release(ic2);
+            writer.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestNRTMdeletes2WithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+            SnapshotDeletionPolicy snapshotter = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
+            iwc.SetIndexDeletionPolicy(snapshotter);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+            writer.Commit();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value1", Field.Store.YES));
+            writer.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value2", Field.Store.YES));
+            writer.AddDocument(doc);
+            writer.Commit();
+            IndexCommit ic1 = snapshotter.Snapshot();
+            doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value3", Field.Store.YES));
+            writer.UpdateDocument(new Term("key", "value1"), doc);
+            Lucene.Index.DirectoryReader latest = DirectoryReader.Open(writer);
+            AssertEquals(2, latest.Leaves().Count);
+            Lucene.Index.DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
+            AssertEquals(2, oldest.NumDocs());
+            AssertFalse(oldest.HasDeletions());
+            snapshotter.Release(ic1);
+            AssertEquals(1, oldest.Leaves().Count);
+            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            latest.Dispose();
+            oldest.Dispose();
+            writer.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestNRTMupdatesWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            SnapshotDeletionPolicy snapshotter = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
+            iwc.SetIndexDeletionPolicy(snapshotter);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+            writer.Commit();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value1", Field.Store.YES));
+            doc.Add(new NumericDocValuesField("dv", 1));
+            writer.AddDocument(doc);
+            writer.Commit();
+            IndexCommit ic1 = snapshotter.Snapshot();
+            writer.UpdateNumericDocValue(new Term("key", "value1"), "dv", 2);
+            writer.Commit();
+            IndexCommit ic2 = snapshotter.Snapshot();
+            Lucene.Index.DirectoryReader latest = DirectoryReader.Open(ic2, executorService);
+            AssertEquals(1, latest.Leaves().Count);
+            Lucene.Index.DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
+            AssertEquals(1, oldest.Leaves().Count);
+            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            NumericDocValues values = GetOnlyLeafReader(oldest).GetNumericDocValues("dv");
+            AssertEquals(0, values.NextDoc());
+            AssertEquals(1, values.LongValue());
+            values = GetOnlyLeafReader(latest).GetNumericDocValues("dv");
+            AssertEquals(0, values.NextDoc());
+            AssertEquals(2, values.LongValue());
+            latest.Dispose();
+            oldest.Dispose();
+            snapshotter.Release(ic1);
+            snapshotter.Release(ic2);
+            writer.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestNRTMupdates2WithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            SnapshotDeletionPolicy snapshotter = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
+            iwc.SetIndexDeletionPolicy(snapshotter);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+            writer.Commit();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("key", "value1", Field.Store.YES));
+            doc.Add(new NumericDocValuesField("dv", 1));
+            writer.AddDocument(doc);
+            writer.Commit();
+            IndexCommit ic1 = snapshotter.Snapshot();
+            writer.UpdateNumericDocValue(new Term("key", "value1"), "dv", 2);
+            Lucene.Index.DirectoryReader latest = DirectoryReader.Open(writer);
+            AssertEquals(1, latest.Leaves().Count);
+            Lucene.Index.DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
+            AssertEquals(1, oldest.Leaves().Count);
+            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            NumericDocValues values = GetOnlyLeafReader(oldest).GetNumericDocValues("dv");
+            AssertEquals(0, values.NextDoc());
+            AssertEquals(1, values.LongValue());
+            values = GetOnlyLeafReader(latest).GetNumericDocValues("dv");
+            AssertEquals(0, values.NextDoc());
+            AssertEquals(2, values.LongValue());
+            latest.Dispose();
+            oldest.Dispose();
+            snapshotter.Release(ic1);
+            writer.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestDeleteIndexFilesWhileReaderStillOpenWithExecutor()
+    {
+        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("field", "value", Field.Store.NO));
+            w.AddDocument(doc);
+            w.Dispose();
+            Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir, executorService);
+            foreach (string file in dir.ListAll())
+            {
+                dir.DeleteFile(file);
+            }
+
+            w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("field", "value", Field.Store.NO));
+            w.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("field", "value2", Field.Store.NO));
+            w.AddDocument(doc);
+            w.Commit();
+            w.DeleteDocuments(new Term("field", "value2"));
+            w.AddDocument(doc);
+            w.Dispose();
+            ExpectThrows(typeof(InvalidOperationException), (() =>
+            {
+                DirectoryReader.OpenIfChanged(r, executorService);
+            }));
+            r.Dispose();
+            dir.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
+    }
+
+    public virtual void TestReuseUnchangedLeafReaderOnDVUpdateWithExecutor()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        try
+        {
+            Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
+            indexWriterConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
+            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("id", "1", Field.Store.YES));
+            doc.Add(new StringField("version", "1", Field.Store.YES));
+            doc.Add(new NumericDocValuesField("some_docvalue", 2));
+            writer.AddDocument(doc);
+            doc = new Lucene.Document.Document();
+            doc.Add(new StringField("id", "2", Field.Store.YES));
+            doc.Add(new StringField("version", "1", Field.Store.YES));
+            writer.AddDocument(doc);
+            writer.Commit();
+            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir, executorService);
+            AssertEquals(2, reader.NumDocs());
+            AssertEquals(2, reader.MaxDoc());
+            AssertEquals(0, reader.NumDeletedDocs());
+            doc = new Lucene.Document.Document();
+            doc.Add(new StringField("id", "1", Field.Store.YES));
+            doc.Add(new StringField("version", "2", Field.Store.YES));
+            writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("some_docvalue", 1));
+            writer.Commit();
+            Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader, executorService);
+            AssertNotSame(newReader, reader);
+            reader.Dispose();
+            reader = newReader;
+            AssertEquals(2, reader.NumDocs());
+            AssertEquals(2, reader.MaxDoc());
+            AssertEquals(0, reader.NumDeletedDocs());
+            doc = new Lucene.Document.Document();
+            doc.Add(new StringField("id", "3", Field.Store.YES));
+            doc.Add(new StringField("version", "3", Field.Store.YES));
+            writer.UpdateDocument(new Term("id", "3"), doc);
+            writer.Commit();
+            newReader = DirectoryReader.OpenIfChanged(reader, executorService);
+            AssertNotSame(newReader, reader);
+            AssertEquals(2, newReader.GetSequentialSubReaders().Count);
+            AssertEquals(1, reader.GetSequentialSubReaders().Count);
+            AssertSame(reader.GetSequentialSubReaders()[0], newReader.GetSequentialSubReaders()[0]);
+            reader.Dispose();
+            reader = newReader;
+            AssertEquals(3, reader.NumDocs());
+            AssertEquals(3, reader.MaxDoc());
+            AssertEquals(0, reader.NumDeletedDocs());
+            IOUtils.Dispose(reader, writer, dir);
+        }
+        finally
+        {
+            executorService.Shutdown();
+        }
     }
 }

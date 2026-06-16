@@ -97,9 +97,9 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
             return false;
         }
 
-        if (other is LongsRef)
+        if (other is LongsRef lr)
         {
-            return this.LongsEquals((LongsRef)(other));
+            return this.LongsEquals(lr);
         }
 
         return false;

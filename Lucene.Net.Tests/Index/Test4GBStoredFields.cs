@@ -41,7 +41,8 @@ public class Test4GBStoredFields : LuceneTestCase
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         iwc.SetRAMBufferSizeMB(256.0);
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
-        iwc.SetMergePolicy(NewLogMergePolicy(false, 10));
+        iwc.SetMergePolicy(NewLogMergePolicy(10));
+        iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         // TODO: we disable "Compressing" since it likes to pick very extreme values which will be too
         // slow for this test.

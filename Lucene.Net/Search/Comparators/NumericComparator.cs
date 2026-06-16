@@ -1,7 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
-using Lucene.Util.Packed;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,6 +25,9 @@ using Xunit.Abstractions;
 namespace Lucene.Search.Comparators;
 public abstract class NumericComparator<T> : FieldComparator<T>
 {
+    // MIN_SKIP_INTERVAL and MAX_SKIP_INTERVAL both should be powers of 2
+    private static readonly int MIN_SKIP_INTERVAL = 32;
+    private static readonly int MAX_SKIP_INTERVAL = 8192;
     protected readonly T missingValue;
     private readonly long missingValueAsLong;
     protected readonly string field;
@@ -74,58 +76,37 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     /// </summary>
     public abstract class NumericLeafComparator : LeafFieldComparator
     {
-        private static readonly long MAX_DISJUNCTION_CLAUSE = 128;
         private readonly LeafReaderContext context;
         protected readonly NumericDocValues docValues;
-        private readonly PointValues pointValues;
-        // if skipping functionality should be enabled on this segment
-        private readonly bool enableSkipping;
-        private readonly int maxDoc;
-        /// <summary>
-        /// According to {@link FieldComparator#setTopValue}, topValueSet is final in leafComparator
-        /// </summary>
-        private readonly bool leafTopSet = this.pclass.topValueSet;
-        private long minValueAsLong = long.MinValue;
-        private long maxValueAsLong = long.MaxValue;
-        private long thresholdAsLong;
-        private DocIdSetIterator competitiveIterator;
-        private long leadCost = -1;
-        private int maxDocVisited = -1;
+        private readonly CompetitiveDISIBuilder competitiveDISIBuilder;
         public NumericLeafComparator(LeafReaderContext context)
         {
             this.context = context;
             this.docValues = GetNumericDocValues(context, this.pclass.field);
-            this.pointValues = this.pclass.pruning != Pruning.NONE ? context.Reader().GetPointValues(this.pclass.field) : null;
+            this.competitiveDISIBuilder = BuildCompetitiveDISIBuilder();
+        }
+
+        protected virtual CompetitiveDISIBuilder BuildCompetitiveDISIBuilder()
+        {
+            if (this.pclass.pruning == Pruning.NONE)
+            {
+                return null;
+            }
+
+            LeafReader reader = context.Reader();
+            PointValues pointValues = reader.GetPointValues(this.pclass.field);
             if (pointValues != null)
             {
-                FieldInfo info = context.Reader().GetFieldInfos().FieldInfo(this.pclass.field);
-                if (info == null || info.GetPointDimensionCount() == 0)
-                {
-                    throw new InvalidOperationException("Field " + this.pclass.field + " doesn't index points according to FieldInfos yet returns non-null PointValues");
-                }
-                else if (info.GetPointDimensionCount() > 1)
-                {
-                    throw new ArgumentException("Field " + this.pclass.field + " is indexed with multiple dimensions, sorting is not supported");
-                }
-                else if (info.GetPointNumBytes() != this.pclass.bytesCount)
-                {
-                    throw new ArgumentException("Field " + this.pclass.field + " is indexed with " + info.GetPointNumBytes() + " bytes per dimension, but " + this + " expected " + this.pclass.bytesCount);
-                }
+                return new PointsCompetitiveDISIBuilder(pointValues, this);
+            }
 
-                // skipping is enabled when points are available
-                this.enableSkipping = true;
-                this.maxDoc = context.Reader().MaxDoc();
-                this.competitiveIterator = DocIdSetIterator.All(maxDoc);
-                if (leafTopSet)
-                {
-                    EncodeTop();
-                }
-            }
-            else
+            DocValuesSkipper skipper = reader.GetDocValuesSkipper(this.pclass.field);
+            if (skipper != null)
             {
-                this.enableSkipping = false;
-                this.maxDoc = 0;
+                return new DVSkipperCompetitiveDISIBuilder(skipper, this);
             }
+
+            return null;
         }
 
         /// <summary>
@@ -148,178 +129,162 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         {
             this.pclass.// if we are setting bottom, it means that we have collected enough hits
             queueFull = true;
-            // update an iterator if we set a new bottom
-            UpdateCompetitiveIterator();
+            if (competitiveDISIBuilder != null)
+            {
+                competitiveDISIBuilder.UpdateCompetitiveIterator();
+            }
         }
 
         public virtual void Copy(int slot, int doc)
         {
-            maxDocVisited = doc;
+            if (competitiveDISIBuilder != null)
+            {
+                competitiveDISIBuilder.SetMaxDocVisited(doc);
+            }
         }
 
         public virtual void SetScorer(Scorable scorer)
         {
-            if (leadCost == -1)
+            if (competitiveDISIBuilder != null)
             {
-                if (scorer is Scorer)
-                {
-                    leadCost = ((Scorer)(scorer)).GetEnumerator().Cost(); // starting iterator cost is the scorer's cost
-                }
-                else
-                {
-                    leadCost = maxDoc;
-                }
-
-                // update an iterator when we have a new segment
-                UpdateCompetitiveIterator();
+                competitiveDISIBuilder.SetScorer(scorer);
             }
         }
 
         public virtual void SetHitsThresholdReached()
         {
             this.pclass.hitsThresholdReached = true;
-            UpdateCompetitiveIterator();
-        }
-
-        // update its iterator to include possibly only docs that are "stronger" than the current bottom
-        // entry
-        private void UpdateCompetitiveIterator()
-        {
-            if (enableSkipping == false || this.pclass.hitsThresholdReached == false || (leafTopSet == false && this.pclass.queueFull == false))
-                return;
-            // if some documents have missing points, check that missing values prohibits optimization
-            bool dense = pointValues.GetDocCount() == maxDoc;
-            if (dense == false && IsMissingValueCompetitive())
+            if (competitiveDISIBuilder != null)
             {
-                // we can't filter out documents, as documents with missing values are competitive
-                return;
-            }
-
-            if (competitiveIterator is CompetitiveIterator iter)
-            {
-                if (this.pclass.queueFull)
-                {
-                    EncodeBottom();
-                }
-
-                // CompetitiveIterator already built, try to reduce clause.
-                TryReduceDisjunctionClause(iter);
-                return;
-            }
-
-            if (thresholdAsLong == null)
-            {
-                if (dense == false)
-                {
-                    competitiveIterator = GetNumericDocValues(context, this.pclass.field);
-                    leadCost = Math.Min(leadCost, competitiveIterator.Cost());
-                }
-
-                long threshold = Math.Min(leadCost >> 3, maxDoc >> 5);
-                thresholdAsLong = IntersectThresholdValue(threshold);
-            }
-
-            if ((this.pclass.reverse == false && BottomAsComparableLong() <= thresholdAsLong) || (this.pclass.reverse && BottomAsComparableLong() >= thresholdAsLong))
-            {
-                if (this.pclass.queueFull)
-                {
-                    EncodeBottom();
-                }
-
-                DisjunctionBuildVisitor visitor = new DisjunctionBuildVisitor();
-                competitiveIterator = visitor.GenerateCompetitiveIterator();
+                competitiveDISIBuilder.UpdateCompetitiveIterator();
             }
         }
 
-        private void TryReduceDisjunctionClause(CompetitiveIterator iter)
+        public virtual DocIdSetIterator CompetitiveIterator()
         {
-            int originalSize = iter.disis.Count;
-            while (iter.disis.IsEmpty() == false && (iter.disis.GetFirst().mostCompetitiveValue > maxValueAsLong || iter.disis.GetFirst().mostCompetitiveValue < minValueAsLong))
-            {
-                iter.disis.RemoveFirst();
-            }
+            return competitiveDISIBuilder == null ? null : competitiveDISIBuilder.competitiveIterator;
+        }
 
-            if (originalSize != iter.disis.Count)
-            {
-                iter.disjunction.Clear();
-                iter.disjunction.AddAll(iter.disis);
-            }
+        protected abstract long BottomAsComparableLong();
+        protected abstract long TopAsComparableLong();
+        public abstract int CompareBottom(int doc);
+        public abstract int CompareTop(int doc);
+        private readonly NumericComparator pclass;
+    }
+
+    /// <summary>
+    /// Constructs a competitive iterator which can be updated during collection
+    /// </summary>
+    protected abstract class CompetitiveDISIBuilder
+    {
+        /// <summary>
+        /// maxDoc of the current segment
+        /// </summary>
+        protected readonly int maxDoc;
+        /// <summary>
+        /// The LeafComparator for the current segment
+        /// </summary>
+        protected readonly NumericLeafComparator leafComparator;
+        /// <summary>
+        /// According to {@link FieldComparator#setTopValue}, topValueSet is final in leafComparator
+        /// </summary>
+        internal readonly bool leafTopSet = this.pclass.topValueSet;
+        private readonly UpdateableDocIdSetIterator competitiveIterator = new UpdateableDocIdSetIterator();
+        /// <summary>
+        /// The current minimum value encoded as a long
+        /// </summary>
+        protected long minValueAsLong = long.MinValue;
+        /// <summary>
+        /// The current maximum value encoded as a long
+        /// </summary>
+        protected long maxValueAsLong = long.MaxValue;
+        internal int maxDocVisited = -1;
+        internal int updateCounter = 0;
+        internal int currentSkipInterval = MIN_SKIP_INTERVAL;
+        /// <summary>
+        /// Are there documents in this segment with no value for the comparator to use
+        /// </summary>
+        protected abstract bool HasMissingDocs();
+        /// <summary>
+        /// Build a new DocIdSetIterator to use as a competitive iterator, if the new iterator will
+        /// filter out enough documents. Implementations should pass their newly built iterators to
+        /// {@link #updateCompetitiveIterator(DocIdSetIterator)}
+        /// </summary>
+        protected abstract void DoUpdateCompetitiveIterator();
+        /// <summary>
+        /// Use a new iterator as the competitive iterator for collection
+        /// </summary>
+        protected void UpdateCompetitiveIterator(DocIdSetIterator iterator)
+        {
+            this.competitiveIterator.Update(iterator);
         }
 
         /// <summary>
-        /// Find out the value that threshold docs away from topValue/infinite.
+        /// Create a new CompetitiveDISIBuilder
         /// </summary>
-        private long IntersectThresholdValue(long threshold)
+        protected CompetitiveDISIBuilder(NumericLeafComparator leafComparator)
         {
-            long thresholdValuePos;
+            this.leafComparator = leafComparator;
+            this.maxDoc = leafComparator.context.Reader().MaxDoc();
+            this.competitiveIterator.Update(DocIdSetIterator.All(maxDoc));
             if (leafTopSet)
             {
-                long topValue = TopAsComparableLong();
-                PointValues.IntersectVisitor visitor = new RangeVisitor(long.MinValue, topValue, -1);
-                long topValuePos = pointValues.EstimatePointCount(visitor);
-                thresholdValuePos = this.pclass.reverse == false ? topValuePos + threshold : topValuePos - threshold;
-            }
-            else
-            {
-                thresholdValuePos = this.pclass.reverse == false ? threshold : pointValues.Count() - threshold;
-            }
-
-            if (thresholdValuePos <= 0)
-            {
-                return this.pclass.SortableBytesToLong(pointValues.GetMinPackedValue());
-            }
-            else if (thresholdValuePos >= pointValues.Count())
-            {
-                return this.pclass.SortableBytesToLong(pointValues.GetMaxPackedValue());
-            }
-            else
-            {
-                return IntersectValueByPos(pointValues.GetPointTree(), thresholdValuePos);
+                EncodeTop();
             }
         }
 
-        /// <summary>
-        /// Get the point value by a left-to-right position.
-        /// </summary>
-        private long IntersectValueByPos(PointValues.PointTree pointTree, long pos)
+        internal virtual void SetScorer(Scorable scorer)
         {
-            if (!(pos > 0))
-                Debug.Fail(pos);
-            while (pointTree.Count() < pos)
+        }
+
+        internal void UpdateCompetitiveIterator()
+        {
+            if (this.pclass.hitsThresholdReached == false)
             {
-                pos -= pointTree.Count();
-                pointTree.MoveToSibling();
+                return;
             }
 
-            if (pointTree.Count() == pos)
+            if (leafTopSet == false && this.pclass.queueFull == false)
             {
-                return this.pclass.SortableBytesToLong(pointTree.GetMaxPackedValue());
+                return;
             }
-            else if (pos == 0)
+
+            // if some documents have missing points, check that missing values prohibits optimization
+            if (HasMissingDocs() && IsMissingValueCompetitive())
             {
-                return this.pclass.SortableBytesToLong(pointTree.GetMinPackedValue());
+                return;
             }
-            else if (pointTree.MoveToChild())
+
+            updateCounter++;
+            // Start sampling if we get called too much
+            if (updateCounter > 256 && (updateCounter & (currentSkipInterval - 1)) != currentSkipInterval - 1)
             {
-                return IntersectValueByPos(pointTree, pos);
+                return;
             }
-            else
+
+            if (this.pclass.queueFull)
             {
-                return this.pclass.reverse == false ? this.pclass.SortableBytesToLong(pointTree.GetMaxPackedValue()) : this.pclass.SortableBytesToLong(pointTree.GetMinPackedValue());
+                EncodeBottom();
             }
+
+            DoUpdateCompetitiveIterator();
+        }
+
+        private void SetMaxDocVisited(int maxDocVisited)
+        {
+            this.maxDocVisited = maxDocVisited;
         }
 
         /// <summary>
         /// If {@link NumericComparator#pruning} equals {@link Pruning#GREATER_THAN_OR_EQUAL_TO}, we
-        /// could better tune the {@link NumericLeafComparator#maxValueAsLong}/{@link
-        /// NumericLeafComparator#minValueAsLong}. For instance, if the sort is ascending and bottom
-        /// value is 5, we will use a range on [MIN_VALUE, 4].
+        /// could better tune the {@link #maxValueAsLong}/{@link #minValueAsLong}. For instance, if the
+        /// sort is ascending and bottom value is 5, we will use a range on [MIN_VALUE, 4].
         /// </summary>
         private void EncodeBottom()
         {
             if (this.pclass.reverse == false)
             {
-                maxValueAsLong = BottomAsComparableLong();
+                maxValueAsLong = leafComparator.BottomAsComparableLong();
                 if (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && maxValueAsLong != long.MinValue)
                 {
                     maxValueAsLong--;
@@ -327,7 +292,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
             else
             {
-                minValueAsLong = BottomAsComparableLong();
+                minValueAsLong = leafComparator.BottomAsComparableLong();
                 if (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && minValueAsLong != long.MaxValue)
                 {
                     minValueAsLong++;
@@ -337,15 +302,14 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
         /// <summary>
         /// If {@link NumericComparator#pruning} equals {@link Pruning#GREATER_THAN_OR_EQUAL_TO}, we
-        /// could better tune the {@link NumericLeafComparator#minValueAsLong}/{@link
-        /// NumericLeafComparator#minValueAsLong}. For instance, if the sort is ascending and top value
-        /// is 3, we will use a range on [4, MAX_VALUE].
+        /// could better tune the {@link #minValueAsLong}/{@link #minValueAsLong}. For instance, if the
+        /// sort is ascending and top value is 3, we will use a range on [4, MAX_VALUE].
         /// </summary>
         private void EncodeTop()
         {
             if (this.pclass.reverse == false)
             {
-                minValueAsLong = TopAsComparableLong();
+                minValueAsLong = leafComparator.TopAsComparableLong();
                 if (this.pclass.singleSort && this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && this.pclass.queueFull && minValueAsLong != long.MaxValue)
                 {
                     minValueAsLong++;
@@ -353,7 +317,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
             else
             {
-                maxValueAsLong = TopAsComparableLong();
+                maxValueAsLong = leafComparator.TopAsComparableLong();
                 if (this.pclass.singleSort && this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO && this.pclass.queueFull && maxValueAsLong != long.MinValue)
                 {
                     maxValueAsLong--;
@@ -361,13 +325,13 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
         }
 
-        private bool IsMissingValueCompetitive()
+        internal virtual bool IsMissingValueCompetitive()
         {
             // if queue is full, compare with bottom first,
             // if competitive, then check if we can compare with topValue
             if (this.pclass.queueFull)
             {
-                int result = Long.Compare(this.pclass.missingValueAsLong, BottomAsComparableLong());
+                int result = Long.Compare(this.pclass.missingValueAsLong, leafComparator.BottomAsComparableLong());
                 // in reverse (desc) sort missingValue is competitive when it's greater or equal to bottom,
                 // in asc sort missingValue is competitive when it's smaller or equal to bottom
                 bool competitive = this.pclass.reverse ? (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result < 0 : result <= 0);
@@ -379,7 +343,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
             if (leafTopSet)
             {
-                int result = Long.Compare(this.pclass.missingValueAsLong, TopAsComparableLong());
+                int result = Long.Compare(this.pclass.missingValueAsLong, leafComparator.TopAsComparableLong());
                 // in reverse (desc) sort missingValue is competitive when it's smaller or equal to
                 // topValue,
                 // in asc sort missingValue is competitive when it's greater or equal to topValue
@@ -390,369 +354,226 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             return true;
         }
 
-        public virtual DocIdSetIterator CompetitiveIterator()
+        private readonly NumericComparator pclass;
+    }
+
+    private class PointsCompetitiveDISIBuilder : CompetitiveDISIBuilder
+    {
+        private readonly PointValues pointValues;
+        // lazily constructed to avoid performance overhead when this is not used
+        private PointValues.PointTree pointTree;
+        private long iteratorCost = -1;
+        // helps to be conservative about increasing the sampling interval
+        private int tryUpdateFailCount = 0;
+        internal PointsCompetitiveDISIBuilder(PointValues pointValues, NumericLeafComparator comparator) : base(comparator)
         {
-            if (enableSkipping == false)
-                return null;
-            return new AnonymousDocIdSetIterator(this);
+            LeafReaderContext context = comparator.context;
+            FieldInfo info = context.Reader().GetFieldInfos().FieldInfo(this.pclass.field);
+            if (info == null || info.GetPointDimensionCount() == 0)
+            {
+                throw new InvalidOperationException("Field " + this.pclass.field + " doesn't index points according to FieldInfos yet returns non-null PointValues");
+            }
+            else if (info.GetPointDimensionCount() > 1)
+            {
+                throw new ArgumentException("Field " + this.pclass.field + " is indexed with multiple dimensions, sorting is not supported");
+            }
+            else if (info.GetPointNumBytes() != this.pclass.bytesCount)
+            {
+                throw new ArgumentException("Field " + this.pclass.field + " is indexed with " + info.GetPointNumBytes() + " bytes per dimension, but " + this + " expected " + this.pclass.bytesCount);
+            }
+
+            this.pointValues = pointValues;
         }
 
-        private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+        internal override void SetScorer(Scorable scorer)
         {
-            private int docID = this.pclass.competitiveIterator.DocID();
-            public override int NextDoc()
+            if (iteratorCost == -1)
             {
-                return Advance(docID + 1);
-            }
-
-            public override int DocID()
-            {
-                return docID;
-            }
-
-            public override long Cost()
-            {
-                return this.pclass.competitiveIterator.Cost();
-            }
-
-            public override int Advance(int target)
-            {
-                return docID = this.pclass.competitiveIterator.Advance(target);
-            }
-
-            private readonly NumericLeafComparator pclass;
-            public AnonymousDocIdSetIterator(NumericLeafComparator pclass)
-            {
-                this.pclass = pclass;
-            }
-        }
-
-        protected abstract long BottomAsComparableLong();
-        protected abstract long TopAsComparableLong();
-        internal class DisjunctionBuildVisitor : RangeVisitor
-        {
-            internal readonly Deque<DisiAndMostCompetitiveValue> disis = new ArrayDeque();
-            // most competitive entry stored last.
-            internal readonly Action<DisiAndMostCompetitiveValue> adder = this.pclass.pclass.reverse == false ? disis.AddFirst() : disis.AddLast();
-            internal readonly int minBlockLength = MinBlockLength();
-            internal readonly LSBRadixSorter sorter = new LSBRadixSorter();
-            internal int[] docs = IntsRef.EMPTY_INTS;
-            internal int index = 0;
-            internal int blockMaxDoc = -1;
-            internal bool docsInOrder = true;
-            internal long blockMinValue = long.MaxValue;
-            internal long blockMaxValue = long.MinValue;
-            private DisjunctionBuildVisitor() : base(this.pclass.minValueAsLong, this.pclass.maxValueAsLong, this.pclass.maxDocVisited)
-            {
-            }
-
-            public virtual void Grow(int count)
-            {
-                docs = ArrayUtil.Grow(docs, index + count + 1);
-            }
-
-            protected override void ConsumeDoc(int doc)
-            {
-                docs[index++] = doc;
-                if (doc >= blockMaxDoc)
+                if (scorer is Scorer s)
                 {
-                    blockMaxDoc = doc;
+                    // starting iterator cost is the scorer's cost
+                    iteratorCost = s.GetEnumerator().Cost();
                 }
                 else
                 {
-                    docsInOrder = false;
+                    iteratorCost = maxDoc;
                 }
+
+                // update an iterator when we have a new segment
+                UpdateCompetitiveIterator();
+            }
+        }
+
+        protected override bool HasMissingDocs()
+        {
+            return pointValues.GetDocCount() != maxDoc;
+        }
+
+        protected override void DoUpdateCompetitiveIterator()
+        {
+            DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
+            PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result);
+            long threshold = iteratorCost >>> 3;
+            if (PointValues.IsEstimatedPointCountGreaterThanOrEqualTo(visitor, GetPointTree(), threshold))
+            {
+                // the new range is not selective enough to be worth materializing, it doesn't reduce number
+                // of docs at least 8x
+                UpdateSkipInterval(false);
+                if (pointValues.GetDocCount() < iteratorCost)
+                {
+                    // Use the set of doc with values to help drive iteration
+                    UpdateCompetitiveIterator(leafComparator.GetNumericDocValues(leafComparator.context, this.pclass.field));
+                    iteratorCost = pointValues.GetDocCount();
+                }
+
+                return;
             }
 
-            internal virtual void IntersectLeaves(PointValues.PointTree pointTree)
+            pointValues.Intersect(visitor);
+            DocIdSetIterator newIterator = result.Build().GetEnumerator();
+            UpdateCompetitiveIterator(newIterator);
+            iteratorCost = newIterator.Cost();
+            UpdateSkipInterval(true);
+        }
+
+        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+        {
+            internal DocIdSetBuilder.BulkAdder adder;
+            public void Grow(int count)
             {
-                PointValues.Relation r = Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
-                switch (r)
-                {
-                    case CELL_INSIDE_QUERY:
-                    case CELL_CROSSES_QUERY:
-                    {
-                        if (pointTree.MoveToChild())
-                        {
-                            do
-                            {
-                                IntersectLeaves(pointTree);
-                            }
-                            while (pointTree.MoveToSibling());
-                            pointTree.MoveToParent();
-                        }
-                        else
-                        {
-                            if (r == PointValues.Relation.CELL_CROSSES_QUERY)
-                            {
-                                pointTree.VisitDocValues(this);
-                            }
-                            else
-                            {
-                                pointTree.VisitDocIDs(this);
-                            }
-
-                            UpdateMinMax(this.pclass.pclass.SortableBytesToLong(pointTree.GetMinPackedValue()), this.pclass.pclass.SortableBytesToLong(pointTree.GetMaxPackedValue()));
-                        }
-                    }
-
-                    case CELL_OUTSIDE_QUERY:
-                    {
-                    }
-
-                    default:
-                        throw new InvalidOperationException("unreachable code");
-                        break;
-                }
+                adder = result.Grow(count);
             }
 
-            internal virtual void UpdateMinMax(long leafMinValue, long leafMaxValue)
+            public void Visit(int docID)
             {
-                this.blockMinValue = Math.Min(blockMinValue, leafMinValue);
-                this.blockMaxValue = Math.Max(blockMaxValue, leafMaxValue);
-                if (index >= minBlockLength)
+                if (docID <= this.pclass.pclass.maxDocVisited)
                 {
-                    Update();
-                    this.blockMinValue = long.MaxValue;
-                    this.blockMaxValue = long.MinValue;
-                }
-            }
-
-            internal virtual void Update()
-            {
-                if (blockMinValue > blockMaxValue)
-                {
+                    // Already visited or skipped
                     return;
                 }
 
-                long mostCompetitiveValue = this.pclass.pclass.reverse == false ? Math.Max(blockMinValue, this.pclass.minValueAsLong) : Math.Min(blockMaxValue, this.pclass.maxValueAsLong);
-                if (docsInOrder == false)
-                {
-                    sorter.Sort(PackedInts.BitsRequired(blockMaxDoc), docs, index);
-                }
-
-                docs[index] = DocIdSetIterator.NO_MORE_DOCS;
-                DocIdSetIterator iter = new IntArrayDocIdSet(docs, index).GetEnumerator();
-                adder.Accept(new DisiAndMostCompetitiveValue(iter, mostCompetitiveValue));
-                docs = IntsRef.EMPTY_INTS;
-                index = 0;
-                blockMaxDoc = -1;
-                docsInOrder = true;
+                adder.Add(docID);
             }
 
-            internal virtual DocIdSetIterator GenerateCompetitiveIterator()
+            public void Visit(int docID, byte[] packedValue)
             {
-                IntersectLeaves(this.pclass.pointValues.GetPointTree());
-                Update();
-                if (disis.IsEmpty())
+                if (docID <= this.pclass.pclass.maxDocVisited)
                 {
-                    return DocIdSetIterator.Empty();
+                    // already visited or skipped
+                    return;
                 }
 
-                if (!(AssertMostCompetitiveValuesSorted(disis)))
-                    Debug.Fail("AssertMostCompetitiveValuesSorted(disis)");
-                PriorityQueue<DisiAndMostCompetitiveValue> disjunction = new AnonymousPriorityQueue(disis.Count);
-                disjunction.AddAll(disis);
-                return new CompetitiveIterator(this.pclass.maxDoc, disis, disjunction);
-            }
-
-            private sealed class AnonymousPriorityQueue : PriorityQueue
-            {
-                protected bool LessThan(DisiAndMostCompetitiveValue a, DisiAndMostCompetitiveValue b)
+                long l = this.pclass.pclass.SortableBytesToLong(packedValue);
+                if (l >= this.pclass.pclass.minValueAsLong && l <= this.pclass.pclass.maxValueAsLong)
                 {
-                    return a.disi.DocID() < b.disi.DocID();
+                    // doc is competitive
+                    adder.Add(docID);
                 }
             }
 
-            /// <summary>
-            /// Used for assert. When reverse is false, smaller values are more competitive, so
-            /// mostCompetitiveValues should be in desc order.
-            /// </summary>
-            private bool AssertMostCompetitiveValuesSorted(Deque<DisiAndMostCompetitiveValue> deque)
+            public void Visit(DocIdSetIterator iterator)
             {
-                long lastValue = this.pclass.pclass.reverse == false ? long.MaxValue : long.MinValue;
-                foreach (DisiAndMostCompetitiveValue value in deque)
+                if (iterator.Advance(this.pclass.pclass.maxDocVisited + 1) != DocIdSetIterator.NO_MORE_DOCS)
                 {
-                    if (this.pclass.pclass.reverse == false)
+                    adder.Add(iterator.DocID());
+                    adder.Add(iterator);
+                }
+            }
+
+            public void Visit(IntsRef @ref)
+            {
+                adder.Add(@ref, this.pclass.pclass.maxDocVisited + 1);
+            }
+
+            public PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            {
+                long min = this.pclass.pclass.SortableBytesToLong(minPackedValue);
+                long max = this.pclass.pclass.SortableBytesToLong(maxPackedValue);
+                if (min > this.pclass.pclass.maxValueAsLong || max < this.pclass.pclass.minValueAsLong)
+                {
+                    // 1. cmp ==0 and pruning==Pruning.GREATER_THAN_OR_EQUAL_TO : if the sort is
+                    // ascending then maxValueAsLong is bottom's next less value, so it is competitive
+                    // 2. cmp ==0 and pruning==Pruning.GREATER_THAN: maxValueAsLong equals to
+                    // bottom, but there are multiple comparators, so it could be competitive
+                    return PointValues.Relation.CELL_OUTSIDE_QUERY;
+                }
+
+                if (min < this.pclass.pclass.minValueAsLong || max > this.pclass.pclass.maxValueAsLong)
+                {
+                    return PointValues.Relation.CELL_CROSSES_QUERY;
+                }
+
+                return PointValues.Relation.CELL_INSIDE_QUERY;
+            }
+
+            private readonly PointsCompetitiveDISIBuilder pclass;
+            private readonly DocIdSetBuilder result;
+            public AnonymousLuceneIndexPointValuesIntersectVisitor(PointsCompetitiveDISIBuilder pclass, DocIdSetBuilder result)
+            {
+                this.pclass = pclass;
+                this.result = result;
+            }
+        }
+
+        private PointValues.PointTree GetPointTree()
+        {
+            if (pointTree == null)
+            {
+                pointTree = pointValues.GetPointTree();
+            }
+
+            return pointTree;
+        }
+
+        private void UpdateSkipInterval(bool success)
+        {
+            if (updateCounter > 256)
+            {
+                if (success)
+                {
+                    currentSkipInterval = Math.Max(currentSkipInterval / 2, MIN_SKIP_INTERVAL);
+                    tryUpdateFailCount = 0;
+                }
+                else
+                {
+                    if (tryUpdateFailCount >= 3)
                     {
-                        if (!(value.mostCompetitiveValue <= lastValue))
-                            Debug.Fail(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
+                        currentSkipInterval = Math.Min(currentSkipInterval * 2, MAX_SKIP_INTERVAL);
+                        tryUpdateFailCount = 0;
                     }
                     else
                     {
-                        if (!(value.mostCompetitiveValue >= lastValue))
-                            Debug.Fail(deque.Stream().Map(((d) => d.mostCompetitiveValue)).ToList().ToString());
+                        tryUpdateFailCount++;
                     }
-
-                    lastValue = value.mostCompetitiveValue;
                 }
-
-                return true;
             }
-
-            private int MinBlockLength()
-            {
-                // bottom value can be much more competitive than thresholdAsLong, recompute the cost.
-                long cost = this.pclass.pointValues.EstimatePointCount(new RangeVisitor(this.pclass.minValueAsLong, this.pclass.maxValueAsLong, -1));
-                long disjunctionClause = Math.Min(MAX_DISJUNCTION_CLAUSE, cost / 512 + 1);
-                return Math.ToIntExact(cost / disjunctionClause);
-            }
-
-            private readonly NumericLeafComparator pclass;
         }
 
-        public abstract int CompareBottom(int doc);
-        public abstract int CompareTop(int doc);
         private readonly NumericComparator pclass;
         private readonly NumericComparator pclass;
     }
 
-    private class RangeVisitor : PointValues.IntersectVisitor
+    private class DVSkipperCompetitiveDISIBuilder : CompetitiveDISIBuilder
     {
-        private readonly long minInclusive;
-        private readonly long maxInclusive;
-        private readonly int docLowerBound;
-        private RangeVisitor(long minInclusive, long maxInclusive, int docLowerBound)
+        private readonly DocValuesSkipper skipper;
+        internal DVSkipperCompetitiveDISIBuilder(DocValuesSkipper skipper, NumericLeafComparator leafComparator) : base(leafComparator)
         {
-            this.minInclusive = minInclusive;
-            this.maxInclusive = maxInclusive;
-            this.docLowerBound = docLowerBound;
+            this.skipper = skipper;
         }
 
-        public virtual void Visit(int docID)
+        internal override void SetScorer(Scorable scorer)
         {
-            if (docID <= docLowerBound)
-            {
-                // Already visited or skipped
-                return;
-            }
-
-            ConsumeDoc(docID);
+            UpdateCompetitiveIterator();
         }
 
-        public virtual void Visit(int docID, byte[] packedValue)
+        protected override bool HasMissingDocs()
         {
-            if (docID <= docLowerBound)
-            {
-                // already visited or skipped
-                return;
-            }
-
-            long l = this.pclass.SortableBytesToLong(packedValue);
-            if (l >= minInclusive && l <= maxInclusive)
-            {
-                ConsumeDoc(docID);
-            }
+            return skipper.DocCount() != maxDoc;
         }
 
-        public virtual void Visit(DocIdSetIterator iterator, byte[] packedValue)
+        protected override void DoUpdateCompetitiveIterator()
         {
-            long l = this.pclass.SortableBytesToLong(packedValue);
-            if (l >= minInclusive && l <= maxInclusive)
-            {
-                int doc = docLowerBound >= 0 ? iterator.Advance(docLowerBound) : iterator.NextDoc();
-                while (doc != DocIdSetIterator.NO_MORE_DOCS)
-                {
-                    ConsumeDoc(doc);
-                    doc = iterator.NextDoc();
-                }
-            }
-        }
-
-        public virtual void Visit(DocIdSetIterator iterator)
-        {
-            int doc = docLowerBound >= 0 ? iterator.Advance(docLowerBound) : iterator.NextDoc();
-            while (doc != DocIdSetIterator.NO_MORE_DOCS)
-            {
-                ConsumeDoc(doc);
-                doc = iterator.NextDoc();
-            }
-        }
-
-        public virtual PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
-        {
-            long min = this.pclass.SortableBytesToLong(minPackedValue);
-            long max = this.pclass.SortableBytesToLong(maxPackedValue);
-            if (min > maxInclusive || max < minInclusive)
-            {
-                // 1. cmp ==0 and pruning==Pruning.GREATER_THAN_OR_EQUAL_TO : if the sort is
-                // ascending then maxValueAsLong is bottom's next less value, so it is competitive
-                // 2. cmp ==0 and pruning==Pruning.GREATER_THAN: maxValueAsLong equals to
-                // bottom, but there are multiple comparators, so it could be competitive
-                return PointValues.Relation.CELL_OUTSIDE_QUERY;
-            }
-
-            if (min < minInclusive || max > maxInclusive)
-            {
-                return PointValues.Relation.CELL_CROSSES_QUERY;
-            }
-
-            return PointValues.Relation.CELL_INSIDE_QUERY;
-        }
-
-        internal virtual void ConsumeDoc(int doc)
-        {
-            throw new NotSupportedException();
-        }
-
-        private readonly NumericComparator pclass;
-    }
-
-    private record DisiAndMostCompetitiveValue(DocIdSetIterator disi, long mostCompetitiveValue)
-    {
-    }
-
-    private class CompetitiveIterator : DocIdSetIterator
-    {
-        private readonly int maxDoc;
-        private int doc = -1;
-        private readonly Deque<DisiAndMostCompetitiveValue> disis;
-        private readonly PriorityQueue<DisiAndMostCompetitiveValue> disjunction;
-        internal CompetitiveIterator(int maxDoc, Deque<DisiAndMostCompetitiveValue> disis, PriorityQueue<DisiAndMostCompetitiveValue> disjunction)
-        {
-            this.maxDoc = maxDoc;
-            this.disis = disis;
-            this.disjunction = disjunction;
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(DocID() + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            if (target >= maxDoc)
-            {
-                return doc = NO_MORE_DOCS;
-            }
-            else
-            {
-                DisiAndMostCompetitiveValue top = disjunction.Top();
-                if (top == null)
-                {
-                    // priority queue is empty, none of the remaining documents are competitive
-                    return doc = NO_MORE_DOCS;
-                }
-
-                while (top.disi.DocID() < target)
-                {
-                    top.disi.Advance(target);
-                    top = disjunction.UpdateTop();
-                }
-
-                return doc = top.disi.DocID();
-            }
-        }
-
-        public override long Cost()
-        {
-            return maxDoc;
+            UpdateCompetitiveIterator(new SkipBlockRangeIterator(skipper, minValueAsLong, maxValueAsLong));
         }
     }
 }

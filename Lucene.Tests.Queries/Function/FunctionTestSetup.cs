@@ -37,7 +37,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     /// Actual score computation order is slightly different than assumptios this allows for a small
     /// amount of variation
     /// </summary>
-    protected static float TEST_SCORE_TOLERANCE_DELTA = 0.001F;
+    protected static readonly float TEST_SCORE_TOLERANCE_DELTA = 0.001F;
     // select a primary number > 2
     protected static readonly int N_DOCS = 17;
     protected static readonly string ID_FIELD = "id";

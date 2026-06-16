@@ -1,6 +1,7 @@
 using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.ByteBlockPool;
 using Lucene.Codecs;
+using Lucene.Document.Column;
 using static Lucene.Index.SortedDocValuesWriter;
 using Lucene.Search;
 using Lucene.Util;
@@ -44,14 +45,16 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
     private int[] currentValues = new int[8];
     private int currentUpto;
     private int maxCount;
+    private readonly SharedIndexingScratch scratch;
     private PackedLongValues finalOrds;
     private PackedLongValues finalOrdCounts;
     private int[] finalSortedValues;
     private int[] finalOrdMap;
-    internal SortedSetDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed, ByteBlockPool pool)
+    internal SortedSetDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed, ByteBlockPool pool, SharedIndexingScratch scratch)
     {
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
+        this.scratch = scratch;
         hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
         pending = PackedLongValues.PackedBuilder(PackedInts.COMPACT);
         docsWithField = new DocsWithFieldSet();
@@ -80,6 +83,66 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         }
 
         AddOneValue(value);
+        UpdateBytesUsed();
+    }
+
+    /// <summary>
+    /// Bulk-adds dictionary-encoded values from a tuple cursor. Each {@code (docID, ordinal)} pair is
+    /// translated to the writer's internal hash term ID on first sight per distinct ordinal;
+    /// subsequent docs that use the same ordinal pay only an array lookup.
+    /// 
+    /// <p>All ordinals must be in {@code [0, dictionary.length)}. Doc-ids from the cursor are
+    /// batch-local and are offset by {@code baseDocID} to produce segment-level ids.
+    /// </summary>
+    internal virtual void AddOrdinalTuples(int baseDocID, IList<BytesRef> dictionary, OrdinalsTupleCursor cursor)
+    {
+        int dictSize = dictionary.Count;
+        int[] ordToHash = dictSize <= SharedIndexingScratch.INTS_SCRATCH_SIZE ? scratch.IntsScratch() : new int[dictSize];
+        DummyArrays.Fill(ordToHash, 0, dictSize, -1);
+        int batchDocID;
+        while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        {
+            int docID = baseDocID + batchDocID;
+            if (!(docID >= currentDoc))
+                Debug.Fail("docID>=currentDoc");
+            if (docID != currentDoc)
+            {
+                FinishCurrentDoc();
+                currentDoc = docID;
+            }
+
+            int ord = cursor.OrdValue();
+            if (ord < 0 || ord >= dictionary.Count)
+            {
+                throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\": ordinal " + ord + " is out of range [0, " + dictionary.Count + ")");
+            }
+
+            int hashID = ordToHash[ord];
+            if (hashID < 0)
+            {
+                hashID = hash.Add(dictionary[ord]);
+                if (hashID < 0)
+                {
+                    hashID = -hashID - 1;
+                }
+                else
+                {
+                    iwBytesUsed.AddAndGet(2 * sizeof(int));
+                }
+
+                ordToHash[ord] = hashID;
+            }
+
+            if (currentUpto == currentValues.Length)
+            {
+                currentValues = ArrayUtil.Grow(currentValues, currentValues.Length + 1);
+                iwBytesUsed.AddAndGet((currentValues.Length - currentUpto) * (long)(sizeof(int)));
+            }
+
+            currentValues[currentUpto] = hashID;
+            currentUpto++;
+        }
+
         UpdateBytesUsed();
     }
 
@@ -320,6 +383,16 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         public override long Cost()
         {
             return docsWithField.Cost();
+        }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            docsWithField.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override int DocIDRunEnd()
+        {
+            return docsWithField.DocIDRunEnd();
         }
 
         public override int Advance(int target)

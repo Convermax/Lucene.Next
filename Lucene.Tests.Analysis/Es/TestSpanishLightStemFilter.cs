@@ -1,6 +1,7 @@
-using Lucene.Tests.Analysis;
+using static Lucene.Tests.Analysis.VocabularyAssert;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
+using Lucene.Tests.Analysis;
 using J2N;
 using J2N.IO;
 using J2N.Collections;

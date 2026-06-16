@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal sealed class ConjunctionBulkScorer : BulkScorer
 {
-    private readonly Scorer[] scoringScorers;
+    private readonly Scorable[] scoringScorers;
     private readonly DocIdSetIterator lead1, lead2;
     private readonly IList<DocIdSetIterator> others;
     private readonly Scorable scorable;
@@ -38,7 +38,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         IList<Scorer> allScorers = new List();
         allScorers.AddAll(requiredScoring);
         allScorers.AddAll(requiredNoScoring);
-        this.scoringScorers = requiredScoring.ToArray<Scorer[]>();
+        this.scoringScorers = requiredScoring.Stream().Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
         IList<DocIdSetIterator> iterators = new List();
         foreach (Scorer scorer in allScorers)
         {
@@ -57,7 +57,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         public override float Score()
         {
             double score = 0;
-            foreach (Scorer scorer in this.pclass.scoringScorers)
+            foreach (Scorable scorer in this.pclass.scoringScorers)
             {
                 score += scorer.Score();
             }

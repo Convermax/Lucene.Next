@@ -1,4 +1,6 @@
 using static Lucene.Search.SortField;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene90;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;
@@ -30,7 +32,17 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestSortOptimization : LuceneTestCase
 {
-    public virtual void TestLongSortOptimization()
+    public virtual void TestLongSortOptimizationPointIndex()
+    {
+        TestLongSortOptimization(((field, value) => List.Of(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+    }
+
+    public virtual void TestLongSortOptimizationSkipperIndex()
+    {
+        TestLongSortOptimization(((field, value) => List.Of(NumericDocValuesField.IndexedField(field, value))));
+    }
+
+    private void TestLongSortOptimization(Func<string, int, IList<IndexableField>> fieldsBuilder)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
@@ -39,26 +51,21 @@ public class TestSortOptimization : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new NumericDocValuesField("my_field", i));
-            doc.Add(new LongPoint("my_field", i));
+            fieldsBuilder.Apply("my_field", i).ForEach(doc.Add());
             writer.AddDocument(doc);
             // two segments
             if (i == 7000)
                 writer.Flush();
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, true, true, false);
         SortField sortField = new SortField("my_field", SortField.Type.LONG);
         Sort sort = new Sort(sortField);
         int numHits = 3;
-        int totalHitsThreshold = 3;
         {
             // simple sort
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -74,8 +81,7 @@ public class TestSortOptimization : LuceneTestCase
             // paging sort with after
             long afterValue = 2;
             FieldDoc after = new FieldDoc(2, Float.NaN, new long[] { afterValue });
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -89,8 +95,8 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // test that if there is the secondary sort on _score, scores are filled correctly
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(new Sort(sortField, FIELD_SCORE), numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            Sort sort2 = new Sort(sortField, FIELD_SCORE);
+            TopDocs topDocs = AssertSearchHits(reader, sort2, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -106,8 +112,8 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // test that if numeric field is a secondary sort, no optimization is run
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(new Sort(FIELD_SCORE, sortField), numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            Sort sort2 = new Sort(FIELD_SCORE, sortField);
+            TopDocs topDocs = AssertSearchHits(reader, sort2, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
         }
@@ -133,16 +139,12 @@ public class TestSortOptimization : LuceneTestCase
             writer.AddDocument(doc);
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         SortField sortField = new SortField("my_field", SortField.Type.LONG);
         Sort sort = new Sort(sortField);
         int numHits = 3;
-        int totalHitsThreshold = 3;
-        TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-        TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+        TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
         AssertEquals(topDocs.scoreDocs.Length, numHits); // sort still works and returns expected number of docs
         for (int i = 0; i < numHits; i++)
         {
@@ -156,7 +158,17 @@ public class TestSortOptimization : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestSortOptimizationWithMissingValues()
+    public virtual void TestSortOptimizationWithMissingValuesPointIndex()
+    {
+        TestSortOptimizationWithMissingValues(((field, value) => List.Of(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+    }
+
+    public virtual void TestSortOptimizationWithMissingValuesSkipperIndex()
+    {
+        TestSortOptimizationWithMissingValues(((field, value) => List.Of(NumericDocValuesField.IndexedField(field, value))));
+    }
+
+    private void TestSortOptimizationWithMissingValues(Func<string, int, IList<IndexableField>> fieldsBuilder)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
@@ -168,8 +180,7 @@ public class TestSortOptimization : LuceneTestCase
             if ((i % 500) != 0)
             {
                 // miss values on every 500th document
-                doc.Add(new NumericDocValuesField("my_field", i));
-                doc.Add(new LongPoint("my_field", i));
+                fieldsBuilder.Apply("my_field", i).ForEach(doc.Add());
             }
 
             writer.AddDocument(doc);
@@ -178,49 +189,35 @@ public class TestSortOptimization : LuceneTestCase
                 writer.Flush();
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         int numHits = 3;
-        int totalHitsThreshold = 3;
         {
             // test that optimization is run when missing value setting of SortField is competitive with
-            // Puring.GREATER_THAN_OR_EQUAL_TO
-            SortField sortField = new SortField("my_field", SortField.Type.LONG);
-            // set a competitive missing value
-            sortField.SetMissingValue(0L);
+            // Pruning.GREATER_THAN_OR_EQUAL_TO
+            SortField sortField = new SortField("my_field", SortField.Type.LONG, false, 0L);
             Sort sort = new Sort(sortField);
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
 
         {
             // test that optimization is not run when missing value setting of SortField is competitive
-            // with Puring.SKIP
-            SortField sortField1 = new SortField("my_field1", SortField.Type.LONG);
-            SortField sortField2 = new SortField("my_field2", SortField.Type.LONG);
-            // set a competitive missing value
-            sortField1.SetMissingValue(0L);
-            // set a competitive missing value
-            sortField2.SetMissingValue(0L);
+            // with Pruning.SKIP
+            SortField sortField1 = new SortField("my_field1", SortField.Type.LONG, false, 0L);
+            SortField sortField2 = new SortField("my_field2", SortField.Type.LONG, false, 0L);
             Sort sort = new Sort(sortField1, sortField2);
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
         }
 
         {
             // test that optimization is run when missing value setting of SortField is NOT competitive
-            SortField sortField = new SortField("my_field", SortField.Type.LONG);
-            // set a NON competitive missing value
-            sortField.SetMissingValue(100L);
+            SortField sortField = new SortField("my_field", SortField.Type.LONG, false, 100L);
             Sort sort = new Sort(sortField);
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
@@ -231,12 +228,9 @@ public class TestSortOptimization : LuceneTestCase
             long afterValue = long.MaxValue;
             int afterDocID = 10 + Random().NextInt(1000);
             FieldDoc after = new FieldDoc(afterDocID, Float.NaN, new long[] { afterValue });
-            SortField sortField = new SortField("my_field", SortField.Type.LONG);
-            // set a competitive missing value
-            sortField.SetMissingValue(long.MaxValue);
+            SortField sortField = new SortField("my_field", SortField.Type.LONG, false, long.MaxValue);
             Sort sort = new Sort(sortField);
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold, true);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
@@ -247,12 +241,9 @@ public class TestSortOptimization : LuceneTestCase
             long afterValue = long.MaxValue;
             int afterDocID = 10 + Random().NextInt(1000);
             FieldDoc after = new FieldDoc(afterDocID, Float.NaN, new long[] { afterValue });
-            SortField sortField = new SortField("my_field", SortField.Type.LONG, true);
-            // set a competitive missing value
-            sortField.SetMissingValue(long.MaxValue);
+            SortField sortField = new SortField("my_field", SortField.Type.LONG, true, long.MaxValue);
             Sort sort = new Sort(sortField);
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold, true);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
@@ -262,11 +253,9 @@ public class TestSortOptimization : LuceneTestCase
             // with after on asc order
             long afterValue = 3L;
             FieldDoc after = new FieldDoc(3, Float.NaN, new long[] { afterValue });
-            SortField sortField = new SortField("my_field", SortField.Type.LONG);
-            sortField.SetMissingValue(2L);
+            SortField sortField = new SortField("my_field", SortField.Type.LONG, false, 2L);
             Sort sort = new Sort(sortField);
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -275,18 +264,24 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-            // expect to skip all but the first leaf in the BKD tree in the first segment as well as the
-            // second segment
-            // doc-0 has no target field, so we need to minus 1
-            int expectedSkipped = (7001 - 512 - 1) + (numDocs - 7001);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs - expectedSkipped + 1);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
 
         reader.Dispose();
         dir.Dispose();
     }
 
-    public virtual void TestNumericDocValuesOptimizationWithMissingValues()
+    public virtual void TestNumericDocValuesOptimizationWithMissingValuesPointIndex()
+    {
+        TestNumericDocValuesOptimizationWithMissingValues(((field, value) => List.Of(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+    }
+
+    public virtual void TestNumericDocValuesOptimizationWithMissingValuesSkipperIndex()
+    {
+        TestNumericDocValuesOptimizationWithMissingValues(((field, value) => List.Of(NumericDocValuesField.IndexedField(field, value))));
+    }
+
+    private void TestNumericDocValuesOptimizationWithMissingValues(Func<string, int, IList<IndexableField>> fieldsBuilder)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
@@ -301,42 +296,32 @@ public class TestSortOptimization : LuceneTestCase
             }
             else
             {
-                doc.Add(new NumericDocValuesField("my_field", i));
-                doc.Add(new LongPoint("my_field", i));
+                fieldsBuilder.Apply("my_field", i).ForEach(doc.Add());
             }
 
             writer.AddDocument(doc);
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         int numHits = 3;
-        int totalHitsThreshold = 3;
         TopDocs topDocs1;
         TopDocs topDocs2;
         {
             // Test that optimization is run with NumericDocValues when missing value is NOT competitive
-            SortField sortField = new SortField("my_field", SortField.Type.LONG, true);
-            // missing value is not competitive
-            sortField.SetMissingValue(0L);
+            SortField sortField = new SortField("my_field", SortField.Type.LONG, true, 0L);
             Sort sort = new Sort(sortField);
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
-            topDocs1 = searcher.Search(new MatchAllDocsQuery(), manager);
+            topDocs1 = AssertSearchHits(reader, sort, numHits, null);
             AssertNonCompetitiveHitsAreSkipped(topDocs1.totalHits.Value(), numDocs);
         }
 
         {
             // Test that sort on sorted numeric field without sort optimization and with sort optimization
             // produce the same results
-            SortField sortField = new SortField("my_field", SortField.Type.LONG, true);
-            // missing value is not competitive
-            sortField.SetMissingValue(0L);
+            SortField sortField = new SortField("my_field", SortField.Type.LONG, true, 0L);
             Sort sort = new Sort(sortField);
             sortField.SetOptimizeSortWithPoints(false);
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
-            topDocs2 = searcher.Search(new MatchAllDocsQuery(), manager);
+            topDocs2 = AssertSearchHits(reader, sort, numHits, null);
             // assert that the resulting hits are the same
             AssertEquals(topDocs1.scoreDocs.Length, topDocs2.scoreDocs.Length);
             AssertEquals(topDocs1.scoreDocs.Length, numHits);
@@ -355,15 +340,11 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // Test that we can't do optimization via NumericDocValues when there are multiple comparators
-            SortField sortField1 = new SortField("my_field", SortField.Type.LONG, true);
-            SortField sortField2 = new SortField("other", SortField.Type.LONG, true);
-            // missing value is not competitive
-            sortField1.SetMissingValue(0L);
-            // missing value is not competitive
-            sortField2.SetMissingValue(0L);
+            // missing values are not competitive
+            SortField sortField1 = new SortField("my_field", SortField.Type.LONG, true, 0L);
+            SortField sortField2 = new SortField("other", SortField.Type.LONG, true, 0L);
             Sort multiSorts = new Sort(new SortField[] { sortField1, sortField2 });
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(multiSorts, numHits, null, totalHitsThreshold, true);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
+            TopDocs topDocs = AssertSearchHits(reader, multiSorts, numHits, null);
             // can't optimization with NumericDocValues when there are multiple comparators
             AssertEquals(topDocs.totalHits.Value(), numDocs);
         }
@@ -372,7 +353,17 @@ public class TestSortOptimization : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestSortOptimizationEqualValues()
+    public virtual void TestSortOptimizationEqualValuesPointIndex()
+    {
+        TestSortOptimizationEqualValues(((field, value) => List.Of(new IntPoint(field, value), new NumericDocValuesField(field, value))));
+    }
+
+    public virtual void TestSortOptimizationEqualValuesSkipperIndex()
+    {
+        TestSortOptimizationEqualValues(((field, value) => List.Of(NumericDocValuesField.IndexedField(field, value))));
+    }
+
+    private void TestSortOptimizationEqualValues(Func<string, int, IList<IndexableField>> fieldsBuilder)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
@@ -381,8 +372,7 @@ public class TestSortOptimization : LuceneTestCase
         for (int i = 1; i <= numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new NumericDocValuesField("my_field1", 100)); // all docs have the same value of my_field1
-            doc.Add(new IntPoint("my_field1", 100));
+            fieldsBuilder.Apply("my_field1", 100).ForEach(doc.Add());
             doc.Add(new NumericDocValuesField("my_field2", numDocs - i)); // diff values for the field my_field2
             writer.AddDocument(doc);
             // if there is only one segment, we could test that totalHits must always equal (numHits + 1)
@@ -391,19 +381,15 @@ public class TestSortOptimization : LuceneTestCase
                 writer.Flush();
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         int numHits = 3;
-        int totalHitsThreshold = 3;
         {
             // test that sorting on a single field with equal values uses the optimization with
             // GREATER_THAN_OR_EQUAL_TO
             SortField sortField = new SortField("my_field1", SortField.Type.INT);
             Sort sort = new Sort(sortField);
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -428,8 +414,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = new SortField("my_field1", SortField.Type.INT);
             Sort sort = new Sort(sortField);
             FieldDoc after = new FieldDoc(afterDocID, Float.NaN, new int[] { afterValue });
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -447,8 +432,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField1 = new SortField("my_field1", SortField.Type.INT);
             SortField sortField2 = new SortField("my_field2", SortField.Type.INT);
             Sort sort = new Sort(sortField1, sortField2);
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -467,7 +451,17 @@ public class TestSortOptimization : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestFloatSortOptimization()
+    public virtual void TestFloatSortOptimizationPointIndex()
+    {
+        TestFloatSortOptimization(((field, value) => List.Of(new FloatPoint(field, value), new FloatDocValuesField(field, value))));
+    }
+
+    public virtual void TestFloatSortOptimizationSkpperIndex()
+    {
+        TestFloatSortOptimization(((field, value) => List.Of(FloatDocValuesField.IndexedField(field, Float.FloatToRawIntBits(value)))));
+    }
+
+    private void TestFloatSortOptimization(Func<string, float, IList<IndexableField>> fieldsBuilder)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
@@ -475,24 +469,18 @@ public class TestSortOptimization : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            float f = 1F * i;
-            doc.Add(new FloatDocValuesField("my_field", f));
-            doc.Add(new FloatPoint("my_field", i));
+            fieldsBuilder.Apply("my_field", 1F * i).ForEach(doc.Add());
             writer.AddDocument(doc);
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         SortField sortField = new SortField("my_field", SortField.Type.FLOAT);
         Sort sort = new Sort(sortField);
         int numHits = 3;
-        int totalHitsThreshold = 3;
         {
             // simple sort
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
@@ -517,7 +505,7 @@ public class TestSortOptimization : LuceneTestCase
         int numIndices = 3;
         int numDocsInIndex = AtLeast(50);
         Lucene.Store.Directory[] dirs = new Lucene.Store.Directory[numIndices];
-        IndexReader[] readers = new IndexReader[numIndices];
+        Lucene.Index.DirectoryReader[] readers = new Lucene.Index.DirectoryReader[numIndices];
         for (int i = 0; i < numIndices; i++)
         {
             dirs[i] = NewDirectory();
@@ -538,7 +526,6 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         int size = 7;
-        int totalHitsThreshold = 7;
         Sort sort = new Sort(FIELD_DOC, new SortField("my_field", SortField.Type.LONG));
         TopFieldDocs[] topDocs = new TopFieldDocs[numIndices];
         int curNumHits;
@@ -550,10 +537,7 @@ public class TestSortOptimization : LuceneTestCase
         {
             for (int i = 0; i < numIndices; i++)
             {
-                // single threaded so totalHits is deterministic
-                IndexSearcher searcher = NewSearcher(readers[i], Random().NextBoolean(), Random().NextBoolean(), false);
-                TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, size, after, totalHitsThreshold);
-                topDocs[i] = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+                topDocs[i] = AssertSearchHits(readers[i], sort, size, after);
                 for (int docID = 0; docID < topDocs[i].scoreDocs.Length; docID++)
                 {
                     topDocs[i].scoreDocs[docID].shardIndex = i;
@@ -598,12 +582,9 @@ public class TestSortOptimization : LuceneTestCase
             }
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         int numHits = 10;
-        int totalHitsThreshold = 10;
         int[] searchAfters = new[]
         {
             3,
@@ -616,8 +597,7 @@ public class TestSortOptimization : LuceneTestCase
             {
                 Sort sort = new Sort(FIELD_DOC);
                 FieldDoc after = new FieldDoc(searchAfter, Float.NaN, new int[] { searchAfter });
-                TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
-                TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+                TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
                 int expNumHits = (searchAfter >= (numDocs - numHits)) ? (numDocs - searchAfter - 1) : numHits;
                 AssertEquals(expNumHits, topDocs.scoreDocs.Length);
                 for (int i = 0; i < topDocs.scoreDocs.Length; i++)
@@ -634,8 +614,7 @@ public class TestSortOptimization : LuceneTestCase
             {
                 Sort sort = new Sort(FIELD_DOC, FIELD_SCORE);
                 FieldDoc after = new FieldDoc(searchAfter, Float.NaN, new object[] { searchAfter, 1.0F });
-                TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
-                TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+                TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
                 int expNumHits = (searchAfter >= (numDocs - numHits)) ? (numDocs - searchAfter - 1) : numHits;
                 AssertEquals(expNumHits, topDocs.scoreDocs.Length);
                 for (int i = 0; i < topDocs.scoreDocs.Length; i++)
@@ -652,8 +631,7 @@ public class TestSortOptimization : LuceneTestCase
             {
                 Sort sort = new Sort(new SortField(null, SortField.Type.DOC, true));
                 FieldDoc after = new FieldDoc(searchAfter, Float.NaN, new int[] { searchAfter });
-                TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold);
-                TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+                TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
                 int expNumHits = (searchAfter < numHits) ? searchAfter : numHits;
                 AssertEquals(expNumHits, topDocs.scoreDocs.Length);
                 for (int i = 0; i < topDocs.scoreDocs.Length; i++)
@@ -689,18 +667,16 @@ public class TestSortOptimization : LuceneTestCase
         }
 
         writer.Flush();
-        IndexReader reader = DirectoryReader.Open(writer);
-        IndexSearcher searcher = NewSearcher(reader);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         int visitedHits = 0;
-        ScoreDoc after = null;
+        FieldDoc after = null;
         while (visitedHits < numDocs)
         {
             int batch = 1 + Random().NextInt(500);
-            Query query = new MatchAllDocsQuery();
-            TopDocs topDocs = searcher.SearchAfter(after, query, batch, new Sort(FIELD_DOC));
+            TopFieldDocs topDocs = AssertSearchHits(reader, new Sort(FIELD_DOC), batch, after);
             int expectedHits = Math.Min(numDocs - visitedHits, batch);
             AssertEquals(expectedHits, topDocs.scoreDocs.Length);
-            after = topDocs.scoreDocs[expectedHits - 1];
+            after = (FieldDoc)(topDocs.scoreDocs[expectedHits - 1]);
             for (int i = 0; i < topDocs.scoreDocs.Length; i++)
             {
                 AssertEquals(visitedHits, topDocs.scoreDocs[i].doc);
@@ -732,17 +708,13 @@ public class TestSortOptimization : LuceneTestCase
             }
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         int numHits = 3;
-        int totalHitsThreshold = 3;
         Sort sort = new Sort(FIELD_DOC);
         // sort by _doc should skip all non-competitive documents
         {
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
-            TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(numHits, topDocs.scoreDocs.Length);
             for (int i = 0; i < numHits; i++)
             {
@@ -755,14 +727,13 @@ public class TestSortOptimization : LuceneTestCase
 
         // sort by _doc with a bool query should skip all non-competitive documents
         {
-            TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, numHits, totalHitsThreshold);
             int lowerRange = 40;
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
             bq.Add(LongPoint.NewRangeQuery("lf", lowerRange, long.MaxValue), BooleanClause.Occur.MUST);
             bq.Add(new TermQuery(new Term("tf", "seg1")), BooleanClause.Occur.MUST);
-            TopDocs topDocs = searcher.Search(bq.Build(), collectorManager);
+            TopDocs topDocs = AssertSearchHits(reader, bq.Build(), sort, numHits, null);
             AssertEquals(numHits, topDocs.scoreDocs.Length);
-            StoredFields storedFields = searcher.StoredFields();
+            StoredFields storedFields = reader.StoredFields();
             for (int i = 0; i < numHits; i++)
             {
                 Lucene.Document.Document d = storedFields.Document(topDocs.scoreDocs[i].doc);
@@ -782,7 +753,7 @@ public class TestSortOptimization : LuceneTestCase
     /// Test that sorting on _doc works correctly. This test goes through
     /// DefaultBulkSorter::scoreRange, where scorerIterator is BitSetIterator. As a conjunction of this
     /// BitSetIterator with DocComparator's iterator, we get BitSetConjunctionDISI.
-    /// BitSetConjuctionDISI advances based on the DocComparator's iterator, and doesn't consider that
+    /// BitSetConjunctionDISI advances based on the DocComparator's iterator, and doesn't consider that
     /// its BitSetIterator may have advanced passed a certain doc.
     /// </summary>
     public virtual void TestDocSort()
@@ -834,24 +805,24 @@ public class TestSortOptimization : LuceneTestCase
         doc.Add(new IntRange("intRange", new int[] { 1 }, new int[] { 10 }));
         doc.Add(new NumericDocValuesField("intRange", 4));
         writer.AddDocument(doc);
-        IndexReader reader = writer.GetReader();
+        Lucene.Index.DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean());
         SortField longSortOnIntField = new SortField("intField", SortField.Type.LONG);
-        AssertThrows(typeof(ArgumentException), (() => searcher.Search(new MatchAllDocsQuery(), 1, new Sort(longSortOnIntField))));
+        AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(longSortOnIntField))));
         // assert that when sort optimization is disabled we can use LONG sort on int field
         longSortOnIntField.SetOptimizeSortWithIndexedData(false);
-        searcher.Search(new MatchAllDocsQuery(), 1, new Sort(longSortOnIntField));
+        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(longSortOnIntField));
         SortField intSortOnLongField = new SortField("longField", SortField.Type.INT);
-        AssertThrows(typeof(ArgumentException), (() => searcher.Search(new MatchAllDocsQuery(), 1, new Sort(intSortOnLongField))));
+        AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnLongField))));
         // assert that when sort optimization is disabled we can use INT sort on long field
         intSortOnLongField.SetOptimizeSortWithIndexedData(false);
-        searcher.Search(new MatchAllDocsQuery(), 1, new Sort(intSortOnLongField));
+        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnLongField));
         SortField intSortOnIntRangeField = new SortField("intRange", SortField.Type.INT);
-        AssertThrows(typeof(ArgumentException), (() => searcher.Search(new MatchAllDocsQuery(), 1, new Sort(intSortOnIntRangeField))));
+        AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnIntRangeField))));
         // assert that when sort optimization is disabled we can use INT sort on intRange field
         intSortOnIntRangeField.SetOptimizeSortWithIndexedData(false);
-        searcher.Search(new MatchAllDocsQuery(), 1, new Sort(intSortOnIntRangeField));
+        searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnIntRangeField));
         reader.Dispose();
         dir.Dispose();
     }
@@ -882,11 +853,10 @@ public class TestSortOptimization : LuceneTestCase
             }
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean());
         SortField sortField = new SortField("my_field", SortField.Type.LONG);
-        TopFieldDocs topDocs = searcher.Search(new MatchAllDocsQuery(), 1 + Random().NextInt(100), new Sort(sortField));
+        TopFieldDocs topDocs = AssertSearchHits(reader, new Sort(sortField), 1 + Random().NextInt(100), null);
         FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[0]);
         AssertEquals(smallestValue, ((long)(fieldDoc.fields[0])).IntValue());
         reader.Dispose();
@@ -944,21 +914,20 @@ public class TestSortOptimization : LuceneTestCase
             seqNos.Sort(Collections.ReverseOrder());
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean());
         SortField sortField = new SortField("seq_no", SortField.Type.LONG, reverse);
         int visitedHits = 0;
-        ScoreDoc after = null;
+        FieldDoc after = null;
         // test page search
         while (visitedHits < seqNos.Count)
         {
             int batch = 1 + Random().NextInt(100);
-            Query query = Random().NextBoolean() ? new MatchAllDocsQuery() : LongPoint.NewRangeQuery("seq_no", 0, long.MaxValue);
-            TopDocs topDocs = searcher.SearchAfter(after, query, batch, new Sort(sortField));
+            Query query = Random().NextBoolean() ? MatchAllDocsQuery.INSTANCE : LongPoint.NewRangeQuery("seq_no", 0, long.MaxValue);
+            TopDocs topDocs = AssertSearchHits(reader, query, new Sort(sortField), batch, after);
             int expectedHits = Math.Min(seqNos.Count - visitedHits, batch);
             AssertEquals(expectedHits, topDocs.scoreDocs.Length);
-            after = topDocs.scoreDocs[expectedHits - 1];
+            after = (FieldDoc)(topDocs.scoreDocs[expectedHits - 1]);
             for (int i = 0; i < topDocs.scoreDocs.Length; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
@@ -970,8 +939,7 @@ public class TestSortOptimization : LuceneTestCase
 
         // test search
         int numHits = 1 + Random().NextInt(100);
-        CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(new Sort(sortField), numHits, null, numHits, true);
-        TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
+        TopDocs topDocs = AssertSearchHits(reader, new Sort(sortField), numHits, after);
         for (int i = 0; i < topDocs.scoreDocs.Length; i++)
         {
             long expectedSeqNo = seqNos[i];
@@ -1000,10 +968,8 @@ public class TestSortOptimization : LuceneTestCase
             writer.AddDocument(doc);
         }
 
-        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, true, true, false);
         SortedNumericSelector.Type type = RandomPicks.RandomFrom(Random(), SortedNumericSelector.Type.Values());
         bool reverse = Random().NextBoolean();
         SortField sortField = LongField.NewSortField("my_field", reverse, type);
@@ -1013,22 +979,18 @@ public class TestSortOptimization : LuceneTestCase
         SortField sortField2 = LongField.NewSortField("my_field", reverse, type);
         // sort with sort optimization
         Sort sort2 = new Sort(sortField2);
-        Query query = new MatchAllDocsQuery();
-        int totalHitsThreshold = 3;
         long expectedCollectedHits = 0;
         long collectedHits = 0;
         long collectedHits2 = 0;
         int visitedHits = 0;
-        ScoreDoc after = null;
+        FieldDoc after = null;
         while (visitedHits < numDocs)
         {
             int batch = 1 + Random().NextInt(100);
             int expectedHits = Math.Min(numDocs - visitedHits, batch);
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, batch, (FieldDoc)(after), totalHitsThreshold, true);
-            TopDocs topDocs = searcher.Search(query, manager);
+            TopDocs topDocs = AssertSearchHits(reader, sort, batch, after);
             ScoreDoc[] scoreDocs = topDocs.scoreDocs;
-            CollectorManager<TopFieldCollector, TopFieldDocs> manager2 = new TopFieldCollectorManager(sort2, batch, (FieldDoc)(after), totalHitsThreshold, true);
-            TopDocs topDocs2 = searcher.Search(query, manager2);
+            TopDocs topDocs2 = AssertSearchHits(reader, sort2, batch, after);
             ScoreDoc[] scoreDocs2 = topDocs2.scoreDocs;
             // assert that the resulting hits are the same
             AssertEquals(expectedHits, topDocs.scoreDocs.Length);
@@ -1045,13 +1007,73 @@ public class TestSortOptimization : LuceneTestCase
             expectedCollectedHits += numDocs;
             collectedHits += topDocs.totalHits.Value();
             collectedHits2 += topDocs2.totalHits.Value();
-            after = scoreDocs[expectedHits - 1];
+            after = (FieldDoc)(scoreDocs[expectedHits - 1]);
         }
 
         AssertEquals(visitedHits, numDocs);
         AssertEquals(expectedCollectedHits, collectedHits);
         // assert that the second sort with optimization collected less or equal hits
         AssertTrue(collectedHits >= collectedHits2);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestPointsPrunesOnSegmentEntry()
+    {
+        TestPrunesOnSegmentEntry(TestUtil.GetDefaultCodec(), 2048, ((field, value) => List.Of(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+    }
+
+    public virtual void TestDVSkipperPrunesOnSegmentEntry()
+    {
+        TestPrunesOnSegmentEntry(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)), 16, ((field, value) => List.Of(NumericDocValuesField.IndexedField(field, value))));
+    }
+
+    /// <summary>
+    /// Test that CompetitiveDISIBuilder enables pruning from the very start of a subsequent segment.
+    /// </summary>
+    private void TestPrunesOnSegmentEntry(Codec codec, int blockSize, Func<string, int, IList<IndexableField>> fieldsBuilder)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(codec).SetMergePolicy(NoMergePolicy.INSTANCE);
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        int numHits = 5;
+        int docsInFirstSegment = numHits * 2;
+        for (int i = 0; i < docsInFirstSegment; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            fieldsBuilder.Apply("my_field", i).ForEach(doc.Add());
+            writer.AddDocument(doc);
+        }
+
+        writer.Flush();
+        // Many non-competitive values followed by one block of competitive values, so that pruning
+        // must be established on segment entry to skip the non-competitive docs.
+        int nonCompetitiveBlocks = 20;
+        int docsInNonCompetitiveBlocks = nonCompetitiveBlocks * blockSize;
+        for (int i = 0; i < docsInNonCompetitiveBlocks; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            fieldsBuilder.Apply("my_field", 1000 + i).ForEach(doc.Add());
+            writer.AddDocument(doc);
+        }
+
+        for (int i = 0; i < blockSize; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            fieldsBuilder.Apply("my_field", i).ForEach(doc.Add());
+            writer.AddDocument(doc);
+        }
+
+        writer.Flush();
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        AssertEquals(2, reader.Leaves().Count);
+        SortField sortField = new SortField("my_field", SortField.Type.LONG);
+        IndexSearcher searcher = new IndexSearcher(reader);
+        TopFieldDocs topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(new Sort(sortField), numHits, 1));
+        AssertEquals(numHits, topDocs.scoreDocs.Length);
+        int totalDocs = docsInFirstSegment + docsInNonCompetitiveBlocks + blockSize;
+        AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), totalDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -1064,7 +1086,17 @@ public class TestSortOptimization : LuceneTestCase
         }
     }
 
-    public virtual void TestStringSortOptimization()
+    public virtual void TestStringSortOptimizationBasedPostings()
+    {
+        TestStringSortOptimization(((field, value) => new KeywordField(field, value, Field.Store.NO)));
+    }
+
+    public virtual void TestStringSortOptimizationBasedDVSkipper()
+    {
+        TestStringSortOptimization(SortedDocValuesField.IndexedField());
+    }
+
+    private void TestStringSortOptimization(Func<string, BytesRef, IndexableField> fieldsBuilder)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
@@ -1072,11 +1104,13 @@ public class TestSortOptimization : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            BytesRef value = new BytesRef(Convert.ToString(Random().NextInt(1000)));
-            doc.Add(new KeywordField("my_field", value, Field.Store.NO));
+            // Random values that roughly correlate with index order, to make skipper implementation
+            // useful
+            BytesRef value = new BytesRef(Convert.ToString(Random().NextInt(i, i + 20)));
+            doc.Add(fieldsBuilder.Apply("my_field", value));
             writer.AddDocument(doc);
             // multiple segments
-            if (i % 2000 == 0)
+            if (i == 7000)
                 writer.Flush();
         }
 
@@ -1088,23 +1122,37 @@ public class TestSortOptimization : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestStringSortOptimizationWithMissingValues()
+    public virtual void TestStringSortOptimizationWithMissingValuesBasedPostings()
+    {
+        TestStringSortOptimizationWithMissingValues(((field, value) => new KeywordField(field, value, Field.Store.NO)));
+    }
+
+    public virtual void TestStringSortOptimizationWithMissingValuesBasedDVSkipper()
+    {
+        TestStringSortOptimizationWithMissingValues(SortedDocValuesField.IndexedField());
+    }
+
+    private void TestStringSortOptimizationWithMissingValues(Func<string, BytesRef, IndexableField> fieldsBuilder)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        int numDocs = AtLeast(10000);
+        // Larger number of documents as some of them are missing values and we still want
+        // to have multiple skipper blocks of 4096 entries.
+        int numDocs = AtLeast(30000);
         // one segment with all values missing to start with
         writer.AddDocument(new Lucene.Document.Document());
         for (int i = 0; i < numDocs - 2; ++i)
         {
             // multiple segments
-            if (i % 2000 == 0)
+            if (i == 7000)
                 writer.Flush();
             Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextInt(2) == 0)
             {
-                BytesRef value = new BytesRef(Convert.ToString(Random().NextInt(1000)));
-                doc.Add(new KeywordField("my_field", value, Field.Store.NO));
+                // Random values that roughly correlate with index order, to make skipper implementation
+                // useful
+                BytesRef value = new BytesRef(Convert.ToString(Random().NextInt(i, i + 20)));
+                doc.Add(fieldsBuilder.Apply("my_field", value));
             }
 
             writer.AddDocument(doc);
@@ -1120,14 +1168,99 @@ public class TestSortOptimization : LuceneTestCase
         dir.Dispose();
     }
 
+    public virtual void TestStringSortOptimizationFieldMissingInSegmentBasedPostings()
+    {
+        TestStringSortOptimizationFieldMissingInSegment(((field, value) => new KeywordField(field, value, Field.Store.NO)));
+    }
+
+    public virtual void TestStringSortOptimizationFieldMissingInSegmentBasedDVSkipper()
+    {
+        TestStringSortOptimizationFieldMissingInSegment(SortedDocValuesField.IndexedField());
+    }
+
+    /// <summary>
+    /// Test that when a segment doesn't contain the sort field at all (fieldInfo == null), the
+    /// optimization still works. All docs in such a segment have missing values, and when missing
+    /// values are non-competitive the entire segment should be skippable.
+    /// </summary>
+    private void TestStringSortOptimizationFieldMissingInSegment(Func<string, BytesRef, IndexableField> fieldsBuilder)
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        // Use NoMergePolicy to ensure we have deterministic segment geometry
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
+        // First segment: a small number of docs with the keyword field, enough to fill the top-N queue.
+        int docsWithField = 20;
+        for (int i = 0; i < docsWithField; i++)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(fieldsBuilder.Apply("my_field", new BytesRef(Convert.ToString(i))));
+            writer.AddDocument(doc);
+        }
+
+        writer.Flush();
+        // Second segment: many docs WITHOUT the keyword field. The field doesn't exist in this
+        // segment's FieldInfos at all, so every doc has a missing value for the sort field.
+        int docsWithoutField = AtLeast(10000);
+        for (int i = 0; i < docsWithoutField; i++)
+        {
+            writer.AddDocument(new Lucene.Document.Document());
+        }
+
+        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        int numDocs = docsWithField + docsWithoutField;
+        int numHits = 5;
+        {
+            // ascending sort with missing-last: once the queue fills from the first segment,
+            // all docs in the second segment have non-competitive missing values and should be skipped
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
+            Sort sort = new Sort(sortField);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+        }
+
+        {
+            // descending sort with missing-last
+            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
+            Sort sort = new Sort(sortField);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
+            sortField.SetOptimizeSortWithIndexedData(false);
+            sort = new Sort(sortField);
+            TopDocs unpruned = AssertSearchHits(reader, sort, numHits, null);
+            CheckHits.CheckEqual(MatchAllDocsQuery.INSTANCE, topDocs.scoreDocs, unpruned.scoreDocs);
+        }
+
+        {
+            // descending sort with missing-first: once the queue fills from the first segment,
+            // all docs in the second segment have non-competitive missing values and should be skipped
+            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
+            Sort sort = new Sort(sortField);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+        }
+
+        {
+            // ascending sort with missing-first
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
+            Sort sort = new Sort(sortField);
+            TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
+            sortField.SetOptimizeSortWithIndexedData(false);
+            sort = new Sort(sortField);
+            TopDocs unpruned = AssertSearchHits(reader, sort, numHits, null);
+            CheckHits.CheckEqual(MatchAllDocsQuery.INSTANCE, topDocs.scoreDocs, unpruned.scoreDocs);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
     private void DoTestStringSortOptimization(Lucene.Index.DirectoryReader reader)
     {
         int numDocs = reader.NumDocs();
         int numHits = 5;
         {
             // simple ascending sort
-            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
@@ -1135,8 +1268,7 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // simple descending sort
-            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_FIRST);
+            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
@@ -1144,24 +1276,21 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // ascending sort that returns missing values first
-            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_FIRST);
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             AssertSort(reader, sort, numHits, null);
         }
 
         {
             // descending sort that returns missing values last
-            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             AssertSort(reader, sort, numHits, null);
         }
 
         {
             // paging ascending sort with after
-            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "23" : "230000000");
             FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
@@ -1171,8 +1300,7 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // paging descending sort with after
-            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_FIRST);
+            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "17" : "170000000");
             FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
@@ -1182,8 +1310,7 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // paging ascending sort with after that returns missing values first
-            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_FIRST);
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "23" : "230000000");
             FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
@@ -1193,8 +1320,7 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // paging descending sort with after that returns missing values first
-            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "17" : "170000000");
             FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
@@ -1204,8 +1330,7 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // test that if there is the secondary sort on _score, hits are still skipped
-            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField, FIELD_SCORE);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
@@ -1213,8 +1338,7 @@ public class TestSortOptimization : LuceneTestCase
 
         {
             // test that if string field is a secondary sort, no optimization is run
-            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
-            sortField.SetMissingValue(SortField.STRING_LAST);
+            SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(FIELD_SCORE, sortField);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
             AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
@@ -1223,16 +1347,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void DoTestStringSortOptimizationDisabled(Lucene.Index.DirectoryReader reader)
     {
-        SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN);
-        sortField.SetMissingValue(SortField.STRING_LAST);
+        SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
         sortField.SetOptimizeSortWithIndexedData(false);
         Sort sort = new Sort(sortField);
         int numDocs = reader.NumDocs();
         int numHits = 5;
-        int totalHitsThreshold = 5;
-        CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, true);
-        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
-        TopDocs topDocs = searcher.Search(new MatchAllDocsQuery(), manager);
+        TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
         AssertEquals(numDocs, topDocs.totalHits.Value());
     }
 
@@ -1255,17 +1375,49 @@ public class TestSortOptimization : LuceneTestCase
         return topDocs;
     }
 
-    private TopDocs AssertSearchHits(Lucene.Index.DirectoryReader reader, Sort sort, int n, FieldDoc after)
+    private TopFieldDocs AssertSearchHits(Lucene.Index.DirectoryReader reader, Sort sort, int n, FieldDoc after)
     {
-        // single threaded so totalHits is deterministic
-        IndexSearcher searcher = NewSearcher(reader, true, true, false);
-        Query query = new MatchAllDocsQuery();
-        CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, n, after, n, true);
-        TopDocs topDocs = searcher.Search(query, manager);
-        IndexSearcher unoptimizedSearcher = NewSearcher(new NoIndexDirectoryReader(reader), true, true, false);
-        TopDocs unoptimizedTopDocs = unoptimizedSearcher.Search(query, manager);
-        CheckHits.CheckEqual(query, unoptimizedTopDocs.scoreDocs, topDocs.scoreDocs);
-        return topDocs;
+        return AssertSearchHits(reader, MatchAllDocsQuery.INSTANCE, sort, n, after);
+    }
+
+    private TopFieldDocs AssertSearchHits(Lucene.Index.DirectoryReader reader, Query query, Sort sort, int n, FieldDoc after)
+    {
+        // single threaded and no bulk-scoring optimizations so that the total hit count is
+        // deterministic and can be reasoned about
+        IndexSearcher searcher = new ScorerIndexSearcher(reader);
+        searcher.SetQueryCache(null);
+        TopFieldDocs optimizedTopDocs = searcher.Search(query, new TopFieldCollectorManager(sort, n, after, n));
+        if (query is MatchAllDocsQuery)
+        {
+            // Searcher that hides index structures to force a linear scan of the sort fields, and make
+            // sure that the same hits are returned
+            // We can only do that on a MatchAllDocsQuery, otherwise the query won't have data structures
+            // to operate on :)
+            IndexSearcher unoptimizedSearcher = NewSearcher(new NoIndexDirectoryReader(reader), true, true, false);
+            unoptimizedSearcher.SetQueryCache(null);
+            TopFieldDocs unoptimizedTopDocs = unoptimizedSearcher.Search(query, new TopFieldCollectorManager(sort, n, after, n));
+            CheckHits.CheckEqual(query, unoptimizedTopDocs.scoreDocs, optimizedTopDocs.scoreDocs);
+        }
+
+        // Use the random searcher in combination with DummyMatchAllDocsQuery to make sure we test the
+        // behavior when the bulk scorer reads ahead
+        Query randomQuery;
+        if (query is MatchAllDocsQuery)
+        {
+            randomQuery = new ReadAheadMatchAllDocsQuery();
+        }
+        else
+        {
+            randomQuery = query;
+        }
+
+        // Random IndexSearcher to make sure that enabling threading and bulk-scoring optimizations
+        // doesn't affect the returned hits
+        IndexSearcher randomSearcher = NewSearcher(reader);
+        randomSearcher.SetQueryCache(null);
+        TopFieldDocs randomTopDocs = randomSearcher.Search(randomQuery, new TopFieldCollectorManager(sort, n, after, n));
+        CheckHits.CheckEqual(query, optimizedTopDocs.scoreDocs, randomTopDocs.scoreDocs);
+        return optimizedTopDocs;
     }
 
     private sealed class NoIndexDirectoryReader : FilterDirectoryReader

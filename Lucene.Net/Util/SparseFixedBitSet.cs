@@ -236,6 +236,11 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
 
     private void InsertLong(int i4096, long i64bit, int i, long index)
     {
+        InsertLongValue(i4096, i64bit, 1L << i, index);
+    }
+
+    private void InsertLongValue(int i4096, long i64bit, long value, long index)
+    {
         indices[i4096] |= i64bit;
         // we count the number of bits that are set on the right of i64
         // this gives us the index at which to perform the insertion
@@ -246,7 +251,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             // since we only store non-zero longs, if the last value is 0, it means
             // that we already have extra space, make use of it
             Array.Copy(bitArray, o, bitArray, o + 1, bitArray.Length - o - 1);
-            bitArray[o] = 1L << i;
+            bitArray[o] = value;
         }
         else
         {
@@ -254,7 +259,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             int newSize = Oversize(bitArray.Length + 1);
             long[] newBitArray = new long[newSize];
             Array.Copy(bitArray, 0, newBitArray, 0, o);
-            newBitArray[o] = 1L << i;
+            newBitArray[o] = value;
             Array.Copy(bitArray, o, newBitArray, o + 1, bitArray.Length - o);
             bits[i4096] = newBitArray;
             // we may slightly overestimate size here, but keep it cheap
@@ -262,6 +267,40 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         }
 
         ++nonZeroLongCount;
+    }
+
+    /// <summary>
+    /// Sets a range of bits
+    /// </summary>
+    /// <param name = "startIndex">lower index</param>
+    /// <param name = "endIndex">one-past the last bit to set</param>
+    public virtual void Set(int startIndex, int endIndex)
+    {
+        if (!(startIndex >= 0 && startIndex < length))
+            Debug.Fail("startIndex=" + startIndex + ", length=" + length);
+        if (!(endIndex >= 0 && endIndex <= length))
+            Debug.Fail("endIndex=" + endIndex + ", length=" + length);
+        if (endIndex <= startIndex)
+        {
+            return;
+        }
+
+        int firstBlock = startIndex >>> 12;
+        int lastBlock = (endIndex - 1) >>> 12;
+        if (firstBlock == lastBlock)
+        {
+            SetWithinBlock(firstBlock, startIndex & MASK_4096, (endIndex - 1) & MASK_4096);
+        }
+        else
+        {
+            SetWithinBlock(firstBlock, startIndex & MASK_4096, MASK_4096);
+            for (int i = firstBlock + 1; i < lastBlock; ++i)
+            {
+                SetWithinBlock(i, 0, MASK_4096);
+            }
+
+            SetWithinBlock(lastBlock, 0, (endIndex - 1) & MASK_4096);
+        }
     }
 
     /// <summary>
@@ -292,6 +331,38 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             {
                 this.bits[i4096][o] = bits;
             }
+        }
+    }
+
+    private void OrLong(int i4096, int i64, long newBits)
+    {
+        if (newBits == 0)
+        {
+            return;
+        }
+
+        long index = indices[i4096];
+        long i64bit = 1L << i64;
+        if ((index & i64bit) != 0)
+        {
+            int o = Long.BitCount(index & (i64bit - 1));
+            this.bits[i4096][o] |= newBits;
+        }
+        else if (index == 0)
+        {
+            indices[i4096] = i64bit;
+            if (!(bits[i4096] == null))
+                Debug.Fail("bits[i4096]==null");
+            bits[i4096] = new long[]
+            {
+                newBits
+            };
+            ++nonZeroLongCount;
+            ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED;
+        }
+        else
+        {
+            InsertLongValue(i4096, i64bit, newBits, index);
         }
     }
 
@@ -374,6 +445,28 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         }
     }
 
+    private void SetWithinBlock(int i4096, int from, int to)
+    {
+        int firstLong = from >>> 6;
+        int lastLong = to >>> 6;
+        if (firstLong == lastLong)
+        {
+            OrLong(i4096, firstLong, Mask(from, to));
+        }
+        else
+        {
+            if (!(firstLong < lastLong))
+                Debug.Fail("firstLong<lastLong");
+            OrLong(i4096, lastLong, Mask(0, to));
+            for (int i = firstLong + 1; i <= lastLong - 1; ++i)
+            {
+                OrLong(i4096, i, -1L);
+            }
+
+            OrLong(i4096, firstLong, Mask(from, 63));
+        }
+    }
+
     /// <summary>
     /// Return the first document that occurs on or after the provided block index.
     /// </summary>
@@ -408,6 +501,112 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     {
         int res = NextSetBitInRange(start, upperBound);
         return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    public override int NextClearBit(int index)
+    {
+        int res = NextClearBitInRange(index, length);
+        return res < length ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    public override int NextClearBit(int start, int upperBound)
+    {
+        int res = NextClearBitInRange(start, upperBound);
+        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    /// <summary>
+    /// First unset bit in {@code [fromGlobal, upperBound)} within block {@code i4096}, or {@link
+    /// DocIdSetIterator#NO_MORE_DOCS} if none.
+    /// </summary>
+    private int FirstClearInBlock(int i4096, int fromGlobal, int upperBound)
+    {
+        int blockBase = i4096 << 12;
+        int blockEnd = Math.Min(blockBase + 4096, length);
+        int from = Math.Max(fromGlobal, blockBase);
+        int blockCap = Math.Min(upperBound, blockEnd);
+        if (from >= blockCap)
+        {
+            return DocIdSetIterator.NO_MORE_DOCS;
+        }
+
+        if (indices[i4096] == 0)
+        {
+            return from;
+        }
+
+        long index = indices[i4096];
+        long[] bitArray = bits[i4096];
+        int pos = from;
+        while (pos < blockCap)
+        {
+            int i64 = pos >>> 6;
+            long i64bit = 1L << i64;
+            int wStart = i64 << 6;
+            if (wStart >= blockEnd)
+            {
+                break;
+            }
+
+            if ((index & i64bit) == 0)
+            {
+                if (pos < blockCap)
+                {
+                    return pos;
+                }
+
+                pos = wStart + 64;
+                continue;
+            }
+
+            int o = Long.BitCount(index & (i64bit - 1));
+            long wordBits = bitArray[o];
+            int sub = pos - wStart;
+            long tail = wordBits >>> sub;
+            int span = 64 - sub;
+            long spanMask = (sub == 0) ? -1L : ((1L << span) - 1);
+            long inv = (~tail) & spanMask;
+            if (inv != 0)
+            {
+                int cand = pos + Long.NumberOfTrailingZeros(inv);
+                if (cand < blockCap)
+                {
+                    return cand;
+                }
+            }
+
+            pos = wStart + 64;
+        }
+
+        return DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    /// <summary>
+    /// Returns the next unset bit in {@code [start, upperBound)}, or {@link
+    /// DocIdSetIterator#NO_MORE_DOCS} if there is none.
+    /// </summary>
+    private int NextClearBitInRange(int start, int upperBound)
+    {
+        if (!(start < length))
+            Debug.Fail("start<length");
+        if (!(upperBound > start && upperBound <= length))
+            Debug.Fail("upperBound=" + upperBound + ", start=" + start + ", length=" + length);
+        int i4096 = start >>> 12;
+        int i4096Upper = upperBound == length ? indices.Length : BlockCount(upperBound);
+        int from = start;
+        while (i4096 < i4096Upper)
+        {
+            int res = FirstClearInBlock(i4096, from, upperBound);
+            if (res != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                return res;
+            }
+
+            i4096++;
+            from = i4096 << 12;
+        }
+
+        return DocIdSetIterator.NO_MORE_DOCS;
     }
 
     /// <summary>
@@ -679,5 +878,18 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
     public override string ToString()
     {
         return "SparseFixedBitSet(size=" + length + ",cardinality=~" + ApproximateCardinality();
+    }
+
+    public bool this[int i]
+    {
+        get
+        {
+            return Get(i);
+        }
+
+        set
+        {
+            Set(i, value);
+        }
     }
 }

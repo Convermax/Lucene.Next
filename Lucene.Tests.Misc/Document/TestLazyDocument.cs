@@ -1,5 +1,8 @@
-using Lucene;
+using Lucene.Analysis;
 using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using J2N;
@@ -53,7 +56,7 @@ public class TestLazyDocument : LuceneTestCase
                 dir.Dispose();
                 dir = null;
             }
-            catch (Exception e)
+            catch (Exception _)
             {
             }
         }

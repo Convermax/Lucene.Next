@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Store;
+using Lucene.Util;
 using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
@@ -120,29 +121,42 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         {
         }
 
-        public override RandomVectorScorer Scorer(int ord)
+        public override UpdateableRandomVectorScorer Scorer()
         {
-            CheckOrdinal(ord);
-            return new AnonymousAbstractRandomVectorScorer(values, this, ord);
+            return new AnonymousAbstractUpdateableRandomVectorScorer(values, this);
         }
 
-        private sealed class AnonymousAbstractRandomVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
+            private int queryOrd = 0;
             public override float Score(int node)
             {
                 this.pclass.pclass.CheckOrdinal(node);
-                float raw = PanamaVectorUtilSupport.Cosine(GetFirstSegment(ord), this.pclass.pclass.GetSecondSegment(node));
+                float raw;
+                if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+                {
+                    raw = NativeVectorUtilSupport.Cosine(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+                else
+                {
+                    raw = PanamaVectorUtilSupport.Cosine(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+
                 return (1 + raw) / 2;
+            }
+
+            public override void SetScoringOrdinal(int node)
+            {
+                this.pclass.pclass.CheckOrdinal(node);
+                queryOrd = node;
             }
 
             private readonly Lucene.Index.KnnVectorValues values;
             private readonly CosineSupplier pclass;
-            private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer(Lucene.Index.KnnVectorValues values, CosineSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractUpdateableRandomVectorScorer(Lucene.Index.KnnVectorValues values, CosineSupplier pclass) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
-                this.ord = ord;
             }
         }
 
@@ -158,30 +172,43 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         {
         }
 
-        public override RandomVectorScorer Scorer(int ord)
+        public override UpdateableRandomVectorScorer Scorer()
         {
-            CheckOrdinal(ord);
-            return new AnonymousAbstractRandomVectorScorer1(values, this, ord);
+            return new AnonymousAbstractUpdateableRandomVectorScorer1(values, this);
         }
 
-        private sealed class AnonymousAbstractRandomVectorScorer1 : RandomVectorScorer.AbstractRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
+            private int queryOrd = 0;
             public override float Score(int node)
             {
                 this.pclass.pclass.CheckOrdinal(node);
                 // divide by 2 * 2^14 (maximum absolute value of product of 2 signed bytes) * len
-                float raw = PanamaVectorUtilSupport.DotProduct(GetFirstSegment(ord), this.pclass.pclass.GetSecondSegment(node));
+                float raw;
+                if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+                {
+                    raw = NativeVectorUtilSupport.DotProduct(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+                else
+                {
+                    raw = PanamaVectorUtilSupport.DotProduct(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+
                 return 0.5F + raw / (float)((this.pclass.pclass.values.Dimension() * (1 << 15)));
+            }
+
+            public override void SetScoringOrdinal(int node)
+            {
+                this.pclass.pclass.CheckOrdinal(node);
+                queryOrd = node;
             }
 
             private readonly Lucene.Index.KnnVectorValues values;
             private readonly DotProductSupplier pclass;
-            private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer1(Lucene.Index.KnnVectorValues values, DotProductSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractUpdateableRandomVectorScorer1(Lucene.Index.KnnVectorValues values, DotProductSupplier pclass) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
-                this.ord = ord;
             }
         }
 
@@ -197,29 +224,42 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         {
         }
 
-        public override RandomVectorScorer Scorer(int ord)
+        public override UpdateableRandomVectorScorer Scorer()
         {
-            CheckOrdinal(ord);
-            return new AnonymousAbstractRandomVectorScorer2(values, this, ord);
+            return new AnonymousAbstractUpdateableRandomVectorScorer2(values, this);
         }
 
-        private sealed class AnonymousAbstractRandomVectorScorer2 : RandomVectorScorer.AbstractRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer2 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
+            private int queryOrd = 0;
             public override float Score(int node)
             {
                 this.pclass.pclass.CheckOrdinal(node);
-                float raw = PanamaVectorUtilSupport.SquareDistance(GetFirstSegment(ord), this.pclass.pclass.GetSecondSegment(node));
+                float raw;
+                if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+                {
+                    raw = NativeVectorUtilSupport.SquareDistance(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+                else
+                {
+                    raw = PanamaVectorUtilSupport.SquareDistance(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+
                 return 1 / (1F + raw);
+            }
+
+            public override void SetScoringOrdinal(int node)
+            {
+                this.pclass.pclass.CheckOrdinal(node);
+                queryOrd = node;
             }
 
             private readonly Lucene.Index.KnnVectorValues values;
             private readonly EuclideanSupplier pclass;
-            private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer2(Lucene.Index.KnnVectorValues values, EuclideanSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractUpdateableRandomVectorScorer2(Lucene.Index.KnnVectorValues values, EuclideanSupplier pclass) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
-                this.ord = ord;
             }
         }
 
@@ -235,18 +275,27 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         {
         }
 
-        public override RandomVectorScorer Scorer(int ord)
+        public override UpdateableRandomVectorScorer Scorer()
         {
-            CheckOrdinal(ord);
-            return new AnonymousAbstractRandomVectorScorer3(values, this, ord);
+            return new AnonymousAbstractUpdateableRandomVectorScorer3(values, this);
         }
 
-        private sealed class AnonymousAbstractRandomVectorScorer3 : RandomVectorScorer.AbstractRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer3 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
+            private int queryOrd = 0;
             public override float Score(int node)
             {
                 this.pclass.pclass.CheckOrdinal(node);
-                float raw = PanamaVectorUtilSupport.DotProduct(GetFirstSegment(ord), this.pclass.pclass.GetSecondSegment(node));
+                float raw;
+                if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
+                {
+                    raw = NativeVectorUtilSupport.DotProduct(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+                else
+                {
+                    raw = PanamaVectorUtilSupport.DotProduct(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                }
+
                 if (raw < 0)
                 {
                     return 1 / (1 + -1 * raw);
@@ -255,14 +304,18 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return raw + 1;
             }
 
+            public override void SetScoringOrdinal(int node)
+            {
+                this.pclass.pclass.CheckOrdinal(node);
+                queryOrd = node;
+            }
+
             private readonly Lucene.Index.KnnVectorValues values;
             private readonly MaxInnerProductSupplier pclass;
-            private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer3(Lucene.Index.KnnVectorValues values, MaxInnerProductSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractUpdateableRandomVectorScorer3(Lucene.Index.KnnVectorValues values, MaxInnerProductSupplier pclass) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
-                this.ord = ord;
             }
         }
 
@@ -274,6 +327,6 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         private readonly Lucene99MemorySegmentByteVectorScorerSupplier pclass;
     }
 
-    public abstract Lucene.Util.Hnsw.RandomVectorScorer Scorer(int ord);
+    public abstract Lucene.Util.Hnsw.UpdateableRandomVectorScorer Scorer();
     public abstract Lucene.Util.Hnsw.RandomVectorScorerSupplier Copy();
 }

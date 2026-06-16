@@ -22,8 +22,8 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Mockfile;
 internal class WindowsPath : FilterPath
 {
-    internal static HashSet<Character> RESERVED_CHARACTERS = new HashSet(Arrays.AsList('<', '>', ':', '"', '\\', '|', '?', '*'));
-    internal static HashSet<string> RESERVED_NAMES = new HashSet(Arrays.AsList("CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"));
+    internal static readonly HashSet<Character> RESERVED_CHARACTERS = Set.Of('<', '>', ':', '"', '\\', '|', '?', '*');
+    internal static readonly HashSet<string> RESERVED_NAMES = Set.Of("CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9");
     internal WindowsPath(System.IO.DirectoryInfo path, FilterFileSystem fileSystem) : base(path, fileSystem)
     {
     }

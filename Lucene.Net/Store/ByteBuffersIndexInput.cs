@@ -189,12 +189,6 @@ public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
         @in.ReadLongs(dst, offset, length);
     }
 
-    public override void ReadGroupVInt(long[] dst, int offset)
-    {
-        EnsureOpen();
-        @in.ReadGroupVInt(dst, offset);
-    }
-
     public override IndexInput Clone()
     {
         EnsureOpen();

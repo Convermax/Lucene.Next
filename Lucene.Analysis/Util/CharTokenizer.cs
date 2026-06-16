@@ -69,9 +69,9 @@ public abstract class CharTokenizer : Tokenizer
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link LetterTokenizer} is:
     /// 
-    /// <pre class="prettyprint lang-java">
+    /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromTokenCharPredicate(Character::isLetter);
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     public static CharTokenizer FromTokenCharPredicate(Func<int, bool> tokenCharPredicate)
     {
@@ -86,9 +86,9 @@ public abstract class CharTokenizer : Tokenizer
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link LetterTokenizer} is:
     /// 
-    /// <pre class="prettyprint lang-java">
+    /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromTokenCharPredicate(factory, Character::isLetter);
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     public static CharTokenizer FromTokenCharPredicate(AttributeFactory factory, Func<int, bool> tokenCharPredicate)
     {
@@ -121,9 +121,9 @@ public abstract class CharTokenizer : Tokenizer
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link WhitespaceTokenizer} is:
     /// 
-    /// <pre class="prettyprint lang-java">
+    /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromSeparatorCharPredicate(Character::isWhitespace);
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     public static CharTokenizer FromSeparatorCharPredicate(Func<int, bool> separatorCharPredicate)
     {
@@ -138,9 +138,9 @@ public abstract class CharTokenizer : Tokenizer
     /// <p>This factory is intended to be used with lambdas or method references. E.g., an elegant way
     /// to create an instance which behaves exactly as {@link WhitespaceTokenizer} is:
     /// 
-    /// <pre class="prettyprint lang-java">
+    /// <pre><code class="language-java">
     /// Tokenizer tok = CharTokenizer.fromSeparatorCharPredicate(factory, Character::isWhitespace);
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     public static CharTokenizer FromSeparatorCharPredicate(AttributeFactory factory, Func<int, bool> separatorCharPredicate)
     {

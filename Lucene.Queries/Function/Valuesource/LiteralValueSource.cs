@@ -82,9 +82,8 @@ public class LiteralValueSource : ValueSource
     {
         if (this == o)
             return true;
-        if (!(o is LiteralValueSource))
+        if (!(o is LiteralValueSource that))
             return false;
-        LiteralValueSource that = (LiteralValueSource)(o);
         return @string.Equals(that.@string);
     }
 

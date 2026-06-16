@@ -126,7 +126,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         }
 
         AssertEquals("The multi-segment case must produce same rewritten query", q1, q2);
-        AssertEquals("The multi-segment case with duplicates must produce same rewritten query", q1, q3);
+        AssertNotEquals("The multi-segment case with duplicates must produce rewritten query with different term freqs", q1, q3);
         CheckBooleanQueryOrder(q1);
         CheckBooleanQueryOrder(q2);
         CheckBooleanQueryOrder(q3);
@@ -279,5 +279,53 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         CheckNoMaxClauseLimitation(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
         CheckNoMaxClauseLimitation(new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(1024));
         CheckNoMaxClauseLimitation(new MultiTermQuery.TopTermsBoostOnlyBooleanQueryRewrite(1024));
+    }
+
+    public virtual void TestDocFreqAfterTermAndFuzzyRewrite()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        foreach (string s in new string[]
+        {
+            "aaaa",
+            "aaab",
+            "aaab"
+        }
+
+        )
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new StringField("text", s, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        Lucene.Index.DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), BooleanClause.Occur.SHOULD).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery rewritten = (BooleanQuery)(searcher.Rewrite(bq));
+        IList<TermQuery> termQueries = ExtractTermQueries(rewritten, new List());
+        // check if "aaaa" term query was kept and not merged with blended term query
+        // with wrong docFreq produced from fuzzy query
+        bool found = termQueries.Stream().AnyMatch(((q) => q.GetTerm().Text().Equals("aaaa") && q.GetTermStates() == null));
+        AssertTrue(found);
+        IOUtils.Dispose(reader, w, dir);
+    }
+
+    private IList<TermQuery> ExtractTermQueries(Query query, IList<TermQuery> result)
+    {
+        if (query is BooleanQuery)
+        {
+            ((BooleanQuery)(query)).Clauses().ForEach(((c) => ExtractTermQueries(c.Query(), result)));
+        }
+        else if (query is BoostQuery)
+        {
+            ExtractTermQueries(((BoostQuery)(query)).GetQuery(), result);
+        }
+        else if (query is TermQuery)
+        {
+            result.Add((TermQuery)(query));
+        }
+
+        return result;
     }
 }

@@ -1,7 +1,10 @@
 using Lucene.Codecs;
+using Lucene.Codecs.Hnsw;
 using Lucene.Index;
+using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Util;
+using Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -93,9 +96,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
         }
 
-        public override void MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
+        public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
         {
-            GetInstance(fieldInfo).MergeOneField(fieldInfo, mergeState);
+            return GetInstance(fieldInfo).MergeOneField(fieldInfo, mergeState);
         }
 
         public override void Finish()
@@ -120,7 +123,6 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
 
             string formatName = format.GetName();
-            field.PutAttribute(PER_FIELD_FORMAT_KEY, formatName);
             int suffix;
             WriterAndSuffix writerAndSuffix = formats[format];
             if (writerAndSuffix == null)
@@ -148,7 +150,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                 suffix = writerAndSuffix.suffix;
             }
 
-            field.PutAttribute(PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix));
+            field.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(suffix)));
             return writerAndSuffix.writer;
         }
 
@@ -167,9 +169,10 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// VectorReader that can wrap multiple delegate readers, selected by field.
     /// </summary>
-    public class FieldsReader : KnnVectorsReader
+    private class FieldsReader : KnnVectorsReader, HnswGraphProvider
     {
-        private readonly Dictionary<string, KnnVectorsReader> fields = new Dictionary();
+        private readonly IntObjectHashMap<KnnVectorsReader> fields = new IntObjectHashMap();
+        private readonly FieldInfos fieldInfos;
         /// <summary>
         /// Create a FieldsReader over a segment, opening VectorReaders for each KnnVectorsFormat
         /// specified by the indexed numeric vector fields.
@@ -178,8 +181,8 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         /// <exception cref = "IOException">if one of the delegate readers throws</exception>
         public FieldsReader(SegmentReadState readState)
         {
+            this.fieldInfos = readState.fieldInfos;
             // Init each unique format:
-            bool success = false;
             Dictionary<string, KnnVectorsReader> formats = new Dictionary();
             try
             {
@@ -206,78 +209,139 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                                 formats.Put(segmentSuffix, format.FieldsReader(new SegmentReadState(readState, segmentSuffix)));
                             }
 
-                            fields.Put(fieldName, formats[segmentSuffix]);
+                            fields.Put(fi.number, formats[segmentSuffix]);
                         }
                     }
                 }
-
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (!success)
+                IOUtils.CloseWhileSuppressingExceptions(t, formats.Values());
+                throw t;
+            }
+        }
+
+        private FieldsReader(FieldsReader fieldsReader)
+        {
+            this.fieldInfos = fieldsReader.fieldInfos;
+            foreach (FieldInfo fi in this.fieldInfos)
+            {
+                if (fi.HasVectorValues() && fieldsReader.fields.ContainsKey(fi.number))
                 {
-                    IOUtils.CloseWhileHandlingException(formats.Values());
+                    this.fields.Put(fi.number, fieldsReader.fields[fi.number].GetMergeInstance());
                 }
             }
         }
 
-        /// <summary>
-        /// Return the underlying VectorReader for the given field
-        /// </summary>
-        /// <param name = "field">the name of a numeric vector field</param>
-        public virtual KnnVectorsReader GetFieldReader(string field)
+        public override KnnVectorsReader GetMergeInstance()
         {
-            return fields[field];
+            return new FieldsReader(this);
+        }
+
+        public override void FinishMerge()
+        {
+            foreach (ObjectCursor<KnnVectorsReader> knnVectorReader in fields.Values())
+            {
+                knnVectorReader.value.FinishMerge();
+            }
+        }
+
+        public override KnnVectorsReader UnwrapReaderForField(string field)
+        {
+            FieldInfo fi = fieldInfos.FieldInfo(field);
+            return fi != null ? fields[fi.number] : this;
         }
 
         public override void CheckIntegrity()
         {
-            foreach (KnnVectorsReader reader in fields.Values())
+            foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values())
             {
-                reader.CheckIntegrity();
+                cursor.value.CheckIntegrity();
             }
         }
 
         public override FloatVectorValues GetFloatVectorValues(string field)
         {
-            KnnVectorsReader knnVectorsReader = fields[field];
-            if (knnVectorsReader == null)
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            KnnVectorsReader reader;
+            if (info == null || (reader = fields[info.number]) == null)
             {
                 return null;
             }
-            else
-            {
-                return knnVectorsReader.GetFloatVectorValues(field);
-            }
+
+            return reader.GetFloatVectorValues(field);
         }
 
         public override ByteVectorValues GetByteVectorValues(string field)
         {
-            KnnVectorsReader knnVectorsReader = fields[field];
-            if (knnVectorsReader == null)
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            KnnVectorsReader reader;
+            if (info == null || (reader = fields[info.number]) == null)
             {
                 return null;
             }
+
+            return reader.GetByteVectorValues(field);
+        }
+
+        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            KnnVectorsReader reader;
+            if (info == null || (reader = fields[info.number]) == null)
+            {
+                return;
+            }
+
+            reader.Search(field, target, knnCollector, acceptDocs);
+        }
+
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        {
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            KnnVectorsReader reader;
+            if (info == null || (reader = fields[info.number]) == null)
+            {
+                return;
+            }
+
+            reader.Search(field, target, knnCollector, acceptDocs);
+        }
+
+        public virtual HnswGraph GetGraph(string field)
+        {
+            FieldInfo info = fieldInfos.FieldInfo(field);
+            if (info == null)
+            {
+                return null;
+            }
+
+            KnnVectorsReader knnVectorsReader = fields[info.number];
+            if (knnVectorsReader is HnswGraphProvider hnswGraphProvider)
+            {
+                return hnswGraphProvider.GetGraph(field);
+            }
             else
             {
-                return knnVectorsReader.GetByteVectorValues(field);
+                return null;
             }
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
         {
-            fields[field].Search(field, target, knnCollector, acceptDocs);
-        }
-
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
-        {
-            fields[field].Search(field, target, knnCollector, acceptDocs);
+            KnnVectorsReader knnVectorsReader = fields[fieldInfo.number];
+            return knnVectorsReader.GetOffHeapByteSize(fieldInfo);
         }
 
         public override void Dispose()
         {
-            IOUtils.Dispose(fields.Values());
+            IList<KnnVectorsReader> readers = new List(fields.Count);
+            foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values())
+            {
+                readers.Add(cursor.value);
+            }
+
+            IOUtils.Dispose(readers);
         }
     }
 

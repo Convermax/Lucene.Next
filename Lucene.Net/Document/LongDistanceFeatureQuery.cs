@@ -26,6 +26,9 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 internal sealed class LongDistanceFeatureQuery : Query
 {
+    // MIN_SKIP_INTERVAL and MAX_SKIP_INTERVAL both should be powers of 2
+    private static readonly int MIN_SKIP_INTERVAL = 32;
+    private static readonly int MAX_SKIP_INTERVAL = 8192;
     private readonly string field;
     private readonly long origin;
     private readonly long pivotDistance;
@@ -255,6 +258,9 @@ internal sealed class LongDistanceFeatureQuery : Query
         private readonly PointValues pointValues;
         private readonly NumericDocValues docValues;
         private long maxDistance = long.MaxValue;
+        private int currentSkipInterval = MIN_SKIP_INTERVAL;
+        // helps to be conservative about increasing the sampling interval
+        private int tryUpdateFailCount = 0;
         protected DistanceScorer(int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
         {
             this.maxDoc = maxDoc;
@@ -388,7 +394,7 @@ internal sealed class LongDistanceFeatureQuery : Query
 
             // Start sampling if we get called too much
             setMinCompetitiveScoreCounter++;
-            if (setMinCompetitiveScoreCounter > 256 && (setMinCompetitiveScoreCounter & 0x1f) != 0x1f)
+            if (setMinCompetitiveScoreCounter > 256 && (setMinCompetitiveScoreCounter & (currentSkipInterval - 1)) != currentSkipInterval - 1)
             {
                 return;
             }
@@ -426,11 +432,13 @@ internal sealed class LongDistanceFeatureQuery : Query
             if (PointValues.IsEstimatedPointCountGreaterThanOrEqualTo(visitor, pointValues.GetPointTree(), threshold))
             {
                 // the new range is not selective enough to be worth materializing
+                UpdateSkipInterval(false);
                 return;
             }
 
             pointValues.Intersect(visitor);
             it = result.Build().GetEnumerator();
+            UpdateSkipInterval(true);
         }
 
         private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
@@ -471,6 +479,23 @@ internal sealed class LongDistanceFeatureQuery : Query
                 adder.Add(docID);
             }
 
+            public void Visit(DocIdSetIterator iterator)
+            {
+                int docID;
+                while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    Visit(docID);
+                }
+            }
+
+            public void Visit(IntsRef @ref)
+            {
+                for (int i = 0; i < @ref.length; ++i)
+                {
+                    Visit(@ref.ints[@ref.offset + i]);
+                }
+            }
+
             public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 long minDocValue = NumericUtils.SortableBytesToLong(minPackedValue, 0);
@@ -498,6 +523,30 @@ internal sealed class LongDistanceFeatureQuery : Query
                 this.result = result;
                 this.min = min;
                 this.max = max;
+            }
+        }
+
+        private void UpdateSkipInterval(bool success)
+        {
+            if (setMinCompetitiveScoreCounter > 256)
+            {
+                if (success)
+                {
+                    currentSkipInterval = Math.Max(currentSkipInterval / 2, MIN_SKIP_INTERVAL);
+                    tryUpdateFailCount = 0;
+                }
+                else
+                {
+                    if (tryUpdateFailCount >= 3)
+                    {
+                        currentSkipInterval = Math.Min(currentSkipInterval * 2, MAX_SKIP_INTERVAL);
+                        tryUpdateFailCount = 0;
+                    }
+                    else
+                    {
+                        tryUpdateFailCount++;
+                    }
+                }
             }
         }
 

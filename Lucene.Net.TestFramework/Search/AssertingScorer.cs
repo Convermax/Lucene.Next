@@ -1,4 +1,5 @@
 using Lucene.Search;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -31,31 +32,38 @@ public class AssertingScorer : Scorer
         FINISHED
     }
 
-    public static Scorer Wrap(Random random, Scorer other, ScoreMode scoreMode, bool canCallMinCompetitiveScore)
+    /// <summary>
+    /// Wrap the given scorer with additional checks.
+    /// </summary>
+    /// <param name = "other">the scorer</param>
+    /// <param name = "canScore">whether the scorer is allowed to compute scores, typically true for scoring
+    ///     clauses of the query if the collector needs scores</param>
+    /// <param name = "canSetMinCompetitiveScore">whether the scorer is allowed to set min competitive scores,
+    ///     typically true if the score mode is TOP_SCORES and this scorer is the top-level scoring
+    ///     clause</param>
+    public static Scorer Wrap(Scorer other, bool canScore, bool canSetMinCompetitiveScore)
     {
         if (other == null)
         {
             return null;
         }
 
-        return new AssertingScorer(random, other, scoreMode, canCallMinCompetitiveScore);
+        return new AssertingScorer(other, canScore, canSetMinCompetitiveScore);
     }
 
-    internal readonly Random random;
     internal readonly Scorer @in;
-    internal readonly ScoreMode scoreMode;
-    internal readonly bool canCallMinCompetitiveScore;
+    internal readonly bool canScore;
+    internal readonly bool canSetMinCompetitiveScore;
     internal IteratorState state = IteratorState.ITERATING;
     internal int doc;
     internal float minCompetitiveScore = 0;
     internal int lastShallowTarget = -1;
-    private AssertingScorer(Random random, Scorer @in, ScoreMode scoreMode, bool canCallMinCompetitiveScore)
+    private AssertingScorer(Scorer @in, bool canScore, bool canSetMinCompetitiveScore)
     {
-        this.random = random;
         this.@in = @in;
-        this.scoreMode = scoreMode;
+        this.canScore = canScore;
+        this.canSetMinCompetitiveScore = canSetMinCompetitiveScore;
         this.doc = @in.DocID();
-        this.canCallMinCompetitiveScore = canCallMinCompetitiveScore;
     }
 
     public virtual Scorer GetIn()
@@ -79,10 +87,10 @@ public class AssertingScorer : Scorer
 
     public override void SetMinCompetitiveScore(float score)
     {
-        if (!(scoreMode == ScoreMode.TOP_SCORES))
-            Debug.Fail("scoreMode==ScoreMode.TOP_SCORES");
-        if (!(canCallMinCompetitiveScore))
-            Debug.Fail("canCallMinCompetitiveScore");
+        if (!(canScore))
+            Debug.Fail("canScore");
+        if (!(canSetMinCompetitiveScore))
+            Debug.Fail("canSetMinCompetitiveScore");
         if (!(Float.IsNaN(score) == false))
             Debug.Fail("Float.IsNaN(score)==false");
         if (!(score >= minCompetitiveScore))
@@ -93,8 +101,8 @@ public class AssertingScorer : Scorer
 
     public override int AdvanceShallow(int target)
     {
-        if (!(scoreMode.NeedsScores()))
-            Debug.Fail("scoreMode.NeedsScores()");
+        if (!(canScore))
+            Debug.Fail("canScore");
         if (!(target >= lastShallowTarget))
             Debug.Fail("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
         if (!(target >= DocID()))
@@ -109,8 +117,8 @@ public class AssertingScorer : Scorer
 
     public override float GetMaxScore(int upTo)
     {
-        if (!(scoreMode.NeedsScores()))
-            Debug.Fail("scoreMode.NeedsScores()");
+        if (!(canScore))
+            Debug.Fail("canScore");
         if (!(upTo >= lastShallowTarget))
             Debug.Fail("uTo = " + upTo + " < last target = " + lastShallowTarget);
         if (!(DocID() >= 0 || lastShallowTarget >= 0))
@@ -121,8 +129,8 @@ public class AssertingScorer : Scorer
 
     public override float Score()
     {
-        if (!(scoreMode.NeedsScores()))
-            Debug.Fail("scoreMode.NeedsScores()");
+        if (!(canScore))
+            Debug.Fail("canScore");
         if (!(Iterating()))
             Debug.Fail(state);
         float score = @in.Score();
@@ -159,16 +167,16 @@ public class AssertingScorer : Scorer
         DocIdSetIterator @in = this.@in.GetEnumerator();
         if (!(@in != null))
             Debug.Fail("@in!=null");
-        return new AnonymousDocIdSetIterator(this);
+        return new AnonymousFilterDocIdSetIterator(@in, this);
     }
 
-    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+    private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
     {
         public override int DocID()
         {
-            if (!(this.@in.DocID() == this.pclass.@in.DocID()))
+            if (!(this.@in.DocID() == @in.DocID()))
                 Debug.Fail("this.@in.DocID()==@in.DocID()");
-            return this.pclass.@in.DocID();
+            return @in.DocID();
         }
 
         public override int NextDoc()
@@ -177,9 +185,9 @@ public class AssertingScorer : Scorer
                 Debug.Fail("nextDoc() called after NO_MORE_DOCS");
             if (!(DocID() + 1 >= this.pclass.lastShallowTarget))
                 Debug.Fail("DocID()+1>=lastShallowTarget");
-            int nextDoc = this.pclass.@in.NextDoc();
+            int nextDoc = @in.NextDoc();
             if (!(nextDoc > this.pclass.doc))
-                Debug.Fail("backwards nextDoc from " + this.pclass.doc + " to " + nextDoc + " " + this.pclass.@in);
+                Debug.Fail("backwards nextDoc from " + this.pclass.doc + " to " + nextDoc + " " + @in);
             if (nextDoc == DocIdSetIterator.NO_MORE_DOCS)
             {
                 this.pclass.state = IteratorState.FINISHED;
@@ -189,9 +197,9 @@ public class AssertingScorer : Scorer
                 this.pclass.state = IteratorState.ITERATING;
             }
 
-            if (!(this.pclass.@in.DocID() == nextDoc))
+            if (!(@in.DocID() == nextDoc))
                 Debug.Fail("@in.DocID()==nextDoc");
-            if (!(this.@in.DocID() == this.pclass.@in.DocID()))
+            if (!(this.@in.DocID() == @in.DocID()))
                 Debug.Fail("this.@in.DocID()==@in.DocID()");
             return this.pclass.doc = nextDoc;
         }
@@ -204,7 +212,7 @@ public class AssertingScorer : Scorer
                 Debug.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc);
             if (!(target >= this.pclass.lastShallowTarget))
                 Debug.Fail("target>=lastShallowTarget");
-            int advanced = this.pclass.@in.Advance(target);
+            int advanced = @in.Advance(target);
             if (!(advanced >= target))
                 Debug.Fail("backwards advance from: " + target + " to: " + advanced);
             if (advanced == DocIdSetIterator.NO_MORE_DOCS)
@@ -216,21 +224,39 @@ public class AssertingScorer : Scorer
                 this.pclass.state = IteratorState.ITERATING;
             }
 
-            if (!(this.pclass.@in.DocID() == advanced))
-                Debug.Fail(this.pclass.@in.DocID() + " != " + advanced + " in " + this.pclass.@in);
-            if (!(this.@in.DocID() == this.pclass.@in.DocID()))
+            if (!(@in.DocID() == advanced))
+                Debug.Fail(@in.DocID() + " != " + advanced + " in " + @in);
+            if (!(this.@in.DocID() == @in.DocID()))
                 Debug.Fail("this.@in.DocID()==@in.DocID()");
             return this.pclass.doc = advanced;
         }
 
-        public override long Cost()
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            return this.pclass.@in.Cost();
+            if (!(DocID() != -1))
+                Debug.Fail("DocID()!=-1");
+            if (!(offset <= DocID()))
+                Debug.Fail("offset<=DocID()");
+            @in.IntoBitSet(upTo, bitSet, offset);
+            if (!(DocID() >= upTo))
+                Debug.Fail("DocID()>=upTo");
         }
 
-        private readonly AssertingScorer pclass;
-        public AnonymousDocIdSetIterator(AssertingScorer pclass)
+        public override int DocIDRunEnd()
         {
+            if (!(this.pclass.state == IteratorState.ITERATING))
+                Debug.Fail("state==IteratorState.ITERATING");
+            int nextNonMatchingDocID = @in.DocIDRunEnd();
+            if (!(nextNonMatchingDocID > DocID()))
+                Debug.Fail("nextNonMatchingDocID>DocID()");
+            return nextNonMatchingDocID;
+        }
+
+        private readonly Lucene.Search.DocIdSetIterator @in;
+        private readonly AssertingScorer pclass;
+        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator @in, AssertingScorer pclass) : base(@in)
+        {
+            this.@in = @in;
             this.pclass = pclass;
         }
     }
@@ -246,17 +272,12 @@ public class AssertingScorer : Scorer
         DocIdSetIterator inApproximation = @in.Approximation();
         if (!(inApproximation.DocID() == doc))
             Debug.Fail("inApproximation.DocID()==doc");
-        DocIdSetIterator assertingApproximation = new AnonymousDocIdSetIterator1(this, inApproximation);
+        DocIdSetIterator assertingApproximation = new AnonymousFilterDocIdSetIterator1(inApproximation, this, inApproximation);
         return new AnonymousTwoPhaseIterator(assertingApproximation, this, inApproximation);
     }
 
-    private sealed class AnonymousDocIdSetIterator1 : DocIdSetIterator
+    private sealed class AnonymousFilterDocIdSetIterator1 : FilterDocIdSetIterator
     {
-        public override int DocID()
-        {
-            return inApproximation.DocID();
-        }
-
         public override int NextDoc()
         {
             if (!(this.pclass.state != IteratorState.FINISHED))
@@ -305,15 +326,12 @@ public class AssertingScorer : Scorer
             return this.pclass.doc = advanced;
         }
 
-        public override long Cost()
-        {
-            return inApproximation.Cost();
-        }
-
+        private readonly Lucene.Search.DocIdSetIterator inApproximation;
         private readonly AssertingScorer pclass;
         private readonly DocIdSetIterator inApproximation;
-        public AnonymousDocIdSetIterator1(AssertingScorer pclass, DocIdSetIterator inApproximation)
+        public AnonymousFilterDocIdSetIterator1(Lucene.Search.DocIdSetIterator inApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation) : base(inApproximation)
         {
+            this.inApproximation = inApproximation;
             this.pclass = pclass;
             this.inApproximation = inApproximation;
         }
@@ -360,6 +378,25 @@ public class AssertingScorer : Scorer
             this.assertingApproximation = assertingApproximation;
             this.pclass = pclass;
             this.inApproximation = inApproximation;
+        }
+    }
+
+    public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+    {
+        if (!(doc != -1))
+            Debug.Fail("doc!=-1");
+        @in.NextDocsAndScores(upTo, liveDocs, buffer);
+        if (doc != @in.GetEnumerator().DocID())
+        {
+            doc = @in.GetEnumerator().DocID();
+            if (doc == DocIdSetIterator.NO_MORE_DOCS)
+            {
+                state = IteratorState.FINISHED;
+            }
+            else
+            {
+                state = IteratorState.ITERATING;
+            }
         }
     }
 }

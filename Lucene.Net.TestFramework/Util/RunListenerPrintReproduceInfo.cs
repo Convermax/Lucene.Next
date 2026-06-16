@@ -1,5 +1,3 @@
-using static Lucene.Tests.Util.LuceneTestCase;
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -25,11 +23,6 @@ namespace Lucene.Tests.Util;
 public sealed class RunListenerPrintReproduceInfo : RunListener
 {
     /// <summary>
-    /// A list of all test suite classes executed so far in this JVM (ehm, under this class's
-    /// classloader).
-    /// </summary>
-    private static IList<string> testClassesRun = new List();
-    /// <summary>
     /// The currently executing scope.
     /// </summary>
     private LifecycleScope scope;
@@ -42,21 +35,24 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     /// </summary>
     private bool suiteFailed;
     /// <summary>
-    /// A marker to print full env. diagnostics after the suite.
+    /// Either a test or something else has failed.
     /// </summary>
-    private bool printDiagnosticsAfterClass;
+    private bool somethingFailed;
     /// <summary>
     /// true if we should skip the reproduce string (diagnostics are independent)
     /// </summary>
     private bool suppressReproduceLine;
+    /// <summary>
+    /// Environment settings for the run. Set by {@link LuceneTestCase}.
+    /// </summary>
+    internal static TestEnvInfo envInfoJunit4;
     public void TestRunStarted(Description description)
     {
         suiteFailed = false;
         testFailed = false;
         scope = LifecycleScope.SUITE;
-        Type targetClass = RandomizedContext.Current().GetTargetClass();
-        suppressReproduceLine = targetClass.IsAnnotationPresent(typeof(LuceneTestCase.SuppressReproduceLine));
-        testClassesRun.Add(targetClass.GetSimpleName());
+        envInfoJunit4 = null;
+        suppressReproduceLine = RandomizedContext.Current().GetTargetClass().IsAnnotationPresent(typeof(LuceneTestCase.SuppressReproduceLine));
     }
 
     public void TestStarted(Description description)
@@ -76,18 +72,33 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
             suiteFailed = true;
         }
 
-        printDiagnosticsAfterClass = true;
+        somethingFailed = true;
     }
 
     public void TestFinished(Description description)
     {
-        if (testFailed)
+        if (testFailed && !suppressReproduceLine)
         {
-            ReportAdditionalFailureInfo(StripTestNameAugmentations(description.GetMethodName()));
+            System.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), ((b) =>
+            {
+                AppendSelectorArguments(b, Optional.Of(StripTestNameAugmentations(description.GetMethodName())));
+            })));
         }
 
         scope = LifecycleScope.SUITE;
         testFailed = false;
+    }
+
+    private void AppendSelectorArguments(StringBuilder b, Optional<string> testMethod)
+    {
+        // Figure out the test case name and method, if any.
+        string testClass = RandomizedContext.Current().GetTargetClass().GetSimpleName();
+        b.Append("--tests ");
+        b.Append(testClass);
+        if (testMethod.IsPresent())
+        {
+            b.Append(".").Append(testMethod.Get());
+        }
     }
 
     /// <summary>
@@ -108,118 +119,17 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
 
     public void TestRunFinished(Result result)
     {
-        if (printDiagnosticsAfterClass || LuceneTestCase.VERBOSE)
+        if (suiteFailed && !suppressReproduceLine)
         {
-            RunListenerPrintReproduceInfo.PrintDebuggingInformation();
-        }
-
-        if (suiteFailed)
-        {
-            ReportAdditionalFailureInfo(null);
-        }
-    }
-
-    /// <summary>
-    /// print some useful debugging information about the environment
-    /// </summary>
-    private static void PrintDebuggingInformation()
-    {
-        if (classEnvRule != null && classEnvRule.IsInitialized())
-        {
-            System.err.Println(("NOTE: test params are: codec=" + classEnvRule.codec) + (", sim=" + classEnvRule.similarity) + (", locale=" + classEnvRule.locale.ToLanguageTag()) + (", timezone=" + (classEnvRule.timeZone == null ? "(null)" : classEnvRule.timeZone.GetID())));
-        }
-
-        System.err.Println("NOTE: " + (System.GetProperty("os.name") + " ") + (System.GetProperty("os.version") + " ") + (System.GetProperty("os.arch") + "/" + System.GetProperty("java.vendor")) + (" " + System.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Thread.ActiveCount() + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
-        System.err.Println("NOTE: All tests run in this JVM: " + DummyArrays.ToString(testClassesRun.ToArray()));
-    }
-
-    private void ReportAdditionalFailureInfo(string testName)
-    {
-        if (suppressReproduceLine)
-        {
-            return;
-        }
-
-        if (TEST_LINE_DOCS_FILE.EndsWith(JENKINS_LARGE_LINE_DOCS_FILE))
-        {
-            System.err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
-        }
-
-        StringBuilder b = new StringBuilder();
-        b.Append("NOTE: reproduce with: gradlew test ");
-        // Figure out the test case name and method, if any.
-        string testClass = RandomizedContext.Current().GetTargetClass().GetSimpleName();
-        b.Append("--tests ");
-        b.Append(testClass);
-        if (testName != null)
-        {
-            b.Append(".").Append(testName);
-        }
-
-        // Pass the master seed.
-        AddVmOpt(b, "tests.seed", RandomizedContext.Current().GetRunnerSeedAsString());
-        // Test groups and multipliers.
-        if (RANDOM_MULTIPLIER != LuceneTestCase.DefaultRandomMultiplier())
-            AddVmOpt(b, "tests.multiplier", RANDOM_MULTIPLIER);
-        if (TEST_NIGHTLY)
-            AddVmOpt(b, SYSPROP_NIGHTLY, TEST_NIGHTLY);
-        if (TEST_WEEKLY)
-            AddVmOpt(b, SYSPROP_WEEKLY, TEST_WEEKLY);
-        if (TEST_MONSTER)
-            AddVmOpt(b, SYSPROP_MONSTER, TEST_MONSTER);
-        if (TEST_AWAITSFIX)
-            AddVmOpt(b, SYSPROP_AWAITSFIX, TEST_AWAITSFIX);
-        // Codec, postings, directories.
-        if (!TEST_CODEC.Equals("random"))
-            AddVmOpt(b, "tests.codec", TEST_CODEC);
-        if (!TEST_POSTINGSFORMAT.Equals("random"))
-            AddVmOpt(b, "tests.postingsformat", TEST_POSTINGSFORMAT);
-        if (!TEST_DOCVALUESFORMAT.Equals("random"))
-            AddVmOpt(b, "tests.docvaluesformat", TEST_DOCVALUESFORMAT);
-        if (!TEST_DIRECTORY.Equals("random"))
-            AddVmOpt(b, "tests.directory", TEST_DIRECTORY);
-        // Environment.
-        if (!TEST_LINE_DOCS_FILE.Equals(DEFAULT_LINE_DOCS_FILE))
-            AddVmOpt(b, "tests.linedocsfile", TEST_LINE_DOCS_FILE);
-        if (classEnvRule != null && classEnvRule.IsInitialized())
-        {
-            AddVmOpt(b, "tests.locale", classEnvRule.locale.ToLanguageTag());
-            if (classEnvRule.timeZone != null)
+            System.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), ((b) =>
             {
-                AddVmOpt(b, "tests.timezone", classEnvRule.timeZone.GetID());
-            }
+                AppendSelectorArguments(b, Optional.Empty());
+            })));
         }
 
-        if (LuceneTestCase.assertsAreEnabled)
+        if (somethingFailed || LuceneTestCase.VERBOSE)
         {
-            AddVmOpt(b, "tests.asserts", "true");
+            System.err.Println(envInfoJunit4.GetDebuggingInformation());
         }
-        else
-        {
-            AddVmOpt(b, "tests.asserts", "false");
-        }
-
-        AddVmOpt(b, "tests.file.encoding", System.GetProperty("file.encoding"));
-        System.err.Println(b.ToString());
-    }
-
-    /// <summary>
-    /// Append a VM option (-Dkey=value) to a {@link StringBuilder}. Add quotes if spaces or other
-    /// funky characters are detected.
-    /// </summary>
-    internal static void AddVmOpt(StringBuilder b, string key, object value)
-    {
-        if (value == null)
-            return;
-        b.Append(" -D").Append(key).Append("=");
-        string v = value.ToString();
-        // Add simplistic quoting. This varies a lot from system to system and between
-        // shells... ANT should have some code for doing it properly.
-        if (Pattern.Compile("[\\s=']").Matcher(v).Find())
-        {
-            v = '"' + v + '"';
-        }
-
-        b.Append(v);
     }
 }

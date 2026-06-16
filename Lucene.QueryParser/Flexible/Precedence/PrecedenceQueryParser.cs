@@ -37,7 +37,7 @@ public class PrecedenceQueryParser : StandardQueryParser
     /// <summary>
     /// </summary>
     /// <remarks>@seeStandardQueryParser#StandardQueryParser(Analyzer)</remarks>
-    public PrecedenceQueryParser(Analyzer analyer) : base(analyer)
+    public PrecedenceQueryParser(Analyzer analyzer) : base(analyzer)
     {
         SetQueryNodeProcessor(new PrecedenceQueryNodeProcessorPipeline(GetQueryConfigHandler()));
     }

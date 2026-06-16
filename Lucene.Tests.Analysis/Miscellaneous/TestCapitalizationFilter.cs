@@ -1,4 +1,4 @@
-using Lucene.Analysis.Miscellaneous;
+using static Lucene.Analysis.Miscellaneous.CapitalizationFilter;
 using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
@@ -110,21 +110,27 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     /// <summary>
     /// checking the validity of constructor arguments
     /// </summary>
-    [Test(expected: typeof(ArgumentException))]
     public virtual void TestIllegalArguments()
     {
-        new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, -1, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, -1, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
+        }));
     }
 
-    [Test(expected: typeof(ArgumentException))]
     public virtual void TestIllegalArguments1()
     {
-        new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, -10, DEFAULT_MAX_TOKEN_LENGTH);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, -10, DEFAULT_MAX_TOKEN_LENGTH);
+        }));
     }
 
-    [Test(expected: typeof(ArgumentException))]
     public virtual void TestIllegalArguments2()
     {
-        new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, -50);
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, -50);
+        }));
     }
 }

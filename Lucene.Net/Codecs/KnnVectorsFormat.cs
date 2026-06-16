@@ -134,14 +134,19 @@ public abstract class KnnVectorsFormat : NamedSPILoader.NamedSPI
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
+        }
+
+        public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
+        {
+            return Map.Of();
         }
 
         public override void Dispose()

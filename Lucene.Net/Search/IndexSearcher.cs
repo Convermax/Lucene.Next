@@ -28,7 +28,8 @@ namespace Lucene.Search;
 public class IndexSearcher
 {
     internal static int maxClauseCount = 1024;
-    private static QueryCache DEFAULT_QUERY_CACHE;
+    // Caching is disabled by default.
+    private static QueryCache DEFAULT_QUERY_CACHE = null;
     private static QueryCachingPolicy DEFAULT_CACHING_POLICY = new UsageTrackingQueryCachingPolicy();
     private QueryTimeout queryTimeout = null;
     // partialResult may be set on one of the threads of the executor. It may be correct to not make
@@ -36,14 +37,6 @@ public class IndexSearcher
     // that guarantees that writes become visible on the main thread, but making the variable volatile
     // shouldn't hurt either.
     private volatile bool partialResult = false;
-    static IndexSearcher()
-    {
-        int maxCachedQueries = 1000;
-        // min of 32MB or 5% of the heap size
-        long maxRamBytesUsed = Math.Min(1L << 25, Runtime.GetRuntime().MaxMemory() / 20);
-        DEFAULT_QUERY_CACHE = new LRUQueryCache(maxCachedQueries, maxRamBytesUsed);
-    }
-
     /// <summary>
     /// By default, we count hits accurately up to 1000. This makes sure that we don't spend most time
     /// on computing hit counts
@@ -61,13 +54,7 @@ public class IndexSearcher
     // in the next release
     protected readonly IndexReaderContext readerContext;
     protected readonly IList<LeafReaderContext> leafContexts;
-    /// <summary>
-    /// Used with executor - LeafSlice supplier where each slice holds a set of leafs executed within
-    /// one thread. We are caching it instead of creating it eagerly to avoid calling a protected
-    /// method from constructor, which is a bad practice. Always non-null, regardless of whether an
-    /// executor is provided or not.
-    /// </summary>
-    private readonly Func<LeafSlice[]> leafSlicesSupplier;
+    private volatile LeafSlice[] leafSlices;
     // Used internally for load balancing threads executing for the query
     private readonly TaskExecutor taskExecutor;
     // the default Similarity
@@ -175,13 +162,13 @@ public class IndexSearcher
         this.taskExecutor = executor == null ? new TaskExecutor(Runnable.Run()) : new TaskExecutor(executor);
         this.readerContext = context;
         leafContexts = context.Leaves();
-        Func<IList<LeafReaderContext>, LeafSlice[]> slicesProvider = executor == null ? ((leaves) => leaves.IsEmpty() ? new LeafSlice[0] : new LeafSlice[]
+        if (executor == null)
         {
-            new LeafSlice(new List(leaves.Stream().Map(LeafReaderContextPartition.CreateForEntireSegment()).ToList()))
+            leafSlices = leafContexts.IsEmpty() ? new LeafSlice[0] : new LeafSlice[]
+            {
+                LeafSlice.EntireSegments(leafContexts)
+            };
         }
-
-        ) : this.Slices();
-        leafSlicesSupplier = new CachingLeafSlicesSupplier(slicesProvider, leafContexts);
     }
 
     /// <summary>
@@ -309,63 +296,7 @@ public class IndexSearcher
         sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt(((l) => l.Reader().MaxDoc()))));
         if (allowSegmentPartitions)
         {
-            IList<IList<LeafReaderContextPartition>> groupedLeafPartitions = new List();
-            int currentSliceNumDocs = 0;
-            IList<LeafReaderContextPartition> group = null;
-            foreach (LeafReaderContext ctx in sortedLeaves)
-            {
-                if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
-                {
-                    if (!(group == null))
-                        Debug.Fail("group==null");
-                    // if the segment does not fit in a single slice, we split it into maximum 5 partitions of
-                    // equal size
-                    int numSlices = Math.Min(5, Math.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
-                    int numDocs = ctx.Reader().MaxDoc() / numSlices;
-                    int maxDocId = numDocs;
-                    int minDocId = 0;
-                    for (int i = 0; i < numSlices - 1; i++)
-                    {
-                        groupedLeafPartitions.Add(Collections.SingletonList(LeafReaderContextPartition.CreateFromAndTo(ctx, minDocId, maxDocId)));
-                        minDocId = maxDocId;
-                        maxDocId += numDocs;
-                    }
-
-                    // the last slice gets all the remaining docs
-                    groupedLeafPartitions.Add(Collections.SingletonList(LeafReaderContextPartition.CreateFromAndTo(ctx, minDocId, ctx.Reader().MaxDoc())));
-                }
-                else
-                {
-                    if (group == null)
-                    {
-                        group = new List();
-                        groupedLeafPartitions.Add(group);
-                    }
-
-                    group.Add(LeafReaderContextPartition.CreateForEntireSegment(ctx));
-                    currentSliceNumDocs += ctx.Reader().MaxDoc();
-                    // We only split a segment when it does not fit entirely in a slice. We don't partition
-                    // the
-                    // segment that makes the current slice (which holds multiple segments) go over
-                    // maxDocsPerSlice. This means that a slice either contains multiple entire segments, or a
-                    // single partition of a segment.
-                    if (group.Count >= maxSegmentsPerSlice || currentSliceNumDocs > maxDocsPerSlice)
-                    {
-                        group = null;
-                        currentSliceNumDocs = 0;
-                    }
-                }
-            }
-
-            LeafSlice[] slices = new LeafSlice[groupedLeafPartitions.Count];
-            int upto = 0;
-            foreach (IList<LeafReaderContextPartition> currentGroup in groupedLeafPartitions)
-            {
-                slices[upto] = new LeafSlice(currentGroup);
-                ++upto;
-            }
-
-            return slices;
+            return SlicesWithSegmentPartitions(maxDocsPerSlice, maxSegmentsPerSlice, sortedLeaves);
         }
 
         IList<IList<LeafReaderContext>> groupedLeaves = new List();
@@ -405,7 +336,68 @@ public class IndexSearcher
         int upto = 0;
         foreach (IList<LeafReaderContext> currentLeaf in groupedLeaves)
         {
-            slices[upto] = new LeafSlice(new List(currentLeaf.Stream().Map(LeafReaderContextPartition.CreateForEntireSegment()).ToList()));
+            slices[upto] = LeafSlice.EntireSegments(currentLeaf);
+            ++upto;
+        }
+
+        return slices;
+    }
+
+    private static LeafSlice[] SlicesWithSegmentPartitions(int maxDocsPerSlice, int maxSegmentsPerSlice, IList<LeafReaderContext> sortedLeaves)
+    {
+        IList<IList<LeafReaderContextPartition>> groupedLeafPartitions = new List();
+        int currentSliceNumDocs = 0;
+        IList<LeafReaderContextPartition> group = null;
+        foreach (LeafReaderContext ctx in sortedLeaves)
+        {
+            if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
+            {
+                if (!(group == null))
+                    Debug.Fail("group==null");
+                // if the segment does not fit in a single slice, we split it into maximum 5 partitions of
+                // equal size
+                int numSlices = Math.Min(5, Math.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
+                int numDocs = ctx.Reader().MaxDoc() / numSlices;
+                int maxDocId = numDocs;
+                int minDocId = 0;
+                for (int i = 0; i < numSlices - 1; i++)
+                {
+                    groupedLeafPartitions.Add(Collections.SingletonList(LeafReaderContextPartition.CreateFromAndTo(ctx, minDocId, maxDocId)));
+                    minDocId = maxDocId;
+                    maxDocId += numDocs;
+                }
+
+                // the last slice gets all the remaining docs
+                groupedLeafPartitions.Add(Collections.SingletonList(LeafReaderContextPartition.CreateFromAndTo(ctx, minDocId, ctx.Reader().MaxDoc())));
+            }
+            else
+            {
+                if (group == null)
+                {
+                    group = new List();
+                    groupedLeafPartitions.Add(group);
+                }
+
+                group.Add(LeafReaderContextPartition.CreateForEntireSegment(ctx));
+                currentSliceNumDocs += ctx.Reader().MaxDoc();
+                // We only split a segment when it does not fit entirely in a slice. We don't partition
+                // the
+                // segment that makes the current slice (which holds multiple segments) go over
+                // maxDocsPerSlice. This means that a slice either contains multiple entire segments, or a
+                // single partition of a segment.
+                if (group.Count >= maxSegmentsPerSlice || currentSliceNumDocs > maxDocsPerSlice)
+                {
+                    group = null;
+                    currentSliceNumDocs = 0;
+                }
+            }
+        }
+
+        LeafSlice[] slices = new LeafSlice[groupedLeafPartitions.Count];
+        int upto = 0;
+        foreach (IList<LeafReaderContextPartition> currentGroup in groupedLeafPartitions)
+        {
+            slices[upto] = new LeafSlice(currentGroup);
             ++upto;
         }
 
@@ -430,13 +422,13 @@ public class IndexSearcher
     /// 
     /// <p>Example:
     /// 
-    /// <pre class="prettyprint">
+    /// <pre><code class="language-java">
     /// TopDocs hits = searcher.search(query, 10);
     /// StoredFields storedFields = searcher.storedFields();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Document doc = storedFields.document(hit.doc);
     /// }
-    /// </pre>
+    /// </code></pre>
     /// </summary>
     /// <exception cref = "IOException">If there is a low-level IO error</exception>
     /// <remarks>@seeIndexReader#storedFields()</remarks>
@@ -470,30 +462,39 @@ public class IndexSearcher
     /// </summary>
     public virtual int Count(Query query)
     {
-        // Rewrite query before optimization check
+        // CSQ.rewrite may simplify the query -- don't need scores
         query = Rewrite(new ConstantScoreQuery(query));
-        if (query is ConstantScoreQuery csq)
         {
-            query = csq.GetQuery();
+            // Unwrap CSQ to check for optimizations on the inner query
+            Query innerQuery = query;
+            if (innerQuery is ConstantScoreQuery csq)
+            {
+                innerQuery = csq.GetQuery();
+            }
+
+            // Check if two clause disjunction optimization applies
+            if (innerQuery is BooleanQuery booleanQuery && this.reader.HasDeletions() == false && booleanQuery.IsTwoClausePureDisjunctionWithTerms())
+            {
+                Query[] queries = booleanQuery.RewriteTwoClauseDisjunctionWithTermsForCount(this);
+                int countTerm1 = Count(queries[0]);
+                int countTerm2 = Count(queries[1]);
+                if (countTerm1 == 0 || countTerm2 == 0)
+                {
+                    return Math.Max(countTerm1, countTerm2); // Only apply optimization if the intersection is significantly smaller than the union
+                }
+                else if ((double)(Math.Min(countTerm1, countTerm2)) / Math.Max(countTerm1, countTerm2) < 0.1)
+                {
+                    return countTerm1 + countTerm2 - Count(queries[2]);
+                }
+            }
         }
 
-        // Check if two clause disjunction optimization applies
-        if (query is BooleanQuery booleanQuery && this.reader.HasDeletions() == false && booleanQuery.IsTwoClausePureDisjunctionWithTerms())
-        {
-            Query[] queries = booleanQuery.RewriteTwoClauseDisjunctionWithTermsForCount(this);
-            int countTerm1 = Count(queries[0]);
-            int countTerm2 = Count(queries[1]);
-            if (countTerm1 == 0 || countTerm2 == 0)
-            {
-                return Math.Max(countTerm1, countTerm2); // Only apply optimization if the intersection is significantly smaller than the union
-            }
-            else if ((double)(Math.Min(countTerm1, countTerm2)) / Math.Max(countTerm1, countTerm2) < 0.1)
-            {
-                return countTerm1 + countTerm2 - Count(queries[2]);
-            }
-        }
-
-        return Search(new ConstantScoreQuery(query), new TotalHitCountCollectorManager(GetSlices()));
+        // Use the already-rewritten query directly, avoiding a redundant rewrite in search(query,
+        // collector)
+        var collectorManager = new TotalHitCountCollectorManager(GetSlices());
+        var firstCollector = collectorManager.NewCollector();
+        Weight weight = CreateWeight(query, firstCollector.ScoreMode(), 1);
+        return Search(weight, collectorManager, firstCollector);
     }
 
     /// <summary>
@@ -503,7 +504,57 @@ public class IndexSearcher
     /// <remarks>@lucene.experimental</remarks>
     public LeafSlice[] GetSlices()
     {
-        return leafSlicesSupplier.Get();
+        LeafSlice[] res = leafSlices;
+        if (res == null)
+        {
+            res = ComputeAndCacheSlices();
+        }
+
+        return res;
+    }
+
+    private LeafSlice[] ComputeAndCacheSlices()
+    {
+        lock (this)
+        {
+            LeafSlice[] res = leafSlices;
+            if (res == null)
+            {
+                res = Slices(leafContexts);
+                /*
+                 * Enforce that there aren't multiple leaf partitions within the same leaf slice pointing to the
+                 * same leaf context. It is a requirement that {@link Collector#getLeafCollector(LeafReaderContext)}
+                 * gets called once per leaf context. Also, it does not make sense to partition a segment to then search
+                 * those partitions as part of the same slice, because the goal of partitioning is parallel searching
+                 * which happens at the slice level.
+                 */
+                foreach (LeafSlice leafSlice in res)
+                {
+                    if (leafSlice.partitions.Length <= 1)
+                    {
+                        continue;
+                    }
+
+                    EnforceDistinctLeaves(leafSlice);
+                }
+
+                leafSlices = res;
+            }
+
+            return res;
+        }
+    }
+
+    private static void EnforceDistinctLeaves(LeafSlice leafSlice)
+    {
+        HashSet<LeafReaderContext> distinctLeaves = new HashSet();
+        foreach (LeafReaderContextPartition leafPartition in leafSlice.partitions)
+        {
+            if (distinctLeaves.Add(leafPartition.ctx) == false)
+            {
+                throw new InvalidOperationException("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.");
+            }
+        }
     }
 
     /// <summary>
@@ -524,8 +575,7 @@ public class IndexSearcher
         }
 
         int cappedNumHits = Math.Min(numHits, limit);
-        bool supportsConcurrency = GetSlices().Length > 1;
-        CollectorManager<TopScoreDocCollector, TopDocs> manager = new TopScoreDocCollectorManager(cappedNumHits, after, TOTAL_HITS_THRESHOLD, supportsConcurrency);
+        CollectorManager<TopScoreDocCollector, TopDocs> manager = new TopScoreDocCollectorManager(cappedNumHits, after, TOTAL_HITS_THRESHOLD);
         return Search(query, manager);
     }
 
@@ -665,9 +715,7 @@ public class IndexSearcher
 
         int cappedNumHits = Math.Min(numHits, limit);
         Sort rewrittenSort = sort.Rewrite(this);
-        LeafSlice[] leafSlices = GetSlices();
-        bool supportsConcurrency = leafSlices.Length > 1;
-        CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(rewrittenSort, cappedNumHits, after, TOTAL_HITS_THRESHOLD, supportsConcurrency);
+        CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(rewrittenSort, cappedNumHits, after, TOTAL_HITS_THRESHOLD);
         TopFieldDocs topDocs = Search(query, manager);
         if (doDocScores)
         {
@@ -782,7 +830,7 @@ public class IndexSearcher
         {
             leafCollector = collector.GetLeafCollector(ctx);
         }
-        catch (CollectionTerminatedException e)
+        catch (CollectionTerminatedException _)
         {
             // there is no doc of interest in this reader context
             // continue with the following leaf
@@ -801,12 +849,14 @@ public class IndexSearcher
 
             try
             {
-                scorer.Score(leafCollector, ctx.Reader().GetLiveDocs(), minDocId, maxDocId);
+                // Optimize for the case when live docs are stored in a FixedBitSet.
+                Bits acceptDocs = ScorerUtil.LikelyLiveDocs(ctx.Reader().GetLiveDocs());
+                scorer.Score(leafCollector, acceptDocs, minDocId, maxDocId);
             }
-            catch (CollectionTerminatedException e)
+            catch (CollectionTerminatedException _)
             {
             }
-            catch (TimeLimitingBulkScorer.TimeExceededException e)
+            catch (TimeLimitingBulkScorer.TimeExceededException _)
             {
                 partialResult = true;
             }
@@ -886,7 +936,7 @@ public class IndexSearcher
             ++numClauses;
         }
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunAutomaton> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
         {
             if (numClauses > maxClauseCount)
             {
@@ -938,7 +988,7 @@ public class IndexSearcher
 
     /// <summary>
     /// Creates a {@link Weight} for the given query, potentially adding caching if possible and
-    /// configured.
+    /// configured. The query is assumed to have been {@link #rewrite(Query)}-en already.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
     public virtual Weight CreateWeight(Query query, ScoreMode scoreMode, float boost)
@@ -971,19 +1021,40 @@ public class IndexSearcher
     /// <remarks>@lucene.experimental</remarks>
     public class LeafSlice
     {
+        private static readonly IComparer<LeafReaderContextPartition> COMPARATOR = Comparator.ComparingInt(((l) => l.ctx.docBase)).ThenComparingInt(((l) => l.minDocId));
         /// <summary>
         /// The leaves that make up this slice.
         /// </summary>
         /// <remarks>@lucene.experimental</remarks>
         public readonly LeafReaderContextPartition[] partitions;
         private readonly int maxDocs;
-        public LeafSlice(IList<LeafReaderContextPartition> leafReaderContextPartitions)
+        public LeafSlice(IList<LeafReaderContextPartition> partitions) : this(partitions.ToArray<LeafReaderContextPartition[]>())
         {
-            IComparer<LeafReaderContextPartition> docBaseComparator = Comparator.ComparingInt(((l) => l.ctx.docBase));
-            IComparer<LeafReaderContextPartition> minDocIdComparator = Comparator.ComparingInt(((l) => l.minDocId));
-            leafReaderContextPartitions.Sort(docBaseComparator.ThenComparing(minDocIdComparator));
-            this.partitions = leafReaderContextPartitions.ToArray(new LeafReaderContextPartition[0]);
-            this.maxDocs = DummyArrays.Stream(partitions).Map(((leafPartition) => leafPartition.maxDocs)).Reduce(@int.Sum()).Get();
+        }
+
+        private static LeafSlice EntireSegments(IList<LeafReaderContext> contexts)
+        {
+            int count = contexts.Count;
+            LeafReaderContextPartition[] parts = new LeafReaderContextPartition[count];
+            for (int i = 0; i < count; i++)
+            {
+                parts[i] = LeafReaderContextPartition.CreateForEntireSegment(contexts[i]);
+            }
+
+            return new LeafSlice(parts);
+        }
+
+        private LeafSlice(params LeafReaderContextPartition[] leafReaderContextPartitions)
+        {
+            DummyArrays.Sort(leafReaderContextPartitions, COMPARATOR);
+            this.partitions = leafReaderContextPartitions;
+            int maxDocs = 0;
+            foreach (LeafReaderContextPartition partition in partitions)
+            {
+                maxDocs += partition.maxDocs;
+            }
+
+            this.maxDocs = maxDocs;
         }
 
         /// <summary>
@@ -1064,30 +1135,30 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Returns {@link TermStatistics} for a term.
+    /// Returns {@link TermStats} for a term.
     /// 
     /// <p>This can be overridden for example, to return a term's statistics across a distributed
     /// collection.
     /// </summary>
     /// <param name = "docFreq">The document frequency of the term. It must be greater or equal to 1.</param>
     /// <param name = "totalTermFreq">The total term frequency.</param>
-    /// <returns>A {@link TermStatistics} (never null).</returns>
+    /// <returns>A {@link TermStats} (never null).</returns>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual TermStatistics TermStatistics(Term term, int docFreq, long totalTermFreq)
+    public virtual TermStats TermStats(Term term, int docFreq, long totalTermFreq)
     {
         // This constructor will throw an exception if docFreq <= 0.
-        return new TermStatistics(term.Bytes(), docFreq, totalTermFreq);
+        return new TermStats(term.Bytes(), docFreq, totalTermFreq);
     }
 
     /// <summary>
-    /// Returns {@link CollectionStatistics} for a field, or {@code null} if the field does not exist
-    /// (has no indexed terms)
+    /// Returns {@link FieldStats} for a field, or {@code null} if the field does not exist (has no
+    /// indexed terms)
     /// 
     /// <p>This can be overridden for example, to return a field's statistics across a distributed
     /// collection.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual CollectionStatistics CollectionStatistics(string field)
+    public virtual FieldStats FieldStats(string field)
     {
         if (!(field != null))
             Debug.Fail("field!=null");
@@ -1107,7 +1178,7 @@ public class IndexSearcher
             return null;
         }
 
-        return new CollectionStatistics(field, reader.MaxDoc(), docCount, sumTotalTermFreq, sumDocFreq);
+        return new FieldStats(field, reader.MaxDoc(), docCount, sumTotalTermFreq, sumDocFreq);
     }
 
     /// <summary>
@@ -1154,65 +1225,6 @@ public class IndexSearcher
     {
         public TooManyNestedClauses() : base("Query contains too many nested clauses; maxClauseCount is set to " + IndexSearcher.GetMaxClauseCount())
         {
-        }
-    }
-
-    /// <summary>
-    /// Supplier for {@link LeafSlice} slices which computes and caches the value on first invocation
-    /// and returns cached value on subsequent invocation. If the passed in provider for slice
-    /// computation throws exception then same will be passed to the caller of this supplier on each
-    /// invocation. If the provider returns null then {@link NullPointerException} will be thrown to
-    /// the caller.
-    /// 
-    /// <p>NOTE: To provide thread safe caching mechanism this class is implementing the (subtle) <a 
-    ///href="https://shipilev.net/blog/2014/safe-public-construction/">double-checked locking
-    /// idiom</a>
-    /// </summary>
-    private class CachingLeafSlicesSupplier : Func<LeafSlice[]>
-    {
-        private volatile LeafSlice[] leafSlices;
-        private readonly Func<IList<LeafReaderContext>, LeafSlice[]> sliceProvider;
-        private readonly IList<LeafReaderContext> leaves;
-        private CachingLeafSlicesSupplier(Func<IList<LeafReaderContext>, LeafSlice[]> provider, IList<LeafReaderContext> leaves)
-        {
-            this.sliceProvider = Objects.RequireNonNull(provider, "leaf slice provider cannot be null");
-            this.leaves = Objects.RequireNonNull(leaves, "list of LeafReaderContext cannot be null");
-        }
-
-        public virtual LeafSlice[] Get()
-        {
-            if (leafSlices == null)
-            {
-                lock (this)
-                {
-                    if (leafSlices == null)
-                    {
-                        leafSlices = Objects.RequireNonNull(sliceProvider.Apply(leaves), "slices computed by the provider is null");
-                        /*
-                         * Enforce that there aren't multiple leaf partitions within the same leaf slice pointing to the
-                         * same leaf context. It is a requirement that {@link Collector#getLeafCollector(LeafReaderContext)}
-                         * gets called once per leaf context. Also, it does not make sense to partition a segment to then search
-                         * those partitions as part of the same slice, because the goal of partitioning is parallel searching
-                         * which happens at the slice level.
-                         */
-                        foreach (LeafSlice leafSlice in leafSlices)
-                        {
-                            HashSet<LeafReaderContext> distinctLeaves = new HashSet();
-                            foreach (LeafReaderContextPartition leafPartition in leafSlice.partitions)
-                            {
-                                distinctLeaves.Add(leafPartition.ctx);
-                            }
-
-                            if (leafSlice.partitions.Length != distinctLeaves.Count)
-                            {
-                                throw new InvalidOperationException("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.");
-                            }
-                        }
-                    }
-                }
-            }
-
-            return leafSlices;
         }
     }
 }

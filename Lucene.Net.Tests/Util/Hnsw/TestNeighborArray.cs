@@ -29,9 +29,13 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddInOrder(0, 1);
         neighbors.AddInOrder(1, 0.8F);
-        InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.9F)));
-        if (!(ex.GetMessage().StartsWith("Nodes are added in the incorrect order!")))
-            Debug.Fail(ex.GetMessage());
+        if (TEST_ASSERTS_ENABLED)
+        {
+            InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.9F)));
+            if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
+                Debug.Fail(ex.GetMessage());
+        }
+
         neighbors.InsertSorted(3, 0.9F);
         AssertScoresEqual(new float[] { 1, 0.9F, 0.8F }, neighbors);
         AssertNodesEqual(new int[] { 0, 3, 1 }, neighbors);
@@ -69,9 +73,13 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, false);
         neighbors.AddInOrder(0, 0.1F);
         neighbors.AddInOrder(1, 0.3F);
-        InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.15F)));
-        if (!(ex.GetMessage().StartsWith("Nodes are added in the incorrect order!")))
-            Debug.Fail(ex.GetMessage());
+        if (TEST_ASSERTS_ENABLED)
+        {
+            InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.15F)));
+            if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
+                Debug.Fail(ex.GetMessage());
+        }
+
         neighbors.InsertSorted(3, 0.3F);
         AssertScoresEqual(new float[] { 0.1F, 0.3F, 0.3F }, neighbors);
         AssertNodesEqual(new int[] { 0, 1, 3 }, neighbors);
@@ -109,7 +117,11 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, false);
         neighbors.AddOutOfOrder(1, 2);
         // we disallow calling addInOrder after addOutOfOrder even if they're actual in order
-        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        if (TEST_ASSERTS_ENABLED)
+        {
+            ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        }
+
         neighbors.AddOutOfOrder(2, 3);
         neighbors.AddOutOfOrder(5, 6);
         neighbors.AddOutOfOrder(3, 4);
@@ -139,7 +151,11 @@ public class TestNeighborArray : LuceneTestCase
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddOutOfOrder(1, 7);
         // we disallow calling addInOrder after addOutOfOrder even if they're actual in order
-        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        if (TEST_ASSERTS_ENABLED)
+        {
+            ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        }
+
         neighbors.AddOutOfOrder(2, 6);
         neighbors.AddOutOfOrder(5, 3);
         neighbors.AddOutOfOrder(3, 5);
@@ -164,11 +180,15 @@ public class TestNeighborArray : LuceneTestCase
         AssertScoresEqual(new float[] { 7, 6, 5, 4, 3, 2, 1 }, neighbors2);
     }
 
-    public virtual void TestAddwithScoringFunction()
+    public virtual void TestAddWithScoringFunction()
     {
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddOutOfOrder(1, Float.NaN);
-        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        if (TEST_ASSERTS_ENABLED)
+        {
+            ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        }
+
         neighbors.AddOutOfOrder(2, Float.NaN);
         neighbors.AddOutOfOrder(5, Float.NaN);
         neighbors.AddOutOfOrder(3, Float.NaN);
@@ -181,11 +201,15 @@ public class TestNeighborArray : LuceneTestCase
         AssertScoresEqual(new float[] { 7, 6, 5, 4, 3, 2, 1 }, neighbors);
     }
 
-    public virtual void TestAddwithScoringFunctionLargeOrd()
+    public virtual void TestAddWithScoringFunctionLargeOrd()
     {
         NeighborArray neighbors = new NeighborArray(10, true);
         neighbors.AddOutOfOrder(11, Float.NaN);
-        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        if (TEST_ASSERTS_ENABLED)
+        {
+            ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(1, 2)));
+        }
+
         neighbors.AddOutOfOrder(12, Float.NaN);
         neighbors.AddOutOfOrder(15, Float.NaN);
         neighbors.AddOutOfOrder(13, Float.NaN);
@@ -198,11 +222,205 @@ public class TestNeighborArray : LuceneTestCase
         AssertScoresEqual(new float[] { 7, 6, 5, 4, 3, 2, 1 }, neighbors);
     }
 
+    public virtual void TestMaxSizeAddInOrder()
+    {
+        NeighborArray neighbors = new NeighborArray(3, true);
+        neighbors.AddInOrder(0, 1.0F);
+        neighbors.AddInOrder(1, 0.8F);
+        neighbors.AddInOrder(2, 0.6F);
+        // Should throw when trying to add beyond max size
+        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(3, 0.4F)));
+        AssertScoresEqual(new float[] { 1.0F, 0.8F, 0.6F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 1, 2 }, neighbors);
+    }
+
+    public virtual void TestMaxSizeAddOutOfOrder()
+    {
+        NeighborArray neighbors = new NeighborArray(3, true);
+        neighbors.AddOutOfOrder(0, 0.8F);
+        neighbors.AddOutOfOrder(1, 1.0F);
+        neighbors.AddOutOfOrder(2, 0.6F);
+        // Should throw when trying to add beyond max size
+        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddOutOfOrder(3, 0.4F)));
+        // Sort to verify contents
+        neighbors.Sort(null);
+        AssertScoresEqual(new float[] { 1.0F, 0.8F, 0.6F }, neighbors);
+        AssertNodesEqual(new int[] { 1, 0, 2 }, neighbors);
+    }
+
+    public virtual void TestMaxSizeInsertSorted()
+    {
+        NeighborArray neighbors = new NeighborArray(3, true);
+        neighbors.InsertSorted(0, 1.0F);
+        neighbors.InsertSorted(1, 0.8F);
+        neighbors.InsertSorted(2, 0.6F);
+        // Should throw when trying to insert beyond max size
+        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.InsertSorted(3, 0.4F)));
+        AssertScoresEqual(new float[] { 1.0F, 0.8F, 0.6F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 1, 2 }, neighbors);
+    }
+
+    public virtual void TestMaxSizeMixedOperations()
+    {
+        NeighborArray neighbors = new NeighborArray(3, true);
+        // Add first node
+        neighbors.AddInOrder(0, 1.0F);
+        // Add second node out of order
+        neighbors.AddOutOfOrder(1, 0.8F);
+        // Try to add third node in order - should fail because we used addOutOfOrder
+        if (TEST_ASSERTS_ENABLED)
+        {
+            ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.6F)));
+        }
+
+        // Add third node out of order
+        neighbors.AddOutOfOrder(2, 0.6F);
+        // Try to add fourth node - should fail due to max size
+        ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddOutOfOrder(3, 0.4F)));
+        // Sort to verify contents
+        neighbors.Sort(null);
+        AssertScoresEqual(new float[] { 1.0F, 0.8F, 0.6F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 1, 2 }, neighbors);
+    }
+
+    public virtual void TestBoundaryValues()
+    {
+        // Test with empty array
+        NeighborArray neighbors = new NeighborArray(3, true);
+        AssertEquals(0, neighbors.Count);
+        // Test with single element
+        neighbors.AddInOrder(0, float.MaxValue);
+        AssertScoresEqual(new float[] { float.MaxValue }, neighbors);
+        AssertNodesEqual(new int[] { 0 }, neighbors);
+        // Test with NaN values
+        neighbors.Clear();
+        neighbors.AddOutOfOrder(0, Float.NaN);
+        neighbors.AddOutOfOrder(1, Float.NaN);
+        AssertScoresEqual(new float[] { Float.NaN, Float.NaN }, neighbors);
+        AssertNodesEqual(new int[] { 0, 1 }, neighbors);
+    }
+
+    public virtual void TestSortOrder()
+    {
+        // Test ascending order
+        NeighborArray ascNeighbors = new NeighborArray(5, false);
+        ascNeighbors.AddInOrder(0, 0.1F);
+        ascNeighbors.AddInOrder(1, 0.2F);
+        ascNeighbors.AddInOrder(2, 0.3F);
+        AssertScoresEqual(new float[] { 0.1F, 0.2F, 0.3F }, ascNeighbors);
+        // Test descending order
+        NeighborArray descNeighbors = new NeighborArray(5, true);
+        descNeighbors.AddInOrder(0, 0.3F);
+        descNeighbors.AddInOrder(1, 0.2F);
+        descNeighbors.AddInOrder(2, 0.1F);
+        AssertScoresEqual(new float[] { 0.3F, 0.2F, 0.1F }, descNeighbors);
+        // Test equal scores
+        NeighborArray equalNeighbors = new NeighborArray(5, true);
+        equalNeighbors.AddInOrder(0, 0.5F);
+        equalNeighbors.AddInOrder(1, 0.5F);
+        equalNeighbors.AddInOrder(2, 0.5F);
+        AssertScoresEqual(new float[] { 0.5F, 0.5F, 0.5F }, equalNeighbors);
+    }
+
+    public virtual void TestRemoveOperations()
+    {
+        NeighborArray neighbors = new NeighborArray(5, true);
+        neighbors.AddInOrder(0, 1.0F);
+        neighbors.AddInOrder(1, 0.8F);
+        neighbors.AddInOrder(2, 0.6F);
+        neighbors.AddInOrder(3, 0.4F);
+        // Test remove last
+        neighbors.RemoveLast();
+        AssertScoresEqual(new float[] { 1.0F, 0.8F, 0.6F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 1, 2 }, neighbors);
+        // Test remove middle
+        neighbors.RemoveIndex(1);
+        AssertScoresEqual(new float[] { 1.0F, 0.6F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 2 }, neighbors);
+        // Test remove first
+        neighbors.RemoveIndex(0);
+        AssertScoresEqual(new float[] { 0.6F }, neighbors);
+        AssertNodesEqual(new int[] { 2 }, neighbors);
+        // Test remove last remaining
+        neighbors.RemoveLast();
+        AssertEquals(0, neighbors.Count);
+    }
+
+    public virtual void TestClearOperation()
+    {
+        NeighborArray neighbors = new NeighborArray(5, true);
+        neighbors.AddInOrder(0, 1.0F);
+        neighbors.AddInOrder(1, 0.8F);
+        neighbors.AddInOrder(2, 0.6F);
+        // Test clear
+        neighbors.Clear();
+        AssertEquals(0, neighbors.Count);
+        // Test adding after clear
+        neighbors.AddInOrder(3, 1.0F);
+        AssertScoresEqual(new float[] { 1.0F }, neighbors);
+        AssertNodesEqual(new int[] { 3 }, neighbors);
+    }
+
+    public virtual void TestComplexOperations()
+    {
+        NeighborArray neighbors = new NeighborArray(5, true);
+        // Add some nodes in order
+        neighbors.AddInOrder(0, 1.0F);
+        neighbors.AddInOrder(1, 0.8F);
+        // Add some nodes out of order
+        neighbors.AddOutOfOrder(2, 0.9F);
+        neighbors.AddOutOfOrder(3, 0.7F);
+        // Sort and verify
+        neighbors.Sort(null);
+        AssertScoresEqual(new float[] { 1.0F, 0.9F, 0.8F, 0.7F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 2, 1, 3 }, neighbors);
+        // Remove some nodes
+        neighbors.RemoveIndex(1);
+        neighbors.RemoveLast();
+        // Add more nodes
+        neighbors.InsertSorted(4, 0.85F);
+        neighbors.InsertSorted(5, 0.75F);
+        // Final verification
+        AssertScoresEqual(new float[] { 1.0F, 0.85F, 0.8F, 0.75F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 4, 1, 5 }, neighbors);
+    }
+
+    public virtual void TestScorerOperations()
+    {
+        NeighborArray neighbors = new NeighborArray(5, true);
+        TestRandomVectorScorer scorer = ((nodeId) =>
+        {
+            switch (nodeId)
+            {
+                case 0:
+                    return 1.0F;
+                case 1:
+                    return 0.8F;
+                case 2:
+                    return 0.9F;
+                case 3:
+                    return 0.7F;
+                default:
+                    return 0.0F;
+                    break;
+            }
+        });
+        // Add nodes with NaN scores
+        neighbors.AddOutOfOrder(0, Float.NaN);
+        neighbors.AddOutOfOrder(1, Float.NaN);
+        neighbors.AddOutOfOrder(2, Float.NaN);
+        neighbors.AddOutOfOrder(3, Float.NaN);
+        // Sort using scorer
+        neighbors.Sort(scorer);
+        AssertScoresEqual(new float[] { 1.0F, 0.9F, 0.8F, 0.7F }, neighbors);
+        AssertNodesEqual(new int[] { 0, 2, 1, 3 }, neighbors);
+    }
+
     private void AssertScoresEqual(float[] scores, NeighborArray neighbors)
     {
         for (int i = 0; i < scores.Length; i++)
         {
-            AssertEquals(scores[i], neighbors.Scores()[i], 0.01F);
+            AssertEquals(scores[i], neighbors.GetScores(i), 0.01F);
         }
     }
 

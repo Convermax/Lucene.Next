@@ -139,7 +139,7 @@ public sealed class Sorter
     /// <summary>
     /// Computes the old-to-new permutation over the given comparator.
     /// </summary>
-    private static Lucene.Index.Sorter.DocMap Sort(int maxDoc, IndexSorter.DocComparator comparator)
+    private static PackableDocMap Sort(int maxDoc, IndexSorter.DocComparator comparator)
     {
         // check if the index is sorted
         bool sorted = true;
@@ -185,42 +185,7 @@ public sealed class Sorter
             docs[(int)(newToOld[i])] = i;
         }
 
-        PackedLongValues.Builder oldToNewBuilder = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
-        for (int i = 0; i < maxDoc; ++i)
-        {
-            oldToNewBuilder.Add(docs[i]);
-        }
-
-        PackedLongValues oldToNew = oldToNewBuilder.Build();
-        return new AnonymousDocMap(oldToNew, newToOld, maxDoc);
-    }
-
-    private sealed class AnonymousDocMap : Lucene.Index.Sorter.DocMap
-    {
-        public override int OldToNew(int docID)
-        {
-            return (int)(oldToNew[docID]);
-        }
-
-        public override int NewToOld(int docID)
-        {
-            return (int)(newToOld[docID]);
-        }
-
-        public override int Size()
-        {
-            return maxDoc;
-        }
-
-        private readonly PackedLongValues oldToNew;
-        private readonly PackedLongValues newToOld;
-        private readonly int maxDoc;
-        public AnonymousDocMap(PackedLongValues oldToNew, PackedLongValues newToOld, int maxDoc)
-        {
-            this.oldToNew = oldToNew;
-            this.newToOld = newToOld;
-            this.maxDoc = maxDoc;
-        }
+        return new PackableDocMap(docs, newToOld, maxDoc);
     }
 
     /// <summary>
@@ -268,6 +233,12 @@ public sealed class Sorter
 
     internal DocMap Sort(int maxDoc, IndexSorter.DocComparator[] comparators)
     {
+        PackableDocMap packableDocMap = SortAndLeaveUnpacked(maxDoc, comparators);
+        return packableDocMap != null ? packableDocMap.Pack() : packableDocMap;
+    }
+
+    internal PackableDocMap SortAndLeaveUnpacked(int maxDoc, IndexSorter.DocComparator[] comparators)
+    {
         IndexSorter.DocComparator comparator = ((docID1, docID2) =>
         {
             for (int i = 0; i < comparators.length; i++)
@@ -300,5 +271,72 @@ public sealed class Sorter
     public override string ToString()
     {
         return GetID();
+    }
+
+    /// <summary>
+    /// A {@link DocMap} that can keep oldToNew in either packed or unpacked form.
+    /// </summary>
+    internal sealed class PackableDocMap : DocMap
+    {
+        private readonly PackedLongValues newToOld;
+        private readonly int maxDoc;
+        private readonly int[] oldToNewUnpacked;
+        private readonly PackedLongValues oldToNewPacked;
+        private PackableDocMap(int[] oldToNewUnpacked, PackedLongValues newToOld, int maxDoc)
+        {
+            this.oldToNewUnpacked = oldToNewUnpacked;
+            this.oldToNewPacked = null;
+            this.newToOld = newToOld;
+            this.maxDoc = maxDoc;
+        }
+
+        private PackableDocMap(PackedLongValues oldToNewPacked, PackedLongValues newToOld, int maxDoc)
+        {
+            this.oldToNewUnpacked = null;
+            this.oldToNewPacked = oldToNewPacked;
+            this.newToOld = newToOld;
+            this.maxDoc = maxDoc;
+        }
+
+        public override int OldToNew(int docID)
+        {
+            if (oldToNewUnpacked != null)
+            {
+                return oldToNewUnpacked[docID];
+            }
+            else
+            {
+                return (int)(oldToNewPacked[docID]);
+            }
+        }
+
+        public override int NewToOld(int docID)
+        {
+            return (int)(newToOld[docID]);
+        }
+
+        /// <summary>
+        /// Pack the internal representations into more compact forms. No-op if already packed.
+        /// </summary>
+        internal DocMap Pack()
+        {
+            if (oldToNewPacked != null)
+            {
+                return this;
+            }
+
+            PackedLongValues.Builder oldToNewBuilder = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
+            for (int i = 0; i < maxDoc; ++i)
+            {
+                oldToNewBuilder.Add(oldToNewUnpacked[i]);
+            }
+
+            return new PackableDocMap(oldToNewBuilder.Build(), newToOld, maxDoc);
+        }
+
+        public override int Size()
+        {
+            return maxDoc;
+        }
     }
 }

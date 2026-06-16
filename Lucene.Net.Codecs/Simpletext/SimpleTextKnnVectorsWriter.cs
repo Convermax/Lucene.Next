@@ -37,7 +37,6 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal SimpleTextKnnVectorsWriter(SegmentWriteState state)
     {
-        bool success = false;
         // exception handling to pass TestSimpleTextKnnVectorsFormat#testRandomExceptions
         try
         {
@@ -45,14 +44,11 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
             meta = state.directory.CreateOutput(metaFileName, state.context);
             string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SimpleTextKnnVectorsFormat.VECTOR_EXTENSION);
             vectorData = state.directory.CreateOutput(vectorDataFileName, state.context);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success == false)
-            {
-                IOUtils.CloseWhileHandlingException(this);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, this);
+            throw t;
         }
     }
 

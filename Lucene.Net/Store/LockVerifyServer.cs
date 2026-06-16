@@ -170,7 +170,7 @@ public class LockVerifyServer
             System.Exit(1);
         }
 
-        Run(args[0], int.Parse(args[1]), ((addr) =>
+        Run(args[0], int.Parse(args[1]), ((_) =>
         {
         }));
     }

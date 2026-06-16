@@ -29,7 +29,7 @@ namespace Lucene.Util.Fst;
 [TimeoutSuite(millis: 100 * TimeUnits.HOUR)]
 public class Test2BFSTOffHeap : LuceneTestCase
 {
-    private static long LIMIT = 3L * 1024 * 1024 * 1024;
+    private static readonly long LIMIT = 3L * 1024 * 1024 * 1024;
     public virtual void Test()
     {
         int[] ints = new int[7];
@@ -47,7 +47,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             Random r = new Random(seed);
             int[] ints2 = new int[200];
             IntsRef input2 = new IntsRef(ints2, 0, ints2.Length);
-            long startTime = System.NanoTime();
+            long startTime = DummySystem.NanoTime();
             while (true)
             {
                 // System.out.println("add: " + input + " -> " + output);
@@ -60,7 +60,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                 count++;
                 if (count % 100000 == 0)
                 {
-                    System.@out.Println(count + ": " + fstCompiler.FstRamBytesUsed() + " RAM bytes used; " + fstCompiler.FstSizeInBytes() + " FST bytes; " + fstCompiler.GetNodeCount() + " nodes; took " + (long)(((System.NanoTime() - startTime) / 1E9)) + " seconds");
+                    System.@out.Println(count + ": " + fstCompiler.FstRamBytesUsed() + " RAM bytes used; " + fstCompiler.FstSizeInBytes() + " FST bytes; " + fstCompiler.GetNodeCount() + " nodes; took " + (long)(((DummySystem.NanoTime() - startTime) / 1E9)) + " seconds");
                 }
 
                 if (fstCompiler.GetNodeCount() > int.MaxValue + 100L * 1024 * 1024)
@@ -83,12 +83,12 @@ public class Test2BFSTOffHeap : LuceneTestCase
                         System.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                         DummyArrays.Fill(ints2, 0);
                         r = new Random(seed);
-                        startTime = System.NanoTime();
+                        startTime = DummySystem.NanoTime();
                         for (int i = 0; i < count; i++)
                         {
                             if (i % 1000000 == 0)
                             {
-                                System.@out.Println(i + "...: took " + (long)(((System.NanoTime() - startTime) / 1E9)) + " seconds");
+                                System.@out.Println(i + "...: took " + (long)(((DummySystem.NanoTime() - startTime) / 1E9)) + " seconds");
                             }
 
                             for (int j = 10; j < ints2.Length; j++)
@@ -181,12 +181,12 @@ public class Test2BFSTOffHeap : LuceneTestCase
                         System.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                         r = new Random(seed);
                         DummyArrays.Fill(ints, 0);
-                        long startTime = System.NanoTime();
+                        long startTime = DummySystem.NanoTime();
                         for (int i = 0; i < count; i++)
                         {
                             if (i % 1000000 == 0)
                             {
-                                System.@out.Println(i + "...: took " + (long)(((System.NanoTime() - startTime) / 1E9)) + " seconds");
+                                System.@out.Println(i + "...: took " + (long)(((DummySystem.NanoTime() - startTime) / 1E9)) + " seconds");
                             }
 
                             r.NextBytes(outputBytes);
@@ -271,12 +271,12 @@ public class Test2BFSTOffHeap : LuceneTestCase
                         DummyArrays.Fill(ints, 0);
                         output = 1;
                         r = new Random(seed);
-                        long startTime = System.NanoTime();
+                        long startTime = DummySystem.NanoTime();
                         for (int i = 0; i < count; i++)
                         {
                             if (i % 1000000 == 0)
                             {
-                                System.@out.Println(i + "...: took " + (long)(((System.NanoTime() - startTime) / 1E9)) + " seconds");
+                                System.@out.Println(i + "...: took " + (long)(((DummySystem.NanoTime() - startTime) / 1E9)) + " seconds");
                             }
 
                             AssertEquals(output, Util.Get(fst, input).LongValue());

@@ -96,7 +96,7 @@ public class MultiPassIndexSplitter
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
             IList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
             // TODO: maybe take List<IR> here?
-            w.AddIndexes(sr.ToArray(new CodecReader[sr.Count]));
+            w.AddIndexes(sr.ToArray<CodecReader[]>());
             w.Dispose();
         }
 
@@ -109,7 +109,7 @@ public class MultiPassIndexSplitter
         {
             System.err.Println("Usage: MultiPassIndexSplitter -out <outputDir> -num <numParts> [-seq] <inputIndex1> [<inputIndex2 ...]");
             System.err.Println("\tinputIndex\tpath to input index, multiple values are ok");
-            System.err.Println("\t-out ouputDir\tpath to output directory to contain partial indexes");
+            System.err.Println("\t-out outputDir\tpath to output directory to contain partial indexes");
             System.err.Println("\t-num numParts\tnumber of parts to produce");
             System.err.Println("\t-seq\tsequential docid-range split (default is round-robin)");
             System.Exit(-1);
@@ -151,7 +151,7 @@ public class MultiPassIndexSplitter
                         continue;
                     }
                 }
-                catch (Exception e)
+                catch (Exception _)
                 {
                     System.err.Println("Invalid input index - skipping: " + file);
                     continue;
@@ -192,7 +192,7 @@ public class MultiPassIndexSplitter
         }
         else
         {
-            input = new MultiReader(indexes.ToArray(new IndexReader[indexes.Count]));
+            input = new MultiReader(indexes.ToArray<IndexReader[]>());
         }
 
         splitter.Split(input, dirs, seq);

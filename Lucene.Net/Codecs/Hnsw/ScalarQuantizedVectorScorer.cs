@@ -48,7 +48,7 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (vectorValues is QuantizedByteVectorValues quantizedByteVectorValues)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantizedByteVectorValues)
         {
             return new ScalarQuantizedRandomVectorScorerSupplier(similarityFunction, quantizedByteVectorValues.GetScalarQuantizer(), quantizedByteVectorValues);
         }
@@ -59,7 +59,7 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
-        if (vectorValues is QuantizedByteVectorValues quantizedByteVectorValues)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantizedByteVectorValues)
         {
             ScalarQuantizer scalarQuantizer = quantizedByteVectorValues.GetScalarQuantizer();
             byte[] targetBytes = new byte[target.Length];
@@ -110,33 +110,39 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
     /// <remarks>@lucene.experimental</remarks>
     public class ScalarQuantizedRandomVectorScorerSupplier : RandomVectorScorerSupplier
     {
-        private readonly QuantizedByteVectorValues values;
+        private readonly LegacyQuantizedByteVectorValues values;
         private readonly ScalarQuantizedVectorSimilarity similarity;
         private readonly VectorSimilarityFunction vectorSimilarityFunction;
-        public ScalarQuantizedRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer, QuantizedByteVectorValues values)
+        public ScalarQuantizedRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer, LegacyQuantizedByteVectorValues values)
         {
             this.similarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
             this.values = values;
             this.vectorSimilarityFunction = similarityFunction;
         }
 
-        private ScalarQuantizedRandomVectorScorerSupplier(ScalarQuantizedVectorSimilarity similarity, VectorSimilarityFunction vectorSimilarityFunction, QuantizedByteVectorValues values)
+        private ScalarQuantizedRandomVectorScorerSupplier(ScalarQuantizedVectorSimilarity similarity, VectorSimilarityFunction vectorSimilarityFunction, LegacyQuantizedByteVectorValues values)
         {
             this.similarity = similarity;
             this.values = values;
             this.vectorSimilarityFunction = vectorSimilarityFunction;
         }
 
-        public virtual RandomVectorScorer Scorer(int ord)
+        public virtual UpdateableRandomVectorScorer Scorer()
         {
-            QuantizedByteVectorValues vectorsCopy = values.Copy();
-            byte[] queryVector = values.VectorValue(ord);
-            float queryOffset = values.GetScoreCorrectionConstant(ord);
-            return new AnonymousAbstractRandomVectorScorer1(vectorsCopy, this, vectorsCopy, queryVector, queryOffset);
+            LegacyQuantizedByteVectorValues vectorsCopy = values.Copy();
+            byte[] queryVector = new byte[values.Dimension()];
+            return new AnonymousAbstractUpdateableRandomVectorScorer(vectorsCopy, this, vectorsCopy, queryVector);
         }
 
-        private sealed class AnonymousAbstractRandomVectorScorer1 : RandomVectorScorer.AbstractRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
+            internal float queryOffset = 0;
+            public override void SetScoringOrdinal(int node)
+            {
+                Array.Copy(vectorsCopy.VectorValue(node), 0, queryVector, 0, queryVector.length);
+                queryOffset = vectorsCopy.GetScoreCorrectionConstant(node);
+            }
+
             public override float Score(int node)
             {
                 byte[] nodeVector = vectorsCopy.VectorValue(node);
@@ -146,16 +152,14 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
 
             private readonly Lucene.Index.KnnVectorValues vectorsCopy;
             private readonly ScalarQuantizedRandomVectorScorerSupplier pclass;
-            private readonly QuantizedByteVectorValues vectorsCopy;
+            private readonly LegacyQuantizedByteVectorValues vectorsCopy;
             private readonly byte[] queryVector;
-            private readonly float queryOffset;
-            public AnonymousAbstractRandomVectorScorer1(Lucene.Index.KnnVectorValues vectorsCopy, ScalarQuantizedRandomVectorScorerSupplier pclass, QuantizedByteVectorValues vectorsCopy, byte[] queryVector, float queryOffset) : base(vectorsCopy)
+            public AnonymousAbstractUpdateableRandomVectorScorer(Lucene.Index.KnnVectorValues vectorsCopy, ScalarQuantizedRandomVectorScorerSupplier pclass, LegacyQuantizedByteVectorValues vectorsCopy, byte[] queryVector) : base(vectorsCopy)
             {
                 this.vectorsCopy = vectorsCopy;
                 this.pclass = pclass;
                 this.vectorsCopy = vectorsCopy;
                 this.queryVector = queryVector;
-                this.queryOffset = queryOffset;
             }
         }
 

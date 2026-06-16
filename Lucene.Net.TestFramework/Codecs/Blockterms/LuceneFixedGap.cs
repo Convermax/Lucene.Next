@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Blockterms;
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Index;
 using J2N;
 using J2N.IO;
@@ -38,7 +38,7 @@ public sealed class LuceneFixedGap : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        PostingsWriterBase docs = new Lucene912PostingsWriter(state);
+        PostingsWriterBase docs = new Lucene104PostingsWriter(state);
         // TODO: should we make the terms index more easily
         // pluggable?  Ie so that this codec would record which
         // index impl was used, and switch on loading?
@@ -62,7 +62,7 @@ public sealed class LuceneFixedGap : PostingsFormat
         try
         {
             // Must use BlockTermsWriter (not BlockTree) because
-            // BlockTree doens't support ords (yet)...
+            // BlockTree doesn't support ords (yet)...
             FieldsConsumer ret = new BlockTermsWriter(indexWriter, state, docs);
             success = true;
             return ret;
@@ -85,7 +85,7 @@ public sealed class LuceneFixedGap : PostingsFormat
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        PostingsReaderBase postings = new Lucene912PostingsReader(state);
+        PostingsReaderBase postings = new Lucene104PostingsReader(state);
         TermsIndexReaderBase indexReader;
         bool success = false;
         try

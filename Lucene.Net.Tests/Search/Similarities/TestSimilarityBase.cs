@@ -30,16 +30,16 @@ using Xunit.Abstractions;
 namespace Lucene.Search.Similarities;
 public class TestSimilarityBase : LuceneTestCase
 {
-    private static string FIELD_BODY = "body";
-    private static string FIELD_ID = "id";
+    private static readonly string FIELD_BODY = "body";
+    private static readonly string FIELD_ID = "id";
     /// <summary>
     /// The tolerance range for float equality.
     /// </summary>
-    private static float FLOAT_EPSILON = 1E-5F;
+    private static readonly float FLOAT_EPSILON = 1E-5F;
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    internal static BasicModel[] BASIC_MODELS = new[]
+    internal static readonly BasicModel[] BASIC_MODELS = new[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -49,7 +49,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    internal static AfterEffect[] AFTER_EFFECTS = new[]
+    internal static readonly AfterEffect[] AFTER_EFFECTS = new[]
     {
         new AfterEffectB(),
         new AfterEffectL()
@@ -57,7 +57,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The DFR normalizations to test.
     /// </summary>
-    internal static Normalization[] NORMALIZATIONS = new[]
+    internal static readonly Normalization[] NORMALIZATIONS = new[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -68,7 +68,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    internal static Distribution[] DISTRIBUTIONS = new[]
+    internal static readonly Distribution[] DISTRIBUTIONS = new[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -76,7 +76,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    internal static Lambda[] LAMBDAS = new[]
+    internal static readonly Lambda[] LAMBDAS = new[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -84,7 +84,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    internal static Independence[] INDEPENDENCE_MEASURES = new[]
+    internal static readonly Independence[] INDEPENDENCE_MEASURES = new[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),
@@ -151,31 +151,31 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The default number of documents in the unit tests.
     /// </summary>
-    private static int NUMBER_OF_DOCUMENTS = 100;
+    private static readonly int NUMBER_OF_DOCUMENTS = 100;
     /// <summary>
     /// The default total number of tokens in the field in the unit tests.
     /// </summary>
-    private static long NUMBER_OF_FIELD_TOKENS = 5000;
+    private static readonly long NUMBER_OF_FIELD_TOKENS = 5000;
     /// <summary>
     /// The default average field length in the unit tests.
     /// </summary>
-    private static float AVG_FIELD_LENGTH = 50;
+    private static readonly float AVG_FIELD_LENGTH = 50;
     /// <summary>
     /// The default document frequency in the unit tests.
     /// </summary>
-    private static int DOC_FREQ = 10;
+    private static readonly int DOC_FREQ = 10;
     /// <summary>
     /// The default total number of occurrences of this term across all documents in the unit tests.
     /// </summary>
-    private static long TOTAL_TERM_FREQ = 70;
+    private static readonly long TOTAL_TERM_FREQ = 70;
     /// <summary>
     /// The default tf in the unit tests.
     /// </summary>
-    private static float FREQ = 7;
+    private static readonly float FREQ = 7;
     /// <summary>
     /// The default document length in the unit tests.
     /// </summary>
-    private static int DOC_LEN = 40;
+    private static readonly int DOC_LEN = 40;
     /// <summary>
     /// Creates the default statistics object that the specific tests modify.
     /// </summary>
@@ -190,7 +190,7 @@ public class TestSimilarityBase : LuceneTestCase
         return stats;
     }
 
-    private CollectionStatistics ToCollectionStats(BasicStats stats)
+    private FieldStats ToFieldStats(BasicStats stats)
     {
         long sumTtf = stats.GetNumberOfFieldTokens();
         long sumDf;
@@ -205,12 +205,12 @@ public class TestSimilarityBase : LuceneTestCase
 
         int docCount = Math.ToIntExact(Math.Min(sumDf, stats.GetNumberOfDocuments()));
         int maxDoc = TestUtil.NextInt(Random(), docCount, docCount + 10);
-        return new CollectionStatistics(stats.field, maxDoc, docCount, sumTtf, sumDf);
+        return new FieldStats(stats.field, maxDoc, docCount, sumTtf, sumDf);
     }
 
-    private TermStatistics ToTermStats(BasicStats stats)
+    private TermStats ToTermStats(BasicStats stats)
     {
-        return new TermStatistics(new BytesRef("spoofyText"), stats.GetDocFreq(), stats.GetTotalTermFreq());
+        return new TermStats(new BytesRef("spoofyText"), stats.GetDocFreq(), stats.GetTotalTermFreq());
     }
 
     /// <summary>
@@ -222,7 +222,7 @@ public class TestSimilarityBase : LuceneTestCase
     {
         foreach (SimilarityBase sim in sims)
         {
-            BasicStats realStats = ((BasicSimScorer)(sim.Scorer((float)(stats.GetBoost()), ToCollectionStats(stats), ToTermStats(stats)))).stats;
+            BasicStats realStats = ((BasicSimScorer)(sim.Scorer((float)(stats.GetBoost()), ToFieldStats(stats), ToTermStats(stats)))).stats;
             float score = (float)(sim.Score(realStats, freq, docLen));
             float explScore = sim.Explain(realStats, Explanation.Match(freq, "freq"), docLen).GetValue().FloatValue();
             AssertFalse("Score infinite: " + sim.ToString(), Float.IsInfinite(score));
@@ -508,7 +508,7 @@ public class TestSimilarityBase : LuceneTestCase
     private void CorrectnessTestCore(SimilarityBase sim, float gold)
     {
         BasicStats stats = CreateStats();
-        BasicStats realStats = ((BasicSimScorer)(sim.Scorer((float)(stats.GetBoost()), ToCollectionStats(stats), ToTermStats(stats)))).stats;
+        BasicStats realStats = ((BasicSimScorer)(sim.Scorer((float)(stats.GetBoost()), ToFieldStats(stats), ToTermStats(stats)))).stats;
         float score = (float)(sim.Score(realStats, FREQ, DOC_LEN));
         AssertEquals(sim.ToString() + " score not correct.", gold, score, FLOAT_EPSILON);
     }

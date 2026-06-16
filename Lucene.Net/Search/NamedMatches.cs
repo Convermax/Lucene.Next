@@ -71,14 +71,14 @@ public class NamedMatches : Matches
     public static IList<NamedMatches> FindNamedMatches(Matches matches)
     {
         IList<NamedMatches> nm = new List();
-        IList<Matches> toProcess = new LinkedList();
+        Queue<Matches> toProcess = new ArrayDeque();
         toProcess.Add(matches);
         while (toProcess.Count > 0)
         {
-            matches = toProcess.Remove(0);
-            if (matches is NamedMatches)
+            matches = toProcess.Remove();
+            if (matches is NamedMatches namedMatches)
             {
-                nm.Add((NamedMatches)(matches));
+                nm.Add(namedMatches);
             }
 
             toProcess.AddAll(matches.GetSubMatches());

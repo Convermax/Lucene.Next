@@ -524,7 +524,7 @@ public class FSTTester<T>
                         }
                         else
                         {
-                            // seeked before start or beyond end
+                            // seek()ed before start or beyond end
                             // System.out.println("seek=" + seekTerm);
                             AssertNull("expected null but got " + (seekResult == null ? "null" : InputToString(inputMode, seekResult.input)), seekResult);
                             if (LuceneTestCase.VERBOSE)

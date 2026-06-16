@@ -171,7 +171,7 @@ internal abstract class SpatialQuery : Query
             }
 
             // walk the tree to get matching documents
-            return new AnonymousRelationScorerSupplier(values, spatialVisitor, queryRelation, field, reader, score, scoreMode);
+            return new AnonymousRelationScorerSupplier(values, spatialVisitor, queryRelation, reader, score, scoreMode);
         }
     }
 
@@ -208,16 +208,14 @@ internal abstract class SpatialQuery : Query
         private readonly Lucene.Index.PointValues values;
         private readonly Lucene.Document.SpatialQuery.SpatialVisitor spatialVisitor;
         private readonly Lucene.Document.ShapeField.QueryRelation queryRelation;
-        private readonly string field;
         private readonly LeafReader reader;
         private readonly float score;
         private readonly ScoreMode scoreMode;
-        public AnonymousRelationScorerSupplier(Lucene.Index.PointValues values, Lucene.Document.SpatialQuery.SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, string field, LeafReader reader, float score, ScoreMode scoreMode) : base(values, spatialVisitor, queryRelation, field)
+        public AnonymousRelationScorerSupplier(Lucene.Index.PointValues values, Lucene.Document.SpatialQuery.SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, LeafReader reader, float score, ScoreMode scoreMode) : base(values, spatialVisitor, queryRelation)
         {
             this.values = values;
             this.spatialVisitor = spatialVisitor;
             this.queryRelation = queryRelation;
-            this.field = field;
             this.reader = reader;
             this.score = score;
             this.scoreMode = scoreMode;
@@ -325,14 +323,12 @@ internal abstract class SpatialQuery : Query
         private readonly PointValues values;
         private readonly SpatialVisitor spatialVisitor;
         private readonly Lucene.Document.ShapeField.QueryRelation queryRelation;
-        private readonly string field;
         private long cost = -1;
-        internal RelationScorerSupplier(PointValues values, SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation, string field)
+        internal RelationScorerSupplier(PointValues values, SpatialVisitor spatialVisitor, Lucene.Document.ShapeField.QueryRelation queryRelation)
         {
             this.values = values;
             this.spatialVisitor = spatialVisitor;
             this.queryRelation = queryRelation;
-            this.field = field;
         }
 
         protected virtual Scorer GetScorer(LeafReader reader, float boost, ScoreMode scoreMode)
@@ -388,7 +384,7 @@ internal abstract class SpatialQuery : Query
             }
             else
             {
-                DocIdSetBuilder docIdSetBuilder = new DocIdSetBuilder(reader.MaxDoc(), values, field);
+                DocIdSetBuilder docIdSetBuilder = new DocIdSetBuilder(reader.MaxDoc(), values);
                 values.Intersect(GetSparseVisitor(spatialVisitor, queryRelation, docIdSetBuilder));
                 DocIdSetIterator iterator = docIdSetBuilder.Build().GetEnumerator();
                 return new ConstantScoreScorer(boost, scoreMode, iterator);
@@ -529,6 +525,11 @@ internal abstract class SpatialQuery : Query
             adder.Add(iterator);
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            adder.Add(@ref);
+        }
+
         public void Visit(int docID, byte[] t)
         {
             if (leafPredicate.Test(t))
@@ -585,6 +586,16 @@ internal abstract class SpatialQuery : Query
             cost[0] += iterator.Cost();
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            for (int i = 0; i < @ref.length; i++)
+            {
+                result.Set(@ref.ints[@ref.offset + i]);
+            }
+
+            cost[0] += @ref.length;
+        }
+
         public void Visit(int docID, byte[] t)
         {
             if (result[docID] == false)
@@ -639,6 +650,16 @@ internal abstract class SpatialQuery : Query
         {
             result.Set(docID);
             cost[0]++;
+        }
+
+        public void Visit(IntsRef @ref)
+        {
+            for (int i = 0; i < @ref.length; i++)
+            {
+                result.Set(@ref.ints[@ref.offset + i]);
+            }
+
+            cost[0] += @ref.length;
         }
 
         public void Visit(DocIdSetIterator iterator)
@@ -717,6 +738,14 @@ internal abstract class SpatialQuery : Query
             excluded.Or(iterator);
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            for (int i = 0; i < @ref.length; i++)
+            {
+                Visit(@ref.ints[@ref.offset + i]);
+            }
+        }
+
         public void Visit(int docID, byte[] t)
         {
             if (excluded[docID] == false)
@@ -791,6 +820,16 @@ internal abstract class SpatialQuery : Query
             cost[0]--;
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            for (int i = 0; i < @ref.length; i++)
+            {
+                result.Clear(@ref.ints[@ref.offset + i]);
+            }
+
+            cost[0] = Math.Max(0, cost[0] - @ref.length);
+        }
+
         public void Visit(DocIdSetIterator iterator)
         {
             result.AndNot(iterator);
@@ -856,6 +895,14 @@ internal abstract class SpatialQuery : Query
             result.AndNot(iterator);
         }
 
+        public void Visit(IntsRef @ref)
+        {
+            for (int i = 0; i < @ref.length; i++)
+            {
+                Visit(@ref.ints[@ref.offset + i]);
+            }
+        }
+
         public void Visit(int docID, byte[] packedTriangle)
         {
         }
@@ -890,7 +937,7 @@ internal abstract class SpatialQuery : Query
             Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
             values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor7());
         }
-        catch (CollectionTerminatedException e)
+        catch (CollectionTerminatedException _)
         {
             return true;
         }

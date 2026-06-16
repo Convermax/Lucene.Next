@@ -28,7 +28,7 @@ public class MultiCollector : Collector
     /// </summary>
     public static Collector Wrap(params Collector[] collectors)
     {
-        return Wrap(Arrays.AsList(collectors));
+        return Wrap(DummyArrays.AsList(collectors));
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public class MultiCollector : Collector
             {
                 leafCollector = collector.GetLeafCollector(context);
             }
-            catch (CollectionTerminatedException e)
+            catch (CollectionTerminatedException _)
             {
                 // this leaf collector does not need this segment
                 continue;
@@ -211,7 +211,7 @@ public class MultiCollector : Collector
         private readonly bool skipNonCompetitiveScores;
         private MultiLeafCollector(IList<LeafCollector> collectors, bool skipNonCompetitive)
         {
-            this.collectors = collectors.ToArray(new LeafCollector[collectors.Count]);
+            this.collectors = collectors.ToArray<LeafCollector[]>();
             this.skipNonCompetitiveScores = skipNonCompetitive;
             this.minScores = this.skipNonCompetitiveScores ? new float[this.collectors.Length] : null;
         }
@@ -261,6 +261,30 @@ public class MultiCollector : Collector
                     try
                     {
                         collector.Collect(doc);
+                    }
+                    catch (CollectionTerminatedException _)
+                    {
+                        collectors[i].Finish();
+                        collectors[i] = null;
+                        if (AllCollectorsTerminated())
+                        {
+                            throw new CollectionTerminatedException();
+                        }
+                    }
+                }
+            }
+        }
+
+        public virtual void CollectRange(int min, int max)
+        {
+            for (int i = 0; i < collectors.Length; i++)
+            {
+                LeafCollector collector = collectors[i];
+                if (collector != null)
+                {
+                    try
+                    {
+                        collector.CollectRange(min, max);
                     }
                     catch (CollectionTerminatedException e)
                     {

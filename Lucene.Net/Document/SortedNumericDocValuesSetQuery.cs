@@ -61,7 +61,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
 
     public override string ToString(string defaultField)
     {
-        return new StringBuilder().Append(field).Append(": ").Append(numbers.ToString()).ToString();
+        return field + ": " + numbers.ToString();
     }
 
     public long RamBytesUsed()
@@ -73,7 +73,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
     {
         if (numbers.Count() == 0)
         {
-            return new MatchNoDocsQuery();
+            return MatchNoDocsQuery.INSTANCE;
         }
 
         return base.Rewrite(indexSearcher);
@@ -94,7 +94,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
 
         public override float MatchCost()
         {
-            // 2 comparisions, possible lookup in the set
+            // 2 comparisons, possible lookup in the set
             return 5;
         }
 

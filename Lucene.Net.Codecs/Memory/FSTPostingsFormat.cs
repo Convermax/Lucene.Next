@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Codecs.Lucene912;
+using Lucene.Codecs.Lucene104;
 using Lucene.Index;
 using Lucene.Util;
 using J2N;
@@ -37,39 +37,29 @@ public sealed class FSTPostingsFormat : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        PostingsWriterBase postingsWriter = new Lucene912PostingsWriter(state);
-        bool success = false;
+        PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state);
         try
         {
-            FieldsConsumer ret = new FSTTermsWriter(state, postingsWriter);
-            success = true;
-            return ret;
+            return new FSTTermsWriter(state, postingsWriter);
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(postingsWriter);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, postingsWriter);
+            throw t;
         }
     }
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        PostingsReaderBase postingsReader = new Lucene912PostingsReader(state);
-        bool success = false;
+        PostingsReaderBase postingsReader = new Lucene104PostingsReader(state);
         try
         {
-            FieldsProducer ret = new FSTTermsReader(state, postingsReader);
-            success = true;
-            return ret;
+            return new FSTTermsReader(state, postingsReader);
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(postingsReader);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, postingsReader);
+            throw t;
         }
     }
 }

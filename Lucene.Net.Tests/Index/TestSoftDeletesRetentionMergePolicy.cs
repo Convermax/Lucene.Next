@@ -31,7 +31,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         AtomicBoolean letItGo = new AtomicBoolean(false);
-        MergePolicy policy = new SoftDeletesRetentionMergePolicy("soft_delete", (() => letItGo.Get() ? new MatchNoDocsQuery() : new MatchAllDocsQuery()), new LogDocMergePolicy());
+        MergePolicy policy = new SoftDeletesRetentionMergePolicy("soft_delete", (() => letItGo.Get() ? MatchNoDocsQuery.INSTANCE : MatchAllDocsQuery.INSTANCE), new LogDocMergePolicy());
         Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig().SetMergePolicy(policy).SetSoftDeletesField("soft_delete");
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -189,7 +189,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
-        indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => new MatchAllDocsQuery()), new LogDocMergePolicy()));
+        indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => MatchAllDocsQuery.INSTANCE), new LogDocMergePolicy()));
         indexWriterConfig.SetSoftDeletesField("soft_delete");
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -224,7 +224,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     }
 
     /// <summary>
-    /// tests soft deletes that carry over deleted documents on merge for history rentention.
+    /// tests soft deletes that carry over deleted documents on merge for history retention.
     /// </summary>
     public virtual void TestSoftDeleteWithRetention()
     {
@@ -377,7 +377,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         config.SetMergePolicy(NewMergePolicy(Random(), false)); // no mock MP it might not select segments for force merge
         if (Random().NextBoolean())
         {
-            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => new MatchNoDocsQuery()), config.GetMergePolicy()));
+            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => MatchNoDocsQuery.INSTANCE), config.GetMergePolicy()));
         }
 
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
@@ -414,7 +414,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         config.SetMergePolicy(NewMergePolicy(Random(), true));
         if (softDelete != null && Random().NextBoolean())
         {
-            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDelete, (() => new MatchNoDocsQuery()), config.GetMergePolicy()));
+            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDelete, (() => MatchNoDocsQuery.INSTANCE), config.GetMergePolicy()));
         }
 
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
@@ -479,7 +479,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         config.SetReaderPooling(true);
         config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => new FieldExistsQuery("keep")), new LogDocMergePolicy()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
-        writer.GetConfig().SetMergedSegmentWarmer(((sr) =>
+        writer.GetConfig().SetMergedSegmentWarmer(((_) =>
         {
             if (update.CompareAndSet(true, false))
             {
@@ -557,7 +557,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.SoftUpdateDocument(new Term("id", "0"), new Lucene.Document.Document(), new NumericDocValuesField(softDelete, 1));
         writer.Flush();
-        writer.GetConfig().SetMergedSegmentWarmer(((sr) =>
+        writer.GetConfig().SetMergedSegmentWarmer(((_) =>
         {
             if (delete.CompareAndSet(true, false))
             {

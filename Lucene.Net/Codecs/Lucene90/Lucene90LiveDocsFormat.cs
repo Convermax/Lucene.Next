@@ -40,6 +40,12 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     private static readonly int VERSION_START = 0;
     private static readonly int VERSION_CURRENT = VERSION_START;
     /// <summary>
+    /// Deletion rate threshold for choosing sparse vs dense representation. If deletion rate is at or
+    /// below this threshold, use SparseFixedBitSet; otherwise use dense FixedBitSet.
+    /// </summary>
+     // 1%
+    private static readonly double SPARSE_DENSE_THRESHOLD = 0.01;
+    /// <summary>
     /// Sole constructor.
     /// </summary>
     public Lucene90LiveDocsFormat()
@@ -50,20 +56,16 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     {
         long gen = info.GetDelGen();
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
-        int length = info.info.MaxDoc();
+        int maxDoc = info.info.MaxDoc();
+        int delCount = info.GetDelCount();
+        double deletionRate = (double)(delCount) / maxDoc;
         using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(name))
         {
             Exception priorE = null;
             try
             {
                 CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MAX_RADIX));
-                FixedBitSet fbs = ReadFixedBitSet(input, length);
-                if (fbs.Length() - fbs.Cardinality() != info.GetDelCount())
-                {
-                    throw new Lucene.Index.CorruptIndexException("bits.deleted=" + (fbs.Length() - fbs.Cardinality()) + " info.delcount=" + info.GetDelCount(), input);
-                }
-
-                return fbs.AsReadOnlyBits();
+                return ReadLiveDocs(input, maxDoc, deletionRate, delCount);
             }
             catch (Exception exception)
             {
@@ -78,15 +80,73 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         throw new InvalidOperationException();
     }
 
+    /// <summary>
+    /// Reads live docs from input and chooses between sparse and dense representation based on
+    /// deletion rate.
+    /// </summary>
+    private Bits ReadLiveDocs(IndexInput input, int maxDoc, double deletionRate, int expectedDelCount)
+    {
+        Bits liveDocs;
+        int actualDelCount;
+        if (deletionRate <= SPARSE_DENSE_THRESHOLD)
+        {
+            SparseFixedBitSet sparse = ReadSparseFixedBitSet(input, maxDoc);
+            actualDelCount = sparse.Cardinality();
+            liveDocs = SparseLiveDocs.Builder(sparse, maxDoc).WithDeletedCount(actualDelCount).Build();
+        }
+        else
+        {
+            FixedBitSet dense = ReadFixedBitSet(input, maxDoc);
+            actualDelCount = maxDoc - dense.Cardinality();
+            liveDocs = DenseLiveDocs.Builder(dense, maxDoc).WithDeletedCount(actualDelCount).Build();
+        }
+
+        if (actualDelCount != expectedDelCount)
+        {
+            throw new Lucene.Index.CorruptIndexException("bits.deleted=" + actualDelCount + " info.delcount=" + expectedDelCount, input);
+        }
+
+        return liveDocs;
+    }
+
     private FixedBitSet ReadFixedBitSet(IndexInput input, int length)
     {
         long[] data = new long[FixedBitSet.Bits2words(length)];
-        for (int i = 0; i < data.Length; i++)
+        input.ReadLongs(data, 0, data.Length);
+        return new FixedBitSet(data, length);
+    }
+
+    private SparseFixedBitSet ReadSparseFixedBitSet(IndexInput input, int length)
+    {
+        long[] data = new long[FixedBitSet.Bits2words(length)];
+        input.ReadLongs(data, 0, data.Length);
+        SparseFixedBitSet sparse = new SparseFixedBitSet(length);
+        for (int wordIndex = 0; wordIndex < data.Length; wordIndex++)
         {
-            data[i] = input.ReadLong();
+            long word = data[wordIndex];
+            // Semantic inversion: disk format stores LIVE docs (bit=1 means live, bit=0 means deleted)
+            // but SparseLiveDocs stores DELETED docs (bit=1 means deleted).
+            // Skip words with all bits set (all docs live in disk format = no deletions to convert)
+            if (word == -1L)
+            {
+                continue;
+            }
+
+            int baseDocId = wordIndex << 6;
+            int maxDocInWord = Math.Min(baseDocId + 64, length);
+            for (int docId = baseDocId; docId < maxDocInWord; docId++)
+            {
+                int bitIndex = docId & 63;
+                // If bit is 0 in disk format (deleted doc), set it in sparse representation (bit=1 means
+                // deleted)
+                if ((word & (1L << bitIndex)) == 0)
+                {
+                    sparse.Set(docId);
+                }
+            }
         }
 
-        return new FixedBitSet(data, length);
+        return sparse;
     }
 
     public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
@@ -109,25 +169,27 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 
     private int WriteBits(Lucene.Store.IndexOutput output, Bits bits)
     {
-        int delCount = 0;
-        int longCount = FixedBitSet.Bits2words(bits.Length());
-        for (int i = 0; i < longCount; ++i)
+        int delCount = bits.Length();
+        // Copy bits in batches of 1024 bits at once using Bits#applyMask, which is faster than checking
+        // bits one by one.
+        FixedBitSet copy = new FixedBitSet(1024);
+        for (int offset = 0; offset < bits.Length(); offset += copy.Length())
         {
-            long currentBits = 0;
-            for (int j = i << 6, end = Math.Min(j + 63, bits.Length() - 1); j <= end; ++j)
+            int numBitsToCopy = Math.Min(bits.Length() - offset, copy.Length());
+            copy[0] = copy.Length();
+            if (numBitsToCopy < copy.Length())
             {
-                if (bits[j])
-                {
-                    // mod 64
-                    currentBits |= 1L << j;
-                }
-                else
-                {
-                    delCount += 1;
-                }
+                // Clear ghost bits
+                copy.Clear(numBitsToCopy, copy.Length());
             }
 
-            output.WriteLong(currentBits);
+            bits.ApplyMask(copy, offset);
+            delCount -= copy.Cardinality();
+            int longCount = FixedBitSet.Bits2words(numBitsToCopy);
+            for (int i = 0; i < longCount; ++i)
+            {
+                output.WriteLong(copy.GetBits()[i]);
+            }
         }
 
         return delCount;

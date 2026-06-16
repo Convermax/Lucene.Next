@@ -262,7 +262,7 @@ public sealed class IntPoint : Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, Collection<int> values)
     {
-        int[] boxed = values.ToArray(new int[0]);
+        int[] boxed = values.ToArray<Integer[]>();
         int[] unboxed = new int[boxed.Length];
         for (int i = 0; i < boxed.Length; i++)
         {

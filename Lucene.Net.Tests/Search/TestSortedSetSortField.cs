@@ -72,7 +72,7 @@ public class TestSortedSetSortField : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedSetSortField("value", false));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -98,7 +98,7 @@ public class TestSortedSetSortField : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedSetSortField("value", true));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'bar' comes before 'baz'
         AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -126,10 +126,9 @@ public class TestSortedSetSortField : LuceneTestCase
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortedSetSortField("value", false);
-        sortField.SetMissingValue(SortField.STRING_FIRST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // 'bar' comes before 'baz'
         // null comes first
@@ -159,10 +158,9 @@ public class TestSortedSetSortField : LuceneTestCase
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        SortField sortField = new SortedSetSortField("value", false);
-        sortField.SetMissingValue(SortField.STRING_LAST);
+        SortField sortField = new SortedSetSortField("value", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
         Sort sort = new Sort(sortField);
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(3, td.totalHits.Value());
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
@@ -189,7 +187,7 @@ public class TestSortedSetSortField : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedSetSortField("value", false));
-        TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
+        TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.Value());
         // 'bar' comes before 'baz'
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);

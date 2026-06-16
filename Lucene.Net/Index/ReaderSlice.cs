@@ -22,8 +22,4 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public record ReaderSlice(int start, int length, int readerIndex)
 {
-    /// <summary>
-    /// Zero-length {@code ReaderSlice} array.
-    /// </summary>
-    public static readonly ReaderSlice[] EMPTY_ARRAY = new ReaderSlice[0];
 }

@@ -37,7 +37,7 @@ public class TestCollectorManager : LuceneTestCase
         // expect each collector manager to collect:
         Predicate<int> evenPredicate = ((val) => val % 2 == 0);
         Predicate<int> oddPredicate = ((val) => val % 2 == 1);
-        CompositeCollectorManager cm = new CompositeCollectorManager(Arrays.AsList(evenPredicate, oddPredicate));
+        CompositeCollectorManager cm = new CompositeCollectorManager(DummyArrays.AsList(evenPredicate, oddPredicate));
         for (int iter = 0; iter < 100; iter++)
         {
             int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);
@@ -73,13 +73,14 @@ public class TestCollectorManager : LuceneTestCase
     private static object CollectAll<C>(LeafReaderContext ctx, Collection<int> values, CollectorManager<C, object> collectorManager)
         where C : Collector
     {
+        var rnd = NonAssertingRandom(Random());
         IList<C> collectors = new List();
         C collector = collectorManager.NewCollector();
         collectors.Add(collector);
         LeafCollector leafCollector = collector.GetLeafCollector(ctx);
         foreach (int v in values)
         {
-            if (Random().NextInt(10) == 1)
+            if (rnd.NextInt(10) == 1)
             {
                 collector = collectorManager.NewCollector();
                 collectors.Add(collector);

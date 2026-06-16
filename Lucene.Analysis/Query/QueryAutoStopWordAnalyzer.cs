@@ -141,7 +141,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     public string[] GetStopWords(string fieldName)
     {
         HashSet<string> stopWords = stopWordsPerField[fieldName];
-        return stopWords != null ? stopWords.ToArray(new string[stopWords.Count]) : new string[0];
+        return stopWords != null ? stopWords.ToArray<String[]>() : new string[0];
     }
 
     /// <summary>
@@ -161,6 +161,6 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
             }
         }
 
-        return allStopWords.ToArray(new Term[allStopWords.Count]);
+        return allStopWords.ToArray<Term[]>();
     }
 }

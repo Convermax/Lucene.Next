@@ -23,14 +23,14 @@ using Xunit.Abstractions;
 namespace Lucene.Internal.Vectorization;
 internal sealed class MemorySegmentPostingDecodingUtil : PostingDecodingUtil
 {
-    private static readonly VectorSpecies<long> LONG_SPECIES = PanamaVectorConstants.PRERERRED_LONG_SPECIES;
+    private static readonly VectorSpecies<int> INT_SPECIES = PanamaVectorConstants.PRERERRED_INT_SPECIES;
     private readonly MemorySegment memorySegment;
     internal MemorySegmentPostingDecodingUtil(IndexInput @in, MemorySegment memorySegment) : base(@in)
     {
         this.memorySegment = memorySegment;
     }
 
-    private static void Shift(LongVector vector, int bShift, int dec, int maxIter, long bMask, long[] b, int count, int i)
+    private static void Shift(IntVector vector, int bShift, int dec, int maxIter, int bMask, int[] b, int count, int i)
     {
         for (int j = 0; j <= maxIter; ++j)
         {
@@ -38,32 +38,32 @@ internal sealed class MemorySegmentPostingDecodingUtil : PostingDecodingUtil
         }
     }
 
-    public override void SplitLongs(int count, long[] b, int bShift, int dec, long bMask, long[] c, int cIndex, long cMask)
+    public override void SplitInts(int count, int[] b, int bShift, int dec, int bMask, int[] c, int cIndex, int cMask)
     {
-        if (count < LONG_SPECIES.length())
+        if (count < INT_SPECIES.length())
         {
             // Not enough data to vectorize without going out-of-bounds. In practice, this branch is never
             // used if the bit width is 256, and is used for 2 and 3 bits per value if the bit width is
             // 512.
-            base.SplitLongs(count, b, bShift, dec, bMask, c, cIndex, cMask);
+            base.SplitInts(count, b, bShift, dec, bMask, c, cIndex, cMask);
             return;
         }
 
         int maxIter = (bShift - 1) / dec;
         long offset = @in.GetFilePointer();
-        long endOffset = offset + count * sizeof(long) ;
-        int loopBound = LONG_SPECIES.LoopBound(count - 1);
-        for (int i = 0; i < loopBound; i += LONG_SPECIES.length(), offset += LONG_SPECIES.length() * sizeof(long) )
+        long endOffset = offset + count * sizeof(int);
+        int loopBound = INT_SPECIES.LoopBound(count - 1);
+        for (int i = 0; i < loopBound; i += INT_SPECIES.length(), offset += INT_SPECIES.length() * sizeof(int))
         {
-            LongVector vector = LongVector.FromMemorySegment(LONG_SPECIES, memorySegment, offset, ByteOrder.LITTLE_ENDIAN);
+            IntVector vector = IntVector.FromMemorySegment(INT_SPECIES, memorySegment, offset, ByteOrder.LittleEndian);
             Shift(vector, bShift, dec, maxIter, bMask, b, count, i);
             vector.Lanewise(VectorOperators.AND, cMask).IntoArray(c, cIndex + i);
         }
 
         // Handle the tail by reading a vector that is aligned with `count` on the right side.
-        int i = count - LONG_SPECIES.length();
-        offset = endOffset - LONG_SPECIES.length() * sizeof(long) ;
-        LongVector vector = LongVector.FromMemorySegment(LONG_SPECIES, memorySegment, offset, ByteOrder.LITTLE_ENDIAN);
+        int i = count - INT_SPECIES.length();
+        offset = endOffset - INT_SPECIES.length() * sizeof(int);
+        IntVector vector = IntVector.FromMemorySegment(INT_SPECIES, memorySegment, offset, ByteOrder.LittleEndian);
         Shift(vector, bShift, dec, maxIter, bMask, b, count, i);
         vector.Lanewise(VectorOperators.AND, cMask).IntoArray(c, cIndex + i);
         @in.Seek(endOffset);

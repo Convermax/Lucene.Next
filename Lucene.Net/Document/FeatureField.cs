@@ -29,11 +29,16 @@ namespace Lucene.Document;
 public sealed class FeatureField : Lucene.Document.Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
+    private static readonly FieldType FIELD_TYPE_STORE_TERM_VECTORS = new FieldType();
     static FeatureField()
     {
         FIELD_TYPE.SetTokenized(false);
         FIELD_TYPE.SetOmitNorms(true);
         FIELD_TYPE.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FIELD_TYPE_STORE_TERM_VECTORS.SetTokenized(false);
+        FIELD_TYPE_STORE_TERM_VECTORS.SetOmitNorms(true);
+        FIELD_TYPE_STORE_TERM_VECTORS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
+        FIELD_TYPE_STORE_TERM_VECTORS.SetStoreTermVectors(true);
     }
 
     private float featureValue;
@@ -44,7 +49,19 @@ public sealed class FeatureField : Lucene.Document.Field
     ///     stored in the same field.</param>
     /// <param name = "featureName">The name of the feature, eg. 'pagerank`. It will be indexed as a term.</param>
     /// <param name = "featureValue">The value of the feature, must be a positive, finite, normal float.</param>
-    public FeatureField(string fieldName, string featureName, float featureValue) : base(fieldName, featureName, FIELD_TYPE)
+    public FeatureField(string fieldName, string featureName, float featureValue) : this(fieldName, featureName, featureValue, false)
+    {
+    }
+
+    /// <summary>
+    /// Create a feature.
+    /// </summary>
+    /// <param name = "fieldName">The name of the field to store the information into. All features may be
+    ///     stored in the same field.</param>
+    /// <param name = "featureName">The name of the feature, eg. 'pagerank`. It will be indexed as a term.</param>
+    /// <param name = "featureValue">The value of the feature, must be a positive, finite, normal float.</param>
+    /// <param name = "storeTermVectors">Whether term vectors should be stored.</param>
+    public FeatureField(string fieldName, string featureName, float featureValue, bool storeTermVectors) : base(fieldName, featureName, storeTermVectors ? FIELD_TYPE_STORE_TERM_VECTORS : FIELD_TYPE)
     {
         SetFeatureValue(featureValue);
     }
@@ -70,9 +87,9 @@ public sealed class FeatureField : Lucene.Document.Field
     public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
     {
         FeatureTokenStream stream;
-        if (reuse is FeatureTokenStream)
+        if (reuse is FeatureTokenStream fts)
         {
-            stream = (FeatureTokenStream)(reuse);
+            stream = fts;
         }
         else
         {
@@ -173,11 +190,34 @@ public sealed class FeatureField : Lucene.Document.Field
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(w);
         }
 
+        private sealed class AnonymousBulkSimScorer : Similarity.BulkSimScorer
+        {
+            public void Score(int size, float[] freqs, long[] norms, float[] scores)
+            {
+                for (int i = 0; i < size; ++i)
+                {
+                    float f = DecodeFeatureValue(freqs[i]);
+                    scores[i] = DoScore(f);
+                }
+            }
+        }
+
         private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
         {
+            private float DoScore(float f)
+            {
+                return (w * f);
+            }
+
             public override float Score(float freq, long norm)
             {
-                return (w * DecodeFeatureValue(freq));
+                float f = DecodeFeatureValue(freq);
+                return DoScore(f);
+            }
+
+            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            {
+                return new AnonymousBulkSimScorer();
             }
 
             private readonly float w;
@@ -249,11 +289,34 @@ public sealed class FeatureField : Lucene.Document.Field
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(this, weight);
         }
 
+        private sealed class AnonymousBulkSimScorer1 : Similarity.BulkSimScorer
+        {
+            public void Score(int size, float[] freqs, long[] norms, float[] scores)
+            {
+                for (int i = 0; i < size; ++i)
+                {
+                    float f = DecodeFeatureValue(freqs[i]);
+                    scores[i] = DoScore(f);
+                }
+            }
+        }
+
         private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Lucene.Search.Similarities.Similarity.SimScorer
         {
+            private float DoScore(float f)
+            {
+                return (float)((weight * Math.Log(this.pclass.scalingFactor + f)));
+            }
+
             public override float Score(float freq, long norm)
             {
-                return (float)((weight * Math.Log(this.pclass.scalingFactor + DecodeFeatureValue(freq))));
+                float f = DecodeFeatureValue(freq);
+                return DoScore(f);
+            }
+
+            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            {
+                return new AnonymousBulkSimScorer1();
             }
 
             private readonly LogFunction pclass;
@@ -328,15 +391,37 @@ public sealed class FeatureField : Lucene.Document.Field
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2(this, weight);
         }
 
+        private sealed class AnonymousBulkSimScorer2 : Similarity.BulkSimScorer
+        {
+            public void Score(int size, float[] freqs, long[] norms, float[] scores)
+            {
+                for (int i = 0; i < size; ++i)
+                {
+                    float f = DecodeFeatureValue(freqs[i]);
+                    scores[i] = DoScore(f);
+                }
+            }
+        }
+
         private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2 : Lucene.Search.Similarities.Similarity.SimScorer
         {
-            public override float Score(float freq, long norm)
+            private float DoScore(float f)
             {
-                float f = DecodeFeatureValue(freq);
                 // should be f / (f + k) but we rewrite it to
                 // 1 - k / (f + k) to make sure it doesn't decrease
                 // with f in spite of rounding
                 return weight * (1 - this.pclass.pivot / (f + this.pclass.pivot));
+            }
+
+            public override float Score(float freq, long norm)
+            {
+                float f = DecodeFeatureValue(freq);
+                return DoScore(f);
+            }
+
+            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            {
+                return new AnonymousBulkSimScorer2();
             }
 
             private readonly SaturationFunction pclass;
@@ -395,15 +480,37 @@ public sealed class FeatureField : Lucene.Document.Field
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3(this, weight);
         }
 
+        private sealed class AnonymousBulkSimScorer3 : Similarity.BulkSimScorer
+        {
+            public void Score(int size, float[] freqs, long[] norms, float[] scores)
+            {
+                for (int i = 0; i < size; ++i)
+                {
+                    float f = DecodeFeatureValue(freqs[i]);
+                    scores[i] = DoScore(f);
+                }
+            }
+        }
+
         private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3 : Lucene.Search.Similarities.Similarity.SimScorer
         {
-            public override float Score(float freq, long norm)
+            private float DoScore(float f)
             {
-                float f = DecodeFeatureValue(freq);
                 // should be f^a / (f^a + k^a) but we rewrite it to
                 // 1 - k^a / (f + k^a) to make sure it doesn't decrease
                 // with f in spite of rounding
                 return (float)((weight * (1 - this.pclass.pivotPa / (Math.Pow(f, this.pclass.a) + this.pclass.pivotPa))));
+            }
+
+            public override float Score(float freq, long norm)
+            {
+                float f = DecodeFeatureValue(freq);
+                return DoScore(f);
+            }
+
+            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            {
+                return new AnonymousBulkSimScorer3();
             }
 
             private readonly SigmoidFunction pclass;

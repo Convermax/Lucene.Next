@@ -103,6 +103,22 @@ public class StoredField : Lucene.Document.Field
     }
 
     /// <summary>
+    /// Create a stored-only field with the given data input value.
+    /// </summary>
+    /// <param name = "name">field name</param>
+    /// <param name = "value">BytesRef pointing to binary content (not copied)</param>
+    /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
+    public StoredField(string name, StoredFieldDataInput value) : base(name, TYPE)
+    {
+        if (value == null)
+        {
+            throw new ArgumentException("store field data input must not be null");
+        }
+
+        fieldsData = value;
+    }
+
+    /// <summary>
     /// Create a stored-only field with the given string value.
     /// </summary>
     /// <param name = "name">field name</param>

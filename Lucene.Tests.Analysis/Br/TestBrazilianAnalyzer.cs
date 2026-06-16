@@ -31,7 +31,7 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         Check("boa", "boa");
         Check("boainain", "boainain");
         Check("boas", "boas");
-        // removes diacritic: different from snowball portugese
+        // removes diacritic: different from snowball portuguese
         Check("bôas", "boas");
         Check("boassu", "boassu");
         Check("boataria", "boat");
@@ -42,7 +42,7 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         Check("boba", "bob");
         Check("bobagem", "bobag");
         Check("bobagens", "bobagens");
-        // removes diacritic: different from snowball portugese
+        // removes diacritic: different from snowball portuguese
         Check("bobalhões", "bobalho");
         Check("bobear", "bob");
         Check("bobeira", "bobeir");
@@ -87,9 +87,9 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         Check("quilométricas", "quilometr");
         // removes diacritic: different from snowball portuguese
         Check("quilométricos", "quilometr");
-        // removes diacritic: different from snowball portoguese
+        // removes diacritic: different from snowball portuguese
         Check("quilômetro", "quilometr");
-        // removes diacritic: different from snowball portoguese
+        // removes diacritic: different from snowball portuguese
         Check("quilômetros", "quilometr");
         Check("quilos", "quil");
         Check("quimica", "quimic");
@@ -99,10 +99,10 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         Check("quimico", "quimic");
         Check("quimicos", "quimic");
         Check("quimioterapia", "quimioterap");
-        Check("quimioterápicos", "quimioterap"); // removes diacritic: different from snowball portoguese
+        Check("quimioterápicos", "quimioterap"); // removes diacritic: different from snowball portuguese
         Check("quimono", "quimon");
         Check("quincas", "quinc");
-        // removes diacritic: different from snowball portoguese
+        // removes diacritic: different from snowball portuguese
         Check("quinhão", "quinha");
         Check("quinhentos", "quinhent");
         Check("quinn", "quinn");
@@ -111,7 +111,7 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         Check("quintal", "quintal");
         Check("quintana", "quintan");
         Check("quintanilha", "quintanilh");
-        // removes diacritic: different from snowball portoguese
+        // removes diacritic: different from snowball portuguese
         Check("quintão", "quinta");
         // versus snowball portuguese 'quintessent'
         Check("quintessência", "quintessente");
@@ -143,7 +143,7 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         CheckReuse(a, "boa", "boa");
         CheckReuse(a, "boainain", "boainain");
         CheckReuse(a, "boas", "boas");
-        // removes diacritic: different from snowball portugese
+        // removes diacritic: different from snowball portuguese
         CheckReuse(a, "bôas", "boas");
         a.Dispose();
     }

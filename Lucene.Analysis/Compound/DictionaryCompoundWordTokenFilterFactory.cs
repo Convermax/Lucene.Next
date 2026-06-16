@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Compound;
 public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
 {
+    private static readonly Logger LOG = Logger.GetLogger(typeof(DictionaryCompoundWordTokenFilterFactory).GetName());
     /// <summary>
     /// SPI name
     /// </summary>
@@ -33,7 +34,7 @@ public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, Reso
     private readonly int minWordSize;
     private readonly int minSubwordSize;
     private readonly int maxSubwordSize;
-    private readonly bool onlyLongestMatch;
+    private readonly bool onlyLongestMatchIgnoreSubwords;
     /// <summary>
     /// Creates a new DictionaryCompoundWordTokenFilterFactory
     /// </summary>
@@ -43,7 +44,10 @@ public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, Reso
         minWordSize = GetInt(args, "minWordSize", CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE);
         minSubwordSize = GetInt(args, "minSubwordSize", CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE);
         maxSubwordSize = GetInt(args, "maxSubwordSize", CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE);
-        onlyLongestMatch = GetBoolean(args, "onlyLongestMatch", true);
+        bool onlyLongestMatch = GetBoolean(args, "onlyLongestMatch", true);
+        if (onlyLongestMatch)
+            LOG.Warning("onlyLongestMatch has been removed and replaced by onlyLongestMatchIgnoreSubwords");
+        onlyLongestMatchIgnoreSubwords = GetBoolean(args, "onlyLongestMatchIgnoreSubwords", true);
         if (!args.IsEmpty())
         {
             throw new ArgumentException("Unknown parameters: " + args);
@@ -71,6 +75,6 @@ public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, Reso
             return input;
         }
 
-        return new DictionaryCompoundWordTokenFilter(input, dictionary, minWordSize, minSubwordSize, maxSubwordSize, onlyLongestMatch);
+        return new DictionaryCompoundWordTokenFilter(input, dictionary, minWordSize, minSubwordSize, maxSubwordSize, onlyLongestMatchIgnoreSubwords);
     }
 }

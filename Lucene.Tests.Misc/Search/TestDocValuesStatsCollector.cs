@@ -4,6 +4,7 @@ using Lucene.Index;
 using Lucene.Misc.Search.DocValuesStats;
 using Lucene.Search;
 using Lucene.Store;
+using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using J2N;
@@ -33,7 +34,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestNoDocsWithField()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
             for (int i = 0; i < numDocs; i++)
@@ -41,11 +42,10 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 indexWriter.AddDocument(new Lucene.Document.Document());
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
+            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                LongDocValuesStats stats = new LongDocValuesStats("foo");
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
+                IndexSearcher searcher = NewSearcher(reader);
+                LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new LongDocValuesStats("foo"))));
                 AssertEquals(0, stats.Count());
                 AssertEquals(numDocs, stats.Missing());
             }
@@ -55,18 +55,17 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestOneDoc()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             string field = "numeric";
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField(field, 1));
             doc.Add(new StringField("id", "doc1", Store.NO));
             indexWriter.AddDocument(doc);
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
+            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                LongDocValuesStats stats = new LongDocValuesStats(field);
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
+                IndexSearcher searcher = NewSearcher(reader);
+                LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new LongDocValuesStats(field))));
                 AssertEquals(1, stats.Count());
                 AssertEquals(0, stats.Missing());
                 AssertEquals(1, stats.Max().LongValue());
@@ -82,59 +81,59 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestDocsWithLongValues()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            string field = "numeric";
-            int numDocs = TestUtil.NextInt(Random(), 1, 100);
-            long[] docValues = new long[numDocs];
-            int nextVal = 1;
-            for (int i = 0; i < numDocs; i++)
+            using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                if (Random().NextBoolean())
-                {
-                    // not all documents have a value
-                    doc.Add(new NumericDocValuesField(field, nextVal));
-                    doc.Add(new StringField("id", "doc" + i, Store.NO));
-                    docValues[i] = nextVal;
-                    ++nextVal;
-                }
-
-                indexWriter.AddDocument(doc);
-            }
-
-            // 20% of cases delete some docs
-            if (Random().NextDouble() < 0.2)
-            {
+                string field = "numeric";
+                int numDocs = TestUtil.NextInt(Random(), 1, 100);
+                long[] docValues = new long[numDocs];
+                int nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     if (Random().NextBoolean())
                     {
-                        indexWriter.DeleteDocuments(new Term("id", "doc" + i));
-                        docValues[i] = 0;
+                        doc.Add(new NumericDocValuesField(field, nextVal));
+                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                        docValues[i] = nextVal;
+                        ++nextVal;
+                    }
+
+                    indexWriter.AddDocument(doc);
+                }
+
+                // 20% of cases delete some docs
+                if (Random().NextDouble() < 0.2)
+                {
+                    for (int i = 0; i < numDocs; i++)
+                    {
+                        if (Random().NextBoolean())
+                        {
+                            indexWriter.DeleteDocuments(new Term("id", "doc" + i));
+                            docValues[i] = 0;
+                        }
                     }
                 }
-            }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
-            {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                LongDocValuesStats stats = new LongDocValuesStats(field);
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
-                int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
-                AssertEquals(expCount, stats.Count());
-                int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
-                AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
-                if (stats.Count() > 0)
+                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
-                    LongSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
-                    AssertEquals(sumStats.GetMax(), stats.Max().LongValue());
-                    AssertEquals(sumStats.GetMin(), stats.Min().LongValue());
-                    AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                    AssertEquals(sumStats.GetSum(), stats.Sum().LongValue());
-                    double variance = ComputeVariance(docValues, stats.mean, stats.Count());
-                    AssertEquals(variance, stats.Variance(), 0.00001);
-                    AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    IndexSearcher searcher = NewSearcher(reader);
+                    LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new LongDocValuesStats(field))));
+                    int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
+                    AssertEquals(expCount, stats.Count());
+                    int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
+                    AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
+                    if (stats.Count() > 0)
+                    {
+                        LongSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
+                        AssertEquals(sumStats.GetMax(), stats.Max().LongValue());
+                        AssertEquals(sumStats.GetMin(), stats.Min().LongValue());
+                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.GetSum(), stats.Sum().LongValue());
+                        double variance = ComputeVariance(docValues, stats.mean, stats.Count());
+                        AssertEquals(variance, stats.Variance(), 0.00001);
+                        AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    }
                 }
             }
         }
@@ -143,59 +142,59 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestDocsWithDoubleValues()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            string field = "numeric";
-            int numDocs = TestUtil.NextInt(Random(), 1, 100);
-            double[] docValues = new double[numDocs];
-            double nextVal = 1.0;
-            for (int i = 0; i < numDocs; i++)
+            using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                if (Random().NextBoolean())
-                {
-                    // not all documents have a value
-                    doc.Add(new DoubleDocValuesField(field, nextVal));
-                    doc.Add(new StringField("id", "doc" + i, Store.NO));
-                    docValues[i] = nextVal;
-                    ++nextVal;
-                }
-
-                indexWriter.AddDocument(doc);
-            }
-
-            // 20% of cases delete some docs
-            if (Random().NextDouble() < 0.2)
-            {
+                string field = "numeric";
+                int numDocs = TestUtil.NextInt(Random(), 1, 100);
+                double[] docValues = new double[numDocs];
+                double nextVal = 1.0;
                 for (int i = 0; i < numDocs; i++)
                 {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     if (Random().NextBoolean())
                     {
-                        indexWriter.DeleteDocuments(new Term("id", "doc" + i));
-                        docValues[i] = 0;
+                        doc.Add(new DoubleDocValuesField(field, nextVal));
+                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                        docValues[i] = nextVal;
+                        ++nextVal;
+                    }
+
+                    indexWriter.AddDocument(doc);
+                }
+
+                // 20% of cases delete some docs
+                if (Random().NextDouble() < 0.2)
+                {
+                    for (int i = 0; i < numDocs; i++)
+                    {
+                        if (Random().NextBoolean())
+                        {
+                            indexWriter.DeleteDocuments(new Term("id", "doc" + i));
+                            docValues[i] = 0;
+                        }
                     }
                 }
-            }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
-            {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                DoubleDocValuesStats stats = new DoubleDocValuesStats(field);
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
-                int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
-                AssertEquals(expCount, stats.Count());
-                int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
-                AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
-                if (stats.Count() > 0)
+                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
-                    DoubleSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
-                    AssertEquals(sumStats.GetMax(), stats.Max().DoubleValue(), 0.00001);
-                    AssertEquals(sumStats.GetMin(), stats.Min().DoubleValue(), 0.00001);
-                    AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                    AssertEquals(sumStats.GetSum(), stats.Sum(), 0.00001);
-                    double variance = ComputeVariance(docValues, stats.mean, stats.Count());
-                    AssertEquals(variance, stats.Variance(), 0.00001);
-                    AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    IndexSearcher searcher = NewSearcher(reader);
+                    DoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new DoubleDocValuesStats(field))));
+                    int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
+                    AssertEquals(expCount, stats.Count());
+                    int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
+                    AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
+                    if (stats.Count() > 0)
+                    {
+                        DoubleSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
+                        AssertEquals(sumStats.GetMax(), stats.Max().DoubleValue(), 0.00001);
+                        AssertEquals(sumStats.GetMin(), stats.Min().DoubleValue(), 0.00001);
+                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.GetSum(), stats.Sum(), 0.00001);
+                        double variance = ComputeVariance(docValues, stats.mean, stats.Count());
+                        AssertEquals(variance, stats.Variance(), 0.00001);
+                        AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    }
                 }
             }
         }
@@ -204,65 +203,65 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestDocsWithMultipleLongValues()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            string field = "numeric";
-            int numDocs = TestUtil.NextInt(Random(), 1, 100);
-            long[][] docValues = new long[numDocs][];
-            long nextVal = 1;
-            for (int i = 0; i < numDocs; i++)
+            using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                if (Random().NextBoolean())
-                {
-                    // not all documents have a value
-                    int numValues = TestUtil.NextInt(Random(), 1, 5);
-                    docValues[i] = new long[numValues];
-                    for (int j = 0; j < numValues; j++)
-                    {
-                        doc.Add(new SortedNumericDocValuesField(field, nextVal));
-                        docValues[i][j] = nextVal;
-                        ++nextVal;
-                    }
-
-                    doc.Add(new StringField("id", "doc" + i, Store.NO));
-                }
-
-                indexWriter.AddDocument(doc);
-            }
-
-            // 20% of cases delete some docs
-            if (Random().NextDouble() < 0.2)
-            {
+                string field = "numeric";
+                int numDocs = TestUtil.NextInt(Random(), 1, 100);
+                long[][] docValues = new long[numDocs][];
+                long nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     if (Random().NextBoolean())
                     {
-                        indexWriter.DeleteDocuments(new Term("id", "doc" + i));
-                        docValues[i] = null;
+                        int numValues = TestUtil.NextInt(Random(), 1, 5);
+                        docValues[i] = new long[numValues];
+                        for (int j = 0; j < numValues; j++)
+                        {
+                            doc.Add(new SortedNumericDocValuesField(field, nextVal));
+                            docValues[i][j] = nextVal;
+                            ++nextVal;
+                        }
+
+                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                    }
+
+                    indexWriter.AddDocument(doc);
+                }
+
+                // 20% of cases delete some docs
+                if (Random().NextDouble() < 0.2)
+                {
+                    for (int i = 0; i < numDocs; i++)
+                    {
+                        if (Random().NextBoolean())
+                        {
+                            indexWriter.DeleteDocuments(new Term("id", "doc" + i));
+                            docValues[i] = null;
+                        }
                     }
                 }
-            }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
-            {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                SortedLongDocValuesStats stats = new SortedLongDocValuesStats(field);
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
-                AssertEquals(NonNull(docValues).Count(), stats.Count());
-                int numDocsWithoutField = (int)(IsNull(docValues).Count());
-                AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
-                if (stats.Count() > 0)
+                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
-                    LongSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
-                    AssertEquals(sumStats.GetMax(), stats.Max().LongValue());
-                    AssertEquals(sumStats.GetMin(), stats.Min().LongValue());
-                    AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                    AssertEquals(sumStats.GetSum(), stats.Sum().LongValue());
-                    AssertEquals(sumStats.GetCount(), stats.ValuesCount());
-                    double variance = ComputeVariance(FilterAndFlatValues(docValues, ((v) => v != null)), stats.mean, stats.Count());
-                    AssertEquals(variance, stats.Variance(), 0.00001);
-                    AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    IndexSearcher searcher = NewSearcher(reader);
+                    SortedLongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedLongDocValuesStats(field))));
+                    AssertEquals(NonNull(docValues).Count(), stats.Count());
+                    int numDocsWithoutField = (int)(IsNull(docValues).Count());
+                    AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
+                    if (stats.Count() > 0)
+                    {
+                        LongSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
+                        AssertEquals(sumStats.GetMax(), stats.Max().LongValue());
+                        AssertEquals(sumStats.GetMin(), stats.Min().LongValue());
+                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.GetSum(), stats.Sum().LongValue());
+                        AssertEquals(sumStats.GetCount(), stats.ValuesCount());
+                        double variance = ComputeVariance(FilterAndFlatValues(docValues, ((v) => v != null)), stats.mean, stats.Count());
+                        AssertEquals(variance, stats.Variance(), 0.00001);
+                        AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    }
                 }
             }
         }
@@ -271,65 +270,65 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestDocsWithMultipleDoubleValues()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            string field = "numeric";
-            int numDocs = TestUtil.NextInt(Random(), 1, 100);
-            double[][] docValues = new double[numDocs][];
-            double nextVal = 1;
-            for (int i = 0; i < numDocs; i++)
+            using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                if (Random().NextBoolean())
-                {
-                    // not all documents have a value
-                    int numValues = TestUtil.NextInt(Random(), 1, 5);
-                    docValues[i] = new double[numValues];
-                    for (int j = 0; j < numValues; j++)
-                    {
-                        doc.Add(new SortedNumericDocValuesField(field, BitConversion.DoubleToRawInt64Bits(nextVal)));
-                        docValues[i][j] = nextVal;
-                        ++nextVal;
-                    }
-
-                    doc.Add(new StringField("id", "doc" + i, Store.NO));
-                }
-
-                indexWriter.AddDocument(doc);
-            }
-
-            // 20% of cases delete some docs
-            if (Random().NextDouble() < 0.2)
-            {
+                string field = "numeric";
+                int numDocs = TestUtil.NextInt(Random(), 1, 100);
+                double[][] docValues = new double[numDocs][];
+                double nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
                     if (Random().NextBoolean())
                     {
-                        indexWriter.DeleteDocuments(new Term("id", "doc" + i));
-                        docValues[i] = null;
+                        int numValues = TestUtil.NextInt(Random(), 1, 5);
+                        docValues[i] = new double[numValues];
+                        for (int j = 0; j < numValues; j++)
+                        {
+                            doc.Add(new SortedNumericDocValuesField(field, BitConversion.DoubleToRawInt64Bits(nextVal)));
+                            docValues[i][j] = nextVal;
+                            ++nextVal;
+                        }
+
+                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                    }
+
+                    indexWriter.AddDocument(doc);
+                }
+
+                // 20% of cases delete some docs
+                if (Random().NextDouble() < 0.2)
+                {
+                    for (int i = 0; i < numDocs; i++)
+                    {
+                        if (Random().NextBoolean())
+                        {
+                            indexWriter.DeleteDocuments(new Term("id", "doc" + i));
+                            docValues[i] = null;
+                        }
                     }
                 }
-            }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
-            {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                SortedDoubleDocValuesStats stats = new SortedDoubleDocValuesStats(field);
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
-                AssertEquals(NonNull(docValues).Count(), stats.Count());
-                int numDocsWithoutField = (int)(IsNull(docValues).Count());
-                AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
-                if (stats.Count() > 0)
+                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
-                    DoubleSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
-                    AssertEquals(sumStats.GetMax(), stats.Max(), 0.00001);
-                    AssertEquals(sumStats.GetMin(), stats.Min(), 0.00001);
-                    AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                    AssertEquals(sumStats.GetSum(), stats.Sum().DoubleValue(), 0.00001);
-                    AssertEquals(sumStats.GetCount(), stats.ValuesCount());
-                    double variance = ComputeVariance(FilterAndFlatValues(docValues, ((v) => v != null)), stats.mean, stats.Count());
-                    AssertEquals(variance, stats.Variance(), 0.00001);
-                    AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    IndexSearcher searcher = NewSearcher(reader);
+                    SortedDoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedDoubleDocValuesStats(field))));
+                    AssertEquals(NonNull(docValues).Count(), stats.Count());
+                    int numDocsWithoutField = (int)(IsNull(docValues).Count());
+                    AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
+                    if (stats.Count() > 0)
+                    {
+                        DoubleSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
+                        AssertEquals(sumStats.GetMax(), stats.Max(), 0.00001);
+                        AssertEquals(sumStats.GetMin(), stats.Min(), 0.00001);
+                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.GetSum(), stats.Sum().DoubleValue(), 0.00001);
+                        AssertEquals(sumStats.GetCount(), stats.ValuesCount());
+                        double variance = ComputeVariance(FilterAndFlatValues(docValues, ((v) => v != null)), stats.mean, stats.Count());
+                        AssertEquals(variance, stats.Variance(), 0.00001);
+                        AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
+                    }
                 }
             }
         }
@@ -338,7 +337,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestDocsWithSortedValues()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             string field = "sorted";
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
@@ -371,11 +370,10 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
+            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                SortedDocValuesStats stats = new SortedDocValuesStats(field);
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
+                IndexSearcher searcher = NewSearcher(reader);
+                SortedDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedDocValuesStats(field))));
                 int expCount = (int)(NonNull(docValues).Count());
                 AssertEquals(expCount, stats.Count());
                 int numDocsWithoutField = (int)(IsNull(docValues).Count());
@@ -392,7 +390,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
     public virtual void TestDocsWithSortedSetValues()
     {
         using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             string field = "sorted";
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
@@ -431,11 +429,10 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(indexWriter))
+            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
-                IndexSearcher searcher = new IndexSearcher(reader);
-                SortedSetDocValuesStats stats = new SortedSetDocValuesStats(field);
-                searcher.Search(new MatchAllDocsQuery(), new DocValuesStatsCollector(stats));
+                IndexSearcher searcher = NewSearcher(reader);
+                SortedSetDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedSetDocValuesStats(field))));
                 int expCount = (int)(NonNull(docValues).Count());
                 AssertEquals(expCount, stats.Count());
                 int numDocsWithoutField = (int)(IsNull(docValues).Count());

@@ -51,7 +51,6 @@ public class TestIsCurrent : LuceneTestCase
     /// <summary>
     /// Failing testcase showing the trouble
     /// </summary>
-    [Test]
     public virtual void TestDeleteByTermIsCurrent()
     {
         // get reader
@@ -72,7 +71,6 @@ public class TestIsCurrent : LuceneTestCase
     /// <summary>
     /// Testcase for example to show that writer.deleteAll() is working as expected
     /// </summary>
-    [Test]
     public virtual void TestDeleteAllIsCurrent()
     {
         // get reader

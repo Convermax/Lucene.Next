@@ -61,13 +61,13 @@ public class BKDReader : PointValues
 
         int maxPointsInLeafNode = metaIn.ReadVInt();
         int bytesPerDim = metaIn.ReadVInt();
-        config = new BKDConfig(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);
+        config = BKDConfig.Of(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);
         // Read index:
         numLeaves = metaIn.ReadVInt();
         if (!(numLeaves > 0))
             Debug.Fail("numLeaves>0");
-        minPackedValue = new byte[config.PackedIndexBytesLength()];
-        maxPackedValue = new byte[config.PackedIndexBytesLength()];
+        byte[] minPackedValue = new byte[config.PackedIndexBytesLength()];
+        byte[] maxPackedValue = new byte[config.PackedIndexBytesLength()];
         metaIn.ReadBytes(minPackedValue, 0, config.PackedIndexBytesLength());
         metaIn.ReadBytes(maxPackedValue, 0, config.PackedIndexBytesLength());
         ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
@@ -77,6 +77,17 @@ public class BKDReader : PointValues
             {
                 throw new Lucene.Index.CorruptIndexException("minPackedValue " + new BytesRef(minPackedValue) + " is > maxPackedValue " + new BytesRef(maxPackedValue) + " for dim=" + dim, metaIn);
             }
+        }
+
+        this.minPackedValue = minPackedValue;
+        if (DummyArrays.Equals(maxPackedValue, minPackedValue))
+        {
+            // save heap for edge case of only a single value
+            this.maxPackedValue = minPackedValue;
+        }
+        else
+        {
+            this.maxPackedValue = maxPackedValue;
         }
 
         pointCount = metaIn.ReadVLong();
@@ -150,6 +161,20 @@ public class BKDReader : PointValues
             count[0]++;
         }
 
+        public void Visit(DocIdSetIterator iterator)
+        {
+            int docID;
+            while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                Visit(docID);
+            }
+        }
+
+        public void Visit(IntsRef @ref)
+        {
+            count[0] += @ref.length;
+        }
+
         public void Visit(int docID, byte[] packedValue)
         {
             throw new InvalidOperationException();
@@ -216,7 +241,14 @@ public class BKDReader : PointValues
         private readonly DocIdsWriter docIdsWriter;
         // if true the tree is balanced, otherwise unbalanced
         private readonly bool isTreeBalanced;
-        private BKDPointTree(IndexInput innerNodes, IndexInput leafNodes, BKDConfig config, int numLeaves, int version, long pointCount, byte[] minPackedValue, byte[] maxPackedValue, bool isTreeBalanced) : this(innerNodes, leafNodes, config, numLeaves, version, pointCount, 1, 1, minPackedValue, maxPackedValue, new BKDReaderDocIDSetIterator(config.MaxPointsInLeafNode()), new byte[config.PackedBytesLength()], new byte[config.PackedIndexBytesLength()], new byte[config.PackedIndexBytesLength()], new int[config.NumDims()], isTreeBalanced)
+        private readonly IntsRef scratchIntsRef = new IntsRef();
+        BKDPointTree()
+        {
+            if (!(scratchIntsRef.offset == 0))
+                Debug.Fail("scratchIntsRef.offset==0");
+        }
+
+        private BKDPointTree(IndexInput innerNodes, IndexInput leafNodes, BKDConfig config, int numLeaves, int version, long pointCount, byte[] minPackedValue, byte[] maxPackedValue, bool isTreeBalanced) : this(innerNodes, leafNodes, config, numLeaves, version, pointCount, 1, 1, minPackedValue, maxPackedValue, new BKDReaderDocIDSetIterator(config.MaxPointsInLeafNode(), version), new byte[config.PackedBytesLength()], new byte[config.PackedIndexBytesLength()], new byte[config.PackedIndexBytesLength()], new int[config.NumDims()], isTreeBalanced)
         {
             // read root node
             ReadNodeData(false);
@@ -533,7 +565,8 @@ public class BKDReader : PointValues
                 // How many points are stored in this leaf cell:
                 int count = leafNodes.ReadVInt();
                 // No need to call grow(), it has been called up-front
-                docIdsWriter.ReadInts(leafNodes, count, visitor);
+                // Borrow scratchIterator.docIds as decoding buffer
+                docIdsWriter.ReadInts(leafNodes, count, visitor, scratchIterator.docIDs);
             }
             else
             {
@@ -709,11 +742,9 @@ public class BKDReader : PointValues
                 visitor.Grow(count);
                 if (r == PointValues.Relation.CELL_INSIDE_QUERY)
                 {
-                    for (int i = 0; i < count; ++i)
-                    {
-                        visitor.Visit(scratchIterator.docIDs[i]);
-                    }
-
+                    scratchIntsRef.ints = scratchIterator.docIDs;
+                    scratchIntsRef.length = count;
+                    visitor.Visit(scratchIntsRef);
                     return;
                 }
             }
@@ -768,11 +799,9 @@ public class BKDReader : PointValues
                     visitor.Grow(count);
                     if (r == PointValues.Relation.CELL_INSIDE_QUERY)
                     {
-                        for (int i = 0; i < count; ++i)
-                        {
-                            visitor.Visit(scratchIterator.docIDs[i]);
-                        }
-
+                        scratchIntsRef.ints = scratchIterator.docIDs;
+                        scratchIntsRef.length = count;
+                        visitor.Visit(scratchIntsRef);
                         return;
                     }
                 }
@@ -939,23 +968,17 @@ public class BKDReader : PointValues
     /// <summary>
     /// Reusable {@link DocIdSetIterator} to handle low cardinality leaves.
     /// </summary>
-    private class BKDReaderDocIDSetIterator : DocIdSetIterator
+    private class BKDReaderDocIDSetIterator : AbstractDocIdSetIterator
     {
         private int idx;
         private int length;
         private int offset;
-        private int docID;
         internal readonly int[] docIDs;
         private readonly DocIdsWriter docIdsWriter;
-        public BKDReaderDocIDSetIterator(int maxPointsInLeafNode)
+        public BKDReaderDocIDSetIterator(int maxPointsInLeafNode, int version)
         {
             this.docIDs = new int[maxPointsInLeafNode];
-            this.docIdsWriter = new DocIdsWriter(maxPointsInLeafNode);
-        }
-
-        public override int DocID()
-        {
-            return docID;
+            this.docIdsWriter = new DocIdsWriter(maxPointsInLeafNode, version);
         }
 
         private void Reset(int offset, int length)
@@ -964,7 +987,7 @@ public class BKDReader : PointValues
             this.length = length;
             if (!(offset + length <= docIDs.Length))
                 Debug.Fail("offset+length<=docIDs.length");
-            this.docID = -1;
+            this.doc = -1;
             this.idx = 0;
         }
 
@@ -972,15 +995,15 @@ public class BKDReader : PointValues
         {
             if (idx == length)
             {
-                docID = DocIdSetIterator.NO_MORE_DOCS;
+                doc = DocIdSetIterator.NO_MORE_DOCS;
             }
             else
             {
-                docID = docIDs[offset + idx];
+                doc = docIDs[offset + idx];
                 idx++;
             }
 
-            return docID;
+            return doc;
         }
 
         public override int Advance(int target)

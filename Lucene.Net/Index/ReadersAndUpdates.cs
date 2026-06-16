@@ -133,7 +133,7 @@ internal sealed class ReadersAndUpdates
                 throw new ArgumentException("call finish first");
             }
 
-            IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, ((key) => new List()));
+            IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, ((_) => new List()));
             if (!(AssertNoDupGen(fieldUpdates, update)))
                 Debug.Fail("AssertNoDupGen(fieldUpdates,update)");
             ramBytesUsed.AddAndGet(update.RamBytesUsed());
@@ -379,7 +379,7 @@ internal sealed class ReadersAndUpdates
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();
                 string segmentSuffix = Convert.ToString(nextDocValuesGen, Character.MAX_RADIX);
-                Lucene.Store.IOContext updatesContext = new Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), bytes));
+                Lucene.Store.IOContext updatesContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), bytes));
                 FieldInfo fieldInfo = infos.FieldInfo(field);
                 if (!(fieldInfo != null))
                     Debug.Fail("fieldInfo!=null");
@@ -452,6 +452,11 @@ internal sealed class ReadersAndUpdates
             return mergedDocValues.Advance(target);
         }
 
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            mergedDocValues.IntoBitSet(upTo, bitSet, offset);
+        }
+
         public override long Cost()
         {
             return mergedDocValues.Cost();
@@ -502,6 +507,11 @@ internal sealed class ReadersAndUpdates
             return mergedDocValues.Advance(target);
         }
 
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            mergedDocValues.IntoBitSet(upTo, bitSet, offset);
+        }
+
         public override long Cost()
         {
             return mergedDocValues.Cost();
@@ -539,6 +549,7 @@ internal sealed class ReadersAndUpdates
         private int docIDOnDisk = -1;
         // docID from our updates
         private int updateDocID = -1;
+        private FixedBitSet scratch;
         private readonly DocValuesInstance onDiskDocValues;
         private readonly DocValuesInstance updateDocValues;
         internal DocValuesInstance currentValuesSupplier;
@@ -615,6 +626,73 @@ internal sealed class ReadersAndUpdates
             while (hasValue == false);
             return docIDOut;
         }
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            if (onDiskDocValues == null)
+            {
+                base.IntoBitSet(upTo, bitSet, offset);
+                return;
+            }
+
+            // we need a scratch bitset because the param bitset doesn't allow bits to be cleared.
+            if (scratch == null)
+            {
+                scratch = new FixedBitSet(bitSet.Length());
+            }
+            else
+            {
+                // It's OK even if bitset.length() == 0 according the contract.
+                scratch = FixedBitSet.EnsureCapacityAndClear(scratch, bitSet.Length() - 1);
+            }
+
+            onDiskDocValues.IntoBitSet(upTo, scratch, offset);
+            docIDOnDisk = onDiskDocValues.DocID();
+            for (int doc = updateDocValues.DocID(); doc < upTo; doc = updateDocValues.NextDoc())
+            {
+                if (updateIterator.HasValue())
+                {
+                    scratch.Set(doc - offset);
+                }
+                else
+                {
+                    scratch.Clear(doc - offset);
+                }
+            }
+
+            FixedBitSet.OrRange(scratch, 0, bitSet, 0, bitSet.Length());
+            // Iterate to find out current doc.
+            while (true)
+            {
+                while (updateDocValues.DocID() < docIDOnDisk && updateIterator.HasValue() == false)
+                {
+                    updateDocValues.NextDoc();
+                }
+
+                if (docIDOnDisk != NO_MORE_DOCS && updateDocValues.DocID() == docIDOnDisk && updateIterator.HasValue() == false)
+                {
+                    // value of docIDOnDisk removed
+                    docIDOnDisk = onDiskDocValues.NextDoc();
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            // update docIDOut and currentValuesSupplier
+            updateDocID = updateDocValues.DocID();
+            if (docIDOnDisk < updateDocID)
+            {
+                docIDOut = docIDOnDisk;
+                currentValuesSupplier = onDiskDocValues;
+            }
+            else
+            {
+                docIDOut = updateDocID;
+                currentValuesSupplier = updateDocValues;
+            }
+        }
     }
 
     private HashSet<string> WriteFieldInfosGen(FieldInfos fieldInfos, Lucene.Store.Directory dir, FieldInfosFormat infosFormat)
@@ -627,7 +705,7 @@ internal sealed class ReadersAndUpdates
             // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)
             long estInfosSize = 40 + 90L * fieldInfos.Count();
-            Lucene.Store.IOContext infosContext = new Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), estInfosSize));
+            Lucene.Store.IOContext infosContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), estInfosSize));
             // separately also track which files were created for this gen
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
             infosFormat.Write(trackingDir, info.info, segmentSuffix, fieldInfos, infosContext);
@@ -640,7 +718,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            long startTimeNS = System.NanoTime();
+            long startTimeNS = DummySystem.NanoTime();
             Dictionary<int, HashSet<string>> newDVFiles = new Dictionary();
             HashSet<string> fieldInfosFiles = null;
             FieldInfos fieldInfos = null;
@@ -666,7 +744,6 @@ internal sealed class ReadersAndUpdates
             // Do this so we can delete any created files on
             // exception; this saves all codecs from having to do it:
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
-            bool success = false;
             try
             {
                 Codec codec = info.info.GetCodec();
@@ -722,7 +799,7 @@ internal sealed class ReadersAndUpdates
                         }
                     }
 
-                    fieldInfos = new FieldInfos(byName.Values().ToArray(new FieldInfo[0]));
+                    fieldInfos = new FieldInfos(byName.Values().ToArray<FieldInfo[]>());
                     DocValuesFormat docValuesFormat = codec.DocValuesFormat();
                     HandleDVUpdates(fieldInfos, trackingDir, docValuesFormat, reader, newDVFiles, maxDelGen, infoStream);
                     fieldInfosFiles = WriteFieldInfosGen(fieldInfos, trackingDir, codec.FieldInfosFormat());
@@ -734,23 +811,20 @@ internal sealed class ReadersAndUpdates
                         reader.Dispose();
                     }
                 }
-
-                success = true;
             }
-            finally
+            catch (Exception t)
             {
-                if (success == false)
+                // Advance only the nextWriteFieldInfosGen and nextWriteDocValuesGen, so
+                // that a 2nd attempt to write will write to a new file
+                info.AdvanceNextWriteFieldInfosGen();
+                info.AdvanceNextWriteDocValuesGen();
+                // Delete any partially created file(s):
+                foreach (string fileName in trackingDir.GetCreatedFiles())
                 {
-                    // Advance only the nextWriteFieldInfosGen and nextWriteDocValuesGen, so
-                    // that a 2nd attempt to write will write to a new file
-                    info.AdvanceNextWriteFieldInfosGen();
-                    info.AdvanceNextWriteDocValuesGen();
-                    // Delete any partially created file(s):
-                    foreach (string fileName in trackingDir.GetCreatedFiles())
-                    {
-                        IOUtils.DeleteFilesIgnoringExceptions(dir, fileName);
-                    }
+                    IOUtils.DeleteFilesSuppressingExceptions(t, dir, fileName);
                 }
+
+                throw t;
             }
 
             // Prune the now-written DV updates:
@@ -815,7 +889,7 @@ internal sealed class ReadersAndUpdates
 
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg=%s; took %.3fs; new files: %s", info, (System.NanoTime() - startTimeNS) / (double)(TimeUnit.SECONDS.ToNanos(1)), newDVFiles));
+                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg=%s; took %.3fs; new files: %s", info, (DummySystem.NanoTime() - startTimeNS) / (double)(TimeUnit.SECONDS.ToNanos(1)), newDVFiles));
             }
 
             return true;
@@ -834,19 +908,15 @@ internal sealed class ReadersAndUpdates
         if (!(Thread.HoldsLock(this)))
             Debug.Fail(Thread.CurrentThread().GetName());
         SegmentReader newReader = new SegmentReader(info, reader, pendingDeletes.GetLiveDocs(), pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
-        bool success2 = false;
         try
         {
             pendingDeletes.OnNewReader(newReader, info);
             reader.DecRef();
-            success2 = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (success2 == false)
-            {
-                newReader.DecRef();
-            }
+            newReader.DecRef();
+            throw t;
         }
 
         return newReader;

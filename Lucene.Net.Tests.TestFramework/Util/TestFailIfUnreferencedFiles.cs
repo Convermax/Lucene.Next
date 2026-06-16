@@ -39,12 +39,14 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             iw.AddDocument(new Lucene.Document.Document());
             iw.Dispose();
-            Lucene.Store.IndexOutput output = dir.CreateOutput("_hello.world", IOContext.DEFAULT);
+            Lucene.Store.IndexOutput output = dir.CreateOutput("_hello.world", this.pclass.IOContext.DEFAULT);
             output.WriteString("i am unreferenced!");
             output.Dispose();
             dir.Sync(Collections.Singleton("_hello.world"));
             dir.Dispose();
         }
+
+        private readonly TestFailIfUnreferencedFiles pclass;
     }
 
     [Test]

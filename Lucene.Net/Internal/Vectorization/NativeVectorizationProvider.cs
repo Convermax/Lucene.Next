@@ -1,0 +1,72 @@
+using Lucene.Codecs.Hnsw;
+using Lucene.Store;
+using Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Lucene.Internal.Vectorization;
+internal sealed class NativeVectorizationProvider : VectorizationProvider
+{
+    private readonly VectorizationProvider delegateVectorUtilProvider = new PanamaVectorizationProvider();
+    private readonly VectorUtilSupport vectorUtilSupport;
+    internal NativeVectorizationProvider()
+    {
+        vectorUtilSupport = new NativeVectorUtilSupport(delegateVectorUtilProvider.GetVectorUtilSupport());
+        LogIncubatorSetup();
+    }
+
+    [SuppressForbidden(reason: "We log at info level here, it's fine.")]
+    private void LogIncubatorSetup()
+    {
+        var log = Logger.GetLogger(GetType().GetName());
+        log.Info(String.Format(Locale.ENGLISH, "Native vectorization enabled; uses preferredBitSize=%d%s%s; strict mode=%s; native library loaded=%s;", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent() ? "; testMode enabled" : "", Constants.NATIVE_STRICT_MODE ? "true" : "false", NativeVectorUtilSupport.IsLibraryLoaded() ? "true, using " + GetType().GetSimpleName() : "false, switching to " + delegateVectorUtilProvider.GetType().GetSimpleName() + "as fallback"));
+    }
+
+    public override VectorUtilSupport GetVectorUtilSupport()
+    {
+        return vectorUtilSupport;
+    }
+
+    public override FlatVectorsScorer GetLucene99FlatVectorsScorer()
+    {
+        return delegateVectorUtilProvider.GetLucene99FlatVectorsScorer();
+    }
+
+    public override FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
+    {
+        return delegateVectorUtilProvider.GetLucene99ScalarQuantizedVectorsScorer();
+    }
+
+    public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
+    {
+        return delegateVectorUtilProvider.NewPostingDecodingUtil(input);
+    }
+
+    public override DocValuesRangeSupport GetDocValuesRangeSupport()
+    {
+        return delegateVectorUtilProvider.GetDocValuesRangeSupport();
+    }
+
+    public override DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
+    {
+        return delegateVectorUtilProvider.GetDocValuesBulkDecodeSupport();
+    }
+}

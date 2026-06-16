@@ -39,6 +39,44 @@ public interface IndexSorter
     }
 
     /// <summary>
+    /// Caches the sort value of the current document of every segment being merged, and compares them.
+    /// 
+    /// <p>This is the merge-sort counterpart of {@link DocComparator}. Most sorts reduce a document to
+    /// a single sortable {@code long} and should implement {@link #getComparableProviders(List)}
+    /// instead; the {@link #fromComparableProviders} adapter exposes them through this interface with
+    /// no change in behaviour. Sorts whose value cannot be represented as a {@code long} (for example
+    /// raw bytes) implement {@link #getComparableValues(List)} directly.
+    /// </summary>
+    public interface ComparableValues
+    {
+        /// <summary>
+        /// Reads the value of the current document of the given segment so that it can later be compared
+        /// by {@link #compare(int, int)}.
+        /// 
+        /// <p>The merge sort visits the documents of each segment in increasing docID order, so {@code
+        /// docID} is non-decreasing for a given {@code readerIndex} between consecutive calls.
+        /// </summary>
+        /// <param name = "readerIndex">the index of the segment in the list passed to {@link
+        ///     #getComparableValues(List)}</param>
+        /// <param name = "docID">the document whose value should be read</param>
+        void SetTopValue(int readerIndex, int docID);
+        /// <summary>
+        /// Compares the values previously read by {@link #setTopValue(int, int)} for the two segments.
+        /// The returned value follows the same contract as {@link Comparator#compare(Object, Object)},
+        /// without applying the {@code reverse} flag (the caller is responsible for that).
+        /// </summary>
+        int Compare(int readerIndexA, int readerIndexB);
+        /// <summary>
+        /// Adapts an array of {@link ComparableProvider} (one per segment) to {@link ComparableValues}
+        /// </summary>
+        static ComparableValues FromComparableProviders(ComparableProvider[] providers)
+        {
+            long[] values = new long[providers.Length];
+            return new AnonymousComparableValues(values, providers);
+        }
+    }
+
+    /// <summary>
     /// A comparator of doc IDs, used for sorting documents within a segment
     /// </summary>
     public interface DocComparator
@@ -52,10 +90,30 @@ public interface IndexSorter
 
     /// <summary>
     /// Get an array of {@link ComparableProvider}, one per segment, for merge sorting documents in
-    /// different segments
+    /// different segments.
+    /// 
+    /// <p>Implementations whose sort value is a {@code long} should implement this method; it is
+    /// exposed to the merger through the default {@link #getComparableValues(List)}. Implementations
+    /// that override {@link #getComparableValues(List)} directly need not implement this method.
     /// </summary>
     /// <param name = "readers">the readers to be merged</param>
-    ComparableProvider[] GetComparableProviders(IList<LeafReader> readers);
+    ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
+    {
+        throw new NotSupportedException(GetType().GetName() + " does not implement getComparableProviders");
+    }
+
+    /// <summary>
+    /// Get a {@link ComparableValues}, used for merge sorting documents across the given segments.
+    /// 
+    /// <p>The default implementation adapts {@link #getComparableProviders(List)} and is appropriate
+    /// for any sort whose value can be represented as a {@code long}.
+    /// </summary>
+    /// <param name = "readers">the readers to be merged</param>
+    ComparableValues GetComparableValues(IList<LeafReader> readers)
+    {
+        return ComparableValues.FromComparableProviders(GetComparableProviders(readers));
+    }
+
     /// <summary>
     /// Get a comparator that determines the sort order of docs within a single Reader.
     /// 
@@ -110,11 +168,50 @@ public interface IndexSorter
     }
 
     /// <summary>
+    /// Provide a BinaryDocValues instance for a LeafReader
+    /// </summary>
+    public interface BinaryDocValuesProvider
+    {
+        /// <summary>
+        /// Returns the BinaryDocValues instance for this LeafReader
+        /// </summary>
+        BinaryDocValues Get(LeafReader reader);
+        Lucene.Index.BinaryDocValues this[Lucene.Index.LeafReader reader]
+        {
+            get
+            {
+                return Get(reader);
+            }
+        }
+    }
+
+    /// <summary>
     /// Sorts documents based on integer values from a NumericDocValues instance
     /// </summary>
     internal sealed class IntSorter : Lucene.Index.IndexSorter
     {
         private readonly int missingValue;
+        private sealed class AnonymousComparableValues : ComparableValues
+        {
+            public void SetTopValue(int readerIndex, int docID)
+            {
+                values[readerIndex] = providers[readerIndex].GetAsComparableLong(docID);
+            }
+
+            public int Compare(int readerIndexA, int readerIndexB)
+            {
+                return Long.Compare(values[readerIndexA], values[readerIndexB]);
+            }
+
+            private readonly long[] values;
+            private readonly ComparableProvider[] providers;
+            public AnonymousComparableValues(long[] values, ComparableProvider[] providers)
+            {
+                this.values = values;
+                this.providers = providers;
+            }
+        }
+
         private readonly int reverseMul;
         private readonly NumericDocValuesProvider valuesProvider;
         private readonly string providerName;
@@ -487,6 +584,156 @@ public interface IndexSorter
             }
 
             return ((docID1, docID2) => reverseMul * Integer.Compare(ords[docID1], ords[docID2]));
+        }
+
+        public string GetProviderName()
+        {
+            return providerName;
+        }
+    }
+
+    /// <summary>
+    /// Sorts documents by the bytes of a {@link BinaryDocValues} instance, using the given comparator.
+    /// 
+    /// <p>Unlike {@link StringSorter} there is no global ordinal map: values are compared directly, so
+    /// the merge reads each (already sorted) segment strictly sequentially via {@link
+    /// BinaryDocValues#nextDoc()}, which stays linear and efficient even for block-compressed formats.
+    /// </summary>
+    internal sealed class BinarySorter : Lucene.Index.IndexSorter
+    {
+        private readonly string providerName;
+        private readonly int reverseMul;
+        /// <summary>
+        /// Compares two values. Either argument may be {@code null}, which represents a missing value;
+        /// the {@code reverse} flag is <em>not</em> applied by this comparator.
+        /// </summary>
+        private readonly IComparer<BytesRef> comparator;
+        private readonly BinaryDocValuesProvider valuesProvider;
+        /// <summary>
+        /// Creates a new BinarySorter
+        /// </summary>
+        public BinarySorter(string providerName, bool reverse, IComparer<BytesRef> comparator, BinaryDocValuesProvider valuesProvider)
+        {
+            this.providerName = providerName;
+            this.reverseMul = reverse ? -1 : 1;
+            this.comparator = comparator;
+            this.valuesProvider = valuesProvider;
+        }
+
+        public ComparableValues GetComparableValues(IList<LeafReader> readers)
+        {
+            BinaryDocValues[] values = new BinaryDocValues[readers.Count];
+            // The current sort key of each segment's head, or null if the head document has no value. We
+            // keep the BytesRef without copying: it stays valid until this segment's cursor advances
+            // again
+            // (its next setTopValue), which is exactly the window during which the head is compared.
+            BytesRef[] heads = new BytesRef[readers.Count];
+            for (int i = 0; i < readers.Count; i++)
+            {
+                values[i] = valuesProvider[readers[i]];
+            }
+
+            int[] lastDoc = new int[readers.Count];
+            DummyArrays.Fill(lastDoc, -1);
+            return new AnonymousComparableValues1(this, lastDoc, values, heads);
+        }
+
+        private sealed class AnonymousComparableValues1 : ComparableValues
+        {
+            public void SetTopValue(int readerIndex, int docID)
+            {
+                // The merge sort visits each segment in non-decreasing docID order (consecutive documents
+                // of the same block map to the same parent docID); we only ever scan forward, never seek,
+                // so reads stay sequential even for block-compressed formats.
+                if (!(docID >= lastDoc[readerIndex]))
+                    Debug.Fail("out of order access: docID=" + docID + " < lastDoc=" + lastDoc[readerIndex]);
+                if (!((lastDoc[readerIndex] = docID) >= 0))
+                    Debug.Fail("(lastDoc[readerIndex]=docID)>=0");
+                BinaryDocValues v = values[readerIndex];
+                int doc = v.DocID();
+                while (doc < docID)
+                {
+                    doc = v.NextDoc();
+                }
+
+                heads[readerIndex] = doc == docID ? v.BinaryValue() : null;
+            }
+
+            public int Compare(int readerIndexA, int readerIndexB)
+            {
+                return this.pclass.comparator.Compare(heads[readerIndexA], heads[readerIndexB]);
+            }
+
+            private readonly BinarySorter pclass;
+            private readonly int[] lastDoc;
+            private readonly BinaryDocValues[] values;
+            private readonly // The current sort key of each segment's head, or null if the head document has no value. We
+ // keep the BytesRef without copying: it stays valid until this segment's cursor advances
+            // again
+            // (its next setTopValue), which is exactly the window during which the head is compared.
+            BytesRef[] heads;
+            public AnonymousComparableValues1(BinarySorter pclass, int[] lastDoc, BinaryDocValues[] values, // The current sort key of each segment's head, or null if the head document has no value. We
+ // keep the BytesRef without copying: it stays valid until this segment's cursor advances
+            // again
+            // (its next setTopValue), which is exactly the window during which the head is compared.
+            BytesRef[] heads)
+            {
+                this.pclass = pclass;
+                this.lastDoc = lastDoc;
+                this.values = values;
+                this.heads = heads;
+            }
+        }
+
+        public DocComparator GetDocComparator(LeafReader reader, int maxDoc)
+        {
+            BinaryDocValues values = valuesProvider[reader];
+            // Materialize the values once for random access during the in-memory sort: concatenate them
+            // into a single byte[] with a per-document offset array, tracking presence in a bitset.
+            // Comparisons then view slices of that buffer in place, with no per-comparison copy.
+            byte[] blob = new byte[Math.Max(16, maxDoc)];
+            int[] offsets = new int[maxDoc + 1];
+            FixedBitSet present = new FixedBitSet(maxDoc);
+            int pos = 0;
+            int doc = values.NextDoc();
+            for (int i = 0; i < maxDoc; i++)
+            {
+                offsets[i] = pos;
+                if (doc == i)
+                {
+                    BytesRef v = values.BinaryValue();
+                    blob = ArrayUtil.Grow(blob, pos + v.length);
+                    Array.Copy(v.bytes, v.offset, blob, pos, v.length);
+                    pos += v.length;
+                    present.Set(i);
+                    doc = values.NextDoc();
+                }
+            }
+
+            offsets[maxDoc] = pos;
+            byte[] data = blob;
+            BytesRef ref1 = new BytesRef(data);
+            BytesRef ref2 = new BytesRef(data);
+            return ((docID1, docID2) =>
+            {
+                BytesRef v1 = null;
+                BytesRef v2 = null;
+                if (present[docID1])
+                {
+                    ref1.offset = offsets[docID1];
+                    ref1.length = offsets[docID1 + 1] - offsets[docID1];
+                    v1 = ref1;
+                }
+
+                if (present[docID2])
+                {
+                    ref2.offset = offsets[docID2];
+                    ref2.length = offsets[docID2 + 1] - offsets[docID2];
+                    v2 = ref2;
+                }
+
+                return reverseMul * comparator.Compare(v1, v2);
+            });
         }
 
         public string GetProviderName()

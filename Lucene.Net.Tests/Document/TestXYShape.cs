@@ -31,8 +31,8 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 public class TestXYShape : LuceneTestCase
 {
-    protected static string FIELDNAME = "field";
-    protected static void AddPolygonsToDoc(string field, Lucene.Document.Document doc, XYPolygon polygon)
+    private static readonly string FIELDNAME = "field";
+    private static void AddPolygonsToDoc(string field, Lucene.Document.Document doc, XYPolygon polygon)
     {
         Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(field, polygon);
         foreach (Lucene.Document.Field f in fields)
@@ -41,7 +41,7 @@ public class TestXYShape : LuceneTestCase
         }
     }
 
-    protected static void AddLineToDoc(string field, Lucene.Document.Document doc, XYLine line)
+    private static void AddLineToDoc(string field, Lucene.Document.Document doc, XYLine line)
     {
         Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(field, line);
         foreach (Lucene.Document.Field f in fields)
@@ -50,7 +50,7 @@ public class TestXYShape : LuceneTestCase
         }
     }
 
-    protected virtual Query NewRectQuery(string field, float minX, float maxX, float minY, float maxY)
+    private Query NewRectQuery(string field, float minX, float maxX, float minY, float maxY)
     {
         return XYShape.NewBoxQuery(field, QueryRelation.INTERSECTS, minX, maxX, minY, maxY);
     }
@@ -82,8 +82,10 @@ public class TestXYShape : LuceneTestCase
         XYLine l = new XYLine(x, y);
         AddLineToDoc(FIELDNAME, document, l);
         writer.AddDocument(document);
-        ////// search /////
-        // search an intersecting bbox
+        /// <summary>
+        /// ////// search /////
+        /// </summary>
+         // search an intersecting bbox
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -123,7 +125,7 @@ public class TestXYShape : LuceneTestCase
                     Tessellator.Tessellate(p, random.NextBoolean());
                     break;
                 }
-                catch (Exception e)
+                catch (Exception _)
                 {
                 }
             }
@@ -138,7 +140,9 @@ public class TestXYShape : LuceneTestCase
         Lucene.Document.Document document = new Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, p);
         writer.AddDocument(document);
-        ////// search /////
+        /// <summary>
+        /// ////// search /////
+        /// </summary>
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -168,7 +172,9 @@ public class TestXYShape : LuceneTestCase
         }
 
         writer.AddDocument(document);
-        //// search
+        /// <summary>
+        /// //// search
+        /// </summary>
         IndexReader r = writer.GetReader();
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
@@ -220,7 +226,9 @@ public class TestXYShape : LuceneTestCase
         Lucene.Document.Document document = new Lucene.Document.Document();
         AddPolygonsToDoc(FIELDNAME, document, polygon);
         writer.AddDocument(document);
-        //// search
+        /// <summary>
+        /// //// search
+        /// </summary>
         IndexReader r = writer.GetReader();
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
@@ -267,7 +275,9 @@ public class TestXYShape : LuceneTestCase
         }
 
         w.ForceMerge(1);
-        ///// search //////
+        /// <summary>
+        /// ///// search //////
+        /// </summary>
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);

@@ -37,10 +37,10 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
         IList<IntervalsSource> flattened = new List();
         foreach (IntervalsSource s in sources)
         {
-            if (s is BlockIntervalsSource)
+            if (s is BlockIntervalsSource bis)
             {
                 // Block sources can be flattened because they do not increase the gap (gap = 0)
-                flattened.AddAll(((BlockIntervalsSource)(s)).subSources);
+                flattened.AddAll(bis.subSources);
             }
             else
             {
@@ -84,10 +84,12 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
 
     public override bool Equals(object other)
     {
-        if (other is BlockIntervalsSource == false)
-            return false;
-        BlockIntervalsSource b = (BlockIntervalsSource)(other);
-        return Objects.Equals(this.subSources, b.subSources);
+        if (other is BlockIntervalsSource b)
+        {
+            return Objects.Equals(this.subSources, b.subSources);
+        }
+
+        return false;
     }
 
     public override string ToString()

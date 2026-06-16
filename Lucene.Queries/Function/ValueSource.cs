@@ -286,7 +286,10 @@ public abstract class ValueSource
 
     public static ValueSource FromDoubleValuesSource(DoubleValuesSource @in)
     {
-        return new FromDoubleValuesSource(@in);
+        return @in switch
+        {
+            WrappedDoubleValuesSource wrapped => wrapped.@in,
+            _ => new FromDoubleValuesSource(@in)};
     }
 
     private class FromDoubleValuesSource : ValueSource
@@ -295,6 +298,14 @@ public abstract class ValueSource
         private FromDoubleValuesSource(DoubleValuesSource @in)
         {
             this.@in = @in;
+        }
+
+        /// <summary>
+        /// Return the original DoubleValuesSource
+        /// </summary>
+        public override DoubleValuesSource AsDoubleValuesSource()
+        {
+            return @in;
         }
 
         public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
@@ -354,6 +365,12 @@ public abstract class ValueSource
                 this.pclass = pclass;
                 this.inner = inner;
             }
+        }
+
+        public override SortField GetSortField(bool reverse)
+        {
+            // avoids indirection and supports a better needsScores()
+            return @in.GetSortField(reverse);
         }
 
         public override bool Equals(object o)

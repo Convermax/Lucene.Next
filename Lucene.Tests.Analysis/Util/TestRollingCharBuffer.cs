@@ -27,7 +27,7 @@ public class TestRollingCharBuffer : LuceneTestCase
     {
         int ITERS = AtLeast(100);
         RollingCharBuffer buffer = new RollingCharBuffer();
-        Random random = Random();
+        Random random = NonAssertingRandom(Random());
         for (int iter = 0; iter < ITERS; iter++)
         {
             int stringLen = random.NextBoolean() ? random.NextInt(50) : random.NextInt(20000);

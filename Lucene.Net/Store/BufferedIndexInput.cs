@@ -1,4 +1,3 @@
-using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -23,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 {
-    private static readonly ByteBuffer EMPTY_BYTEBUFFER = ByteBuffer.Allocate(0).Order(ByteOrder.LITTLE_ENDIAN);
+    private static readonly ByteBuffer EMPTY_BYTEBUFFER = ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian);
     /// <summary>
     /// Default buffer size set to {@value #BUFFER_SIZE}.
     /// </summary>
@@ -170,15 +169,6 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         else
         {
             return base.ReadInt();
-        }
-    }
-
-    public override void ReadGroupVInt(long[] dst, int offset)
-    {
-        int len = GroupVIntUtil.ReadGroupVInt(this, buffer.Remaining(), ((p) => buffer.GetInt((int)(p))), buffer.Position(), dst, offset);
-        if (len > 0)
-        {
-            buffer.Position(buffer.Position() + len);
         }
     }
 
@@ -363,7 +353,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             throw new System.IO.EndOfStreamException("read past EOF: " + this);
         if (buffer == EMPTY_BYTEBUFFER)
         {
-            buffer = ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LITTLE_ENDIAN); // allocate buffer lazily
+            buffer = ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LittleEndian); // allocate buffer lazily
             SeekInternal(bufferStart);
         }
 
@@ -372,7 +362,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         bufferStart = start;
         ReadInternal(buffer);
         // Make sure sub classes don't mess up with the buffer.
-        if (!(buffer.Order() == ByteOrder.LITTLE_ENDIAN))
+        if (!(buffer.Order() == ByteOrder.LittleEndian))
             Debug.Fail(buffer.Order());
         if (!(buffer.Remaining() == 0))
             Debug.Fail("should have thrown EOFException");
@@ -461,7 +451,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         internal long length;
         internal SlicedIndexInput(string sliceDescription, IndexInput @base, long offset, long length) : base((sliceDescription == null) ? @base.ToString() : (@base.ToString() + " [slice=" + sliceDescription + "]"), BufferedIndexInput.BUFFER_SIZE)
         {
-            if (offset < 0 || length < 0 || offset + length > @base.Length())
+            if ((length | offset) < 0 || length > @base.Length() - offset)
             {
                 throw new ArgumentException("slice() " + sliceDescription + " out of bounds: " + @base);
             }

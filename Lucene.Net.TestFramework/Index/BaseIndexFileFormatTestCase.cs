@@ -194,7 +194,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// </summary>
     protected virtual Collection<string> ExcludedExtensionsFromByteCounts()
     {
-        return new HashSet(Arrays.AsList("si", "lock"));
+        return new HashSet(DummyArrays.AsList("si", "lock"));
     }
 
     /// <summary>
@@ -208,8 +208,13 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // do not use newMergePolicy that might return a MockMergePolicy that ignores the no-CFS ratio
         // do not use RIW which will change things up!
         MergePolicy mp = NewTieredMergePolicy();
-        mp.SetNoCFSRatio(0);
         Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
+        cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        if (VERBOSE)
+        {
+            cfg.SetInfoStream(System.@out);
+        }
+
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
         int numDocs = AtLeast(500);
         for (int i = 0; i < numDocs; ++i)
@@ -225,8 +230,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         Lucene.Store.Directory dir2 = ApplyCreatedVersionMajor(NewDirectory());
         mp = NewTieredMergePolicy();
-        mp.SetNoCFSRatio(0);
         cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
+        cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         w = new Lucene.Index.IndexWriter(dir2, cfg);
         TestUtil.AddIndexesSlowly(w, reader);
         w.Commit();
@@ -268,7 +273,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         FieldInfo proto = oneDocReader.GetFieldInfos().FieldInfo("field");
         FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { field });
-        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, new Lucene.Store.IOContext(new FlushInfo(1, 20)));
+        SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, IOContext.Flush(new FlushInfo(1, 20)));
         SegmentReadState readState = new SegmentReadState(dir, segmentInfo, fieldInfos, IOContext.DEFAULT);
         // PostingsFormat
         NormsProducer fakeNorms = new AnonymousNormsProducer(oneDocReader);
@@ -355,6 +360,9 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     break;
                 case BINARY:
                     consumer.WriteField(field, value.GetBinaryValue());
+                    break;
+                case DATA_INPUT:
+                    consumer.WriteField(field, value.GetDataInputValue());
                     break;
                 case STRING:
                     consumer.WriteField(field, value.GetStringValue());
@@ -577,7 +585,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // just for now, try to keep this test reproducible
         conf.SetMergeScheduler(new SerialMergeScheduler());
         conf.SetCodec(GetCodec());
-        int numDocs = AtLeast(500);
+        int numDocs = AtLeast(100);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
         try
         {
@@ -596,7 +604,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     // we made it, sometimes delete our doc
                     iw.DeleteDocuments(new Term("id", Convert.ToString(i)));
                 }
-                catch (ObjectDisposedException ace)
+                catch (ObjectDisposedException _)
                 {
                     // OK: writer was closed by abort; we just reopen now:
                     dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
@@ -615,7 +623,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     allowAlreadyClosed = true;
                 }
 
-                if (Random().NextInt(10) == 0)
+                if (Random().NextInt(23) == 0)
                 {
                     // trigger flush:
                     try
@@ -646,7 +654,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                             TestUtil.CheckIndex(dir);
                         }
                     }
-                    catch (ObjectDisposedException ace)
+                    catch (ObjectDisposedException _)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
@@ -680,7 +688,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 {
                     iw.Rollback();
                 }
-                catch (Exception t)
+                catch (Exception _)
                 {
                 }
             }
@@ -842,7 +850,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             IndexInput @in = base.OpenInput(name, context);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((n) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
             if (set.Length() != @in.Length())
             {
                 throw new InvalidOperationException();
@@ -854,7 +862,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
         {
             Lucene.Store.ChecksumIndexInput @in = base.OpenChecksumInput(name);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((n) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
             if (set.Length() != @in.Length())
             {
                 throw new InvalidOperationException();

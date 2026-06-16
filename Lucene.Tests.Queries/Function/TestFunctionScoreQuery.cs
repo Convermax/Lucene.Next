@@ -181,7 +181,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        Query q = new FunctionScoreQuery(new MatchAllDocsQuery(), DoubleValuesSource.FromLongField("foo"));
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, DoubleValuesSource.FromLongField("foo"));
         QueryUtils.Check(Random(), q, searcher);
         Explanation expl = searcher.Explain(q, 0);
         AssertEquals(0, expl.GetValue().DoubleValue(), 0F);
@@ -200,7 +200,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        Query q = new FunctionScoreQuery(new MatchAllDocsQuery(), DoubleValuesSource.FromDoubleField("foo"));
+        Query q = new FunctionScoreQuery(MatchAllDocsQuery.INSTANCE, DoubleValuesSource.FromDoubleField("foo"));
         QueryUtils.Check(Random(), q, searcher);
         Explanation expl = searcher.Explain(q, 0);
         AssertEquals(0, expl.GetValue().DoubleValue(), 0F);
@@ -241,7 +241,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     private void AssertInnerScoreMode(ScoreMode expectedScoreMode, ScoreMode inputScoreMode, DoubleValuesSource valueSource)
     {
-        AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference<ScoreMode>();
+        AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference();
         Query innerQ = new AnonymousTermQuery(new Term(TEXT_FIELD, "a"), scoreModeInWeight);
         FunctionScoreQuery fq = new FunctionScoreQuery(innerQ, valueSource);
         fq.CreateWeight(searcher, inputScoreMode, 1F);
@@ -256,9 +256,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             return base.CreateWeight(searcher, scoreMode, boost);
         }
 
-        private readonly object arg1;
+        private readonly Lucene.Index.Term t;
         private readonly AtomicReference<ScoreMode> scoreModeInWeight;
-        public AnonymousTermQuery(object arg1, AtomicReference<ScoreMode> scoreModeInWeight) : base(arg1)
+        public AnonymousTermQuery(Lucene.Index.Term t, AtomicReference<ScoreMode> scoreModeInWeight) : base(t)
         {
             this.scoreModeInWeight = scoreModeInWeight;
         }

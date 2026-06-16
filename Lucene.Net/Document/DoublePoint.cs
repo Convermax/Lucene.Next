@@ -199,10 +199,10 @@ public sealed class DoublePoint : Lucene.Document.Field
     /// #newRangeQuery(String, double[], double[])} instead.
     /// 
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = Double.NEGATIVE_INFINITY} or {@code upperValue = Double.POSITIVE_INFINITY}.
+    /// {@code lowerValue = double.NegativeInfinity} or {@code upperValue = double.PositiveInfinity}.
     /// 
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@link #nextUp(double) nextUp(lowerValue)}
-    /// or {@link #nextUp(double) nextDown(upperValue)}.
+    /// or {@link #nextDown(double) nextDown(upperValue)}.
     /// 
     /// <p>Range comparisons are consistent with {@link Double#compareTo(Double)}.
     /// </summary>
@@ -220,8 +220,8 @@ public sealed class DoublePoint : Lucene.Document.Field
     /// Create a range query for n-dimensional double values.
     /// 
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue[i] = Double.NEGATIVE_INFINITY} or {@code upperValue[i] =
-    /// Double.POSITIVE_INFINITY}.
+    /// {@code lowerValue[i] = double.NegativeInfinity} or {@code upperValue[i] =
+    /// double.PositiveInfinity}.
     /// 
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math#nextUp(lowerValue[i])} or
     /// {@code Math.nextDown(upperValue[i])}.
@@ -299,7 +299,7 @@ public sealed class DoublePoint : Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, Collection<double> values)
     {
-        double[] boxed = values.ToArray(new double[0]);
+        double[] boxed = values.ToArray<Double[]>();
         double[] unboxed = new double[boxed.Length];
         for (int i = 0; i < boxed.Length; i++)
         {

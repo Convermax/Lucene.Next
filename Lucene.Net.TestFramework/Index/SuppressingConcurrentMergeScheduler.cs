@@ -25,19 +25,19 @@ public abstract class SuppressingConcurrentMergeScheduler : ConcurrentMergeSched
 {
     protected override void HandleMergeException(Exception exc)
     {
-        while (true)
+        // Suppress if any exception in the cause chain is OK. Rethrow the original otherwise.
+        Exception cause = exc;
+        while (cause != null)
         {
-            if (IsOK(exc))
+            if (IsOK(cause))
             {
                 return;
             }
 
-            exc = exc.GetCause();
-            if (exc == null)
-            {
-                base.HandleMergeException(exc);
-            }
+            cause = cause.GetCause();
         }
+
+        base.HandleMergeException(exc);
     }
 
     protected abstract bool IsOK(Exception t);

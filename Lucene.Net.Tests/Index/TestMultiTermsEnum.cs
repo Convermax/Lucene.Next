@@ -206,7 +206,7 @@ public class TestMultiTermsEnum : LuceneTestCase
                 return new AnonymousIEnumerator(fieldInfoIterator);
             }
 
-            private sealed class AnonymousIEnumerator : IEnumerator<string>
+            private sealed class AnonymousIEnumerator : IEnumerator
             {
                 public bool HasNext()
                 {
@@ -221,37 +221,6 @@ public class TestMultiTermsEnum : LuceneTestCase
                 public string Next()
                 {
                     return fieldInfoIterator.Next().name;
-                }
-
-                string System.Collections.Generic.IEnumerator<string>.Current
-                {
-                    get
-                    {
-                        throw new NotImplementedException();
-                    }
-                }
-
-                public bool MoveNext()
-                {
-                    throw new NotImplementedException();
-                }
-
-                public void Reset()
-                {
-                    throw new NotImplementedException();
-                }
-
-                object System.Collections.IEnumerator.Current
-                {
-                    get
-                    {
-                        throw new NotImplementedException();
-                    }
-                }
-
-                public void Dispose()
-                {
-                    throw new NotImplementedException();
                 }
 
                 private readonly IEnumerator<FieldInfo> fieldInfoIterator;

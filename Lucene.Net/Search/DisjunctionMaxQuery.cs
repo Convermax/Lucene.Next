@@ -25,12 +25,14 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 {
     /* The subqueries */
     private readonly Multiset<Query> disjuncts = new Multiset();
+    // used for toString()
+    private readonly IList<Query> orderedQueries;
     /* Multiple of the non-max disjunct scores added into our final score.  Non-zero values support tie-breaking. */
     private readonly float tieBreakerMultiplier;
     /// <summary>
     /// Creates a new DisjunctionMaxQuery
     /// </summary>
-    /// <param name = "disjuncts">a {@code Collection<Query>} of all the disjuncts to add</param>
+    /// <param name = "disjuncts">a collection of all the disjunct queries to add</param>
     /// <param name = "tieBreakerMultiplier">the score of each non-maximum disjunct for a document is multiplied
     ///     by this weight and added into the final score. If non-zero, the value should be small, on
     ///     the order of 0.1, which says that 10 occurrences of word in a lower-scored field that is
@@ -38,7 +40,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     ///     (i.e., one that is not in any higher scored field.</param>
     public DisjunctionMaxQuery(Collection<Query> disjuncts, float tieBreakerMultiplier)
     {
-        Objects.RequireNonNull(disjuncts, "Collection of Querys must not be null");
+        Objects.RequireNonNull(disjuncts, "Collection of Query objects must not be null");
         if (tieBreakerMultiplier < 0 || tieBreakerMultiplier > 1)
         {
             throw new ArgumentException("tieBreakerMultiplier must be in [0, 1]");
@@ -46,6 +48,8 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
         this.tieBreakerMultiplier = tieBreakerMultiplier;
         this.disjuncts.AddAll(disjuncts);
+        // order from the caller
+        this.orderedQueries = new List(disjuncts);
     }
 
     /// <summary>
@@ -61,7 +65,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <returns>the disjuncts.</returns>
     public Collection<Query> GetDisjuncts()
     {
-        return Collections.UnmodifiableCollection(disjuncts);
+        return Collections.UnmodifiableCollection(orderedQueries);
     }
 
     /// <summary>
@@ -150,7 +154,23 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
                     scorers.Add(ss[leadCost]);
                 }
 
-                return new DisjunctionMaxScorer(this.pclass.pclass.tieBreakerMultiplier, scorers, this.pclass.scoreMode);
+                return new DisjunctionMaxScorer(this.pclass.pclass.tieBreakerMultiplier, scorers, this.pclass.scoreMode, leadCost);
+            }
+
+            public override BulkScorer BulkScorer()
+            {
+                if (this.pclass.pclass.tieBreakerMultiplier == 0F && this.pclass.scoreMode == ScoreMode.TOP_SCORES)
+                {
+                    IList<BulkScorer> scorers = new List();
+                    foreach (ScorerSupplier ss in scorerSuppliers)
+                    {
+                        scorers.Add(ss.BulkScorer());
+                    }
+
+                    return new DisjunctionMaxBulkScorer(scorers);
+                }
+
+                return base.BulkScorer();
             }
 
             public override long Cost()
@@ -301,16 +321,33 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         foreach (Query sub in disjuncts)
         {
             Query rewrittenSub = sub.Rewrite(indexSearcher);
-            actuallyRewritten |= rewrittenSub != sub;
-            rewrittenDisjuncts.Add(rewrittenSub);
+            if (rewrittenSub != sub || rewrittenSub is MatchNoDocsQuery)
+            {
+                actuallyRewritten = true;
+            }
+
+            if (rewrittenSub is MatchNoDocsQuery == false)
+            {
+                rewrittenDisjuncts.Add(rewrittenSub);
+            }
         }
 
-        if (actuallyRewritten)
+        if (actuallyRewritten == false)
         {
-            return new DisjunctionMaxQuery(rewrittenDisjuncts, tieBreakerMultiplier);
+            return base.Rewrite(indexSearcher);
         }
 
-        return base.Rewrite(indexSearcher);
+        if (rewrittenDisjuncts.IsEmpty())
+        {
+            return new MatchNoDocsQuery("empty DisjunctionMaxQuery");
+        }
+
+        if (rewrittenDisjuncts.Count == 1)
+        {
+            return rewrittenDisjuncts[0];
+        }
+
+        return new DisjunctionMaxQuery(rewrittenDisjuncts, tieBreakerMultiplier);
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -330,33 +367,16 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     ///     disjunctn)^boost"</returns>
     public override string ToString(string field)
     {
-        StringBuilder buffer = new StringBuilder();
-        buffer.Append("(");
-        IEnumerator<Query> it = disjuncts.GetEnumerator();
-        for (int i = 0; it.HasNext(); i++)
+        return this.orderedQueries.Stream().Map(((subquery) =>
         {
-            Query subquery = it.Next();
             if (subquery is BooleanQuery)
             {
                 // wrap sub-bools in parens
-                buffer.Append("(");
-                buffer.Append(subquery.ToString(field));
-                buffer.Append(")");
+                return "(" + subquery.ToString(field) + ")";
             }
-            else
-                buffer.Append(subquery.ToString(field));
-            if (i != disjuncts.Count() - 1)
-                buffer.Append(" | ");
-        }
 
-        buffer.Append(")");
-        if (tieBreakerMultiplier != 0.0F)
-        {
-            buffer.Append("~");
-            buffer.Append(tieBreakerMultiplier);
-        }
-
-        return buffer.ToString();
+            return subquery.ToString(field);
+        })).Collect(Collectors.Joining(" | ", "(", ")" + ((tieBreakerMultiplier != 0.0F) ? "~" + tieBreakerMultiplier : "")));
     }
 
     /// <summary>

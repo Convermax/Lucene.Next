@@ -43,6 +43,27 @@ public interface LeafCollector
     /// </summary>
     void Collect(int doc);
     /// <summary>
+    /// Collect a range of doc IDs, between {@code min} inclusive and {@code max} exclusive. {@code
+    /// max} is guaranteed to be greater than {@code min}.
+    /// 
+    /// <p>Extending this method is typically useful to take advantage of pre-aggregated data exposed
+    /// in a {@link DocValuesSkipper}.
+    /// 
+    /// <p>The default implementation calls {@link #collect(DocIdStream)} on a {@link DocIdStream} that
+    /// matches the given range.
+    /// 
+    /// <p>The position of the {@link Scorable} set via {@link #setScorer} is undefined within this
+    /// method. Overrides must not call {@link Scorable#score()}, and if the {@link Scorable} is a
+    /// {@link Scorer}, must not assume {@link Scorer#docID()} corresponds to any document being
+    /// collected. Use {@link #collect(int)} if per-document scores are needed.
+    /// </summary>
+    /// <remarks>@see#collect(int)</remarks>
+    void CollectRange(int min, int max)
+    {
+        Collect(new RangeDocIdStream(min, max));
+    }
+
+    /// <summary>
     /// Bulk-collect doc IDs.
     /// 
     /// <p>Note: The provided {@link DocIdStream} may be reused across calls and should be consumed
@@ -58,6 +79,11 @@ public interface LeafCollector
     /// 
     /// <p>It is legal for callers to mix calls to {@link #collect(DocIdStream)} and {@link
     /// #collect(int)}.
+    /// 
+    /// <p>The position of the {@link Scorable} set via {@link #setScorer} is undefined within this
+    /// method. Overrides must not call {@link Scorable#score()}, and if the {@link Scorable} is a
+    /// {@link Scorer}, must not assume {@link Scorer#docID()} corresponds to any document being
+    /// collected. Use {@link #collect(int)} if per-document scores are needed.
     /// 
     /// <p>The default implementation calls {@code stream.forEach(this::collect)}.
     /// </summary>

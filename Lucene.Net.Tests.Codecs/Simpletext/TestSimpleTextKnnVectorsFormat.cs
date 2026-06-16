@@ -43,4 +43,9 @@ public class TestSimpleTextKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     public override void TestSortedIndexBytes()
     {
     }
+
+    protected override bool SupportsFloatVectorFallback()
+    {
+        return false;
+    }
 }

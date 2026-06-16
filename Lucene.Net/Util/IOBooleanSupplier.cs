@@ -28,4 +28,12 @@ public interface IOBooleanSupplier
     /// <returns>the result</returns>
     /// <exception cref = "IOException">if supplying the result throws an {@link IOException}</exception>
     bool Get();
+    /// <summary>
+    /// Returns whether the TermState get should be deferred.
+    /// </summary>
+    /// <returns>{@code true} if the TermState get should be deferred, {@code false} otherwise</returns>
+    bool DoDefer()
+    {
+        return false;
+    }
 }

@@ -40,7 +40,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Test Position increments applied by TypeTokenFilter with and without enabling this option.
     /// </summary>
-    public virtual void TestStopPositons()
+    public virtual void TestStopPositions()
     {
         StringBuilder sb = new StringBuilder();
         for (int i = 10; i < 20; i++)
@@ -67,10 +67,10 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
         StandardTokenizer input = new StandardTokenizer();
         input.SetReader(reader);
         TypeTokenFilter typeTokenFilter = new TypeTokenFilter(input, stopSet);
-        TestPositons(typeTokenFilter);
+        TestPositions(typeTokenFilter);
     }
 
-    private void TestPositons(TypeTokenFilter stpf)
+    private void TestPositions(TypeTokenFilter stpf)
     {
         TypeAttribute typeAtt = stpf.GetAttribute(typeof(TypeAttribute));
         CharTermAttribute termAttribute = stpf.GetAttribute(typeof(CharTermAttribute));

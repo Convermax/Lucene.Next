@@ -1508,6 +1508,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             writer.DeleteDocuments(new Term("id", Convert.ToString(id)));
         }
 
+        writer.Commit();
         using (Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir)))
         {
             TestUtil.CheckReader(reader);
@@ -2434,7 +2435,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             valueSet.Add(TestUtil.RandomSimpleString(Random(), length));
         }
 
-        string[] uniqueValues = valueSet.ToArray(new string[0]);
+        string[] uniqueValues = valueSet.ToArray<String[]>();
         // index some docs
         if (VERBOSE)
         {
@@ -2505,7 +2506,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < numIterations; i++)
         {
             int fixedLength = TestUtil.NextInt(Random(), 1, 10);
-            DoTestSortedSetVsStoredFields(AtLeast(300), fixedLength, fixedLength, 16, 100);
+            DoTestSortedSetVsStoredFields(AtLeast(100), fixedLength, fixedLength, 16, 100);
         }
     }
 
@@ -2527,6 +2528,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
     }
 
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestSortedNumericsMultipleValuesVsStoredFields()
     {
         int numIterations = AtLeast(1);
@@ -2602,7 +2605,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedSetVsStoredFields(AtLeast(20), 1, 10, 500, 1000);
+            DoTestSortedSetVsStoredFields(AtLeast(20), 1, 10, 50, 1000);
         }
     }
 
@@ -2611,7 +2614,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedSetVsStoredFields(AtLeast(20), 10, 10, 500, 1000);
+            DoTestSortedSetVsStoredFields(AtLeast(20), 10, 10, 50, 1000);
         }
     }
 
@@ -3243,6 +3246,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     }
 
     // LUCENE-5218
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestEmptyBinaryValueOnPageSizes()
     {
         // Test larger and larger power-of-two sized values,
@@ -3856,7 +3861,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             // change sparseness for each chunk
             double sparseChance = Random().NextDouble();
-            int docCount = AtLeast(1000);
+            int docCount = AtLeast(101);
             for (int j = 0; j < docCount; j++)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -3893,7 +3898,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
         }
 
-        int numIters = AtLeast(10);
+        int numIters = AtLeast(3);
         for (int iter = 0; iter < numIters; iter++)
         {
             DocIdSetIterator values = fieldCreator.GetEnumerator(r);

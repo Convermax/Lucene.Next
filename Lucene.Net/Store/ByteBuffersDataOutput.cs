@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 {
-    private static readonly ByteBuffer EMPTY = ByteBuffer.Allocate(0).Order(ByteOrder.LITTLE_ENDIAN);
+    private static readonly ByteBuffer EMPTY = ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian);
     private static readonly byte[] EMPTY_BYTE_ARRAY = new[]
     {
     };
@@ -31,7 +31,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
-    public static readonly Action<ByteBuffer> NO_REUSE = ((bb) =>
+    public static readonly Action<ByteBuffer> NO_REUSE = ((_) =>
     {
         throw new Exception("reset() is not allowed on this buffer.");
     });
@@ -240,7 +240,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         {
             foreach (ByteBuffer bb in blocks)
             {
-                bb = bb.AsReadOnlyBuffer().Flip().Order(ByteOrder.LITTLE_ENDIAN);
+                bb = bb.AsReadOnlyBuffer().Flip().Order(ByteOrder.LittleEndian);
                 result.Add(bb);
             }
         }
@@ -249,18 +249,18 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     }
 
     /// <summary>
-    /// Returns a list of writeable blocks over the (source) content buffers.
+    /// Returns a list of writable blocks over the (source) content buffers.
     /// 
     /// <p>This method returns the raw content of source buffers that may change over the lifetime of
     /// this object (blocks can be recycled or discarded, for example). Most applications should favor
     /// calling {@link #toBufferList()} which returns a read-only <i>view</i> over the content of the
     /// source buffers.
     /// 
-    /// <p>The difference between {@link #toBufferList()} and {@link #toWriteableBufferList()} is that
+    /// <p>The difference between {@link #toBufferList()} and {@link #toWritableBufferList()} is that
     /// read-only view of source buffers will always return {@code false} from {@link
     /// ByteBuffer#hasArray()} (which sometimes may be required to avoid double copying).
     /// </summary>
-    public List<ByteBuffer> ToWriteableBufferList()
+    public List<ByteBuffer> ToWritableBufferList()
     {
         List<ByteBuffer> result = new List(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
@@ -456,15 +456,19 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         try
         {
-            if (v.Length() <= MAX_CHARS_PER_WINDOW)
+            int charCount = v.Length();
+            int byteLen = UnicodeUtil.CalcUTF16toUTF8Length(v, 0, charCount);
+            WriteVInt(byteLen);
+            ByteBuffer currentBlock = this.currentBlock;
+            if (currentBlock.HasArray() && currentBlock.Remaining() >= byteLen)
             {
-                BytesRef utf8 = new BytesRef(v);
-                WriteVInt(utf8.length);
-                WriteBytes(utf8.bytes, utf8.offset, utf8.length);
+                int startingPos = currentBlock.Position();
+                UnicodeUtil.UTF16toUTF8(v, 0, charCount, currentBlock.Array(), currentBlock.ArrayOffset() + startingPos);
+                currentBlock.Position(startingPos + byteLen);
             }
             else
             {
-                WriteLongString(v);
+                WriteLongString(byteLen, v);
             }
         }
         catch (System.IO.IOException e)
@@ -553,7 +557,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
 
         int requiredBlockSize = 1 << blockBits;
-        currentBlock = blockAllocate.Apply(requiredBlockSize).Order(ByteOrder.LITTLE_ENDIAN);
+        currentBlock = blockAllocate.Apply(requiredBlockSize).Order(ByteOrder.LittleEndian);
         if (!(currentBlock.Capacity() == requiredBlockSize))
             Debug.Fail("currentBlock.Capacity()==requiredBlockSize");
         blocks.Add(currentBlock);
@@ -603,10 +607,8 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// Writes a long string in chunks
     /// </summary>
-    private void WriteLongString(string s)
+    private void WriteLongString(int byteLen, string s)
     {
-        int byteLen = UnicodeUtil.CalcUTF16toUTF8Length(s, 0, s.Length());
-        WriteVInt(byteLen);
         byte[] buf = new byte[Math.Min(byteLen, UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR * MAX_CHARS_PER_WINDOW)];
         for (int i = 0, end = s.Length(); i < end;)
         {

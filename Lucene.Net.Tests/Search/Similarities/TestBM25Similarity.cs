@@ -42,6 +42,38 @@ public class TestBM25Similarity : BaseSimilarityTestCase
         AssertTrue(expected.GetMessage().Contains("illegal k1 value"));
     }
 
+    public virtual void TestIllegalK3()
+    {
+        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new BM25Similarity(1.2F, 0.75F, true, Float.POSITIVE_INFINITY);
+        }));
+        AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
+        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new BM25Similarity(1.2F, 0.75F, true, Float.NEGATIVE_INFINITY);
+        }));
+        AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
+        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new BM25Similarity(1.2F, 0.75F, true, Float.NaN);
+        }));
+        AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
+    }
+
+    public virtual void TestValidK3()
+    {
+        // negative k3 disables saturation — should be allowed
+        BM25Similarity sim = new BM25Similarity(1.2F, 0.75F, true, -1F);
+        AssertEquals(-1F, sim.GetK3(), 0F);
+        // zero k3 — maximum saturation
+        sim = new BM25Similarity(1.2F, 0.75F, true, 0F);
+        AssertEquals(0F, sim.GetK3(), 0F);
+        // typical k3 value
+        sim = new BM25Similarity(1.2F, 0.75F, true, 8F);
+        AssertEquals(8F, sim.GetK3(), 0F);
+    }
+
     public virtual void TestIllegalB()
     {
         ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
@@ -114,6 +146,6 @@ public class TestBM25Similarity : BaseSimilarityTestCase
                 break;
         }
 
-        return new BM25Similarity(k1, b);
+        return new BM25Similarity(k1, b, true, random.NextBoolean() ? -1F : random.NextFloat() * 20F);
     }
 }

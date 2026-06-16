@@ -29,11 +29,11 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Spans;
 public class TestSpanSimilarity : LuceneTestCase
 {
-    internal IList<Similarity> sims;
+    private IList<Similarity> sims;
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    internal static BasicModel[] BASIC_MODELS = new[]
+    private static readonly BasicModel[] BASIC_MODELS = new[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -43,12 +43,12 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    internal static AfterEffect[] AFTER_EFFECTS = new[]
+    private static readonly AfterEffect[] AFTER_EFFECTS = new[]
     {
         new AfterEffectB(),
         new AfterEffectL()
     };
-    internal static Normalization[] NORMALIZATIONS = new[]
+    private static readonly Normalization[] NORMALIZATIONS = new[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -59,7 +59,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    internal static Distribution[] DISTRIBUTIONS = new[]
+    private static readonly Distribution[] DISTRIBUTIONS = new[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -67,7 +67,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    internal static Lambda[] LAMBDAS = new[]
+    private static readonly Lambda[] LAMBDAS = new[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -75,7 +75,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    internal static Independence[] INDEPENDENCE_MEASURES = new[]
+    private static readonly Independence[] INDEPENDENCE_MEASURES = new[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),

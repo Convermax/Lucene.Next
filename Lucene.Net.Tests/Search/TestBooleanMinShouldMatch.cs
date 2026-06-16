@@ -1,5 +1,6 @@
 using Lucene.Document;
 using Lucene.Index;
+using static Lucene.Search.BooleanClause;
 using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -437,7 +438,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         }
     }
 
-    private void AssertSubsetOfSameScores(Query q, TopDocs top1, TopDocs top2)
+    private void AssertSubsetOfSameScores(BooleanQuery q, TopDocs top1, TopDocs top2)
     {
         // The constrained query
         // should be a subset to the unconstrained query.
@@ -446,6 +447,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             Fail("Constrained results not a subset:\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString());
         }
 
+        int numScoringClauses = q.GetClauses(Occur.SHOULD).Count + q.GetClauses(Occur.MUST).Count;
         for (int hit = 0; hit < top2.totalHits.Value(); hit++)
         {
             int id = top2.scoreDocs[hit].doc;
@@ -459,7 +461,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
                     found = true;
                     float otherScore = top1.scoreDocs[other].score;
                     // check if scores match
-                    AssertEquals("Doc " + id + " scores don't match\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString(), score, otherScore, Math.Ulp(score));
+                    AssertEquals("Doc " + id + " scores don't match\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString(), score, otherScore, Math.Ulp(score) * numScoringClauses);
                 }
             }
 

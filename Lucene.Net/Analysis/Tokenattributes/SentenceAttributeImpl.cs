@@ -43,9 +43,9 @@ public class SentenceAttributeImpl : AttributeImpl, SentenceAttribute
             return true;
         }
 
-        if (other is SentenceAttributeImpl)
+        if (other is SentenceAttributeImpl sai)
         {
-            return ((SentenceAttributeImpl)(other)).index == index;
+            return sai.index == index;
         }
 
         return false;

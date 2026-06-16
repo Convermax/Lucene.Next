@@ -26,11 +26,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class IndexSortSortedNumericDocValuesRangeQuery : Query
+public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQuery
 {
-    private readonly string field;
-    private readonly long lowerValue;
-    private readonly long upperValue;
     private readonly Query fallbackQuery;
     /// <summary>
     /// Creates a new {@link IndexSortSortedNumericDocValuesRangeQuery}.
@@ -39,11 +36,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     /// <param name = "lowerValue">The lower end of the range (inclusive).</param>
     /// <param name = "upperValue">The upper end of the range (exclusive).</param>
     /// <param name = "fallbackQuery">A query to fall back to if the optimization cannot be applied.</param>
-    public IndexSortSortedNumericDocValuesRangeQuery(string field, long lowerValue, long upperValue, Query fallbackQuery)
+    public IndexSortSortedNumericDocValuesRangeQuery(string field, long lowerValue, long upperValue, Query fallbackQuery) : base(field, lowerValue, upperValue)
     {
-        this.field = Objects.RequireNonNull(field);
-        this.lowerValue = lowerValue;
-        this.upperValue = upperValue;
         this.fallbackQuery = fallbackQuery;
     }
 
@@ -97,7 +91,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         Query rewrittenFallback = fallbackQuery.Rewrite(indexSearcher);
         if (rewrittenFallback.GetType() == typeof(MatchAllDocsQuery))
         {
-            return new MatchAllDocsQuery();
+            return MatchAllDocsQuery.INSTANCE;
         }
 
         if (rewrittenFallback == fallbackQuery)
@@ -113,26 +107,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         Weight fallbackWeight = fallbackQuery.CreateWeight(searcher, scoreMode, boost);
-        return new AnonymousConstantScoreWeight(this, boost, this, fallbackWeight);
-    }
-
-    private sealed class AnonymousScorerSupplier : ScorerSupplier
-    {
-        public override Scorer Get(long leadCost)
-        {
-            return new ConstantScoreScorer(Score(), scoreMode, disi);
-        }
-
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
-
-        private readonly DocIdSetIterator disi;
-        public AnonymousScorerSupplier(DocIdSetIterator disi)
-        {
-            this.disi = disi;
-        }
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode, fallbackWeight);
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
@@ -143,7 +118,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
             if (itAndCount != null)
             {
                 DocIdSetIterator disi = itAndCount.it;
-                return new AnonymousScorerSupplier(disi);
+                return ConstantScoreScorerSupplier.FromIterator(disi, Score(), scoreMode, context.Reader().MaxDoc());
             }
 
             return fallbackWeight.ScorerSupplier(context);
@@ -160,10 +135,49 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         {
             if (context.Reader().HasDeletions() == false)
             {
-                IteratorAndCount itAndCount = this.pclass.GetDocIdSetIteratorOrNull(context);
+                if (this.pclass.lowerValue > this.pclass.upperValue)
+                {
+                    return 0;
+                }
+
+                IteratorAndCount itAndCount = null;
+                LeafReader reader = context.Reader();
+                // first use bkd optimization if possible
+                SortedNumericDocValues sortedNumericValues = DocValues.GetSortedNumeric(reader, this.pclass.field);
+                NumericDocValues numericValues = DocValues.UnwrapSingleton(sortedNumericValues);
+                PointValues pointValues = reader.GetPointValues(this.pclass.field);
+                if (pointValues != null && pointValues.GetDocCount() == reader.MaxDoc())
+                {
+                    itAndCount = this.pclass.GetDocIdSetIteratorOrNullFromBkd(context, numericValues);
+                }
+
                 if (itAndCount != null && itAndCount.count != -1)
                 {
                     return itAndCount.count;
+                }
+
+                // use index sort optimization if possible
+                Sort indexSort = reader.GetMetaData().Sort();
+                if (indexSort != null && indexSort.GetSort().Length > 0 && indexSort.GetSort()[0].GetField().Equals(this.pclass.field))
+                {
+                    SortField sortField = indexSort.GetSort()[0];
+                    SortField.Type sortFieldType = GetSortFieldType(sortField);
+                    // The index sort optimization is only supported for Type.INT and Type.LONG
+                    if (sortFieldType == Type.INT || sortFieldType == Type.LONG)
+                    {
+                        object missingValue = sortField.GetMissingValue();
+                        long missingLongValue = missingValue == null ? 0L : ((Number)(missingValue)).LongValue();
+                        // all documents have docValues or missing value falls outside the range
+                        if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < this.pclass.lowerValue || missingLongValue > this.pclass.upperValue))
+                        {
+                            itAndCount = this.pclass.GetDocIdSetIterator(sortField, sortFieldType, context, numericValues);
+                        }
+
+                        if (itAndCount != null && itAndCount.count != -1)
+                        {
+                            return itAndCount.count;
+                        }
+                    }
                 }
             }
 
@@ -173,11 +187,13 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly IndexSortSortedNumericDocValuesRangeQuery pclass;
+        private readonly ScoreMode scoreMode;
         private readonly Weight fallbackWeight;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, Weight fallbackWeight) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode, Weight fallbackWeight) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
+            this.scoreMode = scoreMode;
             this.fallbackWeight = fallbackWeight;
         }
     }
@@ -621,7 +637,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
         object missingValue = sortField.GetMissingValue();
         LeafReader reader = context.Reader();
         PointValues pointValues = reader.GetPointValues(field);
-        long missingLongValue = missingValue == null ? 0L : (long)(missingValue);
+        long missingLongValue = missingValue == null ? 0L : ((Number)(missingValue)).LongValue();
         // all documents have docValues or missing value falls outside the range
         if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < lowerValue || missingLongValue > upperValue))
         {
@@ -666,9 +682,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     private static SortField.Type GetSortFieldType(SortField sortField)
     {
         // We expect the sortField to be SortedNumericSortField
-        if (sortField is SortedNumericSortField)
+        if (sortField is SortedNumericSortField snsf)
         {
-            return ((SortedNumericSortField)(sortField)).GetNumericType();
+            return snsf.GetNumericType();
         }
         else
         {
@@ -707,12 +723,11 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
     /// A doc ID set iterator that wraps a delegate iterator and only returns doc IDs in the range
     /// [firstDocInclusive, lastDoc).
     /// </summary>
-    private class BoundedDocIdSetIterator : DocIdSetIterator
+    private class BoundedDocIdSetIterator : AbstractDocIdSetIterator
     {
         private readonly int firstDoc;
         private readonly int lastDoc;
         private readonly DocIdSetIterator @delegate;
-        private int docID = -1;
         internal BoundedDocIdSetIterator(int firstDoc, int lastDoc, DocIdSetIterator @delegate)
         {
             if (!(@delegate != null))
@@ -722,14 +737,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
             this.@delegate = @delegate;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
-
         public override int NextDoc()
         {
-            return Advance(docID + 1);
+            return Advance(doc + 1);
         }
 
         public override int Advance(int target)
@@ -742,14 +752,14 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
             int result = @delegate.Advance(target);
             if (result < lastDoc)
             {
-                docID = result;
+                doc = result;
             }
             else
             {
-                docID = NO_MORE_DOCS;
+                doc = NO_MORE_DOCS;
             }
 
-            return docID;
+            return doc;
         }
 
         public override long Cost()

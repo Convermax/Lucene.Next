@@ -22,12 +22,12 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Compound.Hyphenation;
 public class TernaryTree : ICloneable
 {
-    /// <summary>
-    /// We use 4 arrays to represent a node. I guess I should have created a proper node class, but
-    /// somehow Knuth's pascal code made me forget we now have a portable language with virtual memory
-    /// management and automatic garbage collection! And now is kind of late, furthermore, if it ain't
-    /// broken, don't fix it.
-    /// </summary>
+    /*
+     * We use 4 arrays to represent a node. I guess I should have created a proper node class, but
+     * somehow Knuth's pascal code made me forget we now have a portable language with virtual memory
+     * management and automatic garbage collection! And now is kind of late, furthermore, if it ain't
+     * broken, don't fix it.
+     */
     /// <summary>
     /// Pointer to low branch and to rest of the key when it is stored directly in this node, we don't
     /// have unions in java!
@@ -163,7 +163,7 @@ public class TernaryTree : ICloneable
                 lo[pp]++;
                 if (kv[lo[pp]] == 0)
                 {
-                    // key completly decompressed leaving garbage in key array
+                    // key completely decompressed leaving garbage in key array
                     lo[pp] = 0;
                     sc[pp] = 0;
                     hi[pp] = 0;
@@ -691,6 +691,8 @@ public class TernaryTree : ICloneable
             curkey = buf.ToString();
             return 0;
         }
+
+        private readonly TernaryTree pclass;
     }
 
     public virtual void PrintStats(System.IO.Stream @out)

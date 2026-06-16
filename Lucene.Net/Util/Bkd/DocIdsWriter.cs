@@ -29,11 +29,13 @@ internal sealed class DocIdsWriter
     private static readonly byte CONTINUOUS_IDS = (byte)(-2);
     private static readonly byte BITSET_IDS = (byte)(-1);
     private static readonly byte DELTA_BPV_16 = (byte)(16);
+    private static readonly byte BPV_21 = (byte)(21);
     private static readonly byte BPV_24 = (byte)(24);
     private static readonly byte BPV_32 = (byte)(32);
     // These signs are legacy, should no longer be used in the writing side.
     private static readonly byte LEGACY_DELTA_VINT = (byte)(0);
     private readonly int[] scratch;
+    private readonly LongsRef scratchLongs = new LongsRef();
     /// <summary>
     /// IntsRef to be used to iterate over the scratch buffer. A single instance is reused to avoid
     /// re-allocating the object. The ints and length fields need to be reset each use.
@@ -44,15 +46,17 @@ internal sealed class DocIdsWriter
     /// then happening (once per read call rather than once per doc).
     /// </summary>
     private readonly IntsRef scratchIntsRef = new IntsRef();
+    private readonly int version;
     DocIdsWriter()
     {
         // This is here to not rely on the default constructor of IntsRef to set offset to 0
         scratchIntsRef.offset = 0;
     }
 
-    internal DocIdsWriter(int maxPointsInLeaf)
+    internal DocIdsWriter(int maxPointsInLeaf, int version)
     {
-        scratch = new int[maxPointsInLeaf];
+        this.scratch = new int[maxPointsInLeaf];
+        this.version = version;
     }
 
     internal void WriteDocIds(int[] docIds, int start, int count, Lucene.Store.DataOutput @out)
@@ -107,7 +111,7 @@ internal sealed class DocIdsWriter
             }
 
             @out.WriteVInt(min);
-            int halfLen = count >>> 1;
+            int halfLen = count >> 1;
             for (int i = 0; i < halfLen; ++i)
             {
                 scratch[i] = scratch[halfLen + i] | (scratch[i] << 16);
@@ -125,33 +129,75 @@ internal sealed class DocIdsWriter
         }
         else
         {
-            if (max <= 0xFFFFFF)
+            if (max <= 0x1FFFFF && version >= BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
             {
-                @out.WriteByte(BPV_24);
-                // write them the same way we are reading them.
-                int i;
-                for (i = 0; i < count - 7; i += 8)
+                @out.WriteByte(BPV_21);
+                int oneThird = FloorToMultipleOf16(count / 3);
+                int numInts = oneThird * 2;
+                for (int i = 0; i < numInts; i++)
                 {
-                    int doc1 = docIds[start + i];
-                    int doc2 = docIds[start + i + 1];
-                    int doc3 = docIds[start + i + 2];
-                    int doc4 = docIds[start + i + 3];
-                    int doc5 = docIds[start + i + 4];
-                    int doc6 = docIds[start + i + 5];
-                    int doc7 = docIds[start + i + 6];
-                    int doc8 = docIds[start + i + 7];
-                    long l1 = (doc1 & 0xffffffL) << 40 | (doc2 & 0xffffffL) << 16 | ((doc3 >>> 8) & 0xffffL);
-                    long l2 = (doc3 & 0xffL) << 56 | (doc4 & 0xffffffL) << 32 | (doc5 & 0xffffffL) << 8 | ((doc6 >> 16) & 0xffL);
-                    long l3 = (doc6 & 0xffffL) << 48 | (doc7 & 0xffffffL) << 24 | (doc8 & 0xffffffL);
-                    @out.WriteLong(l1);
-                    @out.WriteLong(l2);
-                    @out.WriteLong(l3);
+                    scratch[i] = docIds[i + start] << 11;
+                }
+
+                for (int i = 0; i < oneThird; i++)
+                {
+                    int longIdx = i + numInts + start;
+                    scratch[i] |= docIds[longIdx] & 0x7FF;
+                    scratch[i + oneThird] |= (docIds[longIdx] >>> 11) & 0x7FF;
+                }
+
+                for (int i = 0; i < numInts; i++)
+                {
+                    @out.WriteInt(scratch[i]);
+                }
+
+                int i = oneThird * 3;
+                for (; i < count - 2; i += 3)
+                {
+                    @out.WriteLong(((long)(docIds[i])) | (((long)(docIds[i + 1])) << 21) | (((long)(docIds[i + 2])) << 42));
                 }
 
                 for (; i < count; ++i)
                 {
-                    @out.WriteShort((short)((docIds[start + i] >>> 8)));
-                    @out.WriteByte((byte)(docIds[start + i]));
+                    @out.WriteShort((short)(docIds[start + i]));
+                    @out.WriteByte((byte)((docIds[start + i] >>> 16)));
+                }
+            }
+            else if (max <= 0xFFFFFF)
+            {
+                @out.WriteByte(BPV_24);
+                if (version < BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
+                {
+                    WriteScalarInts24(docIds, start, count, @out);
+                }
+                else
+                {
+                    // encode the docs in the format that can be vectorized decoded.
+                    int quarter = count >> 2;
+                    int numInts = quarter * 3;
+                    for (int i = 0; i < numInts; i++)
+                    {
+                        scratch[i] = docIds[i + start] << 8;
+                    }
+
+                    for (int i = 0; i < quarter; i++)
+                    {
+                        int longIdx = i + numInts + start;
+                        scratch[i] |= docIds[longIdx] & 0xFF;
+                        scratch[i + quarter] |= (docIds[longIdx] >>> 8) & 0xFF;
+                        scratch[i + quarter * 2] |= docIds[longIdx] >>> 16;
+                    }
+
+                    for (int i = 0; i < numInts; i++)
+                    {
+                        @out.WriteInt(scratch[i]);
+                    }
+
+                    for (int i = quarter << 2; i < count; ++i)
+                    {
+                        @out.WriteShort((short)(docIds[start + i]));
+                        @out.WriteByte((byte)((docIds[start + i] >>> 16)));
+                    }
                 }
             }
             else
@@ -162,6 +208,34 @@ internal sealed class DocIdsWriter
                     @out.WriteInt(docIds[start + i]);
                 }
             }
+        }
+    }
+
+    private static void WriteScalarInts24(int[] docIds, int start, int count, Lucene.Store.DataOutput @out)
+    {
+        int i;
+        for (i = 0; i < count - 7; i += 8)
+        {
+            int doc1 = docIds[start + i];
+            int doc2 = docIds[start + i + 1];
+            int doc3 = docIds[start + i + 2];
+            int doc4 = docIds[start + i + 3];
+            int doc5 = docIds[start + i + 4];
+            int doc6 = docIds[start + i + 5];
+            int doc7 = docIds[start + i + 6];
+            int doc8 = docIds[start + i + 7];
+            long l1 = (doc1 & 0xffffffL) << 40 | (doc2 & 0xffffffL) << 16 | ((doc3 >>> 8) & 0xffffL);
+            long l2 = (doc3 & 0xffL) << 56 | (doc4 & 0xffffffL) << 32 | (doc5 & 0xffffffL) << 8 | ((doc6 >> 16) & 0xffL);
+            long l3 = (doc6 & 0xffffL) << 48 | (doc7 & 0xffffffL) << 24 | (doc8 & 0xffffffL);
+            @out.WriteLong(l1);
+            @out.WriteLong(l2);
+            @out.WriteLong(l3);
+        }
+
+        for (; i < count; ++i)
+        {
+            @out.WriteShort((short)((docIds[start + i] >>> 8)));
+            @out.WriteByte((byte)(docIds[start + i]));
         }
     }
 
@@ -220,8 +294,19 @@ internal sealed class DocIdsWriter
             case DELTA_BPV_16:
                 ReadDelta16(@in, count, docIDs);
                 break;
+            case BPV_21:
+                ReadInts21(@in, count, docIDs);
+                break;
             case BPV_24:
-                ReadInts24(@in, count, docIDs);
+                if (version < BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
+                {
+                    ReadScalarInts24(@in, count, docIDs);
+                }
+                else
+                {
+                    ReadInts24(@in, count, docIDs);
+                }
+
                 break;
             case BPV_32:
                 ReadInts32(@in, count, docIDs);
@@ -235,13 +320,20 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private static DocIdSetIterator ReadBitSetIterator(IndexInput @in, int count)
+    private DocIdSetIterator ReadBitSetIterator(IndexInput @in, int count)
     {
         int offsetWords = @in.ReadVInt();
         int longLen = @in.ReadVInt();
-        long[] bits = new long[longLen];
-        @in.ReadLongs(bits, 0, longLen);
-        FixedBitSet bitSet = new FixedBitSet(bits, longLen << 6);
+        scratchLongs.longs = ArrayUtil.GrowNoCopy(scratchLongs.longs, longLen);
+        @in.ReadLongs(scratchLongs.longs, 0, longLen);
+        // make ghost bits clear for FixedBitSet.
+        if (longLen < scratchLongs.length)
+        {
+            DummyArrays.Fill(scratchLongs.longs, longLen, scratchLongs.longs.Length, 0);
+        }
+
+        scratchLongs.length = longLen;
+        FixedBitSet bitSet = new FixedBitSet(scratchLongs.longs, longLen << 6);
         return new DocBaseBitSetIterator(bitSet, count, offsetWords << 6);
     }
 
@@ -264,7 +356,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private static void ReadBitSet(IndexInput @in, int count, int[] docIDs)
+    private void ReadBitSet(IndexInput @in, int count, int[] docIDs)
     {
         DocIdSetIterator iterator = ReadBitSetIterator(@in, count);
         int docId, pos = 0;
@@ -277,25 +369,129 @@ internal sealed class DocIdsWriter
             Debug.Fail("pos: " + pos + ", count: " + count);
     }
 
-    private static void ReadDelta16(IndexInput @in, int count, int[] docIDs)
+    private static void ReadDelta16(IndexInput @in, int count, int[] docIds)
     {
         int min = @in.ReadVInt();
-        int halfLen = count >>> 1;
-        @in.ReadInts(docIDs, 0, halfLen);
-        for (int i = 0; i < halfLen; ++i)
+        int half = count >> 1;
+        @in.ReadInts(docIds, 0, half);
+        if (count == BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)
         {
-            int l = docIDs[i];
-            docIDs[i] = (l >>> 16) + min;
-            docIDs[halfLen + i] = (l & 0xFFFF) + min;
+            // Same format, but enabling the JVM to specialize the decoding logic for the default number
+            // of points per node proved to help on benchmarks
+            Decode16(docIds, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 2, min);
+        }
+        else
+        {
+            Decode16(docIds, half, min);
         }
 
-        if ((count & 1) == 1)
+        // read the remaining doc if count is odd.
+        for (int i = half << 1; i < count; i++)
         {
-            docIDs[count - 1] = Short.ToUnsignedInt(@in.ReadShort()) + min;
+            docIds[i] = Short.ToUnsignedInt(@in.ReadShort()) + min;
         }
     }
 
-    private static void ReadInts24(IndexInput @in, int count, int[] docIDs)
+    private static void Decode16(int[] docIDs, int half, int min)
+    {
+        for (int i = 0; i < half; ++i)
+        {
+            int l = docIDs[i];
+            docIDs[i] = (l >>> 16) + min;
+            docIDs[i + half] = (l & 0xFFFF) + min;
+        }
+    }
+
+    private static int FloorToMultipleOf16(int n)
+    {
+        if (!(n >= 0))
+            Debug.Fail("n>=0");
+        return n & 0xFFFFFFF0;
+    }
+
+    private void ReadInts21(IndexInput @in, int count, int[] docIDs)
+    {
+        int oneThird = FloorToMultipleOf16(count / 3);
+        int numInts = oneThird << 1;
+        @in.ReadInts(scratch, 0, numInts);
+        if (count == BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)
+        {
+            // Same format, but enabling the JVM to specialize the decoding logic for the default number
+            // of points per node proved to help on benchmarks
+            Decode21(docIDs, scratch, FloorToMultipleOf16(BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 3), FloorToMultipleOf16(BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 3) * 2);
+        }
+        else
+        {
+            Decode21(docIDs, scratch, oneThird, numInts);
+        }
+
+        int i = oneThird * 3;
+        for (; i < count - 2; i += 3)
+        {
+            long l = @in.ReadLong();
+            docIDs[i] = (int)((l & 0x1FFFFFL));
+            docIDs[i + 1] = (int)(((l >>> 21) & 0x1FFFFFL));
+            docIDs[i + 2] = (int)((l >>> 42));
+        }
+
+        for (; i < count; ++i)
+        {
+            docIDs[i] = (@in.ReadShort() & 0xFFFF) | (@in.ReadByte() & 0xFF) << 16;
+        }
+    }
+
+    private static void Decode21(int[] docIds, int[] scratch, int oneThird, int numInts)
+    {
+        for (int i = 0; i < numInts; ++i)
+        {
+            docIds[i] = scratch[i] >>> 11;
+        }
+
+        for (int i = 0; i < oneThird; i++)
+        {
+            docIds[i + numInts] = (scratch[i] & 0x7FF) | ((scratch[i + oneThird] & 0x7FF) << 11);
+        }
+    }
+
+    private void ReadInts24(IndexInput @in, int count, int[] docIDs)
+    {
+        int quarter = count >> 2;
+        int numInts = quarter * 3;
+        @in.ReadInts(scratch, 0, numInts);
+        if (count == BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)
+        {
+            // Same format, but enabling the JVM to specialize the decoding logic for the default number
+            // of points per node proved to help on benchmarks
+            if (!(FloorToMultipleOf16(quarter) == quarter))
+                Debug.Fail("We are relying on the fact that quarter of BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE" + " is a multiple of 16 to vectorize the decoding loop," + " please check performance issue if you want to break this assumption.");
+            Decode24(docIDs, scratch, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4 * 3);
+        }
+        else
+        {
+            Decode24(docIDs, scratch, quarter, numInts);
+        }
+
+        // Now read the remaining 0, 1, 2 or 3 values
+        for (int i = quarter << 2; i < count; ++i)
+        {
+            docIDs[i] = (@in.ReadShort() & 0xFFFF) | (@in.ReadByte() & 0xFF) << 16;
+        }
+    }
+
+    private static void Decode24(int[] docIDs, int[] scratch, int quarter, int numInts)
+    {
+        for (int i = 0; i < numInts; ++i)
+        {
+            docIDs[i] = scratch[i] >>> 8;
+        }
+
+        for (int i = 0; i < quarter; i++)
+        {
+            docIDs[i + numInts] = (scratch[i] & 0xFF) | ((scratch[i + quarter] & 0xFF) << 8) | ((scratch[i + quarter * 2] & 0xFF) << 16);
+        }
+    }
+
+    private static void ReadScalarInts24(IndexInput @in, int count, int[] docIDs)
     {
         int i;
         for (i = 0; i < count - 7; i += 8)
@@ -328,7 +524,7 @@ internal sealed class DocIdsWriter
     /// Read {@code count} integers and feed the result directly to {@link
     /// IntersectVisitor#visit(int)}.
     /// </summary>
-    internal void ReadInts(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    internal void ReadInts(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor, int[] buffer)
     {
         int bpv = @in.ReadByte();
         switch (bpv)
@@ -342,8 +538,19 @@ internal sealed class DocIdsWriter
             case DELTA_BPV_16:
                 ReadDelta16(@in, count, visitor);
                 break;
+            case BPV_21:
+                ReadInts21(@in, count, visitor, buffer);
+                break;
             case BPV_24:
-                ReadInts24(@in, count, visitor);
+                if (version < BKDWriter.VERSION_VECTORIZE_BPV24_AND_INTRODUCE_BPV21)
+                {
+                    ReadScalarInts24(@in, count, visitor);
+                }
+                else
+                {
+                    ReadInts24(@in, count, visitor, buffer);
+                }
+
                 break;
             case BPV_32:
                 ReadInts32(@in, count, visitor);
@@ -357,7 +564,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private static void ReadBitSet(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadBitSet(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         DocIdSetIterator bitSetIterator = ReadBitSetIterator(@in, count);
         visitor.Visit(bitSetIterator);
@@ -366,12 +573,7 @@ internal sealed class DocIdsWriter
     private static void ReadContinuousIds(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
     {
         int start = @in.ReadVInt();
-        int extra = start & 63;
-        int offset = start - extra;
-        int numBits = count + extra;
-        FixedBitSet bitSet = new FixedBitSet(numBits);
-        bitSet[extra] = numBits;
-        visitor.Visit(new DocBaseBitSetIterator(bitSet, count, offset));
+        visitor.Visit(DocIdSetIterator.Range(start, start + count));
     }
 
     private static void ReadLegacyDeltaVInts(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
@@ -392,28 +594,28 @@ internal sealed class DocIdsWriter
         visitor.Visit(scratchIntsRef);
     }
 
-    private static void ReadInts24(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadInts21(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor, int[] buffer)
     {
-        int i;
-        for (i = 0; i < count - 7; i += 8)
-        {
-            long l1 = @in.ReadLong();
-            long l2 = @in.ReadLong();
-            long l3 = @in.ReadLong();
-            visitor.Visit((int)((l1 >>> 40)));
-            visitor.Visit((int)((l1 >>> 16)) & 0xffffff);
-            visitor.Visit((int)((((l1 & 0xffff) << 8) | (l2 >>> 56))));
-            visitor.Visit((int)((l2 >>> 32)) & 0xffffff);
-            visitor.Visit((int)((l2 >>> 8)) & 0xffffff);
-            visitor.Visit((int)((((l2 & 0xff) << 16) | (l3 >>> 48))));
-            visitor.Visit((int)((l3 >>> 24)) & 0xffffff);
-            visitor.Visit((int)(l3) & 0xffffff);
-        }
+        ReadInts21(@in, count, buffer);
+        scratchIntsRef.ints = buffer;
+        scratchIntsRef.length = count;
+        visitor.Visit(scratchIntsRef);
+    }
 
-        for (; i < count; ++i)
-        {
-            visitor.Visit((Short.ToUnsignedInt(@in.ReadShort()) << 8) | (uint)(@in.ReadByte()));
-        }
+    private void ReadInts24(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor, int[] buffer)
+    {
+        ReadInts24(@in, count, buffer);
+        scratchIntsRef.ints = buffer;
+        scratchIntsRef.length = count;
+        visitor.Visit(scratchIntsRef);
+    }
+
+    private void ReadScalarInts24(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    {
+        ReadScalarInts24(@in, count, scratch);
+        scratchIntsRef.ints = scratch;
+        scratchIntsRef.length = count;
+        visitor.Visit(scratchIntsRef);
     }
 
     private void ReadInts32(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)

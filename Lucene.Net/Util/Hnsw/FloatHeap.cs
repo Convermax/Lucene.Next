@@ -1,3 +1,4 @@
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -59,9 +60,7 @@ public sealed class FloatHeap
 
     public float[] GetHeap()
     {
-        float[] result = new float[size];
-        Array.Copy(this.heap, 1, result, 0, size);
-        return result;
+        return ArrayUtil.CopyOfSubArray(this.heap, 1, 1 + size);
     }
 
     /// <summary>

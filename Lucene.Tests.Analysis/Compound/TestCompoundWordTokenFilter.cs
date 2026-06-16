@@ -84,7 +84,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         CharArraySet dict = MakeDictionary("Bil", "Dörr", "Motor", "Tak", "Borr", "Slag", "Hammar", "Pelar", "Glas", "Ögon", "Fodral", "Bas", "Fiols", "Makare", "Gesäll", "Sko", "Vind", "Rute", "Torkare", "Blad", "Fiolsfodral");
         DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(WhitespaceMockTokenizer("Basfiolsfodralmakaregesäll"), dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
-        AssertTokenStreamContents(tf, new string[] { "Basfiolsfodralmakaregesäll", "Bas", "fiolsfodral", "fodral", "makare", "gesäll" }, new int[] { 0, 0, 0, 0, 0, 0 }, new int[] { 26, 26, 26, 26, 26, 26 }, new int[] { 1, 0, 0, 0, 0, 0 });
+        AssertTokenStreamContents(tf, new string[] { "Basfiolsfodralmakaregesäll", "Bas", "fiolsfodral", "makare", "gesäll" }, new int[] { 0, 0, 0, 0, 0, 0 }, new int[] { 26, 26, 26, 26, 26, 26 }, new int[] { 1, 0, 0, 0, 0, 0 });
     }
 
     public virtual void TestTokenEndingWithWordComponentOfMinimumLength()
@@ -394,5 +394,29 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         {
             this.hyphenator = hyphenator;
         }
+    }
+
+    public virtual void TestDecompoundingWithConsumingChars()
+    {
+        CharArraySet dict = MakeDictionary("wein", "schwein", "fleisch");
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        string searchTerm = "schweinefleisch";
+        DictionaryCompoundWordTokenFilter tf = GetDictionaryCompoundWordTokenFilter(tokenizer, searchTerm, dict);
+        AssertTokenStreamContents(tf, new string[] { searchTerm, "schwein", "fleisch" });
+    }
+
+    public virtual void TestDecompoundingWithConsumingChars2()
+    {
+        CharArraySet dict = MakeDictionary("waffe", "affe", "kampf");
+        Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
+        string searchTerm = "nahkampfwaffen";
+        DictionaryCompoundWordTokenFilter tf = GetDictionaryCompoundWordTokenFilter(tokenizer, searchTerm, dict);
+        AssertTokenStreamContents(tf, new string[] { searchTerm, "kampf", "waffe" });
+    }
+
+    private DictionaryCompoundWordTokenFilter GetDictionaryCompoundWordTokenFilter(Tokenizer tokenizer, string searchTerm, CharArraySet dict)
+    {
+        tokenizer.SetReader(new System.IO.StringReader(searchTerm));
+        return new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
     }
 }

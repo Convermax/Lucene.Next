@@ -45,8 +45,8 @@ public class TestFieldsReader : LuceneTestCase
 
         dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
-        conf.GetMergePolicy().SetNoCFSRatio(0.0);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         writer.AddDocument(testDoc);
         writer.Dispose();
     }
@@ -195,7 +195,7 @@ public class TestFieldsReader : LuceneTestCase
             {
                 storedFields.Document(i);
             }
-            catch (System.IO.IOException ioe)
+            catch (System.IO.IOException _)
             {
                 // expected
                 exc = true;
@@ -205,7 +205,7 @@ public class TestFieldsReader : LuceneTestCase
             {
                 storedFields.Document(i);
             }
-            catch (System.IO.IOException ioe)
+            catch (System.IO.IOException _)
             {
                 // expected
                 exc = true;

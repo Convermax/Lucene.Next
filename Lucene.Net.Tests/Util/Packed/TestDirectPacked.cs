@@ -144,6 +144,7 @@ public class TestDirectPacked : LuceneTestCase
             writer.Finish();
             output.Dispose();
             IndexInput input = directory.OpenInput(name, IOContext.DEFAULT);
+            AssertEquals(input.Length() - offset, DirectWriter.BytesRequired(original.Length, bitsRequired));
             Lucene.Util.LongValues reader;
             if (merge)
             {

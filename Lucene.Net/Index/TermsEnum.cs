@@ -176,6 +176,18 @@ public abstract class TermsEnum : BytesRefIterator
     /// </remarks>
     public abstract TermState TermState();
     /// <summary>
+    /// Expert: prefer using seekExact() to seekCeil().
+    /// 
+    /// <p>This is consumed within Lucene when performing key lookups for update and delete operations.
+    /// Override this for implementations that use an approximate membership filter to ensure that the
+    /// membership filter is consulted.
+    /// </summary>
+    public virtual bool PreferSeekExact()
+    {
+        return false;
+    }
+
+    /// <summary>
     /// An empty TermsEnum for quickly returning an empty instance e.g. in {@link
     /// org.apache.lucene.search.MultiTermQuery}
     /// 
@@ -183,9 +195,32 @@ public abstract class TermsEnum : BytesRefIterator
     /// Attributes to it. This should not be a problem, as the enum is always empty and the existence
     /// of unused Attributes does not matter.
     /// </summary>
-    public static readonly Lucene.Index.TermsEnum EMPTY = new AnonymousBaseTermsEnum();
-    private sealed class AnonymousBaseTermsEnum : BaseTermsEnum
+     // Avoid refactoring that results in a dependency on a subclass, like
+    // BaseTermsEnum. See: https://github.com/apache/lucene/issues/15317
+    public static readonly Lucene.Index.TermsEnum EMPTY = new AnonymousLuceneIndexTermsEnum();
+    private sealed class AnonymousLuceneIndexTermsEnum : Lucene.Index.TermsEnum
     {
+        private AttributeSource atts;
+        public override AttributeSource Attributes()
+        {
+            if (atts == null)
+            {
+                atts = new AttributeSource();
+            }
+
+            return atts;
+        }
+
+        public override bool SeekExact(BytesRef text)
+        {
+            return SeekCeil(text) == SeekStatus.FOUND;
+        }
+
+        public override IOBooleanSupplier PrepareSeekExact(BytesRef text)
+        {
+            return (() => SeekExact(text));
+        }
+
         public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
         {
             return SeekStatus.END;
@@ -238,11 +273,6 @@ public abstract class TermsEnum : BytesRefIterator
         public override void SeekExact(BytesRef term, TermState state)
         {
             throw new InvalidOperationException("this method should never be called");
-        }
-
-        public override Lucene.Util.BytesRef Next()
-        {
-            throw new NotImplementedException();
         }
     }
 

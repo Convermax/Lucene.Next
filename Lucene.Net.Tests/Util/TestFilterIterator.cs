@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestFilterIterator : LuceneTestCase
 {
-    private static readonly HashSet<string> set = Collections.UnmodifiableSet(new TreeSet(Arrays.AsList("a", "b", "c")));
+    private static readonly HashSet<string> set = Collections.UnmodifiableSet(new TreeSet(DummyArrays.AsList("a", "b", "c")));
     private static void AssertNoMore(IEnumerator<object> it)
     {
         AssertFalse(it.HasNext());
@@ -40,26 +40,11 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return false;
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -71,26 +56,11 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator1 : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator1 : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return "a".Equals(s);
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -102,26 +72,11 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator2 : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator2 : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return "a".Equals(s);
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -133,26 +88,11 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator3 : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator3 : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return "b".Equals(s);
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -164,26 +104,11 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator4 : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator4 : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return "b".Equals(s);
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -199,26 +124,11 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator5 : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator5 : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return true;
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -231,26 +141,11 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator6 : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator6 : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return true;
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -264,26 +159,11 @@ public class TestFilterIterator : LuceneTestCase
         }));
     }
 
-    private sealed class AnonymousFilterIterator7 : FilterIterator<string, string>
+    private sealed class AnonymousFilterIterator7 : FilterIterator
     {
-        protected override bool PredicateFunction(string s)
+        protected bool PredicateFunction(string s)
         {
             return true;
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
         }
     }
 }

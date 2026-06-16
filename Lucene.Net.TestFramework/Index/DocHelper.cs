@@ -34,7 +34,7 @@ public class DocHelper
     public static readonly FieldType customType;
     public static readonly string FIELD_1_TEXT = "field one text";
     public static readonly string TEXT_FIELD_1_KEY = "textField1";
-    public static Lucene.Document.Field textField1;
+    public static readonly Lucene.Document.Field textField1;
     static DocHelper()
     {
         customType = new FieldType(TextField.TYPE_STORED);
@@ -51,7 +51,7 @@ public class DocHelper
         1
     };
     public static readonly string TEXT_FIELD_2_KEY = "textField2";
-    public static Lucene.Document.Field textField2;
+    public static readonly Lucene.Document.Field textField2;
     static DocHelper()
     {
         TEXT_TYPE_STORED_WITH_TVS = new FieldType(TextField.TYPE_STORED);
@@ -65,7 +65,7 @@ public class DocHelper
     public static readonly FieldType customType3;
     public static readonly string FIELD_3_TEXT = "aaaNoNorms aaaNoNorms bbbNoNorms";
     public static readonly string TEXT_FIELD_3_KEY = "textField3";
-    public static Lucene.Document.Field textField3;
+    public static readonly Lucene.Document.Field textField3;
     static DocHelper()
     {
         customType3 = new FieldType(TextField.TYPE_STORED);
@@ -75,7 +75,7 @@ public class DocHelper
 
     public static readonly string KEYWORD_TEXT = "Keyword";
     public static readonly string KEYWORD_FIELD_KEY = "keyField";
-    public static Lucene.Document.Field keyField;
+    public static readonly Lucene.Document.Field keyField;
     static DocHelper()
     {
         keyField = new StringField(KEYWORD_FIELD_KEY, KEYWORD_TEXT, Field.Store.YES);
@@ -84,7 +84,7 @@ public class DocHelper
     public static readonly FieldType customType5;
     public static readonly string NO_NORMS_TEXT = "omitNormsText";
     public static readonly string NO_NORMS_KEY = "omitNorms";
-    public static Lucene.Document.Field noNormsField;
+    public static readonly Lucene.Document.Field noNormsField;
     static DocHelper()
     {
         customType5 = new FieldType(TextField.TYPE_STORED);
@@ -96,7 +96,7 @@ public class DocHelper
     public static readonly FieldType customType6;
     public static readonly string NO_TF_TEXT = "analyzed with no tf and positions";
     public static readonly string NO_TF_KEY = "omitTermFreqAndPositions";
-    public static Lucene.Document.Field noTFField;
+    public static readonly Lucene.Document.Field noTFField;
     static DocHelper()
     {
         customType6 = new FieldType(TextField.TYPE_STORED);
@@ -107,7 +107,7 @@ public class DocHelper
     public static readonly FieldType customType7;
     public static readonly string UNINDEXED_FIELD_TEXT = "unindexed field text";
     public static readonly string UNINDEXED_FIELD_KEY = "unIndField";
-    public static Lucene.Document.Field unIndField;
+    public static readonly Lucene.Document.Field unIndField;
     static DocHelper()
     {
         customType7 = new FieldType();
@@ -127,11 +127,11 @@ public class DocHelper
 
     public static readonly string UNSTORED_1_FIELD_TEXT = "unstored field text";
     public static readonly string UNSTORED_FIELD_1_KEY = "unStoredField1";
-    public static Lucene.Document.Field unStoredField1 = new TextField(UNSTORED_FIELD_1_KEY, UNSTORED_1_FIELD_TEXT, Field.Store.NO);
+    public static readonly Lucene.Document.Field unStoredField1 = new TextField(UNSTORED_FIELD_1_KEY, UNSTORED_1_FIELD_TEXT, Field.Store.NO);
     public static readonly FieldType customType8;
     public static readonly string UNSTORED_2_FIELD_TEXT = "unstored field text";
     public static readonly string UNSTORED_FIELD_2_KEY = "unStoredField2";
-    public static Lucene.Document.Field unStoredField2;
+    public static readonly Lucene.Document.Field unStoredField2;
     static DocHelper()
     {
         customType8 = new FieldType(TextField.TYPE_NOT_STORED);
@@ -144,14 +144,14 @@ public class DocHelper
     public static Lucene.Document.Field lazyFieldBinary;
     public static readonly string LAZY_FIELD_KEY = "lazyField";
     public static readonly string LAZY_FIELD_TEXT = "These are some field bytes";
-    public static Lucene.Document.Field lazyField = new Lucene.Document.Field(LAZY_FIELD_KEY, LAZY_FIELD_TEXT, customType);
+    public static readonly Lucene.Document.Field lazyField = new Lucene.Document.Field(LAZY_FIELD_KEY, LAZY_FIELD_TEXT, customType);
     public static readonly string LARGE_LAZY_FIELD_KEY = "largeLazyField";
     public static string LARGE_LAZY_FIELD_TEXT;
     public static Lucene.Document.Field largeLazyField;
     // From Issue 509
     public static readonly string FIELD_UTF1_TEXT = "field one 一text";
     public static readonly string TEXT_FIELD_UTF1_KEY = "textField1Utf8";
-    public static Lucene.Document.Field textUtfField1 = new Lucene.Document.Field(TEXT_FIELD_UTF1_KEY, FIELD_UTF1_TEXT, customType);
+    public static readonly Lucene.Document.Field textUtfField1 = new Lucene.Document.Field(TEXT_FIELD_UTF1_KEY, FIELD_UTF1_TEXT, customType);
     public static readonly string FIELD_UTF2_TEXT = "field field field 一two text";
     // Fields will be lexicographically sorted.  So, the order is: field, text, two
     public static readonly int[] FIELD_UTF2_FREQS = new[]
@@ -161,11 +161,11 @@ public class DocHelper
         1
     };
     public static readonly string TEXT_FIELD_UTF2_KEY = "textField2Utf8";
-    public static Lucene.Document.Field textUtfField2 = new Lucene.Document.Field(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
-    public static Dictionary<string, object> nameValues;
+    public static readonly Lucene.Document.Field textUtfField2 = new Lucene.Document.Field(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
+    public static readonly Dictionary<string, object> nameValues;
     // ordered list of all the fields...
     // could use LinkedHashMap for this purpose if Java1.4 is OK
-    public static Lucene.Document.Field[] fields = new Lucene.Document.Field[]
+    public static readonly Lucene.Document.Field[] fields = new Lucene.Document.Field[]
     {
         textField1,
         textField2,
@@ -182,34 +182,28 @@ public class DocHelper
         lazyFieldBinary,
         largeLazyField
     };
-    public static Dictionary<string, IndexableField> all = new Dictionary();
-    public static Dictionary<string, IndexableField> indexed = new Dictionary();
-    public static Dictionary<string, IndexableField> stored = new Dictionary();
-    public static Dictionary<string, IndexableField> unstored = new Dictionary();
-    public static Dictionary<string, IndexableField> unindexed = new Dictionary();
-    public static Dictionary<string, IndexableField> termvector = new Dictionary();
-    public static Dictionary<string, IndexableField> notermvector = new Dictionary();
-    public static Dictionary<string, IndexableField> lazy = new Dictionary();
-    public static Dictionary<string, IndexableField> noNorms = new Dictionary();
-    public static Dictionary<string, IndexableField> noTf = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> all = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> indexed = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> stored = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> unstored = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> unindexed = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> termvector = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> notermvector = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> lazy = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> noNorms = new Dictionary();
+    public static readonly Dictionary<string, IndexableField> noTf = new Dictionary();
     static DocHelper()
     {
         // Initialize the large Lazy Field
-        StringBuilder buffer = new StringBuilder();
-        for (int i = 0; i < 10000; i++)
-        {
-            buffer.Append("Lazily loading lengths of language in lieu of laughing ");
-        }
-
+        string buffer = "Lazily loading lengths of language in lieu of laughing ".Repeat(10000);
         LAZY_FIELD_BINARY_BYTES = "These are some binary field bytes".GetBytes(StandardCharsets.UTF_8);
         lazyFieldBinary = new StoredField(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
         fields[fields.Length - 2] = lazyFieldBinary;
-        LARGE_LAZY_FIELD_TEXT = buffer.ToString();
+        LARGE_LAZY_FIELD_TEXT = buffer;
         largeLazyField = new Lucene.Document.Field(LARGE_LAZY_FIELD_KEY, LARGE_LAZY_FIELD_TEXT, customType);
         fields[fields.Length - 1] = largeLazyField;
-        for (int i = 0; i < fields.Length; i++)
+        foreach (IndexableField f in fields)
         {
-            IndexableField f = fields[i];
             Add(all, f);
             if (f.FieldType().IndexOptions() != IndexOptions.NONE)
                 Add(indexed, f);
@@ -262,9 +256,9 @@ public class DocHelper
     /// <param name = "doc">The document to write</param>
     public static void SetupDoc(Lucene.Document.Document doc)
     {
-        for (int i = 0; i < fields.Length; i++)
+        foreach (Lucene.Document.Field field in fields)
         {
-            doc.Add(fields[i]);
+            doc.Add(field);
         }
     }
 
@@ -274,14 +268,14 @@ public class DocHelper
     /// </summary>
     public static SegmentCommitInfo WriteDoc(Random random, Lucene.Store.Directory dir, Lucene.Document.Document doc)
     {
-        return WriteDoc(random, dir, new MockAnalyzer(random, MockTokenizer.WHITESPACE, false), null, doc);
+        return WriteDoc(dir, new MockAnalyzer(random, MockTokenizer.WHITESPACE, false), null, doc);
     }
 
     /// <summary>
     /// Writes the document to the directory using the analyzer and the similarity score; returns the
     /// SegmentInfo describing the new segment
     /// </summary>
-    public static SegmentCommitInfo WriteDoc(Random random, Lucene.Store.Directory dir, Analyzer analyzer, Similarity similarity, Lucene.Document.Document doc)
+    public static SegmentCommitInfo WriteDoc(Lucene.Store.Directory dir, Analyzer analyzer, Similarity similarity, Lucene.Document.Document doc)
     {
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer).SetSimilarity(similarity == null ? IndexSearcher.GetDefaultSimilarity() : similarity));
         // writer.setNoCFSRatio(0.0);

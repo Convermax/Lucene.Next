@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
+public class FieldValueHitQueue<T> : PriorityQueue<T>
 {
     /// <summary>
     /// Extension of ScoreDoc to also store the {@link FieldComparator} slot.
@@ -41,62 +41,22 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         }
     }
 
-    /// <summary>
-    /// An implementation of {@link FieldValueHitQueue} which is optimized in case there is just one
-    /// comparator.
-    /// </summary>
-    private sealed class OneComparatorFieldValueHitQueue<T> : FieldValueHitQueue<T>
+    private class EntryLessThan : LessThan<Entry>
     {
-        private readonly int oneReverseMul;
-        private readonly FieldComparator<object> oneComparator;
-        public OneComparatorFieldValueHitQueue(SortField[] fields, int size) : base(fields, size)
+        // All these are required by this class's API - need to return arrays.
+        // Therefore, even in the case of a single comparator, store an array
+        // anyway.
+        protected readonly FieldComparator<object>[] comparators;
+        protected readonly int[] reverseMul;
+        private EntryLessThan(FieldComparator<object>[] comparators, int[] reverseMul)
         {
-            if (!(fields.Length == 1))
-                Debug.Fail("fields.length==1");
-            oneComparator = comparators[0];
-            oneReverseMul = reverseMul[0];
+            if (!(comparators.Length == reverseMul.Length))
+                Debug.Fail("comparators.length==reverseMul.length");
+            this.comparators = comparators;
+            this.reverseMul = reverseMul;
         }
 
-        /// <summary>
-        /// Returns whether <code>hitA</code> is less relevant than <code>hitB</code>.
-        /// </summary>
-        /// <param name = "hitA">Entry</param>
-        /// <param name = "hitB">Entry</param>
-        /// <returns><code>true</code> if document <code>hitA</code> should be sorted after document
-        ///     <code>hitB</code>.</returns>
-        protected override bool LessThan(Entry hitA, Entry hitB)
-        {
-            if (!(hitA != hitB))
-                Debug.Fail("hitA!=hitB");
-            if (!(hitA.slot != hitB.slot))
-                Debug.Fail("hitA.slot!=hitB.slot");
-            int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);
-            if (c != 0)
-            {
-                return c > 0;
-            }
-
-            // avoid random sort order that could lead to duplicates (bug #31241):
-            return hitA.doc > hitB.doc;
-        }
-
-        public override bool LessThan(T a, T b)
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    /// <summary>
-    /// An implementation of {@link FieldValueHitQueue} which is optimized in case there is more than
-    /// one comparator.
-    /// </summary>
-    private sealed class MultiComparatorsFieldValueHitQueue<T> : FieldValueHitQueue<T>
-    {
-        public MultiComparatorsFieldValueHitQueue(SortField[] fields, int size) : base(fields, size)
-        {
-        }
-
-        protected override bool LessThan(Entry hitA, Entry hitB)
+        public virtual bool LessThan(Entry hitA, Entry hitB)
         {
             if (!(hitA != hitB))
                 Debug.Fail("hitA!=hitB");
@@ -116,31 +76,50 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
             // avoid random sort order that could lead to duplicates (bug #31241):
             return hitA.doc > hitB.doc;
         }
+    }
 
-        public override bool LessThan(T a, T b)
+    // optimisation for the case when there's only one comparator
+    private class OneComparatorEntryLessThan : EntryLessThan
+    {
+        private readonly int oneReverseMul;
+        private readonly FieldComparator<object> oneComparator;
+        private OneComparatorEntryLessThan(FieldComparator<object>[] comparators, int[] reverseMul) : base(comparators, reverseMul)
         {
-            throw new NotImplementedException();
+            if (!(comparators.Length == 1))
+                Debug.Fail("comparators.length==1");
+            oneComparator = comparators[0];
+            oneReverseMul = reverseMul[0];
+        }
+
+        public override bool LessThan(Entry hitA, Entry hitB)
+        {
+            if (!(hitA != hitB))
+                Debug.Fail("hitA!=hitB");
+            if (!(hitA.slot != hitB.slot))
+                Debug.Fail("hitA.slot!=hitB.slot");
+            int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);
+            if (c != 0)
+            {
+                return c > 0;
+            }
+
+            // avoid random sort order that could lead to duplicates (bug #31241):
+            return hitA.doc > hitB.doc;
         }
     }
 
+    /// <summary>
+    /// Stores the sort criteria being used.
+    /// </summary>
+    private readonly SortField[] fields;
+    private readonly EntryLessThan lessThan;
     // prevent instantiation and extension.
-    private FieldValueHitQueue(SortField[] fields, int size) : base(size)
+    private FieldValueHitQueue(SortField[] fields, int size, EntryLessThan lessThan) : base(size, lessThan)
     {
         // When we get here, fields.length is guaranteed to be > 0, therefore no
         // need to check it again.
-        // All these are required by this class's API - need to return arrays.
-        // Therefore, even in the case of a single comparator, create an array
-        // anyway.
         this.fields = fields;
-        int numComparators = fields.Length;
-        comparators = new FieldComparator<object>[numComparators];
-        reverseMul = new int[numComparators];
-        for (int i = 0; i < numComparators; ++i)
-        {
-            SortField field = fields[i];
-            reverseMul[i] = field.reverse ? -1 : 1;
-            comparators[i] = field.GetComparator(size, i == 0 ? (numComparators > 1 ? Pruning.GREATER_THAN : Pruning.GREATER_THAN_OR_EQUAL_TO) : Pruning.NONE);
-        }
+        this.lessThan = lessThan;
     }
 
     /// <summary>
@@ -160,44 +139,40 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
             throw new ArgumentException("Sort must contain at least one field");
         }
 
-        if (fields.Length == 1)
+        int numComparators = fields.Length;
+        FieldComparator<object>[] comparators = new FieldComparator<object>[numComparators];
+        int[] reverseMul = new int[numComparators];
+        for (int i = 0; i < numComparators; ++i)
         {
-            return new OneComparatorFieldValueHitQueue(fields, size);
+            SortField field = fields[i];
+            reverseMul[i] = field.reverse ? -1 : 1;
+            comparators[i] = field.GetComparator(size, i == 0 ? (numComparators > 1 ? Pruning.GREATER_THAN : Pruning.GREATER_THAN_OR_EQUAL_TO) : Pruning.NONE);
         }
-        else
-        {
-            return new MultiComparatorsFieldValueHitQueue(fields, size);
-        }
+
+        return new FieldValueHitQueue(fields, size, fields.Length == 1 ? new OneComparatorEntryLessThan(comparators, reverseMul) : new EntryLessThan(comparators, reverseMul));
     }
 
     public virtual FieldComparator<object>[] GetComparators()
     {
-        return comparators;
+        return lessThan.comparators;
     }
 
     public virtual int[] GetReverseMul()
     {
-        return reverseMul;
+        return lessThan.reverseMul;
     }
 
     public virtual LeafFieldComparator[] GetComparators(LeafReaderContext context)
     {
-        LeafFieldComparator[] comparators = new LeafFieldComparator[this.comparators.Length];
+        LeafFieldComparator[] comparators = new LeafFieldComparator[lessThan.comparators.length];
         for (int i = 0; i < comparators.Length; ++i)
         {
-            comparators[i] = this.comparators[i].GetLeafComparator(context);
+            comparators[i] = lessThan.comparators[i].GetLeafComparator(context);
         }
 
         return comparators;
     }
 
-    /// <summary>
-    /// Stores the sort criteria being used.
-    /// </summary>
-    protected readonly SortField[] fields;
-    protected readonly FieldComparator<object>[] comparators;
-    protected readonly int[] reverseMul;
-    protected abstract virtual bool LessThan(Entry a, Entry b);
     /// <summary>
     /// Given a queue Entry, creates a corresponding FieldDoc that contains the values used to sort the
     /// given document. These values are not the raw values out of the index, but the internal
@@ -209,11 +184,11 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
     /// <remarks>@seeIndexSearcher#search(Query,int,Sort)</remarks>
     internal virtual FieldDoc FillFields(Entry entry)
     {
-        int n = comparators.Length;
+        int n = lessThan.comparators.length;
         object[] fields = new object[n];
         for (int i = 0; i < n; ++i)
         {
-            fields[i] = comparators[i].Value(entry.slot);
+            fields[i] = lessThan.comparators[i].Value(entry.slot);
         }
 
         // if (maxscore > 1.0f) doc.score /= maxscore;   // normalize scores

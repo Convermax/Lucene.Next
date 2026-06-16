@@ -27,7 +27,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
         MMapDirectory m = new MMapDirectory(path);
-        m.SetPreload(((file, context) => Random().NextBoolean()));
+        m.SetPreload(((_, _) => Random().NextBoolean()));
         return m;
     }
 
@@ -38,7 +38,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
-                Random random = Random();
+                Random random = NonAssertingRandom(Random());
                 for (int i = 0; i < nInts; i++)
                 {
                     @out.WriteInt(random.NextInt());
@@ -63,7 +63,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                             clone.ReadBytes(accum, 0, accum.length);
                         }
                     }
-                    catch (ObjectDisposedException ok)
+                    catch (ObjectDisposedException _)
                     {
                     }
                     catch (InterruptedException e)
@@ -104,24 +104,104 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestMadviseAvail()
     {
-        AssertEquals("madvise should be supported on Linux and Macos", Constants.LINUX || Constants.MAC_OS_X, MMapDirectory.SupportsMadvise());
+        AssertEquals("madvise should be supported on Linux and Macos (64 bit)", Constants.JRE_IS_64BIT && (Constants.LINUX || Constants.MAC_OS_X), MMapDirectory.SupportsMadvise());
     }
 
-    // Opens the input with ReadAdvice.NORMAL to ensure basic code path coverage.
+    // RANDOM is the default (see Constants.DEFAULT_READADVICE), so test with NORMAL too
     public virtual void TestWithNormal()
     {
         int size = 8 * 1024;
         byte[] bytes = new byte[size];
         Random().NextBytes(bytes);
-        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testWithRandom")))
+        using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testWithRandom")))
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithReadAdvice(ReadAdvice.NORMAL)))
+            dir.SetReadAdvice(((_, _) => Optional.Of(ReadAdvice.NORMAL)));
+            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT))
             {
+                byte[] readBytes = new byte[size];
+                @in.ReadBytes(readBytes, 0, readBytes.Length);
+                AssertArrayEquals(bytes, readBytes);
+            }
+        }
+    }
+
+    public virtual void TestAdviseByContextFunc()
+    {
+        var func = MMapDirectory.ADVISE_BY_CONTEXT;
+        var flush = IOContext.Flush(new FlushInfo(1, 2));
+        var merge = IOContext.Merge(new MergeInfo(1, 2, true, 4));
+        var random = new DefaultIOContext(DataAccessHint.RANDOM);
+        var sequential = new DefaultIOContext(DataAccessHint.SEQUENTIAL);
+        AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("a", merge).Get());
+        AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("b", flush).Get());
+        AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("c", sequential).Get());
+        AssertEquals(ReadAdvice.RANDOM, func.Apply("d", random).Get());
+        // hint types other than DataAccessHint
+        IList<IOContext.FileOpenHint> hints = new List();
+        hints.AddAll(DummyArrays.AsList(FileDataHint.Values()));
+        hints.AddAll(DummyArrays.AsList(FileTypeHint.Values()));
+        hints.AddAll(DummyArrays.AsList(PreloadHint.Values()));
+        hints.AddAll(DummyArrays.AsList(ReadOnceHint.Values()));
+        foreach (var hint in hints)
+        {
+            var context = new DefaultIOContext(hint);
+            AssertEquals(Constants.DEFAULT_READADVICE, func.Apply("e", context).Get());
+        }
+
+        var l1 = List.Of(flush, merge, random, sequential, IOContext.DEFAULT, IOContext.READONCE);
+        var l2 = hints.Stream().Map(DefaultIOContext.New());
+        TestWithAdviseByContext(Stream.Concat(l1.Stream(), l2).ToList());
+    }
+
+    // trivially exercises MMapDirectory.ADVISE_BY_CONTEXT with different contexts
+    internal virtual void TestWithAdviseByContext(IList<Lucene.Store.IOContext> contexts)
+    {
+        int size = 8 * 1024;
+        byte[] bytes = new byte[size];
+        Random().NextBytes(bytes);
+        using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testWithAdviseByContext")))
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            {
+                @out.WriteBytes(bytes, 0, bytes.Length);
+            }
+
+            dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
+            foreach (var context in contexts)
+            {
+                using (IndexInput @in = dir.OpenInput("test", context))
+                {
+                    byte[] readBytes = new byte[size];
+                    @in.ReadBytes(readBytes, 0, readBytes.Length);
+                    AssertArrayEquals(bytes, readBytes);
+                }
+            }
+        }
+    }
+
+    public virtual void TestPreload()
+    {
+        AssumeTrue("madvise for preloading only works on linux/mac", MMapDirectory.SupportsMadvise());
+        int size = 8 * 1024;
+        byte[] bytes = new byte[size];
+        Random().NextBytes(bytes);
+        using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testPreload")))
+        {
+            dir.SetPreload(MMapDirectory.PRELOAD_HINT);
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT.WithHints(PreloadHint.INSTANCE)))
+            {
+                @out.WriteBytes(bytes, 0, bytes.Length);
+            }
+
+            using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT.WithHints(PreloadHint.INSTANCE)))
+            {
+                // the data should be loaded in memory
+                AssertTrue(@in.IsLoaded().OrElse(false));
                 byte[] readBytes = new byte[size];
                 @in.ReadBytes(readBytes, 0, readBytes.Length);
                 AssertArrayEquals(bytes, readBytes);
@@ -218,12 +298,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 }
             }
 
-            if (!(dir.attachment is ConcurrentDictionary<object, object> map))
-            {
-                throw new InvalidOperationException("unexpected attachment: " + dir.attachment);
-            }
-
-            AssertEquals(0, map.Count);
+            AssertEquals(0, dir.arenas.Count);
         }
     }
 
@@ -242,7 +317,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             IList<IndexInput> closeables = new List();
             foreach (var name in names)
             {
-                closeables.Add(dir.OpenInput(name, IOContext.DEFAULT));
+                closeables.Add(dir.OpenInput(name, this.pclass.IOContext.DEFAULT));
             }
 
             foreach (IndexInput closeable in closeables)
@@ -252,6 +327,8 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
             return null;
         }
+
+        private readonly TestMMapDirectory pclass;
     }
 
     // Opens more files in the same group than the ref counting limit.
@@ -282,12 +359,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 closeable.Dispose();
             }
 
-            if (!(dir.attachment is ConcurrentDictionary<object, object> map))
-            {
-                throw new InvalidOperationException("unexpected attachment: " + dir.attachment);
-            }
-
-            AssertEquals(0, map.Count);
+            AssertEquals(0, dir.arenas.Count);
         }
     }
 
@@ -333,5 +405,45 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         AssertFalse(func.Apply("_segment.si").IsPresent());
         AssertFalse(func.Apply("segment.si").IsPresent());
         AssertFalse(func.Apply("_51a.si").IsPresent());
+    }
+
+    public virtual void TestPrefetchWithSingleSegment()
+    {
+        TestPrefetchWithSegments(64 * 1024);
+    }
+
+    public virtual void TestPrefetchWithMultiSegment()
+    {
+        TestPrefetchWithSegments(16 * 1024);
+    }
+
+    internal static readonly Type IOOBE = typeof(IndexOutOfBoundsException);
+    // does not verify that the actual segment is prefetched, but rather exercises the code and bounds
+    internal virtual void TestPrefetchWithSegments(int maxChunkSize)
+    {
+        byte[] bytes = new byte[(maxChunkSize * 2) + 1];
+        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testPrefetchWithSegments"), maxChunkSize))
+        {
+            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            {
+                @out.WriteBytes(bytes, 0, bytes.Length);
+            }
+
+            using (var @in = dir.OpenInput("test", IOContext.READONCE))
+            {
+                @in.Prefetch(0, @in.Length());
+                ExpectThrows(IOOBE, (() => @in.Prefetch(1, @in.Length())));
+                ExpectThrows(IOOBE, (() => @in.Prefetch(@in.Length(), 1)));
+                var slice1 = @in.Slice("slice-1", 1, @in.Length() - 1);
+                slice1.Prefetch(0, slice1.Length());
+                ExpectThrows(IOOBE, (() => slice1.Prefetch(1, slice1.Length())));
+                ExpectThrows(IOOBE, (() => slice1.Prefetch(slice1.Length(), 1)));
+                // we sliced off all but one byte from the first complete memory segment
+                var slice2 = @in.Slice("slice-2", maxChunkSize - 1, @in.Length() - maxChunkSize + 1);
+                slice2.Prefetch(0, slice2.Length());
+                ExpectThrows(IOOBE, (() => slice2.Prefetch(1, slice2.Length())));
+                ExpectThrows(IOOBE, (() => slice2.Prefetch(slice2.Length(), 1)));
+            }
+        }
     }
 }

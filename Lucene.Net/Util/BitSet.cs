@@ -106,6 +106,20 @@ public abstract class BitSet : Bits, Accountable
     /// </summary>
     public abstract int NextSetBit(int start, int end);
     /// <summary>
+    /// Returns the index of the first unset (clear) bit at or after {@code index}, or {@link
+    /// DocIdSetIterator#NO_MORE_DOCS} if every bit in {@code [index, length())} is set.
+    /// </summary>
+    public virtual int NextClearBit(int index)
+    {
+        return NextClearBit(index, Length());
+    }
+
+    /// <summary>
+    /// Returns the first unset bit in {@code [start, upperBound)}, or {@link
+    /// DocIdSetIterator#NO_MORE_DOCS} if none.
+    /// </summary>
+    public abstract int NextClearBit(int start, int upperBound);
+    /// <summary>
     /// Assert that the current doc is -1.
     /// </summary>
     protected void CheckUnpositioned(DocIdSetIterator iter)

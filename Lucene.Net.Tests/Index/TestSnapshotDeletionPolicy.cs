@@ -93,7 +93,6 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestSnapshotDeletionPolicy()
     {
         Lucene.Store.Directory fsDir = NewDirectory();
@@ -273,7 +272,6 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestBasicSnapshots()
     {
         int numSnapshots = 3;
@@ -297,7 +295,6 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestMultiThreadedSnapshotting()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -370,7 +367,6 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestRollbackToOldSnapshot()
     {
         int numSnapshots = 2;
@@ -392,7 +388,6 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestReleaseSnapshot()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -408,11 +403,10 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         sdp.Release(snapshots[0]);
         writer.DeleteUnusedFiles();
         writer.Dispose();
-        AssertFalse("segments file should not be found in dirctory: " + segFileName, SlowFileExists(dir, segFileName));
+        AssertFalse("segments file should not be found in directory: " + segFileName, SlowFileExists(dir, segFileName));
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestSnapshotLastCommitTwice()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -435,7 +429,6 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         dir.Dispose();
     }
 
-    [Test]
     public virtual void TestMissingCommits()
     {
         // Tests the behavior of SDP when commits that are given at ctor are missing

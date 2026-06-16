@@ -1,5 +1,6 @@
 using Lucene.Document;
 using Lucene.Index;
+using Lucene.Search.Knn;
 using Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -55,14 +56,19 @@ public class TestByteVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<b
         return new KnnByteVectorField(name, vector, function);
     }
 
-    internal override ByteVectorSimilarityQuery GetVectorQuery(string field, byte[] vector, float traversalSimilarity, float resultSimilarity, Query filter)
+    internal override ByteVectorSimilarityQuery GetVectorQuery(string field, byte[] vector, float resultSimilarity, float decay, Query filter)
     {
-        return new ByteVectorSimilarityQuery(field, vector, traversalSimilarity, resultSimilarity, filter);
+        return new ByteVectorSimilarityQuery(field, vector, resultSimilarity, decay, filter);
     }
 
-    internal override ByteVectorSimilarityQuery GetThrowingVectorQuery(string field, byte[] vector, float traversalSimilarity, float resultSimilarity, Query filter)
+    internal override ByteVectorSimilarityQuery GetVectorQuery(string field, byte[] vector, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy)
     {
-        return new AnonymousByteVectorSimilarityQuery(field, vector, traversalSimilarity, resultSimilarity, filter);
+        return new ByteVectorSimilarityQuery(field, vector, resultSimilarity, decay, filter, searchStrategy);
+    }
+
+    internal override ByteVectorSimilarityQuery GetThrowingVectorQuery(string field, byte[] vector, float resultSimilarity, float decay, Query filter)
+    {
+        return new AnonymousByteVectorSimilarityQuery(field, vector, resultSimilarity, decay, filter);
     }
 
     private sealed class AnonymousByteVectorSimilarityQuery : ByteVectorSimilarityQuery

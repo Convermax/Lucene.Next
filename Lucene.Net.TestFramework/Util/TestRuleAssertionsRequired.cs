@@ -31,38 +31,7 @@ public class TestRuleAssertionsRequired : TestRule
     {
         public void Evaluate()
         {
-            try
-            {
-                // Make sure -ea matches -Dtests.asserts, to catch accidental mis-use:
-                if (LuceneTestCase.assertsAreEnabled != LuceneTestCase.TEST_ASSERTS_ENABLED)
-                {
-                    string msg = "Assertions mismatch: ";
-                    if (LuceneTestCase.assertsAreEnabled)
-                    {
-                        msg += "-ea was specified";
-                    }
-                    else
-                    {
-                        msg += "-ea was not specified";
-                    }
-
-                    if (LuceneTestCase.TEST_ASSERTS_ENABLED)
-                    {
-                        msg += " but -Dtests.asserts=true";
-                    }
-                    else
-                    {
-                        msg += " but -Dtests.asserts=false";
-                    }
-
-                    System.err.Println(msg);
-                    throw new Exception(msg);
-                }
-            }
-            catch (InvalidOperationException e)
-            {
-            }
-
+            CheckAssertionStatus();
             @base.Evaluate();
         }
 
@@ -70,6 +39,36 @@ public class TestRuleAssertionsRequired : TestRule
         public AnonymousStatement(Statement @base)
         {
             this.@base = @base;
+        }
+    }
+
+    // Make sure -ea matches -Dtests.asserts, to catch accidental mis-use:
+    internal static void CheckAssertionStatus()
+    {
+        var assertsEnabled = typeof(LuceneTestCase).DesiredAssertionStatus();
+        if (assertsEnabled != LuceneTestCase.TEST_ASSERTS_ENABLED)
+        {
+            string msg = "Assertions mismatch: ";
+            if (assertsEnabled)
+            {
+                msg += "-ea was specified";
+            }
+            else
+            {
+                msg += "-ea was not specified";
+            }
+
+            if (LuceneTestCase.TEST_ASSERTS_ENABLED)
+            {
+                msg += " but -Dtests.asserts=true";
+            }
+            else
+            {
+                msg += " but -Dtests.asserts=false";
+            }
+
+            System.err.Println(msg);
+            throw new Exception(msg);
         }
     }
 }

@@ -53,21 +53,17 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         this.termIndexInterval = termIndexInterval;
         string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_INDEX_EXTENSION);
         @out = state.directory.CreateOutput(indexFileName, state.context);
-        bool success = false;
         try
         {
             CodecUtil.WriteIndexHeader(@out, CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             @out.WriteVInt(termIndexInterval);
             @out.WriteVInt(PackedInts.VERSION_CURRENT);
             @out.WriteVInt(BLOCKSIZE);
-            success = true;
         }
-        finally
+        catch (Exception t)
         {
-            if (!success)
-            {
-                IOUtils.CloseWhileHandlingException(@out);
-            }
+            IOUtils.CloseWhileSuppressingExceptions(t, @out);
+            throw t;
         }
     }
 
@@ -153,7 +149,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             }
             else
             {
-                indexedTermLength = IndexedTermPrefixLength(lastTerm.Get(), text);
+                indexedTermLength = this.pclass.IndexedTermPrefixLength(lastTerm.Get(), text);
             }
 
             this.pclass.// System.out.println("FGW: add text=" + text.utf8ToString() + " " + text + " fp=" +
@@ -197,51 +193,43 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
     {
         if (@out != null)
         {
-            bool success = false;
             try
             {
-                long dirStart = @out.GetFilePointer();
-                int fieldCount = fields.Count;
-                int nonNullFieldCount = 0;
-                for (int i = 0; i < fieldCount; i++)
+                using (Lucene.Store.IndexOutput _ = @out)
                 {
-                    SimpleFieldWriter field = fields[i];
-                    if (field.numIndexTerms > 0)
+                    long dirStart = @out.GetFilePointer();
+                    int fieldCount = fields.Count;
+                    int nonNullFieldCount = 0;
+                    for (int i = 0; i < fieldCount; i++)
                     {
-                        nonNullFieldCount++;
+                        SimpleFieldWriter field = fields[i];
+                        if (field.numIndexTerms > 0)
+                        {
+                            nonNullFieldCount++;
+                        }
                     }
-                }
 
-                @out.WriteVInt(nonNullFieldCount);
-                for (int i = 0; i < fieldCount; i++)
-                {
-                    SimpleFieldWriter field = fields[i];
-                    if (field.numIndexTerms > 0)
+                    @out.WriteVInt(nonNullFieldCount);
+                    for (int i = 0; i < fieldCount; i++)
                     {
-                        @out.WriteVInt(field.fieldInfo.number);
-                        @out.WriteVInt(field.numIndexTerms);
-                        @out.WriteVLong(field.termsStart);
-                        @out.WriteVLong(field.indexStart);
-                        @out.WriteVLong(field.packedIndexStart);
-                        @out.WriteVLong(field.packedOffsetsStart);
+                        SimpleFieldWriter field = fields[i];
+                        if (field.numIndexTerms > 0)
+                        {
+                            @out.WriteVInt(field.fieldInfo.number);
+                            @out.WriteVInt(field.numIndexTerms);
+                            @out.WriteVLong(field.termsStart);
+                            @out.WriteVLong(field.indexStart);
+                            @out.WriteVLong(field.packedIndexStart);
+                            @out.WriteVLong(field.packedOffsetsStart);
+                        }
                     }
-                }
 
-                WriteTrailer(dirStart);
-                CodecUtil.WriteFooter(@out);
-                success = true;
+                    WriteTrailer(dirStart);
+                    CodecUtil.WriteFooter(@out);
+                }
             }
             finally
             {
-                if (success)
-                {
-                    IOUtils.Dispose(@out);
-                }
-                else
-                {
-                    IOUtils.CloseWhileHandlingException(@out);
-                }
-
                 @out = null;
             }
         }

@@ -152,6 +152,25 @@ public class TestDictionary : LuceneTestCase
         LoadForgivingDictionary("forgivable-errors-num.aff", "single-word.dic");
     }
 
+    /// <summary>
+    /// simple tests for dictionary problems seen in the wild
+    /// </summary>
+    public virtual void TestCommonForgivableErrors()
+    {
+        Dictionary dictionary = LoadForgivingDictionary("common-errors.aff", "common-errors.dic");
+        // try to ensure we still parsed the affixes correctly, despite the problems
+        string[] expectedSuffixes = new[]
+        {
+            "ing",
+            "ed"
+        };
+        foreach (string suffix in expectedSuffixes)
+        {
+            char[] reversed = new StringBuilder(suffix).Reverse().ToString().ToCharArray();
+            AssertNotNull("checking for " + suffix, dictionary.LookupSuffix(reversed));
+        }
+    }
+
     private Dictionary LoadDictionary(string aff, string dic)
     {
         using (System.IO.Stream affixStream = GetType().GetResourceAsStream(aff))
@@ -175,6 +194,11 @@ public class TestDictionary : LuceneTestCase
     private sealed class AnonymousDictionary : Dictionary
     {
         protected override bool TolerateAffixRuleCountMismatches()
+        {
+            return true;
+        }
+
+        protected override bool TolerateRepRuleCountMismatches()
         {
             return true;
         }
@@ -268,7 +292,6 @@ public class TestDictionary : LuceneTestCase
         AssertNotNull(Dictionary.GetFlagParsingStrategy("FLAG    UTF-8", UTF_8));
     }
 
-    [Test]
     public virtual void TestUtf8Flag()
     {
         Dictionary.FlagParsingStrategy strategy = Dictionary.GetFlagParsingStrategy("FLAG\tUTF-8", Dictionary.DEFAULT_CHARSET);
@@ -278,7 +301,6 @@ public class TestDictionary : LuceneTestCase
         AssertEquals(src, new string (strategy.ParseFlags(asAscii)));
     }
 
-    [Test]
     public virtual void TestCustomMorphologicalData()
     {
         Dictionary dic = LoadDictionary("morphdata.aff", "morphdata.dic");

@@ -58,7 +58,7 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
         this.SetLeaf(true);
     }
 
-    protected virtual CharSequence GetTermEscaped(EscapeQuerySyntax escaper)
+    public virtual CharSequence GetTermEscaped(EscapeQuerySyntax escaper)
     {
         return escaper.Escape(this.text, Locale.GetDefault(), EscapeQuerySyntax.Type.NORMAL);
     }
@@ -149,7 +149,6 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<CharSequenc
     }
 
     /// <summary>
-    /// Returns the term.
     /// </summary>
     /// <returns>The "original" form of the term.</returns>
     public virtual CharSequence GetText()

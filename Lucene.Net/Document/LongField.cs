@@ -145,7 +145,19 @@ public sealed class LongField : Lucene.Document.Field
     /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector);
+        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector, null);
+    }
+
+    /// <summary>
+    /// Create a new {@link SortField} for long values.
+    /// </summary>
+    /// <param name = "field">field name. must not be {@code null}.</param>
+    /// <param name = "reverse">true if natural order should be reversed.</param>
+    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    /// <param name = "missingValue">a sort value to use for documents with no value in the field</param>
+    public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, long missingValue)
+    {
+        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector, missingValue);
     }
 
     /// <summary>

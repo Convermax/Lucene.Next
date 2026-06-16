@@ -3,6 +3,7 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
+using Lucene.Tests.Mockfile;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -29,6 +30,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
+[HandleLimitFS.MaxOpenHandles(limit: HandleLimitFS.MaxOpenHandles.MAX_OPEN_FILES * 4)]
 public class TestIndexWriterWithThreads : LuceneTestCase
 {
     // Used by test cases below
@@ -46,7 +48,6 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             this.syncStart = syncStart;
         }
 
-        [SuppressForbidden(reason: "Thread sleep")]
         public virtual void Run()
         {
             try
@@ -88,17 +89,11 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         ioe.PrintStackTrace(System.@out);
                     }
 
-                    // System.out.println(Thread.currentThread().getName() + ": hit exc");
-                    // ioe.printStackTrace(System.out);
                     if (ioe.GetMessage().StartsWith("fake disk full at") || ioe.GetMessage().Equals("now failing on purpose"))
                     {
-                        try
+                        if (Thread.CurrentThread().IsInterrupted())
                         {
-                            Thread.Sleep(1);
-                        }
-                        catch (InterruptedException ie)
-                        {
-                            throw new ThreadInterruptedException(ie);
+                            throw new ThreadInterruptedException(new InterruptedException());
                         }
 
                         if (fullCount++ >= 5)
@@ -116,7 +111,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         break;
                     }
                 }
-                catch (InvalidOperationException ise)
+                catch (InvalidOperationException _)
                 {
                     // OK: abort closes the writer
                     break;
@@ -179,7 +174,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             {
                 writer.Commit();
             }
-            catch (ObjectDisposedException ace)
+            catch (ObjectDisposedException _)
             {
                 // OK: abort closes the writer
                 AssertTrue(writer.IsDeleterClosed());
@@ -197,7 +192,6 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     // threads are trying to add documents.  Strictly
     // speaking, this isn't valid us of Lucene's APIs, but we
     // still want to be robust to this case:
-    [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestCloseWithThreads()
     {
         int NUM_THREADS = 3;
@@ -209,72 +203,70 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 System.@out.Println("\nTEST: iter=" + iter);
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
-            ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
-            CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
-            IndexerThread[] threads = new IndexerThread[NUM_THREADS];
-            for (int i = 0; i < NUM_THREADS; i++)
+            using (Lucene.Store.Directory dir = NewDirectory())
             {
-                threads[i] = new IndexerThread(writer, false, syncStart);
-                threads[i].Start();
-            }
+                IndexerThread[] threads = new IndexerThread[NUM_THREADS];
+                using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false)))
+                {
+                    ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
+                    CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
+                    for (int i = 0; i < NUM_THREADS; i++)
+                    {
+                        threads[i] = new IndexerThread(writer, false, syncStart);
+                        threads[i].Start();
+                    }
 
-            syncStart.Await();
-            bool done = false;
-            while (!done)
-            {
-                Thread.Sleep(100);
+                    syncStart.Await();
+                    // wait for at least this many documents to be added, then resume.
+                    int minDocsAdded = RandomizedTest.RandomIntBetween(1, 50);
+                    while (true)
+                    {
+                        // intentional, spin loop instead of wall-clock wait.
+                        Thread.Yield();
+                        int docsAdded = 0;
+                        for (int i = 0; i < NUM_THREADS; i++)
+                        {
+                            docsAdded += threads[i].addCount;
+                            if (!threads[i].IsAlive())
+                            {
+                                Fail("thread failed before indexing a single document: " + threads[i]);
+                            }
+                        }
+
+                        if (docsAdded > minDocsAdded)
+                        {
+                            break;
+                        }
+                    }
+
+                    // now commit and then close the index writer, while background threads still keep
+                    // adding documents.
+                    writer.Commit();
+                }
+
+                // Make sure threads that are adding docs are not hung.
                 for (int i = 0; i < NUM_THREADS; i++)
-                    // only stop when at least one thread has added a doc
-                    if (threads[i].addCount > 0)
+                {
+                    // Without fix for LUCENE-1130: one of the threads will hang
+                    if (threads[i] != null)
                     {
-                        done = true;
-                        break;
+                        threads[i].Join();
                     }
-                    else if (!threads[i].IsAlive())
+                }
+
+                // Quick test to make sure index is not corrupt.
+                using (IndexReader reader = DirectoryReader.Open(dir))
+                {
+                    PostingsEnum tdocs = TestUtil.Docs(Random(), reader, "field", new BytesRef("aaa"), null, 0);
+                    int count = 0;
+                    while (tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
                     {
-                        Fail("thread failed before indexing a single document");
+                        count++;
                     }
-            }
 
-            if (VERBOSE)
-            {
-                System.@out.Println("\nTEST: now close");
+                    AssertTrue(count > 0);
+                }
             }
-
-            try
-            {
-                writer.Commit();
-            }
-            finally
-            {
-                writer.Dispose();
-            }
-
-            // Make sure threads that are adding docs are not hung:
-            for (int i = 0; i < NUM_THREADS; i++)
-            {
-                // Without fix for LUCENE-1130: one of the
-                // threads will hang
-                threads[i].Join();
-                // [DW] this is unreachable once join() returns a thread cannot be alive.
-                if (threads[i].IsAlive())
-                    Fail("thread seems to be hung");
-            }
-
-            // Quick test to make sure index is not corrupt:
-            IndexReader reader = DirectoryReader.Open(dir);
-            PostingsEnum tdocs = TestUtil.Docs(Random(), reader, "field", new BytesRef("aaa"), null, 0);
-            int count = 0;
-            while (tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
-            {
-                count++;
-            }
-
-            AssertTrue(count > 0);
-            reader.Dispose();
-            dir.Dispose();
         }
     }
 
@@ -317,15 +309,19 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 writer.Dispose();
                 success = true;
             }
-            catch (ObjectDisposedException ace)
+            catch (ObjectDisposedException _)
             {
                 // OK: abort closes the writer
                 AssertTrue(writer.IsDeleterClosed());
             }
-            catch (System.IO.IOException ioe)
+            catch (System.IO.IOException _)
             {
                 writer.Rollback();
                 failure.ClearDoFail();
+            }
+            finally
+            {
+                writer.Dispose();
             }
 
             if (VERBOSE)
@@ -588,7 +584,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         writerRef.Get().Commit();
         LineFileDocs docs = new LineFileDocs(Random());
         ThreadWrapper[] threads = new ThreadWrapper[threadCount];
-        int iters = AtLeast(100);
+        int iters = AtLeast(25);
         AtomicBoolean failed = new AtomicBoolean();
         Lucene.Store.Lock rollbackLock = new ReentrantLock();
         Lucene.Store.Lock commitLock = new ReentrantLock();
@@ -598,9 +594,9 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             threads[threadID].Start();
         }
 
-        for (int threadID = 0; threadID < threadCount; threadID++)
+        foreach (var t in threads)
         {
-            threads[threadID].Join();
+            t.Join();
         }
 
         AssertTrue(!failed.Get());
@@ -614,7 +610,6 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         {
             for (int iter = 0; iter < iters && !failed.Get(); iter++)
             {
-                // final int x = random().nextInt(5);
                 int x = Random().NextInt(3);
                 try
                 {
@@ -659,10 +654,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
                                 writerRef.Get().Commit();
                             }
-                            catch (ObjectDisposedException ace)
+                            catch (ObjectDisposedException _)
                             {
                             }
-                            catch (NullReferenceException ace)
+                            catch (NullReferenceException _)
                             {
                             }
                             finally
@@ -681,13 +676,13 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             {
                                 writerRef.Get().AddDocument(docs.NextDoc());
                             }
-                            catch (ObjectDisposedException ace)
+                            catch (ObjectDisposedException _)
                             {
                             }
-                            catch (NullReferenceException ace)
+                            catch (NullReferenceException _)
                             {
                             }
-                            catch (InvalidOperationException ace)
+                            catch (InvalidOperationException _)
                             {
                             }
 

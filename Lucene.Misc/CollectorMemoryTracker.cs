@@ -23,8 +23,8 @@ using Xunit.Abstractions;
 namespace Lucene.Misc;
 public class CollectorMemoryTracker : MemoryTracker
 {
-    private string name;
-    private AtomicInt64 memoryUsage;
+    private readonly string name;
+    private readonly AtomicInt64 memoryUsage;
     private readonly long memoryLimit;
     public CollectorMemoryTracker(string name, long memoryLimit)
     {

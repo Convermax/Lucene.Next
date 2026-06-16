@@ -49,20 +49,17 @@ public class TestIntArrayList : LuceneTestCase
         list = new IntArrayList();
     }
 
-    [Test]
     public virtual void TestInitiallyEmpty()
     {
         AssertEquals(0, list.Count);
     }
 
-    [Test]
     public virtual void TestAdd()
     {
         list.Add(key1, key2);
         AssertListEquals(list.ToArray(), 1, 2);
     }
 
-    [Test]
     public virtual void TestAddTwoArgs()
     {
         list.Add(key1, key2);
@@ -70,14 +67,12 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 1, 2, 3, 4);
     }
 
-    [Test]
     public virtual void TestAddArray()
     {
         list.Add(AsArray(0, 1, 2, 3), 1, 2);
         AssertListEquals(list.ToArray(), 1, 2);
     }
 
-    [Test]
     public virtual void TestAddVarArg()
     {
         list.Add(AsArray(0, 1, 2, 3));
@@ -85,7 +80,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 0, 1, 2, 3, 4, 5, 6, 7);
     }
 
-    [Test]
     public virtual void TestAddAll()
     {
         IntArrayList list2 = new IntArrayList();
@@ -95,7 +89,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 0, 1, 2, 0, 1, 2);
     }
 
-    [Test]
     public virtual void TestInsert()
     {
         list.Insert(0, key1);
@@ -105,7 +98,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 2, 4, 1, 3);
     }
 
-    [Test]
     public virtual void TestSet()
     {
         list.Add(AsArray(0, 1, 2));
@@ -115,7 +107,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 3, 4, 5);
     }
 
-    [Test]
     public virtual void TestRemoveAt()
     {
         list.Add(AsArray(0, 1, 2, 3, 4));
@@ -125,7 +116,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 1, 4);
     }
 
-    [Test]
     public virtual void TestRemoveLast()
     {
         list.Add(AsArray(0, 1, 2, 3, 4));
@@ -141,7 +131,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertTrue(list.IsEmpty());
     }
 
-    [Test]
     public virtual void TestRemoveElement()
     {
         list.Add(AsArray(0, 1, 2, 3, 3, 4));
@@ -151,7 +140,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 0, 1, 3, 4);
     }
 
-    [Test]
     public virtual void TestRemoveRange()
     {
         list.Add(AsArray(0, 1, 2, 3, 4));
@@ -165,7 +153,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertListEquals(list.ToArray(), 3);
     }
 
-    [Test]
     public virtual void TestRemoveFirstLast()
     {
         list.Add(AsArray(0, 1, 2, 1, 0));
@@ -181,7 +168,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(-1, list.RemoveLast(key0));
     }
 
-    [Test]
     public virtual void TestRemoveAll()
     {
         list.Add(AsArray(0, 1, 0, 1, 0));
@@ -192,7 +178,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertTrue(list.IsEmpty());
     }
 
-    [Test]
     public virtual void TestIndexOf()
     {
         list.Add(AsArray(0, 1, 2, 1, 0));
@@ -201,7 +186,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(2, list.IndexOf(key2));
     }
 
-    [Test]
     public virtual void TestLastIndexOf()
     {
         list.Add(AsArray(0, 1, 2, 1, 0));
@@ -210,7 +194,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(2, list.LastIndexOf(key2));
     }
 
-    [Test]
     public virtual void TestEnsureCapacity()
     {
         IntArrayList list = new IntArrayList(0);
@@ -220,7 +203,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertNotSame(buffer1, list.buffer);
     }
 
-    [Test]
     public virtual void TestResizeAndCleanBuffer()
     {
         list.EnsureCapacity(20);
@@ -246,7 +228,6 @@ public class TestIntArrayList : LuceneTestCase
         }
     }
 
-    [Test]
     public virtual void TestTrimToSize()
     {
         list.Add(AsArray(1, 2));
@@ -254,7 +235,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(2, list.buffer.Length);
     }
 
-    [Test]
     public virtual void TestRelease()
     {
         list.Add(AsArray(1, 2));
@@ -264,7 +244,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(2, list.Count);
     }
 
-    [Test]
     public virtual void TestIterable()
     {
         list.Add(AsArray(0, 1, 2, 3));
@@ -279,7 +258,7 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(count, list.Count);
         count = 0;
         list.Resize(0);
-        foreach (IntCursor cursor in list)
+        foreach (IntCursor _ in list)
         {
             count++;
         }
@@ -287,7 +266,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(0, count);
     }
 
-    [Test]
     public virtual void TestIterator()
     {
         list.Add(AsArray(0, 1, 2, 3));
@@ -307,7 +285,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertFalse(list.GetEnumerator().HasNext());
     }
 
-    [Test]
     public virtual void TestClear()
     {
         list.Add(AsArray(1, 2, 3));
@@ -316,7 +293,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(-1, list.IndexOf(Cast(1)));
     }
 
-    [Test]
     public virtual void TestFrom()
     {
         list = IntArrayList.From(key1, key2, key3);
@@ -325,7 +301,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(list.Count, list.buffer.Length);
     }
 
-    [Test]
     public virtual void TestCopyList()
     {
         list.Add(AsArray(1, 2, 3));
@@ -335,7 +310,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(copy.Count, copy.buffer.Length);
     }
 
-    [Test]
     public virtual void TestHashCodeEquals()
     {
         IntArrayList l0 = IntArrayList.From();
@@ -348,7 +322,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(l1, l2);
     }
 
-    [Test]
     public virtual void TestEqualElements()
     {
         IntArrayList l1 = IntArrayList.From(key1, key2, key3);
@@ -358,7 +331,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertTrue(l2.EqualElements(l1));
     }
 
-    [Test]
     public virtual void TestToArray()
     {
         IntArrayList l1 = IntArrayList.From(key1, key2, key3);
@@ -367,7 +339,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertArrayEquals(new int[] { key1, key2, key3 }, result);
     }
 
-    [Test]
     public virtual void TestClone()
     {
         list.Add(key1, key2, key3);
@@ -377,13 +348,11 @@ public class TestIntArrayList : LuceneTestCase
         AssertSortedListEquals(cloned.ToArray(), key2, key3);
     }
 
-    [Test]
     public virtual void TestToString()
     {
         AssertEquals("[" + key1 + ", " + key2 + ", " + key3 + "]", IntArrayList.From(key1, key2, key3).ToString());
     }
 
-    [Test]
     public virtual void TestEqualsSameClass()
     {
         IntArrayList l1 = IntArrayList.From(key1, key2, key3);
@@ -394,7 +363,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertNotEquals(l1, l3);
     }
 
-    [Test]
     public virtual void TestEqualsSubClass()
     {
         IntArrayList l1 = IntArrayList.From(key1, key2, key3);
@@ -410,7 +378,6 @@ public class TestIntArrayList : LuceneTestCase
     {
     }
 
-    [Test]
     public virtual void TestStream()
     {
         AssertEquals(key1, IntArrayList.From(key1, key2, key3).Stream().Min().OrElseThrow());
@@ -422,7 +389,6 @@ public class TestIntArrayList : LuceneTestCase
         }));
     }
 
-    [Test]
     public virtual void TestSort()
     {
         list.Add(key3, key1, key3, key2);
@@ -433,7 +399,6 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(IntArrayList.From(key1, key2, key3, key3), list2);
     }
 
-    [Test]
     public virtual void TestReverse()
     {
         for (int i = 0; i < 10; i++)

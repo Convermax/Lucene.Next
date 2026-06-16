@@ -171,23 +171,13 @@ public abstract class DocIDMerger<T>
             }
 
             this.subs = subs;
-            queue = new AnonymousPriorityQueue(maxCount - 1);
-            Reset();
-        }
-
-        private sealed class AnonymousPriorityQueue : PriorityQueue<T>
-        {
-            protected bool LessThan(Sub a, Sub b)
+            queue = PriorityQueue.UsingComparator(maxCount - 1, ((a, b) =>
             {
                 if (!(a.mappedDocID != b.mappedDocID))
                     Debug.Fail("a.mappedDocID!=b.mappedDocID");
-                return a.mappedDocID < b.mappedDocID;
-            }
-
-            public override bool LessThan(T a, T b)
-            {
-                throw new NotImplementedException();
-            }
+                return Integer.Compare(a.mappedDocID, b.mappedDocID);
+            }));
+            Reset();
         }
 
         private void SetQueueMinDocID()
@@ -248,8 +238,10 @@ public abstract class DocIDMerger<T>
                     current = queue.Pop();
                 }
             }
-            else if (queue.Count() > 0)
+            else
             {
+                // queue cannot be empty here: if it were, queueMinDocID == NO_MORE_DOCS, and any valid
+                // nextDoc would satisfy nextDoc < queueMinDocID, taking the fast path above
                 if (!(queueMinDocID == queue.Top().mappedDocID))
                     Debug.Fail("queueMinDocID==queue.Top().mappedDocID");
                 if (!(nextDoc > queueMinDocID))

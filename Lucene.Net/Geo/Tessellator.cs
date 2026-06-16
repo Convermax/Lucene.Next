@@ -233,7 +233,7 @@ public sealed class Tessellator
     }
 
     /// <summary>
-    /// Links every hole into the outer loop, producing a single-ring polygon without holes. *
+    /// Links every hole into the outer loop, producing a single-ring polygon without holes.
     /// </summary>
     private static Node EliminateHoles(Polygon polygon, Node outerNode)
     {
@@ -290,9 +290,8 @@ public sealed class Tessellator
             Node holeNode = holeList[i];
             double holeMinX, holeMaxX, holeMinY, holeMaxY;
             object h = holeListPolygons[holeNode];
-            if (h is Polygon)
+            if (h is Polygon holePoly)
             {
-                Polygon holePoly = (Polygon)(h);
                 holeMinX = holePoly.minLon;
                 holeMaxX = holePoly.maxLon;
                 holeMinY = holePoly.minLat;
@@ -307,52 +306,201 @@ public sealed class Tessellator
                 holeMaxY = holePoly.maxY;
             }
 
-            EliminateHole(holeNode, outerNode, holeMinX, holeMaxX, holeMinY, holeMaxY);
-            // Filter the new polygon.
-            outerNode = FilterPoints(outerNode, outerNode.next);
+            Node result = EliminateHole(holeNode, outerNode, holeMinX, holeMaxX, holeMinY, holeMaxY);
+            if (result != null)
+            {
+                // Filter the new polygon. The result node determines outerNode's position:
+                // for leftmost shared vertex merges, it's at the bridge; otherwise at the original.
+                outerNode = FilterPoints(result, result.next);
+            }
+            else
+            {
+                // we couldn't find a point to the left of the hole's leftmost point, the point
+                // is not inside the polygon.
+                string polygon;
+                if (h is Polygon holePoly)
+                {
+                    polygon = Polygon.VerticesToGeoJSON(holePoly.GetPolyLats(), holePoly.GetPolyLons());
+                }
+                else
+                {
+                    XYPolygon holePoly = (XYPolygon)(h);
+                    polygon = XYPolygon.VerticesToGeoJSON(holePoly.GetPolyX(), holePoly.GetPolyY());
+                }
+
+                if (polygon.Length() > 100)
+                {
+                    polygon = polygon.Substring(0, 100) + "...";
+                }
+
+                throw new ArgumentException("Illegal hole detected: " + polygon);
+            }
         }
 
-        // Return a pointer to the list.
-        return outerNode;
+        // Filter co-planar nodes and return a pointer to the list.
+        return FilterPoints(outerNode, null);
     }
 
     /// <summary>
-    /// Finds a bridge between vertices that connects a hole with an outer ring, and links it
+    /// Finds a bridge between vertices that connects a hole with an outer ring, links it, and returns
+    /// a node to use as the new outerNode position, or null if no bridge was found.
     /// </summary>
-    private static void EliminateHole(Node holeNode, Node outerNode, double holeMinX, double holeMaxX, double holeMinY, double holeMaxY)
+    private static Node EliminateHole(Node holeNode, Node outerNode, double holeMinX, double holeMaxX, double holeMinY, double holeMaxY)
+    {
+        // Attempt to merge the hole using a common point between if it exists.
+        Node mergeResult = MaybeMergeHoleWithSharedVertices(holeNode, outerNode, holeMinX, holeMaxX, holeMinY, holeMaxY);
+        if (mergeResult != null)
+        {
+            return mergeResult;
+        }
+
+        // Attempt to find a logical bridge between the HoleNode and OuterNode.
+        Node bridge = FetchHoleBridge(holeNode, outerNode);
+        // Determine whether a hole bridge could be fetched.
+        if (bridge != null)
+        {
+            // compute if the bridge overlaps with a polygon edge.
+            bool fromPolygon = IsPointInLine(bridge, bridge.next, holeNode) || IsPointInLine(bridge, bridge.previous, holeNode) || IsPointInLine(holeNode, holeNode.next, bridge) || IsPointInLine(holeNode, holeNode.previous, bridge);
+            // Split the resulting polygon.
+            SplitPolygon(bridge, holeNode, fromPolygon);
+            return outerNode;
+        }
+        else
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Choose a common vertex between the polygon and the hole if it exists and merge them. Returns
+    /// the bridge node for leftmost shared vertex merges (so the caller can update outerNode to the
+    /// bridge position), outerNode for non-leftmost merges, or null if no shared vertex was found.
+    /// </summary>
+    private static Node MaybeMergeHoleWithSharedVertices(Node holeNode, Node outerNode, double holeMinX, double holeMaxX, double holeMinY, double holeMaxY)
     {
         // Attempt to find a common point between the HoleNode and OuterNode.
+        Node sharedVertex = null;
+        Node sharedVertexConnection = null;
+        // Track the leftmost vertex match (holeNode is the leftmost vertex of the hole).
+        // Use first-match in ring order for the leftmost case (matching earcut.js). When previous
+        // bridge operations created multiple copies of a vertex, the first copy from outerNode
+        // is the correct connection point for chained shared-vertex holes.
+        Node leftmostSharedVertexConnection = null;
         Node next = outerNode;
         do
         {
             if (Rectangle.ContainsPoint(next.GetY(), next.GetX(), holeMinY, holeMaxY, holeMinX, holeMaxX))
             {
-                Node sharedVertex = GetSharedVertex(holeNode, next);
-                if (sharedVertex != null)
+                Node newSharedVertex = GetSharedVertex(holeNode, next);
+                if (newSharedVertex != null)
                 {
-                    // Split the resulting polygon.
-                    Node node = SplitPolygon(next, sharedVertex, true);
-                    // Filter the split nodes.
-                    FilterPoints(node, node.next);
-                    return;
+                    // Check if this shared vertex is the leftmost point of the hole (holeNode)
+                    if (IsVertexEquals(newSharedVertex, holeNode))
+                    {
+                        if (leftmostSharedVertexConnection == null)
+                        {
+                            leftmostSharedVertexConnection = next;
+                        } // For leftmost, take first match only — don't use getSharedInsideVertex.
+                    }
+
+                    if (sharedVertex == null)
+                    {
+                        sharedVertex = newSharedVertex;
+                        sharedVertexConnection = next;
+                    }
+                    else if (newSharedVertex.Equals(sharedVertex))
+                    {
+                        // Same vertex found again via different connection.
+                        sharedVertexConnection = GetSharedInsideVertex(sharedVertex, sharedVertexConnection, next);
+                    }
                 }
             }
 
             next = next.next;
         }
         while (next != outerNode);
-        // Attempt to find a logical bridge between the HoleNode and OuterNode.
-        outerNode = FetchHoleBridge(holeNode, outerNode);
-        // Determine whether a hole bridge could be fetched.
-        if (outerNode != null)
+        // The leftmost vertex of the hole is a shared vertex. Prefer this connection point if it is
+        // from a hole that was already merged (higher idx), as this maintains proper connectivity
+        // for chained holes.
+        if (leftmostSharedVertexConnection != null && leftmostSharedVertexConnection.idx >= sharedVertexConnection.idx)
         {
-            // compute if the bridge overlaps with a polygon edge.
-            bool fromPolygon = IsPointInLine(outerNode, outerNode.next, holeNode) || IsPointInLine(holeNode, holeNode.next, outerNode);
-            // Split the resulting polygon.
-            Node node = SplitPolygon(outerNode, holeNode, fromPolygon);
-            // Filter the split nodes.
-            FilterPoints(node, node.next);
+            SplitPolygon(leftmostSharedVertexConnection, holeNode, true);
+            // When multiple copies of the shared vertex exist (from previous splitPolygon calls),
+            // return the bridge node so the caller updates outerNode to the bridge position.
+            // This ensures subsequent holes sharing the same vertex find the right copy.
+            if (leftmostSharedVertexConnection != sharedVertexConnection)
+            {
+                return leftmostSharedVertexConnection;
+            }
+
+            return outerNode;
         }
+
+        if (sharedVertex != null)
+        {
+            // Split the resulting polygon.
+            SplitPolygon(sharedVertexConnection, sharedVertex, true);
+            return outerNode;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Check if the provided vertex is in the polygon and return it
+    /// </summary>
+    private static Node GetSharedVertex(Node polygon, Node vertex)
+    {
+        Node next = polygon;
+        do
+        {
+            if (IsVertexEquals(next, vertex))
+            {
+                return next;
+            }
+
+            next = next.next;
+        }
+        while (next != polygon);
+        return null;
+    }
+
+    /// <summary>
+    /// Choose the vertex that has a smaller angle with the hole vertex
+    /// </summary>
+    internal static Node GetSharedInsideVertex(Node holeVertex, Node candidateA, Node candidateB)
+    {
+        if (!(IsVertexEquals(holeVertex, candidateA) && IsVertexEquals(holeVertex, candidateB)))
+            Debug.Fail("IsVertexEquals(holeVertex,candidateA)&&IsVertexEquals(holeVertex,candidateB)");
+        // we are joining candidate.prevNode -> holeVertex.node -> holeVertex.nextNode.
+        // A negative area means a convex angle. if both are convex/reflex choose the point of
+        // minimum angle
+        double a1 = Area(candidateA.previous.GetX(), candidateA.previous.GetY(), holeVertex.GetX(), holeVertex.GetY(), holeVertex.next.GetX(), holeVertex.next.GetY());
+        double a2 = Area(candidateB.previous.GetX(), candidateB.previous.GetY(), holeVertex.GetX(), holeVertex.GetY(), holeVertex.next.GetX(), holeVertex.next.GetY());
+        if (a1 < 0 != a2 < 0)
+        {
+            // one is convex, the other reflex, get the convex one
+            return a1 < a2 ? candidateA : candidateB;
+        }
+        else
+        {
+            // both are convex / reflex, choose the smallest angle
+            double angle1 = Angle(candidateA.previous, candidateA, holeVertex.next);
+            double angle2 = Angle(candidateB.previous, candidateB, holeVertex.next);
+            return angle1 < angle2 ? candidateA : candidateB;
+        }
+    }
+
+    private static double Angle(Node a, Node b, Node c)
+    {
+        double ax = a.GetX() - b.GetX();
+        double ay = a.GetY() - b.GetY();
+        double cx = c.GetX() - b.GetX();
+        double cy = c.GetY() - b.GetY();
+        double dotProduct = ax * cx + ay * cy;
+        double aLength = Math.Sqrt(ax * ax + ay * ay);
+        double bLength = Math.Sqrt(cx * cx + cy * cy);
+        return Math.Acos(dotProduct / (aLength * bLength));
     }
 
     /// <summary>
@@ -363,7 +511,7 @@ public sealed class Tessellator
     private static Node FetchHoleBridge(Node holeNode, Node outerNode)
     {
         Node p = outerNode;
-        double qx = Double.NEGATIVE_INFINITY;
+        double qx = double.NegativeInfinity;
         double hx = holeNode.GetX();
         double hy = holeNode.GetY();
         Node connection = null;
@@ -410,7 +558,7 @@ public sealed class Tessellator
         Node stop = connection;
         double mx = connection.GetX();
         double my = connection.GetY();
-        double tanMin = Double.POSITIVE_INFINITY;
+        double tanMin = double.PositiveInfinity;
         double tan;
         p = connection;
         do
@@ -430,31 +578,6 @@ public sealed class Tessellator
         }
         while (p != stop);
         return connection;
-    }
-
-    /// <summary>
-    /// Check if the provided vertex is in the polygon and return it *
-    /// </summary>
-    private static Node GetSharedVertex(Node polygon, Node vertex)
-    {
-        Node next = polygon;
-        do
-        {
-            if (IsVertexEquals(next, vertex))
-            {
-                // make sure we are not crossing the polygon. This might happen when several holes share the
-                // same polygon vertex.
-                bool crosses = GeoUtils.LineCrossesLine(next.previous.GetX(), next.previous.GetY(), vertex.next.GetX(), vertex.next.GetY(), next.next.GetX(), next.next.GetY(), vertex.previous.GetX(), vertex.previous.GetY());
-                if (crosses == false)
-                {
-                    return next;
-                }
-            }
-
-            next = next.next;
-        }
-        while (next != polygon);
-        return null;
     }
 
     /// <summary>
@@ -675,7 +798,7 @@ public sealed class Tessellator
 
     /// <summary>
     /// Attempt to split a polygon and independently triangulate each side. Return true if the polygon
-    /// was splitted *
+    /// was split *
     /// </summary>
     private static bool SplitEarcut(object polygon, Node start, IList<Triangle> tessellation, bool mortonOptimized, Monitor monitor, int depth)
     {
@@ -938,7 +1061,7 @@ public sealed class Tessellator
     }
 
     /// <summary>
-    /// returns true if the lon, lat point is colinear w/ the provided a and b point
+    /// returns true if the lon, lat point is collinear w/ the provided a and b point
     /// </summary>
     private static bool IsPointInLine(Node a, Node b, double lon, double lat)
     {
@@ -1050,7 +1173,7 @@ public sealed class Tessellator
         else
         {
             // ccw
-            return Area(a.GetX(), a.GetY(), b.GetX(), b.GetY(), a.previous.GetX(), a.previous.GetY()) < 0 || Area(a.GetX(), a.GetY(), a.next.GetX(), a.next.GetY(), b.GetX(), b.GetY()) < 0;
+            return Area(a.GetX(), a.GetY(), b.GetX(), b.GetY(), a.previous.GetX(), a.previous.GetY()) <= 0 || Area(a.GetX(), a.GetY(), a.next.GetX(), a.next.GetY(), b.GetX(), b.GetY()) <= 0;
         }
     }
 
@@ -1323,7 +1446,7 @@ public sealed class Tessellator
     }
 
     /// <summary>
-    /// Compute signed area of triangle
+    /// Compute signed area of triangle, negative means convex angle and positive reflex angle.
     /// </summary>
     private static double Area(double aX, double aY, double bX, double bY, double cX, double cY)
     {
@@ -1336,36 +1459,6 @@ public sealed class Tessellator
     private static bool PointInEar(double x, double y, double ax, double ay, double bx, double by, double cx, double cy)
     {
         return (cx - x) * (ay - y) - (ax - x) * (cy - y) >= 0 && (ax - x) * (by - y) - (bx - x) * (ay - y) >= 0 && (bx - x) * (cy - y) - (cx - x) * (by - y) >= 0;
-    }
-
-    /// <summary>
-    /// compute whether the given x, y point is in a triangle; uses the winding order method
-    /// </summary>
-    public static bool PointInTriangle(double x, double y, double ax, double ay, double bx, double by, double cx, double cy)
-    {
-        double minX = StrictMath.Min(ax, StrictMath.Min(bx, cx));
-        double minY = StrictMath.Min(ay, StrictMath.Min(by, cy));
-        double maxX = StrictMath.Max(ax, StrictMath.Max(bx, cx));
-        double maxY = StrictMath.Max(ay, StrictMath.Max(by, cy));
-        // check the bounding box because if the triangle is degenerated, e.g points and lines, we need
-        // to filter out
-        // coplanar points that are not part of the triangle.
-        if (x >= minX && x <= maxX && y >= minY && y <= maxY)
-        {
-            int a = Orient(x, y, ax, ay, bx, by);
-            int b = Orient(x, y, bx, by, cx, cy);
-            if (a == 0 || b == 0 || a < 0 == b < 0)
-            {
-                int c = Orient(x, y, cx, cy, ax, ay);
-                return c == 0 || (c < 0 == (b < 0 || a < 0));
-            }
-
-            return false;
-        }
-        else
-        {
-            return false;
-        }
     }
 
     /// <summary>
@@ -1450,7 +1543,7 @@ public sealed class Tessellator
     /// <summary>
     /// Circular Doubly-linked list used for polygon coordinates
     /// </summary>
-    protected class Node
+    internal class Node
     {
         // node index in the linked list
         private readonly int idx;
@@ -1466,16 +1559,16 @@ public sealed class Tessellator
         // morton code for sorting
         private readonly long morton;
         // previous node
-        private Node previous;
+        internal Node previous;
         // next node
-        private Node next;
+        internal Node next;
         // previous z node
         private Node previousZ;
         // next z node
         private Node nextZ;
         // if the edge from this node to the next node is part of the polygon edges
         private bool isNextEdgeFromPolygon;
-        protected Node(double[] x, double[] y, int index, int vertexIndex, bool isGeo)
+        internal Node(double[] x, double[] y, int index, int vertexIndex, bool isGeo)
         {
             this.idx = index;
             this.vrtxIdx = vertexIndex;
@@ -1514,7 +1607,7 @@ public sealed class Tessellator
         /// <summary>
         /// get the x value
         /// </summary>
-        public double GetX()
+        public virtual double GetX()
         {
             return polyX[vrtxIdx];
         }
@@ -1522,7 +1615,7 @@ public sealed class Tessellator
         /// <summary>
         /// get the y value
         /// </summary>
-        public double GetY()
+        public virtual double GetY()
         {
             return polyY[vrtxIdx];
         }
@@ -1550,7 +1643,7 @@ public sealed class Tessellator
     {
         internal Node[] vertex;
         internal bool[] edgeFromPolygon;
-        protected Triangle(Node a, bool isABfromPolygon, Node b, bool isBCfromPolygon, Node c, bool isCAfromPolygon)
+        private Triangle(Node a, bool isABfromPolygon, Node b, bool isBCfromPolygon, Node c, bool isCAfromPolygon)
         {
             this.vertex = new Node[]
             {
@@ -1604,14 +1697,6 @@ public sealed class Tessellator
         public bool IsEdgefromPolygon(int startVertex)
         {
             return edgeFromPolygon[startVertex];
-        }
-
-        /// <summary>
-        /// utility method to compute whether the point is in the triangle
-        /// </summary>
-        protected bool ContainsPoint(double lat, double lon)
-        {
-            return PointInTriangle(lon, lat, vertex[0].GetX(), vertex[0].GetY(), vertex[1].GetX(), vertex[1].GetY(), vertex[2].GetX(), vertex[2].GetY());
         }
 
         /// <summary>

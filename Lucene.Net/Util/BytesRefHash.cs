@@ -32,8 +32,55 @@ public sealed class BytesRefHash : Accountable
     private int hashSize;
     private int hashHalfSize;
     private int hashMask;
+    // This mask is used to extract the high bits from a hashcode
+    private int highMask;
     private int count;
     private int lastCount = -1;
+    /// <summary>
+    /// The <code>ids</code> array serves a dual purpose:
+    /// 
+    /// <ol>
+    ///   <li>When the value is <code>-1</code>, it indicates an empty slot in the hash table.
+    ///   <li>When the value is not <code>-1</code>, it stores:
+    ///       <ul>
+    ///         <li>The actual index into the <code>bytesStart</code> array (low bits, masked by <code>
+    ///             hashMask</code>).
+    ///         <li>The high bits of the original hashcode (high bits, masked by <code>highMask</code>
+    ///             ).
+    ///       </ul>
+    /// </ol>
+    /// 
+    /// <p>This "trick" allows us to store both the index and part of the hashcode in a single int,
+    /// which speeds up hash collisions by quickly rejecting non-matching entries without having to
+    /// compare the actual byte values. During lookups, we can immediately check if the high bits match
+    /// before doing the more expensive byte comparison.
+    /// 
+    /// <p><b>Example:</b>
+    /// 
+    /// <ul>
+    ///   <li>hashSize = 16, therefore <code>hashMask = 15</code> (<code>0x0000000F</code>)
+    ///   <li><code>highMask = ~hashMask = 0xFFFFFFF0</code>
+    /// </ul>
+    /// 
+    /// <p>When storing the value 7 with hashcode <code>0x12345678</code>:
+    /// 
+    /// <ul>
+    ///   <li>The low bits (index) are 7 (<code>0x00000007</code>)
+    ///   <li>The high bits of hashcode are <code>0x12345670</code>
+    ///   <li>The stored value becomes: <code>0x12345677</code>
+    /// </ul>
+    /// 
+    /// <p><b>During lookup:</b>
+    /// 
+    /// <ol>
+    ///   <li>We compute the hashcode and find the slot.
+    ///   <li>We extract the stored value's high bits (<code>& highMask</code>).
+    ///   <li>If they match the lookup hashcode's high bits, we proceed to comparing actual bytes.
+    ///   <li>Otherwise, we immediately know it's not a match and continue probing.
+    /// </ol>
+    /// 
+    /// <p>This significantly improves performance for hash lookups, especially with many collisions.
+    /// </summary>
     private int[] ids;
     private readonly Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray;
     private readonly Counter bytesUsed;
@@ -57,9 +104,20 @@ public sealed class BytesRefHash : Accountable
     /// </summary>
     public BytesRefHash(ByteBlockPool pool, int capacity, Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray)
     {
+        if (capacity <= 0)
+        {
+            throw new ArgumentException("capacity must be greater than 0");
+        }
+
+        if (BitUtil.IsZeroOrPowerOfTwo(capacity) == false)
+        {
+            throw new ArgumentException("capacity must be a power of two, got " + capacity);
+        }
+
         hashSize = capacity;
         hashHalfSize = hashSize >> 1;
         hashMask = hashSize - 1;
+        highMask = ~hashMask;
         this.pool = new BytesRefBlockPool(pool);
         ids = new int[hashSize];
         DummyArrays.Fill(ids, -1);
@@ -67,7 +125,7 @@ public sealed class BytesRefHash : Accountable
         bytesStart = bytesStartArray.Init();
         Counter bytesUsed = bytesStartArray.BytesUsed();
         this.bytesUsed = bytesUsed == null ? Counter.NewCounter() : bytesUsed;
-        bytesUsed.AddAndGet(hashSize * (long)(sizeof(int)));
+        this.bytesUsed.AddAndGet(hashSize * (long)(sizeof(int)));
     }
 
     /// <summary>
@@ -110,23 +168,13 @@ public sealed class BytesRefHash : Accountable
     {
         if (!(bytesStart != null))
             Debug.Fail("bytesStart is null - not initialized");
-        int upto = 0;
-        for (int i = 0; i < hashSize; i++)
+        // id is the sequence number when bytes added to the pool
+        for (int i = 0; i < count; i++)
         {
-            if (ids[i] != -1)
-            {
-                if (upto < i)
-                {
-                    ids[upto] = ids[i];
-                    ids[i] = -1;
-                }
-
-                upto++;
-            }
+            ids[i] = i;
         }
 
-        if (!(upto == count))
-            Debug.Fail("upto==count");
+        DummyArrays.Fill(ids, count, hashSize, -1);
         lastCount = count;
         return ids;
     }
@@ -242,6 +290,7 @@ public sealed class BytesRefHash : Accountable
             DummyArrays.Fill(ids, -1);
             hashHalfSize = newSize / 2;
             hashMask = newSize - 1;
+            highMask = ~hashMask;
             return true;
         }
         else
@@ -299,9 +348,10 @@ public sealed class BytesRefHash : Accountable
     public int Add(BytesRef bytes)
     {
         if (!(bytesStart != null))
-            Debug.Fail("Bytesstart is null - not initialized");
+            Debug.Fail("bytesStart is null - not initialized");
+        int hashcode = DoHash(bytes.bytes, bytes.offset, bytes.length);
         // final position
-        int hashPos = FindHash(bytes);
+        int hashPos = FindHash(bytes, hashcode);
         int e = ids[hashPos];
         if (e == -1)
         {
@@ -317,7 +367,7 @@ public sealed class BytesRefHash : Accountable
             e = count++;
             if (!(ids[hashPos] == -1))
                 Debug.Fail("ids[hashPos]==-1");
-            ids[hashPos] = e;
+            ids[hashPos] = e | (hashcode & highMask);
             if (count == hashHalfSize)
             {
                 Rehash(2 * hashSize, true);
@@ -326,6 +376,7 @@ public sealed class BytesRefHash : Accountable
             return e;
         }
 
+        e = e & hashMask;
         return -(e + 1);
     }
 
@@ -336,28 +387,29 @@ public sealed class BytesRefHash : Accountable
     /// <returns>the id of the given bytes, or {@code -1} if there is no mapping for the given bytes.</returns>
     public int Find(BytesRef bytes)
     {
-        return ids[FindHash(bytes)];
+        int hashcode = DoHash(bytes.bytes, bytes.offset, bytes.length);
+        int id = ids[FindHash(bytes, hashcode)];
+        return id == -1 ? -1 : id & hashMask;
     }
 
-    private int FindHash(BytesRef bytes)
+    private int FindHash(BytesRef bytes, int hashcode)
     {
         if (!(bytesStart != null))
             Debug.Fail("bytesStart is null - not initialized");
-        int code = DoHash(bytes.bytes, bytes.offset, bytes.length);
+        if (!(hashcode == DoHash(bytes.bytes, bytes.offset, bytes.length)))
+            Debug.Fail("hashcode==DoHash(bytes.bytes,bytes.offset,bytes.length)");
+        int code = hashcode;
         // final position
         int hashPos = code & hashMask;
         int e = ids[hashPos];
-        if (e != -1 && pool.Equals(bytesStart[e], bytes) == false)
+        int highBits = hashcode & highMask;
+        // Conflict; use linear probe to find an open slot
+        // (see LUCENE-5604):
+        while (e != -1 && ((e & highMask) != highBits || pool.Equals(bytesStart[e & hashMask], bytes) == false))
         {
-            // Conflict; use linear probe to find an open slot
-            // (see LUCENE-5604):
-            do
-            {
-                code++;
-                hashPos = code & hashMask;
-                e = ids[hashPos];
-            }
-            while (e != -1 && pool.Equals(bytesStart[e], bytes) == false);
+            code++;
+            hashPos = code & hashMask;
+            e = ids[hashPos];
         }
 
         return hashPos;
@@ -372,22 +424,18 @@ public sealed class BytesRefHash : Accountable
     public int AddByPoolOffset(int offset)
     {
         if (!(bytesStart != null))
-            Debug.Fail("Bytesstart is null - not initialized");
+            Debug.Fail("bytesStart is null - not initialized");
         // final position
         int code = offset;
         int hashPos = offset & hashMask;
         int e = ids[hashPos];
-        if (e != -1 && bytesStart[e] != offset)
+        // Conflict; use linear probe to find an open slot
+        // (see LUCENE-5604):
+        while (e != -1 && bytesStart[e] != offset)
         {
-            // Conflict; use linear probe to find an open slot
-            // (see LUCENE-5604):
-            do
-            {
-                code++;
-                hashPos = code & hashMask;
-                e = ids[hashPos];
-            }
-            while (e != -1 && bytesStart[e] != offset);
+            code++;
+            hashPos = code & hashMask;
+            e = ids[hashPos];
         }
 
         if (e == -1)
@@ -422,46 +470,41 @@ public sealed class BytesRefHash : Accountable
     private void Rehash(int newSize, bool hashOnData)
     {
         int newMask = newSize - 1;
-        bytesUsed.AddAndGet(sizeof(int) * (long)(newSize));
-        int[] newHash = new int[newSize];
-        DummyArrays.Fill(newHash, -1);
-        for (int i = 0; i < hashSize; i++)
+        int newHighMask = ~newMask;
+        bytesUsed.AddAndGet(sizeof(int) * (long)((newSize - ids.Length)));
+        ids = new int[newSize];
+        DummyArrays.Fill(ids, -1);
+        // rebuild ids from terms in pool pointed by bytesStart
+        for (int id = 0; id < count; id++)
         {
-            int e0 = ids[i];
-            if (e0 != -1)
+            int hashcode;
+            int code;
+            if (hashOnData)
             {
-                int code;
-                if (hashOnData)
-                {
-                    code = pool.Hash(bytesStart[e0]);
-                }
-                else
-                {
-                    code = bytesStart[e0];
-                }
-
-                int hashPos = code & newMask;
-                if (!(hashPos >= 0))
-                    Debug.Fail("hashPos>=0");
-                if (newHash[hashPos] != -1)
-                {
-                    // Conflict; use linear probe to find an open slot
-                    // (see LUCENE-5604):
-                    do
-                    {
-                        code++;
-                        hashPos = code & newMask;
-                    }
-                    while (newHash[hashPos] != -1);
-                }
-
-                newHash[hashPos] = e0;
+                hashcode = code = pool.Hash(bytesStart[id]);
             }
+            else
+            {
+                code = bytesStart[id];
+                hashcode = 0;
+            }
+
+            int hashPos = code & newMask;
+            if (!(hashPos >= 0))
+                Debug.Fail("hashPos>=0");
+            // Conflict; use linear probe to find an open slot
+            // (see LUCENE-5604):
+            while (ids[hashPos] != -1)
+            {
+                code++;
+                hashPos = code & newMask;
+            }
+
+            ids[hashPos] = id | (hashcode & newHighMask);
         }
 
         hashMask = newMask;
-        bytesUsed.AddAndGet(sizeof(int) * (long)(-ids.Length));
-        ids = newHash;
+        highMask = newHighMask;
         hashSize = newSize;
         hashHalfSize = newSize / 2;
     }

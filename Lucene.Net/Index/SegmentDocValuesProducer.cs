@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal class SegmentDocValuesProducer : DocValuesProducer
 {
-    internal readonly Dictionary<string, DocValuesProducer> dvProducersByField = new Dictionary();
+    internal readonly IntObjectHashMap<DocValuesProducer> dvProducersByField = new IntObjectHashMap();
     internal readonly HashSet<DocValuesProducer> dvProducers = Collections.NewSetFromMap(new IdentityHashMap<DocValuesProducer, bool>());
     internal readonly LongArrayList dvGens = new LongArrayList();
     /// <summary>
@@ -59,7 +59,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
                         dvProducers.Add(baseProducer);
                     }
 
-                    dvProducersByField.Put(fi.name, baseProducer);
+                    dvProducersByField.Put(fi.number, baseProducer);
                 }
                 else
                 {
@@ -69,7 +69,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
                     DocValuesProducer dvp = segDocValues.GetDocValuesProducer(docValuesGen, si, dir, new FieldInfos(new FieldInfo[] { fi }));
                     dvGens.Add(docValuesGen);
                     dvProducers.Add(dvp);
-                    dvProducersByField.Put(fi.name, dvp);
+                    dvProducersByField.Put(fi.number, dvp);
                 }
             }
         }
@@ -90,7 +90,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override NumericDocValues GetNumeric(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.name];
+        DocValuesProducer dvProducer = dvProducersByField[field.number];
         if (!(dvProducer != null))
             Debug.Fail("dvProducer!=null");
         return dvProducer.GetNumeric(field);
@@ -98,7 +98,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override BinaryDocValues GetBinary(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.name];
+        DocValuesProducer dvProducer = dvProducersByField[field.number];
         if (!(dvProducer != null))
             Debug.Fail("dvProducer!=null");
         return dvProducer.GetBinary(field);
@@ -106,7 +106,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override SortedDocValues GetSorted(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.name];
+        DocValuesProducer dvProducer = dvProducersByField[field.number];
         if (!(dvProducer != null))
             Debug.Fail("dvProducer!=null");
         return dvProducer.GetSorted(field);
@@ -114,7 +114,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.name];
+        DocValuesProducer dvProducer = dvProducersByField[field.number];
         if (!(dvProducer != null))
             Debug.Fail("dvProducer!=null");
         return dvProducer.GetSortedNumeric(field);
@@ -122,7 +122,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override SortedSetDocValues GetSortedSet(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.name];
+        DocValuesProducer dvProducer = dvProducersByField[field.number];
         if (!(dvProducer != null))
             Debug.Fail("dvProducer!=null");
         return dvProducer.GetSortedSet(field);
@@ -130,7 +130,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override DocValuesSkipper GetSkipper(FieldInfo field)
     {
-        DocValuesProducer dvProducer = dvProducersByField[field.name];
+        DocValuesProducer dvProducer = dvProducersByField[field.number];
         if (!(dvProducer != null))
             Debug.Fail("dvProducer!=null");
         return dvProducer.GetSkipper(field);

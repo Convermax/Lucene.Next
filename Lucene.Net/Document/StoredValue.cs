@@ -50,6 +50,10 @@ public sealed class StoredValue
         /// </summary>
         BINARY,
         /// <summary>
+        /// Type of data input values.
+        /// </summary>
+        DATA_INPUT,
+        /// <summary>
         /// Type of string values.
         /// </summary>
         STRING
@@ -60,6 +64,7 @@ public sealed class StoredValue
     private long longValue;
     private float floatValue;
     private double doubleValue;
+    private StoredFieldDataInput dataInput;
     private BytesRef binaryValue;
     private string stringValue;
     /// <summary>
@@ -108,7 +113,16 @@ public sealed class StoredValue
     }
 
     /// <summary>
-    /// Ctor for binary values.
+    /// Ctor for data input values.
+    /// </summary>
+    public StoredValue(StoredFieldDataInput value)
+    {
+        type = Type.DATA_INPUT;
+        dataInput = Objects.RequireNonNull(value);
+    }
+
+    /// <summary>
+    /// Ctor for string values.
     /// </summary>
     public StoredValue(string value)
     {
@@ -190,6 +204,19 @@ public sealed class StoredValue
     }
 
     /// <summary>
+    /// Set a data input value.
+    /// </summary>
+    public void SetDataInputValue(StoredFieldDataInput value)
+    {
+        if (type != Type.DATA_INPUT)
+        {
+            throw new ArgumentException("Cannot set a data input value on a " + type + " value");
+        }
+
+        dataInput = Objects.RequireNonNull(value);
+    }
+
+    /// <summary>
     /// Set a string value.
     /// </summary>
     public void SetStringValue(string value)
@@ -265,6 +292,19 @@ public sealed class StoredValue
         }
 
         return binaryValue;
+    }
+
+    /// <summary>
+    /// Retrieve a data input value.
+    /// </summary>
+    public StoredFieldDataInput GetDataInputValue()
+    {
+        if (type != Type.DATA_INPUT)
+        {
+            throw new ArgumentException("Cannot get a data input value on a " + type + " value");
+        }
+
+        return dataInput;
     }
 
     /// <summary>

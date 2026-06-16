@@ -292,7 +292,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             SortedDictionary<BytesRef, DocValuesUpdate.NumericDocValuesUpdate> byTerms = new TreeMap();
             foreach (DocValuesUpdate.NumericDocValuesUpdate update in updates)
             {
-                byTerms.Compute(update.term.bytes, ((k, v) => v != null && v.docIDUpTo >= update.docIDUpTo ? v : update));
+                byTerms.Compute(update.term.bytes, ((_, v) => v != null && v.docIDUpTo >= update.docIDUpTo ? v : update));
             }
 
             updates = new List(byTerms.Values());

@@ -130,7 +130,7 @@ public class MultiPhraseQuery : Query
         /// </summary>
         public virtual MultiPhraseQuery Build()
         {
-            Term[][] termArraysArray = termArrays.ToArray(new Term[termArrays.Count][]);
+            Term[][] termArraysArray = termArrays.ToArray<Term[][]>();
             return new MultiPhraseQuery(field, termArraysArray, positions.ToArray(), slop);
         }
     }
@@ -223,7 +223,7 @@ public class MultiPhraseQuery : Query
         protected override Similarity.SimScorer GetStats(IndexSearcher searcher)
         {
             // compute idf
-            List<TermStatistics> allTermStats = new List();
+            List<TermStats> allTermStats = new List();
             foreach (Term[] terms in this.pclass.termArrays)
             {
                 foreach (Term term in terms)
@@ -237,7 +237,7 @@ public class MultiPhraseQuery : Query
 
                     if (scoreMode.NeedsScores() && ts.DocFreq() > 0)
                     {
-                        allTermStats.Add(searcher.TermStatistics(term, ts.DocFreq(), ts.TotalTermFreq()));
+                        allTermStats.Add(searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
                     }
                 }
             }
@@ -249,7 +249,7 @@ public class MultiPhraseQuery : Query
             }
             else
             {
-                return similarity.Scorer(boost, searcher.CollectionStatistics(field), allTermStats.ToArray(new TermStatistics[allTermStats.Count]));
+                return similarity.Scorer(boost, searcher.FieldStats(field), allTermStats.ToArray<TermStats[]>());
             }
         }
 
@@ -460,7 +460,7 @@ public class MultiPhraseQuery : Query
         /// <summary>
         /// queue ordered by docid
         /// </summary>
-        internal readonly DocsQueue docsQueue;
+        internal readonly PriorityQueue<PostingsEnum> docsQueue;
         /// <summary>
         /// cost of this enum: sum of its subs
         /// </summary>
@@ -479,7 +479,7 @@ public class MultiPhraseQuery : Query
         internal readonly PostingsEnum[] subs;
         public UnionPostingsEnum(Collection<PostingsEnum> subs)
         {
-            docsQueue = new DocsQueue(subs.Count);
+            docsQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(this.pclass.PostingsEnum.DocID()));
             long cost = 0;
             foreach (PostingsEnum sub in subs)
             {
@@ -488,7 +488,7 @@ public class MultiPhraseQuery : Query
             }
 
             this.cost = cost;
-            this.subs = subs.ToArray(new PostingsEnum[subs.Count]);
+            this.subs = subs.ToArray<PostingsEnum[]>();
         }
 
         public override int Freq()
@@ -575,21 +575,6 @@ public class MultiPhraseQuery : Query
         }
 
         /// <summary>
-        /// disjunction of postings ordered by docid.
-        /// </summary>
-        internal class DocsQueue : PriorityQueue<PostingsEnum>
-        {
-            internal DocsQueue(int size) : base(size)
-            {
-            }
-
-            public override bool LessThan(PostingsEnum a, PostingsEnum b)
-            {
-                return a.DocID() < b.DocID();
-            }
-        }
-
-        /// <summary>
         /// queue of terms for a single document. its a sorted array of all the positions from all the
         /// postings
         /// </summary>
@@ -635,6 +620,8 @@ public class MultiPhraseQuery : Query
                 arraySize *= 2;
             }
         }
+
+        private readonly MultiPhraseQuery pclass;
     }
 
     internal class PostingsAndPosition
@@ -661,19 +648,11 @@ public class MultiPhraseQuery : Query
         internal readonly Collection<PostingsAndPosition> subs;
         public UnionFullPostingsEnum(IList<PostingsEnum> subs) : base(subs)
         {
-            this.posQueue = new AnonymousPriorityQueue(subs.Count);
+            this.posQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(((p) => p.pos)));
             this.subs = new List();
             foreach (PostingsEnum pe in subs)
             {
                 this.subs.Add(new PostingsAndPosition(pe));
-            }
-        }
-
-        private sealed class AnonymousPriorityQueue : PriorityQueue<PostingsAndPosition>
-        {
-            protected override bool LessThan(PostingsAndPosition a, PostingsAndPosition b)
-            {
-                return a.pos < b.pos;
             }
         }
 

@@ -59,7 +59,7 @@ public class TestEarlyTermination : LuceneTestCase
         for (int i = 0; i < iters; ++i)
         {
             IndexSearcher searcher = NewSearcher(reader);
-            searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager());
+            searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager());
         }
 
         reader.Dispose();

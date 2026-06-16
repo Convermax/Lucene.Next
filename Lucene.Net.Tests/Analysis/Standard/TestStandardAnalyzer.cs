@@ -279,24 +279,25 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
             0xe0100
         };
         StringBuilder builder = new StringBuilder();
-        int numChars = TestUtil.NextInt(Random(), 100 * 1024, 1024 * 1024);
+        var rnd = NonAssertingRandom(Random());
+        int numChars = TestUtil.NextInt(rnd, 100 * 1024, 1024 * 1024);
         for (int i = 0; i < numChars;)
         {
-            builder.Append(WordBreak_ExtendNumLet_chars[Random().NextInt(WordBreak_ExtendNumLet_chars.Length)]);
+            builder.Append(WordBreak_ExtendNumLet_chars[rnd.NextInt(WordBreak_ExtendNumLet_chars.Length)]);
             ++i;
-            if (Random().NextBoolean())
+            if (rnd.NextBoolean())
             {
-                int numFormatExtendChars = TestUtil.NextInt(Random(), 1, 8);
+                int numFormatExtendChars = TestUtil.NextInt(rnd, 1, 8);
                 for (int j = 0; j < numFormatExtendChars; ++j)
                 {
                     int codepoint;
-                    if (Random().NextBoolean())
+                    if (rnd.NextBoolean())
                     {
-                        codepoint = WordBreak_Format_chars[Random().NextInt(WordBreak_Format_chars.Length)];
+                        codepoint = WordBreak_Format_chars[rnd.NextInt(WordBreak_Format_chars.Length)];
                     }
                     else
                     {
-                        codepoint = WordBreak_Extend_chars[Random().NextInt(WordBreak_Extend_chars.Length)];
+                        codepoint = WordBreak_Extend_chars[rnd.NextInt(WordBreak_Extend_chars.Length)];
                     }
 
                     char[] chars = Character.ToChars(codepoint);

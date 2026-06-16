@@ -35,7 +35,7 @@ public class BooleanQueryNode : QueryNodeImpl
 
     public override string ToString()
     {
-        if (GetChildren() == null || GetChildren().Count == 0)
+        if (GetChildren() == null || GetChildren().IsEmpty())
             return "<boolean operation='default'/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<boolean operation='default'>");
@@ -51,7 +51,7 @@ public class BooleanQueryNode : QueryNodeImpl
 
     public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
     {
-        if (GetChildren() == null || GetChildren().Count == 0)
+        if (GetChildren() == null || GetChildren().IsEmpty())
             return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
@@ -65,12 +65,11 @@ public class BooleanQueryNode : QueryNodeImpl
         if ((GetParent() != null && GetParent() is GroupQueryNode) || IsRoot())
             return sb.ToString();
         else
-            return "( " + sb.ToString() + " )";
+            return "( " + sb + " )";
     }
 
     public override QueryNode CloneTree()
     {
-        BooleanQueryNode clone = (BooleanQueryNode)(base.CloneTree());
-        return clone;
+        return base.CloneTree();
     }
 }

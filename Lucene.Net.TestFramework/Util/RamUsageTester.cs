@@ -270,7 +270,11 @@ public sealed class RamUsageTester
             A(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
             A(typeof(System.IO.DirectoryInfo), ((v) => CharArraySize(v.ToString().Length())));
             // Ignorable JDK classes.
-            A(typeof(ByteOrder), ((v) => 0));
+            A(typeof(ByteOrder), ((_) => 0));
+            // For LongAdder, assume it has the size of a single long, as we can't access its
+            // internal fields and it
+            // is designed to be space efficient when not contended.
+            A(typeof(LongAdder), ((_) => (sizeof(long) * 8)));
         }
 
         private void A<T>(Type clazz, ToLongFunction<T> func)
@@ -297,45 +301,41 @@ public sealed class RamUsageTester
     [SuppressForbidden(reason: "We need to access private fields of measured objects.")]
     private static ClassCache CreateCacheEntry(Type clazz)
     {
-        ClassCache classCache = AccessController.DoPrivileged((PrivilegedAction<ClassCache>)((() =>
+        ClassCache cachedInfo;
+        long shallowInstanceSize = RamUsageEstimator.NUM_BYTES_OBJECT_HEADER;
+        List<Lucene.Document.Field> referenceFields = new List(32);
+        for (Type c = clazz; c != null; c = c.GetSuperclass())
         {
-            ClassCache cachedInfo;
-            long shallowInstanceSize = RamUsageEstimator.NUM_BYTES_OBJECT_HEADER;
-            List<Lucene.Document.Field> referenceFields = new List(32);
-            for (Type<object> c = clazz; c != null; c = c.GetSuperclass())
+            if (c == typeof(Type))
             {
-                if (c == typeof(Type))
-                {
-                    // prevent inspection of Class' fields, throws SecurityException in Java 9!
-                    continue;
-                }
+                // prevent inspection of Class' fields, throws SecurityException in Java 9+
+                continue;
+            }
 
-                Lucene.Document.Field[] fields = c.GetDeclaredFields();
-                foreach (Lucene.Document.Field f in fields)
+            Lucene.Document.Field[] fields = c.GetDeclaredFields();
+            foreach (Lucene.Document.Field f in fields)
+            {
+                if (!Modifier.IsStatic(f.GetModifiers()))
                 {
-                    if (!Modifier.IsStatic(f.GetModifiers()))
+                    shallowInstanceSize = RamUsageEstimator.AdjustForField(shallowInstanceSize, f);
+                    if (!f.GetType().IsPrimitive())
                     {
-                        shallowInstanceSize = RamUsageEstimator.AdjustForField(shallowInstanceSize, f);
-                        if (!f.GetType().IsPrimitive())
+                        try
                         {
-                            try
-                            {
-                                f.SetAccessible(true);
-                                referenceFields.Add(f);
-                            }
-                            catch (Exception re)
-                            {
-                                throw new Exception(String.Format(Locale.ROOT, "Can't access field '%s' of class '%s' for RAM estimation.", f.GetName(), clazz.GetName()), re);
-                            }
+                            f.SetAccessible(true);
+                            referenceFields.Add(f);
+                        }
+                        catch (Exception re)
+                        {
+                            throw new Exception(String.Format(Locale.ROOT, "Can't access field '%s' of class '%s' for RAM estimation.", f.GetName(), clazz.GetName()), re);
                         }
                     }
                 }
             }
+        }
 
-            cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray(new Lucene.Document.Field[0]));
-            return cachedInfo;
-        })));
-        return classCache;
+        cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray<Field[]>());
+        return cachedInfo;
     }
 
     private static long ByteArraySize(int len)

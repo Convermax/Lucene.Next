@@ -46,7 +46,7 @@ public class TestSimilarity : LuceneTestCase
             return 1.0F;
         }
 
-        public override Explanation IdfExplain(CollectionStatistics collectionStats, TermStatistics[] stats)
+        public override Explanation IdfExplain(FieldStats fieldStats, TermStats[] stats)
         {
             return Explanation.Match(1.0F, "Inexplicable");
         }
@@ -113,12 +113,179 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private static void AssertScore(IndexSearcher searcher, Query query, float score)
+    public virtual void TestSimilarityTermDocNoTf()
     {
-        searcher.Search(query, new AnonymousCollectorManager1());
+        Lucene.Store.Directory store = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
+        FieldType fieldType = new FieldType(TextField.TYPE_STORED);
+        fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        d1.Add(new Lucene.Document.Field("field", "a c", fieldType));
+        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        d2.Add(new Lucene.Document.Field("field", "a c b", fieldType));
+        writer.AddDocument(d1);
+        writer.AddDocument(d2);
+        IndexReader reader = writer.GetReader();
+        writer.Dispose();
+        IndexSearcher searcher = NewSearcher(reader);
+        searcher.SetSimilarity(new SimpleSimilarity());
+        Term a = new Term("field", "a");
+        Term b = new Term("field", "b");
+        Term c = new Term("field", "c");
+        // when no custom term freq is provided, default to 1
+        AssertScore(searcher, new TermQuery(a), 1F);
+        AssertScore(searcher, new TermQuery(b), 1F);
+        AssertScore(searcher, new TermQuery(c), 1F);
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(a), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
+        // System.out.println(bq.toString("field"));
+        searcher.Search(bq.Build(), new AnonymousCollectorManager1());
+        reader.Dispose();
+        store.Dispose();
     }
 
     private sealed class AnonymousScoreAssertingCollector1 : ScoreAssertingCollector
+    {
+        private int @base = 0;
+        public override void Collect(int doc)
+        {
+            // System.out.println("Doc=" + doc + " score=" + scorer.score());
+            AssertEquals(scores[@base + doc], scorer.Score(), 0);
+        }
+
+        protected override void DoSetNextReader(LeafReaderContext context)
+        {
+            @base = context.docBase;
+        }
+
+        private readonly // score is the sum(1) for each matching term in the doc
+        int[] scores;
+        public AnonymousScoreAssertingCollector1(// score is the sum(1) for each matching term in the doc
+        int[] scores)
+        {
+            this.scores = scores;
+        }
+    }
+
+    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, DummyVoid>
+    {
+        public SimpleCollector NewCollector()
+        {
+            // score is the sum(1) for each matching term in the doc
+            int[] scores = new[]
+            {
+                1,
+                2
+            };
+            return new AnonymousScoreAssertingCollector1(scores);
+        }
+
+        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        {
+            return null;
+        }
+    }
+
+    public virtual void TestTermDocSimilarity()
+    {
+        using (Lucene.Store.Directory store = NewDirectory())
+        {
+            Func<CharSequence, int> termFreq = ((term) => term.ToString() switch
+            {
+                "a" => 17,
+                "b" => int.MaxValue,
+                "d" => int.MaxValue,
+                _ => 1
+            });
+            RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random(), termFreq)).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
+            FieldType type = new FieldType(TextField.TYPE_STORED);
+            type.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
+            Lucene.Document.Document d1 = new Lucene.Document.Document();
+            d1.Add(new Lucene.Document.Field("field", "a c", type));
+            Lucene.Document.Document d2 = new Lucene.Document.Document();
+            d2.Add(new Lucene.Document.Field("field", "a c b d", type));
+            writer.AddDocument(d1);
+            writer.AddDocument(d2);
+            using (IndexReader reader = writer.GetReader())
+            {
+                writer.Dispose();
+                IndexSearcher searcher = NewSearcher(reader);
+                searcher.SetSimilarity(new SimpleSimilarity());
+                Term a = new Term("field", "a");
+                Term b = new Term("field", "b");
+                Term c = new Term("field", "c");
+                Term d = new Term("field", "d");
+                AssertScore(searcher, new TermQuery(a), 17F);
+                AssertScore(searcher, new TermQuery(b), int.MaxValue);
+                AssertScore(searcher, new TermQuery(c), 1F);
+                BooleanQuery.Builder bq = new BooleanQuery.Builder();
+                bq.Add(new TermQuery(a), BooleanClause.Occur.SHOULD);
+                bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
+                // BooleanScorer takes the sum of scores of disjunctive terms
+                // but loss of floating precision means MAX_VALUE + 17 == MAX_VALUE.
+                AssertResults(searcher, bq.Build(), new float[] { 17F, (float)(int.MaxValue) });
+                bq = new BooleanQuery.Builder();
+                bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
+                bq.Add(new TermQuery(d), BooleanClause.Occur.SHOULD);
+                // here we see we can sum max int value twice; there are no problems with overflow
+                AssertResults(searcher, bq.Build(), new float[] { -1, 2 * (float)(int.MaxValue) });
+            }
+        }
+    }
+
+    private static void AssertResults(IndexSearcher searcher, Query query, float[] scores)
+    {
+        CollectorManager<SimpleCollector, int> collector = new AnonymousCollectorManager2();
+        int expectedCount = 0;
+        foreach (float score in scores)
+        {
+            if (score >= 0)
+            {
+                expectedCount++;
+            }
+        }
+
+        int count = searcher.Search(query, collector);
+        AssertEquals(expectedCount, count);
+    }
+
+    private sealed class AnonymousScoreAssertingCollector2 : ScoreAssertingCollector
+    {
+        private int @base = 0;
+        public override void Collect(int doc)
+        {
+            // System.out.println("Doc=" + doc + " score=" + scorer.score());
+            AssertEquals(scores[doc + @base], scorer.Score(), 0);
+            count.Increment();
+        }
+
+        protected override void DoSetNextReader(LeafReaderContext context)
+        {
+            @base = context.docBase;
+        }
+    }
+
+    private sealed class AnonymousCollectorManager2 : CollectorManager
+    {
+        internal readonly LongAdder count = new LongAdder();
+        public SimpleCollector NewCollector()
+        {
+            return new AnonymousScoreAssertingCollector2();
+        }
+
+        public int Reduce(Collection<SimpleCollector> collectors)
+        {
+            return count.IntValue();
+        }
+    }
+
+    private static void AssertScore(IndexSearcher searcher, Query query, float score)
+    {
+        searcher.Search(query, new AnonymousCollectorManager3());
+    }
+
+    private sealed class AnonymousScoreAssertingCollector3 : ScoreAssertingCollector
     {
         public override void Collect(int doc)
         {
@@ -127,11 +294,11 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, DummyVoid>
+    private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, DummyVoid>
     {
         public SimpleCollector NewCollector()
         {
-            return new AnonymousScoreAssertingCollector1();
+            return new AnonymousScoreAssertingCollector3();
         }
 
         public DummyVoid Reduce(Collection<SimpleCollector> collectors)

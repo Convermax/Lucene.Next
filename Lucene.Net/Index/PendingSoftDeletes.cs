@@ -80,19 +80,18 @@ internal sealed class PendingSoftDeletes : PendingDeletes
         // only re-calculate this if we haven't seen this generation
         if (dvGeneration < info.GetDocValuesGen())
         {
-            DocIdSetIterator iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
             int newDelCount;
-            if (iterator != null)
+            var iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
+            if (iterator != null && iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
             {
-                // nothing is deleted we don't have a soft deletes field in this segment
-                if (!(info.info.MaxDoc() > 0))
-                    Debug.Fail("maxDoc is 0");
+                iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
                 newDelCount = ApplySoftDeletes(iterator, GetMutableBits());
                 if (!(newDelCount >= 0))
                     Debug.Fail(" illegal pending delete count: " + newDelCount);
             }
             else
             {
+                // nothing is deleted we don't have a soft deletes field in this segment
                 newDelCount = 0;
             }
 
@@ -254,7 +253,7 @@ internal sealed class PendingSoftDeletes : PendingDeletes
             IDisposable toClose;
             if (segInfo.GetUseCompoundFile())
             {
-                toClose = dir = segInfo.GetCodec().CompoundFormat().GetCompoundReader(segInfo.dir, segInfo, IOContext.READONCE);
+                toClose = dir = segInfo.GetCodec().CompoundFormat().GetCompoundReader(segInfo.dir, segInfo);
             }
             else
             {

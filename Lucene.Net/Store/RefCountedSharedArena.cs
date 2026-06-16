@@ -23,7 +23,7 @@ namespace Lucene.Store;
 internal sealed class RefCountedSharedArena : Arena
 {
     // default maximum permits
-    internal static readonly int DEFAULT_MAX_PERMITS = 1024;
+    internal static readonly int DEFAULT_MAX_PERMITS = 64;
     private static readonly int CLOSED = 0;
     // minimum value, beyond which permits are exhausted
     private static readonly int REMAINING_UNIT = 1 << 16;
@@ -31,6 +31,8 @@ internal sealed class RefCountedSharedArena : Arena
     // 0xffff
     private static readonly int ACQUIRE_DECREMENT = REMAINING_UNIT - 1;
     private readonly string segmentName;
+    // onClose could be called multiple times when the inner Arena's close fails with
+    // IllegalStateException
     private readonly Runnable onClose;
     private readonly Arena arena;
     // high 16 bits contain the total remaining acquires; monotonically decreasing
@@ -91,17 +93,11 @@ internal sealed class RefCountedSharedArena : Arena
     /// </summary>
     internal void Release()
     {
-        int value;
         while (true)
         {
-            value = state.Get();
+            int value = state.Get();
             int count = value & 0xFFFF;
-            if (count == 0)
-            {
-                throw new InvalidOperationException(value == CLOSED ? "closed" : "nothing to release");
-            }
-
-            int newValue = count == 1 ? CLOSED : value - 1;
+            int newValue = count <= 1 ? CLOSED : value - 1;
             if (this.state.CompareAndSet(value, newValue))
             {
                 if (newValue == CLOSED)

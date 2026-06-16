@@ -33,7 +33,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     internal volatile bool mergeCalled;
     internal volatile bool mergeThreadCreated;
     internal volatile bool excCalled;
-    internal static volatile InfoStream infoStream;
+    internal volatile InfoStream infoStream;
     private class MyMergeScheduler : ConcurrentMergeScheduler
     {
         private class MyMergeThread : ConcurrentMergeScheduler.MergeThread
@@ -83,18 +83,20 @@ public class TestMergeSchedulerExternal : LuceneTestCase
                 System.IO.StringWriter sw = new System.IO.StringWriter();
                 PrintWriter pw = new PrintWriter(sw);
                 ioe.PrintStackTrace(pw);
-                if (infoStream.IsEnabled("IW"))
+                if (this.pclass.infoStream.IsEnabled("IW"))
                 {
-                    infoStream.Message("IW", "TEST: now throw exc:\n" + sw);
+                    this.pclass.infoStream.Message("IW", "TEST: now throw exc:\n" + sw);
                 }
 
                 throw ioe;
             }
         }
+
+        private readonly TestMergeSchedulerExternal pclass;
     }
 
-    [AfterClass]
-    public static void AfterClass()
+    [After]
+    public virtual void After()
     {
         infoStream = null;
     }
@@ -106,7 +108,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
         doc.Add(idField);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new MyMergeScheduler()).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
+        MyMergeScheduler mergeScheduler = new MyMergeScheduler();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
         System.IO.MemoryStream baos = new System.IO.MemoryStream();
         infoStream = new PrintStreamInfoStream(new System.IO.Stream(baos, true, UTF_8));
         iwc.SetInfoStream(infoStream);
@@ -120,18 +123,11 @@ public class TestMergeSchedulerExternal : LuceneTestCase
                 writer.AddDocument(doc);
             }
         }
-        catch (InvalidOperationException ise)
+        catch (InvalidOperationException _)
         {
         }
 
-        try
-        {
-            ((MyMergeScheduler)(writer.GetConfig().GetMergeScheduler())).Sync();
-        }
-        catch (InvalidOperationException ise)
-        {
-        }
-
+        mergeScheduler.Sync();
         writer.Rollback();
         try
         {

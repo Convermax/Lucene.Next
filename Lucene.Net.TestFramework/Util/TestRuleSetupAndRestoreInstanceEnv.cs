@@ -21,15 +21,15 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
-internal sealed class TestRuleSetupAndRestoreInstanceEnv : AbstractBeforeAfterRule
+internal sealed class TestRuleSetupAndRestoreInstanceEnv : BeforeAfterCallback
 {
     private int savedBoolMaxClauseCount;
-    protected override void Before()
+    public void Before()
     {
         savedBoolMaxClauseCount = IndexSearcher.GetMaxClauseCount();
     }
 
-    protected override void After()
+    public void After()
     {
         IndexSearcher.SetMaxClauseCount(savedBoolMaxClauseCount);
     }

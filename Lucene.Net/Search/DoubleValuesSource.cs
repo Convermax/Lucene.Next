@@ -71,7 +71,17 @@ public abstract class DoubleValuesSource : SegmentCacheable
     /// <param name = "reverse">true if the sort should be decreasing</param>
     public virtual SortField GetSortField(bool reverse)
     {
-        return new DoubleValuesSortField(this, reverse);
+        return new DoubleValuesSortField(this, reverse, 0);
+    }
+
+    /// <summary>
+    /// Create a sort field based on the value of this producer
+    /// </summary>
+    /// <param name = "reverse">true if the sort should be decreasing</param>
+    /// <param name = "missingValue">a placeholder to use for documents with no value</param>
+    public virtual SortField GetSortField(bool reverse, double missingValue)
+    {
+        return new DoubleValuesSortField(this, reverse, missingValue);
     }
 
     public abstract override int GetHashCode();
@@ -252,11 +262,6 @@ public abstract class DoubleValuesSource : SegmentCacheable
     /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
     public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, byte[] queryVector, string vectorField)
     {
-        if (ctx.Reader().GetFieldInfos().FieldInfo(vectorField).GetVectorEncoding() != VectorEncoding.BYTE)
-        {
-            throw new ArgumentException("Field " + vectorField + " does not have the expected vector encoding: " + VectorEncoding.BYTE);
-        }
-
         return new ByteVectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
     }
 
@@ -271,11 +276,6 @@ public abstract class DoubleValuesSource : SegmentCacheable
     /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
     public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, float[] queryVector, string vectorField)
     {
-        if (ctx.Reader().GetFieldInfos().FieldInfo(vectorField).GetVectorEncoding() != VectorEncoding.FLOAT32)
-        {
-            throw new ArgumentException("Field " + vectorField + " does not have the expected vector encoding: " + VectorEncoding.FLOAT32);
-        }
-
         return new FloatVectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
     }
 
@@ -574,22 +574,9 @@ public abstract class DoubleValuesSource : SegmentCacheable
     private class DoubleValuesSortField : SortField
     {
         internal readonly DoubleValuesSource producer;
-        internal DoubleValuesSortField(DoubleValuesSource producer, bool reverse) : base(producer.ToString(), new DoubleValuesComparatorSource(producer), reverse)
+        internal DoubleValuesSortField(DoubleValuesSource producer, bool reverse, double missingValue) : base(producer.ToString(), new DoubleValuesComparatorSource(producer, missingValue), reverse)
         {
             this.producer = producer;
-        }
-
-        public override void SetMissingValue(object missingValue)
-        {
-            if (missingValue is Number)
-            {
-                this.missingValue = missingValue;
-                ((DoubleValuesComparatorSource)(GetComparatorSource())).SetMissingValue(((Number)(missingValue)).DoubleValue());
-            }
-            else
-            {
-                base.SetMissingValue(missingValue);
-            }
         }
 
         public override bool NeedsScores()
@@ -614,13 +601,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
                 return this;
             }
 
-            DoubleValuesSortField rewritten = new DoubleValuesSortField(rewrittenSource, reverse);
-            if (missingValue != null)
-            {
-                rewritten.SetMissingValue(missingValue);
-            }
-
-            return rewritten;
+            return new DoubleValuesSortField(rewrittenSource, reverse, ((DoubleValuesComparatorSource)(GetComparatorSource())).missingValue);
         }
     }
 
@@ -632,15 +613,10 @@ public abstract class DoubleValuesSource : SegmentCacheable
     private class DoubleValuesComparatorSource : FieldComparatorSource
     {
         private readonly DoubleValuesSource producer;
-        private double missingValue;
-        internal DoubleValuesComparatorSource(DoubleValuesSource producer)
+        private readonly double missingValue;
+        internal DoubleValuesComparatorSource(DoubleValuesSource producer, double missingValue)
         {
             this.producer = producer;
-            this.missingValue = 0D;
-        }
-
-        internal virtual void SetMissingValue(double missingValue)
-        {
             this.missingValue = missingValue;
         }
 

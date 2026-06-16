@@ -30,27 +30,27 @@ public class TestApproximatePriorityQueue : LuceneTestCase
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(32L), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(32L), pq.Poll(((_) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(8L), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(8L), pq.Poll(((_) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((_) => true)));
         AssertTrue(pq.IsEmpty());
-        AssertNull(pq.Poll(((x) => true)));
+        AssertNull(pq.Poll(((_) => true)));
     }
 
     public virtual void TestPollThenAdd()
     {
         ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
         pq.Add(8L, 8L);
-        AssertEquals(Long.ValueOf(8L), pq.Poll(((x) => true)));
-        AssertNull(pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(8L), pq.Poll(((_) => true)));
+        AssertNull(pq.Poll(((_) => true)));
         pq.Add(0L, 0L);
-        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
-        AssertNull(pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((_) => true)));
+        AssertNull(pq.Poll(((_) => true)));
         pq.Add(0L, 0L);
-        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
-        AssertNull(pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((_) => true)));
+        AssertNull(pq.Poll(((_) => true)));
     }
 
     public virtual void TestCollision()
@@ -62,15 +62,15 @@ public class TestApproximatePriorityQueue : LuceneTestCase
         // Same nlz as 2
         pq.Add(3L, 3L);
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(2L), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(2L), pq.Poll(((_) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(1L), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(1L), pq.Poll(((_) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(3L), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(3L), pq.Poll(((_) => true)));
         AssertFalse(pq.IsEmpty());
-        AssertEquals(Long.ValueOf(0L), pq.Poll(((x) => true)));
+        AssertEquals(Long.ValueOf(0L), pq.Poll(((_) => true)));
         AssertTrue(pq.IsEmpty());
-        AssertNull(pq.Poll(((x) => true)));
+        AssertNull(pq.Poll(((_) => true)));
     }
 
     public virtual void TestPollWithPredicate()

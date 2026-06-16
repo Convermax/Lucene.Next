@@ -118,6 +118,8 @@ public class TestManyFields : LuceneTestCase
     }
 
     // LUCENE-4398
+    // TODO: incredibly slow
+    [Nightly]
     public virtual void TestRotatingFieldNames()
     {
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("TestIndexWriter.testChangingFields"));

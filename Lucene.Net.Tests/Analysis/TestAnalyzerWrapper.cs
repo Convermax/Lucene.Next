@@ -41,7 +41,7 @@ public class TestAnalyzerWrapper : LuceneTestCase
     {
         protected override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(((r) =>
+            return new TokenStreamComponents(((_) =>
             {
                 sourceCalled.Set(true);
             }), new CannedTokenStream());

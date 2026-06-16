@@ -52,10 +52,10 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             MergeScheduler mergeScheduler = new AnonymousSerialMergeScheduler(mayMerge);
             MergePolicy mp = MergePolicy();
             AssumeFalse("this test cannot tolerate random forceMerges", mp.ToString().Contains("MockRandomMergePolicy"));
-            mp.SetNoCFSRatio(Random().NextBoolean() ? 0 : 1);
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             iwc.SetMergeScheduler(mergeScheduler);
             iwc.SetMergePolicy(mp);
+            iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
             int numSegments = TestUtil.NextInt(Random(), 2, 20);
             for (int i = 0; i < numSegments; ++i)
@@ -124,7 +124,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         using (Lucene.Store.Directory directory = NewDirectory())
         {
-            MergePolicy.MergeContext context = new MockMergeContext(((s) => 0));
+            MergePolicy.MergeContext context = new MockMergeContext(((_) => 0));
             int numSegs = Random().NextInt(10);
             for (int i = 0; i < numSegs; i++)
             {
@@ -376,8 +376,10 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     }
 
     /// <summary>
-    /// Simulate an append-only use-case, ie. there are no deletes.
+    /// Simulate an append-only use-case, ie. there are no deletes. TODO: incredibly slow (at least
+    /// with TestUpgradeIndexMergePolicy)
     /// </summary>
+    [Nightly]
     public virtual void TestSimulateAppendOnly()
     {
         DoTestSimulateAppendOnly(MergePolicy(), 100000000, 10000);

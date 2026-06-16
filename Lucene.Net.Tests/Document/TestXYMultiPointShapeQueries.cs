@@ -52,7 +52,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
             Collections.AddAll(allFields, fields);
         }
 
-        return allFields.ToArray(new Lucene.Document.Field[0]);
+        return allFields.ToArray<Field[]>();
     }
 
     public override Validator GetValidator()

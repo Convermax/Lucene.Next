@@ -26,9 +26,9 @@ namespace Lucene.Tests.Index;
 public class MergingCodecReader : FilterCodecReader
 {
     private readonly CloseableThreadLocal<StoredFieldsReader> fieldsReader = new AnonymousCloseableThreadLocal(this);
-    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<StoredFieldsReader>
+    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal
     {
-        protected override StoredFieldsReader InitialValue()
+        protected StoredFieldsReader InitialValue()
         {
             return this.pclass.@in.GetFieldsReader().GetMergeInstance();
         }
@@ -41,9 +41,9 @@ public class MergingCodecReader : FilterCodecReader
     }
 
     private readonly CloseableThreadLocal<NormsProducer> normsReader = new AnonymousCloseableThreadLocal1(this);
-    private sealed class AnonymousCloseableThreadLocal1 : CloseableThreadLocal<NormsProducer>
+    private sealed class AnonymousCloseableThreadLocal1 : CloseableThreadLocal
     {
-        protected override NormsProducer InitialValue()
+        protected NormsProducer InitialValue()
         {
             NormsProducer norms = this.pclass.@in.GetNormsReader();
             if (norms == null)
@@ -64,9 +64,9 @@ public class MergingCodecReader : FilterCodecReader
     }
 
     private readonly CloseableThreadLocal<DocValuesProducer> docValuesReader = new AnonymousCloseableThreadLocal2(this);
-    private sealed class AnonymousCloseableThreadLocal2 : CloseableThreadLocal<DocValuesProducer>
+    private sealed class AnonymousCloseableThreadLocal2 : CloseableThreadLocal
     {
-        protected override DocValuesProducer InitialValue()
+        protected DocValuesProducer InitialValue()
         {
             DocValuesProducer docValues = this.pclass.@in.GetDocValuesReader();
             if (docValues == null)

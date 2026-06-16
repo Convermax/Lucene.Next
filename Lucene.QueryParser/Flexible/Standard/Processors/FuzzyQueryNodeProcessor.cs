@@ -37,9 +37,8 @@ public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override QueryNode PreProcessNode(QueryNode node)
     {
-        if (node is FuzzyQueryNode)
+        if (node is FuzzyQueryNode fuzzyNode)
         {
-            FuzzyQueryNode fuzzyNode = (FuzzyQueryNode)(node);
             QueryConfigHandler config = GetQueryConfigHandler();
             Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
             if (analyzer != null)
