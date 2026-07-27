@@ -85,7 +85,7 @@ public class ColumnBatchTestUtil
             this.values = values;
         }
 
-        public ArrayLongColumn(string name, IndexableFieldType fieldType, NumericKind numericKind, int[] docIds, long[] values) : base(name, fieldType, Density.SPARSE, numericKind)
+        public ArrayLongColumn(string name, IndexableFieldType fieldType, NumericKindEnum numericKind, int[] docIds, long[] values) : base(name, fieldType, Density.SPARSE, numericKind)
         {
             if (!(docIds.Length == values.Length))
                 Debug.Fail("docIds.length==values.length");
@@ -388,7 +388,7 @@ public class ColumnBatchTestUtil
             this.values = values;
         }
 
-        public ArrayDenseLongColumn(string name, IndexableFieldType fieldType, NumericKind numericKind, long[] values) : base(name, fieldType, Density.DENSE, numericKind)
+        public ArrayDenseLongColumn(string name, IndexableFieldType fieldType, NumericKindEnum numericKind, long[] values) : base(name, fieldType, Density.DENSE, numericKind)
         {
             this.values = values;
         }

@@ -113,7 +113,7 @@ public class BufferedChecksum : Checksum
                 return;
         }
 
-        LongBuffer b = ByteBuffer.Wrap(buffer).Order(ByteOrder.LittleEndian).AsLongBuffer();
+        Special.LongBuffer b = Special.ByteBuffer.Wrap(buffer).Order(ByteOrder.LittleEndian).AsLongBuffer();
         int capacityInLong = buffer.Length / sizeof(long) ;
         while (len > 0)
         {
@@ -126,7 +126,7 @@ public class BufferedChecksum : Checksum
         }
     }
 
-    public virtual long GetValue()
+    public override long GetValue()
     {
         Flush();
         return @in.GetValue();

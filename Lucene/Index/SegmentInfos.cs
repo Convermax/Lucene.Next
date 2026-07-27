@@ -399,7 +399,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             }
             else
             {
-                Dictionary<int, HashSet<string>> map = HashMap.NewHashMap(numDVFields);
+                Dictionary<int, ISet<string>> map = new Dictionary<int, ISet<string>>(numDVFields);
                 for (int i = 0; i < numDVFields; i++)
                 {
                     map.Put(CodecUtil.ReadBEInt(input), input.ReadSetOfStrings());
@@ -430,7 +430,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             // version >=7 are expected to record minVersion
             if (info.GetMinVersion() == null || info.GetMinVersion().major < minSupportedMajorVersion)
             {
-                throw new IndexFormatTooOldException(input, "Index has segments derived from Lucene version " + createdOrSegmentMinVersion + ".x and is not supported by Lucene " + Version.LATEST + ". This Lucene version only supports indexes with major version " + minSupportedMajorVersion + " or later (found: " + createdOrSegmentMinVersion + ", minimum supported: " + minSupportedMajorVersion + "). To resolve this issue re-index your data using Lucene " + minSupportedMajorVersion + ".x or later.");
+                throw new IndexFormatTooOldException(input, "Index has segments derived from Lucene version " + createdOrSegmentMinVersion + ".x and is not supported by Lucene " + Lucene.Util.Version.LATEST + ". This Lucene version only supports indexes with major version " + minSupportedMajorVersion + " or later (found: " + createdOrSegmentMinVersion + ", minimum supported: " + minSupportedMajorVersion + "). To resolve this issue re-index your data using Lucene " + minSupportedMajorVersion + ".x or later.");
             }
         }
 

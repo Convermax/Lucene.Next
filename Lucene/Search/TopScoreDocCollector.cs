@@ -44,7 +44,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
 
     public override ScoreMode ScoreMode()
     {
-        return totalHitsThreshold == int.MaxValue ? ScoreMode.COMPLETE : ScoreMode.TOP_SCORES;
+        return totalHitsThreshold == int.MaxValue ? Lucene.Search.ScoreMode.COMPLETE : Search.ScoreMode.TOP_SCORES;
     }
 
     public override LeafCollector GetLeafCollector(LeafReaderContext context)
@@ -55,7 +55,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
         int afterDoc;
         if (after == null)
         {
-            afterScore = Float.POSITIVE_INFINITY;
+            afterScore = float.PositiveInfinity;
             afterDoc = DocIdSetIterator.NO_MORE_DOCS;
         }
         else
@@ -70,8 +70,8 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
     private sealed class AnonymousLeafCollector : LeafCollector
     {
         private Scorable scorer;
-        private long topCode = this.pclass.heap.Top();
-        private float topScore = DocScoreEncoder.ToScore(topCode);
+        private long topCode;
+        private float topScore;
         private float minCompetitiveScore;
         public void SetScorer(Scorable scorer)
         {
@@ -146,7 +146,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 // the next float if the global minimum score is set on a document id that is
                 // smaller than the ids in the current leaf
                 float score = DocScoreEncoder.ToScore(maxMinScore);
-                score = docBase >= DocScoreEncoder.DocId(maxMinScore) ? Math.NextUp(score) : score;
+                score = docBase >= DocScoreEncoder.DocId(maxMinScore) ? MathUtils.NextUp(score) : score;
                 if (score > minCompetitiveScore)
                 {
                     scorer.SetMinCompetitiveScore(score);
@@ -164,7 +164,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 // pqTop is never null since TopScoreDocCollector fills the priority queue with sentinel
                 // values if the top element is a sentinel value, its score will be -Infty and the below
                 // logic is still valid
-                float localMinScore = Math.NextUp(topScore);
+                float localMinScore = MathUtils.NextUp(topScore);
                 if (localMinScore > minCompetitiveScore)
                 {
                     scorer.SetMinCompetitiveScore(localMinScore);
@@ -187,6 +187,8 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
         public AnonymousLeafCollector(TopScoreDocCollector pclass, float afterScore, int afterDoc, int docBase)
         {
             this.pclass = pclass;
+            topCode = this.pclass.heap.Top();
+            topScore = DocScoreEncoder.ToScore(topCode);
             this.afterScore = afterScore;
             this.afterDoc = afterDoc;
             this.docBase = docBase;
@@ -196,7 +198,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
     protected override int TopDocsSize()
     {
         int cnt = 0;
-        for (int i = 1; i <= heap.Count(); i++)
+        for (int i = 1; i <= heap.Size(); i++)
         {
             if (heap[i] != DocScoreEncoder.LEAST_COMPETITIVE_CODE)
             {
@@ -218,7 +220,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
 
     protected override void PruneLeastCompetitiveHitsTo(int keep)
     {
-        for (int i = heap.Count() - keep; i > 0; i--)
+        for (int i = heap.Size() - keep; i > 0; i--)
         {
             heap.Pop();
         }

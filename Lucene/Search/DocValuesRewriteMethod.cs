@@ -137,13 +137,13 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             {
                 // Create a TermsEnum that will provide the intersection of the terms specified in the
                 // query with the values present in the doc values:
-                Lucene.Index.TermsEnum termsEnum = this.pclass.GetTermsEnum(values);
+                Lucene.Index.TermsEnum termsEnum = this.aclass.GetTermsEnum(values);
                 if (!(termsEnum != null))
                     Debug.Fail("termsEnum!=null");
                 // Leverage a DV skipper if one was indexed for the field:
                 DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.query.field);
                 SortedDocValues singleton = DocValues.UnwrapSingleton(values);
-                return singleton == null ? new ConstantScoreScorer(Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(values, skipper, termsEnum)) : new ConstantScoreScorer(Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(singleton, skipper, termsEnum));
+                return singleton == null ? new ConstantScoreScorer(this.aclass.Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(values, skipper, termsEnum)) : new ConstantScoreScorer(this.aclass.Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(singleton, skipper, termsEnum));
             }
 
             public override long Cost()
@@ -153,16 +153,18 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 return values.Cost();
             }
 
-            private readonly AnonymousConstantScoreWeight pclass;
+            private readonly AnonymousConstantScoreWeight aclass;
             private readonly ScoreMode scoreMode;
+            private readonly MultiTermQueryDocValuesWrapper pclass;
             private readonly SortedSetDocValues values;
             private readonly LeafReaderContext context;
-            public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, SortedSetDocValues values, LeafReaderContext context)
+            public AnonymousScorerSupplier(AnonymousConstantScoreWeight aclass, SortedSetDocValues values, LeafReaderContext context, ScoreMode scoreMode, MultiTermQueryDocValuesWrapper pclass)
             {
-                this.pclass = pclass;
+                this.aclass = aclass;
                 this.values = values;
                 this.context = context;
                 this.scoreMode = scoreMode;
+                this.pclass = pclass;
             }
         }
 
@@ -192,7 +194,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                     return null;
                 }
 
-                return new AnonymousScorerSupplier(this, values, context);
+                return new AnonymousScorerSupplier(this, values, context, scoreMode, this.pclass);
             }
 
             public override bool IsCacheable(LeafReaderContext ctx)

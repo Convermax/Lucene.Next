@@ -60,7 +60,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// </code></pre>
     /// 
     /// Note that {@link FieldStats#docCount()} is used instead of {@link
-    /// org.apache.lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
+    /// Lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
     /// TermStats#docFreq()} is used, and when the latter is inaccurate, so is {@link
     /// FieldStats#docCount()}, and in the same direction. In addition, {@link FieldStats#docCount()}
     /// does not skew when fields are sparse.
@@ -71,8 +71,8 @@ public abstract class TFIDFSimilarity : Similarity
     ///     term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
-        long df = termStats.DocFreq();
-        long docCount = fieldStats.DocCount();
+        long df = termStats.docFreq;
+        long docCount = fieldStats.docCount;
         float idf = Idf(df, docCount);
         return Explanation.Match(idf, "idf(docFreq, docCount)", Explanation.Match(df, "docFreq, number of documents containing term"), Explanation.Match(docCount, "docCount, total number of documents with field"));
     }
@@ -90,7 +90,7 @@ public abstract class TFIDFSimilarity : Similarity
     {
         // sum into a double before casting into a float
         double idf = 0D;
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         foreach (TermStats stat in termStats)
         {
             Explanation idfExplain = IdfExplain(fieldStats, stat);
@@ -184,7 +184,7 @@ public abstract class TFIDFSimilarity : Similarity
 
         private Explanation ExplainScore(Explanation freq, long encodedNorm, float[] normTable)
         {
-            IList<Explanation> subs = new List();
+            IList<Explanation> subs = new List<Explanation>();
             if (boost != 1F)
             {
                 subs.Add(Explanation.Match(boost, "boost"));

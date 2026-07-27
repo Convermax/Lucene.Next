@@ -341,7 +341,7 @@ public class TemporalMergePolicy : MergePolicy
         this.segmentDateRangeOverrides = overrides;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger trigger, SegmentInfos segments, MergeContext context)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos segments, MergeContext context)
     {
         if (temporalField == null || temporalField.IsBlank() || segments.Count() == 0)
         {
@@ -351,7 +351,7 @@ public class TemporalMergePolicy : MergePolicy
 
         // Identify which segments are already being processed by the MergeScheduler, to avoid already
         // merging errors
-        HashSet<SegmentCommitInfo> alreadyMerging = context != null ? context.GetMergingSegments() : Collections.EmptySet();
+        ISet<SegmentCommitInfo> alreadyMerging = context != null ? context.GetMergingSegments() : Collections.EmptySet<SegmentCommitInfo>();
         // Resolve date ranges for all segments (ideally this will be cached in the future)
         Dictionary<SegmentCommitInfo, SegmentDateRange> allRanges = ResolveSegmentDateRanges(segments);
         if (allRanges.IsEmpty())
@@ -360,8 +360,8 @@ public class TemporalMergePolicy : MergePolicy
         }
 
         // Group only segments that are NOT already merging into time windows
-        Dictionary<long, IList<SegmentCommitInfo>> windowBuckets = new TreeMap();
-        long now = System.CurrentTimeMillis();
+        SortedDictionary<long, IList<SegmentCommitInfo>> windowBuckets = new TreeMap<long, IList<SegmentCommitInfo>>();
+        long now = DummySystem.CurrentTimeMillis();
         foreach (SegmentCommitInfo info in segments)
         {
             // Skip segments that are already being merged
@@ -385,8 +385,7 @@ public class TemporalMergePolicy : MergePolicy
         // Find merge candidates within time windows (only considering available segments)
         return FindMergeCandidates(windowBuckets, allRanges);
     }
-
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (maxSegmentCount < 1)
         {
@@ -400,8 +399,8 @@ public class TemporalMergePolicy : MergePolicy
         }
 
         bool mergeAll = segmentsToMerge == null || segmentsToMerge.IsEmpty();
-        HashSet<SegmentCommitInfo> merging = mergeContext != null ? mergeContext.GetMergingSegments() : Collections.EmptySet();
-        Dictionary<SegmentCommitInfo, SegmentDateRange> eligibleRanges = new Dictionary();
+        ISet<SegmentCommitInfo> merging = mergeContext != null ? mergeContext.GetMergingSegments() : Collections.EmptySet<SegmentCommitInfo>();
+        Dictionary<SegmentCommitInfo, SegmentDateRange> eligibleRanges = new Dictionary<SegmentCommitInfo, SegmentDateRange>();
         bool forceMergeRunning = false;
         foreach (SegmentCommitInfo info in segmentInfos)
         {
@@ -432,7 +431,7 @@ public class TemporalMergePolicy : MergePolicy
             return null;
         }
 
-        Dictionary<long, IList<SegmentCommitInfo>> windowBuckets = GroupSegmentsByTimeWindow(eligibleRanges);
+        IDictionary<long, IList<SegmentCommitInfo>> windowBuckets = GroupSegmentsByTimeWindow(eligibleRanges);
         int windowCount = windowBuckets.Count;
         if (windowCount == 0)
         {
@@ -503,9 +502,9 @@ public class TemporalMergePolicy : MergePolicy
             return null;
         }
 
-        HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
-        Dictionary<SegmentCommitInfo, SegmentDateRange> candidateRanges = new Dictionary();
-        Dictionary<SegmentCommitInfo, double> deleteRatios = new Dictionary();
+        ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        Dictionary<SegmentCommitInfo, SegmentDateRange> candidateRanges = new Dictionary<SegmentCommitInfo, SegmentDateRange>();
+        Dictionary<SegmentCommitInfo, double> deleteRatios = new Dictionary<SegmentCommitInfo, double>();
         foreach (SegmentCommitInfo info in segmentInfos)
         {
             if (merging.Contains(info))
@@ -537,7 +536,7 @@ public class TemporalMergePolicy : MergePolicy
             return null;
         }
 
-        Dictionary<long, IList<SegmentCommitInfo>> windowBuckets = GroupSegmentsByTimeWindow(candidateRanges);
+        IDictionary<long, IList<SegmentCommitInfo>> windowBuckets = GroupSegmentsByTimeWindow(candidateRanges);
         Lucene.Index.MergePolicy.MergeSpecification spec = null;
         foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in windowBuckets.EntrySet())
         {
@@ -547,7 +546,7 @@ public class TemporalMergePolicy : MergePolicy
                 continue;
             }
 
-            bucketSegments.Sort(((a, b) => Double.Compare(deleteRatios.GetOrDefault(b, 0.0D), deleteRatios.GetOrDefault(a, 0.0D))));
+            bucketSegments.Sort(WrapperUtils.Create<SegmentCommitInfo> ((a, b) => deleteRatios.GetOrDefault(b, 0.0D).CompareTo(deleteRatios.GetOrDefault(a, 0.0D))));
             Lucene.Index.MergePolicy.MergeSpecification bucketSpec = BuildSequentialMerges(bucketSegments);
             if (bucketSpec == null)
             {
@@ -599,7 +598,7 @@ public class TemporalMergePolicy : MergePolicy
     /// <returns>a map from segment info to its date range (min/max timestamps in milliseconds)</returns>
     private Dictionary<SegmentCommitInfo, SegmentDateRange> ExtractSegmentDateRanges(SegmentInfos segments)
     {
-        Dictionary<SegmentCommitInfo, SegmentDateRange> ranges = new Dictionary();
+        Dictionary<SegmentCommitInfo, SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, SegmentDateRange>();
         if (segments.Count() == 0)
         {
             return ranges;
@@ -722,11 +721,11 @@ public class TemporalMergePolicy : MergePolicy
     }
 
     // Group segments into time windows based on their maximum date.
-    private Dictionary<long, IList<SegmentCommitInfo>> GroupSegmentsByTimeWindow(Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
+    private SortedDictionary<long, IList<SegmentCommitInfo>> GroupSegmentsByTimeWindow(Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
     {
         // Map from window identifier (bucket start timestamp) to segments
-        Dictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap();
-        long now = System.CurrentTimeMillis();
+        SortedDictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap<long, IList<SegmentCommitInfo>>();
+        long now = DummySystem.CurrentTimeMillis();
         foreach (KeyValuePair<SegmentCommitInfo, SegmentDateRange> entry in segmentDateRanges.EntrySet())
         {
             SegmentCommitInfo segment = entry.GetKey();
@@ -737,11 +736,11 @@ public class TemporalMergePolicy : MergePolicy
         return buckets;
     }
 
-    private void AssignToBucket(Dictionary<long, IList<SegmentCommitInfo>> buckets, long now, SegmentCommitInfo segment, SegmentDateRange dateRange)
+    private void AssignToBucket(SortedDictionary<long, IList<SegmentCommitInfo>> buckets, long now, SegmentCommitInfo segment, SegmentDateRange dateRange)
     {
         long maxDateSeconds = dateRange.maxDate / 1000;
         long bucket = GetBucketForTimestamp(maxDateSeconds, now / 1000);
-        buckets.ComputeIfAbsent(bucket, ((_) => new List())).Add(segment);
+        buckets.ComputeIfAbsent(bucket, ((_) => new List<SegmentCommitInfo>())).Add(segment);
     }
 
     private long GetBucketForTimestamp(long timestampSeconds, long nowSeconds)
@@ -784,7 +783,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Find merge candidates within time windows. Merges segments when a window has >= minThreshold
     /// segments. Skips windows that are older than maxAgeSeconds.
     /// </summary>
-    internal virtual Lucene.Index.MergePolicy.MergeSpecification FindMergeCandidates(Dictionary<long, IList<SegmentCommitInfo>> buckets, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
+    internal virtual Lucene.Index.MergePolicy.MergeSpecification FindMergeCandidates(IDictionary<long, IList<SegmentCommitInfo>> buckets, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
     {
         Lucene.Index.MergePolicy.MergeSpecification spec = null;
         foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in buckets.EntrySet())
@@ -829,9 +828,9 @@ public class TemporalMergePolicy : MergePolicy
     /// </summary>
     private IList<IList<SegmentCommitInfo>> PlanWindowMerges(long windowStart, IList<SegmentCommitInfo> segmentsInWindow, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
     {
-        IList<SegmentCommitInfo> ordered = new List(segmentsInWindow);
-        ordered.Sort(Comparator.ComparingLong(((sci) => segmentDateRanges[sci].maxDate)).Reversed());
-        IList<IList<SegmentCommitInfo>> planned = new List();
+        IList<SegmentCommitInfo> ordered = new List<SegmentCommitInfo>(segmentsInWindow);
+        ordered.Sort(Comparator.ComparingLong<SegmentCommitInfo>(((sci) => segmentDateRanges[sci].maxDate)).Reversed());
+        IList<IList<SegmentCommitInfo>> planned = new List<IList<SegmentCommitInfo>>();
         int cursor = 0;
         while (ordered.Count - cursor >= minThreshold)
         {
@@ -861,7 +860,7 @@ public class TemporalMergePolicy : MergePolicy
                 {
                     if (reachedMax || exhaustedSegments)
                     {
-                        planned.Add(new List(ordered.SubList(cursor, end)));
+                        planned.Add(new List<SegmentCommitInfo>(ordered.SubList(cursor, end)));
                         cursor = end;
                         emittedMerge = true;
                         break;
@@ -870,10 +869,10 @@ public class TemporalMergePolicy : MergePolicy
                 else
                 {
                     // In normal mode, merge when ratio is satisfied OR we reach maxThreshold
-                    bool ratioSatisfied = totalDocs >= Math.Ceil(largestDocs * compactionRatio);
+                    bool ratioSatisfied = totalDocs >= Math.Ceiling(largestDocs * compactionRatio);
                     if (ratioSatisfied || reachedMax)
                     {
-                        planned.Add(new List(ordered.SubList(cursor, end)));
+                        planned.Add(new List<SegmentCommitInfo>(ordered.SubList(cursor, end)));
                         cursor = end;
                         emittedMerge = true;
                         break;
@@ -911,7 +910,7 @@ public class TemporalMergePolicy : MergePolicy
                 spec = new Lucene.Index.MergePolicy.MergeSpecification();
             }
 
-            spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List(batch)));
+            spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
             offset += mergeInputs;
             remaining -= (mergeInputs - 1);
         }
@@ -927,7 +926,7 @@ public class TemporalMergePolicy : MergePolicy
         }
 
         Lucene.Index.MergePolicy.MergeSpecification spec = null;
-        IList<SegmentCommitInfo> batch = new List(maxThreshold);
+        IList<SegmentCommitInfo> batch = new List<SegmentCommitInfo>(maxThreshold);
         foreach (SegmentCommitInfo info in candidates)
         {
             batch.Add(info);
@@ -938,7 +937,7 @@ public class TemporalMergePolicy : MergePolicy
                     spec = new Lucene.Index.MergePolicy.MergeSpecification();
                 }
 
-                spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List(batch)));
+                spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
                 batch.Clear();
             }
         }
@@ -950,7 +949,7 @@ public class TemporalMergePolicy : MergePolicy
                 spec = new Lucene.Index.MergePolicy.MergeSpecification();
             }
 
-            spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List(batch)));
+            spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
         }
 
         return spec;
@@ -969,7 +968,7 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Helper class to store min/max date range for a segment.
     /// </summary>
-    record SegmentDateRange(long minDate, long maxDate)
+    public record SegmentDateRange(long minDate, long maxDate)
     {
     }
 }

@@ -337,8 +337,8 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
                 this.closed = true;
                 long seqNo = nextSeqNo.Get();
-                if (!(seqNo <= maxSeqNo))
-                    Trace.Fail("maxSeqNo must be greater or equal to " + seqNo + " but was " + maxSeqNo);
+                if (!(seqNo <= Volatile.Read(ref maxSeqNo)))
+                    Trace.Fail("maxSeqNo must be greater or equal to " + seqNo + " but was " + Volatile.Read(ref maxSeqNo));
                 nextSeqNo.Set(Volatile.Read(ref maxSeqNo) + 1);
             }
             finally

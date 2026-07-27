@@ -32,7 +32,6 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Lucene.Codecs.Lucene99.Lucene99ScalarQuantizedVectorsWriter;
 
 namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
@@ -50,7 +49,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     private readonly TaskExecutor mergeExec;
     private readonly int tinySegmentsThreshold;
     private readonly int version;
-    private readonly IList<FieldWriter<object>> fields = new List();
+    private readonly IList<FieldWriter> fields = new List<FieldWriter>();
     private bool finished;
     public Lucene99HnswVectorsWriter(SegmentWriteState state, int M, int beamWidth, FlatVectorsFormat flatVectorsFormat, FlatVectorsWriter flatVectorWriter, int numMergeWorkers, TaskExecutor mergeExec) : this(state, M, beamWidth, flatVectorsFormat, flatVectorWriter, numMergeWorkers, mergeExec, HNSW_GRAPH_THRESHOLD, VERSION_CURRENT)
     {
@@ -89,7 +88,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
-        FieldWriter<object> newField = FieldWriter.Create(flatVectorWriter.GetFlatVectorScorer(), flatVectorWriter.AddField(fieldInfo), fieldInfo, M, beamWidth, segmentWriteState.infoStream, tinySegmentsThreshold);
+        FieldWriter newField = FieldWriter<Object>.Create(flatVectorWriter.GetFlatVectorScorer(), flatVectorWriter.AddField(fieldInfo), fieldInfo, M, beamWidth, segmentWriteState.infoStream, tinySegmentsThreshold);
         fields.Add(newField);
         return newField;
     }
@@ -189,7 +188,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             return null;
         IList<int[]> nodesByLevel = new List<int[]>(graph.NumLevels());
         nodesByLevel.Add(null);
-        int maxOrd = graph.Count();
+        int maxOrd = graph.Size();
         int[] scratch = new int[graph.MaxConn() * 2];
         Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel0 = graph.GetNodesOnLevel(0);
         levelNodeOffsets[0] = new int[nodesOnLevel0.Size()];
@@ -287,7 +286,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     private void ReconstructAndWriteNeighbours(NeighborArray neighbors, int[] oldToNewMap, int[] scratch, int maxOrd)
     {
-        int size = neighbors.Count();
+        int size = neighbors.Size();
         // Destructively modify; it's ok we are discarding it after this
         int[] nnodes = neighbors.Nodes();
         for (int i = 0; i < size; i++)
@@ -342,9 +341,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             // Get the vector values and scorer supplier from the written segment
             KnnVectorValues vectorValues = fieldInfo.GetVectorEncoding() switch
             {
-                BYTE => flatVectorsReader.GetByteVectorValues(fieldInfo.name),
-                FLOAT32 => flatVectorsReader.GetFloatVectorValues(fieldInfo.name)};
-            int totalVectorCount = vectorValues == null ? 0 : vectorValues.Count;
+				VectorEncoding.BYTE => flatVectorsReader.GetByteVectorValues(fieldInfo.name),
+                VectorEncoding.FLOAT32 => flatVectorsReader.GetFloatVectorValues(fieldInfo.name)};
+            int totalVectorCount = vectorValues == null ? 0 : vectorValues.Size();
             if (totalVectorCount > 0 && ShouldCreateGraph(tinySegmentsThreshold, totalVectorCount))
             {
                 if (flatVectorsReader is QuantizedVectorsReader quantizedVectorsReader && fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
@@ -357,7 +356,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     catch (Exception t)
                     {
                         IOUtils.CloseWhileSuppressingExceptions(t, scorerSupplier);
-                        throw t;
+                        throw;
                     }
 
                     IOUtils.Dispose(scorerSupplier);
@@ -423,12 +422,12 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         for (int level = 0; level < graph.NumLevels(); level++)
         {
             Lucene.Util.Hnsw.HnswGraph.NodesIterator sortedNodes = graph.GetSortedNodes(level);
-            offsets[level] = new int[sortedNodes.Count()];
+            offsets[level] = new int[sortedNodes.Size()];
             int nodeOffsetId = 0;
             while (sortedNodes.HasNext())
             {
                 NeighborArray neighbors = graph.GetNeighbors(level, sortedNodes.Next());
-                int size = neighbors.Count();
+                int size = neighbors.Size();
                 // Write size in VInt as the neighbors list is typically small
                 long offsetStart = vectorIndex.GetFilePointer();
                 int[] nnodes = neighbors.Nodes();
@@ -598,6 +597,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     }
 
     private class FieldWriter<T> : KnnFieldVectorsWriter<T>
+        where T: class
     {
         private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldWriter<T>));
         internal readonly FieldInfo fieldInfo;
@@ -611,12 +611,12 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         private readonly int beamWidth;
         private readonly InfoStream infoStream;
         private readonly RandomVectorScorerSupplier scorerSupplier;
-        internal static FieldWriter<object> Create(FlatVectorsScorer scorer, FlatFieldVectorsWriter<object> flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)
+        internal static FieldWriter Create(FlatVectorsScorer scorer, FlatFieldVectorsWriter flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)
         {
             return fieldInfo.GetVectorEncoding() switch
             {
-                VectorEncoding.BYTE => new FieldWriter(scorer, (FlatFieldVectorsWriter<byte[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
-                VectorEncoding.FLOAT32 => new FieldWriter(scorer, (FlatFieldVectorsWriter<float[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)};
+                VectorEncoding.BYTE =>(FieldWriter) new FieldWriter<byte[]>(scorer, (FlatFieldVectorsWriter<byte[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
+                VectorEncoding.FLOAT32 => (FieldWriter)new FieldWriter<float[]>(scorer, (FlatFieldVectorsWriter<float[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)};
         }
 
         internal FieldWriter(FlatVectorsScorer scorer, FlatFieldVectorsWriter<T> flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)

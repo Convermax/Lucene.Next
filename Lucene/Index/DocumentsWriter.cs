@@ -469,7 +469,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             EnsureOpen();
             try
             {
-                seqNo = dwpt.UpdateBatch(columnBatch, delNode, flushNotifications, numDocsInRAM.AddAndGet());
+                seqNo = dwpt.UpdateBatch(columnBatch, delNode, flushNotifications, (v) => numDocsInRAM.AddAndGet(v));
             }
             finally
             {

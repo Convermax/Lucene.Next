@@ -41,9 +41,9 @@ internal class ScorerUtil
         // two parts
         // If we recurse infinitely, we find out that the cost of a msm query is the sum of the
         // costs of the num_scorers - minShouldMatch + 1 least costly scorers
-        PriorityQueue<long> pq = PriorityQueue.UsingComparator(numScorers - minShouldMatch + 1, Comparator.ReverseOrder());
-        costs.ForEach(pq.InsertWithOverflow());
-        return StreamSupport.Stream(pq.Spliterator(), false).MapToLong(Number.LongValue()).Sum();
+        PriorityQueue<long> pq = PriorityQueue<long>.UsingComparator(numScorers - minShouldMatch + 1, Comparator.ReverseOrder<long>());
+        costs.ForEach(v=>pq.InsertWithOverflow(v));
+        return StreamSupport.Stream(pq.Spliterator(), false).MapToLong(v=>v).Sum();
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ internal class ScorerUtil
         {
             return acceptDocs;
         }
-        else if (acceptDocs is org.apache.lucene.util.SparseLiveDocs || acceptDocs is org.apache.lucene.util.DenseLiveDocs)
+        else if (acceptDocs is Lucene.Util.SparseLiveDocs || acceptDocs is Lucene.Util.DenseLiveDocs)
         {
             return acceptDocs;
         }
@@ -130,7 +130,7 @@ internal class ScorerUtil
     {
         double minRequiredScore = minCompetitiveScore - maxRemainingScore;
         // note: we want the float ulp in order to converge faster, not the double ulp
-        double subtraction = Math.Ulp(minCompetitiveScore);
+        double subtraction = MathUtils.Ulp(minCompetitiveScore);
         while (minRequiredScore > 0 && (float)(MathUtil.SumUpperBound(minRequiredScore + maxRemainingScore, numScorers)) >= minCompetitiveScore)
         {
             minRequiredScore -= subtraction;

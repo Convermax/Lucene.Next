@@ -65,20 +65,20 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     public override Scorer Get(long leadCost)
     {
         DocIdRange range = Range();
-        DocIdSetIterator iterator = range.MinDocID() == range.MaxDocID() ? DocIdSetIterator.Empty() : DocIdSetIterator.Range(range.MinDocID(), range.MaxDocID());
+        DocIdSetIterator iterator = range.minDocID == range.maxDocID ? DocIdSetIterator.Empty() : DocIdSetIterator.Range(range.minDocID, range.maxDocID);
         return new ConstantScoreScorer(score, scoreMode, iterator);
     }
 
     public override BulkScorer BulkScorer()
     {
         DocIdRange range = Range();
-        if (range.MinDocID() == range.MaxDocID())
+        if (range.minDocID == range.maxDocID)
         {
             return EmptyBulkScorer();
         }
 
-        DocIdSetIterator iterator = DocIdSetIterator.Range(range.MinDocID(), range.MaxDocID());
-        return new RangeBulkScorer(iterator, score, range.MinDocID(), range.MaxDocID());
+        DocIdSetIterator iterator = DocIdSetIterator.Range(range.minDocID, range.maxDocID);
+        return new RangeBulkScorer(iterator, score, range.minDocID, range.maxDocID);
     }
 
     public override long Cost()
@@ -93,7 +93,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
         }
 

@@ -77,7 +77,7 @@ public sealed class Explanation
         this.match = match;
         this.value = Objects.RequireNonNull(value);
         this.description = Objects.RequireNonNull(description);
-        this.details = List.CopyOf(details);
+        this.details = details.ToList();
         foreach (Explanation detail in details)
         {
             Objects.RequireNonNull(detail);
@@ -118,7 +118,7 @@ public sealed class Explanation
     /// </summary>
     public Explanation[] GetDetails()
     {
-        return details.ToArray<Explanation[]>();
+        return details.ToArray();
     }
 
     /// <summary>

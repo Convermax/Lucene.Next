@@ -73,7 +73,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
     internal static void AddTwoPhaseIterator(TwoPhaseIterator twoPhaseIter, IList<DocIdSetIterator> allIterators, IList<TwoPhaseIterator> twoPhaseIterators)
     {
-        AddIterator(twoPhaseIter.Approximation(), allIterators, twoPhaseIterators);
+        AddIterator(twoPhaseIter.approximation, allIterators, twoPhaseIterators);
         if (twoPhaseIter.GetType() == typeof(ConjunctionTwoPhaseIterator))
         {
             // Check for exactly this class for collapsing
@@ -102,7 +102,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
         foreach (TwoPhaseIterator it in twoPhaseIterators)
         {
-            if (it.Approximation().DocID() != curDoc)
+            if (it.approximation.DocID() != curDoc)
             {
                 ThrowSubIteratorsNotOnSameDocument();
             }
@@ -133,7 +133,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         else
         {
             // Sort the list first to allow the sparser iterator to lead the matching.
-            CollectionUtil.TimSort(iterators, ((o1, o2) => Long.Compare(o1.Cost(), o2.Cost())));
+            CollectionUtil.TimSort(iterators,WrapperUtils.Create<DocIdSetIterator> ((o1, o2) => o1.Cost().CompareTo(o2.Cost())));
             disi = new ConjunctionDISI(iterators);
         }
 
@@ -163,7 +163,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             Debug.Fail("iterators.Count>=2");
         lead1 = iterators[0];
         lead2 = iterators[1];
-        others = iterators.SubList(2, iterators.Count).ToArray<DocIdSetIterator[]>();
+        others = iterators.SubList(2, iterators.Count).ToArray();
     }
 
     private int DoNext(int doc)
@@ -244,12 +244,12 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         internal readonly BitSetIterator[] bitSetIterators;
         private readonly Lucene.Util.BitSet[] bitSets;
         private readonly int minLength;
-        internal BitSetConjunctionDISI(DocIdSetIterator lead, Collection<BitSetIterator> bitSetIterators) : base(lead)
+        internal BitSetConjunctionDISI(DocIdSetIterator lead, ICollection<BitSetIterator> bitSetIterators) : base(lead)
         {
             this.lead = lead;
             if (!(bitSetIterators.Count > 0))
                 Debug.Fail("bitSetIterators.Count>0");
-            this.bitSetIterators = bitSetIterators.ToArray<BitSetIterator[]>();
+            this.bitSetIterators = bitSetIterators.ToArray();
             // Put the least costly iterators first so that we exit as soon as possible
             ArrayUtil.TimSort(this.bitSetIterators,WrapperUtils.Create<BitSetIterator>((a, b) => a.Cost().CompareTo(b.Cost())));
             this.bitSets = new Lucene.Util.BitSet[this.bitSetIterators.Length];
@@ -335,8 +335,8 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         {
             if (!(twoPhaseIterators.Count > 0))
                 Debug.Fail("twoPhaseIterators.Count>0");
-            CollectionUtil.TimSort(twoPhaseIterators, ((o1, o2) => Float.Compare(o1.MatchCost(), o2.MatchCost())));
-            this.twoPhaseIterators = twoPhaseIterators.ToArray<TwoPhaseIterator[]>();
+            CollectionUtil.TimSort(twoPhaseIterators,WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => o1.MatchCost().CompareTo(o2.MatchCost())));
+            this.twoPhaseIterators = twoPhaseIterators.ToArray();
             // Compute the matchCost as the total matchCost of the sub iterators.
             // TODO: This could be too high because the matching is done cheapest first: give the lower
             // matchCosts a higher weight.

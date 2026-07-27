@@ -25,14 +25,12 @@ public interface FloatComparator
     /// <summary>
     /// Represents a function that returns a {@code float} result
     /// </summary>
-    public interface ToFloatFunction<T>
-    {
-        float ApplyAsFloat(T obj);
-    }
+    public delegate
+        float ToFloatFunction<T>(T obj);
 
     static IComparer<T> Comparing<T>(ToFloatFunction<T> function)
     {
-        return ((a, b) => Float.Compare(function.ApplyAsFloat(a), function.ApplyAsFloat(b)));
+        return WrapperUtils.Create<T>((a, b) => function(a).CompareTo(function(b)));
     }
 
     /// <summary>

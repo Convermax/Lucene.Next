@@ -268,7 +268,7 @@ public class SimpleWKTShapeParser
 
         if (holes.IsEmpty() == false)
         {
-            return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray(), holes.ToArray<Polygon[]>());
+            return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray(), holes.ToArray());
         }
 
         return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray());
@@ -292,7 +292,7 @@ public class SimpleWKTShapeParser
             polygons.Add(ParsePolygon(stream));
         }
 
-        return polygons.ToArray<Polygon[]>();
+        return polygons.ToArray();
     }
 
     /// <summary>
@@ -333,7 +333,7 @@ public class SimpleWKTShapeParser
             geometries.Add(ParseGeometry(stream, null));
         }
 
-        return geometries.ToArray<Object[]>();
+        return geometries.ToArray();
     }
 
     /// <summary>

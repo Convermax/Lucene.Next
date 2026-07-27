@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Store;
-public enum PreloadHint
+public enum PreloadHint: int
 {
     INSTANCE
 }

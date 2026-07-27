@@ -34,20 +34,20 @@ public sealed class SparseLiveDocs : LiveDocs
     /// <param name = "deletedDocs">bit set where set bits represent DELETED documents</param>
     /// <param name = "maxDoc">the maximum document ID (exclusive)</param>
     /// <returns>a new builder instance</returns>
-    public static Lucene.Search.BooleanQuery.Builder Builder(SparseFixedBitSet deletedDocs, int maxDoc)
+    public static BuilderClass Builder(SparseFixedBitSet deletedDocs, int maxDoc)
     {
-        return new Lucene.Search.BooleanQuery.Builder(deletedDocs, maxDoc);
+        return new BuilderClass(deletedDocs, maxDoc);
     }
 
     /// <summary>
     /// Builder for creating SparseLiveDocs instances with optional pre-computed deleted count.
     /// </summary>
-    public sealed class Builder
+    public sealed class BuilderClass
     {
         private readonly SparseFixedBitSet deletedDocs;
         private readonly int maxDoc;
         private int deletedCount;
-        private Builder(SparseFixedBitSet deletedDocs, int maxDoc)
+        internal BuilderClass(SparseFixedBitSet deletedDocs, int maxDoc)
         {
             this.deletedDocs = deletedDocs;
             this.maxDoc = maxDoc;
@@ -58,7 +58,7 @@ public sealed class SparseLiveDocs : LiveDocs
         /// </summary>
         /// <param name = "deletedCount">the number of deleted documents</param>
         /// <returns>this builder</returns>
-        public Lucene.Search.BooleanQuery.Builder WithDeletedCount(int deletedCount)
+        public BuilderClass WithDeletedCount(int deletedCount)
         {
             this.deletedCount = deletedCount;
             return this;

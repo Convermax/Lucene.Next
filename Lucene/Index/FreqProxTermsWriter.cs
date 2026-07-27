@@ -174,30 +174,30 @@ internal sealed class FreqProxTermsWriter : TermsHash
         {
             if (indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS) && PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS))
             {
-                PostingsEnum inReuse;
-                SortingPostingsEnum wrapReuse;
+                PostingsEnum freqinReuse;
+                SortingPostingsEnum freqwrapReuse;
                 if (reuse != null && reuse is SortingPostingsEnum spe)
                 {
                     // if we're asked to reuse the given DocsEnum and it is Sorting, return
                     // the wrapped one, since some Codecs expect it.
-                    wrapReuse = spe;
-                    inReuse = wrapReuse.GetWrapped();
+                    freqwrapReuse = spe;
+                    freqinReuse = freqwrapReuse.GetWrapped();
                 }
                 else
                 {
-                    wrapReuseFq = new SortingPostingsEnum();
-                    inReuseFq = reuse;
+                    freqwrapReuse = new SortingPostingsEnum();
+                    freqinReuse = reuse;
                 }
 
-                PostingsEnum inDocsAndPositions = @in.Postings(inReuseFq, flags);
+                PostingsEnum inDocsAndPositions = @in.Postings(freqinReuse, flags);
                 // we ignore the fact that positions/offsets may be stored but not asked for,
                 // since this code is expected to be used during addIndexes which will
                 // ask for everything. if that assumption changes in the future, we can
                 // factor in whether 'flags' says offsets are not required.
                 bool storePositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
                 bool storeOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-                wrapReuse.Reset(docMap, inDocsAndPositions, storePositions, storeOffsets);
-                return wrapReuse;
+                freqwrapReuse.Reset(docMap, inDocsAndPositions, storePositions, storeOffsets);
+                return freqwrapReuse;
             }
 
             PostingsEnum inReuse;

@@ -29,7 +29,7 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
     internal PanamaVectorizationProvider()
     {
         // hack to work around for JDK-8309727:
-        FloatVector.FromArray(FloatVector.SPECIES_PREFERRED, new float[FloatVector.SPECIES_PREFERRED.Length()], 0);
+        FloatVector.FromArray(FloatVector.SPECIES_PREFERRED, new float[FloatVector.SPECIES_PREFERRED.Length], 0);
         if (PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE < 128)
         {
             throw new NotSupportedException("Vector bit size is less than 128: " + PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE);

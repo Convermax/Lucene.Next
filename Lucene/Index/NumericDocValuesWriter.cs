@@ -75,7 +75,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
 
     internal virtual void AddDenseValues(int firstDocID, LongValuesCursor cursor)
     {
-        int numValues = cursor.Count();
+        int numValues = cursor.Size();
         if (numValues == 0)
         {
             return;
@@ -316,7 +316,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
             {
                 if (dvs.docsWithField == null)
                 {
-                    bitSet[docID - offset] = upTo - offset;
+                    bitSet.Set(docID - offset, upTo - offset);
                     docID = upTo;
                 }
                 else
@@ -331,9 +331,9 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
 
     internal class NumericDVs
     {
-        private readonly long[] values;
-        private readonly FixedBitSet docsWithField;
-        private readonly int maxDoc;
+        internal readonly long[] values;
+        internal readonly FixedBitSet docsWithField;
+        internal readonly int maxDoc;
         internal NumericDVs(long[] values, FixedBitSet docsWithField)
         {
             this.values = values;

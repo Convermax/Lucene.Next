@@ -32,7 +32,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
         this.exclTwoPhase = excl.TwoPhaseIterator();
         if (exclTwoPhase != null)
         {
-            this.exclApproximation = exclTwoPhase.Approximation();
+            this.exclApproximation = exclTwoPhase.approximation;
         }
         else
         {
@@ -51,7 +51,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
     {
         this.req = req;
         this.exclTwoPhase = excl;
-        this.exclApproximation = excl.Approximation();
+        this.exclApproximation = excl.approximation;
     }
 
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)

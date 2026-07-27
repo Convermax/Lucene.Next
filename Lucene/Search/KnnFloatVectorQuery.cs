@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class KnnFloatVectorQuery : AbstractKnnVectorQuery
 {
-    private static readonly TopDocs NO_RESULTS = TopDocsCollector.EMPTY_TOPDOCS;
+    private static readonly TopDocs NO_RESULTS = TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
     protected readonly float[] target;
     /// <summary>
     /// Find the <code>k</code> nearest documents to the target vector according to the vectors in the
@@ -72,7 +72,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
         this.target = VectorUtil.CheckFinite(Objects.RequireNonNull(target, "target"));
     }
 
-    protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
         KnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, searchStrategy, context);
         LeafReader reader = context.Reader();

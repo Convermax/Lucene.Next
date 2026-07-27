@@ -523,7 +523,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         private int slot;
         public EntryIterator(IntObjectHashMap<VType> pclass)
         {
-            cursor = new IntObjectCursor();
+            cursor = new IntObjectCursor<VType>();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
             slot = seed & this.pclass.mask;
@@ -989,7 +989,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         return GetEnumerator();
     }
 
-    public System.Collections.Generic.IList<Lucene.Misc.Document.LazyDocument.LazyField> this[int key]
+    public VType this[int key]
     {
         get
         {

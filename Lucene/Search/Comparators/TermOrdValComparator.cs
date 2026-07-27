@@ -598,7 +598,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     {
     }
 
-    private abstract class CompetitiveState
+    internal abstract class CompetitiveState
     {
         internal readonly UpdateableDocIdSetIterator iterator;
         internal CompetitiveState(LeafReaderContext context)
@@ -689,7 +689,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         /// Update this iterator to only match postings whose term has an ordinal between {@code minOrd}
         /// included and {@code maxOrd} included.
         /// </summary>
-        public override void Update(int minOrd, int maxOrd)
+        internal override void Update(int minOrd, int maxOrd)
         {
             int maxTerms = Math.Min(MAX_TERMS, IndexSearcher.GetMaxClauseCount());
             int size = Math.Max(0, maxOrd - minOrd + 1);
@@ -762,17 +762,17 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
             }
 
-            disjunction = PriorityQueue.UsingLessThan(size, ((a, b) => a.postings.DocID() < b.postings.DocID()));
+            disjunction = PriorityQueue<PostingsEnumAndOrd>.UsingLessThan<PostingsEnumAndOrd>(size,((a, b) => a.postings.DocID() < b.postings.DocID()));
             disjunction.AddAll(postings);
         }
 
         private readonly TermOrdValComparator pclass;
     }
 
-    private class SkipperBasedCompetitiveState : CompetitiveState
+    internal class SkipperBasedCompetitiveState : CompetitiveState
     {
         private static readonly int WARMUP_BOUNDARY_CROSSINGS = 16;
-        private enum State
+        internal enum State
         {
             WARMING,
             ACTIVE,
@@ -783,7 +783,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private readonly int maxDoc;
         private int prevMinOrd = int.MinValue;
         private int prevMaxOrd = int.MinValue;
-        private State state = State.WARMING;
+        internal State state = State.WARMING;
         internal SkipperBasedCompetitiveState(LeafReaderContext context, DocValuesSkipper skipper) : base(context)
         {
             this.skipper = skipper;
@@ -791,7 +791,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             this.iterator.Update(DocIdSetIterator.All(maxDoc));
         }
 
-        public override void Update(int minOrd, int maxOrd)
+        internal override void Update(int minOrd, int maxOrd)
         {
             if (state == State.DISABLED)
             {
@@ -836,32 +836,32 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 return doc = this.pclass.state switch
                 {
-                    DISABLED => target,
-                    ACTIVE => @in.Advance(target),
-                    WARMING => (Func<object>)(() =>
+                    State.DISABLED => target,
+                    State.ACTIVE => @in.Advance(target),
+                    State.WARMING => ((Func<int>)(() =>
                     {
                         int result = @in.Advance(target);
                         if (target > blockEndDoc)
                         {
-                            blockEndDoc = skipper.MaxDocID(0);
+                            blockEndDoc = this.pclass.skipper.MaxDocID(0);
                             boundaryCrossings++;
                             if (result > target)
                             {
                                 // skipping has happened, so switch to permanently active skipping
-                                state = State.ACTIVE;
+                                this.pclass.state = State.ACTIVE;
                             }
                             else if (boundaryCrossings >= WARMUP_BOUNDARY_CROSSINGS)
                             {
                                 // we've crossed a number of block boundaries without any skipping
                                 // happening, so it's not helping.  Switch to no skipping to avoid
                                 // overhead.
-                                state = State.DISABLED;
-                                iterator.Update(DocIdSetIterator.All(maxDoc));
+                                this.pclass.state = State.DISABLED;
+                                this.pclass.iterator.Update(DocIdSetIterator.All(this.pclass.maxDoc));
                             }
                         }
 
                         return result;
-                    })()};
+                    }))()};
             }
 
             public override long Cost()
@@ -883,7 +883,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 if (this.pclass.state == State.DISABLED)
                 {
-                    bitSet[doc - offset] = upTo - offset;
+                    bitSet.Set(doc - offset, upTo - offset);
                     doc = upTo;
                     return;
                 }

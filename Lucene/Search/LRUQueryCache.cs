@@ -33,9 +33,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     private readonly LongAdder missCount;
     private readonly int numberOfPartitions;
     private readonly LRUQueryCachePartition[] lruQueryCachePartition;
-    private readonly ConcurrentDictionary<IndexReader.CacheKey, bool> registeredClosedListeners = new ConcurrentDictionary();
-    private readonly HashSet<IndexReader.CacheKey> keysToClean = Collections.NewSetFromMap(new ConcurrentDictionary());
-    private readonly HashSet<Query> queriesToClean = Collections.NewSetFromMap(new ConcurrentDictionary());
+    private readonly ConcurrentDictionary<IndexReader.CacheKey, bool> registeredClosedListeners = new ConcurrentDictionary<IndexReader.CacheKey, bool>();
+    private readonly HashSet<IndexReader.CacheKey> keysToClean = Collections.NewSetFromMap(new ConcurrentDictionary<IndexReader.CacheKey, object>());
+    private readonly HashSet<Query> queriesToClean = Collections.NewSetFromMap(new ConcurrentDictionary<Query, object>());
     private readonly ScheduledThreadPoolExecutor scheduler;
     /// <summary>
     /// Expert: Create a new instance that will cache at most <code>maxSize</code> cache entries (each
@@ -93,7 +93,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         if (cacheCleanUpParameters != null && cacheCleanUpParameters.GetScheduledThreadPoolExecutor().IsPresent())
         {
             this.scheduler = cacheCleanUpParameters.GetScheduledThreadPoolExecutor().Get();
-            this.scheduler.ScheduleWithFixedDelay(this.CleanUp(), cacheCleanUpParameters.GetScheduleDelayMs(), cacheCleanUpParameters.GetScheduleDelayMs(), TimeUnit.MILLISECONDS);
+            this.scheduler.ScheduleWithFixedDelay(this.CleanUp, cacheCleanUpParameters.GetScheduleDelayMs(), cacheCleanUpParameters.GetScheduleDelayMs(), TimeUnit.MILLISECONDS);
         }
         else
         {
@@ -109,13 +109,13 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     internal virtual IEnumerable<QueryCacheKey> Keys()
     {
-        IList<IEnumerable<QueryCacheKey>> queryCacheKeyList = new List();
+        IList<IEnumerable<QueryCacheKey>> queryCacheKeyList = new List<IEnumerable<QueryCacheKey>>();
         for (int i = 0; i < this.numberOfPartitions; i++)
         {
             queryCacheKeyList.Add(this.lruQueryCachePartition[i].Keys());
         }
 
-        return queryCacheKeyList.Stream().FlatMap(((iterable) => StreamSupport.Stream(iterable.Spliterator(), false))).Collect(Collectors.ToList());
+        return queryCacheKeyList.Stream().FlatMap(((iterable) => StreamSupport.Stream(iterable.Spliterator(), false))).Collect<List<QueryCacheKey>>(Collectors.ToList<QueryCacheKey>());
     }
 
     /// <summary>
@@ -145,14 +145,14 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// {@link TieredMergePolicy tier} will be cached. Only clauses whose cost is at most 100x the cost
     /// of the top-level query will be cached in order to not hurt latency too much because of caching.
     /// </summary>
-    public LRUQueryCache(int maxSize, long maxRamBytesUsed) : this(maxSize, maxRamBytesUsed, new MinSegmentSizePredicate(10000), 10)
+    public LRUQueryCache(int maxSize, long maxRamBytesUsed) : this(maxSize, maxRamBytesUsed, new MinSegmentSizePredicate(10000).Test, 10)
     {
     }
 
     // pkg-private for testing
     internal virtual Dictionary<QueryCacheKey, QueryMetadata> GetUniqueQueries()
     {
-        Dictionary<QueryCacheKey, QueryMetadata> map = new Dictionary();
+        Dictionary<QueryCacheKey, QueryMetadata> map = new Dictionary<QueryCacheKey, QueryMetadata>();
         for (int i = 0; i < this.numberOfPartitions; i++)
         {
             map.PutAll(this.lruQueryCachePartition[i].GetUniqueCacheKeys());
@@ -373,7 +373,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </summary>
     public virtual void ClearCoreCacheKey(IndexReader.CacheKey coreKey)
     {
-        this.registeredClosedListeners.Remove(coreKey);
+        this.registeredClosedListeners.RemoveAt<IndexReader.CacheKey, bool>(coreKey);
         lock (keysToClean)
         {
             keysToClean.Add(coreKey);
@@ -425,7 +425,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                     throw new InvalidOperationException("requires evictions: size=" + this.lruQueryCachePartition[i].mostRecentlyUsedCacheKeys.Count + ", maxSize=" + this.lruQueryCachePartition[i].maxSize + ", ramBytesUsed=" + RamBytesUsed() + ", maxRamBytesUsed=" + this.lruQueryCachePartition[i].maxRamBytesUsed);
                 }
 
-                HashSet<QueryCacheKey> keys = Collections.NewSetFromMap(new IdentityHashMap());
+                HashSet<QueryCacheKey> keys = Collections.NewSetFromMap(new IdentityHashMap<QueryCacheKey, object>());
                 foreach (QueryCacheKey queryCacheKey in this.lruQueryCachePartition[i].Keys())
                 {
                     keys.Add(queryCacheKey);
@@ -449,9 +449,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                     recomputedRamBytesUsed += cached.RamBytesUsed();
                 }
 
-                if (recomputedRamBytesUsed != this.lruQueryCachePartition[i].ramBytesUsed)
+                if (recomputedRamBytesUsed != Interlocked.Read(ref this.lruQueryCachePartition[i].ramBytesUsed))
                 {
-                    throw new InvalidOperationException("ramBytesUsed mismatch : " + this.lruQueryCachePartition[i].ramBytesUsed + " != " + recomputedRamBytesUsed + " for partition: " + i);
+                    throw new InvalidOperationException("ramBytesUsed mismatch : " + Interlocked.Read(ref this.lruQueryCachePartition[i].ramBytesUsed) + " != " + recomputedRamBytesUsed + " for partition: " + i);
                 }
 
                 recomputedCacheSize += this.lruQueryCachePartition[i].cache.Count;
@@ -472,8 +472,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     // cached queries in LRU order.
     internal virtual IList<Query> CachedQueries()
     {
-        HashSet<Query> dedup = new HashSet();
-        IList<Query> list = new List();
+        HashSet<Query> dedup = new HashSet<Query>();
+        IList<Query> list = new List<Query>();
         for (int i = 0; i < this.numberOfPartitions; i++)
         {
             IList<QueryCacheKey> segmentQueryList = lruQueryCachePartition[i].CachedQueries();
@@ -504,7 +504,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         long ramBytesUsed = 0;
         for (int i = 0; i < this.numberOfPartitions; i++)
         {
-            ramBytesUsed += this.lruQueryCachePartition[i].ramBytesUsed;
+            ramBytesUsed += Interlocked.Read(ref this.lruQueryCachePartition[i].ramBytesUsed);
         }
 
         return Interlocked.Read(ref ramBytesUsed);
@@ -512,7 +512,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     public virtual ICollection<Accountable> GetChildResources()
     {
-        IList<Accountable> accountables = new List();
+        IList<Accountable> accountables = new List<Accountable>();
         for (int i = 0; i < this.numberOfPartitions; i++)
         {
             accountables.AddAll(lruQueryCachePartition[i].GetChildResources());
@@ -565,6 +565,15 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     private sealed class AnonymousLeafCollector : LeafCollector
     {
         private int[] buffer;
+        private int[] count;
+        private FixedBitSet bitSet;
+
+        public AnonymousLeafCollector(int[] count, FixedBitSet bitSet)
+        {
+            this.count = count;
+            this.bitSet = bitSet;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -578,7 +587,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         public void CollectRange(int min, int max)
         {
             count[0] += max - min;
-            bitSet[min] = max;
+            bitSet.Set(min, max);
         }
 
         public void Collect(DocIdStream stream)
@@ -633,7 +642,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         public void Collect(DocIdStream stream)
         {
-            stream.ForEach(builder.Add());
+            stream.ForEach((v) => builder.Add(v));
         }
     }
 
@@ -689,7 +698,12 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </remarks>
     public long GetCacheSize()
     {
-        return Interlocked.Read(ref cacheSize);
+        long cacheSize = 0;
+        for (int i = 0; i < this.numberOfPartitions; i++)
+        {
+            cacheSize += Interlocked.Read(ref this.lruQueryCachePartition[i].cacheSize);
+        }
+        return cacheSize;
     }
 
     /// <summary>
@@ -704,7 +718,12 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </remarks>
     public long GetCacheCount()
     {
-        return Interlocked.Read(ref cacheCount);
+        long cacheCount = 0;
+        for (int i = 0; i < this.numberOfPartitions; i++)
+        {
+            cacheCount += Interlocked.Read(ref this.lruQueryCachePartition[i].cacheCount);
+        }
+        return cacheCount;
     }
 
     /// <summary>
@@ -724,7 +743,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     // pkg-private for testing
-    record QueryMetadata(Query query, long queryRamBytesUsed)
+    public record QueryMetadata(Query query, long queryRamBytesUsed)
     {
     }
 
@@ -844,7 +863,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                     return supplier[leadCost].GetEnumerator();
                 }
 
-                CacheAndCount cached = TryPopulateCache(cacheHelper, this.pclass.@in, supplier, context);
+                CacheAndCount cached = this.pclass.pclass.TryPopulateCache(cacheHelper, this.pclass.@in, supplier, context);
                 // cache is not available, use uncached iterator
                 if (cached == null)
                 {
@@ -938,7 +957,6 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
 
         private readonly LRUQueryCache pclass;
-        private readonly LRUQueryCache pclass;
     }
 
     /// <summary>
@@ -946,27 +964,27 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </summary>
     public class LRUQueryCachePartition
     {
-        private readonly ReentrantReadWriteLock.ReadLock readLock;
-        private readonly ReentrantReadWriteLock.WriteLock writeLock;
-        public readonly HashSet<QueryCacheKey> mostRecentlyUsedCacheKeys;
+        internal readonly ReentrantReadWriteLock.ReadLock readLock;
+        internal readonly ReentrantReadWriteLock.WriteLock writeLock;
+        public readonly ISet<QueryCacheKey> mostRecentlyUsedCacheKeys;
         private readonly Dictionary<QueryCacheKey, QueryMetadata> uniqueCacheKeys;
-        private int maxSize;
-        private readonly long maxRamBytesUsed;
-        protected volatile long ramBytesUsed;
-        private volatile long cacheCount;
-        private volatile long cacheSize;
-        private readonly Dictionary<QueryCacheKey, LRUQueryCache.CacheAndCount> cache;
+        internal int maxSize;
+        internal readonly long maxRamBytesUsed;
+        internal /*volatile*/ long ramBytesUsed;
+        internal /*volatile*/ long cacheCount;
+        internal /*volatile*/ long cacheSize;
+        internal readonly Dictionary<QueryCacheKey, LRUQueryCache.CacheAndCount> cache;
         internal LRUQueryCachePartition(int maxSize, long maxRamBytesUsed)
         {
             ReentrantReadWriteLock @lock = new ReentrantReadWriteLock();
-            writeLock = @lock.WriteLock();
-            readLock = @lock.ReadLock();
-            uniqueCacheKeys = Collections.SynchronizedMap(new LinkedHashMap(16, 0.75F, true));
+            writeLock = @lock.GetWriteLock();
+            readLock = @lock.GetReadLock();
+            uniqueCacheKeys = Collections.SynchronizedMap<QueryCacheKey, QueryMetadata>(new LinkedHashMap<QueryCacheKey, QueryMetadata>(16, 0.75F, true));
             mostRecentlyUsedCacheKeys = uniqueCacheKeys.KeySet();
             this.maxSize = maxSize;
             this.maxRamBytesUsed = maxRamBytesUsed;
-            cache = new Dictionary();
-            this.ramBytesUsed = 0;
+            cache = new Dictionary<QueryCacheKey, LRUQueryCache.CacheAndCount>();
+            Interlocked.Exchange(ref this.ramBytesUsed, 0);
         }
 
         internal virtual void SetMaxSize(int maxSize)
@@ -987,28 +1005,28 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         protected virtual void OnQueryCache(QueryCacheKey queryCacheKey, long ramBytesUsed)
         {
-            this.ramBytesUsed += ramBytesUsed;
-            this.OnQueryCache(queryCacheKey.query, ramBytesUsed);
+            Interlocked.Add(ref this.ramBytesUsed, ramBytesUsed);
+            this.pclass.OnQueryCache(queryCacheKey.query, ramBytesUsed);
         }
 
         protected virtual void OnQueryEviction(QueryCacheKey queryCacheKey, long ramBytesUsed)
         {
-            this.ramBytesUsed -= ramBytesUsed;
-            this.OnQueryEviction(queryCacheKey.query, ramBytesUsed);
+            Interlocked.Add(ref this.ramBytesUsed, -ramBytesUsed);
+            this.pclass.OnQueryEviction(queryCacheKey.query, ramBytesUsed);
         }
 
         protected virtual void OnDocIdSetCache(object readerCoreKey, long ramBytesUsed)
         {
-            cacheSize += 1;
-            cacheCount += 1;
-            this.ramBytesUsed += ramBytesUsed;
+            Interlocked.Add(ref cacheSize, 1);
+            Interlocked.Add(ref cacheCount, 1);
+            Interlocked.Add(ref this.ramBytesUsed, ramBytesUsed);
             this.OnDocIdSetCache(readerCoreKey, ramBytesUsed);
         }
 
         protected virtual void OnDocIdSetEviction(object readerCoreKey, int numEntries, long sumRamBytesUsed)
         {
-            this.ramBytesUsed -= sumRamBytesUsed;
-            cacheSize -= numEntries;
+            Interlocked.Add(ref this.ramBytesUsed, -sumRamBytesUsed);
+            Interlocked.Add(ref cacheSize,- numEntries);
             this.OnDocIdSetEviction(readerCoreKey, numEntries, sumRamBytesUsed);
         }
 
@@ -1074,7 +1092,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 uniqueCacheKeys.PutIfAbsent(queryCacheKey, metadata);
                 OnQueryCache(queryCacheKey, ramBytes);
                 OnDocIdSetCache(cacheKey, cachedValueBytesUsed);
-                this.OnCacheEntryInserted(cacheKey, queryCacheKey.query, ramBytes + cachedValueBytesUsed);
+                this.pclass.OnCacheEntryInserted(cacheKey, queryCacheKey.query, ramBytes + cachedValueBytesUsed);
                 EvictIfNecessary();
             }
             finally
@@ -1085,7 +1103,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             if (this.pclass.registeredClosedListeners.PutIfAbsent(cacheKey, true) == null)
             {
                 // we just created a new leaf cache, need to register a close listener
-                cacheHelper.AddClosedListener(this.ClearCoreCacheKey());
+                cacheHelper.AddClosedListener(this.pclass.ClearCoreCacheKey);
             }
         }
 
@@ -1093,8 +1111,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         {
             if (!(writeLock.IsHeldByCurrentThread()))
                 Debug.Fail("writeLock.IsHeldByCurrentThread()");
-            this.ramBytesUsed = 0;
-            this.cacheSize = 0;
+            Interlocked.Exchange(ref this.ramBytesUsed, 0);
+            Interlocked.Exchange(ref this.cacheSize, 0);
         }
 
         internal virtual void Remove(QueryCacheKey queryCacheKey)
@@ -1112,7 +1130,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             writeLock.Lock();
             try
             {
-                CacheAndCount cacheAndCount = cache.Remove(queryCacheKey);
+                CacheAndCount cacheAndCount = cache.RemoveAt(queryCacheKey);
                 long docIdSetBytes = 0;
                 if (cacheAndCount != null)
                 {
@@ -1128,7 +1146,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 }
                 else
                 {
-                    QueryMetadata queryMetadata = uniqueCacheKeys.Remove(queryCacheKey);
+                    QueryMetadata queryMetadata = uniqueCacheKeys.RemoveAt(queryCacheKey);
                     if (queryMetadata != null && queryMetadata.query != null)
                     {
                         queryBytes = queryMetadata.queryRamBytesUsed;
@@ -1138,7 +1156,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
                 if (cacheAndCount != null || queryBytes > 0)
                 {
-                    this.OnCacheEntryEvicted(queryCacheKey.cacheKey, queryCacheKey.query, queryBytes + docIdSetBytes);
+                    this.pclass.OnCacheEntryEvicted(queryCacheKey.cacheKey, queryCacheKey.query, queryBytes + docIdSetBytes);
                 }
             }
             finally
@@ -1164,12 +1182,12 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
         }
 
-        internal virtual Collection<Accountable> GetChildResources()
+        internal virtual ICollection<Accountable> GetChildResources()
         {
             writeLock.Lock();
             try
             {
-                return Accountables.NamedAccountables("segment", cache);
+                return Accountables.NamedAccountables<QueryCacheKey, CacheAndCount>("segment", cache);
             }
             finally
             {
@@ -1186,7 +1204,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
             else
             {
-                return size > maxSize || this.ramBytesUsed > maxRamBytesUsed;
+                return size > maxSize || Interlocked.Read(ref this.ramBytesUsed) > maxRamBytesUsed;
             }
         }
 
@@ -1198,11 +1216,12 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             if (RequiresEviction())
             {
                 IEnumerator<KeyValuePair<QueryCacheKey, QueryMetadata>> iterator = uniqueCacheKeys.EntrySet().GetEnumerator();
+                iterator.MoveNext();
                 do
                 {
                     KeyValuePair<QueryCacheKey, QueryMetadata> entry = iterator.Next();
                     int size = uniqueCacheKeys.Count;
-                    iterator.Remove();
+                    //iterator.Remove();
                     if (size == uniqueCacheKeys.Count)
                     {
                         // size did not decrease, because the hash of the query changed since it has been
@@ -1213,7 +1232,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                     OnQueryEviction(entry.GetKey(), entry.GetValue().queryRamBytesUsed);
                     Remove(entry.GetKey(), entry.GetValue().queryRamBytesUsed);
                 }
-                while (iterator.HasNext() && RequiresEviction());
+                while (iterator.MoveNext() && RequiresEviction());
+                uniqueCacheKeys.Clear();
             }
         }
 
@@ -1235,7 +1255,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             readLock.Lock();
             try
             {
-                return new List(mostRecentlyUsedCacheKeys);
+                return new List<QueryCacheKey>(mostRecentlyUsedCacheKeys);
             }
             finally
             {
@@ -1282,7 +1302,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
     }
 
-    internal class QueryCacheKey : Accountable
+    public class QueryCacheKey : Accountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(QueryCacheKey));
         internal IndexReader.CacheKey cacheKey;
@@ -1295,8 +1315,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         public override int GetHashCode()
         {
-            int res = System.IdentityHashCode(cacheKey);
-            res = 31 * res + System.IdentityHashCode(query);
+            int res = DummySystem.IdentityHashCode(cacheKey);
+            res = 31 * res + DummySystem.IdentityHashCode(query);
             return res;
         }
 
@@ -1337,7 +1357,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         private readonly Optional<ScheduledThreadPoolExecutor> scheduledThreadPoolExecutor;
         public CacheCleanUpParameters(long scheduleDelayMs, ScheduledThreadPoolExecutor scheduledThreadPoolExecutor)
         {
-            this.scheduledThreadPoolExecutor = Optional.OfNullable(scheduledThreadPoolExecutor);
+            this.scheduledThreadPoolExecutor = Optional<ScheduledThreadPoolExecutor>.OfNullable(scheduledThreadPoolExecutor);
             this.scheduleDelayMs = scheduleDelayMs;
         }
 
@@ -1366,8 +1386,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     {
         lock (this)
         {
-            HashSet<IndexReader.CacheKey> keysToCleanCopy = Set.CopyOf(keysToClean);
-            HashSet<Query> queriesToCleanCopy = Set.CopyOf(queriesToClean);
+            ISet<IndexReader.CacheKey> keysToCleanCopy = Set.CopyOf(keysToClean);
+            ISet<Query> queriesToCleanCopy = Set.CopyOf(queriesToClean);
             // Break early if there are no stale keys to be cleaned up.
             if (keysToCleanCopy.IsEmpty() && queriesToCleanCopy.IsEmpty())
             {

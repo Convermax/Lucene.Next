@@ -106,7 +106,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             }
         }
 
-        if (queue.Count() == 0)
+        if (queue.Size() == 0)
         {
             return TermsEnum.EMPTY;
         }
@@ -258,7 +258,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // at least one sub had exact match to the requested term
             return SeekStatus.FOUND;
         }
-        else if (queue.Count() > 0)
+        else if (queue.Size() > 0)
         {
             // no sub had exact match, but at least one sub found
             // a term after the requested term -- advance to that
@@ -331,7 +331,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         // restore queue
         PushTop();
         // gather equal top fields
-        if (queue.Count() > 0)
+        if (queue.Size() > 0)
         {
             // TODO: we could maybe defer this somewhat costly operation until one of the APIs that
             // needs to see the top is invoked (docFreq, postings, etc.)

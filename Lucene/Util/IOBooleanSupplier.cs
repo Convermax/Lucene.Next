@@ -36,4 +36,23 @@ public interface IOBooleanSupplier
     {
         return false;
     }
+    static IOBooleanSupplier ToSupplier(Func<bool> deleg)
+    {
+        return new AnonymousIBooleanSupplier(deleg);
+    }
+    class AnonymousIBooleanSupplier : IOBooleanSupplier
+    {
+        private Func<bool> deleg;
+
+        public AnonymousIBooleanSupplier(Func<bool> deleg)
+        {
+            this.deleg = deleg;
+        }
+
+        public bool Get()
+        {
+            return deleg();
+        }
+
+    }
 }

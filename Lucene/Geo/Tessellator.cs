@@ -299,11 +299,11 @@ public sealed class Tessellator
             }
             else
             {
-                XYPolygon holePoly = (XYPolygon)(h);
-                holeMinX = holePoly.minX;
-                holeMaxX = holePoly.maxX;
-                holeMinY = holePoly.minY;
-                holeMaxY = holePoly.maxY;
+                XYPolygon xyholePoly = (XYPolygon)(h);
+                holeMinX = xyholePoly.minX;
+                holeMaxX = xyholePoly.maxX;
+                holeMinY = xyholePoly.minY;
+                holeMaxY = xyholePoly.maxY;
             }
 
             Node result = EliminateHole(holeNode, outerNode, holeMinX, holeMaxX, holeMinY, holeMaxY);
@@ -318,17 +318,17 @@ public sealed class Tessellator
                 // we couldn't find a point to the left of the hole's leftmost point, the point
                 // is not inside the polygon.
                 string polygon;
-                if (h is Polygon holePoly)
+                if (h is Polygon altholePoly)
                 {
-                    polygon = Polygon.VerticesToGeoJSON(holePoly.GetPolyLats(), holePoly.GetPolyLons());
+                    polygon = Polygon.VerticesToGeoJSON(altholePoly.GetPolyLats(), altholePoly.GetPolyLons());
                 }
                 else
                 {
-                    XYPolygon holePoly = (XYPolygon)(h);
-                    polygon = XYPolygon.VerticesToGeoJSON(holePoly.GetPolyX(), holePoly.GetPolyY());
+                    XYPolygon xyholePoly = (XYPolygon)(h);
+                    polygon = XYPolygon.VerticesToGeoJSON(xyholePoly.GetPolyX(), xyholePoly.GetPolyY());
                 }
 
-                if (polygon.Length() > 100)
+                if (polygon.Length > 100)
                 {
                     polygon = polygon.Substring(0, 100) + "...";
                 }
@@ -1567,7 +1567,7 @@ public sealed class Tessellator
         // next z node
         internal Node nextZ;
         // if the edge from this node to the next node is part of the polygon edges
-        private bool isNextEdgeFromPolygon;
+        internal bool isNextEdgeFromPolygon;
         internal Node(double[] x, double[] y, int index, int vertexIndex, bool isGeo)
         {
             this.idx = index;
@@ -1643,7 +1643,7 @@ public sealed class Tessellator
     {
         internal Node[] vertex;
         internal bool[] edgeFromPolygon;
-        private Triangle(Node a, bool isABfromPolygon, Node b, bool isBCfromPolygon, Node c, bool isCAfromPolygon)
+        internal Triangle(Node a, bool isABfromPolygon, Node b, bool isBCfromPolygon, Node c, bool isCAfromPolygon)
         {
             this.vertex = new Node[]
             {

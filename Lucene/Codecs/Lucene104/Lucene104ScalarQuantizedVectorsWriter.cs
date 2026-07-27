@@ -1,4 +1,5 @@
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsFormat;
+using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
 using static Lucene.Util.RamUsageEstimator;
@@ -39,7 +40,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
-    private readonly IList<FieldWriter> fields = new List();
+    private readonly IList<FieldWriter> fields = new List<FieldWriter>();
     private readonly Lucene.Store.IndexOutput meta, vectorData;
     private readonly ScalarEncoding encoding;
     private readonly FlatVectorsWriter rawVectorDelegate;
@@ -68,9 +69,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         }
     }
 
-    public override FlatFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+    public override FlatFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
-        FlatFieldVectorsWriter<object> rawVectorDelegate = this.rawVectorDelegate.AddField(fieldInfo);
+        FlatFieldVectorsWriter rawVectorDelegate = this.rawVectorDelegate.AddField(fieldInfo);
         if (fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32))
         {
             FieldWriter fieldWriter = new FieldWriter(fieldInfo, (FlatFieldVectorsWriter<float[]>)(rawVectorDelegate));
@@ -94,10 +95,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
             float[] clusterCenter;
             int vectorCount = field.flatFieldVectorsWriter.GetVectors().Count;
-            clusterCenter = new float[field.dimensionSums.length];
+            clusterCenter = new float[field.dimensionSums.Length];
             if (vectorCount > 0)
             {
-                for (int i = 0; i < field.dimensionSums.length; i++)
+                for (int i = 0; i < field.dimensionSums.Length; i++)
                 {
                     clusterCenter[i] = field.dimensionSums[i] / vectorCount;
                 }
@@ -153,21 +154,25 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             {
                 case PACKED_NIBBLE:
                     OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, vector);
+                    break;
                 case SINGLE_BIT_QUERY_NIBBLE:
                     OptimizedScalarQuantizer.PackAsBinary(scratch, vector);
+                    break;
                 case DIBIT_QUERY_NIBBLE:
                     OptimizedScalarQuantizer.TransposeDibit(scratch, vector);
+                    break;
                 case UNSIGNED_BYTE:
                 case SEVEN_BIT:
                 {
-                }
+                    }
+                    break;
             }
 
             vectorData.WriteBytes(vector, vector.Length);
-            vectorData.WriteInt(Float.FloatToIntBits(corrections.LowerInterval()));
-            vectorData.WriteInt(Float.FloatToIntBits(corrections.UpperInterval()));
-            vectorData.WriteInt(Float.FloatToIntBits(corrections.AdditionalCorrection()));
-            vectorData.WriteInt(corrections.QuantizedComponentSum());
+            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
+            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
+            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
+            vectorData.WriteInt(corrections.quantizedComponentSum);
         }
     }
 
@@ -200,21 +205,25 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             {
                 case PACKED_NIBBLE:
                     OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, vector);
+                    break;
                 case SINGLE_BIT_QUERY_NIBBLE:
                     OptimizedScalarQuantizer.PackAsBinary(scratch, vector);
+                    break;
                 case DIBIT_QUERY_NIBBLE:
                     OptimizedScalarQuantizer.TransposeDibit(scratch, vector);
+                    break;
                 case UNSIGNED_BYTE:
                 case SEVEN_BIT:
                 {
                 }
+                    break;
             }
 
             vectorData.WriteBytes(vector, vector.Length);
-            vectorData.WriteInt(Float.FloatToIntBits(corrections.LowerInterval()));
-            vectorData.WriteInt(Float.FloatToIntBits(corrections.UpperInterval()));
-            vectorData.WriteInt(Float.FloatToIntBits(corrections.AdditionalCorrection()));
-            vectorData.WriteInt(corrections.QuantizedComponentSum());
+            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
+            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
+            vectorData.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
+            vectorData.WriteInt(corrections.quantizedComponentSum);
         }
     }
 
@@ -232,9 +241,9 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         {
             meta.WriteVInt(encoding.GetWireNumber());
             ByteBuffer buffer = ByteBuffer.Allocate(field.GetVectorDimension() * sizeof(float)).Order(ByteOrder.LittleEndian);
-            buffer.AsFloatBuffer().Put(clusterCenter);
-            meta.WriteBytes(buffer.Array(), buffer.Array().length);
-            meta.WriteInt(Float.FloatToIntBits(centroidDp));
+            buffer.AsSingleBuffer().Put(clusterCenter);
+            meta.WriteBytes(buffer.Array, buffer.Array.Length);
+            meta.WriteInt(FloatUtils.FloatToIntBits(centroidDp));
         }
 
         OrdToDocDISIReaderConfiguration.WriteStoredMeta(DIRECT_MONOTONIC_BLOCK_SHIFT, meta, vectorData, count, maxDoc, docsWithField);
@@ -304,10 +313,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             byte[] binaryValue = quantizedByteVectorValues.VectorValue(iterator.Index());
             output.WriteBytes(binaryValue, binaryValue.Length);
             OptimizedScalarQuantizer.QuantizationResult corrections = quantizedByteVectorValues.GetCorrectiveTerms(iterator.Index());
-            output.WriteInt(Float.FloatToIntBits(corrections.LowerInterval()));
-            output.WriteInt(Float.FloatToIntBits(corrections.UpperInterval()));
-            output.WriteInt(Float.FloatToIntBits(corrections.AdditionalCorrection()));
-            output.WriteInt(corrections.QuantizedComponentSum());
+            output.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
+            output.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
+            output.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
+            output.WriteInt(corrections.quantizedComponentSum);
             docsWithField.Add(docV);
         }
 
@@ -334,10 +343,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             // pack and store the 4bit query vector
             TransposeHalfByte(quantizationScratch, toQuery);
             binarizedQueryData.WriteBytes(toQuery, toQuery.Length);
-            binarizedQueryData.WriteInt(Float.FloatToIntBits(r.LowerInterval()));
-            binarizedQueryData.WriteInt(Float.FloatToIntBits(r.UpperInterval()));
-            binarizedQueryData.WriteInt(Float.FloatToIntBits(r.AdditionalCorrection()));
-            binarizedQueryData.WriteInt(r.QuantizedComponentSum());
+            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.lowerInterval));
+            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.upperInterval));
+            binarizedQueryData.WriteInt(FloatUtils.FloatToIntBits(r.additionalCorrection));
+            binarizedQueryData.WriteInt(r.quantizedComponentSum);
         }
 
         return docsWithField;
@@ -372,7 +381,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             }
 
             float[] centroid = GetCentroid(knnVectorsReader, fieldInfo.name);
-            int vectorCount = knnVectorsReader.GetFloatVectorValues(fieldInfo.name).Count();
+            int vectorCount = knnVectorsReader.GetFloatVectorValues(fieldInfo.name).Size();
             if (vectorCount == 0)
             {
                 continue;
@@ -487,10 +496,10 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     internal class FieldWriter : FlatFieldVectorsWriter<float[]>
     {
         private static readonly long SHALLOW_SIZE = ShallowSizeOfInstance(typeof(FieldWriter));
-        private readonly FieldInfo fieldInfo;
-        private bool finished;
-        private readonly FlatFieldVectorsWriter<float[]> flatFieldVectorsWriter;
-        private readonly float[] dimensionSums;
+        internal readonly FieldInfo fieldInfo;
+        internal bool finished;
+        internal readonly FlatFieldVectorsWriter<float[]> flatFieldVectorsWriter;
+        internal readonly float[] dimensionSums;
         private readonly FloatArrayList magnitudes = new FloatArrayList();
         internal FieldWriter(FieldInfo fieldInfo, FlatFieldVectorsWriter<float[]> flatFieldVectorsWriter)
         {
@@ -499,7 +508,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.dimensionSums = new float[fieldInfo.GetVectorDimension()];
         }
 
-        public override IList<float[]> GetVectors()
+        public override List<float[]> GetVectors()
         {
             return flatFieldVectorsWriter.GetVectors();
         }
@@ -661,7 +670,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
         public override int Size()
         {
-            return values.Count();
+            return values.Size();
         }
 
         public override VectorScorer Scorer(float[] target)
@@ -681,14 +690,18 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             {
                 case PACKED_NIBBLE:
                     OffHeapScalarQuantizedVectorValues.PackNibbles(quantized, packed);
+                    break;
                 case SINGLE_BIT_QUERY_NIBBLE:
                     OptimizedScalarQuantizer.PackAsBinary(quantized, packed);
+                    break;
                 case DIBIT_QUERY_NIBBLE:
                     OptimizedScalarQuantizer.TransposeDibit(quantized, packed);
+                    break;
                 case UNSIGNED_BYTE:
                 case SEVEN_BIT:
                 {
                 }
+                    break;
             }
         }
 
@@ -720,7 +733,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
         public override int Size()
         {
-            return values.Count();
+            return values.Size();
         }
 
         public override int OrdToDoc(int ord)

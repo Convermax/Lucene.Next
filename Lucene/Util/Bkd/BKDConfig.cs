@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Bkd;
-public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode):ValidatedRecord
+public record BKDConfig : ValidatedRecord
 {
     /// <summary>
     /// Default maximum number of point in each leaf block
@@ -35,8 +35,13 @@ public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxP
     /// Maximum number of index dimensions
     /// </summary>
     public static readonly int MAX_INDEX_DIMS = 8;
-    private static readonly IList<BKDConfig> DEFAULT_CONFIGS = List.Of(new BKDConfig(1, 1, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(7, 4, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE));
-    public BKDConfig()
+    private static readonly IList<BKDConfig> DEFAULT_CONFIGS =  new List<BKDConfig> { new BKDConfig(1, 1, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(1, 1, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 2, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 8, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(2, 2, 16, DEFAULT_MAX_POINTS_IN_LEAF_NODE), new BKDConfig(7, 4, 4, DEFAULT_MAX_POINTS_IN_LEAF_NODE) };
+    public int numDims;
+    public int numIndexDims;
+    public int bytesPerDim;
+    public int maxPointsInLeafNode;
+
+    public BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
     {
         // Check inputs are on bounds
         if (numDims < 1 || numDims > MAX_DIMS)
@@ -68,6 +73,11 @@ public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxP
         {
             throw new ArgumentException("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH (= " + ArrayUtil.MAX_ARRAY_LENGTH + "); got " + maxPointsInLeafNode);
         }
+
+        this.numDims = numDims;
+        this.numIndexDims = numIndexDims;
+        this.bytesPerDim = bytesPerDim;
+        this.maxPointsInLeafNode = maxPointsInLeafNode;
     }
 
     public static BKDConfig Of(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)

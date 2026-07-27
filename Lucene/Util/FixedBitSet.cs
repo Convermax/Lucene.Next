@@ -271,10 +271,10 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
             if (to - from < numBitsTilNextWord)
             {
                 bits &= (1L << (to - from)) - 1L;
-                return Long.BitCount(bits);
+                return LongUtils.BitCount(bits);
             }
 
-            cardinality += Long.BitCount(bits);
+            cardinality += LongUtils.BitCount(bits);
             from += numBitsTilNextWord;
             if (!((from & 0x3F) == 0))
                 Debug.Fail("(from&0x3F)==0");
@@ -282,14 +282,14 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
 
         for (int i = from >> 6, end = to >> 6; i < end; ++i)
         {
-            cardinality += Long.BitCount(bits[i]);
+            cardinality += LongUtils.BitCount(bits[i]);
         }
 
         // Now handle bits between the last complete word and to
         if ((to & 0x3F) != 0)
         {
             long bits = this.bits[to >> 6] << -to;
-            cardinality += Long.BitCount(bits);
+            cardinality += LongUtils.BitCount(bits);
         }
 
         return cardinality;
@@ -443,7 +443,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         long word = ~(bits[i] >> start);
         if (word != 0)
         {
-            return start + Long.NumberOfTrailingZeros(word);
+            return start + LongUtils.NumberOfTrailingZeros(word);
         }
 
         int limit = upperBound == numBits ? numWords : Bits2words(upperBound);
@@ -452,7 +452,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
             word = ~bits[i];
             if (word != 0)
             {
-                return (i << 6) + Long.NumberOfTrailingZeros(word);
+                return (i << 6) + LongUtils.NumberOfTrailingZeros(word);
             }
         }
 
@@ -619,7 +619,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     public static void AndRange(FixedBitSet source, int sourceFrom, FixedBitSet dest, int destFrom, int length)
     {
         if (!(length >= 0))
-            Debug.Fail(length);
+            Debug.Fail(length.ToString());
         Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
         Objects.CheckFromIndexSize(destFrom, length, dest.Length());
         if (length == 0)
@@ -654,15 +654,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         int destWordFrom = destFrom >> 6;
         // Note: these two for loops auto-vectorize
         if ((sourceFrom & 0x3F) == 0)
-    private void Or(int otherOffsetWords, long[] otherArr, int otherNumWords)
-    {
-        if (!(otherNumWords + otherOffsetWords <= numWords))
-            Trace.Fail("numWords=" + numWords + ", otherNumWords=" + otherNumWords);
-        int pos = Math.Min(numWords - otherOffsetWords, otherNumWords);
-        long[] thisArr = this.bits;
-        while (--pos >= 0)
         {
-            // sourceFrom and destFrom are both aligned with a long[]
             for (int i = 0; i < numFullWords; ++i)
             {
                 destBits[destWordFrom + i] &= sourceBits[sourceWordFrom + i];
@@ -1104,8 +1096,8 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
     {
         while (bits != 0L)
         {
-            int ntz = Long.NumberOfTrailingZeros(bits);
-            consumer.Accept(@base + ntz);
+            int ntz = LongUtils.NumberOfTrailingZeros(bits);
+            consumer(@base + ntz);
             bits ^= 1L << ntz;
         }
     }
@@ -1158,7 +1150,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
 
     private static int Word2Array(long word, int @base, int[] docs, int offset)
     {
-        int bitCount = Long.BitCount(word);
+        int bitCount = LongUtils.BitCount(word);
         if (bitCount >= 32 && docs.Length - offset > bitCount)
         {
             return DenseWord2Array(word, @base, docs, offset);
@@ -1167,7 +1159,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         int numBitsToCopy = Math.Min(bitCount, docs.Length - offset);
         for (int i = 0; i < numBitsToCopy; i++)
         {
-            int ntz = Long.NumberOfTrailingZeros(word);
+            int ntz = LongUtils.NumberOfTrailingZeros(word);
             docs[offset + i] = @base + ntz;
             word ^= 1L << ntz;
         }
@@ -1177,7 +1169,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
 
     private static int DenseWord2Array(long word, int @base, int[] docs, int offset)
     {
-        if (!(docs.Length - offset >= Long.BitCount(word) + 1))
+        if (!(docs.Length - offset >= LongUtils.BitCount(word) + 1))
             Debug.Fail("docs.length-offset>=Long.BitCount(word)+1");
         int lWord = (int)(word);
         int hWord = (int)((word >>> 32));

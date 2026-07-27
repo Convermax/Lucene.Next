@@ -299,12 +299,12 @@ public abstract class RangeFieldQuery : Query
             adder = result.Grow(count);
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             adder.Add(@ref);
         }
 
-        public void Visit(int docID)
+        public override void Visit(int docID)
         {
             adder.Add(docID);
         }
@@ -370,8 +370,8 @@ public abstract class RangeFieldQuery : Query
 
     private sealed class AnonymousScorerSupplier1 : ScorerSupplier
     {
-        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
+        internal readonly DocIdSetBuilder result;
+        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor;
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
@@ -395,12 +395,18 @@ public abstract class RangeFieldQuery : Query
 
         private readonly LeafReader reader;
         private readonly PointValues values;
-        public AnonymousScorerSupplier1(LeafReader reader, PointValues values)
+        private readonly AnonymousConstantScoreWeight aclass;
+        private readonly RangeFieldQuery pclass;
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousScorerSupplier1(LeafReader reader, PointValues values, AnonymousConstantScoreWeight aclass, RangeFieldQuery pclass, ScoreMode scoreMode)
         {
             this.reader = reader;
             this.values = values;
+            this.aclass = aclass;
+            this.pclass = pclass;
             this.scoreMode = scoreMode;
-            result = new DocIdSetBuilder(reader.MaxDoc(), values, pclass.field);
+            result = new DocIdSetBuilder(reader.MaxDoc(), values);
             visitor = this.aclass.GetIntersectVisitor(result);
         }
     }
@@ -442,7 +448,7 @@ public abstract class RangeFieldQuery : Query
             }
             else
             {
-                return new AnonymousScorerSupplier1(reader, values);
+                return new AnonymousScorerSupplier1(reader, values, this, this.pclass, scoreMode);
             }
         }
 

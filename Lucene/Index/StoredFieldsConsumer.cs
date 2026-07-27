@@ -86,10 +86,10 @@ internal class StoredFieldsConsumer
             case StoredValue.Type.BINARY:
                 writer.WriteField(info, value.GetBinaryValue());
                 break;
-            case DATA_INPUT:
+            case StoredValue.Type.DATA_INPUT:
                 writer.WriteField(info, value.GetDataInputValue());
                 break;
-            case STRING:
+            case StoredValue.Type.STRING:
                 writer.WriteField(info, value.GetStringValue());
                 break;
             default:

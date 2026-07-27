@@ -146,7 +146,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
 
         public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
         {
-            return Map.Of();
+            return Map.Of<string, long>();
         }
 
         public override void Dispose()

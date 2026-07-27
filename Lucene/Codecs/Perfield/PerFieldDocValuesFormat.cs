@@ -166,7 +166,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             }
 
             string formatName = format.GetName();
-            int suffix = null;
+            int? suffix = null;
             ConsumerAndSuffix consumer = formats[format];
             if (consumer == null)
             {
@@ -246,8 +246,8 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
     private class FieldsReader : DocValuesProducer
     {
-        private readonly IntObjectHashMap<DocValuesProducer> fields = new IntObjectHashMap();
-        private readonly Dictionary<string, DocValuesProducer> formats = new Dictionary();
+        private readonly IntObjectHashMap<DocValuesProducer> fields = new IntObjectHashMap<DocValuesProducer>();
+        private readonly Dictionary<string, DocValuesProducer> formats = new Dictionary<string, DocValuesProducer>();
         // clone for merge
         internal FieldsReader(FieldsReader other)
         {
@@ -261,7 +261,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             }
 
             // Then rebuild fields:
-            foreach (IntObjectHashMap.IntObjectCursor<DocValuesProducer> ent in other.fields)
+            foreach (IntObjectHashMap<DocValuesProducer>.IntObjectCursor<DocValuesProducer> ent in other.fields)
             {
                 DocValuesProducer producer = oldToNew[ent.value];
                 if (!(producer != null))

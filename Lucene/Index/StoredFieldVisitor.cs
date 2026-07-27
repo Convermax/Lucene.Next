@@ -39,7 +39,7 @@ public abstract class StoredFieldVisitor
     /// <param name = "value">the stored field data input.</param>
     public virtual void BinaryField(FieldInfo fieldInfo, StoredFieldDataInput value)
     {
-        int length = value.length();
+        int length = value.length;
         byte[] data = new byte[length];
         value.GetDataInput().ReadBytes(data, 0, value.GetLength());
         BinaryField(fieldInfo, data);

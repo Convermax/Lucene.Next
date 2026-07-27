@@ -93,8 +93,8 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
     {
         public override DocIdSetIterator GetEnumerator(long leadCost)
         {
-            long minOrd = MinOrd(values);
-            long maxOrd = MaxOrd(values);
+            long minOrd = this.pclass.MinOrd(values);
+            long maxOrd = this.pclass.MaxOrd(values);
             // no terms matched in this segment
             if (minOrd > maxOrd || (skipper != null && (minOrd > skipper.MaxValue() || maxOrd < skipper.MinValue())))
             {
@@ -131,13 +131,16 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         private readonly DocValuesSkipper skipper;
         private readonly LeafReaderContext context;
         private readonly SortedDocValues singleton;
-        public AnonymousConstantScoreScorerSupplier(float score, Lucene.Search.ScoreMode scoreMode, int maxDoc, SortedSetDocValues values, DocValuesSkipper skipper, LeafReaderContext context, SortedDocValues singleton) : base(score, scoreMode, maxDoc)
+        private readonly SortedSetDocValuesRangeQuery pclass;
+
+        public AnonymousConstantScoreScorerSupplier(float score, Lucene.Search.ScoreMode scoreMode, int maxDoc, SortedSetDocValues values, DocValuesSkipper skipper, LeafReaderContext context, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(score, scoreMode, maxDoc)
         {
             this.scoreMode = scoreMode;
             this.values = values;
             this.skipper = skipper;
             this.context = context;
             this.singleton = singleton;
+            this.pclass = pclass;
         }
     }
 
@@ -148,7 +151,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         {
             if (minOrd == -1)
             {
-                minOrd = MinOrd(values);
+                minOrd = this.pclass.MinOrd(values);
             }
 
             return minOrd;
@@ -158,7 +161,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         {
             if (maxOrd == -1)
             {
-                maxOrd = MaxOrd(values);
+                maxOrd = this.pclass.MaxOrd(values);
             }
 
             return maxOrd;
@@ -174,7 +177,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
             for (; doc < DocIdSetIterator.NO_MORE_DOCS; doc = singleton.NextDoc())
             {
-                if (predicate.Test(singleton.OrdValue()))
+                if (predicate(singleton.OrdValue()))
                 {
                     break;
                 }
@@ -183,14 +186,16 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return doc;
         }
 
+        private readonly SortedSetDocValuesRangeQuery pclass;
         private readonly Lucene.Index.DocValuesSkipper skipper;
         private readonly Lucene.Search.SortField sortField;
         private readonly float score;
         private readonly Lucene.Search.ScoreMode scoreMode;
         private readonly SortedSetDocValues values;
         private readonly SortedDocValues singleton;
-        public AnonymousSortedSkipperScorerSupplier(Lucene.Index.DocValuesSkipper skipper, Lucene.Search.SortField sortField, float score, Lucene.Search.ScoreMode scoreMode, SortedSetDocValues values, SortedDocValues singleton) : base(skipper, sortField, score, scoreMode)
+        public AnonymousSortedSkipperScorerSupplier(Lucene.Index.DocValuesSkipper skipper, Lucene.Search.SortField sortField, float score, Lucene.Search.ScoreMode scoreMode, SortedSetDocValues values, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(skipper, sortField, score, scoreMode)
         {
+            this.pclass = pclass;
             this.skipper = skipper;
             this.sortField = sortField;
             this.scoreMode = scoreMode;
@@ -218,7 +223,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             }
 
             // implement ScorerSupplier, since we do some expensive stuff to make a scorer
-            return new AnonymousConstantScoreScorerSupplier(Score(), scoreMode, context.Reader().MaxDoc(), values, skipper, context, singleton);
+            return new AnonymousConstantScoreScorerSupplier(Score(), scoreMode, context.Reader().MaxDoc(), values, skipper, context, singleton, this.pclass);
         }
 
         public override int Count(LeafReaderContext context)
@@ -255,7 +260,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
         private ScorerSupplier GetScorerSupplierFromDensePrimarySort(SortedDocValues singleton, SortedSetDocValues values, DocValuesSkipper skipper, SortField sortField)
         {
-            return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, values, singleton);
+            return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, values, singleton, this.pclass);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -336,7 +341,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return null;
         }
 
-        Sort indexSort = reader.GetMetaData().Sort();
+        Sort indexSort = reader.GetMetaData().sort;
         if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
         {
             return null;

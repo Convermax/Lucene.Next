@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Util;
+using static Lucene.Search.SkipBlockRangeIterator.Match;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -33,7 +34,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "max">skip documents with values higher than this</param>
     public static DocValuesRangeIterator ForRange(NumericDocValues values, DocValuesSkipper skipper, long min, long max)
     {
-        IOBooleanSupplier check = (() =>
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
             long v = values.LongValue();
             return v >= min && v <= max;
@@ -50,7 +51,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "max">skip documents with all values higher than this</param>
     public static DocValuesRangeIterator ForRange(SortedNumericDocValues values, DocValuesSkipper skipper, long min, long max)
     {
-        IOBooleanSupplier check = (() =>
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
             for (int i = 0; i < values.DocValueCount(); i++)
             {
@@ -75,7 +76,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "max">skip documents with ordinal values higher than this</param>
     public static DocValuesRangeIterator ForOrdinalRange(SortedDocValues values, DocValuesSkipper skipper, long min, long max)
     {
-        IOBooleanSupplier check = (() =>
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
             long ord = values.OrdValue();
             return ord >= min && ord <= max;
@@ -92,7 +93,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "max">skip documents with all ordinal values higher than this</param>
     public static DocValuesRangeIterator ForOrdinalRange(SortedSetDocValues values, DocValuesSkipper skipper, long min, long max)
     {
-        IOBooleanSupplier check = (() =>
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
             for (int i = 0; i < values.DocValueCount(); i++)
             {
@@ -175,7 +176,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return ForOrdinalRange(values, skipper, ordinalSet.min, ordinalSet.max);
         }
 
-        IOBooleanSupplier check = (() => ordinalSet.ords[values.OrdValue()]);
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() => ordinalSet.ords[values.OrdValue()]);
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.min, ordinalSet.max), check, 2);
     }
 
@@ -218,7 +219,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return ForOrdinalRange(values, skipper, ordinalSet.min, ordinalSet.max);
         }
 
-        IOBooleanSupplier check = (() =>
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
             for (int i = 0; i < values.DocValueCount(); i++)
             {
@@ -254,7 +255,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         internal readonly DocIdSetIterator disi;
         internal readonly IOBooleanSupplier predicate;
         private readonly float matchCost;
-        private DocValuesBlockRangeIterator(DocIdSetIterator disi, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(blockIterator)
+        internal DocValuesBlockRangeIterator(DocIdSetIterator disi, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(blockIterator)
         {
             this.disi = disi;
             this.blockIterator = blockIterator;
@@ -296,7 +297,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// </summary>
     private abstract class BulkBlockRangeIterator : DocValuesBlockRangeIterator
     {
-        private BulkBlockRangeIterator(DocIdSetIterator disi, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(disi, blockIterator, predicate, matchCost)
+        internal BulkBlockRangeIterator(DocIdSetIterator disi, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(disi, blockIterator, predicate, matchCost)
         {
         }
 
@@ -326,7 +327,8 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                 switch (match)
                 {
                     case YES:
-                        bitSet[blockStart - offset] = blockEnd - offset;
+                        bitSet.Set(blockStart - offset, blockEnd - offset);
+                        break;
                     case YES_IF_PRESENT:
                     {
                         // All present values are in range, so mark every doc that has a value. Delegate to
@@ -339,10 +341,12 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                         }
 
                         disi.IntoBitSet(blockEnd, bitSet, offset);
-                    }
+                            break;
+                        }
 
                     case MAYBE:
                         IntoMaybeBlock(blockStart, blockEnd, bitSet, offset);
+                        break;
                 }
 
                 blockIterator.Advance(blockEnd);
@@ -363,7 +367,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         private readonly NumericDocValues numericValues;
         private readonly long minValue;
         private readonly long maxValue;
-        private BulkNumericRangeIterator(NumericDocValues values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost, long minValue, long maxValue) : base(values, blockIterator, predicate, matchCost)
+        internal BulkNumericRangeIterator(NumericDocValues values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost, long minValue, long maxValue) : base(values, blockIterator, predicate, matchCost)
         {
             this.numericValues = values;
             this.minValue = minValue;
@@ -388,7 +392,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         private readonly SortedNumericDocValues sortedNumericValues;
         private readonly long minValue;
         private readonly long maxValue;
-        private BulkSortedNumericRangeIterator(SortedNumericDocValues values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost, long minValue, long maxValue) : base(values, blockIterator, predicate, matchCost)
+        internal BulkSortedNumericRangeIterator(SortedNumericDocValues values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost, long minValue, long maxValue) : base(values, blockIterator, predicate, matchCost)
         {
             this.sortedNumericValues = values;
             this.minValue = minValue;
@@ -412,7 +416,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// </summary>
     private sealed class BulkOrdinalRangeIterator : BulkBlockRangeIterator
     {
-        private BulkOrdinalRangeIterator(DocIdSetIterator values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(values, blockIterator, predicate, matchCost)
+        internal BulkOrdinalRangeIterator(DocIdSetIterator values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost) : base(values, blockIterator, predicate, matchCost)
         {
         }
 
@@ -437,7 +441,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     {
         private readonly IOBooleanSupplier predicate;
         private readonly float matchCost;
-        private DocValuesValueRangeIterator(DocIdSetIterator disi, IOBooleanSupplier predicate, float matchCost) : base(disi)
+        internal DocValuesValueRangeIterator(DocIdSetIterator disi, IOBooleanSupplier predicate, float matchCost) : base(disi)
         {
             this.predicate = predicate;
             this.matchCost = matchCost;
@@ -456,7 +460,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
     private sealed class EmptyRangeIterator : DocValuesRangeIterator
     {
-        private EmptyRangeIterator() : base(DocIdSetIterator.Empty())
+        internal EmptyRangeIterator() : base(DocIdSetIterator.Empty())
         {
         }
 

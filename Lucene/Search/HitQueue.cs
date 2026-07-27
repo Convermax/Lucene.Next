@@ -56,19 +56,19 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
     /// </summary>
     /// <param name = "size">the requested size of this queue.</param>
     /// <param name = "prePopulate">specifies whether to pre-populate the queue with sentinel values.</param>
-    public HitQueue(int size, bool prePopulate) : base(size, HitQueue.LessThan(), prePopulate ? (() =>
+    public HitQueue(int size, bool prePopulate) : base(size, HitQueue.LessThan, prePopulate ? new Func<ScoreDoc>(() =>
     {
         // Always set the doc Id to MAX_VALUE so that it won't be favored by
         // lessThan. This generally should not happen since if score is not NEG_INF,
         // TopScoreDocCollector will always add the object to the queue.
-        return new ScoreDoc(int.MaxValue, Float.NEGATIVE_INFINITY);
-    }) : (() => null))
+        return new ScoreDoc(int.MaxValue, float.NegativeInfinity);
+    }) : new Func<ScoreDoc>(() => null))
     {
     }
 
     private static bool LessThan(ScoreDoc hitA, ScoreDoc hitB)
     {
-        int cmp = Float.Compare(hitA.score, hitB.score);
+        int cmp = hitA.score.CompareTo(hitB.score);
         if (cmp == 0)
         {
             return hitA.doc > hitB.doc;

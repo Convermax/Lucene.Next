@@ -212,7 +212,7 @@ public abstract class StringHelper
         long h2 = seed;
         int nblocks = length >> 4;
         // Constants for 128-bit variant
-        long C1 = 0x87c37b91114253d5L;
+        long C1 = unchecked((long)0x87c37b91114253d5L);
         long C2 = 0x4cf5ad432745937fL;
         int R1 = 31;
         int R2 = 27;
@@ -228,22 +228,22 @@ public abstract class StringHelper
             long k2 = (long)(BitUtil.VH_LE_LONG.Get(data, index + 8));
             // mix functions for k1
             k1 *= C1;
-            k1 = Long.RotateLeft(k1, R1);
+            k1 = LongUtils.RotateLeft(k1, R1);
             k1 *= C2;
             h1 ^= k1;
-            h1 = Long.RotateLeft(h1, R2);
+            h1 = LongUtils.RotateLeft(h1, R2);
             h1 += h2;
             h1 = h1 * M + N1;
             // mix functions for k2
             k2 *= C2;
-            k2 = Long.RotateLeft(k2, R3);
+            k2 = LongUtils.RotateLeft(k2, R3);
             k2 *= C1;
             h2 ^= k2;
-            h2 = Long.RotateLeft(h2, R1);
+            h2 = LongUtils.RotateLeft(h2, R1);
             h2 += h1;
             h2 = h2 * M + N2;
         }
-
+        { 
         // tail
         long k1 = 0;
         long k2 = 0;
@@ -252,42 +252,57 @@ public abstract class StringHelper
         {
             case 15:
                 k2 ^= ((long)(data[index + 14]) & 0xff) << 48;
+                goto case 14;
             case 14:
                 k2 ^= ((long)(data[index + 13]) & 0xff) << 40;
+                goto case 13;
             case 13:
                 k2 ^= ((long)(data[index + 12]) & 0xff) << 32;
+                goto case 12;
             case 12:
                 k2 ^= ((long)(data[index + 11]) & 0xff) << 24;
+                goto case 11;
             case 11:
                 k2 ^= ((long)(data[index + 10]) & 0xff) << 16;
+                goto case 10;
             case 10:
                 k2 ^= ((long)(data[index + 9]) & 0xff) << 8;
+                goto case 9;
             case 9:
                 k2 ^= data[index + 8] & 0xff;
                 k2 *= C2;
-                k2 = Long.RotateLeft(k2, R3);
+                k2 = LongUtils.RotateLeft(k2, R3);
                 k2 *= C1;
                 h2 ^= k2;
+                goto case 8;
             case 8:
                 k1 ^= ((long)(data[index + 7]) & 0xff) << 56;
+                goto case 7;
             case 7:
                 k1 ^= ((long)(data[index + 6]) & 0xff) << 48;
+                goto case 6;
             case 6:
                 k1 ^= ((long)(data[index + 5]) & 0xff) << 40;
+                goto case 5;
             case 5:
                 k1 ^= ((long)(data[index + 4]) & 0xff) << 32;
+                goto case 4;
             case 4:
                 k1 ^= ((long)(data[index + 3]) & 0xff) << 24;
+                goto case 3;
             case 3:
                 k1 ^= ((long)(data[index + 2]) & 0xff) << 16;
+                goto case 2;
             case 2:
                 k1 ^= ((long)(data[index + 1]) & 0xff) << 8;
+                goto case 1;
             case 1:
                 k1 ^= data[index] & 0xff;
                 k1 *= C1;
-                k1 = Long.RotateLeft(k1, R1);
+                k1 = LongUtils.RotateLeft(k1, R1);
                 k1 *= C2;
                 h1 ^= k1;
+                break;
         }
 
         // finalization
@@ -304,6 +319,7 @@ public abstract class StringHelper
             h1,
             h2
         };
+        }
     }
 
     /// <summary>
@@ -314,9 +330,9 @@ public abstract class StringHelper
     private static long Fmix64(long hash)
     {
         hash ^= (hash >>> 33);
-        hash *= 0xff51afd7ed558ccdL;
+        hash *= unchecked((long)0xff51afd7ed558ccdL);
         hash ^= (hash >>> 33);
-        hash *= 0xc4ceb9fe1a85ec53L;
+        hash *= unchecked((long)0xc4ceb9fe1a85ec53L);
         hash ^= (hash >>> 33);
         return hash;
     }
@@ -335,7 +351,7 @@ public abstract class StringHelper
     }
 
     // Holds 128 bit unsigned value:
-    private static readonly AtomicReference<BigInteger> nextId;
+    private static readonly AtomicReference<SpecialNullable<BigInteger>> nextId;
     private static readonly BigInteger mask128;
     static StringHelper()
     {
@@ -390,7 +406,7 @@ public abstract class StringHelper
 
                     x1 |= (long)sb.ToString().GetHashCode();
                 }
-                catch (SecurityException _)
+                catch (SecurityException)
                 {
                     // getting Properties requires wildcard read-write: may not be allowed
                     x1 |= (long)typeof(StringBuffer).GetHashCode();
@@ -417,10 +433,10 @@ public abstract class StringHelper
         DummyArrays.Fill(maskBytes64, (byte)(0xff));
         BigInteger mask64 = NumberUtils.CreateBigInteger(1, maskBytes64);
         // First make unsigned versions of x0, x1:
-        BigInteger unsignedX0 = BigInteger.ValueOf(x0).And(mask64);
-        BigInteger unsignedX1 = BigInteger.ValueOf(x1).And(mask64);
+        BigInteger unsignedX0 = new BigInteger(x0) & mask64;
+        BigInteger unsignedX1 = new BigInteger(x1) & mask64;
         // Concatenate bits of x0 and x1, as unsigned 128 bit integer:
-        nextId = new AtomicReference(unsignedX0.ShiftLeft(64).Or(unsignedX1));
+        nextId = new AtomicReference<SpecialNullable<BigInteger>>(new SpecialNullable<BigInteger>((unsignedX0 << (64)) | (unsignedX1)));
     }
 
     /// <summary>
@@ -432,7 +448,7 @@ public abstract class StringHelper
     /// </summary>
     public static byte[] RandomId()
     {
-        BigInteger next = nextId.GetAndUpdate(((n) => n.Add(BigInteger.ONE).And(mask128)));
+        BigInteger next = nextId.GetAndUpdate(((n) => new SpecialNullable<BigInteger> ((n.Value +BigInteger.One) & (mask128))));
         byte[] bits = next.ToByteArray();
         // toByteArray() always returns a sign bit, so it may require an extra byte (always zero)
         if (bits.Length > ID_LENGTH)
@@ -467,7 +483,7 @@ public abstract class StringHelper
         else
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append(HexFormat.Of().FormatHex(id));
+            sb.Append(DummyArrays.FormatHex(id));
             if (id.Length != ID_LENGTH)
             {
                 sb.Append(" (INVALID FORMAT)");

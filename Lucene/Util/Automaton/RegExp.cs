@@ -1,4 +1,5 @@
 using Lucene.Internal.Hppc;
+using static Lucene.Util.Automaton.RegExp.Kind;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -355,7 +356,7 @@ public class RegExp
         switch (kind)
         {
             case Kind.REGEXP_UNION:
-                list = new List();
+                list = new List<Lucene.Util.Automaton.Automaton>();
                 FindLeaves(exp1, Kind.REGEXP_UNION, list, automata, automaton_provider);
                 FindLeaves(exp2, Kind.REGEXP_UNION, list, automata, automaton_provider);
                 a = Operations.Union(list);
@@ -791,7 +792,7 @@ public class RegExp
         sb.Append('[');
         foreach (int codepoint in range)
         {
-            if (sb.Length() > 1)
+            if (sb.Length > 1)
             {
                 sb.Append(' ');
             }
@@ -1214,10 +1215,10 @@ public class RegExp
         else if (Peek("D"))
         {
             // non-digit: [^0-9]
-            starts.Add(Character.MIN_CODE_POINT);
+            starts.Add(Character.MinCodePoint);
             ends.Add('0' - 1);
             starts.Add('9' + 1);
-            ends.Add(Character.MAX_CODE_POINT);
+            ends.Add(Character.MaxCodePoint);
             Next();
         }
         else if (Peek("s"))
@@ -1234,14 +1235,14 @@ public class RegExp
         else if (Peek("S"))
         {
             // non-whitespace: [^\t-\n\r ]
-            starts.Add(Character.MIN_CODE_POINT);
+            starts.Add(Character.MinCodePoint);
             ends.Add('\t' - 1);
             starts.Add('\n' + 1);
             ends.Add('\r' - 1);
             starts.Add('\r' + 1);
             ends.Add(' ' - 1);
             starts.Add(' ' + 1);
-            ends.Add(Character.MAX_CODE_POINT);
+            ends.Add(Character.MaxCodePoint);
             Next();
         }
         else if (Peek("w"))
@@ -1260,7 +1261,7 @@ public class RegExp
         else if (Peek("W"))
         {
             // non-word: [^0-9A-Z_a-z]
-            starts.Add(Character.MIN_CODE_POINT);
+            starts.Add(Character.MinCodePoint);
             ends.Add('0' - 1);
             starts.Add('9' + 1);
             ends.Add('A' - 1);
@@ -1269,7 +1270,7 @@ public class RegExp
             starts.Add('_' + 1);
             ends.Add('a' - 1);
             starts.Add('z' + 1);
-            ends.Add(Character.MAX_CODE_POINT);
+            ends.Add(Character.MaxCodePoint);
             Next();
         }
         else if (Peek("abcefghijklmnopqrtuvxyz") || Peek("ABCEFGHIJKLMNOPQRTUVXYZ"))

@@ -18,4 +18,10 @@ public static class EnumUtils
     {
         return Array.IndexOf(Enum.GetValues<T>(), eval);
     }
+
+    public static bool Subsumes<T>(this T eval, T otherVal)
+        where T : struct, Enum
+    {
+        throw new NotImplementedException();
+    }
 }

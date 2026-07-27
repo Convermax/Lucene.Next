@@ -160,7 +160,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     public virtual Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
     {
-        return Map.Of();
+        return Map.Of<string, long>();
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     public static Dictionary<string, long> MergeOffHeapByteSizeMaps(Dictionary<string, long> map1, Dictionary<string, long> map2)
     {
-        return Stream.Of(map1, map2).FlatMap(((map) => map.EntrySet().Stream())).Collect(Collectors.ToMap(KeyValuePair.GetKey(), KeyValuePair.GetValue(), @long.Sum()));
+        return Stream< Dictionary<string, long>>.Of(map1, map2).FlatMap(((map) => map.EntrySet().Stream())).Collect(Collectors.ToMap< KeyValuePair<string, long>, string, long>(v=>v.Key, v=>v.Value, (a,b) => a+b));
     }
 
     public abstract void Dispose();

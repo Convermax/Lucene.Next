@@ -180,7 +180,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
         internal abstract int DotProduct(MemorySegment doc);
         internal abstract int Int4DotProduct(MemorySegment doc);
         internal abstract int CompressedInt4DotProduct(MemorySegment doc);
-        record Node(MemorySegment vector, float offset)
+        public record Node(MemorySegment vector, float offset)
         {
         }
 

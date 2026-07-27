@@ -563,7 +563,7 @@ public sealed class UnicodeUtil
 
                     break;
                 }
-                catch (IndexOutOfBoundsException _)
+                catch (IndexOutOfRangeException _)
                 {
                     int newlen = (int)((Math.Ceiling((double)(codePoints.Length) * (w + 2) / (r - offset + 1))));
                     char[] temp = new char[newlen];

@@ -200,7 +200,7 @@ public class Field : IndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) || type.StoreTermVectorOffsets())
+        if (type.IndexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS) || type.StoreTermVectorOffsets())
         {
             throw new ArgumentException("It doesn't make sense to index offsets on binary fields");
         }
@@ -573,7 +573,7 @@ public class Field : IndexableField
         return type;
     }
 
-    public virtual InvertableType InvertableType()
+    public virtual InvertableType? InvertableType()
     {
         return Lucene.Document.InvertableType.TOKEN_STREAM;
     }
@@ -763,7 +763,7 @@ public class Field : IndexableField
 
         return fieldsData switch
         {
-            null => new ArgumentException("fieldsData is unset"),
+            null => throw new ArgumentException("fieldsData is unset"),
             int i => new StoredValue(i),
             long l => new StoredValue(l),
             float f => new StoredValue(f),
@@ -771,6 +771,6 @@ public class Field : IndexableField
             BytesRef br => new StoredValue(br),
             StoredFieldDataInput sfdi => new StoredValue(sfdi),
             string s => new StoredValue(s),
-            _ => new InvalidOperationException("Cannot store value of type " + fieldsData.GetType())};
+            _ => throw new InvalidOperationException("Cannot store value of type " + fieldsData.GetType())};
     }
 }

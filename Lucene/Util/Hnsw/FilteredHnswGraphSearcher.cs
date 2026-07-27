@@ -37,7 +37,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     {
         if (!(graph.MaxConn() > 0))
             Debug.Fail("graph must have known max connections");
-        float filterRatio = filterSize / (float)(graph.Count);
+        float filterRatio = filterSize / (float)(graph.Size());
         this.maxExplorationMultiplier = (int)(Math.Round(Math.Min(1 / filterRatio, graph.MaxConn() / 2.0)));
         // As the filter gets exceptionally restrictive, we must spread out the exploration
         this.minToScore = (int)(Math.Round(Math.Min(Math.Max(0, 1.0 / filterRatio - (2.0 * graph.MaxConn())), graph.MaxConn())));
@@ -115,8 +115,8 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
         IntArrayQueue toExplore = new IntArrayQueue(graph.MaxConn() * 2 * maxExplorationMultiplier);
         // A bound that holds the minimum similarity to the query vector that a candidate vector must
         // have to be considered.
-        float minAcceptedSimilarity = Math.NextUp(results.MinCompetitiveSimilarity());
-        while (candidates.Count() > 0 && results.EarlyTerminated() == false)
+        float minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
+        while (candidates.Size() > 0 && results.EarlyTerminated() == false)
         {
             // get the best candidate (closest or best scoring)
             float topCandidateSimilarity = candidates.TopScore();
@@ -193,7 +193,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
 
             if (!(toScore.upto == 0))
                 Debug.Fail("toScore.upto==0");
-            float maxScore = toScore.Count() > 0 ? scorer.BulkScore(toScore.nodes, bulkScores, toScore.size) : Float.NEGATIVE_INFINITY;
+            float maxScore = toScore.Count() > 0 ? scorer.BulkScore(toScore.nodes, bulkScores, toScore.size) : float.NegativeInfinity;
             results.IncVisitedCount(toScore.Count());
             if (maxScore > minAcceptedSimilarity)
             {
@@ -207,7 +207,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
                         candidates.Add(ord, friendSimilarity);
                         if (results.Collect(ord, friendSimilarity))
                         {
-                            minAcceptedSimilarity = Math.NextUp(results.MinCompetitiveSimilarity());
+                            minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
                         }
                     }
                 }
@@ -230,9 +230,9 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
 
     private class IntArrayQueue
     {
-        private readonly int[] nodes;
-        private int upto;
-        private int size;
+        internal readonly int[] nodes;
+        internal int upto;
+        internal int size;
         internal IntArrayQueue(int capacity)
         {
             nodes = new int[capacity];

@@ -77,4 +77,9 @@ public class CompletableFuture<T1>:Future<T1>
     {
         throw new NotImplementedException();
     }
+
+    public static CompletableFuture<DummyVoid> CompletedFuture(object value)
+    {
+        throw new NotImplementedException();
+    }
 }

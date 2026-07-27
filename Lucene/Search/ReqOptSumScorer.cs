@@ -55,7 +55,7 @@ internal class ReqOptSumScorer : Scorer
         }
         else
         {
-            reqApproximation = reqTwoPhase.Approximation();
+            reqApproximation = reqTwoPhase.approximation;
         }
 
         if (optTwoPhase == null)
@@ -64,7 +64,7 @@ internal class ReqOptSumScorer : Scorer
         }
         else
         {
-            optApproximation = optTwoPhase.Approximation();
+            optApproximation = optTwoPhase.approximation;
         }
 
         if (scoreMode != ScoreMode.TOP_SCORES)

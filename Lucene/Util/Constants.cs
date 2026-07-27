@@ -88,7 +88,7 @@ public sealed class Constants
     /// <summary>
     /// True iff running on a 64bit JVM
     /// </summary>
-    public static readonly bool JRE_IS_64BIT = (ValueLayout.ADDRESS.ByteSize() == sizeof(long) );
+    public static readonly bool JRE_IS_64BIT = Environment.Is64BitOperatingSystem;
     /// <summary>
     /// true if FMA likely means a cpu instruction and not BigDecimal logic.
     /// </summary>
@@ -104,11 +104,11 @@ public sealed class Constants
     /// <summary>
     /// true for cpu with AVX support at least AVX2.
     /// </summary>
-    private static readonly bool HAS_AVX2 = HotspotVMOptions["UseAVX"].Map(@int.ValueOf()).OrElse(0) >= 2;
+    private static readonly bool HAS_AVX2 = HotspotVMOptions.Get("UseAVX").Map(int.Parse).OrElse(0) >= 2;
     /// <summary>
     /// true for arm cpu with SVE support.
     /// </summary>
-    private static readonly bool HAS_SVE = HotspotVMOptions["UseSVE"].Map(@int.ValueOf()).OrElse(0) >= 1;
+    private static readonly bool HAS_SVE = HotspotVMOptions.Get("UseSVE").Map(int.Parse).OrElse(0) >= 1;
     /// <summary>
     /// true iff we know VFMA has faster throughput than separate vmul/vadd.
     /// </summary>
@@ -225,16 +225,16 @@ public sealed class Constants
     /// <summary>
     /// The default {@link ReadAdvice} used for opening index files. It will be {@link
     /// ReadAdvice#NORMAL} by default, unless set by system property {@code
-    /// org.apache.lucene.store.defaultReadAdvice}.
+    /// Lucene.store.defaultReadAdvice}.
     /// </summary>
-    public static readonly ReadAdvice DEFAULT_READADVICE = Optional.OfNullable(GetSysProp("org.apache.lucene.store.defaultReadAdvice")).Map(((a) => ReadAdvice.ValueOf(a.ToUpperCase(Locale.ROOT)))).OrElse(ReadAdvice.NORMAL);
+    public static readonly ReadAdvice DEFAULT_READADVICE = Optional<ReadAdvice>.OfNullable(GetSysProp("Lucene.store.defaultReadAdvice")).Map(((a) => Enum.Parse<ReadAdvice>(a.ToUpperCase(Locale.ROOT)))).OrElse(ReadAdvice.NORMAL);
     private static string GetSysProp(string property)
     {
-        return System.GetProperty(property);
+        return DummySystem.GetProperty(property);
     }
 
     private static string GetSysProp(string property, string def)
     {
-        return System.GetProperty(property, def);
+        return DummySystem.GetProperty(property, def);
     }
 }

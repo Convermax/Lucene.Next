@@ -68,7 +68,7 @@ public sealed class MultiFields : Fields
 
         if (subs2.Count != 0)
         {
-            result = new MultiTerms(subs2.ToArray<Terms[]>(), slices2.ToArray<ReaderSlice[]>());
+            result = new MultiTerms(subs2.ToArray(), slices2.ToArray());
             terms.Put(field, result);
         }
 

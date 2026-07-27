@@ -70,7 +70,7 @@ public class DisiWrapper
         this.twoPhaseView = scorer.TwoPhaseIterator();
         if (twoPhaseView != null)
         {
-            approximation = twoPhaseView.Approximation();
+            approximation = twoPhaseView.approximation;
             matchCost = twoPhaseView.MatchCost();
         }
         else

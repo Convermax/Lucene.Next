@@ -22,7 +22,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class FieldValueHitQueue<T> : PriorityQueue<T>
+
+public partial class FieldValueHitQueue
 {
     /// <summary>
     /// Extension of ScoreDoc to also store the {@link FieldComparator} slot.
@@ -41,14 +42,14 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
         }
     }
 
-    private class EntryLessThan : LessThan<Entry>
+    internal class EntryLessThan /*: LessThan<Entry>*/
     {
         // All these are required by this class's API - need to return arrays.
         // Therefore, even in the case of a single comparator, store an array
         // anyway.
-        protected readonly FieldComparator<object>[] comparators;
-        protected readonly int[] reverseMul;
-        private EntryLessThan(FieldComparator<object>[] comparators, int[] reverseMul)
+        public readonly FieldComparator[] comparators;
+        internal readonly int[] reverseMul;
+        public EntryLessThan(FieldComparator[] comparators, int[] reverseMul)
         {
             if (!(comparators.Length == reverseMul.Length))
                 Debug.Fail("comparators.length==reverseMul.length");
@@ -79,11 +80,11 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
     }
 
     // optimisation for the case when there's only one comparator
-    private class OneComparatorEntryLessThan : EntryLessThan
+    internal class OneComparatorEntryLessThan : EntryLessThan
     {
         private readonly int oneReverseMul;
-        private readonly FieldComparator<object> oneComparator;
-        private OneComparatorEntryLessThan(FieldComparator<object>[] comparators, int[] reverseMul) : base(comparators, reverseMul)
+        private readonly FieldComparator oneComparator;
+        internal OneComparatorEntryLessThan(FieldComparator[] comparators, int[] reverseMul) : base(comparators, reverseMul)
         {
             if (!(comparators.Length == 1))
                 Debug.Fail("comparators.length==1");
@@ -107,14 +108,17 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
             return hitA.doc > hitB.doc;
         }
     }
-
+}
+public partial class FieldValueHitQueue<T> : PriorityQueue<T>
+        where T : FieldValueHitQueue.Entry
+{
     /// <summary>
     /// Stores the sort criteria being used.
     /// </summary>
     private readonly SortField[] fields;
-    private readonly EntryLessThan lessThan;
+    private readonly FieldValueHitQueue.EntryLessThan lessThan;
     // prevent instantiation and extension.
-    private FieldValueHitQueue(SortField[] fields, int size, EntryLessThan lessThan) : base(size, lessThan)
+    private FieldValueHitQueue(SortField[] fields, int size, FieldValueHitQueue.EntryLessThan lessThan) : base(size,lessThan.LessThan)
     {
         // When we get here, fields.length is guaranteed to be > 0, therefore no
         // need to check it again.
@@ -140,7 +144,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
         }
 
         int numComparators = fields.Length;
-        FieldComparator<object>[] comparators = new FieldComparator<object>[numComparators];
+        FieldComparator[] comparators = new FieldComparator[numComparators];
         int[] reverseMul = new int[numComparators];
         for (int i = 0; i < numComparators; ++i)
         {
@@ -149,7 +153,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
             comparators[i] = field.GetComparator(size, i == 0 ? (numComparators > 1 ? Pruning.GREATER_THAN : Pruning.GREATER_THAN_OR_EQUAL_TO) : Pruning.NONE);
         }
 
-        return new FieldValueHitQueue(fields, size, fields.Length == 1 ? new OneComparatorEntryLessThan(comparators, reverseMul) : new EntryLessThan(comparators, reverseMul));
+        return new FieldValueHitQueue<T>(fields, size, fields.Length == 1 ? new FieldValueHitQueue.OneComparatorEntryLessThan(comparators, reverseMul) : new FieldValueHitQueue.EntryLessThan(comparators, reverseMul));
     }
 
     public virtual FieldComparator[] GetComparators()
@@ -164,7 +168,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
 
     public virtual LeafFieldComparator[] GetComparators(LeafReaderContext context)
     {
-        LeafFieldComparator[] comparators = new LeafFieldComparator[lessThan.comparators.length];
+        LeafFieldComparator[] comparators = new LeafFieldComparator[lessThan.comparators.Length];
         for (int i = 0; i < comparators.Length; ++i)
         {
             comparators[i] = lessThan.comparators[i].GetLeafComparator(context);
@@ -182,13 +186,13 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
     /// <param name = "entry">The Entry used to create a FieldDoc</param>
     /// <returns>The newly created FieldDoc</returns>
     /// <remarks>@seeIndexSearcher#search(Query,int,Sort)</remarks>
-    internal virtual FieldDoc FillFields(Entry entry)
+    internal virtual FieldDoc FillFields(FieldValueHitQueue.Entry entry)
     {
-        int n = lessThan.comparators.length;
+        int n = lessThan.comparators.Length;
         object[] fields = new object[n];
         for (int i = 0; i < n; ++i)
         {
-            fields[i] = lessThan.comparators[i].Value(entry.slot);
+            fields[i] = lessThan.comparators[i].ObjValue(entry.slot);
         }
 
         // if (maxscore > 1.0f) doc.score /= maxscore;   // normalize scores
@@ -201,16 +205,5 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
     internal virtual SortField[] GetFields()
     {
         return fields;
-    }
-}
-
-public class FieldValueHitQueue
-{
-    public class Entry: FieldValueHitQueue<FieldValueHitQueue.Entry>.Entry
-    {
-        public Entry(int slot, int doc) : base(slot, doc)
-        {
-        }
-
     }
 }

@@ -29,36 +29,36 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         {
         }
 
-        internal DisiWrapper(TwoPhaseIterator twoPhase) : this(twoPhase.Approximation(), twoPhase)
+        internal DisiWrapper(TwoPhaseIterator twoPhase) : this(twoPhase.approximation, twoPhase)
         {
         }
 
         internal virtual int DocID()
         {
-            return Approximation().DocID();
+            return approximation.DocID();
         }
 
         internal virtual int DocIDRunEnd()
         {
-            if (TwoPhase() == null)
+            if (twoPhase == null)
             {
-                return Approximation().DocIDRunEnd();
+                return approximation.DocIDRunEnd();
             }
             else
             {
-                return TwoPhase().DocIDRunEnd();
+                return twoPhase.DocIDRunEnd();
             }
         }
 
         internal virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (TwoPhase() == null)
+            if (twoPhase == null)
             {
-                Approximation().IntoBitSet(upTo, bitSet, offset);
+                approximation.IntoBitSet(upTo, bitSet, offset);
             }
             else
             {
-                TwoPhase().IntoBitSet(upTo, bitSet, offset);
+                twoPhase.IntoBitSet(upTo, bitSet, offset);
             }
         }
     }
@@ -75,14 +75,14 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     private readonly SimpleScorable scorable;
     private readonly FixedBitSet windowMatches = new FixedBitSet(WINDOW_SIZE);
     private readonly FixedBitSet clauseWindowMatches = new FixedBitSet(WINDOW_SIZE);
-    private readonly IList<DisiWrapper> windowClauses = new List();
+    private readonly IList<DisiWrapper> windowClauses = new List<DisiWrapper>();
     // Reused by the leap-frog path.
-    private readonly IList<DocIdSetIterator> windowApproximations = new List();
-    private readonly IList<TwoPhaseIterator> windowTwoPhases = new List();
+    private readonly IList<DocIdSetIterator> windowApproximations = new List<DocIdSetIterator>();
+    private readonly IList<TwoPhaseIterator> windowTwoPhases = new List<TwoPhaseIterator>();
     internal static DenseConjunctionBulkScorer Of(IList<Scorer> filters, int maxDoc, float constantScore)
     {
-        IList<DocIdSetIterator> iterators = new List();
-        IList<TwoPhaseIterator> twoPhases = new List();
+        IList<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
+        IList<TwoPhaseIterator> twoPhases = new List<TwoPhaseIterator>();
         foreach (Scorer filter in filters)
         {
             TwoPhaseIterator twoPhase = filter.TwoPhaseIterator();
@@ -107,7 +107,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         }
 
         this.maxDoc = maxDoc;
-        this.iterators = new List();
+        this.iterators = new List<DisiWrapper>();
         foreach (DocIdSetIterator iterator in iterators)
         {
             this.iterators.Add(new DisiWrapper(iterator));
@@ -120,7 +120,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
 
         // Plain approximations before two-phase ones, so matches() only runs on docs that already
         // satisfy every approximation; within each group, cheapest approximation first (lead skipping).
-        this.iterators.Sort(Comparator.ComparingInt(((w) => w.TwoPhase() == null ? 0 : 1)).ThenComparingLong(((w) => w.Approximation().Cost())));
+        this.iterators.Sort(Comparator.ComparingInt<DisiWrapper>(((w) => w.twoPhase == null ? 0 : 1)).ThenComparingLong<DisiWrapper>(((w) => w.approximation.Cost())));
         this.scorable = new SimpleScorable();
         scorable.score = constantScore;
     }
@@ -131,13 +131,13 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         IList<DisiWrapper> iterators = this.iterators;
         if (collector.CompetitiveIterator() != null)
         {
-            iterators = new List(iterators);
+            iterators = new List<DisiWrapper>(iterators);
             iterators.Add(new DisiWrapper(collector.CompetitiveIterator()));
         }
 
         foreach (DisiWrapper w in iterators)
         {
-            min = Math.Max(min, w.Approximation().DocID());
+            min = Math.Max(min, w.approximation.DocID());
         }
 
         max = Math.Min(max, maxDoc);
@@ -196,7 +196,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             }
             else
             {
-                min = w.Approximation().Advance(min);
+                min = w.approximation.Advance(min);
             }
 
             if (min >= max)
@@ -248,7 +248,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         bool skippableTwoPhase = false;
         foreach (DisiWrapper w in windowClauses)
         {
-            if (w.TwoPhase() != null && w.Approximation().Cost() < maxDoc)
+            if (w.twoPhase != null && w.approximation.Cost() < maxDoc)
             {
                 skippableTwoPhase = true;
                 break;
@@ -256,19 +256,19 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         }
 
         // "sparse" mirrors the bit set's own WINDOW_SIZE/4 bulk-confirm cutoff (leadCost <= maxDoc/4).
-        bool sparse = windowClauses.IsEmpty() == false && windowClauses[0].Approximation().Cost() <= (long)(maxDoc) / 4;
+        bool sparse = windowClauses.IsEmpty() == false && windowClauses[0].approximation.Cost() <= (long)(maxDoc) / 4;
         if (skippableTwoPhase && sparse)
         {
             foreach (DisiWrapper w in windowClauses)
             {
-                windowApproximations.Add(w.Approximation());
-                if (w.TwoPhase() != null)
+                windowApproximations.Add(w.approximation);
+                if (w.twoPhase != null)
                 {
-                    windowTwoPhases.Add(w.TwoPhase());
+                    windowTwoPhases.Add(w.twoPhase);
                 }
             }
 
-            windowTwoPhases.Sort(Comparator.ComparingDouble(TwoPhaseIterator.MatchCost()));
+            windowTwoPhases.Sort(Comparator.ComparingDouble<TwoPhaseIterator>(v=>v.MatchCost()));
             ScoreWindowUsingLeapFrog(collector, acceptDocs, windowApproximations, windowTwoPhases, min, bitsetWindowMax);
             windowApproximations.Clear();
             windowTwoPhases.Clear();
@@ -293,14 +293,14 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         if (iterators.IsEmpty())
         {
             // This happens if all clauses fully matched the window and there are deleted docs.
-            windowMatches[0] = windowMax - windowBase;
+            windowMatches.Set(0, windowMax - windowBase);
         }
         else
         {
             DisiWrapper lead = iterators[0];
             if (lead.DocID() < windowBase)
             {
-                lead.Approximation().Advance(windowBase);
+                lead.approximation.Advance(windowBase);
             }
 
             lead.IntoBitSet(windowMax, windowMatches, windowBase);
@@ -324,15 +324,15 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             DisiWrapper other = iterators[upTo];
             if (other.DocID() < windowBase)
             {
-                other.Approximation().Advance(windowBase);
+                other.approximation.Advance(windowBase);
             }
 
-            TwoPhaseIterator twoPhase = other.TwoPhase();
+            TwoPhaseIterator twoPhase = other.twoPhase;
             if (twoPhase != null && cardinality < bulkConfirmThreshold)
             {
                 // Sparse survivors + per-doc confirmation: confirm only the docs that survived the cheaper
                 // clauses (the bit set gates matches()), never decoding a doc another clause excluded.
-                DocIdSetIterator approximation = other.Approximation();
+                DocIdSetIterator approximation = other.approximation;
                 for (int windowMatch = windowMatches.NextSetBit(0); windowMatch != DocIdSetIterator.NO_MORE_DOCS;)
                 {
                     int doc = windowBase + windowMatch;
@@ -376,7 +376,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                     // First confirm every remaining approximation is on doc...
                     for (int i = upTo; i < iterators.Count; ++i)
                     {
-                        DocIdSetIterator other = iterators[i].Approximation();
+                        DocIdSetIterator other = iterators[i].approximation;
                         int otherDoc = other.DocID();
                         if (otherDoc < doc)
                         {
@@ -393,7 +393,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                     // ...then run the (more expensive) two-phase confirmations, only on surviving docs.
                     for (int i = upTo; i < iterators.Count; ++i)
                     {
-                        TwoPhaseIterator twoPhase = iterators[i].TwoPhase();
+                        TwoPhaseIterator twoPhase = iterators[i].twoPhase;
                         if (twoPhase != null && twoPhase.Matches() == false)
                         {
                             windowMatch = Advance(windowMatches, windowMatch + 1);
@@ -506,6 +506,6 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
 
     public override long Cost()
     {
-        return iterators[0].Approximation().Cost();
+        return iterators[0].approximation.Cost();
     }
 }

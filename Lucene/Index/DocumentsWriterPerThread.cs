@@ -146,7 +146,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         }
 
         this.enableTestPoints = enableTestPoints;
-        indexingChain = new IndexingChain(indexMajorVersionCreated, segmentInfo, this.directory, fieldInfos, indexWriterConfig, this.OnAbortingException());
+        indexingChain = new IndexingChain(indexMajorVersionCreated, segmentInfo, this.directory, fieldInfos, indexWriterConfig, this.OnAbortingException);
         this.hasParentField = indexWriterConfig.GetParentField() != null;
     }
 
@@ -205,7 +205,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         }
     }
 
-    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.Node<object> deleteNode, DocumentsWriter.FlushNotifications flushNotifications, Runnable onNewDocOnRAM)
+    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.FlushNotifications flushNotifications, Runnable onNewDocOnRAM)
     {
         try
         {
@@ -226,7 +226,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
                 {
                     IEnumerable<IndexableField> doc = iterator.Next();
                     bool isLastDoc = iterator.HasNext() == false;
-                    if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Version.LUCENE_10_0_0.major)
+                    if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Lucene.Util.Version.LUCENE_10_0_0.major)
                     {
                         // sort is configured but parent field is missing, yet we have a doc-block
                         // yet we must not fail if this index was created in an earlier version where this
@@ -276,7 +276,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
         }
     }
 
-    internal long UpdateBatch(ColumnBatch columnBatch, DocumentsWriterDeleteQueue.Node<object> deleteNode, DocumentsWriter.FlushNotifications flushNotifications, Action<int> onNewDocsOnRAM)
+    internal long UpdateBatch(ColumnBatch columnBatch, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.FlushNotifications flushNotifications, Action<int> onNewDocsOnRAM)
     {
         try
         {
@@ -285,7 +285,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
                 Debug.Fail("DWPT has hit aborting exception but is still indexing");
             if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", Thread.CurrentThread().GetName() + " update batch" + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
+                infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update batch" + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
             }
 
             int docsInRamBefore = numDocsInRAM;
@@ -431,7 +431,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
             Trace.Fail("all deletes must be applied in prepareFlush");
         segmentInfo.SetMaxDoc(numDocsInRAM);
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, IOContext.Flush(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
-        double startMBUsed = Interlocked.Read(ref lastCommittedBytesUsed) / 1024. / 1024.;
+        double startMBUsed = Interlocked.Read(ref lastCommittedBytesUsed) / 1024.0 / 1024.0;
         // Apply delete-by-docID now (delete-byDocID only
         // happens when an exception is hit processing that
         // doc, eg if analyzer has some problem w/ the text):

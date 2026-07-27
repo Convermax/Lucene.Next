@@ -176,12 +176,12 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return SQR_OPS.SqrDistance(seg, q, d, this.pclass.pclass.dims);
+                return SQR_OPS.SqrDistance(seg, q, d, this.pclass.dims);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                SQR_OPS.SqrDistanceBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
+                SQR_OPS.SqrDistanceBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.dims);
             }
 
             internal override float NormalizeRawScore(float rawScore)

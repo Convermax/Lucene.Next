@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
-public partial class FSTCompiler
+public partial class FSTCompiler<T>
 {
     internal static readonly float DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR = 1F;
     /// <summary>
@@ -118,7 +118,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         }
         else if (suffixRAMLimitMB > 0)
         {
-            suffixDedupCache = new FSTSuffixNodeCache(this, suffixRAMLimitMB);
+            suffixDedupCache = new FSTSuffixNodeCache<T>(this, suffixRAMLimitMB);
         }
         else
         {
@@ -140,7 +140,7 @@ public partial class FSTCompiler
     /// This class is used for FST backed by non-FSTReader DataOutput. It does not allow getting the
     /// reverse BytesReader nor writing to a DataOutput.
     /// </summary>
-    private sealed class NullFSTReader : FSTReader
+    internal sealed class NullFSTReader : FSTReader
     {
         public long RamBytesUsed()
         {
@@ -194,7 +194,7 @@ public partial class FSTCompiler
         private double suffixRAMLimitMB = 32.0;
         private bool allowFixedLengthArcs = true;
         private Lucene.Store.DataOutput dataOutput;
-        private float directAddressingMaxOversizingFactor = DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR;
+        private float directAddressingMaxOversizingFactor = FSTCompiler<T>.DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR;
         private int version = FST.VERSION_CURRENT;
         /// <summary>
         /// </summary>
@@ -315,6 +315,7 @@ public partial class FSTCompiler
     }
 }
 public partial class FSTCompiler<T>: FSTCompiler
+    where T: class
 {
     public virtual float GetDirectAddressingMaxOversizingFactor()
     {
@@ -1167,7 +1168,7 @@ public partial class FSTCompiler<T>: FSTCompiler
     /// <summary>
     /// Reusable buffer for building nodes with fixed length arcs (binary search or direct addressing).
     /// </summary>
-    internal class FixedLengthArcsBuffer
+    public class FixedLengthArcsBuffer
     {
         // Initial capacity is the max length required for the header of a node with fixed length arcs:
         // header(byte) + numArcs(vint) + numBytes(vint)

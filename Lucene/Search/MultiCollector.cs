@@ -211,7 +211,7 @@ public class MultiCollector : Collector
         private readonly bool skipNonCompetitiveScores;
         internal MultiLeafCollector(IList<LeafCollector> collectors, bool skipNonCompetitive)
         {
-            this.collectors = collectors.ToArray<LeafCollector[]>();
+            this.collectors = collectors.ToArray();
             this.skipNonCompetitiveScores = skipNonCompetitive;
             this.minScores = this.skipNonCompetitiveScores ? new float[this.collectors.Length] : null;
         }

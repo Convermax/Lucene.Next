@@ -134,8 +134,8 @@ public class HnswUtil
                 if (!(component.size > 0))
                     Trace.Fail("component.Count>0");
                 components.Add(component);
-                total += component.Count();
-                nextClear = connectedNodes.NextClearBit(component.Start());
+                total += component.size;
+                nextClear = connectedNodes.NextClearBit(component.start);
             }
         }
         else
@@ -150,9 +150,9 @@ public class HnswUtil
                 }
 
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
-                if (!(component.Start() == nextClear))
+                if (!(component.start == nextClear))
                     Debug.Fail("component.Start()==nextClear");
-                if (!(component.Count() > 0))
+                if (!(component.size > 0))
                     Debug.Fail("component.Count>0");
                 components.Add(component);
                 total += component.size;
@@ -186,7 +186,7 @@ public class HnswUtil
         }
 
         IntHashSet nodesInStack = new IntHashSet();
-        Deque<int> stack = new ArrayDeque();
+        Deque<int> stack = new Deque<int>();
         stack.Push(entryPoint);
         int count = 0;
         while (!stack.IsEmpty())

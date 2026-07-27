@@ -160,7 +160,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
 
         public void Write(byte[] b, int off, int len)
         {
-            if (len > buf.length - count)
+            if (len > buf.Length - count)
             {
                 base.Write(b, off, len);
             }

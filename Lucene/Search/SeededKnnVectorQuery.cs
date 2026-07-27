@@ -95,22 +95,22 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         return indexSearcher.CreateWeight(seedRewritten, ScoreMode.TOP_SCORES, 1F);
     }
 
-    protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
         return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new SeededCollectorManager(knnCollectorManager));
     }
 
-    protected override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
+    public override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
         return @delegate.GetKnnCollectorManager(k, searcher);
     }
 
-    protected override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+    public override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
     {
         return @delegate.ExactSearch(context, acceptIterator, queryTimeout);
     }
 
-    protected override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
+    public override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
     {
         return @delegate.MergeLeafResults(perLeafResults);
     }
@@ -120,10 +120,8 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         @delegate.Visit(visitor);
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        if (this == o)
-            return true;
         if (o == null || GetType() != o.GetType())
             return false;
         if (!base.Equals(o))
@@ -278,10 +276,10 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
             {
                 try
                 {
-                    BulkScorer scorer = this.pclass.seedWeight.BulkScorer(ctx);
-                    if (scorer != null)
+                    BulkScorer lscorer = this.pclass.seedWeight.BulkScorer(ctx);
+                    if (lscorer != null)
                     {
-                        scorer.Score(leafCollector, leafReader.GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+                        lscorer.Score(leafCollector, leafReader.GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
                     }
                 }
                 catch (CollectionTerminatedException _)
@@ -294,7 +292,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
             KnnCollector delegateCollector = knnCollectorManager.NewCollector(visitLimit, searchStrategy, ctx);
             TopDocs seedTopDocs = seedCollector.TopDocs();
             VectorScorer scorer = this.pclass.@delegate.CreateVectorScorer(ctx, leafReader.GetFieldInfos().FieldInfo(this.pclass.field));
-            if (seedTopDocs.totalHits.Value() == 0 || scorer == null)
+            if (seedTopDocs.totalHits.value == 0 || scorer == null)
             {
                 return delegateCollector;
             }

@@ -80,5 +80,5 @@ public interface IndexableField
     /// Describes how this field should be inverted. This must return a non-null value if the field
     /// indexes terms and postings.
     /// </summary>
-    InvertableType InvertableType();
+    InvertableType? InvertableType();
 }

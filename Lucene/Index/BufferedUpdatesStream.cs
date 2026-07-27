@@ -278,7 +278,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         internal SegmentState(ReadersAndUpdates rld, IOConsumer<ReadersAndUpdates> onClose, SegmentCommitInfo info)
         {
             this.rld = rld;
-            reader = rld.GetReader(this.pclass.IOContext.DEFAULT);
+            reader = rld.GetReader(IOContext.DEFAULT);
             startDelCount = rld.GetDelCount();
             delGen = info.GetBufferedDeletesGen();
             this.onClose = onClose;

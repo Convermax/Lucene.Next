@@ -143,11 +143,11 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     {
         int numLevels = initializerGraph.NumLevels();
         levelToNodes = new IntArrayList[numLevels];
-        Dictionary<int, IList<int>> disconnectedNodesByLevel = new Dictionary(numLevels);
+        Dictionary<int, IList<int>> disconnectedNodesByLevel = new Dictionary<int, IList<int>>(numLevels);
         for (int level = numLevels - 1; level >= 0; level--)
         {
             levelToNodes[level] = new IntArrayList();
-            IList<int> disconnectedNodes = new List();
+            IList<int> disconnectedNodes = new List<int>();
             HnswGraph.NodesIterator it = initializerGraph.GetNodesOnLevel(level);
             while (it.HasNext())
             {
@@ -175,12 +175,12 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                     // Only add neighbors that weren't deleted
                     if (newNeighbor != -1)
                     {
-                        newNeighbors.AddOutOfOrder(newNeighbor, Float.NaN);
+                        newNeighbors.AddOutOfOrder(newNeighbor, float.NaN);
                     }
                 }
 
                 // Mark as disconnected if node lost more than the acceptable threshold of neighbors
-                if (newNeighbors.Count() < oldNeighbourCount * DISCONNECTED_NODE_FACTOR)
+                if (newNeighbors.Size() < oldNeighbourCount * DISCONNECTED_NODE_FACTOR)
                 {
                     disconnectedNodes.Add(newOrd);
                 }
@@ -238,11 +238,11 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
             scorer.SetScoringOrdinal(node);
             NeighborArray existingNeighbors = hnsw.GetNeighbors(level, node);
             // Only repair if node has at least one neighbor to use as entry point
-            if (existingNeighbors.Count() > 0)
+            if (existingNeighbors.Size() > 0)
             {
                 // Use all existing neighbors as entry points for search
-                int[] entryPoints = new int[existingNeighbors.Count()];
-                Array.Copy(existingNeighbors.Nodes(), 0, entryPoints, 0, existingNeighbors.Count);
+                int[] entryPoints = new int[existingNeighbors.Size()];
+                Array.Copy(existingNeighbors.Nodes(), 0, entryPoints, 0, existingNeighbors.Size());
                 // Search from entry points to find candidate neighbors
                 graphSearcher.SearchLevel(candidates, scorer, level, entryPoints, hnsw, null);
                 PopToScratch(candidates, scratchArray);
@@ -279,7 +279,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     private void RebalanceGraph()
     {
         SplittableRandom random = new SplittableRandom();
-        int size = hnsw.Count();
+        int size = hnsw.Size();
         double invMaxConn = 1.0 / M;
         // Process each level starting from level 1 (level 0 always contains all nodes)
         for (int level = 1;; level++)
@@ -306,9 +306,9 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                 continue;
             // Randomly promote nodes from the level below
             IEnumerator<IntCursor> it = levelToNodes[level - 1].GetEnumerator();
-            while (it.HasNext() && currentNodesAtLevel < maxNodesAtLevel)
+            while (it.MoveNext() && currentNodesAtLevel < maxNodesAtLevel)
             {
-                int node = it.Next().value;
+                int node = it.Current.value;
                 // Promote with probability 1/M, matching HNSW's level assignment distribution
                 if (random.NextDouble() < invMaxConn && !hnsw.NodeExistAtLevel(level, node))
                 {

@@ -25,7 +25,7 @@ public interface IOContext
     /// <summary>
     /// Context is an enumerator which specifies the context in which the Directory is being used.
     /// </summary>
-    internal enum Context
+    public enum Context
     {
         /// <summary>
         /// Context for reads and writes that are associated with a merge.
@@ -55,21 +55,57 @@ public interface IOContext
     /// <p>It will use {@link ReadAdvice#RANDOM} by default, unless set by system property {@code
     /// lucene.store.defaultReadAdvice}.
     /// </summary>
-    internal Lucene.Store.IOContext DEFAULT = new DefaultIOContext();
+    internal static Lucene.Store.IOContext DEFAULT = new DefaultIOContext();
     /// <summary>
     /// A default context for reads with {@link ReadAdvice#SEQUENTIAL}.
     /// 
     /// <p>This context should only be used when the read operations will be performed in the same
     /// thread as the thread that opens the underlying storage.
     /// </summary>
-    internal Lucene.Store.IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
+    internal static  Lucene.Store.IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
     /// <summary>
     /// Returns an {@link IOContext} for merging with the specified {@link MergeInfo}
     /// </summary>
     static Lucene.Store.IOContext Merge(MergeInfo mergeInfo)
     {
         Objects.RequireNonNull(mergeInfo);
-        return new AnonymousLuceneStoreIOContext();
+        return new AnonymousLuceneStoreIOContext(mergeInfo);
+    }
+
+    class AnonymousLuceneStoreIOContext : IOContext
+    {
+        private MergeInfo mergeInfo;
+
+        public AnonymousLuceneStoreIOContext(MergeInfo mergeInfo)
+        {
+            this.mergeInfo = mergeInfo;
+        }
+
+        public Context DoContext()
+        {
+            return Context.MERGE;
+        }
+
+        public MergeInfo MergeInfo()
+        {
+            return mergeInfo;
+        }
+
+        public FlushInfo FlushInfo()
+        {
+            return null;
+        }
+
+        public HashSet<object> Hints()
+        {
+            return new HashSet<object>();
+        }
+
+        public IOContext WithHints(params object[] hints)
+        {
+            return this;
+        }
+
     }
 
     /// <summary>
@@ -78,13 +114,49 @@ public interface IOContext
     static Lucene.Store.IOContext Flush(FlushInfo flushInfo)
     {
         Objects.RequireNonNull(flushInfo);
-        return new AnonymousLuceneStoreIOContext1();
+        return new AnonymousLuceneStoreIOContext1(flushInfo);
+    }
+
+    class AnonymousLuceneStoreIOContext1 : IOContext
+    {
+        private FlushInfo flushInfo;
+
+        public AnonymousLuceneStoreIOContext1(FlushInfo flushInfo)
+        {
+            this.flushInfo = flushInfo;
+        }
+
+        public Context DoContext()
+        {
+            return Context.FLUSH;
+        }
+
+        public MergeInfo MergeInfo()
+        {
+            return null;
+        }
+
+        public FlushInfo FlushInfo()
+        {
+            return flushInfo;
+        }
+
+        public HashSet<object> Hints()
+        {
+            return new HashSet<object>();
+        }
+
+        public IOContext WithHints(params object[] hints)
+        {
+            return this;
+        }
+
     }
 
     /// <summary>
     /// The {@link Context} this context is for
     /// </summary>
-    Context Context();
+    Context DoContext();
     /// <summary>
     /// Merge info, if {@link #context()} is {@link Context#MERGE}
     /// </summary>
@@ -96,14 +168,14 @@ public interface IOContext
     /// <summary>
     /// Any hints on how the file will be opened
     /// </summary>
-    HashSet<FileOpenHint> Hints();
+    HashSet<object> Hints();
     /// <summary>
     /// Finds all hints of type {@code cls}
     /// </summary>
     Stream<T> Hints<T>(Type cls)
         where T : FileOpenHint
     {
-        return Hints().Stream().Filter(cls.IsInstance()).Map(cls.Cast());
+        return Hints().Stream().Filter(cls.IsInstance).Map(cls.Cast<T>);
     }
 
     /// <summary>
@@ -115,5 +187,5 @@ public interface IOContext
     /// 
     /// <p>This instance is immutable and unaffected by this method call.
     /// </summary>
-    Lucene.Store.IOContext WithHints(FileOpenHint hints);
+    Lucene.Store.IOContext WithHints(params object[] hints);
 }

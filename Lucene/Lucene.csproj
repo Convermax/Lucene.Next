@@ -8,6 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentByteVectorScorer.cs" />
+    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentByteVectorScorerSupplier.cs" />
+    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentFlatVectorsScorer.cs" />
+    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentFloatVectorScorer.cs" />
+    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentFloatVectorScorerSupplier.cs" />
+    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentScalarQuantizedVectorScorer.cs" />
+    <Compile Remove="Internal\Vectorization\MemorySegmentBulkVectorOps.cs" />
+    <Compile Remove="Internal\Vectorization\MemorySegmentPostingDecodingUtil.cs" />
+    <Compile Remove="Internal\Vectorization\NativeVectorizationProvider.cs" />
+    <Compile Remove="Internal\Vectorization\NativeVectorUtilSupport.cs" />
+    <Compile Remove="Internal\Vectorization\PanamaDocValuesBulkDecodeSupport.cs" />
+    <Compile Remove="Internal\Vectorization\PanamaDocValuesRangeSupport.cs" />
+    <Compile Remove="Internal\Vectorization\PanamaVectorConstants.cs" />
+    <Compile Remove="Internal\Vectorization\PanamaVectorizationProvider.cs" />
+    <Compile Remove="Internal\Vectorization\PanamaVectorUtilSupport.cs" />
     <Compile Remove="Store\LockStressTest.cs" />
     <Compile Remove="Store\LockVerifyServer.cs" />
     <Compile Remove="Store\PosixNativeAccess.cs" />
@@ -16,6 +31,24 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Internal\Vectorization\MemorySegmentBulkVectorOps.cs" />
+    <None Include="Internal\Vectorization\MemorySegmentPostingDecodingUtil.cs" />
+    <None Include="Internal\Vectorization\NativeVectorizationProvider.cs" />
+    <None Include="Internal\Vectorization\PanamaDocValuesBulkDecodeSupport.cs" />
+    <None Include="Internal\Vectorization\PanamaDocValuesRangeSupport.cs" />
+    <None Include="Internal\Vectorization\PanamaVectorConstants.cs" />
+    <None Include="Internal\Vectorization\PanamaVectorizationProvider.cs" />
+    <None Include="Internal\Vectorization\PanamaVectorUtilSupport.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Internal\Vectorization\Lucene99MemorySegmentByteVectorScorer.cs" />
+    <None Include="Internal\Vectorization\Lucene99MemorySegmentByteVectorScorerSupplier.cs" />
+    <None Include="Internal\Vectorization\Lucene99MemorySegmentFlatVectorsScorer.cs" />
+    <None Include="Internal\Vectorization\Lucene99MemorySegmentFloatVectorScorer.cs" />
+    <None Include="Internal\Vectorization\Lucene99MemorySegmentFloatVectorScorerSupplier.cs" />
+    <None Include="Internal\Vectorization\Lucene99MemorySegmentScalarQuantizedVectorScorer.cs" />
+    <None Include="Internal\Vectorization\NativeVectorUtilSupport.cs" />
     <None Include="Store\LockStressTest.cs" />
     <None Include="Store\LockVerifyServer.cs" />
     <None Include="Store\PosixNativeAccess.cs" />

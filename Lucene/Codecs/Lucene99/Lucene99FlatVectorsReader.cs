@@ -33,7 +33,7 @@ namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
-    private readonly IntObjectHashMap<FieldEntry> fields = new IntObjectHashMap();
+    private readonly IntObjectHashMap<FieldEntry> fields = new IntObjectHashMap<FieldEntry>();
     private readonly FlatVectorsScorer vectorScorer;
     private readonly IndexInput vectorData;
     private readonly FieldInfos fieldInfos;
@@ -53,7 +53,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         int versionMeta = ReadMetadata(state);
         this.vectorScorer = scorer;
         this.fieldInfos = state.fieldInfos;
-        FileOpenHint[] hints = Stream.Of(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, accessHint).Filter(Objects.NonNull()).ToArray<FileOpenHint[]>();
+        object[] hints = Stream<object>.Of(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, accessHint).Filter(v=>Objects.NonNull(v)).ToArray();
         dataContext = state.context.WithHints(hints);
         try
         {
@@ -136,7 +136,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
     {
         FieldEntry entry = GetFieldEntryOrThrow(fieldInfo.name);
-        return Map.Of(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, entry.VectorDataLength());
+        return Map.Of(Lucene99FlatVectorsFormat.VECTOR_DATA_EXTENSION, entry.vectorDataLength);
     }
 
     public override void CheckIntegrity()

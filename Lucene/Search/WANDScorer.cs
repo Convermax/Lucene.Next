@@ -133,7 +133,7 @@ internal sealed class WANDScorer : Scorer
     internal int freq;
     internal readonly ScoreMode scoreMode;
     internal readonly long leadCost;
-    internal WANDScorer(Collection<Scorer> scorers, int minShouldMatch, ScoreMode scoreMode, long leadCost)
+    internal WANDScorer(ICollection<Scorer> scorers, int minShouldMatch, ScoreMode scoreMode, long leadCost)
     {
         if (minShouldMatch >= scorers.Count)
         {
@@ -188,7 +188,7 @@ internal sealed class WANDScorer : Scorer
             AddUnpositionedLead(new DisiWrapper(scorer, true));
         }
 
-        this.cost = CostWithMinShouldMatch(scorers.Stream().Map(Scorer.GetEnumerator()).MapToLong(DocIdSetIterator.Cost()), scorers.Count, minShouldMatch);
+        this.cost = CostWithMinShouldMatch(scorers.Stream().Map(v=>v.GetEnumerator()).MapToLong(v=>v.Cost()), scorers.Count, minShouldMatch);
         this.leadCost = leadCost;
     }
 
@@ -208,7 +208,7 @@ internal sealed class WANDScorer : Scorer
 
             if (!(maxScoreSum == tailMaxScore))
                 Debug.Fail(maxScoreSum + " " + tailMaxScore);
-            IList<float> leadScores = new List();
+            IList<float> leadScores = new List<float>();
             for (DisiWrapper w = lead; w != null; w = w.next)
             {
                 if (!(w.doc == doc))

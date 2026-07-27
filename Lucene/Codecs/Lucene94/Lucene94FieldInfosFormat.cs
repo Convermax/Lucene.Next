@@ -276,14 +276,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         throw new ArgumentException("invalid distance function: " + func);
     }
 
-    static Lucene94FieldInfosFormat()
-    {
-        // We "mirror" IndexOptions enum values with the constants below; let's try to ensure if we add
-        // a new IndexOption while this format is
-        // still used for writing, we remember to fix this encoding:
-        if (!(IndexOptions.Values().length == 6))
-            Debug.Fail("IndexOptions.Values().length==6");
-    }
 
     private static byte IndexOptionsByte(IndexOptions indexOptions)
     {
@@ -299,7 +291,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return 3;
             case IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS:
                 return 4;
-            case DOCS_AND_CUSTOM_FREQS:
+            case IndexOptions.DOCS_AND_CUSTOM_FREQS:
                 return 5;
             default:
                 // BUG:

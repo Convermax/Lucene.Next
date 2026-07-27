@@ -272,7 +272,7 @@ internal class SimpleGeoJSONPolygonParser
             holes.Add(new Polygon(holePoints[0], holePoints[1]));
         }
 
-        return new Polygon(polyPoints[0], polyPoints[1], holes.ToArray<Polygon[]>());
+        return new Polygon(polyPoints[0], polyPoints[1], holes.ToArray());
     }
 
     /// <summary>

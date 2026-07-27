@@ -58,7 +58,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
         this.logitMax = logitMax;
         if (signalWeights != null)
         {
-            this.scorerIndexMap = new IdentityHashMap(subScorers.Count);
+            this.scorerIndexMap = new IdentityHashMap<Scorer, int>(subScorers.Count);
             for (int i = 0; i < subScorers.Count; i++)
             {
                 this.scorerIndexMap.Put(subScorers[i], i);
@@ -117,7 +117,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
             return x;
         }
 
-        return (float)(Math.Log1p(Math.Exp(x)));
+        return (float)(MathUtils.Log1p(Math.Exp(x)));
     }
 
     /// <summary>

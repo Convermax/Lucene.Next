@@ -79,7 +79,7 @@ public class DocComparator : FieldComparator<int>
         private readonly int minDoc;
         private readonly int maxDoc;
         private readonly UpdateableDocIdSetIterator competitiveIterator; // iterator that starts from topValue
-        public DocLeafComparator(LeafReaderContext context)
+        public DocLeafComparator(DocComparator pclass, LeafReaderContext context)
         {
             this.pclass = pclass;
             this.docBase = context.docBase;

@@ -174,7 +174,7 @@ public class SortedSetSortField : SortField
         return buffer.ToString();
     }
 
-    public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
         Pruning finalPruning = GetOptimizeSortWithIndexedData() ? pruning : Pruning.NONE;
         return new AnonymousTermOrdValComparator(numHits, GetField(), missingValue == STRING_LAST, reverse, finalPruning, this);

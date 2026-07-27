@@ -93,7 +93,7 @@ public sealed class Circle : LatLonGeometry
             return false;
         }
 
-        return Double.Compare(lat, circle.lat) == 0 && Double.Compare(lon, circle.lon) == 0 && Double.Compare(radiusMeters, circle.radiusMeters) == 0;
+        return lat.CompareTo(circle.lat) == 0 && lon.CompareTo(circle.lon) == 0 && radiusMeters.CompareTo(circle.radiusMeters) == 0;
     }
 
     public override int GetHashCode()

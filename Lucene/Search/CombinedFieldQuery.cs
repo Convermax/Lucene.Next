@@ -31,7 +31,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
     /// </summary>
     public class Builder
     {
-        private readonly Dictionary<string, FieldAndWeight> fieldAndWeights = new Dictionary();
+        private readonly Dictionary<string, FieldAndWeight> fieldAndWeights = new Dictionary<string, FieldAndWeight>();
         private readonly BytesRef term;
         /// <summary>
         /// Create a builder for the given term {@link String}.
@@ -53,7 +53,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         /// Adds a field to this builder.
         /// </summary>
         /// <param name = "field">The field name.</param>
-        public virtual Lucene.Search.BooleanQuery.Builder AddField(string field)
+        public virtual Builder AddField(string field)
         {
             return AddField(field, 1F);
         }
@@ -63,7 +63,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         /// </summary>
         /// <param name = "field">The field name.</param>
         /// <param name = "weight">The weight associated to this field.</param>
-        public virtual Lucene.Search.BooleanQuery.Builder AddField(string field, float weight)
+        public virtual Builder AddField(string field, float weight)
         {
             if (weight < 1)
             {
@@ -84,11 +84,11 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 throw new IndexSearcher.TooManyClauses();
             }
 
-            return new CombinedFieldQuery(new TreeMap(fieldAndWeights), term);
+            return new CombinedFieldQuery(new TreeMap<string, FieldAndWeight>(fieldAndWeights), term);
         }
     }
 
-    record FieldAndWeight(string field, float weight)
+    public record FieldAndWeight(string field, float weight)
     {
     }
 
@@ -99,7 +99,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
     // array of terms per field, sorted by field
     private readonly Term[] fieldTerms;
     private readonly long ramBytesUsed;
-    private CombinedFieldQuery(TreeMap<string, FieldAndWeight> fieldAndWeights, BytesRef term)
+    internal CombinedFieldQuery(TreeMap<string, FieldAndWeight> fieldAndWeights, BytesRef term)
     {
         this.fieldAndWeights = fieldAndWeights;
         this.term = Objects.RequireNonNull(term);
@@ -142,11 +142,8 @@ public sealed class CombinedFieldQuery : Query, Accountable
         builder.Append("))");
         return builder.ToString();
     }
-
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        if (this == o)
-            return true;
         if (SameClassAs(o) == false)
             return false;
         CombinedFieldQuery that = (CombinedFieldQuery)(o);
@@ -178,7 +175,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] selectedTerms = DummyArrays.Stream(fieldTerms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray<Term[]>();
+        Term[] selectedTerms = DummyArrays.Stream(fieldTerms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
         if (selectedTerms.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
@@ -242,14 +239,15 @@ public sealed class CombinedFieldQuery : Query, Accountable
         private readonly IndexSearcher searcher;
         private readonly TermStates[] termStates;
         private readonly Similarity.SimScorer simWeight;
-        internal CombinedFieldWeight(Query query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
+        internal CombinedFieldWeight(CombinedFieldQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
+            this.pclass = query;
             if (!(scoreMode.NeedsScores()))
                 Debug.Fail("scoreMode.NeedsScores()");
             this.searcher = searcher;
             long docFreq = 0;
             long totalTermFreq = 0;
-            termStates = new TermStates[this.pclass.fieldTerms.length];
+            termStates = new TermStates[this.pclass.fieldTerms.Length];
             for (int i = 0; i < termStates.Length; i++)
             {
                 FieldAndWeight field = this.pclass.fieldAndWeights[this.pclass.fieldTerms[i].Field()];
@@ -258,8 +256,8 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 if (ts.DocFreq() > 0)
                 {
                     TermStats termStats = searcher.TermStats(this.pclass.fieldTerms[i], ts.DocFreq(), ts.TotalTermFreq());
-                    docFreq = Math.Max(termStats.DocFreq(), docFreq);
-                    totalTermFreq += (double)(field.weight) * termStats.TotalTermFreq();
+                    docFreq = Math.Max(termStats.docFreq, docFreq);
+                    totalTermFreq +=((long) (double)(field.weight) * termStats.totalTermFreq);
                 }
             }
 
@@ -286,10 +284,10 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 FieldStats fieldStats = searcher.FieldStats(fieldWeight.field);
                 if (fieldStats != null)
                 {
-                    maxDoc = Math.Max(fieldStats.MaxDoc(), maxDoc);
-                    docCount = Math.Max(fieldStats.DocCount(), docCount);
-                    sumDocFreq = Math.Max(fieldStats.SumDocFreq(), sumDocFreq);
-                    sumTotalTermFreq += (double)(fieldWeight.weight) * fieldStats.SumTotalTermFreq();
+                    maxDoc = Math.Max(fieldStats.maxDoc, maxDoc);
+                    docCount = Math.Max(fieldStats.docCount, docCount);
+                    sumDocFreq = Math.Max(fieldStats.sumDocFreq, sumDocFreq);
+                    sumTotalTermFreq +=(long)((double)(fieldWeight.weight) * fieldStats.sumTotalTermFreq);
                 }
             }
 
@@ -325,13 +323,13 @@ public sealed class CombinedFieldQuery : Query, Accountable
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            IList<PostingsEnum> iterators = new List();
-            IList<FieldAndWeight> fields = new List();
+            IList<PostingsEnum> iterators = new List<PostingsEnum>();
+            IList<FieldAndWeight> fields = new List<FieldAndWeight>();
             long cost = 0;
-            for (int i = 0; i < this.pclass.fieldTerms.length; i++)
+            for (int i = 0; i < this.pclass.fieldTerms.Length; i++)
             {
                 IOSupplier<TermState> supplier = termStates[i][context];
-                TermState state = supplier == null ? null : supplier.Get();
+                TermState state = supplier == null ? null : supplier();
                 if (state != null)
                 {
                     Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.fieldTerms[i].Field()).GetEnumerator();
@@ -358,7 +356,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
             public override Scorer Get(long leadCost)
             {
                 // we use termscorers + disjunction as an impl detail
-                IList<DisiWrapper> wrappers = new List(iterators.Count);
+                IList<DisiWrapper> wrappers = new List<DisiWrapper>(iterators.Count);
                 for (int i = 0; i < iterators.Count; i++)
                 {
                     float weight = fields[i].weight;
@@ -418,7 +416,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         {
             this.iterator = iterator;
             this.simScorer = simScorer;
-            this.maxScore = simScorer.GetSimScorer().Score(Float.POSITIVE_INFINITY, 1L);
+            this.maxScore = simScorer.GetSimScorer().Score(float.PositiveInfinity, 1L);
         }
 
         public override int DocID()

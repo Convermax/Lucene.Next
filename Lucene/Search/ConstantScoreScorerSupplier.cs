@@ -105,11 +105,11 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
             if (twoPhase == null)
             {
                 iterators = Collections.SingletonList(iterator);
-                twoPhases = Collections.EmptyList();
+                twoPhases = Collections.EmptyList<TwoPhaseIterator>();
             }
             else
             {
-                iterators = Collections.EmptyList();
+                iterators = Collections.EmptyList<DocIdSetIterator>();
                 twoPhases = Collections.SingletonList(twoPhase);
             }
 

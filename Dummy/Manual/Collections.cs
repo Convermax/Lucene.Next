@@ -10,6 +10,7 @@ using J2N.Collections.Generic;
 using System.Diagnostics.Tracing;
 using System.Collections.Frozen;
 using J2N;
+using System.Collections.Concurrent;
 
 namespace System.Collections.Generic;
 public class Collections
@@ -134,6 +135,10 @@ public class Collections
     {
         return weakHashMap.Keys.ToHashSet();
     }
+    public static HashSet<TK> NewSetFromMap<TK, TV>(ConcurrentDictionary<TK, TV> di)
+    {
+        return di.Keys.ToHashSet();
+    }
     public static HashSet<TK> NewSetFromMap<TK, TV>(IdentityHashMap<TK, TV> weakHashMap)
     {
         return weakHashMap.Keys.ToHashSet();
@@ -183,5 +188,10 @@ public class Collections
     public static int BinarySearch<T>(List<T> terms, T target)
     {
         return terms.BinarySearch(target);
+    }
+
+    public static IEnumerable<T> NCopies<T>(int numLevels, T value)
+    {
+        throw new NotImplementedException();
     }
 }

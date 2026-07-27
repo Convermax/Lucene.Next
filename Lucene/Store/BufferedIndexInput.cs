@@ -362,9 +362,9 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         bufferStart = start;
         ReadInternal(buffer);
         // Make sure sub classes don't mess up with the buffer.
-        if (!(buffer.Order() == ByteOrder.LittleEndian))
-            Debug.Fail(buffer.Order());
-        if (!(buffer.Remaining() == 0))
+        if (!(buffer.Order == ByteOrder.LittleEndian))
+            Debug.Fail(buffer.Order.ToString());
+        if (!(buffer.Remaining == 0))
             Debug.Fail("should have thrown EOFException");
         if (!(buffer.Position == newLength))
             Trace.Fail("buffer.Position()==newLength");
@@ -419,7 +419,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// </summary>
     public static int BufferSize(Lucene.Store.IOContext context)
     {
-        switch (context.context)
+        switch (context.DoContext())
         {
             case IOContext.Context.MERGE:
                 return MERGE_BUFFER_SIZE;

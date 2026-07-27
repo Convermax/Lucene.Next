@@ -71,6 +71,19 @@ public interface IndexSorter
             long[] values = new long[providers.Length];
             return new AnonymousComparableValues(values, providers);
         }
+
+        class AnonymousComparableValues(long[] values, ComparableProvider[] providers) : ComparableValues
+        {
+            public void SetTopValue(int readerIndex, int docID) 
+            {
+                values [readerIndex] = providers [readerIndex](docID);
+            }
+
+            public int Compare(int readerIndexA, int readerIndexB)
+            {
+                return values[readerIndexA].CompareTo(values[readerIndexB]);
+            }
+        }
     }
 
     /// <summary>
@@ -91,7 +104,7 @@ public interface IndexSorter
     /// that override {@link #getComparableValues(List)} directly need not implement this method.
     /// </summary>
     /// <param name = "readers">the readers to be merged</param>
-    ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
+    ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
     {
         throw new NotSupportedException(GetType().GetName() + " does not implement getComparableProviders");
     }
@@ -103,7 +116,7 @@ public interface IndexSorter
     /// for any sort whose value can be represented as a {@code long}.
     /// </summary>
     /// <param name = "readers">the readers to be merged</param>
-    ComparableValues GetComparableValues(IList<LeafReader> readers)
+    ComparableValues GetComparableValues(IReadOnlyList<LeafReader> readers)
     {
         return ComparableValues.FromComparableProviders(GetComparableProviders(readers));
     }
@@ -145,37 +158,28 @@ public interface IndexSorter
     /// <summary>
     /// Provide a BinaryDocValues instance for a LeafReader
     /// </summary>
-    public interface BinaryDocValuesProvider
-    {
+    public delegate
         /// <summary>
         /// Returns the BinaryDocValues instance for this LeafReader
         /// </summary>
-        BinaryDocValues Get(LeafReader reader);
-        Lucene.Index.BinaryDocValues this[Lucene.Index.LeafReader reader]
-        {
-            get
-            {
-                return Get(reader);
-            }
-        }
-    }
+        BinaryDocValues BinaryDocValuesProvider(LeafReader reader);
 
     /// <summary>
     /// Sorts documents based on integer values from a NumericDocValues instance
     /// </summary>
     internal sealed class IntSorter : Lucene.Index.IndexSorter
     {
-        private readonly int missingValue;
+        private readonly int? missingValue;
         private sealed class AnonymousComparableValues : ComparableValues
         {
             public void SetTopValue(int readerIndex, int docID)
             {
-                values[readerIndex] = providers[readerIndex].GetAsComparableLong(docID);
+                values[readerIndex] = providers[readerIndex](docID);
             }
 
             public int Compare(int readerIndexA, int readerIndexB)
             {
-                return Long.Compare(values[readerIndexA], values[readerIndexB]);
+                return values[readerIndexA].CompareTo(values[readerIndexB]);
             }
 
             private readonly long[] values;
@@ -605,7 +609,7 @@ public interface IndexSorter
             BytesRef[] heads = new BytesRef[readers.Count];
             for (int i = 0; i < readers.Count; i++)
             {
-                values[i] = valuesProvider[readers[i]];
+                values[i] = valuesProvider(readers[i]);
             }
 
             int[] lastDoc = new int[readers.Count];
@@ -662,7 +666,7 @@ public interface IndexSorter
 
         public DocComparator GetDocComparator(LeafReader reader, int maxDoc)
         {
-            BinaryDocValues values = valuesProvider[reader];
+            BinaryDocValues values = valuesProvider(reader);
             // Materialize the values once for random access during the in-memory sort: concatenate them
             // into a single byte[] with a per-document offset array, tracking presence in a bitset.
             // Comparisons then view slices of that buffer in place, with no per-comparison copy.

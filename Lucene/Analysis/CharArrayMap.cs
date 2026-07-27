@@ -152,11 +152,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     public override bool TryGetValue(object o, out V? val)
     {
-        if (o is char[] text)
-        {
-            return Get(text, 0, text.Length);
-        }
-
         return TryGetValue(o.ToString(), out val);
     }
 
@@ -893,7 +888,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// </summary>
     private sealed class EmptyCharArrayMap<V> : UnmodifiableCharArrayMap<V>
     {
-        internal EmptyCharArrayMap() : base(new CharArrayMap(0, false))
+        internal EmptyCharArrayMap() : base(new CharArrayMap<V>(0, false))
         {
         }
 

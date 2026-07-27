@@ -94,7 +94,7 @@ internal class PointValuesWriter
     internal virtual void AddDense1DIntValues(int firstDocID, LongValuesCursor cursor)
     {
         Validate1DPacked(sizeof(int));
-        int size = cursor.Count();
+        int size = cursor.Size();
         if (size == 0)
         {
             return;
@@ -117,7 +117,7 @@ internal class PointValuesWriter
     internal virtual void AddDense1DLongValues(int firstDocID, LongValuesCursor cursor)
     {
         Validate1DPacked(sizeof(long));
-        int size = cursor.Count();
+        int size = cursor.Size();
         if (size == 0)
         {
             return;
@@ -139,7 +139,7 @@ internal class PointValuesWriter
 
     internal virtual void AddDenseNDValues(int firstDocID, BytesRefValuesCursor cursor)
     {
-        int size = cursor.Count();
+        int size = cursor.Size();
         if (size == 0)
         {
             return;

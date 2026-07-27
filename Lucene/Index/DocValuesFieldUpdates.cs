@@ -176,8 +176,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
         }
 
         // sort by smaller docID, then larger delGen
-        PriorityQueue<IEnumerator> queue = PriorityQueue.UsingComparator(subs.Length, Comparator.ComparingInt(IEnumerator.DocID()).ThenComparing(Comparator.ComparingLong(IEnumerator.DelGen()).Reversed()));
-        foreach (IEnumerator sub in subs)
+        PriorityQueue<Iterator> queue = PriorityQueue<Iterator>.UsingComparator(subs.Length, Comparator.ComparingInt< Iterator>(v=>v.DocID()).ThenComparing(Comparator.ComparingLong<Iterator>(v=>v.DelGen()).Reversed()));
+        foreach (Iterator sub in subs)
         {
             if (sub.NextDoc() != NO_MORE_DOCS)
             {
@@ -185,7 +185,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             }
         }
 
-        if (queue.Count() == 0)
+        if (queue.Size() == 0)
         {
             return null;
         }
@@ -193,7 +193,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
         return new AnonymousIterator(queue);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIterator : Iterator
     {
         private int doc = -1;
         public override int NextDoc()
@@ -201,7 +201,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             // Advance all sub iterators past current doc
             while (true)
             {
-                if (queue.Count() == 0)
+                if (queue.Size() == 0)
                 {
                     doc = NO_MORE_DOCS;
                     break;
@@ -255,9 +255,9 @@ internal abstract class DocValuesFieldUpdates : Accountable
         }
 
         private readonly // sort by smaller docID, then larger delGen
-        PriorityQueue<IEnumerator> queue;
-        public AnonymousIEnumerator(// sort by smaller docID, then larger delGen
-        PriorityQueue<IEnumerator> queue)
+        PriorityQueue<Iterator> queue;
+        public AnonymousIterator(// sort by smaller docID, then larger delGen
+        PriorityQueue<Iterator> queue)
         {
             this.queue = queue;
         }

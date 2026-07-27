@@ -71,7 +71,7 @@ public sealed class Point : LatLonGeometry
             return false;
         }
 
-        return Double.Compare(point.lat, lat) == 0 && Double.Compare(point.lon, lon) == 0;
+        return point.lat.CompareTo(lat) == 0 && point.lon.CompareTo(lon) == 0;
     }
 
     public override int GetHashCode()

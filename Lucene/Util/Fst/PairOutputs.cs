@@ -49,7 +49,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
             {
                 return true;
             }
-            else if (other is Pair pair)
+            else if (other is Pair<A, B> pair)
             {
                 return output1.Equals(pair.output1) && output2.Equals(pair.output2);
             }
@@ -201,7 +201,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         return "PairOutputs<" + outputs1 + "," + outputs2 + ">";
     }
 
-    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new Pair(null, null));
+    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new Pair<A, B>(null, null));
     public override long RamBytesUsed(Pair<A, B> output)
     {
         long ramBytesUsed = BASE_NUM_BYTES;
@@ -216,35 +216,5 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         }
 
         return ramBytesUsed;
-    }
-
-    public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Common(Lucene.Util.Fst.PairOutputs.Pair<A, B> output1, Lucene.Util.Fst.PairOutputs.Pair<A, B> output2)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override void Write(Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Lucene.Store.DataOutput @out)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override string OutputToString(Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override Lucene.Util.Fst.PairOutputs.Pair<A, B> Subtract(Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Lucene.Util.Fst.PairOutputs.Pair<A, B> inc)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override long RamBytesUsed(Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
-    {
-        throw new NotImplementedException();
     }
 }

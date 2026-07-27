@@ -22,7 +22,6 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static Lucene.Codecs.Lucene99.Lucene99ScalarQuantizedVectorsWriter;
 
 namespace Lucene.Codecs;
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
@@ -250,7 +249,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 return 0;
             }
 
-            return docsWithField.RamBytesUsed() + vectors.Count * (long)((RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER)) + vectors.Count * (long)(dim) * fieldInfo.GetVectorEncoding().byteSize;
+            return docsWithField.RamBytesUsed() + vectors.Count * (long)((RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER)) + vectors.Count * (long)(dim) * (int)fieldInfo.GetVectorEncoding();
         }
     }
 

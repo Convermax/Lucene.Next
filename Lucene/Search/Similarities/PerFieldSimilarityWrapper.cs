@@ -38,7 +38,7 @@ public abstract class PerFieldSimilarityWrapper : Similarity
 
     public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
-        return Get(fieldStats.Field()).Scorer(boost, fieldStats, termStats);
+        return Get(fieldStats.field).Scorer(boost, fieldStats, termStats);
     }
 
     /// <summary>

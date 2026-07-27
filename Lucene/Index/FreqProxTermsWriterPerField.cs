@@ -213,7 +213,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
                 throw new DuplicateTermException("field '" + GetFieldName() + "' has duplicate term");
             }
 
-            postings.termFreqs[termID] = Math.AddExact(postings.termFreqs[termID], GetTermFreq());
+            postings.termFreqs[termID] = checked(postings.termFreqs[termID] + GetTermFreq());
             fieldState.maxTermFrequency = Math.Max(fieldState.maxTermFrequency, postings.termFreqs[termID]);
             if (hasProx)
             {

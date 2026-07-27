@@ -110,12 +110,12 @@ public class LongComparator : NumericComparator<long>
             base.Copy(slot, doc);
         }
 
-        protected override long BottomAsComparableLong()
+        public override long BottomAsComparableLong()
         {
             return this.pclass.bottom;
         }
 
-        protected override long TopAsComparableLong()
+        public override long TopAsComparableLong()
         {
             return this.pclass.topValue;
         }

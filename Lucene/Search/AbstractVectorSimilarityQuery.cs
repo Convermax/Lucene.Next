@@ -68,12 +68,12 @@ public abstract class AbstractVectorSimilarityQuery : Query
     ///     may not support all strategies and is free to ignore the requested strategy.</param>
     internal AbstractVectorSimilarityQuery(string field, float resultSimilarity, float decay, Query filter, KnnSearchStrategy searchStrategy)
     {
-        if (Float.IsNaN(resultSimilarity))
+        if (float.IsNaN(resultSimilarity))
         {
             throw new ArgumentException("resultSimilarity must have a valid value; got " + resultSimilarity);
         }
 
-        if (Float.IsNaN(decay))
+        if (float.IsNaN(decay))
         {
             throw new ArgumentException("decay must have a valid value; got " + decay);
         }
@@ -100,7 +100,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
     /// </summary>
     protected virtual KnnCollectorManager GetKnnCollectorManager()
     {
-        return ((visitLimit, _, _) => new VectorSimilarityCollector(resultSimilarity, decay, visitLimit, searchStrategy));
+        return KnnCollectorManager.Create((visitLimit, _, _) => new VectorSimilarityCollector(resultSimilarity, decay, visitLimit, searchStrategy));
     }
 
     /// <summary>
@@ -209,7 +209,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 }
 
                 // Perform an approximate search
-                TopDocs results = this.pclass.ApproximateSearch(context, acceptDocs, cardinality, timeLimitingKnnCollectorManager.NewCollector);
+                TopDocs results = this.pclass.ApproximateSearch(context, acceptDocs, cardinality, timeLimitingKnnCollectorManager);
                 if (results.totalHits.relation == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout()))
                 {
                     // Return an iterator over the collected results
@@ -254,7 +254,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && Float.Compare(((AbstractVectorSimilarityQuery)(o)).resultSimilarity, resultSimilarity) == 0 && Float.Compare(((AbstractVectorSimilarityQuery)(o)).decay, decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)(o)).searchStrategy);
+        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && ((AbstractVectorSimilarityQuery)(o)).resultSimilarity.CompareTo(resultSimilarity) == 0 && ((AbstractVectorSimilarityQuery)(o)).decay.CompareTo(decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)(o)).searchStrategy);
     }
 
     public override int GetHashCode()
@@ -348,8 +348,8 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             float[] cachedScore = new float[1];
             DocIdSetIterator vectorIterator = scorer.GetEnumerator();
-            DocIdSetIterator conjunction = ConjunctionDISI.CreateConjunction(List.Of(vectorIterator, acceptDocs), List.Of());
-            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator(conjunction, this, vectorIterator, scorer, boost, threshold);
+            DocIdSetIterator conjunction = ConjunctionDISI.CreateConjunction(new List<DocIdSetIterator> { vectorIterator, acceptDocs }, new List<TwoPhaseIterator>());
+            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator(conjunction, vectorIterator, scorer, boost, threshold);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
         }
 
@@ -372,7 +372,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             private readonly VectorScorer scorer;
             private readonly float boost;
             private readonly float threshold;
-            public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
+            public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator conjunction, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
             {
                 this.conjunction = conjunction;
                 this.cachedScore = cachedScore;

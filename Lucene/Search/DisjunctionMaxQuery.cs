@@ -24,7 +24,7 @@ namespace Lucene.Search;
 public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 {
     /* The subqueries */
-    private readonly Multiset<Query> disjuncts = new Multiset();
+    private readonly Multiset<Query> disjuncts = new Multiset<Query>();
     // used for toString()
     private readonly IList<Query> orderedQueries;
     /* Multiple of the non-max disjunct scores added into our final score.  Non-zero values support tie-breaking. */
@@ -49,7 +49,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         this.tieBreakerMultiplier = tieBreakerMultiplier;
         this.disjuncts.AddAll(disjuncts);
         // order from the caller
-        this.orderedQueries = new List(disjuncts);
+        this.orderedQueries = new List<Query>(disjuncts);
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             {
                 if (this.pclass.pclass.tieBreakerMultiplier == 0F && this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                 {
-                    IList<BulkScorer> scorers = new List();
+                    IList<BulkScorer> scorers = new List<BulkScorer>();
                     foreach (ScorerSupplier ss in scorerSuppliers)
                     {
                         scorers.Add(ss.BulkScorer());

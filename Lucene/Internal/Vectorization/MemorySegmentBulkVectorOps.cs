@@ -50,12 +50,12 @@ public sealed class MemorySegmentBulkVectorOps
             DotProductBulkImpl(seg, scores, null, q, d1, d2, d3, d4, elementCount);
         }
 
-        public float DotProduct(MemorySegment seg, long q, long d, int elementCount)
+        public float DoDotProduct(MemorySegment seg, long q, long d, int elementCount)
         {
             int i = 0;
             FloatVector sv = FloatVector.Zero(FLOAT_SPECIES);
             int limit = FLOAT_SPECIES.LoopBound(elementCount);
-            for (; i < limit; i += FLOAT_SPECIES.length())
+            for (; i < limit; i += FLOAT_SPECIES.Length)
             {
                 long offset = (long)(i) * sizeof(float);
                 FloatVector qv = FloatVector.FromMemorySegment(FLOAT_SPECIES, seg, q + offset, LE);
@@ -81,7 +81,7 @@ public sealed class MemorySegmentBulkVectorOps
             FloatVector sv3 = FloatVector.Zero(FLOAT_SPECIES);
             FloatVector sv4 = FloatVector.Zero(FLOAT_SPECIES);
             int limit = FLOAT_SPECIES.LoopBound(elementCount);
-            for (; i < limit; i += FLOAT_SPECIES.length())
+            for (; i < limit; i += FLOAT_SPECIES.Length)
             {
                 long offset = (long)(i) * sizeof(float);
                 FloatVector dv1 = FloatVector.FromMemorySegment(FLOAT_SPECIES, seg, d1 + offset, LE);
@@ -150,14 +150,14 @@ public sealed class MemorySegmentBulkVectorOps
             CosineBulkImpl(seg, scores, null, q, d1, d2, d3, d4, elementCount);
         }
 
-        public float Cosine(MemorySegment seg, long q, long d, int elementCount)
+        public float DoCosine(MemorySegment seg, long q, long d, int elementCount)
         {
             int i = 0;
             FloatVector sv = FloatVector.Zero(FLOAT_SPECIES);
             FloatVector qvNorm = FloatVector.Zero(FLOAT_SPECIES);
             FloatVector dvNorm = FloatVector.Zero(FLOAT_SPECIES);
             int limit = FLOAT_SPECIES.LoopBound(elementCount);
-            for (; i < limit; i += FLOAT_SPECIES.length())
+            for (; i < limit; i += FLOAT_SPECIES.Length)
             {
                 long offset = (long)(i) * sizeof(float);
                 FloatVector qv = FloatVector.FromMemorySegment(FLOAT_SPECIES, seg, q + offset, LE);
@@ -196,7 +196,7 @@ public sealed class MemorySegmentBulkVectorOps
             FloatVector dv3Norm = FloatVector.Zero(FLOAT_SPECIES);
             FloatVector dv4Norm = FloatVector.Zero(FLOAT_SPECIES);
             int limit = FLOAT_SPECIES.LoopBound(elementCount);
-            for (; i < limit; i += FLOAT_SPECIES.length())
+            for (; i < limit; i += FLOAT_SPECIES.Length)
             {
                 long offset = (long)(i) * sizeof(float);
                 FloatVector dv1 = FloatVector.FromMemorySegment(FLOAT_SPECIES, seg, d1 + offset, LE);
@@ -284,12 +284,12 @@ public sealed class MemorySegmentBulkVectorOps
             SqrDistanceBulkImpl(seg, scores, null, q, d1, d2, d3, d4, elementCount);
         }
 
-        public float SqrDistance(MemorySegment seg, long q, long d, int elementCount)
+        public float DoSqrDistance(MemorySegment seg, long q, long d, int elementCount)
         {
             int i = 0;
             FloatVector sv = FloatVector.Zero(FLOAT_SPECIES);
             int limit = FLOAT_SPECIES.LoopBound(elementCount);
-            for (; i < limit; i += FLOAT_SPECIES.length())
+            for (; i < limit; i += FLOAT_SPECIES.Length)
             {
                 long offset = (long)(i) * sizeof(float);
                 FloatVector qv = FloatVector.FromMemorySegment(FLOAT_SPECIES, seg, q + offset, LE);
@@ -317,7 +317,7 @@ public sealed class MemorySegmentBulkVectorOps
             FloatVector sv3 = FloatVector.Zero(FLOAT_SPECIES);
             FloatVector sv4 = FloatVector.Zero(FLOAT_SPECIES);
             int limit = FLOAT_SPECIES.LoopBound(elementCount);
-            for (; i < limit; i += FLOAT_SPECIES.length())
+            for (; i < limit; i += FLOAT_SPECIES.Length)
             {
                 long offset = (long)(i) * sizeof(float);
                 FloatVector dv1 = FloatVector.FromMemorySegment(FLOAT_SPECIES, seg, d1 + offset, LE);

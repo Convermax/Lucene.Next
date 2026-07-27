@@ -38,7 +38,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
     /// two-phase iterator overrides {@link TwoPhaseIterator#intoBitSet} with a bulk implementation, so
     /// a single clause can be collected window-by-window instead of confirmed one doc at a time.
     /// </summary>
-    internal ConstantScoreBulkScorer(float score, ScoreMode scoreMode, TwoPhaseIterator twoPhase) : this(score, scoreMode, twoPhase.Approximation(), twoPhase)
+    internal ConstantScoreBulkScorer(float score, ScoreMode scoreMode, TwoPhaseIterator twoPhase) : this(score, scoreMode, twoPhase.approximation, twoPhase)
     {
     }
 

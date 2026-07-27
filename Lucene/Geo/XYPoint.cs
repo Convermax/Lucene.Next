@@ -70,7 +70,7 @@ public sealed class XYPoint : XYGeometry
             return false;
         }
 
-        return Float.Compare(point.x, x) == 0 && Float.Compare(point.y, y) == 0;
+        return point.x.CompareTo(x) == 0 && point.y.CompareTo(y) == 0;
     }
 
     public override int GetHashCode()

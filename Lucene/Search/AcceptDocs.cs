@@ -98,7 +98,7 @@ public abstract class AcceptDocs
             }
             else
             {
-                return BitSet.Of(AcceptDocs.GetFilteredDocIdSetIterator(iterator, liveDocs), maxDoc); // create a sparse bitset
+                return Lucene.Util.BitSet.Of(AcceptDocs.GetFilteredDocIdSetIterator(iterator, liveDocs), maxDoc); // create a sparse bitset
             }
         }
     }
@@ -198,7 +198,7 @@ public abstract class AcceptDocs
                 return new BitSetIterator(acceptBitSet, cardinality);
             }
 
-            DocIdSetIterator iterator = Objects.RequireNonNull(iteratorSupplier.Get());
+            DocIdSetIterator iterator = Objects.RequireNonNull(iteratorSupplier());
             return AcceptDocs.GetFilteredDocIdSetIterator(iterator, liveDocs);
         }
     }

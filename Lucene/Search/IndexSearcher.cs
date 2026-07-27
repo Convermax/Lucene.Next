@@ -299,7 +299,7 @@ public class IndexSearcher
             return SlicesWithSegmentPartitions(maxDocsPerSlice, maxSegmentsPerSlice, sortedLeaves);
         }
 
-        IList<IList<LeafReaderContext>> groupedLeaves = new List();
+        IList<IList<LeafReaderContext>> groupedLeaves = new List<IList<LeafReaderContext>>();
         long docSum = 0;
         IList<LeafReaderContext> group = null;
         foreach (LeafReaderContext ctx in sortedLeaves)
@@ -314,7 +314,7 @@ public class IndexSearcher
             {
                 if (group == null)
                 {
-                    group = new List();
+                    group = new List<LeafReaderContext>();
                     group.Add(ctx);
                     groupedLeaves.Add(group);
                 }
@@ -345,7 +345,7 @@ public class IndexSearcher
 
     private static LeafSlice[] SlicesWithSegmentPartitions(int maxDocsPerSlice, int maxSegmentsPerSlice, IList<LeafReaderContext> sortedLeaves)
     {
-        IList<IList<LeafReaderContextPartition>> groupedLeafPartitions = new List();
+        IList<IList<LeafReaderContextPartition>> groupedLeafPartitions = new List<IList<LeafReaderContextPartition>>();
         int currentSliceNumDocs = 0;
         IList<LeafReaderContextPartition> group = null;
         foreach (LeafReaderContext ctx in sortedLeaves)
@@ -356,7 +356,7 @@ public class IndexSearcher
                     Debug.Fail("group==null");
                 // if the segment does not fit in a single slice, we split it into maximum 5 partitions of
                 // equal size
-                int numSlices = Math.Min(5, Math.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
+                int numSlices = Math.Min(5, MathUtils.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
                 int numDocs = ctx.Reader().MaxDoc() / numSlices;
                 int maxDocId = numDocs;
                 int minDocId = 0;
@@ -374,7 +374,7 @@ public class IndexSearcher
             {
                 if (group == null)
                 {
-                    group = new List();
+                    group = new List<LeafReaderContextPartition>();
                     groupedLeafPartitions.Add(group);
                 }
 
@@ -547,7 +547,7 @@ public class IndexSearcher
 
     private static void EnforceDistinctLeaves(LeafSlice leafSlice)
     {
-        HashSet<LeafReaderContext> distinctLeaves = new HashSet();
+        HashSet<LeafReaderContext> distinctLeaves = new HashSet<LeafReaderContext>();
         foreach (LeafReaderContextPartition leafPartition in leafSlice.partitions)
         {
             if (distinctLeaves.Add(leafPartition.ctx) == false)
@@ -1021,18 +1021,18 @@ public class IndexSearcher
     /// <remarks>@lucene.experimental</remarks>
     public class LeafSlice
     {
-        private static readonly IComparer<LeafReaderContextPartition> COMPARATOR = Comparator.ComparingInt(((l) => l.ctx.docBase)).ThenComparingInt(((l) => l.minDocId));
+        private static readonly IComparer<LeafReaderContextPartition> COMPARATOR = Comparator.ComparingInt<LeafReaderContextPartition>(((l) => l.ctx.docBase)).ThenComparingInt(((l) => l.minDocId));
         /// <summary>
         /// The leaves that make up this slice.
         /// </summary>
         /// <remarks>@lucene.experimental</remarks>
         public readonly LeafReaderContextPartition[] partitions;
         private readonly int maxDocs;
-        public LeafSlice(IList<LeafReaderContextPartition> partitions) : this(partitions.ToArray<LeafReaderContextPartition[]>())
+        public LeafSlice(IList<LeafReaderContextPartition> partitions) : this(partitions.ToArray())
         {
         }
 
-        private static LeafSlice EntireSegments(IList<LeafReaderContext> contexts)
+        public static LeafSlice EntireSegments(IList<LeafReaderContext> contexts)
         {
             int count = contexts.Count;
             LeafReaderContextPartition[] parts = new LeafReaderContextPartition[count];

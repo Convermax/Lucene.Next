@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Lucene104;
 public class Lucene104PostingsWriter : PushPostingsWriterBase
 {
-    internal static readonly Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState EMPTY_STATE = new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+    internal static readonly IntBlockTermState EMPTY_STATE = new IntBlockTermState();
     private readonly int version;
     internal Lucene.Store.IndexOutput metaOut;
     internal Lucene.Store.IndexOutput docOut;
@@ -387,7 +387,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         {
             if (writeFreqs)
             {
-                IReadOnlyList<Lucene.Index.Impact> impacts = level0FreqNormAccumulator.GetCompetitiveFreqNormPairs();
+                IReadOnlyList<Impact> impacts = level0FreqNormAccumulator.GetCompetitiveFreqNormPairs();
                 if (impacts.Count > maxNumImpactsAtLevel0)
                 {
                     maxNumImpactsAtLevel0 = impacts.Count;
@@ -418,7 +418,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 }
             }
 
-            long numSkipBytes = level0Output.Count();
+            long numSkipBytes = level0Output.Size();
             // Now we need to decide whether to encode block deltas as packed integers (FOR) or unary
             // codes (bit set). FOR makes #nextDoc() a bit faster while the bit set approach makes
             // #advance() usually faster and #intoBitSet() much faster. In the end, we make the decision
@@ -518,14 +518,14 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         long level1End;
         if (writeFreqs)
         {
-            IReadOnlyList<Lucene.Index.Impact> impacts = level1CompetitiveFreqNormAccumulator.GetCompetitiveFreqNormPairs();
+            IReadOnlyList<Impact> impacts = level1CompetitiveFreqNormAccumulator.GetCompetitiveFreqNormPairs();
             if (impacts.Count > maxNumImpactsAtLevel1)
             {
                 maxNumImpactsAtLevel1 = impacts.Count;
             }
 
             WriteImpacts(impacts, scratchOutput);
-            long numImpactBytes = scratchOutput.Count();
+            long numImpactBytes = scratchOutput.Size();
             if (numImpactBytes > maxImpactNumBytesAtLevel1)
             {
                 maxImpactNumBytesAtLevel1 = checked((int)numImpactBytes);
@@ -570,10 +570,10 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             Trace.Fail(docOut.GetFilePointer() + " " + level1End);
     }
 
-    internal static void WriteImpacts(IReadOnlyList<Lucene.Index.Impact> impacts, Lucene.Store.DataOutput @out)
+    internal static void WriteImpacts(IReadOnlyList<Impact> impacts, Lucene.Store.DataOutput @out)
     {
-        Lucene.Index.Impact previous = new Lucene.Index.Impact(0, 0);
-        foreach (Lucene.Index.Impact impact in impacts)
+        Impact previous = new Impact(0, 0);
+        foreach (Impact impact in impacts)
         {
             if (!(impact.freq > previous.freq))
                 Trace.Fail("impact.freq>previous.freq");

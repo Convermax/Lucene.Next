@@ -147,7 +147,7 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
         // Fail early if we're going to over-fill:
         if (size + len > heap.Length)
         {
-            throw new IndexOutOfBoundsException("Cannot add " + len + " elements to a queue with remaining capacity " + (heap.Length - size));
+            throw new IndexOutOfRangeException("Cannot add " + len + " elements to a queue with remaining capacity " + (heap.Length - size));
         }
 
         // Copy the entries over to our heap array:
@@ -259,7 +259,7 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
         }
     }
 
-    public override override IEnumerator<DisiWrapper> GetEnumerator()
+    public override IEnumerator<DisiWrapper> GetEnumerator()
     {
         return DummyArrays.AsList(heap).SubList(0, size).GetEnumerator();
     }

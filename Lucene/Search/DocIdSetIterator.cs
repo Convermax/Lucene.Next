@@ -110,7 +110,7 @@ public abstract class DocIdSetIterator
             upTo = Math.Min(upTo, maxDoc);
             if (upTo > doc)
             {
-                bitSet[doc - offset] = upTo - offset;
+                bitSet.Set(doc - offset, upTo - offset);
                 Advance(upTo);
             }
         }

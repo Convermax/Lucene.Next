@@ -128,7 +128,7 @@ public class AttributeSource
         }
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<AttributeImpl>
     {
         private State state;
         public void Remove()
@@ -136,7 +136,7 @@ public class AttributeSource
             throw new NotSupportedException();
         }
 
-        public AttributeImpl Next()
+        public override AttributeImpl Next()
         {
             if (state == null)
                 throw new NoSuchElementException();
@@ -145,7 +145,7 @@ public class AttributeSource
             return att;
         }
 
-        public bool HasNext()
+        public override bool HasNext()
         {
             return state != null;
         }
@@ -162,8 +162,8 @@ public class AttributeSource
     /// a cache that stores all interfaces for known implementation classes for performance (slow
     /// reflection)
     /// </summary>
-    private static readonly ClassValue<Type[]> implInterfaces = new AnonymousClassValue();
-    private sealed class AnonymousClassValue : ClassValue
+    private static readonly AnonymousClassValue implInterfaces = new AnonymousClassValue();
+    private sealed class AnonymousClassValue
     {
         private ConcurrentDictionary<Type, Type[]> CtorMap = new ConcurrentDictionary<Type, Type[]>();
         private Type[] ComputeValue(Type clazz)
@@ -184,7 +184,7 @@ public class AttributeSource
                 clazz = clazz.GetSuperclass();
             }
             while (clazz != null);
-            Type[] a = intfSet.ToArray<Class[]>();
+            Type[] a = intfSet.ToArray();
             return a;
         }
         public Type[] this[Type type]

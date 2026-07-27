@@ -46,24 +46,24 @@ internal sealed class MultiNormsLeafSimScorer
     /// <summary>
     /// Sole constructor: Score documents of {@code reader} with {@code scorer}.
     /// </summary>
-    internal MultiNormsLeafSimScorer(Lucene.Search.Similarities.Similarity.SimScorer scorer, LeafReader reader, Collection<FieldAndWeight> normFields, bool needsScores)
+    internal MultiNormsLeafSimScorer(Lucene.Search.Similarities.Similarity.SimScorer scorer, LeafReader reader, ICollection<FieldAndWeight> normFields, bool needsScores)
     {
         this.scorer = Objects.RequireNonNull(scorer);
         this.bulkScorer = scorer.AsBulkSimScorer();
         if (needsScores)
         {
-            IList<NumericDocValues> normsList = new List();
-            IList<float> weightList = new List();
-            HashSet<string> duplicateCheckingSet = new HashSet();
+            IList<NumericDocValues> normsList = new List<NumericDocValues>();
+            IList<float> weightList = new List<float>();
+            HashSet<string> duplicateCheckingSet = new HashSet<string>();
             foreach (FieldAndWeight field in normFields)
             {
-                if (!(duplicateCheckingSet.Add(field.Field())))
-                    Debug.Fail("There is a duplicated field [" + field.Field() + "] used to construct MultiNormsLeafSimScorer");
-                NumericDocValues norms = reader.GetNormValues(field.Field());
+                if (!(duplicateCheckingSet.Add(field.field)))
+                    Debug.Fail("There is a duplicated field [" + field.field + "] used to construct MultiNormsLeafSimScorer");
+                NumericDocValues norms = reader.GetNormValues(field.field);
                 if (norms != null)
                 {
                     normsList.Add(norms);
-                    weightList.Add(field.Weight());
+                    weightList.Add(field.weight);
                 }
             }
 
@@ -73,7 +73,7 @@ internal sealed class MultiNormsLeafSimScorer
             }
             else
             {
-                NumericDocValues[] normsArr = normsList.ToArray<NumericDocValues[]>();
+                NumericDocValues[] normsArr = normsList.ToArray();
                 float[] weightArr = new float[normsList.Count];
                 for (int i = 0; i < weightList.Count; i++)
                 {
@@ -181,7 +181,7 @@ internal sealed class MultiNormsLeafSimScorer
                 }
             }
 
-            current = SmallFloat.IntToByte4(Math.Round(normValue));
+            current = SmallFloat.IntToByte4((int)Math.Round(normValue));
             return found;
         }
 
@@ -236,7 +236,7 @@ internal sealed class MultiNormsLeafSimScorer
                 }
                 else
                 {
-                    values[i] = SmallFloat.IntToByte4(Math.Round(accBuf[i]));
+                    values[i] = SmallFloat.IntToByte4((int)Math.Round(accBuf[i]));
                 }
             }
         }

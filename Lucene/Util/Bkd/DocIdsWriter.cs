@@ -26,12 +26,12 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Bkd;
 internal sealed class DocIdsWriter
 {
-    private static readonly byte CONTINUOUS_IDS = (byte)(-2);
-    private static readonly byte BITSET_IDS = (byte)(-1);
-    private static readonly byte DELTA_BPV_16 = (byte)(16);
-    private static readonly byte BPV_21 = (byte)(21);
-    private static readonly byte BPV_24 = (byte)(24);
-    private static readonly byte BPV_32 = (byte)(32);
+    private const byte CONTINUOUS_IDS = unchecked((byte)(-2));
+    private const byte BITSET_IDS = unchecked((byte)(-1));
+    private const byte DELTA_BPV_16 = unchecked((byte)(16));
+    private const byte BPV_21 = unchecked((byte)(21));
+    private const byte BPV_24 = unchecked((byte)(24));
+    private const byte BPV_32 = unchecked((byte)(32));
     // These signs are legacy, should no longer be used in the writing side.
     private const byte LEGACY_DELTA_VINT = (byte)(0);
     private readonly int[] scratch;
@@ -134,21 +134,21 @@ internal sealed class DocIdsWriter
                 @out.WriteByte(BPV_21);
                 int oneThird = FloorToMultipleOf16(count / 3);
                 int numInts = oneThird * 2;
-                for (int i = 0; i < numInts; i++)
+                for (int iNum = 0; iNum < numInts; iNum++)
                 {
-                    scratch[i] = docIds[i + start] << 11;
+                    scratch[iNum] = docIds[iNum + start] << 11;
                 }
 
-                for (int i = 0; i < oneThird; i++)
+                for (int iThird = 0; iThird < oneThird; iThird++)
                 {
-                    int longIdx = i + numInts + start;
-                    scratch[i] |= docIds[longIdx] & 0x7FF;
-                    scratch[i + oneThird] |= (docIds[longIdx] >>> 11) & 0x7FF;
+                    int longIdx = iThird + numInts + start;
+                    scratch[iThird] |= docIds[longIdx] & 0x7FF;
+                    scratch[iThird + oneThird] |= (docIds[longIdx] >>> 11) & 0x7FF;
                 }
 
-                for (int i = 0; i < numInts; i++)
+                for (int iNumInts = 0; iNumInts < numInts; iNumInts++)
                 {
-                    @out.WriteInt(scratch[i]);
+                    @out.WriteInt(scratch[iNumInts]);
                 }
 
                 int i = oneThird * 3;
@@ -388,7 +388,7 @@ internal sealed class DocIdsWriter
         // read the remaining doc if count is odd.
         for (int i = half << 1; i < count; i++)
         {
-            docIds[i] = Short.ToUnsignedInt(@in.ReadShort()) + min;
+            docIds[i] = ShortUtils.ToUnsignedInt(@in.ReadShort()) + min;
         }
     }
 
@@ -406,7 +406,7 @@ internal sealed class DocIdsWriter
     {
         if (!(n >= 0))
             Debug.Fail("n>=0");
-        return n & 0xFFFFFFF0;
+        return unchecked((int)(n & 0xFFFFFFF0));
     }
 
     private void ReadInts21(IndexInput @in, int count, int[] docIDs)

@@ -226,9 +226,9 @@ public sealed class SlowCodecReaderWrapper
             {
                 return SegmentReader(FilterLeafReader.Unwrap(fReader));
             }
-            else if (reader is FilterCodecReader fReader)
+            else if (reader is FilterCodecReader codecfReader)
             {
-                return SegmentReader(FilterCodecReader.Unwrap(fReader));
+                return SegmentReader(FilterCodecReader.Unwrap(codecfReader));
             }
 
             throw new InvalidOperationException("unexpected reader [" + reader + "]");

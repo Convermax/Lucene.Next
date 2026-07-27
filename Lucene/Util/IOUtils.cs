@@ -105,10 +105,10 @@ public sealed class IOUtils
             }
             catch (Exception e)
             {
-                if (firstError == null && e is Exception err)
+                if (firstError == null && e is Exception inerr)
                 {
                     // don't try and suppress it - this Error should be the thing that is thrown
-                    firstError = err;
+                    firstError = inerr;
                     firstError.AddSuppressed(ex);
                 }
                 else
@@ -256,7 +256,7 @@ public sealed class IOUtils
     /// 
     /// <p>Note that the files should not be null.
     /// </summary>
-    public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, Collection<string> files)
+    public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, ICollection<string> files)
     {
         Exception firstError = ex is Exception err ? err : null;
         foreach (string name in files)
@@ -267,10 +267,10 @@ public sealed class IOUtils
             }
             catch (Exception d)
             {
-                if (firstError == null && d is Exception err)
+                if (firstError == null && d is Exception innerr)
                 {
                     // don't try and suppress it - this Error should be the thing that is thrown
-                    firstError = err;
+                    firstError = innerr;
                     firstError.AddSuppressed(ex);
                 }
                 else
@@ -374,7 +374,7 @@ public sealed class IOUtils
     /// 
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
-    public static void DeleteFilesSuppressingExceptions(Exception ex, Collection<System.IO.DirectoryInfo> files)
+    public static void DeleteFilesSuppressingExceptions(Exception ex, ICollection<System.IO.DirectoryInfo> files)
     {
         foreach (System.IO.DirectoryInfo name in files)
         {
@@ -440,7 +440,7 @@ public sealed class IOUtils
     ///     directories) cannot be removed.</exception>
     public static void Rm(params System.IO.FileSystemInfo[] locations)
     {
-        LinkedHashMap<System.IO.DirectoryInfo, Exception> unremoved = Rm(new LinkedHashMap(), locations);
+        LinkedHashMap<System.IO.FileSystemInfo, Exception> unremoved = Rm(new LinkedHashMap<System.IO.FileSystemInfo, Exception>(), locations);
         if (!unremoved.IsEmpty())
         {
             StringBuilder b = new StringBuilder("Could not remove the following files (in the order of attempts):\n");

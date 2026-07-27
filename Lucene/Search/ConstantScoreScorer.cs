@@ -97,12 +97,12 @@ public sealed class ConstantScoreScorer : Scorer
         {
             // TODO: Only wrap when it is the top-level scoring clause? See
             // ScorerSupplier#setTopLevelScoringClause
-            this.approximation = new DocIdSetIteratorWrapper(twoPhaseIterator.Approximation());
+            this.approximation = new DocIdSetIteratorWrapper(twoPhaseIterator.approximation);
             this.twoPhaseIterator = new AnonymousTwoPhaseIterator(this.approximation, twoPhaseIterator);
         }
         else
         {
-            this.approximation = twoPhaseIterator.Approximation();
+            this.approximation = twoPhaseIterator.approximation;
             this.twoPhaseIterator = twoPhaseIterator;
         }
 

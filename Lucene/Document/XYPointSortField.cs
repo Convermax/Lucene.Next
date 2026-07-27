@@ -87,7 +87,7 @@ internal sealed class XYPointSortField : SortField
         builder.Append(x);
         builder.Append(" y=");
         builder.Append(y);
-        if (double.PositiveInfinity != GetMissingValue())
+        if (double.PositiveInfinity !=(double) GetMissingValue())
         {
             builder.Append(" missingValue=").Append(GetMissingValueD());
         }

@@ -38,7 +38,7 @@ public class KeepLastNCommitsDeletionPolicy : IndexDeletionPolicy
         this.numCommitsToKeep = numCommitsToKeep;
     }
 
-    public override void OnInit(IList<IndexCommit> commits)
+    public override void OnInit(IReadOnlyList<IndexCommit> commits)
     {
         OnCommit(commits);
     }
@@ -46,7 +46,7 @@ public class KeepLastNCommitsDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Deletes all but the last N commits.
     /// </summary>
-    public override void OnCommit(IList<IndexCommit> commits)
+    public override void OnCommit(IReadOnlyList<IndexCommit> commits)
     {
         // The commits list is already sorted from oldest to newest
         int size = commits.Count;

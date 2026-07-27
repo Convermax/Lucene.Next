@@ -131,15 +131,11 @@ internal sealed class SegmentCoreReaders
             {
                 throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
             }
-            catch (System.IO.FileNotFoundException e)
-            {
-                throw new Lucene.Index.CorruptIndexException("Problem reading index.", e.GetFile(), e);
-            }
         }
         catch (Exception t)
         {
             DecRef();
-            throw t;
+            throw;
         }
         cacheHelper = new AnonymousCacheHelper(this);
     }
@@ -167,7 +163,7 @@ internal sealed class SegmentCoreReaders
     {
         if (@ref.DecrementAndGet() == 0)
         {
-            using (IDisposable _ = this.NotifyCoreClosedListeners())
+            using (IDisposable _ = WrapperUtils.Create(this.NotifyCoreClosedListeners))
             {
                 IOUtils.Dispose(fields, termVectorsReaderOrig, fieldsReaderOrig, cfsReader, normsProducer, pointsReader, knnVectorsReader);
             }

@@ -196,7 +196,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     private bool started = false;
     private DisjunctionMatchesIterator(IList<MatchesIterator> matches)
     {
-        queue = PriorityQueue.UsingLessThan(matches.Count, ((a, b) =>
+        queue = PriorityQueue<MatchesIterator>.UsingLessThan<MatchesIterator>(matches.Count, ((a, b) =>
         {
             if (a.StartPosition() == -1 && b.StartPosition() == -1)
             {
@@ -226,7 +226,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
         if (started == false)
         {
             started = true;
-            return queue.Count() > 0;
+            return queue.Size() > 0;
         }
 
         if (queue.Top().Next() == false)
@@ -234,7 +234,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
             queue.Pop();
         }
 
-        if (queue.Count() > 0)
+        if (queue.Size() > 0)
         {
             queue.UpdateTop();
             return true;

@@ -168,7 +168,7 @@ public class BKDReader : PointValues
             count[0]++;
         }
 
-        public void Visit(DocIdSetIterator iterator)
+        public override void Visit(DocIdSetIterator iterator)
         {
             int docID;
             while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
@@ -177,12 +177,12 @@ public class BKDReader : PointValues
             }
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             count[0] += @ref.length;
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             throw new InvalidOperationException();
         }
@@ -249,13 +249,13 @@ public class BKDReader : PointValues
         // if true the tree is balanced, otherwise unbalanced
         private readonly bool isTreeBalanced;
         private readonly IntsRef scratchIntsRef = new IntsRef();
-        BKDPointTree()
+        internal BKDPointTree()
         {
             if (!(scratchIntsRef.offset == 0))
                 Debug.Fail("scratchIntsRef.offset==0");
         }
 
-        private BKDPointTree(IndexInput innerNodes, IndexInput leafNodes, BKDConfig config, int numLeaves, int version, long pointCount, byte[] minPackedValue, byte[] maxPackedValue, bool isTreeBalanced) : this(innerNodes, leafNodes, config, numLeaves, version, pointCount, 1, 1, minPackedValue, maxPackedValue, new BKDReaderDocIDSetIterator(config.MaxPointsInLeafNode(), version), new byte[config.PackedBytesLength()], new byte[config.PackedIndexBytesLength()], new byte[config.PackedIndexBytesLength()], new int[config.NumDims()], isTreeBalanced)
+        internal BKDPointTree(IndexInput innerNodes, IndexInput leafNodes, BKDConfig config, int numLeaves, int version, long pointCount, byte[] minPackedValue, byte[] maxPackedValue, bool isTreeBalanced) : this(innerNodes, leafNodes, config, numLeaves, version, pointCount, 1, 1, minPackedValue, maxPackedValue, new BKDReaderDocIDSetIterator(config.maxPointsInLeafNode, version), new byte[config.PackedBytesLength()], new byte[config.PackedIndexBytesLength()], new byte[config.PackedIndexBytesLength()], new int[config.numDims], isTreeBalanced)
         {
             // read root node
             ReadNodeData(false);
@@ -981,7 +981,7 @@ public class BKDReader : PointValues
         private int length;
         private int offset;
         internal readonly int[] docIDs;
-        private readonly DocIdsWriter docIdsWriter;
+        internal readonly DocIdsWriter docIdsWriter;
         public BKDReaderDocIDSetIterator(int maxPointsInLeafNode, int version)
         {
             this.docIDs = new int[maxPointsInLeafNode];

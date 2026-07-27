@@ -155,7 +155,7 @@ public class BinarySortField : SortField
     private IComparer<BytesRef> Comparator()
     {
         bool missingLast = missingValue == SortField.STRING_LAST;
-        return ((a, b) =>
+        return WrapperUtils.Create<BytesRef>((a, b) =>
         {
             if (a == null || b == null)
             {
@@ -174,10 +174,10 @@ public class BinarySortField : SortField
 
     public override Lucene.Index.IndexSorter GetIndexSorter()
     {
-        return new IndexSorter.BinarySorter(providerName, reverse, Comparator(), this.GetSortKeyDocValues());
+        return new IndexSorter.BinarySorter(providerName, reverse, Comparator(), (v) => this.GetSortKeyDocValues(v));
     }
 
-    public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
         return new AnonymousTermValComparator(numHits, GetField(), missingValue == SortField.STRING_LAST, this);
     }
@@ -193,7 +193,7 @@ public class BinarySortField : SortField
         private readonly object arg1;
         private readonly object arg2;
         private readonly BinarySortField pclass;
-        public AnonymousTermValComparator(object numHits, object arg1, object arg2, BinarySortField pclass) : base(numHits, arg1, arg2)
+        public AnonymousTermValComparator(int numHits, string arg1, bool arg2, BinarySortField pclass) : base(numHits, arg1, arg2)
         {
             this.numHits = numHits;
             this.pclass = pclass;
@@ -217,7 +217,7 @@ public class BinarySortField : SortField
             return false;
         }
 
-        if (GetType() != obj.GetType())
+        if ((this as Object).GetType() != obj.GetType())
         {
             return false;
         }

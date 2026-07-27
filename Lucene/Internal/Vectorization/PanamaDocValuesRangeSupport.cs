@@ -31,7 +31,7 @@ internal sealed class PanamaDocValuesRangeSupport : DocValuesRangeSupport
 
     public void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
-        int vectorLen = LONG_SPECIES.length();
+        int vectorLen = LONG_SPECIES.Length;
         // Scratch buffer for loading values before SIMD comparison
         long[] scratch = new long[vectorLen];
         int loopBound = fromDoc + LONG_SPECIES.LoopBound(toDoc - fromDoc);

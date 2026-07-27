@@ -250,7 +250,7 @@ public abstract class DataInput : ICloneable
         int count = ReadVInt();
         if (count == 0)
         {
-            return Map.Of();
+            return new Dictionary<string, string>();
         }
         else if (count == 1)
         {
@@ -258,13 +258,13 @@ public abstract class DataInput : ICloneable
         }
         else
         {
-            KeyValuePair<string, string>[] entries = (KeyValuePair<string, string>[])(new KeyValuePair<object, object>[count]);
+            KeyValuePair<string, string>[] entries = (KeyValuePair<string, string>[])(new KeyValuePair<string, string>[count]);
             for (int i = 0; i < count; i++)
             {
-                entries[i] = Map.Entry(ReadString(), ReadString());
+                entries[i] = new KeyValuePair<string, string>(ReadString(), ReadString());
             }
 
-            return Map.OfEntries(entries);
+            return new Dictionary<string, string>(entries);
         }
     }
 
@@ -277,7 +277,7 @@ public abstract class DataInput : ICloneable
         int count = ReadVInt();
         if (count == 0)
         {
-            return Set.Of();
+            return new HashSet<string>();
         }
         else if (count == 1)
         {

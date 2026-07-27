@@ -71,8 +71,8 @@ public class Lucene104Codec : Codec
         {
             return this.pclass.GetPostingsFormatForField(field);
         }
-        private readonly Lucene100Codec pclass;
-        public AnonymousPerFieldPostingsFormat(Lucene100Codec pclass)
+        private readonly Lucene104Codec pclass;
+        public AnonymousPerFieldPostingsFormat(Lucene104Codec pclass)
         {
             this.pclass = pclass;
         }
@@ -86,8 +86,8 @@ public class Lucene104Codec : Codec
         {
             return this.pclass.GetDocValuesFormatForField(field);
         }
-        private readonly Lucene100Codec pclass;
-        public AnonymousPerFieldDocValuesFormat(Lucene100Codec pclass)
+        private readonly Lucene104Codec pclass;
+        public AnonymousPerFieldDocValuesFormat(Lucene104Codec pclass)
         {
             this.pclass = pclass;
         }
@@ -101,8 +101,8 @@ public class Lucene104Codec : Codec
         {
             return this.pclass.GetKnnVectorsFormatForField(field);
         }
-        private readonly Lucene100Codec pclass;
-        public AnonymousPerFieldKnnVectorsFormat(Lucene100Codec pclass)
+        private readonly Lucene104Codec pclass;
+        public AnonymousPerFieldKnnVectorsFormat(Lucene104Codec pclass)
         {
             this.pclass = pclass;
         }
@@ -122,7 +122,7 @@ public class Lucene104Codec : Codec
     /// <param name = "mode">stored fields compression mode to use for newly flushed/merged segments.</param>
     public Lucene104Codec(Mode mode) : base("Lucene104")
     {
-        this.storedFieldsFormat = new Lucene90StoredFieldsFormat(Objects.RequireNonNull(mode).storedMode);
+        this.storedFieldsFormat = new Lucene90StoredFieldsFormat(Objects.RequireNonNull(mode).StoredMode());
         this.defaultPostingsFormat = new Lucene104PostingsFormat();
         this.defaultDVFormat = new Lucene90DocValuesFormat();
         this.defaultKnnVectorsFormat = new Lucene99HnswVectorsFormat();
@@ -226,13 +226,13 @@ public class Lucene104Codec : Codec
 
 public static class Lucene100CodecModeUtils
 {
-    static Dictionary<Lucene100Codec.Mode, Lucene90StoredFieldsFormat.Mode> IndexMap = new Dictionary<Lucene100Codec.Mode, Lucene90StoredFieldsFormat.Mode>
+    static Dictionary<Lucene104Codec.Mode, Lucene90StoredFieldsFormat.Mode> IndexMap = new Dictionary<Lucene104Codec.Mode, Lucene90StoredFieldsFormat.Mode>
     {
-        { Lucene100Codec.Mode.BEST_SPEED, Lucene90StoredFieldsFormat.Mode.BEST_SPEED },
-        { Lucene100Codec.Mode.BEST_COMPRESSION, Lucene90StoredFieldsFormat.Mode.BEST_COMPRESSION }
+        { Lucene104Codec.Mode.BEST_SPEED, Lucene90StoredFieldsFormat.Mode.BEST_SPEED },
+        { Lucene104Codec.Mode.BEST_COMPRESSION, Lucene90StoredFieldsFormat.Mode.BEST_COMPRESSION }
     };
 
-    public static Lucene90StoredFieldsFormat.Mode StoredMode(this Lucene100Codec.Mode val)
+    public static Lucene90StoredFieldsFormat.Mode StoredMode(this Lucene104Codec.Mode val)
     {
         return IndexMap[val];
     }

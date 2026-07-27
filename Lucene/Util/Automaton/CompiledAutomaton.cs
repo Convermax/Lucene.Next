@@ -389,8 +389,8 @@ public class CompiledAutomaton : Accountable
         {
             switch (type)
             {
-                case NORMAL:
-                    visitor.ConsumeTermsMatching(parent, field, this.GetByteRunnable());
+                case AUTOMATON_TYPE.NORMAL:
+                    visitor.ConsumeTermsMatching(parent, field, this.GetByteRunnable);
                     break;
                 case AUTOMATON_TYPE.NONE:
                     break;

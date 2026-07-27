@@ -97,7 +97,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         {
             public override void SetScoringOrdinal(int node)
             {
-                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.length);
+                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.Length);
             }
 
             public override float Score(int node)
@@ -157,7 +157,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
 
             public override void SetScoringOrdinal(int node)
             {
-                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.length);
+                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.Length);
             }
 
             private readonly Lucene.Index.KnnVectorValues vectors;

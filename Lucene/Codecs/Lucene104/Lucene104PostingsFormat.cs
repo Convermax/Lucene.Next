@@ -145,7 +145,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
 
     /// <summary>
     /// Holds all state required for {@link Lucene104PostingsReader} to produce a {@link
-    /// org.apache.lucene.index.PostingsEnum} without re-seeking the terms dict.
+    /// Lucene.index.PostingsEnum} without re-seeking the terms dict.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
     public sealed class IntBlockTermState : BlockTermState

@@ -96,33 +96,33 @@ public sealed class GroupVIntUtil
     /// <summary>
     /// DO not use! Only visible for benchmarking purposes!
     /// </summary>
-    public static void ReadGroupVInts $Baseline(Lucene.Store.DataInput @in, int[] dst, int limit)
-    {
-        int i;
-        for (i = 0; i <= limit - 4; i += 4)
-        {
-            ReadGroupVInt $
-            Baseline(@in, dst, i);
-        }
+    //public static void ReadGroupVInts $Baseline(Lucene.Store.DataInput @in, int[] dst, int limit)
+    //{
+    //    int i;
+    //    for (i = 0; i <= limit - 4; i += 4)
+    //    {
+    //        ReadGroupVInt $
+    //        Baseline(@in, dst, i);
+    //    }
 
-        for (; i < limit; ++i)
-        {
-            dst[i] = @in.ReadVInt();
-        }
-    }
+    //    for (; i < limit; ++i)
+    //    {
+    //        dst[i] = @in.ReadVInt();
+    //    }
+    //}
 
-    private static void ReadGroupVInt $Baseline(Lucene.Store.DataInput @in, int[] dst, int offset)
-    {
-        int flag = @in.ReadByte() & 0xFF;
-        int n1Minus1 = flag >> 6;
-        int n2Minus1 = (flag >> 4) & 0x03;
-        int n3Minus1 = (flag >> 2) & 0x03;
-        int n4Minus1 = flag & 0x03;
-        dst[offset] = ReadIntInGroup(@in, n1Minus1);
-        dst[offset + 1] = ReadIntInGroup(@in, n2Minus1);
-        dst[offset + 2] = ReadIntInGroup(@in, n3Minus1);
-        dst[offset + 3] = ReadIntInGroup(@in, n4Minus1);
-    }
+    //private static void ReadGroupVInt $Baseline(Lucene.Store.DataInput @in, int[] dst, int offset)
+    //{
+    //    int flag = @in.ReadByte() & 0xFF;
+    //    int n1Minus1 = flag >> 6;
+    //    int n2Minus1 = (flag >> 4) & 0x03;
+    //    int n3Minus1 = (flag >> 2) & 0x03;
+    //    int n4Minus1 = flag & 0x03;
+    //    dst[offset] = ReadIntInGroup(@in, n1Minus1);
+    //    dst[offset + 1] = ReadIntInGroup(@in, n2Minus1);
+    //    dst[offset + 2] = ReadIntInGroup(@in, n3Minus1);
+    //    dst[offset + 3] = ReadIntInGroup(@in, n4Minus1);
+    //}
 
     private static int ReadIntInGroup(Lucene.Store.DataInput @in, int numBytesMinus1)
     {

@@ -133,7 +133,7 @@ public abstract class HnswGraph
         }
 
         Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = GetNodesOnLevel(level);
-        int[] sortedNodes = new int[nodesOnLevel.Count()];
+        int[] sortedNodes = new int[nodesOnLevel.Size()];
         for (int n = 0; nodesOnLevel.HasNext(); n++)
         {
             sortedNodes[n] = nodesOnLevel.NextInt();
@@ -210,7 +210,7 @@ public abstract class HnswGraph
             return numToCopy;
         }
 
-        public virtual int NextInt()
+        public override int NextInt()
         {
             if (HasNext() == false)
             {
@@ -220,7 +220,7 @@ public abstract class HnswGraph
             return nodes[cur++];
         }
 
-        public virtual bool HasNext()
+        public override bool HasNext()
         {
             return cur < size;
         }
@@ -231,7 +231,7 @@ public abstract class HnswGraph
     /// </summary>
     public class DenseNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
     {
-        private static readonly Lucene.Util.Hnsw.HnswGraph.NodesIterator EMPTY = new DenseNodesIterator(0);
+        internal static readonly Lucene.Util.Hnsw.HnswGraph.NodesIterator EMPTY = new DenseNodesIterator(0);
         private int cur = 0;
         /// <summary>
         /// Sole constructor

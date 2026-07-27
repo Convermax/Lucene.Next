@@ -90,15 +90,16 @@ public class Accountables
     /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resources in any way.
     /// </summary>
-    public static ICollection<Accountable> NamedAccountables<T>(string prefix, IReadOnlyDictionary<T, Accountable> @in)
+    public static ICollection<Accountable> NamedAccountables<T, TV>(string prefix, IReadOnlyDictionary<T, TV> @in)
+        where TV: Accountable
     {
-        IList<Accountable> resources = new List(@in.Count);
-        foreach (KeyValuePair<object, Accountable> kv in @in.EntrySet())
+        IList<Accountable> resources = new List<Accountable>(@in.Count);
+        foreach (KeyValuePair<T, TV> kv in @in.EntrySet())
         {
             resources.Add(NamedAccountable(prefix + " '" + kv.GetKey() + "'", kv.GetValue()));
         }
 
-        resources.Sort(Comparator.Comparing(@object.ToString()));
+        resources.Sort(Comparator.Comparing<Accountable, string>(v=>v.ToString()));
         return Collections.UnmodifiableList(resources);
     }
 

@@ -31,11 +31,11 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     private readonly Lucene.Index.IndexWriter writer;
     private volatile bool finish;
     private readonly AtomicInt64 waitingGen = new AtomicInt64(0);
-    private volatile long searchingGen;
+    private /*volatile*/ long searchingGen;
     /// <summary>
     /// /// Releasing a permit to this semaphore is a signal to the background thread to check again.
     /// </summary>
-    private readonly Semaphore reloadRequests = new Semaphore(0);
+    private readonly Semaphore reloadRequests = new Semaphore(0, 0);
     private readonly object waitingRoom = new object ();
     /// <summary>
     /// Create a new thread instance.
@@ -61,7 +61,6 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         }
 
         manager.AddListener(new HandleRefresh());
-        reopenCond = reopenLock.NewCondition();
     }
 
     private class HandleRefresh : ReferenceManager<T>.RefreshListener
@@ -99,9 +98,9 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         {
             Join();
         }
-        catch (InterruptedException ie)
+        catch (System.Threading.ThreadInterruptedException ie)
         {
-            throw new ThreadInterruptedException(ie);
+            throw new Lucene.Util.ThreadInterruptedException(ie);
         }
 
         // Max it out so any waiting search threads will return:
@@ -160,7 +159,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
                     }
                     else
                     {
-                        long msLeft = maxMS - NANOSECONDS.ToMillis(DummySystem.NanoTime() - startNS);
+                        long msLeft = maxMS - TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startNS);
                         if (msLeft <= 0)
                         {
                             return false;
@@ -191,12 +190,12 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
             {
                 try
                 {
-                    reloadRequests.TryAcquire(sleepNS, NANOSECONDS);
+                    reloadRequests.TryAcquire(sleepNS, TimeUnit.NANOSECONDS);
                     reloadRequests.DrainPermits();
                 }
-                catch (InterruptedException e)
+                catch (System.Threading.ThreadInterruptedException e)
                 {
-                    throw new ThreadInterruptedException(e);
+                    throw new Lucene.Util.ThreadInterruptedException(e);
                 }
             }
             else
@@ -208,7 +207,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
                 }
                 catch (System.IO.IOException ioe)
                 {
-                    throw new Exception(ioe);
+                    throw new Exception(nameof(IOException), ioe);
                 }
             }
         }

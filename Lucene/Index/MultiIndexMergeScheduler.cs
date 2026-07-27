@@ -101,7 +101,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
     {
         private static CombinedMergeScheduler singleton = null;
         private static int singletonRefCount = 0;
-        private static CombinedMergeScheduler AcquireSingleton()
+        internal static CombinedMergeScheduler AcquireSingleton()
         {
             lock (typeof(CombinedMergeScheduler))
             {
@@ -115,7 +115,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
             }
         }
 
-        private static void ReleaseSingleton()
+        internal static void ReleaseSingleton()
         {
             lock (typeof(CombinedMergeScheduler))
             {
@@ -197,7 +197,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                         {
                             // In case a merge thread is calling us, don't try to sync on
                             // itself, since that will never finish!
-                            if (t.IsAlive() && t != Thread.CurrentThread() && t.mergeSource is TaggedMergeSource && ((TaggedMergeSource)(t.mergeSource)).GetDirectory().Equals(directory))
+                            if (t.IsAlive() && t != Thread.CurrentThread && t.mergeSource is TaggedMergeSource && ((TaggedMergeSource)(t.mergeSource)).GetDirectory().Equals(directory))
                             {
                                 toSync = t;
                                 break;
@@ -211,7 +211,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                         {
                             toSync.Join();
                         }
-                        catch (InterruptedException _)
+                        catch (ThreadAbortException)
                         {
                             // ignore this Exception, we will retry until all threads are dead
                             interrupted = true;
@@ -228,7 +228,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                 // finally, restore interrupt status:
                 if (interrupted)
                 {
-                    Thread.CurrentThread().Interrupt();
+                    Thread.CurrentThread.Interrupt();
                 }
             }
         }

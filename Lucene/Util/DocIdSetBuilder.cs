@@ -156,7 +156,7 @@ public sealed class DocIdSetBuilder
     /// Create a {@link DocIdSetBuilder} instance that is optimized for accumulating docs that match
     /// the given {@link PointValues}.
     /// </summary>
-    public DocIdSetBuilder(int maxDoc, PointValues values) : this(maxDoc, values.GetDocCount(), values.Count)
+    public DocIdSetBuilder(int maxDoc, PointValues values) : this(maxDoc, values.GetDocCount(), values.Size())
     {
     }
 

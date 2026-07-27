@@ -62,8 +62,8 @@ public sealed class Multiset<T> : AbstractCollection<T>
             return current;
         }
 
-        private readonly IEnumerator<KeyValuePair<T, int>> mapIterator;
-        public AnonymousIEnumerator(IEnumerator<KeyValuePair<T, int>> mapIterator)
+        private readonly IPeekableEnumerator<KeyValuePair<T, int>> mapIterator;
+        public AnonymousIEnumerator(IPeekableEnumerator<KeyValuePair<T, int>> mapIterator)
         {
             this.mapIterator = mapIterator;
         }

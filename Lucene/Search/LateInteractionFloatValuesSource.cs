@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Search.LateInteractionFloatValuesSource;
 
 namespace Lucene.Search;
 public class LateInteractionFloatValuesSource : DoubleValuesSource
@@ -28,11 +29,11 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     private readonly float[][] queryVector;
     private readonly VectorSimilarityFunction vectorSimilarityFunction;
     private readonly MultiVectorSimilarity scoreFunction;
-    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector) : this(fieldName, queryVector, VectorSimilarityFunction.COSINE, ScoreFunction.SUM_MAX_SIM)
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector) : this(fieldName, queryVector, VectorSimilarityFunction.COSINE, (outer, inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare (outer, inner, vsf))
     {
     }
 
-    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction) : this(fieldName, queryVector, vectorSimilarityFunction, ScoreFunction.SUM_MAX_SIM)
+    public LateInteractionFloatValuesSource(string fieldName, float[][] queryVector, VectorSimilarityFunction vectorSimilarityFunction) : this(fieldName, queryVector, vectorSimilarityFunction, (outer,inner, vsf) => ScoreFunction.SUM_MAX_SIM.Compare(outer, inner, vsf))
     {
     }
 
@@ -82,7 +83,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     {
         public override double DoubleValue()
         {
-            return this.pclass.scoreFunction.Compare(this.pclass.queryVector, LateInteractionField.Decode(values.BinaryValue()), this.pclass.vectorSimilarityFunction);
+            return this.pclass.scoreFunction(this.pclass.queryVector, LateInteractionField.Decode(values.BinaryValue()), this.pclass.vectorSimilarityFunction);
         }
 
         public override bool AdvanceExact(int doc)
@@ -168,5 +169,38 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
         // }
         // 
         SUM_MAX_SIM
+    }
+}
+
+public static class ScoreFunctionUtils
+{
+    public static float Compare(this ScoreFunction sf, float[][] queryVector, float[][] docVector, VectorSimilarityFunction vectorSimilarityFunction)
+    {
+        switch (sf)
+        {
+            case ScoreFunction.SUM_MAX_SIM:
+                if (docVector.Length == 0)
+                {
+                    return float.MinValue;
+                }
+                float result = 0f;
+                foreach (float[] q in queryVector)
+                {
+                    float maxSim = float.MinValue;
+                    foreach (float[] d in docVector)
+                    {
+                        if (q.Length != d.Length)
+                        {
+                            throw new InvalidOperationException("Provided multi-vectors are incompatible. " + "Their composing token vectors should have the same dimension, got " + q.Length + " != " + d.Length);
+                        }
+                        maxSim = Math.Max(maxSim, vectorSimilarityFunction.Compare(q, d));
+                    }
+                    result += maxSim;
+                }
+                return result;
+            default:
+                throw new NotImplementedException();
+
+        }
     }
 }

@@ -278,7 +278,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
         /// <summary>
         /// Add {@code count} copies of {@code value} in bulk.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(long value, int count)
+        public virtual Builder Add(long value, int count)
         {
             if (pending == null)
             {
@@ -302,14 +302,14 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
         /// Add all values produced by the given {@link LongValuesCursor} in bulk. The cursor's {@link
         /// LongValuesCursor#size()} is used as the bounds: exactly that many values are pulled.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(LongValuesCursor cursor)
+        public virtual Builder Add(LongValuesCursor cursor)
         {
             if (pending == null)
             {
                 throw new InvalidOperationException("Cannot be reused after build()");
             }
 
-            int remaining = cursor.Count();
+            int remaining = cursor.Size();
             while (remaining > 0)
             {
                 PackIfFull();

@@ -56,8 +56,8 @@ public class ClassicSimilarity : TFIDFSimilarity
 
     public override Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
-        long df = termStats.DocFreq();
-        long docCount = fieldStats.DocCount();
+        long df = termStats.docFreq;
+        long docCount = fieldStats.docCount;
         float idf = Idf(df, docCount);
         return Explanation.Match(idf, "idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:", Explanation.Match(df, "docFreq, number of documents containing term"), Explanation.Match(docCount, "docCount, total number of documents with field"));
     }

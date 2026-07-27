@@ -1610,7 +1610,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         AddLongTupleColumn(cols, name, type, LongColumn.NumericKind.LONG, docs, from, toExcl, getter);
     }
 
-    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, LongColumn.NumericKind kind, ParityDoc[] docs, int from, int toExcl, DocFn<long> getter)
+    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, LongColumn.NumericKindEnum kind, ParityDoc[] docs, int from, int toExcl, DocFn<long> getter)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)

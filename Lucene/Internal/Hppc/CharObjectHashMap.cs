@@ -524,7 +524,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         private int slot;
         public EntryIterator(CharObjectHashMap<VType> pclass)
         {
-            cursor = new CharObjectCursor();
+            cursor = new CharObjectCursor<VType>();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
             slot = seed & this.pclass.mask;
@@ -558,20 +558,6 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
         private readonly CharObjectHashMap<VType> pclass;
     }
 

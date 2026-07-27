@@ -69,7 +69,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         int docPackedLength = isQuerySide ? encoding.GetQueryPackedLength(dimension) : encoding.GetDocPackedLength(dimension);
         this.byteSize = docPackedLength + (sizeof(float) * 3) + sizeof(int);
         this.byteBuffer = ByteBuffer.Allocate(docPackedLength);
-        this.vectorValue = byteBuffer.Array();
+        this.vectorValue = byteBuffer.Array;
         this.quantizer = quantizer;
     }
 
@@ -91,7 +91,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         }
 
         slice.Seek((long)(targetOrd) * byteSize);
-        slice.ReadBytes(byteBuffer.Array(), byteBuffer.ArrayOffset(), vectorValue.Length);
+        slice.ReadBytes(byteBuffer.Array, byteBuffer.ArrayOffset, vectorValue.Length);
         slice.ReadFloats(correctiveValues, 0, 3);
         quantizedComponentSum = slice.ReadInt();
         lastOrd = targetOrd;
@@ -228,9 +228,9 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerDense(scorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;
@@ -338,9 +338,9 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerSparse(scorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;
@@ -357,7 +357,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
 
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedVectorValues
     {
-        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer) : base(dimension, 0, null, Float.NaN, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
+        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer) : base(dimension, 0, null, float.NaN, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
         {
             if (!(isQuerySide == false))
                 Debug.Fail("isQuerySide==false");

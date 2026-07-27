@@ -76,8 +76,8 @@ public class LateInteractionField : BinaryDocValuesField
         int tokenVectorDimension = value[0].Length;
         ByteBuffer buffer = ByteBuffer.Allocate(sizeof(int) + value.Length * tokenVectorDimension * sizeof(float)).Order(ByteOrder.LittleEndian);
         // TODO: Should we store dimension in FieldType to ensure consistency across all documents?
-        buffer.PutInt(tokenVectorDimension);
-        FloatBuffer floatBuffer = buffer.AsFloatBuffer();
+        buffer.PutInt32(tokenVectorDimension);
+        SingleBuffer floatBuffer = buffer.AsSingleBuffer();
         for (int i = 0; i < value.Length; i++)
         {
             if (value[i].Length != tokenVectorDimension)
@@ -88,7 +88,7 @@ public class LateInteractionField : BinaryDocValuesField
             floatBuffer.Put(value[i]);
         }
 
-        return new BytesRef(buffer.Array());
+        return new BytesRef(buffer.Array);
     }
 
     /// <summary>
@@ -104,19 +104,19 @@ public class LateInteractionField : BinaryDocValuesField
     {
         ByteBuffer buffer = ByteBuffer.Wrap(payload.bytes, payload.offset, payload.length);
         buffer.Order(ByteOrder.LittleEndian);
-        int tokenVectorDimension = buffer.GetInt();
+        int tokenVectorDimension = buffer.GetInt32();
         int numVectors = (payload.length - sizeof(int)) / (tokenVectorDimension * sizeof(float));
         if (numVectors * tokenVectorDimension * sizeof(float) + sizeof(int) != payload.length)
         {
             throw new ArgumentException("Provided payload does not appear to have been encoded via LateInteractionField.encode. " + "Payload length should be equal to 4 + numVectors * tokenVectorDimension, " + "got " + payload.length + " != 4 + " + numVectors + " * " + tokenVectorDimension);
         }
 
-        var floatBuffer = buffer.AsFloatBuffer();
+        var floatBuffer = buffer.AsSingleBuffer();
         float[][] value = new float[numVectors][];
         for (int i = 0; i < numVectors; i++)
         {
             value[i] = new float[tokenVectorDimension];
-            floatBuffer[value[i]];
+            var dummy = floatBuffer.Get(value[i]);
         }
 
         return value;

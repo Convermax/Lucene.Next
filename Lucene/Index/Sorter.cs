@@ -282,7 +282,7 @@ public sealed class Sorter
         private readonly int maxDoc;
         private readonly int[] oldToNewUnpacked;
         private readonly PackedLongValues oldToNewPacked;
-        private PackableDocMap(int[] oldToNewUnpacked, PackedLongValues newToOld, int maxDoc)
+        internal PackableDocMap(int[] oldToNewUnpacked, PackedLongValues newToOld, int maxDoc)
         {
             this.oldToNewUnpacked = oldToNewUnpacked;
             this.oldToNewPacked = null;
@@ -290,7 +290,7 @@ public sealed class Sorter
             this.maxDoc = maxDoc;
         }
 
-        private PackableDocMap(PackedLongValues oldToNewPacked, PackedLongValues newToOld, int maxDoc)
+        internal PackableDocMap(PackedLongValues oldToNewPacked, PackedLongValues newToOld, int maxDoc)
         {
             this.oldToNewUnpacked = null;
             this.oldToNewPacked = oldToNewPacked;

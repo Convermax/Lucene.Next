@@ -77,10 +77,23 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     /// </summary>
     public abstract class NumericLeafComparator : LeafFieldComparator
     {
-        private readonly LeafReaderContext context;
-        protected readonly NumericDocValues docValues;
-        private readonly CompetitiveDISIBuilder competitiveDISIBuilder;
-        public NumericLeafComparator(LeafReaderContext context)
+        private bool leafTopSet;
+        internal LeafReaderContext context;
+        protected NumericDocValues docValues;
+        private  CompetitiveDISIBuilder competitiveDISIBuilder;
+        public NumericLeafComparator(LeafReaderContext context, NumericComparator<T> pclass, bool delayedInit)
+        {
+            if (delayedInit)
+            {
+                this.workaroundInit = () => DelayedInit(context, pclass);
+            } else
+            {
+
+                DelayedInit(context, pclass);
+            }
+        }
+
+        private void DelayedInit(LeafReaderContext context, NumericComparator<T> pclass)
         {
             this.pclass = pclass;
             leafTopSet = this.pclass.topValueSet;
@@ -100,13 +113,13 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             PointValues pointValues = reader.GetPointValues(this.pclass.field);
             if (pointValues != null)
             {
-                return new PointsCompetitiveDISIBuilder(pointValues, this);
+                return new PointsCompetitiveDISIBuilder(pointValues, this, this.pclass);
             }
 
             DocValuesSkipper skipper = reader.GetDocValuesSkipper(this.pclass.field);
             if (skipper != null)
             {
-                return new DVSkipperCompetitiveDISIBuilder(skipper, this);
+                return new DVSkipperCompetitiveDISIBuilder(skipper, this, this.pclass);
             }
 
             return null;
@@ -123,7 +136,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// <param name = "field">- field name</param>
         /// <returns>numeric doc values for the field in this segment.</returns>
         /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-        protected virtual NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        public virtual NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return DocValues.GetNumeric(context.Reader(), field);
         }
@@ -168,17 +181,18 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             return competitiveDISIBuilder == null ? null : competitiveDISIBuilder.competitiveIterator;
         }
 
-        protected abstract long BottomAsComparableLong();
-        protected abstract long TopAsComparableLong();
+        public abstract long BottomAsComparableLong();
+        public abstract long TopAsComparableLong();
         public abstract int CompareBottom(int doc);
         public abstract int CompareTop(int doc);
-        private readonly NumericComparator pclass;
+        private NumericComparator<T> pclass;
+        protected Action workaroundInit;
     }
 
     /// <summary>
     /// Constructs a competitive iterator which can be updated during collection
     /// </summary>
-    protected abstract class CompetitiveDISIBuilder
+    public abstract class CompetitiveDISIBuilder
     {
         /// <summary>
         /// maxDoc of the current segment
@@ -191,8 +205,8 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// <summary>
         /// According to {@link FieldComparator#setTopValue}, topValueSet is final in leafComparator
         /// </summary>
-        internal readonly bool leafTopSet = this.pclass.topValueSet;
-        private readonly UpdateableDocIdSetIterator competitiveIterator = new UpdateableDocIdSetIterator();
+        internal readonly bool leafTopSet;
+        internal readonly UpdateableDocIdSetIterator competitiveIterator = new UpdateableDocIdSetIterator();
         /// <summary>
         /// The current minimum value encoded as a long
         /// </summary>
@@ -225,8 +239,10 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// <summary>
         /// Create a new CompetitiveDISIBuilder
         /// </summary>
-        protected CompetitiveDISIBuilder(NumericLeafComparator leafComparator)
+        protected CompetitiveDISIBuilder(NumericLeafComparator leafComparator, NumericComparator<T> pclass)
         {
+            this.pclass = pclass;
+            leafTopSet = this.pclass.topValueSet;
             this.leafComparator = leafComparator;
             this.maxDoc = leafComparator.context.Reader().MaxDoc();
             this.competitiveIterator.Update(DocIdSetIterator.All(maxDoc));
@@ -273,7 +289,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             DoUpdateCompetitiveIterator();
         }
 
-        private void SetMaxDocVisited(int maxDocVisited)
+        internal void SetMaxDocVisited(int maxDocVisited)
         {
             this.maxDocVisited = maxDocVisited;
         }
@@ -334,7 +350,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             // if competitive, then check if we can compare with topValue
             if (this.pclass.queueFull)
             {
-                int result = Long.Compare(this.pclass.missingValueAsLong, leafComparator.BottomAsComparableLong());
+                int result = this.pclass.missingValueAsLong.CompareTo(leafComparator.BottomAsComparableLong());
                 // in reverse (desc) sort missingValue is competitive when it's greater or equal to bottom,
                 // in asc sort missingValue is competitive when it's smaller or equal to bottom
                 bool competitive = this.pclass.reverse ? (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result < 0 : result <= 0);
@@ -346,7 +362,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
             if (leafTopSet)
             {
-                int result = Long.Compare(this.pclass.missingValueAsLong, leafComparator.TopAsComparableLong());
+                int result = this.pclass.missingValueAsLong.CompareTo(leafComparator.TopAsComparableLong());
                 // in reverse (desc) sort missingValue is competitive when it's smaller or equal to
                 // topValue,
                 // in asc sort missingValue is competitive when it's greater or equal to topValue
@@ -357,7 +373,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             return true;
         }
 
-        private readonly NumericComparator pclass;
+        private readonly NumericComparator<T> pclass;
     }
 
     private class PointsCompetitiveDISIBuilder : CompetitiveDISIBuilder
@@ -368,8 +384,9 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         private long iteratorCost = -1;
         // helps to be conservative about increasing the sampling interval
         private int tryUpdateFailCount = 0;
-        internal PointsCompetitiveDISIBuilder(PointValues pointValues, NumericLeafComparator comparator) : base(comparator)
+        internal PointsCompetitiveDISIBuilder(PointValues pointValues, NumericLeafComparator comparator, NumericComparator<T> pclass) : base(comparator, pclass)
         {
+            this.pclass = pclass;
             LeafReaderContext context = comparator.context;
             FieldInfo info = context.Reader().GetFieldInfos().FieldInfo(this.pclass.field);
             if (info == null || info.GetPointDimensionCount() == 0)
@@ -442,14 +459,14 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
-            public void Grow(int count)
+            public override void Grow(int count)
             {
                 adder = result.Grow(count);
             }
 
-            public void Visit(int docID)
+            public override void Visit(int docID)
             {
-                if (docID <= this.pclass.pclass.maxDocVisited)
+                if (docID <= this.pclass.maxDocVisited)
                 {
                     // Already visited or skipped
                     return;
@@ -458,41 +475,41 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 adder.Add(docID);
             }
 
-            public void Visit(int docID, byte[] packedValue)
+            public override void Visit(int docID, byte[] packedValue)
             {
-                if (docID <= this.pclass.pclass.maxDocVisited)
+                if (docID <= this.pclass.maxDocVisited)
                 {
                     // already visited or skipped
                     return;
                 }
 
                 long l = this.pclass.pclass.SortableBytesToLong(packedValue);
-                if (l >= this.pclass.pclass.minValueAsLong && l <= this.pclass.pclass.maxValueAsLong)
+                if (l >= this.pclass.minValueAsLong && l <= this.pclass.maxValueAsLong)
                 {
                     // doc is competitive
                     adder.Add(docID);
                 }
             }
 
-            public void Visit(DocIdSetIterator iterator)
+            public override void Visit(DocIdSetIterator iterator)
             {
-                if (iterator.Advance(this.pclass.pclass.maxDocVisited + 1) != DocIdSetIterator.NO_MORE_DOCS)
+                if (iterator.Advance(this.pclass.maxDocVisited + 1) != DocIdSetIterator.NO_MORE_DOCS)
                 {
                     adder.Add(iterator.DocID());
                     adder.Add(iterator);
                 }
             }
 
-            public void Visit(IntsRef @ref)
+            public override void Visit(IntsRef @ref)
             {
-                adder.Add(@ref, this.pclass.pclass.maxDocVisited + 1);
+                adder.Add(@ref, this.pclass.maxDocVisited + 1);
             }
 
-            public PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 long min = this.pclass.pclass.SortableBytesToLong(minPackedValue);
                 long max = this.pclass.pclass.SortableBytesToLong(maxPackedValue);
-                if (min > this.pclass.pclass.maxValueAsLong || max < this.pclass.pclass.minValueAsLong)
+                if (min > this.pclass.maxValueAsLong || max < this.pclass.minValueAsLong)
                 {
                     // 1. cmp ==0 and pruning==Pruning.GREATER_THAN_OR_EQUAL_TO : if the sort is
                     // ascending then maxValueAsLong is bottom's next less value, so it is competitive
@@ -501,7 +518,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                     return PointValues.Relation.CELL_OUTSIDE_QUERY;
                 }
 
-                if (min < this.pclass.pclass.minValueAsLong || max > this.pclass.pclass.maxValueAsLong)
+                if (min < this.pclass.minValueAsLong || max > this.pclass.maxValueAsLong)
                 {
                     return PointValues.Relation.CELL_CROSSES_QUERY;
                 }
@@ -511,10 +528,11 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
             private readonly PointsCompetitiveDISIBuilder pclass;
             private readonly DocIdSetBuilder result;
+
             public AnonymousLuceneIndexPointValuesIntersectVisitor(PointsCompetitiveDISIBuilder pclass, DocIdSetBuilder result)
             {
-                this.pclass = pclass;
                 this.result = result;
+                this.pclass = pclass;
             }
         }
 
@@ -552,14 +570,13 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
         }
 
-        private readonly NumericComparator pclass;
-        private readonly NumericComparator pclass;
+        private readonly NumericComparator<T> pclass;
     }
 
     private class DVSkipperCompetitiveDISIBuilder : CompetitiveDISIBuilder
     {
         private readonly DocValuesSkipper skipper;
-        internal DVSkipperCompetitiveDISIBuilder(DocValuesSkipper skipper, NumericLeafComparator leafComparator) : base(leafComparator)
+        internal DVSkipperCompetitiveDISIBuilder(DocValuesSkipper skipper, NumericLeafComparator leafComparator, NumericComparator<T> pclass) : base(leafComparator, pclass)
         {
             this.skipper = skipper;
         }

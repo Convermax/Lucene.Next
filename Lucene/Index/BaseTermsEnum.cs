@@ -51,7 +51,7 @@ public abstract class BaseTermsEnum : Lucene.Index.TermsEnum
 
     public override IOBooleanSupplier PrepareSeekExact(BytesRef text)
     {
-        return (() => SeekExact(text));
+        return IOBooleanSupplier.ToSupplier(() => SeekExact(text));
     }
 
     public override void SeekExact(BytesRef term, TermState state)

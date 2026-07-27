@@ -106,7 +106,7 @@ public sealed class NumericUtils
         int limit = start + (bytesPerDim & ~3);
         for (i = end - 1; i >= limit; i--)
         {
-            int diff = (uint)(a[i]) - (uint)(b[i]) - borrow;
+            int diff = (int)((uint)(a[i]) - (uint)(b[i]) - borrow);
             if (diff < 0)
             {
                 borrow = 1;
@@ -123,7 +123,7 @@ public sealed class NumericUtils
         {
             int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
             int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
-            long diff = Integer.ToUnsignedLong(aInt) - Integer.ToUnsignedLong(bInt) - borrow;
+            long diff = unchecked((long)(ulong)aInt) - unchecked((long)(ulong)bInt) - borrow;
             if (diff < 0)
             {
                 borrow = 1;
@@ -155,7 +155,7 @@ public sealed class NumericUtils
         int limit = start + (bytesPerDim & ~3);
         for (i = end - 1; i >= limit; i--)
         {
-            int digitSum = (uint)(a[i]) + (uint)(b[i]) + carry;
+            int digitSum = (int)((uint)(a[i]) + (uint)(b[i]) + carry);
             if (digitSum >= 256)
             {
                 carry = 1;
@@ -172,7 +172,7 @@ public sealed class NumericUtils
         {
             int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
             int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
-            long digitSum = Integer.ToUnsignedLong(aInt) + Integer.ToUnsignedLong(bInt) + carry;
+            long digitSum = (long)(unchecked((ulong)aInt) + unchecked((ulong)bInt)) + (long)carry;
             if (digitSum >= 0x100000000L)
             {
                 carry = 1;

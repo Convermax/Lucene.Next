@@ -69,7 +69,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
 
     internal virtual void AddDenseValues(int firstDocID, LongValuesCursor cursor)
     {
-        int numValues = cursor.Count();
+        int numValues = cursor.Size();
         if (numValues == 0)
         {
             return;

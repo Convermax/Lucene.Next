@@ -171,7 +171,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
             }
         }
 
-        internal override void Add(int docId, IEnumerator iterator)
+        internal override void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
         {
             throw new NotSupportedException();
         }
@@ -189,7 +189,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
             return base.RamBytesUsed() + bitSet.RamBytesUsed() + (hasNoValue == null ? 0 : hasNoValue.RamBytesUsed());
         }
 
-        internal override IEnumerator GetEnumerator()
+        internal override DocValuesFieldUpdates.Iterator GetEnumerator()
         {
             BitSetIterator iterator = new BitSetIterator(bitSet, maxDoc);
             return new AnonymousIEnumerator(this, iterator);

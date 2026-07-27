@@ -84,6 +84,6 @@ public interface RandomAccessInput
     /// <remarks>@seeIndexInput#isLoaded()</remarks>
     Optional<bool> IsLoaded()
     {
-        return Optional.Empty();
+        return Optional<bool>.Empty();
     }
 }

@@ -73,9 +73,9 @@ public abstract class LongValuesCursor
     /// #fillDocValues}, and the {@code fillPoints} variants must not exceed {@link #size()}.
     /// 
     /// <p>Values are read in doc-values orientation: callers using this for {@link
-    /// org.apache.lucene.document.column.LongColumn.NumericKind#DOUBLE DOUBLE} columns are responsible
+    /// Lucene.document.column.LongColumn.NumericKind#DOUBLE DOUBLE} columns are responsible
     /// for ensuring the cursor's longs are already {@link
-    /// org.apache.lucene.util.NumericUtils#doubleToSortableLong sortable-long} encoded, which is the
+    /// Lucene.util.NumericUtils#doubleToSortableLong sortable-long} encoded, which is the
     /// documented {@link LongColumn} contract.
     /// 
     /// <p>The default implementation calls {@link #nextLong()} per value. Override for a tight
@@ -97,9 +97,9 @@ public abstract class LongValuesCursor
     /// variants must not exceed {@link #size()}.
     /// 
     /// <p>Values are read in doc-values orientation: callers using this for {@link
-    /// org.apache.lucene.document.column.LongColumn.NumericKind#FLOAT FLOAT} columns are responsible
+    /// Lucene.document.column.LongColumn.NumericKind#FLOAT FLOAT} columns are responsible
     /// for ensuring the cursor's longs are already {@link
-    /// org.apache.lucene.util.NumericUtils#floatToSortableInt sortable-int} encoded (in the low 32
+    /// Lucene.util.NumericUtils#floatToSortableInt sortable-int} encoded (in the low 32
     /// bits), which is the documented {@link LongColumn} contract.
     /// 
     /// <p>The default implementation calls {@link #nextLong()} per value. Override for a tight

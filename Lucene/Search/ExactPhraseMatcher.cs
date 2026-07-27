@@ -47,7 +47,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     /// </summary>
     public ExactPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost) : base(matchCost)
     {
-        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) =>(DocIdSetIterator) p.postings)).ToList());
+        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) => (DocIdSetIterator)p.postings)).ToList());
         ImpactsSource impactsSource = MergeImpacts(DummyArrays.Stream(postings).Map(((p) => p.impacts)).ToArray());
         this.impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
         if (scoreMode == ScoreMode.TOP_SCORES)
@@ -68,7 +68,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             postingsAndPositions.Add(new PostingsAndPosition(posting.postings, posting.position));
         }
 
-        this.postings = postingsAndPositions.ToArray<PostingsAndPosition[]>();
+        this.postings = postingsAndPositions.ToArray();
     }
 
     internal override DocIdSetIterator Approximation()
@@ -158,36 +158,36 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             return false;
         }
 
-        advanceHead:
-            while (true)
+    advanceHead:
+        while (true)
+        {
+            int phrasePos = lead.pos - lead.offset;
+            for (int j = 1; j < postings.Length; ++j)
             {
-                int phrasePos = lead.pos - lead.offset;
-                for (int j = 1; j < postings.Length; ++j)
+                PostingsAndPosition posting = postings[j];
+                int expectedPos = phrasePos + posting.offset;
+                // advance up to the same position as the lead
+                if (AdvancePosition(posting, expectedPos) == false)
                 {
-                    PostingsAndPosition posting = postings[j];
-                    int expectedPos = phrasePos + posting.offset;
-                    // advance up to the same position as the lead
-                    if (AdvancePosition(posting, expectedPos) == false)
+                    break;
+                }
+
+                if (posting.pos != expectedPos)
+                {
+                    // we advanced too far
+                    if (AdvancePosition(lead, posting.pos - posting.offset + lead.offset))
+                    {
+                        continue;
+                    }
+                    else
                     {
                         break;
                     }
-
-                    if (posting.pos != expectedPos)
-                    {
-                        // we advanced too far
-                        if (AdvancePosition(lead, posting.pos - posting.offset + lead.offset))
-                        {
-                            continue;
-                        }
-                        else
-                        {
-                            break;
-                        }
-                    }
                 }
-
-                return true;
             }
+
+            return true;
+        }
 
         return false;
     }
@@ -236,17 +236,22 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         int leadIndex = tmpLeadIndex;
         return new AnonymousImpactsSource(impactsEnums, leadIndex);
     }
-    protected class SubIterator
-    {
-        internal readonly IEnumerator<Impact> iterator;
-        internal Impact current;
+    //protected class SubIterator
+    //{
+    //    internal readonly IEnumerator<Impact> iterator;
+    //    internal Impact current;
 
     private sealed class AnonymousImpacts : Impacts
     {
         private readonly FreqAndNormBuffer mergedImpacts = new FreqAndNormBuffer();
-        AnonymousImpacts()
+        private readonly Impacts[] impacts;
+        private readonly Impacts lead;
+
+        public AnonymousImpacts(Impacts[] impacts, Impacts lead)
         {
             mergedImpacts.GrowNoCopy(1);
+            this.impacts = impacts;
+            this.lead = lead;
         }
 
         public override int NumLevels()
@@ -281,11 +286,11 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         public override FreqAndNormBuffer GetImpacts(int level)
         {
             int docIdUpTo = GetDocIdUpTo(level);
-            PriorityQueue<SubIterator> pq = PriorityQueue.UsingComparator(impacts.length, Comparator.ComparingInt(((si) => si.freq)));
+            PriorityQueue<SubIterator> pq = PriorityQueue<SubIterator>.UsingComparator(impacts.Length, Comparator.ComparingInt<SubIterator>(((si) => si.freq)));
             bool hasImpacts = false;
             FreqAndNormBuffer onlyImpactList = null;
-            IList<SubIterator> subIterators = new List(impacts.length);
-            for (int i = 0; i < impacts.length; ++i)
+            IList<SubIterator> subIterators = new List<SubIterator>(impacts.Length);
+            for (int i = 0; i < impacts.Length; ++i)
             {
                 int impactsLevel = GetLevel(impacts[i], docIdUpTo);
                 if (impactsLevel == -1)
@@ -343,80 +348,80 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             long currentNorm = 0;
             foreach (SubIterator it in pq)
             {
-                if (Long.CompareUnsigned(it.norm, currentNorm) > 0)
+                if (LongUtils.CompareUnsigned(it.norm, currentNorm) > 0)
                 {
                     currentNorm = it.norm;
                 }
             }
 
-                while (true)
-                {
-                    if (mergedImpacts.size > 0 && mergedImpacts.norms[mergedImpacts.size - 1] == currentNorm)
-                    {
-                        mergedImpacts.freqs[mergedImpacts.size - 1] = currentFreq;
-                    }
-                    else
-                    {
-                        mergedImpacts.Add(currentFreq, currentNorm);
-                    }
-
-                    do
-                    {
-                        top.Next();
-                        if (top.exhausted)
-                        {
-                            // At least one clause doesn't have any more documents below the current norm,
-                            // so we can safely ignore further clauses. The only reason why they have more
-                            // impacts is because they cover more documents that we are not interested in.
-                            goto outer;
-                        }
-
-                        if (Long.CompareUnsigned(top.norm, currentNorm) > 0)
-                        {
-                            currentNorm = top.norm;
-                        }
-
-                        top = pq.UpdateTop();
-                    }
-                    while (top.freq == currentFreq);
-                    currentFreq = top.freq;
-                }
-
-            outer:
-                return mergedImpacts;
-        }
-    }
-
-    private sealed class AnonymousImpactsSource : ImpactsSource
-    {
-        internal class SubIterator
-        {
-            internal readonly FreqAndNormBuffer buffer;
-            internal int index;
-            internal int freq;
-            internal long norm;
-            internal bool exhausted;
-            internal SubIterator(FreqAndNormBuffer buffer)
+            while (true)
             {
-                this.buffer = buffer;
-                this.index = 0;
-                Next();
-            }
-
-            internal virtual void Next()
-            {
-                if (index >= buffer.size)
+                if (mergedImpacts.size > 0 && mergedImpacts.norms[mergedImpacts.size - 1] == currentNorm)
                 {
-                    exhausted = true;
+                    mergedImpacts.freqs[mergedImpacts.size - 1] = currentFreq;
                 }
                 else
                 {
-                    freq = buffer.freqs[index];
-                    norm = buffer.norms[index];
-                    index++;
+                    mergedImpacts.Add(currentFreq, currentNorm);
                 }
+
+                do
+                {
+                    top.Next();
+                    if (top.exhausted)
+                    {
+                        // At least one clause doesn't have any more documents below the current norm,
+                        // so we can safely ignore further clauses. The only reason why they have more
+                        // impacts is because they cover more documents that we are not interested in.
+                        goto outer;
+                    }
+
+                    if (LongUtils.CompareUnsigned(top.norm, currentNorm) > 0)
+                    {
+                        currentNorm = top.norm;
+                    }
+
+                    top = pq.UpdateTop();
+                }
+                while (top.freq == currentFreq);
+                currentFreq = top.freq;
             }
+
+        outer:
+            return mergedImpacts;
         }
+    }
+	internal class SubIterator
+	{
+		internal readonly FreqAndNormBuffer buffer;
+		internal int index;
+		internal int freq;
+		internal long norm;
+		internal bool exhausted;
+		internal SubIterator(FreqAndNormBuffer buffer)
+		{
+			this.buffer = buffer;
+			this.index = 0;
+			Next();
+		}
+
+		internal virtual void Next()
+		{
+			if (index >= buffer.size)
+			{
+				exhausted = true;
+			}
+			else
+			{
+				freq = buffer.freqs[index];
+				norm = buffer.norms[index];
+				index++;
+			}
+		}
+	}
+	private sealed class AnonymousImpactsSource : ImpactsSource
+    {
+        
 
         public Impacts GetImpacts()
         {
@@ -440,6 +445,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
         private readonly ImpactsEnum[] impactsEnums;
         private readonly int leadIndex;
+        private readonly ExactPhraseMatcher pclass;
+
         public AnonymousImpactsSource(ImpactsEnum[] impactsEnums, int leadIndex)
         {
             this.impactsEnums = impactsEnums;

@@ -610,7 +610,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     private class DoubleValuesComparatorSource : FieldComparatorSource
     {
         private readonly DoubleValuesSource producer;
-        private readonly double missingValue;
+        internal readonly double missingValue;
         internal DoubleValuesComparatorSource(DoubleValuesSource producer, double missingValue)
         {
             this.producer = producer;
@@ -625,7 +625,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         private sealed class AnonymousDoubleLeafComparator : DoubleComparator.DoubleLeafComparator
         {
             internal LeafReaderContext ctx;
-            protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+            public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
             {
                 ctx = context;
                 return AsNumericDocValues(holder, BitConversion.DoubleToInt64Bits);
@@ -825,7 +825,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             {
                 this.scorer = scorer; 
                 tpi = scorer.TwoPhaseIterator();
-                disi = (tpi == null) ? scorer.GetEnumerator() : tpi.Approximation();
+                disi = (tpi == null) ? scorer.GetEnumerator() : tpi.approximation;
             }
         }
 

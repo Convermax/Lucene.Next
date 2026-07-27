@@ -218,7 +218,7 @@ public abstract class TermsEnum : BytesRefIterator
 
         public override IOBooleanSupplier PrepareSeekExact(BytesRef text)
         {
-            return (() => SeekExact(text));
+            return IOBooleanSupplier.ToSupplier(() => SeekExact(text));
         }
 
         public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)

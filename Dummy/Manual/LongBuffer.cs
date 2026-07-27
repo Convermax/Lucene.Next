@@ -27,7 +27,10 @@ public class LongBuffer(ByteBuffer buffer)
     {
         buffer.Put(src, 0, src.Length, sizeof(long));
     }
-
+    public void Put(int bOffset, long[] src, int offset, int length)
+    {
+        throw new NotImplementedException();
+    }
     //this used only in unit tests so we dont care about about perf/gc
     public static LongBuffer Wrap(long[] src)
     {

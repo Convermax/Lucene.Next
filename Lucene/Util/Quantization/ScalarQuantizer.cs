@@ -499,8 +499,8 @@ public class ScalarQuantizer
         for (int i = 0; i < vectors.Count; i++)
         {
             HitQueue queue = queues[i];
-            ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count()];
-            for (int j = queue.Count() - 1; j >= 0; j--)
+            ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
+            for (int j = queue.Size() - 1; j >= 0; j--)
             {
                 scoreDocs[j] = queue.Pop();
                 if (!(scoreDocs[j] != null))

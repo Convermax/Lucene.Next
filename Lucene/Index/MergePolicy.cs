@@ -1089,7 +1089,7 @@ public abstract class MergePolicy
         /// <returns>future that completes when merges finish</returns>
         public CompletableFuture<DummyVoid> AwaitAsync()
         {
-            return spec == null ? CompletableFuture.CompletedFuture(null) : spec.GetMergeCompletedFutures();
+            return spec == null ? CompletableFuture<DummyVoid>.CompletedFuture(null) : spec.GetMergeCompletedFutures();
         }
 
         public override string ToString()

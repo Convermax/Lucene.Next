@@ -45,7 +45,7 @@ internal sealed class BooleanScorer : BulkScorer
     internal readonly long cost;
     internal readonly bool needsScores;
     private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
-    internal BooleanScorer(Collection<Scorer> scorers, int minShouldMatch, bool needsScores)
+    internal BooleanScorer(ICollection<Scorer> scorers, int minShouldMatch, bool needsScores)
     {
         if (minShouldMatch < 1 || minShouldMatch > scorers.Count)
         {
@@ -71,8 +71,8 @@ internal sealed class BooleanScorer : BulkScorer
         }
 
         this.leads = new DisiWrapper[scorers.Count];
-        this.head = PriorityQueue.UsingLessThan(scorers.Count - minShouldMatch + 1, ((a, b) => a.doc < b.doc));
-        this.tail = PriorityQueue.UsingLessThan(minShouldMatch - 1, ((a, b) => a.cost < b.cost));
+        this.head = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(scorers.Count - minShouldMatch + 1, (((a, b) => a.doc < b.doc)));
+        this.tail = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(minShouldMatch - 1,((a, b) => a.cost < b.cost));
         this.minShouldMatch = minShouldMatch;
         this.needsScores = needsScores;
         LongArrayList costs = new LongArrayList(scorers.Count);
@@ -87,7 +87,7 @@ internal sealed class BooleanScorer : BulkScorer
             }
         }
 
-        this.cost = ScorerUtil.CostWithMinShouldMatch(costs.Stream(), costs.Count, minShouldMatch);
+        this.cost = ScorerUtil.CostWithMinShouldMatch(costs.Stream(), costs.Count(), minShouldMatch);
     }
 
     public override long Cost()
@@ -170,7 +170,7 @@ internal sealed class BooleanScorer : BulkScorer
                 long bits = bitArray[idx];
                 while (bits != 0L)
                 {
-                    int ntz = Long.NumberOfTrailingZeros(bits);
+                    int ntz = LongUtils.NumberOfTrailingZeros(bits);
                     int indexInWindow = (idx << 6) | ntz;
                     Bucket bucket = buckets[indexInWindow];
                     if (bucket.freq >= minShouldMatch)
@@ -191,7 +191,7 @@ internal sealed class BooleanScorer : BulkScorer
 
     private DisiWrapper Advance(int min)
     {
-        if (!(this.tail.Count() == minShouldMatch - 1))
+        if (!(this.tail.Size() == minShouldMatch - 1))
             Debug.Fail("tail.Count==minShouldMatch-1");
         PriorityQueue<DisiWrapper> head = this.head;
         PriorityQueue<DisiWrapper> tail = this.tail;
@@ -219,7 +219,7 @@ internal sealed class BooleanScorer : BulkScorer
 
     private void ScoreWindowMultipleScorers(LeafCollector collector, Bits acceptDocs, int windowBase, int windowMin, int windowMax, int maxFreq)
     {
-        while (maxFreq < minShouldMatch && maxFreq + tail.Count() >= minShouldMatch)
+        while (maxFreq < minShouldMatch && maxFreq + tail.Size() >= minShouldMatch)
         {
             // a match is still possible
             DisiWrapper candidate = tail.Pop();
@@ -263,7 +263,7 @@ internal sealed class BooleanScorer : BulkScorer
 
     private void ScoreWindowSingleScorer(DisiWrapper w, LeafCollector collector, Bits acceptDocs, int windowMin, int windowMax, int max)
     {
-        if (!(tail.Count() == 0))
+        if (!(tail.Size() == 0))
             Debug.Fail("tail.Count==0");
         int nextWindowBase = head.Top().doc & ~MASK;
         int end = Math.Max(windowMax, Math.Min(max, nextWindowBase));
@@ -297,7 +297,7 @@ internal sealed class BooleanScorer : BulkScorer
         // Fill 'leads' with all scorers from 'head' that are in the right window
         leads[0] = head.Pop();
         int maxFreq = 1;
-        while (head.Count() > 0 && head.Top().doc < windowMax)
+        while (head.Size() > 0 && head.Top().doc < windowMax)
         {
             leads[maxFreq++] = head.Pop();
         }

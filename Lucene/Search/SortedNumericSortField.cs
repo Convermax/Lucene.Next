@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search.Comparators;
+using static Lucene.Search.SortField.Type;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;
@@ -26,6 +27,7 @@ using static Lucene.Search.Comparators.DoubleComparator;
 using static Lucene.Search.Comparators.IntComparator;
 using static Lucene.Search.Comparators.LongComparator;
 using static Lucene.Search.Comparators.FloatComparator;
+using FloatComparator = Lucene.Search.Comparators.FloatComparator;
 
 namespace Lucene.Search;
 public class SortedNumericSortField : SortField
@@ -118,7 +120,7 @@ public class SortedNumericSortField : SortField
                     LONG => new SortedNumericSortField(field, type, reverse, selectorType, @in.ReadLong()),
                     FLOAT => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableIntToFloat(@in.ReadInt())),
                     DOUBLE => new SortedNumericSortField(field, type, reverse, selectorType, NumericUtils.SortableLongToDouble(@in.ReadLong())),
-                    _ => new InvalidOperationException()};
+                    _ => throw new InvalidOperationException()};
             }
 
             return new SortedNumericSortField(field, type, reverse, selectorType, null);
@@ -244,7 +246,7 @@ public class SortedNumericSortField : SortField
         return buffer.ToString();
     }
 
-    public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
         FieldComparator fieldComparator;
         // we can use sort optimization with points if selector is MIN or MAX,
@@ -285,7 +287,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousIntLeafComparator : IntLeafComparator
     {
-        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
@@ -317,7 +319,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousFloatLeafComparator : FloatLeafComparator
     {
-        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
@@ -334,15 +336,22 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousFloatComparator : FloatComparator
     {
-        public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        private readonly SortedNumericSortField pclass;
+
+        public AnonymousFloatComparator(int numHits, string field, float? missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
         {
-            return new AnonymousFloatLeafComparator(context, pclass, this);
+            this.pclass = pclass;
+        }
+
+        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        {
+            return new AnonymousFloatLeafComparator(context, this.pclass, this);
         }
     }
 
     private sealed class AnonymousLongLeafComparator : LongLeafComparator
     {
-        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
@@ -374,7 +383,7 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousDoubleLeafComparator : DoubleLeafComparator
     {
-        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }

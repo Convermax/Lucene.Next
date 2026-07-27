@@ -55,7 +55,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <param name = "indexRewriteMethod">rewrite method used for indexed query.</param>
     /// <param name = "terms">collection of {@link BytesRef}. Note: passing {@link SortedSet} with default
     ///     comparator let to bypass terms sorting.</param>
-    public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(Lucene.Search.MultiTermQuery.RewriteMethod indexRewriteMethod, string field, Collection<BytesRef> terms)
+    public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(Lucene.Search.MultiTermQuery.RewriteMethod indexRewriteMethod, string field, ICollection<BytesRef> terms)
     {
         PrefixCodedTerms packed = PackTerms(field, terms);
         Query indexQuery = new TermInSetQuery(indexRewriteMethod, field, packed);
@@ -76,7 +76,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     private static PrefixCodedTerms PackTerms(string field, ICollection<BytesRef> terms)
     {
-        BytesRef[] sortedTerms = terms.ToArray<BytesRef[]>();
+        BytesRef[] sortedTerms = terms.ToArray();
         // already sorted if we are a SortedSet with natural order
         bool sorted = terms is SortedSet<BytesRef> && ((SortedSet<BytesRef>)(terms)).Comparer == null;
         if (sorted == false)

@@ -62,7 +62,7 @@ public class ScoreDoc
     /// <summary>
     /// Utility comparator that sorts by score descending, then by docId ascending
     /// </summary>
-    public static readonly IComparer<ScoreDoc> COMPARATOR = ((a, b) =>
+    public static readonly IComparer<ScoreDoc> COMPARATOR = WrapperUtils.Create<ScoreDoc> ((a, b) =>
     {
         if (a.score > b.score)
         {

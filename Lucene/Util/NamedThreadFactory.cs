@@ -39,7 +39,7 @@ public class NamedThreadFactory : ThreadFactory
 
     private static ThreadGroup GetThreadGroup()
     {
-        return Thread.CurrentThread().GetThreadGroup();
+        return Thread.CurrentThread.GetThreadGroup();
     }
 
     private static string CheckPrefix(string prefix)

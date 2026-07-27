@@ -135,7 +135,7 @@ internal sealed class ReadersAndUpdates
                 throw new ArgumentException("call finish first");
             }
 
-            IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, ((_) => new List()));
+            IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, ((_) => new List<DocValuesFieldUpdates>()));
             if (!(AssertNoDupGen(fieldUpdates, update)))
                 Trace.Fail("AssertNoDupGen(fieldUpdates,update)");
             ramBytesUsed.AddAndGet(update.RamBytesUsed());
@@ -380,7 +380,7 @@ internal sealed class ReadersAndUpdates
                 }
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();
-                string segmentSuffix = Convert.ToString(nextDocValuesGen, Character.MAX_RADIX);
+                string segmentSuffix = Convert.ToString(nextDocValuesGen, Character.MaxRadix);
                 Lucene.Store.IOContext updatesContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), bytes));
                 FieldInfo fieldInfo = infos.FieldInfo(field);
                 if (!(fieldInfo != null))
@@ -748,7 +748,7 @@ internal sealed class ReadersAndUpdates
         lock (this)
         {
             long startTimeNS = DummySystem.NanoTime();
-            Dictionary<int, HashSet<string>> newDVFiles = new Dictionary();
+            Dictionary<int, ISet<string>> newDVFiles = new Dictionary<int, ISet<string>>();
             HashSet<string> fieldInfosFiles = null;
             FieldInfos fieldInfos = null;
             bool any = false;
@@ -828,7 +828,7 @@ internal sealed class ReadersAndUpdates
                         }
                     }
 
-                    fieldInfos = new FieldInfos(byName.Values().ToArray<FieldInfo[]>());
+                    fieldInfos = new FieldInfos(byName.Values().ToArray());
                     DocValuesFormat docValuesFormat = codec.DocValuesFormat();
                     HandleDVUpdates(fieldInfos, trackingDir, docValuesFormat, reader, newDVFiles, maxDelGen, infoStream);
                     fieldInfosFiles = WriteFieldInfosGen(fieldInfos, trackingDir, codec.FieldInfosFormat());

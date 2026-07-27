@@ -65,7 +65,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
             worker.SetCumulativeWorkTimeNs(cumulativeWorkTimeNs);
         }
 
-        IList<Callable<DummyVoid>> futures = new List();
+        IList<Callable<DummyVoid>> futures = new List<Callable<DummyVoid>>();
         for (int i = 0; i < workers.Length; i++)
         {
             int finalI = i;
@@ -146,8 +146,8 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         /// </summary>
         private readonly AtomicInt32 workProgress;
         private readonly Lucene.Util.BitSet initializedNodes;
-        private int batchSize = DEFAULT_BATCH_SIZE;
-        private ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
+        internal int batchSize = DEFAULT_BATCH_SIZE;
+        internal ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
         {
             this.workProgress = workProgress;
             this.initializedNodes = initializedNodes;
@@ -215,16 +215,16 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
 
         internal override void GraphSeek(HnswGraph graph, int level, int targetNode)
         {
-            Lucene.Store.Lock @lock = hnswLock.Read(level, targetNode);
+            ReentrantReadWriteLock.Lock @lock = hnswLock.Read(level, targetNode);
             try
             {
                 NeighborArray neighborArray = ((OnHeapHnswGraph)(graph)).GetNeighbors(level, targetNode);
-                if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Count())
+                if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Size())
                 {
                     nodeBuffer = new int[neighborArray.Size()];
                 }
 
-                size = neighborArray.Count();
+                size = neighborArray.Size();
                 Array.Copy(neighborArray.Nodes(), 0, nodeBuffer, 0, size);
             }
             finally

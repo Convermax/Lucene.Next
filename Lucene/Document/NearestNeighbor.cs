@@ -70,7 +70,7 @@ internal class NearestNeighbor
         {
             // Keep the worst hit (highest distance) at the top so it can be evicted when a
             // better hit arrives.
-            int cmp = Double.Compare(a.distanceSortKey, b.distanceSortKey);
+            int cmp = a.distanceSortKey.CompareTo(b.distanceSortKey);
             if (cmp != 0)
             {
                 return cmp > 0;
@@ -164,7 +164,7 @@ internal class NearestNeighbor
             // distance.
             double distanceSortKey = SloppyMath.HaversinSortKey(pointLat, pointLon, docLatitude, docLongitude);
             int fullDocID = curDocBase + docID;
-            if (hitQueue.Count() == topN)
+            if (hitQueue.Size() == topN)
             {
                 // queue already full
                 NearestHit hit = hitQueue.Top();
@@ -228,7 +228,7 @@ internal class NearestNeighbor
         // Holds closest collected points seen so far:
         NearestHitQueue hitQueue = new NearestHitQueue(n);
         // Holds all cells, sorted by closest to the point:
-        Special.PriorityQueue<Cell> cellQueue = new Special.PriorityQueue();
+        Special.PriorityQueue<Cell> cellQueue = new Special.PriorityQueue<Cell>();
         NearestVisitor visitor = new NearestVisitor(hitQueue, n, pointLat, pointLon);
         // Add root cell for each reader into the queue:
         for (int i = 0; i < readers.Count; i++)
@@ -272,9 +272,9 @@ internal class NearestNeighbor
             }
         }
 
-        NearestHit[] hits = new NearestHit[hitQueue.Count()];
-        int downTo = hitQueue.Count() - 1;
-        while (hitQueue.Count() != 0)
+        NearestHit[] hits = new NearestHit[hitQueue.Size()];
+        int downTo = hitQueue.Size() - 1;
+        while (hitQueue.Size() != 0)
         {
             hits[downTo] = hitQueue.Pop();
             downTo--;

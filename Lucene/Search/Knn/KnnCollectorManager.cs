@@ -50,4 +50,24 @@ public interface KnnCollectorManager
     {
         return false;
     }
+
+    static KnnCollectorManager Create(Func<int, KnnSearchStrategy, LeafReaderContext, KnnCollector> deleg)
+    {
+        return new AnonymousKnnCollectorManager(deleg);
+    }
+
+    class AnonymousKnnCollectorManager: KnnCollectorManager
+    {
+        private Func<int, KnnSearchStrategy, LeafReaderContext, KnnCollector> deleg;
+
+        public AnonymousKnnCollectorManager(Func<int, KnnSearchStrategy, LeafReaderContext, KnnCollector> deleg)
+        {
+            this.deleg = deleg;
+        }
+
+        public KnnCollector NewCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context)
+        {
+            return deleg(visitedLimit, searchStrategy, context);
+        }
+    }
 }

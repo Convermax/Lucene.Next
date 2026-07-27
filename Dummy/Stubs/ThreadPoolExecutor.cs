@@ -37,6 +37,11 @@ public class ThreadPoolExecutor:ExecutorService
         this.synchronousQueue = synchronousQueue;
     }
 
+    public ThreadPoolExecutor(int v1, int v2, long v3, object mINUTES, SynchronousQueue synchronousQueue, ThreadFactory namedThreadFactory)
+    {
+
+    }
+
     public ThreadPoolExecutor(int threads1, int threads2, long v, TimeUnit mILLISECONDS, LinkedBlockingQueue<Runnable> linkedBlockingQueue, ThreadFactory namedThreadFactory)
     {
     }

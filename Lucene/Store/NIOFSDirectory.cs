@@ -48,8 +48,8 @@ public class NIOFSDirectory : FSDirectory
     {
         EnsureOpen();
         EnsureCanRead(name);
-        System.IO.DirectoryInfo path = GetDirectory().Resolve(name);
-        FileChannel fc = FileChannel.Open(path, StandardOpenOption.READ);
+        System.IO.FileSystemInfo path = GetDirectory().Resolve(name);
+        FileChannel fc = FileChannel.Open(path, OpenOption.READ);
         try
         {
             return new NIOFSIndexInput("NIOFSIndexInput(path=\"" + path + "\")", fc, context);
@@ -57,7 +57,7 @@ public class NIOFSDirectory : FSDirectory
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, fc);
-            throw t;
+            throw;
         }
     }
 

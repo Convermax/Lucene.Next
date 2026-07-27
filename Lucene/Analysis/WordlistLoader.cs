@@ -323,6 +323,6 @@ public class WordlistLoader
 
     private static System.IO.TextReader GetBufferedReader(System.IO.TextReader reader)
     {
-        return (reader is System.IO.StreamReader br) ? br : new System.IO.StreamReader(reader);
+        return (reader is System.IO.StreamReader br) ? br : reader;
     }
 }

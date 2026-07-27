@@ -205,7 +205,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     {
         if (target is PackedTokenAttributeImpl to)
         {
-            to.CopyBuffer(Buffer(), 0, Length());
+            to.CopyBuffer(Buffer, 0, Length());
             to.positionIncrement = positionIncrement;
             to.positionLength = positionLength;
             to.startOffset = startOffset;

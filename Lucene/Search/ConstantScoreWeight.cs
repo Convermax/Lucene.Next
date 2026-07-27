@@ -54,7 +54,7 @@ public abstract class ConstantScoreWeight : Weight
             }
             else
             {
-                exists = twoPhase.Approximation().Advance(doc) == doc && twoPhase.Matches();
+                exists = twoPhase.approximation.Advance(doc) == doc && twoPhase.Matches();
             }
         }
 

@@ -56,37 +56,6 @@ public sealed class FieldReader : Terms
         this.indexEnd = metaIn.ReadVLong();
         this.indexIn = indexIn;
     }
-        // if (DEBUG) {
-        //   System.out.println("BTTR: seg=" + segment + " field=" + fieldInfo.name + " rootBlockCode="
-        // + rootCode + " divisor=" + indexDivisor);
-        // }
-        rootBlockFP = ReadVLongOutput(new ByteArrayDataInput(rootCode.bytes, rootCode.offset, rootCode.length)) >>> Lucene90BlockTreeTermsReader.OUTPUT_FLAGS_NUM_BITS;
-        // Initialize FST always off-heap.
-        var metadata = FST.ReadMetadata(metaIn, ByteSequenceOutputs.GetSingleton());
-        index = FST.FromFSTReader(metadata, new OffHeapFSTStore<BytesRef>(indexIn, indexStartFP, metadata));
-        /*
-         if (false) {
-         final String dotFileName = segment + "_" + fieldInfo.name + ".dot";
-         Writer w = new OutputStreamWriter(new FileOutputStream(dotFileName));
-         Util.toDot(index, w, false, false);
-         System.out.println("FST INDEX: SAVED to " + dotFileName);
-         w.close();
-         }
-         */
-        BytesRef emptyOutput = metadata.GetEmptyOutput();
-        if (rootCode.Equals(emptyOutput) == false)
-        {
-            // TODO: this branch is never taken
-            if (!(false))
-                Trace.Fail("false");
-            this.rootCode = rootCode;
-        }
-        else
-        {
-            this.rootCode = emptyOutput;
-        }
-    }
-
     private TrieReader NewReader()
     {
         return new TrieReader(indexIn.Slice("trie index", indexStart, indexEnd - indexStart), rootFP);

@@ -39,7 +39,7 @@ internal abstract class DisjunctionScorer : Scorer
         bool hasApproximation = false;
         float sumMatchCost = 0;
         long sumApproxCost = 0;
-        IList<DisiWrapper> wrappers = new List();
+        IList<DisiWrapper> wrappers = new List<DisiWrapper>();
         foreach (Scorer scorer in subScorers)
         {
             DisiWrapper w = new DisiWrapper(scorer, false);
@@ -97,7 +97,7 @@ internal abstract class DisjunctionScorer : Scorer
         {
             this.pclass = pclass;
             this.matchCost = matchCost;
-            unverifiedMatches = PriorityQueue.UsingComparator(this.pclass.numClauses, FloatComparator.Comparing(((d) => d.matchCost)));
+            unverifiedMatches = PriorityQueue<DisiWrapper>.UsingComparator(this.pclass.numClauses, FloatComparator.Comparing<DisiWrapper>(((d) => d.matchCost)));
         }
 
         internal virtual DisiWrapper GetSubMatches()
@@ -136,7 +136,7 @@ internal abstract class DisjunctionScorer : Scorer
         {
             verifiedMatches = null;
             unverifiedMatches.Clear();
-            for (DisiWrapper w = this.approximation.TopList(); w != null;)
+            for (DisiWrapper w = this.pclass.approximation.TopList(); w != null;)
             {
                 DisiWrapper next = w.next;
                 if (w.twoPhaseView == null)
@@ -165,7 +165,7 @@ internal abstract class DisjunctionScorer : Scorer
 
             // verify subs that have an two-phase iterator
             // least-costly ones first
-            while (unverifiedMatches.Count() > 0)
+            while (unverifiedMatches.Size() > 0)
             {
                 DisiWrapper w = unverifiedMatches.Pop();
                 if (w.twoPhaseView.Matches())

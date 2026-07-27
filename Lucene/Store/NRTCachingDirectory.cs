@@ -53,21 +53,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
                 return null;
             }
 
-        cacheSize.AddAndGet(content.Count);
-        return ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS.Apply(fileName, content);
-    }));
-    private readonly long maxMergeSizeBytes;
-    private readonly long maxCachedBytes;
-    private static readonly bool VERBOSE = false;
+            cacheSize.AddAndGet(content.Size());
+            return ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS.Apply(fileName, content);
+        }));
+    }
     /// <summary>
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
     /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code    <  =  / / / maxCachedMB }   
     /// </summary>
-    public NRTCachingDirectory(Lucene.Store.Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
-    {
-        maxMergeSizeBytes = (long)((maxMergeSizeMB * 1024 * 1024));
-        maxCachedBytes = (long)((maxCachedMB * 1024 * 1024));
-    }
 
     public override string ToString()
     {
@@ -81,7 +74,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             ISet<string> files = new TreeSet<string>();
             Collections.AddAll(files, cacheDirectory.ListAll());
             Collections.AddAll(files, @in.ListAll());
-            return files.ToArray<String[]>();
+            return files.ToArray();
         }
     }
 
@@ -239,13 +232,13 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     protected virtual bool DoCacheWrite(string name, Lucene.Store.IOContext context)
     {
         long bytes = 0;
-        if (context.mergeInfo != null)
+        if (context.MergeInfo() != null)
         {
-            bytes = context.mergeInfo.estimatedMergeBytes;
+            bytes = context.MergeInfo().estimatedMergeBytes;
         }
-        else if (context.flushInfo != null)
+        else if (context.FlushInfo() != null)
         {
-            bytes = context.flushInfo.estimatedSegmentSize;
+            bytes = context.FlushInfo().estimatedSegmentSize;
         }
         else
         {
@@ -264,7 +257,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
 
         // This is very ugly/messy/dangerous (can in some disastrous case maybe create too many temp
         // files), but I don't know of a cleaner way:
-        HashSet<string> toDelete = new HashSet();
+        HashSet<string> toDelete = new HashSet<string>();
         Lucene.Store.Directory first;
         Lucene.Store.Directory second;
         if (DoCacheWrite(prefix, context))
@@ -281,7 +274,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         Lucene.Store.IndexOutput @out = null;
         try
         {
-            using (IDisposable _ = (() => IOUtils.DeleteFiles(first, toDelete)))
+            using (IDisposable _ =WrapperUtils.Create (() => IOUtils.DeleteFiles(first, toDelete)))
             {
                 while (true)
                 {

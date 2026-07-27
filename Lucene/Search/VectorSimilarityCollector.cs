@@ -49,16 +49,16 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
     ///     used.</param>
     public VectorSimilarityCollector(float resultSimilarity, float decay, long visitLimit, KnnSearchStrategy searchStrategy) : base(1, visitLimit, searchStrategy == null ? AbstractVectorSimilarityQuery.DEFAULT_STRATEGY : searchStrategy)
     {
-        if (!(Float.IsNaN(resultSimilarity) == false))
+        if (!(float.IsNaN(resultSimilarity) == false))
             Debug.Fail("resultSimilarity must have a valid value; got " + resultSimilarity);
-        if (!(Float.IsNaN(decay) == false))
+        if (!(float.IsNaN(decay) == false))
             Debug.Fail("decay must have a valid value; got " + decay);
         if (!(decay >= DECAY_MAX_APPROXIMATION && decay <= DECAY_MAX_QUALITY))
             Debug.Fail("decay must lie in range [DECAY_MAX_APPROXIMATION = 0, DECAY_MAX_QUALITY = 1]; got " + decay);
         this.resultSimilarity = resultSimilarity;
         this.decay = decay;
-        this.scoreDocList = new List();
-        this.minCompetitiveSimilarity = Math.NextUp(Float.NEGATIVE_INFINITY);
+        this.scoreDocList = new List<ScoreDoc>();
+        this.minCompetitiveSimilarity = MathUtils.NextUp(float.NegativeInfinity);
     }
 
     public override bool Collect(int docId, float similarity)

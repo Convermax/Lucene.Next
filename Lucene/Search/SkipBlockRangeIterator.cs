@@ -163,7 +163,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
         while (doc < upTo)
         {
             int end = Math.Min(upTo, DocIDRunEnd());
-            bitSet[doc - offset] = end - offset;
+            bitSet.Set(doc - offset, end - offset);
             Advance(end);
         }
     }

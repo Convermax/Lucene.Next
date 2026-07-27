@@ -533,7 +533,7 @@ public sealed class Operations
     /// <p>Complexity: linear in number of states.
     /// </summary>
     /// <param name = "list">List of automata to be unioned.</param>
-    public static Lucene.Util.Automaton.Automaton Union(Collection<Lucene.Util.Automaton.Automaton> list)
+    public static Lucene.Util.Automaton.Automaton Union(ICollection<Lucene.Util.Automaton.Automaton> list)
     {
         Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
         // Create initial state:
@@ -1192,7 +1192,7 @@ public sealed class Operations
         int numStates = a.GetNumStates();
         int numAcceptStatesWithNoTransition = 0;
         int[] acceptStatesWithNoTransition = new int[0];
-        Lucene.Util.BitSet acceptStates = a.GetAcceptStates();
+        System.BitSet acceptStates = a.GetAcceptStates();
         for (int i = 0; i < numStates; ++i)
         {
             if (acceptStates[i] && a.GetNumTransitions(i) == 0)

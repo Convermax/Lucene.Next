@@ -27,7 +27,7 @@ public abstract class IndriDisjunctionScorer : IndriScorer
     protected IndriDisjunctionScorer(IList<Scorer> subScorersList, ScoreMode scoreMode, float boost) : base(boost)
     {
         this.subScorersList = subScorersList;
-        IList<DisiWrapper> wrappers = new List();
+        IList<DisiWrapper> wrappers = new List<DisiWrapper>();
         foreach (Scorer scorer in subScorersList)
         {
             DisiWrapper w = new DisiWrapper(scorer, false);

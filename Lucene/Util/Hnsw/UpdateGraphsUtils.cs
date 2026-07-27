@@ -35,7 +35,7 @@ public class UpdateGraphsUtils
     {
         // coverage for the current node
         int k;
-        int size = graph.Count();
+        int size = graph.Size();
         TernaryLongHeap heap = new TernaryLongHeap(size);
         IntHashSet j = new IntHashSet();
         bool[] stale = new bool[size];
@@ -45,14 +45,14 @@ public class UpdateGraphsUtils
         {
             graph.Seek(0, v);
             int degree = graph.NeighborCount();
-            k = degree < 9 ? 2 : Math.CeilDiv(degree, 4);
+            k = degree < 9 ? 2 : MathUtils.CeilDiv(degree, 4);
             gExit += k;
             int gain = k + degree;
             heap.Push(Encode(gain, v));
         }
 
         long gTot = 0L;
-        while (gTot < gExit && heap.Count() > 0)
+        while (gTot < gExit && heap.Size() > 0)
         {
             long el = heap.Pop();
             int gain = DecodeValue1(el);
@@ -66,7 +66,7 @@ public class UpdateGraphsUtils
                 ns[i++] = u;
             }
 
-            k = degree < 9 ? 2 : Math.CeilDiv(degree, 4);
+            k = degree < 9 ? 2 : MathUtils.CeilDiv(degree, 4);
             if (stale[v])
             {
                 // if stale, recalculate gain

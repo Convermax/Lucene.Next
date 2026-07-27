@@ -586,11 +586,11 @@ public sealed class FieldInfo
     /// <p>If multiples attributes need to be added {@code putAttributes} is more efficient than
     /// calling {@code putAttribute} multiple times as it avoid unnecessary copies and synchronisation.
     /// </summary>
-    public void PutAttributes(Dictionary<string, string> map)
+    public void PutAttributes(IDictionary<string, string> map)
     {
         lock (this)
         {
-            Dictionary<string, string> newMap = new Dictionary(attributes);
+            Dictionary<string, string> newMap = new Dictionary<string, string>(attributes);
             newMap.PutAll(map);
             // This needs to be thread-safe as multiple threads may be updating (different) attributes
             // concurrently due to concurrent merging.

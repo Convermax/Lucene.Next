@@ -90,7 +90,7 @@ public class Lucene90PointsWriter : PointsWriter
     {
         PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
         BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
-        using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Count, Lucene90PointsFormat.BkdVersion(version)))
+        using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Size(), Lucene90PointsFormat.BkdVersion(version)))
         {
             if (values is MutablePointTree mpt)
             {

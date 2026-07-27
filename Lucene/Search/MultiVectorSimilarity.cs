@@ -21,8 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public interface MultiVectorSimilarity
-{
+public delegate
     /// <summary>
     /// Computes similarity between two multi-vectors using provided {@link VectorSimilarityFunction}
     /// 
@@ -32,5 +31,4 @@ public interface MultiVectorSimilarity
     /// <param name = "outer">a multi-vector</param>
     /// <param name = "inner">another multi-vector</param>
     /// <returns>similarity score between two multi-vectors</returns>
-    float Compare(float[][] outer, float[][] inner, VectorSimilarityFunction vectorSimilarityFunction);
-}
+    float MultiVectorSimilarity(float[][] outer, float[][] inner, VectorSimilarityFunction vectorSimilarityFunction);

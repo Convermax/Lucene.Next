@@ -119,7 +119,7 @@ public class PrefixCodedTerms : Accountable
         internal readonly BytesRef bytes;
         internal readonly long end;
         internal string field = "";
-        private TermIterator(ByteBuffersDataInput input)
+        internal TermIterator(ByteBuffersDataInput input)
         {
             this.input = input;
             end = input.Length();

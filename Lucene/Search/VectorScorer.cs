@@ -1,31 +1,32 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Search.SkipBlockRangeIterator;
 
 namespace Lucene.Search;
 public interface VectorScorer
 {
-    internal int DEFAULT_BULK_BATCH_SIZE = 64;
+    internal static int DEFAULT_BULK_BATCH_SIZE = 64;
     /// <summary>
     /// Compute the score for the current document ID.
     /// </summary>
@@ -48,21 +49,21 @@ public interface VectorScorer
     /// <returns>a {@link Bulk} scorer</returns>
     /// <exception cref = "IOException">if an exception occurs during bulk scorer creation</exception>
     /// <remarks>@lucene.experimental</remarks>
-    Bulk Bulk(DocIdSetIterator matchingDocs)
+    BulkClass Bulk(DocIdSetIterator matchingDocs)
     {
-        DocIdSetIterator iterator = matchingDocs == null ? GetEnumerator() : ConjunctionUtils.CreateConjunction(List.Of(matchingDocs, GetEnumerator()), List.Of());
+        DocIdSetIterator iterator = matchingDocs == null ? GetEnumerator() : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, GetEnumerator() }, new List<TwoPhaseIterator> { });
         if (iterator.DocID() == -1)
         {
             iterator.NextDoc();
         }
 
-        return ((upTo, liveDocs, buffer) =>
+        return BulkClass.Create((upTo, liveDocs, buffer) =>
         {
             if (!(upTo > 0))
                 Debug.Fail("upTo>0");
             buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
             int size = 0;
-            float maxScore = Float.NEGATIVE_INFINITY;
+            float maxScore = float.NegativeInfinity;
             for (int doc = iterator.DocID(); doc < upTo && size < DEFAULT_BULK_BATCH_SIZE; doc = iterator.NextDoc())
             {
                 if (liveDocs == null || liveDocs[doc])
@@ -83,7 +84,7 @@ public interface VectorScorer
     /// Bulk scorer interface to score multiple vectors at once
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public interface Bulk
+    public interface BulkClass
     {
         /// <summary>
         /// Score docs ids iterating to upTo documents, store the results in the provided buffer. Behaves
@@ -95,10 +96,10 @@ public interface VectorScorer
         /// <returns>the max score of the scored documents</returns>
         /// <exception cref = "IOException">if an exception occurs during scoring</exception>
         float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer);
-        static Bulk FromRandomScorerDense(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
+        static BulkClass FromRandomScorerDense(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
         {
-            DocIdSetIterator matches = matchingDocs == null ? iterator : ConjunctionUtils.CreateConjunction(List.Of(matchingDocs, iterator), List.Of());
-            return ((upTo, liveDocs, buffer) =>
+            DocIdSetIterator matches = matchingDocs == null ? iterator : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, iterator }, new List<TwoPhaseIterator> { });
+            return BulkClass.Create((upTo, liveDocs, buffer) =>
             {
                 if (!(upTo > 0))
                     Debug.Fail("upTo>0");
@@ -122,9 +123,66 @@ public interface VectorScorer
             });
         }
 
-        static Bulk FromRandomScorerSparse(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
+        static BulkClass FromRandomScorerSparse(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
         {
-            return new AnonymousBulk();
+            return new AnonymousBulk(scorer, iterator, matchingDocs);
+        }
+
+        class AnonymousBulk(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs) : BulkClass
+        {
+            DocIdSetIterator matches =
+            matchingDocs == null
+                ? iterator
+                : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, iterator }, new List<TwoPhaseIterator>());
+            int[] docIds = new int[0];
+
+            public float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+            {
+                if(!(upTo > 0))
+                    Debug.Fail("upTo > 0");
+                if (matches.DocID() == -1) {
+                    matches.NextDoc();
+                }
+                buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
+                docIds = ArrayUtil.GrowNoCopy(docIds, DEFAULT_BULK_BATCH_SIZE);
+                int size = 0;
+                for (int doc = matches.DocID();
+                    doc < upTo && size < DEFAULT_BULK_BATCH_SIZE;
+                    doc = matches.NextDoc())
+                {
+                    if (liveDocs == null || liveDocs.Get(doc))
+                    {
+                        buffer.docs[size] = iterator.Index();
+                        docIds[size] = doc;
+                        ++size;
+                    }
+                }
+                buffer.size = size;
+                float maxScore = scorer.BulkScore(buffer.docs, buffer.features, size);
+                // copy back the real doc IDs
+                Array.Copy(docIds, 0, buffer.docs, 0, size);
+                return maxScore;
+            }
+        }
+
+        public static BulkClass Create(Func<int , Bits , DocAndFloatFeatureBuffer, float> deleg)
+        {
+            return new AnonymousBulkClass(deleg);
+        }
+
+        class AnonymousBulkClass : BulkClass
+        {
+            private Func<int, Bits, DocAndFloatFeatureBuffer, float> deleg;
+
+            public AnonymousBulkClass(Func<int, Bits, DocAndFloatFeatureBuffer, float> deleg)
+            {
+                this.deleg = deleg;
+            }
+
+            public float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+            {
+                return deleg(upTo, liveDocs, buffer);
+            }
         }
     }
 }

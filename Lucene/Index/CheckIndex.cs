@@ -32,6 +32,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.IO;
+using Nito.Collections;
 
 namespace Lucene.Index;
 public sealed class CheckIndex : IDisposable
@@ -463,7 +464,7 @@ public sealed class CheckIndex : IDisposable
             /// <summary>
             /// Number of nodes at each level
             /// </summary>
-            public IList<int> numNodesAtLevel;
+            public IList<int?> numNodesAtLevel;
             /// <summary>
             /// Connectedness at each level represented as a fraction
             /// </summary>
@@ -477,7 +478,7 @@ public sealed class CheckIndex : IDisposable
         {
             internal HnswGraphsStatus()
             {
-                this.hnswGraphsStatusByField = new Dictionary();
+                this.hnswGraphsStatusByField = new Dictionary<string, HnswGraphStatus>();
             }
 
             /// <summary>
@@ -1443,7 +1444,7 @@ public sealed class CheckIndex : IDisposable
         for (int offset = 0; offset < bits.Length(); offset += copy.Length())
         {
             int numBitsToCopy = Math.Min(bits.Length() - offset, copy.Length());
-            copy[0] = copy.Length();
+            copy.Set(0, copy.Length());
             if (numBitsToCopy < copy.Length())
             {
                 // Clear ghost bits
@@ -1478,7 +1479,7 @@ public sealed class CheckIndex : IDisposable
                 f.CheckConsistency();
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", fieldInfos.Count, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", fieldInfos.Size(), NsToSec(DummySystem.NanoTime() - startNS)));
             status.totFields = fieldInfos.Count();
         }
         catch (Exception e)
@@ -2144,9 +2145,9 @@ public sealed class CheckIndex : IDisposable
                                 termimpactsEnum.AdvanceShallow(doc);
                                 Impacts impacts = termimpactsEnum.GetImpacts();
                                 CheckImpacts(impacts, doc);
-                                max = impacts.GetDocIdUpTo(0);
+                                maxDocId = impacts.GetDocIdUpTo(0);
                                 FreqAndNormBuffer impacts0 = impacts.GetImpacts(0);
-                                maxFreq = impacts0.freqs[impacts0.size - 1];
+                                maxImpFreq = impacts0.freqs[impacts0.size - 1];
                             }
 
                             if (termimpactsEnum.Freq() > maxImpFreq)
@@ -2155,7 +2156,7 @@ public sealed class CheckIndex : IDisposable
                             }
                         }
                     }
-
+                    { 
                     // Now check advancing
                     ImpactsEnum impactsEnum = termsEnum.Impacts(PostingsEnum.FREQS);
                     postings = termsEnum.Postings(postings, PostingsEnum.FREQS);
@@ -2244,6 +2245,7 @@ public sealed class CheckIndex : IDisposable
                         {
                             throw new CheckIndexException("Term frequency " + impactsEnum.Freq() + " is greater than the max freq according to impacts " + maxFreq);
                         }
+                    }
                     }
                 }
             }
@@ -2605,7 +2607,7 @@ public sealed class CheckIndex : IDisposable
             {
                 int freq = perLevelImpacts.freqs[i];
                 long norm = perLevelImpacts.norms[i];
-                if (freq <= prevFreq || Long.CompareUnsigned(norm, prevNorm) <= 0)
+                if (freq <= prevFreq || LongUtils.CompareUnsigned(norm, prevNorm) <= 0)
                 {
                     throw new CheckIndexException("Impacts are not ordered or contain dups, got (" + prevFreq + "," + prevNorm + ") then (" + freq + "," + norm + ")");
                 }
@@ -2630,7 +2632,7 @@ public sealed class CheckIndex : IDisposable
                     prevFreq = prevFreqs[prevIndex];
                     prevNorm = prevNorms[prevIndex];
                     prevIndex++;
-                    if (prevFreq <= freq && Long.CompareUnsigned(prevNorm, norm) >= 0)
+                    if (prevFreq <= freq && LongUtils.CompareUnsigned(prevNorm, norm) >= 0)
                     {
                         // previous triggers a lower score than the current impact, all good
                         continue;
@@ -2874,7 +2876,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the HNSW graph.
     /// </summary>
-    public static Status.HnswGraphsStatus TestHnswGraphs(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.HnswGraphsStatus TestHnswGraphs(CodecReader reader, System.IO.TextWriter infoStream, bool failFast)
     {
         if (infoStream != null)
         {
@@ -2924,7 +2926,7 @@ public sealed class CheckIndex : IDisposable
         return status;
     }
 
-    private static void PrintHnswInfo(System.IO.Stream infoStream, Dictionary<string, CheckIndex.Status.HnswGraphStatus> fieldsStatus)
+    private static void PrintHnswInfo(System.IO.TextWriter infoStream, Dictionary<string, CheckIndex.Status.HnswGraphStatus> fieldsStatus)
     {
         foreach (KeyValuePair<string, CheckIndex.Status.HnswGraphStatus> entry in fieldsStatus.EntrySet())
         {
@@ -2934,7 +2936,7 @@ public sealed class CheckIndex : IDisposable
             int numLevels = Math.Min(status.numNodesAtLevel.Count, status.connectednessAtLevel.Count);
             for (int level = numLevels - 1; level >= 0; level--)
             {
-                int numNodes = status.numNodesAtLevel[level];
+                int? numNodes = status.numNodesAtLevel[level];
                 string connectedness = status.connectednessAtLevel[level];
                 Msg(infoStream, String.Format(Locale.ROOT, "        level %d: %d nodes, %s connected", level, numNodes, connectedness));
             }
@@ -2947,13 +2949,13 @@ public sealed class CheckIndex : IDisposable
         {
             status.hnswGraphsStatusByField.Put(fieldName, new Status.HnswGraphStatus());
             int numLevels = hnswGraph.NumLevels();
-            status.hnswGraphsStatusByField[fieldName].numNodesAtLevel = new List(Collections.NCopies(numLevels, null));
-            status.hnswGraphsStatusByField[fieldName].connectednessAtLevel = new List(Collections.NCopies(numLevels, null));
+            status.hnswGraphsStatusByField[fieldName].numNodesAtLevel = new List<int?>(Collections.NCopies<int?>(numLevels, null));
+            status.hnswGraphsStatusByField[fieldName].connectednessAtLevel = new List<string>(Collections.NCopies<string>(numLevels, null));
             // Perform checks on each level of the HNSW graph
             for (int level = numLevels - 1; level >= 0; level--)
             {
                 // Collect BitSet of all nodes on this level
-                Lucene.Util.BitSet nodesOnThisLevel = new FixedBitSet(hnswGraph.Count);
+                Lucene.Util.BitSet nodesOnThisLevel = new FixedBitSet(hnswGraph.Size());
                 HnswGraph.NodesIterator nodesIterator = hnswGraph.GetNodesOnLevel(level);
                 while (nodesIterator.HasNext())
                 {
@@ -2965,9 +2967,9 @@ public sealed class CheckIndex : IDisposable
                 while (nodesIterator.HasNext())
                 {
                     int node = nodesIterator.NextInt();
-                    if (node < 0 || node > hnswGraph.Count() - 1)
+                    if (node < 0 || node > hnswGraph.Size() - 1)
                     {
-                        throw new CheckIndexException("Field \"" + fieldName + "\" has node: " + node + " not in the expected range [0, " + (hnswGraph.Count() - 1) + "]");
+                        throw new CheckIndexException("Field \"" + fieldName + "\" has node: " + node + " not in the expected range [0, " + (hnswGraph.Size() - 1) + "]");
                     }
 
                     // Perform checks on the node's neighbors
@@ -2998,7 +3000,7 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
-                int numNodesOnLayer = nodesIterator.Count();
+                int numNodesOnLayer = nodesIterator.Size();
                 status.hnswGraphsStatusByField[fieldName].numNodesAtLevel[level] = numNodesOnLayer;
                 // Evaluate connectedness at this level by measuring the number of nodes reachable from the
                 // entry point
@@ -3012,7 +3014,7 @@ public sealed class CheckIndex : IDisposable
     {
         IntIntHashMap connectedNodes = new IntIntHashMap(numNodesOnLayer);
         int entryPoint = hnswGraph.EntryNode();
-        Deque<int> stack = new ArrayDeque();
+        Deque<int> stack = new Deque<int>();
         stack.Push(entryPoint);
         while (!stack.IsEmpty())
         {
@@ -3520,8 +3522,8 @@ public sealed class CheckIndex : IDisposable
     {
         string field = fi.name;
         // Check advance
-        DocValuesIterator it1 = producer.Apply(fi);
-        DocValuesIterator it2 = producer.Apply(fi);
+        DocValuesIterator it1 = producer(fi);
+        DocValuesIterator it2 = producer(fi);
         int i = 0;
         for (int doc = it1.NextDoc();; doc = it1.NextDoc())
         {
@@ -3556,8 +3558,8 @@ public sealed class CheckIndex : IDisposable
         }
 
         // Check advanceExact
-        it1 = producer.Apply(fi);
-        it2 = producer.Apply(fi);
+        it1 = producer(fi);
+        it2 = producer(fi);
         i = 0;
         int lastDoc = -1;
         for (int doc = it1.NextDoc(); doc != NO_MORE_DOCS; doc = it1.NextDoc())
@@ -4056,7 +4058,7 @@ public sealed class CheckIndex : IDisposable
                                     else
                                     {
                                         IOBooleanSupplier termExistsSupplier = postingsTermsEnum.PrepareSeekExact(term);
-                                        termExists = termExistsSupplier != null && termExistsSupplier();
+                                        termExists = termExistsSupplier != null && termExistsSupplier.Get();
                                     }
 
                                     if (termExists == false)

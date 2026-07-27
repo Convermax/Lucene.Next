@@ -76,13 +76,13 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
         int numFiles = si.Files().Count;
         entries.WriteVInt(numFiles);
         // first put files in ascending size order so small files fit more likely into one page
-        IList<SizedFile> files = new List(numFiles);
+        IList<SizedFile> files = new List<SizedFile>(numFiles);
         foreach (string filename in si.Files())
         {
             files.Add(new SizedFile(filename, dir.FileLength(filename)));
         }
 
-        files.Sort(Comparator.ComparingLong(SizedFile.Length()));
+        files.Sort(Comparator.ComparingLong<SizedFile>(v=>v.length));
         foreach (SizedFile sizedFile in files)
         {
             string file = sizedFile.name;

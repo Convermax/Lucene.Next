@@ -868,7 +868,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             return new AnonymousIEnumerator(this);
         }
 
-        private sealed class AnonymousIEnumerator : IEnumerator
+        private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<string>
         {
             internal int i = 0;
             public override bool HasNext()

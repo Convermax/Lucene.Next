@@ -45,7 +45,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
     /// Reusable inner {@link LeafCollector} that collects matches into the window bitset and scores
     /// array. This avoids allocating a new anonymous collector object per sub-scorer per window.
     /// </summary>
-    private readonly LeafCollector innerCollector = new AnonymousLeafCollector(this);
+    private readonly LeafCollector innerCollector;
     private sealed class AnonymousLeafCollector : LeafCollector
     {
         private Scorable scorer;
@@ -78,9 +78,9 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
         {
             throw new ArgumentException();
         }
-
-        this.scorers = PriorityQueue.UsingComparator(scorers.Count, Comparator.ComparingInt(((b) => b.next)));
-        this.scorers.AddAll(scorers.Stream().Map(BulkScorerAndNext.New()));
+        innerCollector = new AnonymousLeafCollector(this);
+        this.scorers = PriorityQueue<BulkScorerAndNext>.UsingComparator(scorers.Count, Comparator.ComparingInt<BulkScorerAndNext>(((b) => b.next)));
+        this.scorers.AddAll(scorers.Stream().Map(v => new BulkScorerAndNext(v)));
     }
 
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)

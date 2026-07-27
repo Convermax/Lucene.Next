@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Hnsw;
-internal abstract class AbstractHnswGraphSearcher
+public abstract class AbstractHnswGraphSearcher
 {
     internal static readonly int UNK_EP = -1;
     /// <summary>

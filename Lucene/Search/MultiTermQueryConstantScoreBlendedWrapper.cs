@@ -41,7 +41,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
         protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
             DocIdSetBuilder otherTerms = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
-            PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue.UsingComparator(collectedTerms.Count, Comparator.ComparingLong(this.pclass.PostingsEnum.Cost()));
+            PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue<PostingsEnum>.UsingComparator(collectedTerms.Count, Comparator.ComparingLong< PostingsEnum>(v=>v.Cost()));
             // Handle the already-collected terms:
             PostingsEnum reuse = null;
             if (collectedTerms.IsEmpty() == false)
@@ -99,11 +99,11 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
                 }
             }
             while (termsEnum.Next() != null);
-            IList<DisiWrapper> subs = new List(highFrequencyTerms.Count() + 1);
+            IList<DisiWrapper> subs = new List<DisiWrapper>(highFrequencyTerms.Size() + 1);
             foreach (DocIdSetIterator disi in highFrequencyTerms)
             {
-                Scorer s = WrapWithDummyScorer(this, disi);
-                subs.Add(new DisiWrapper(s, false));
+                Scorer ds = WrapWithDummyScorer(this, disi);
+                subs.Add(new DisiWrapper(ds, false));
             }
 
             Scorer s = WrapWithDummyScorer(this, otherTerms.Build().GetEnumerator());

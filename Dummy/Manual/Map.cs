@@ -42,5 +42,14 @@ public class Map
         {
             return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => l.Key.CompareTo(r.Key));
         }
+        public static IComparer<KeyValuePair<TK, TV>> ComparingByKey<TK, TV>(IComparer<TK> comparer)
+        {
+            return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => comparer.Compare(l.Key, r.Key));
+        }
+        public static IComparer<KeyValuePair<TK, TV>> ComparingByValue<TK, TV>()
+            where TV : IComparable<TV>
+        {
+            return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => l.Value.CompareTo(r.Value));
+        }
     }
 }

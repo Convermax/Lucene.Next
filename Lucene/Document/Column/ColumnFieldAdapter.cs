@@ -1,3 +1,4 @@
+using static Lucene.Document.StoredValue.Type;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -22,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Document.Column;
 public abstract class ColumnFieldAdapter : Lucene.Document.Field
@@ -38,10 +40,10 @@ public abstract class ColumnFieldAdapter : Lucene.Document.Field
         return column switch
         {
             LongColumn lc => new LongColumnAdapter(lc),
-            BinaryColumn bc => new BinaryColumnAdapter(bc.Name(), bc.FieldType(), bc.FieldType().Stored() ? bc.StoredType() : null, bc.Tuples()),
-            DictionaryColumn dc => new BinaryColumnAdapter(dc.Name(), dc.FieldType(), dc.FieldType().Stored() ? dc.StoredType() : null, DictionaryCursor(dc.Tuples(), dc.Dictionary())),
+            BinaryColumn bc => new BinaryColumnAdapter(bc.Name(), bc.FieldType(), bc.FieldType().IsStored ? bc.StoredType() : (Lucene.Document.StoredValue.Type?)null, bc.Tuples()),
+            DictionaryColumn dc => new BinaryColumnAdapter(dc.Name(), dc.FieldType(), dc.FieldType().IsStored ? dc.StoredType() : (Lucene.Document.StoredValue.Type?)null, DictionaryCursor(dc.Tuples(), dc.Dictionary())),
             TokenStreamColumn tsc => new BinaryColumnAdapter(tsc.Name(), tsc.FieldType(), tsc.Tuples()),
-            _ => new ArgumentException("Unknown column type: " + column.GetType().GetName())};
+            _ => throw new ArgumentException("Unknown column type: " + column.GetType().GetName())};
     }
 
     private static ObjectTupleCursor<BytesRef> DictionaryCursor(OrdinalsTupleCursor ordinals, IList<BytesRef> dictionary)
@@ -49,14 +51,14 @@ public abstract class ColumnFieldAdapter : Lucene.Document.Field
         return new AnonymousObjectTupleCursor(ordinals, dictionary);
     }
 
-    private sealed class AnonymousObjectTupleCursor : ObjectTupleCursor
+    private sealed class AnonymousObjectTupleCursor : ObjectTupleCursor<BytesRef>
     {
-        public int NextDoc()
+        public override int NextDoc()
         {
             return ordinals.NextDoc();
         }
 
-        public BytesRef Value()
+        public override BytesRef Value()
         {
             return dictionary[ordinals.OrdValue()];
         }
@@ -79,12 +81,12 @@ public abstract class ColumnFieldAdapter : Lucene.Document.Field
 internal sealed class LongColumnAdapter : ColumnFieldAdapter
 {
     private readonly LongTupleCursor cursor;
-    private readonly StoredValue reusableStoredValue;
-    private readonly StoredValue.Type storedType;
+    private readonly StoredValue? reusableStoredValue;
+    private readonly StoredValue.Type? storedType;
     internal LongColumnAdapter(LongColumn column) : base(column.Name(), column.FieldType())
     {
         this.cursor = column.Tuples();
-        if (column.FieldType().Stored())
+        if (column.FieldType().IsStored)
         {
             this.storedType = column.StoredType();
             this.reusableStoredValue = NewReusableLongStoredValue(storedType);
@@ -96,7 +98,7 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
         }
     }
 
-    private static StoredValue NewReusableLongStoredValue(StoredValue.Type type)
+    private static StoredValue NewReusableLongStoredValue(StoredValue.Type? type)
     {
         return type switch
         {
@@ -104,7 +106,7 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
             LONG => new StoredValue(0L),
             FLOAT => new StoredValue(0.0F),
             DOUBLE => new StoredValue(0.0),
-            STRING or BINARY or DATA_INPUT => new InvalidOperationException("rejected by ColumnValidation.validateLongColumn")};
+            STRING or BINARY or DATA_INPUT => throw new InvalidOperationException("rejected by ColumnValidation.validateLongColumn")};
     }
 
     public override int NextDoc()
@@ -129,12 +131,16 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
         {
             case INTEGER:
                 reusableStoredValue.SetIntValue((int)(raw));
+                break;
             case LONG:
                 reusableStoredValue.SetLongValue(raw);
+                break;
             case FLOAT:
                 reusableStoredValue.SetFloatValue(NumericUtils.SortableIntToFloat((int)(raw)));
+                break;
             case DOUBLE:
                 reusableStoredValue.SetDoubleValue(NumericUtils.SortableLongToDouble(raw));
+                break;
             case STRING:
             case BINARY:
             case DATA_INPUT:
@@ -144,7 +150,7 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
         return reusableStoredValue;
     }
 
-    public override InvertableType InvertableType()
+    public override InvertableType? InvertableType()
     {
         return null;
     }
@@ -157,19 +163,19 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
     // adapter feeds the inverter the caller's TokenStream directly instead of decoding bytes
     private readonly ObjectTupleCursor<TokenStream> tokenStreamCursor;
     private readonly StoredValue reusableStoredValue;
-    private readonly StoredValue.Type storedType;
+    private readonly StoredValue.Type? storedType;
     private readonly bool tokenized;
     private readonly bool indexed;
     // Cached UTF-8 decode of the cursor's current value. Invalidated on nextDoc()
     private string cachedString;
-    internal BinaryColumnAdapter(string name, IndexableFieldType fieldType, StoredValue.Type storedType, ObjectTupleCursor<BytesRef> cursor) : base(name, fieldType)
+    internal BinaryColumnAdapter(string name, IndexableFieldType fieldType, StoredValue.Type? storedType, ObjectTupleCursor<BytesRef> cursor) : base(name, fieldType)
     {
         this.cursor = cursor;
         this.tokenStreamCursor = null;
-        this.tokenized = fieldType.Tokenized();
-        this.indexed = fieldType.IndexOptions() != IndexOptions.NONE;
+        this.tokenized = fieldType.IsTokenized;
+        this.indexed = fieldType.IndexOptions != IndexOptions.NONE;
         this.storedType = storedType;
-        this.reusableStoredValue = storedType != null ? NewReusableStoredValue(storedType) : null;
+        this.reusableStoredValue = storedType != null ? NewReusableStoredValue(storedType.Value) : null;
     }
 
     /// <summary>
@@ -193,7 +199,7 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
         {
             STRING => new StoredValue(""),
             BINARY => new StoredValue(new BytesRef()),
-            INTEGER or LONG or FLOAT or DOUBLE or DATA_INPUT => new ArgumentException("rejected by ColumnValidation")};
+            INTEGER or LONG or FLOAT or DOUBLE or DATA_INPUT => throw new ArgumentException("rejected by ColumnValidation")};
     }
 
     private string DecodedString()
@@ -203,7 +209,7 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
         if (cachedString == null)
         {
             BytesRef @ref = cursor.Value();
-            cachedString = new string (@ref.bytes, @ref.offset, @ref.length, StandardCharsets.UTF_8);
+            cachedString = Encoding.UTF8.GetString(@ref.bytes, @ref.offset, @ref.length);
         }
 
         return cachedString;
@@ -243,8 +249,10 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
         {
             case STRING:
                 reusableStoredValue.SetStringValue(DecodedString());
+                break;
             case BINARY:
                 reusableStoredValue.SetBinaryValue(cursor.Value());
+                break;
             case INTEGER:
             case LONG:
             case FLOAT:
@@ -256,14 +264,14 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
         return reusableStoredValue;
     }
 
-    public override InvertableType InvertableType()
+    public override InvertableType? InvertableType()
     {
         if (indexed == false)
         {
             return null;
         }
 
-        return tokenized ? InvertableType.TOKEN_STREAM : InvertableType.BINARY;
+        return tokenized ? Lucene.Document.InvertableType.TOKEN_STREAM : Lucene.Document.InvertableType.BINARY;
     }
 
     public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)

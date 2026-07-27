@@ -40,12 +40,12 @@ public sealed class BayesianScoreQuery : Query
     public BayesianScoreQuery(Query query, float alpha, float beta, float baseRate)
     {
         this.query = Objects.RequireNonNull(query);
-        if (Float.IsFinite(alpha) == false || alpha <= 0)
+        if (float.IsFinite(alpha) == false || alpha <= 0)
         {
             throw new ArgumentException("alpha must be a positive finite value, got " + alpha);
         }
 
-        if (Float.IsFinite(beta) == false)
+        if (float.IsFinite(beta) == false)
         {
             throw new ArgumentException("beta must be a finite value, got " + beta);
         }
@@ -166,23 +166,23 @@ public sealed class BayesianScoreQuery : Query
         return @base + ")";
     }
 
-    public override bool Equals(object other)
+    public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo((BayesianScoreQuery)(other));
     }
 
     private bool EqualsTo(BayesianScoreQuery other)
     {
-        return query.Equals(other.query) && Float.FloatToIntBits(alpha) == Float.FloatToIntBits(other.alpha) && Float.FloatToIntBits(beta) == Float.FloatToIntBits(other.beta) && Float.FloatToIntBits(baseRate) == Float.FloatToIntBits(other.baseRate);
+        return query.Equals(other.query) && FloatUtils.FloatToIntBits(alpha) == FloatUtils.FloatToIntBits(other.alpha) && FloatUtils.FloatToIntBits(beta) == FloatUtils.FloatToIntBits(other.beta) && FloatUtils.FloatToIntBits(baseRate) == FloatUtils.FloatToIntBits(other.baseRate);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
         h = 31 * h + query.GetHashCode();
-        h = 31 * h + Float.FloatToIntBits(alpha);
-        h = 31 * h + Float.FloatToIntBits(beta);
-        h = 31 * h + Float.FloatToIntBits(baseRate);
+        h = 31 * h + FloatUtils.FloatToIntBits(alpha);
+        h = 31 * h + FloatUtils.FloatToIntBits(beta);
+        h = 31 * h + FloatUtils.FloatToIntBits(baseRate);
         return h;
     }
 

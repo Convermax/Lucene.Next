@@ -480,36 +480,52 @@ public sealed class RamUsageEstimator
         {
             case Accountable a:
                 size = a.RamBytesUsed();
+                break;
             case string s:
                 size = SizeOf(s);
+                break;
             case bool[] ba:
                 size = SizeOf(ba);
+                break;
             case byte[] ba:
                 size = SizeOf(ba);
+                break;
             case char[] ca:
                 size = SizeOf(ca);
+                break;
             case double[] da:
                 size = SizeOf(da);
+                break;
             case float[] fa:
                 size = SizeOf(fa);
+                break;
             case int[] ia:
                 size = SizeOf(ia);
+                break;
             case int i:
                 size = SizeOf(i);
+                break;
             case long l:
                 size = SizeOf(l);
+                break;
             case long[] la:
                 size = SizeOf(la);
+                break;
             case short[] sa:
                 size = SizeOf(sa);
+                break;
             case string[] sa:
                 size = SizeOf(sa);
+                break;
             case Query q:
                 size = SizeOf(q, defSize);
+                break;
             case Dictionary<object, object> m:
                 size = SizeOfMap(m, ++depth, defSize);
-            case Collection<object> c:
+                break;
+            case IReadOnlyCollection<object> c:
                 size = SizeOfCollection(c, ++depth, defSize);
+                break;
             default:
             {
                 if (defSize > 0)
@@ -669,8 +685,8 @@ public sealed class RamUsageEstimator
         // Walk type hierarchy
         for (; clazz != null; clazz = clazz.GetSuperclass())
         {
-            Lucene.Document.Field[] fields = clazz.GetDeclaredFields();
-            foreach (Lucene.Document.Field f in fields)
+            System.Reflection.FieldInfo[] fields = clazz.GetDeclaredFields();
+            foreach (System.Reflection.FieldInfo f in fields)
             {
                 if (f.DeclaringType != clazz)
                     continue;

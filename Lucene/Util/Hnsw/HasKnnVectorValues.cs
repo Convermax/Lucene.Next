@@ -21,11 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public interface CheckedIntConsumer<T>
+public interface HasKnnVectorValues
 {
-    /// <summary>
-    /// Process the given value.
-    /// </summary>
-    /// <remarks>@seeIntConsumer#accept(int)</remarks>
-    void Accept(int value);
+    KnnVectorValues Values();
 }

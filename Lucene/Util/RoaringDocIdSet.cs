@@ -150,7 +150,7 @@ public class RoaringDocIdSet : DocIdSet
         /// <param name = "min">inclusive lower bound (must be {@code >= 0})</param>
         /// <param name = "max">exclusive upper bound</param>
         /// <exception cref = "IllegalArgumentException">if {@code min > max}, if {@code min <  =  lastDocId } , or  if / / / { @ code  max } exceeds { @ link # Builder ( int ) maxDoc }  </exception>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(int min, int max)
+        public virtual Builder Add(int min, int max)
         {
             if (min > max)
             {
@@ -252,7 +252,7 @@ public class RoaringDocIdSet : DocIdSet
                     }
                 }
 
-                denseBuffer[fromDoc - offset] = toDocExclusive - offset;
+                denseBuffer.Set(fromDoc - offset, toDocExclusive - offset);
                 lastDocId = toDocExclusive - 1;
                 currentBlockCardinality += span;
             }
@@ -283,7 +283,7 @@ public class RoaringDocIdSet : DocIdSet
 
     private class AllDocIdSet : DocIdSet
     {
-        private static readonly AllDocIdSet INSTANCE = new AllDocIdSet();
+        internal static readonly AllDocIdSet INSTANCE = new AllDocIdSet();
         private AllDocIdSet()
         {
         }
@@ -305,7 +305,7 @@ public class RoaringDocIdSet : DocIdSet
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(RangeDocIdSet));
         internal readonly short minDocId;
         internal readonly short maxDocId;
-        private RangeDocIdSet(short minDocId, short maxDocId)
+        public RangeDocIdSet(short minDocId, short maxDocId)
         {
             this.minDocId = minDocId;
             this.maxDocId = maxDocId;
@@ -419,7 +419,7 @@ public class RoaringDocIdSet : DocIdSet
             {
                 int runEnd = doc + 1;
                 int j = i + 1;
-                while (j < this.pclass.docIDs.length && (this.pclass.docIDs[j] & 0xFFFF) == runEnd)
+                while (j < this.pclass.docIDs.Length && (this.pclass.docIDs[j] & 0xFFFF) == runEnd)
                 {
                     runEnd++;
                     j++;
@@ -474,10 +474,11 @@ public class RoaringDocIdSet : DocIdSet
     {
         internal int block;
         internal DocIdSetIterator sub;
-        internal Iterator()
+        internal Iterator(RoaringDocIdSet pclass)
         {
             block = -1;
             sub = DocIdSetIterator.Empty();
+            this.pclass = pclass;
         }
 
         public override int NextDoc()
@@ -579,7 +580,7 @@ public class RoaringDocIdSet : DocIdSet
             while (globalEnd == ((long)((b + 1)) << 16) && globalEnd < (long)(int.MaxValue))
             {
                 int nb = b + 1;
-                if (nb >= this.pclass.docIdSets.length || this.pclass.docIdSets[nb] == null)
+                if (nb >= this.pclass.docIdSets.Length || this.pclass.docIdSets[nb] == null)
                 {
                     break;
                 }

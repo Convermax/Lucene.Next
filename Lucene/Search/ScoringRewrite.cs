@@ -37,25 +37,25 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
     public static readonly ScoringRewrite<BooleanQuery.Builder> SCORING_BOOLEAN_REWRITE = new AnonymousScoringRewrite();
-    private sealed class AnonymousScoringRewrite : ScoringRewrite
+    private sealed class AnonymousScoringRewrite : ScoringRewrite<BooleanQuery.Builder>
     {
-        protected BooleanQuery.Builder GetTopLevelBuilder()
+        protected override BooleanQuery.Builder GetTopLevelBuilder()
         {
             return new BooleanQuery.Builder();
         }
 
-        protected Query Build(BooleanQuery.Builder builder)
+        protected override Query Build(BooleanQuery.Builder builder)
         {
             return builder.Build();
         }
 
-        protected void AddClause(BooleanQuery.Builder topLevel, Term term, int docCount, float boost, TermStates states)
+        protected override void AddClause(BooleanQuery.Builder topLevel, Term term, int docCount, float boost, TermStates states)
         {
             TermQuery tq = new TermQuery(term, states);
             topLevel.Add(new BoostQuery(tq, boost), BooleanClause.Occur.SHOULD);
         }
 
-        protected void CheckMaxClauseCount(int count)
+        protected override void CheckMaxClauseCount(int count)
         {
             if (count > IndexSearcher.GetMaxClauseCount())
                 throw new IndexSearcher.TooManyClauses();

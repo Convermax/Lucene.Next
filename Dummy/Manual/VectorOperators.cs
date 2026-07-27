@@ -14,5 +14,8 @@ public enum VectorOperators
     ADD,
     ZERO_EXTEND_B2S,
     LSHR,
-    AND
+    AND,
+    BIT_COUNT,
+    GE,
+    LE
 }

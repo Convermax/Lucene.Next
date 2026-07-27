@@ -89,9 +89,9 @@ public interface VectorUtilSupport
     /// <summary>
     /// Compute the dot product between a quantized int4 vector and a binary quantized vector. It is
     /// assumed that the int4 quantized bits are packed in the byte array in the same way as the {@link
-    /// org.apache.lucene.util.quantization.OptimizedScalarQuantizer#transposeHalfByte(byte[], byte[])}
+    /// Lucene.util.quantization.OptimizedScalarQuantizer#transposeHalfByte(byte[], byte[])}
     /// and that the binary bits are packed the same way as {@link
-    /// org.apache.lucene.util.quantization.OptimizedScalarQuantizer#packAsBinary(byte[], byte[])}.
+    /// Lucene.util.quantization.OptimizedScalarQuantizer#packAsBinary(byte[], byte[])}.
     /// </summary>
     /// <param name = "int4Quantized">half byte packed int4 quantized vector</param>
     /// <param name = "binaryQuantized">byte packed binary quantized vector</param>
@@ -100,9 +100,9 @@ public interface VectorUtilSupport
     /// <summary>
     /// Compute the dot product between a quantized int4 vector and a dibit (2-bit) quantized vector.
     /// It is assumed that the int4 quantized bits are packed in the byte array in the same way as the
-    /// {@link org.apache.lucene.util.quantization.OptimizedScalarQuantizer#transposeHalfByte(byte[],
+    /// {@link Lucene.util.quantization.OptimizedScalarQuantizer#transposeHalfByte(byte[],
     /// byte[])} and that the dibit bits are packed the same way as {@link
-    /// org.apache.lucene.util.quantization.OptimizedScalarQuantizer#transposeDibit(byte[], byte[])}.
+    /// Lucene.util.quantization.OptimizedScalarQuantizer#transposeDibit(byte[], byte[])}.
     /// </summary>
     /// <param name = "int4Quantized">half byte packed int4 quantized vector (4 stripes)</param>
     /// <param name = "dibitQuantized">dibit packed quantized vector (2 stripes)</param>

@@ -523,7 +523,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
         private int slot;
         public EntryIterator(LongObjectHashMap<VType> pclass)
         {
-            cursor = new LongObjectCursor();
+            cursor = new LongObjectCursor<VType>();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
             slot = seed & this.pclass.mask;
@@ -557,20 +557,6 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
         private readonly LongObjectHashMap<VType> pclass;
     }
 
@@ -1001,12 +987,12 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     {
         return GetEnumerator();
     }
-
-    public Lucene.Util.PriorityQueue<Lucene.Misc.Search.DiversifiedTopDocsCollector.ScoreDocKey> this[long key]
+    public VType this[long index]
     {
         get
         {
-            return Get(key);
+            return Get(index);
         }
     }
+
 }

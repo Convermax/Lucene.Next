@@ -128,7 +128,7 @@ public abstract class FSDirectory : BaseDirectory
             }
         }
 
-        string[] array = entries.ToArray<String[]>();
+        string[] array = entries.ToArray();
         // Directory.listAll javadocs state that we sort the results here, so we don't let filesystem
         // specifics leak out of this abstraction:
         DummyArrays.Sort(array);
@@ -329,10 +329,6 @@ public abstract class FSDirectory : BaseDirectory
             else
             {
                 throw;
-            }
-            else
-            {
-                throw e;
             }
         }
         catch (System.IO.IOException _)

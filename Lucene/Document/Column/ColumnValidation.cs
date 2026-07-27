@@ -1,3 +1,4 @@
+using static Lucene.Document.StoredValue.Type;
 using Lucene.Document;
 using Lucene.Index;
 using J2N;
@@ -56,12 +57,12 @@ public sealed class ColumnValidation
     public static int FeatureMask(IndexableFieldType fieldType)
     {
         int mask = 0;
-        if (fieldType.IndexOptions() != IndexOptions.NONE)
+        if (fieldType.IndexOptions != IndexOptions.NONE)
         {
             mask |= FEATURE_INVERSION;
         }
 
-        if (fieldType.Stored())
+        if (fieldType.IsStored)
         {
             mask |= FEATURE_STORED;
         }
@@ -132,7 +133,7 @@ public sealed class ColumnValidation
     /// </summary>
     public static void ValidateColumnHasIndexingFeature(string fieldName, IndexableFieldType fieldType)
     {
-        if (fieldType.DocValuesType() == DocValuesType.NONE && fieldType.PointDimensionCount() == 0 && fieldType.Stored() == false && fieldType.IndexOptions() == IndexOptions.NONE && fieldType.VectorDimension() == 0)
+        if (fieldType.DocValuesType() == DocValuesType.NONE && fieldType.PointDimensionCount() == 0 && fieldType.IsStored == false && fieldType.IndexOptions == IndexOptions.NONE && fieldType.VectorDimension() == 0)
         {
             throw new ArgumentException("Column \"" + fieldName + "\" must have a non-NONE docValuesType, point dimensions, be stored," + " have index options, or have vector dimensions");
         }
@@ -151,14 +152,14 @@ public sealed class ColumnValidation
                 throw new ArgumentException("LongColumn \"" + column.Name() + "\" only supports 1-dimensional point fields, got pointDimensionCount=" + pointDims);
             }
 
-            int expectedPointBytes = (column.NumericKind() == LongColumn.NumericKind.INT || column.NumericKind() == LongColumn.NumericKind.FLOAT) ? sizeof(int) : sizeof(long) ;
+            int expectedPointBytes = (column.NumericKind() == LongColumn.NumericKindEnum.INT || column.NumericKind() == LongColumn.NumericKindEnum.FLOAT) ? sizeof(int) : sizeof(long) ;
             if (fieldType.PointNumBytes() != expectedPointBytes)
             {
                 throw new ArgumentException("LongColumn \"" + column.Name() + "\" numericKind=" + column.NumericKind() + " requires pointNumBytes=" + expectedPointBytes + ", got " + fieldType.PointNumBytes());
             }
         }
 
-        if (fieldType.Stored())
+        if (fieldType.IsStored)
         {
             StoredValue.Type storedType = column.StoredType();
             switch (storedType)
@@ -170,6 +171,7 @@ public sealed class ColumnValidation
                 {
                 }
 
+                    break;
                 case STRING:
                 case BINARY:
                     throw new ArgumentException("LongColumn \"" + column.Name() + "\" storedType=" + storedType + " is not supported; use a BinaryColumn for non-numeric stored data");
@@ -190,7 +192,7 @@ public sealed class ColumnValidation
             throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" cannot feed docValuesType=" + dvType + "; use a LongColumn");
         }
 
-        if (fieldType.Stored())
+        if (fieldType.IsStored)
         {
             StoredValue.Type storedType = column.StoredType();
             switch (storedType)
@@ -200,6 +202,7 @@ public sealed class ColumnValidation
                 {
                 }
 
+                    break;
                 case INTEGER:
                 case LONG:
                 case FLOAT:
@@ -232,7 +235,7 @@ public sealed class ColumnValidation
             throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" does not support points (pointDimensionCount must be 0)");
         }
 
-        if (fieldType.Stored())
+        if (fieldType.IsStored)
         {
             StoredValue.Type storedType = column.StoredType();
             switch (storedType)
@@ -242,6 +245,7 @@ public sealed class ColumnValidation
                 {
                 }
 
+                    break;
                 case INTEGER:
                 case LONG:
                 case FLOAT:
@@ -258,12 +262,12 @@ public sealed class ColumnValidation
     /// </summary>
     public static void ValidateTokenStreamColumn(TokenStreamColumn column, IndexableFieldType fieldType)
     {
-        if (fieldType.IndexOptions() == IndexOptions.NONE || fieldType.Tokenized() == false)
+        if (fieldType.IndexOptions == IndexOptions.NONE || fieldType.IsTokenized == false)
         {
-            throw new ArgumentException("TokenStreamColumn \"" + column.Name() + "\" requires indexOptions != NONE and tokenized == true; got indexOptions=" + fieldType.IndexOptions() + ", tokenized=" + fieldType.Tokenized());
+            throw new ArgumentException("TokenStreamColumn \"" + column.Name() + "\" requires indexOptions != NONE and tokenized == true; got indexOptions=" + fieldType.IndexOptions + ", tokenized=" + fieldType.IsTokenized);
         }
 
-        if (fieldType.Stored() || fieldType.DocValuesType() != DocValuesType.NONE || fieldType.PointDimensionCount() != 0 || fieldType.VectorDimension() != 0)
+        if (fieldType.IsStored || fieldType.DocValuesType() != DocValuesType.NONE || fieldType.PointDimensionCount() != 0 || fieldType.VectorDimension() != 0)
         {
             throw new ArgumentException("TokenStreamColumn \"" + column.Name() + "\" must be inverted-only: stored=false, docValuesType=NONE," + " pointDimensionCount=0, vectorDimension=0");
         }
@@ -279,7 +283,7 @@ public sealed class ColumnValidation
             throw new ArgumentException("VectorColumn \"" + column.Name() + "\" requires fieldType.vectorDimension() > 0; got " + fieldType.VectorDimension());
         }
 
-        if (fieldType.DocValuesType() != DocValuesType.NONE || fieldType.PointDimensionCount() != 0 || fieldType.Stored() || fieldType.IndexOptions() != IndexOptions.NONE)
+        if (fieldType.DocValuesType() != DocValuesType.NONE || fieldType.PointDimensionCount() != 0 || fieldType.IsStored || fieldType.IndexOptions != IndexOptions.NONE)
         {
             throw new ArgumentException("VectorColumn \"" + column.Name() + "\" must be vector-only: docValuesType=NONE, pointDimensionCount=0," + " stored=false, indexOptions=NONE");
         }

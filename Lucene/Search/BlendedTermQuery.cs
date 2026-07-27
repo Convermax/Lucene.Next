@@ -47,7 +47,7 @@ public sealed class BlendedTermQuery : Query
         /// BlendedTermQuery#DISJUNCTION_MAX_REWRITE}.
         /// </summary>
         /// <remarks>@seeRewriteMethod</remarks>
-        public virtual Lucene.Search.BooleanQuery.Builder SetRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
+        public virtual Builder SetRewriteMethod(RewriteMethod rewriteMethod)
         {
             this.rewriteMethod = rewriteMethod;
             return this;

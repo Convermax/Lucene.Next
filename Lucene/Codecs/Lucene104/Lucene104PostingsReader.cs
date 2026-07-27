@@ -1,5 +1,5 @@
-using static Lucene.Codecs.Lucene104.ForUtil;
 using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
+using static Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.DeltaEncoding;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Internal.Vectorization;
@@ -89,7 +89,6 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 }
             }
         }
-
         IndexInput docIn = null;
         IndexInput posIn = null;
         IndexInput payIn = null;
@@ -148,7 +147,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     public override BlockTermState NewTermState()
     {
-        return new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        return new IntBlockTermState();
     }
 
     public override void Dispose()
@@ -158,7 +157,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState _termState, bool absolute)
     {
-        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_termState);
+        IntBlockTermState termState = (IntBlockTermState)(_termState);
         if (absolute)
         {
             termState.docStartFP = 0;
@@ -185,7 +184,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 Debug.Fail("absolute==false");
             if (!(termState.singletonDocID != -1))
                 Debug.Fail("termState.singletonDocID!=-1");
-            termState.singletonDocID += BitUtil.ZigZagDecode(l >>> 1);
+            termState.singletonDocID += (int)BitUtil.ZigZagDecode(l >>> 1);
         }
 
         if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS))
@@ -209,12 +208,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     public override PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState termState, PostingsEnum reuse, int flags)
     {
-        return (reuse is BlockPostingsEnum everythingEnum && everythingEnum.CanReuse(docIn, fieldInfo, flags, false) ? everythingEnum : new BlockPostingsEnum(fieldInfo, flags, false)).Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState), flags);
+        return (reuse is BlockPostingsEnum everythingEnum && everythingEnum.CanReuse(docIn, fieldInfo, flags, false) ? everythingEnum : new BlockPostingsEnum(fieldInfo, flags, false)).Reset((IntBlockTermState)(termState), flags);
     }
 
     public override ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags)
     {
-        return new BlockPostingsEnum(fieldInfo, flags, true).Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(state), flags);
+        return new BlockPostingsEnum(fieldInfo, flags, true).Reset((IntBlockTermState)(state), flags);
     }
 
     private static int SumOverRange(int[] arr, int start, int end)
@@ -230,7 +229,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     internal sealed class BlockPostingsEnum : ImpactsEnum
     {
-        private enum DeltaEncoding
+        public enum DeltaEncoding
         {
             /// <summary>
             /// Deltas between consecutive docs are stored as packed integers, ie. the block is encoded
@@ -259,7 +258,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private readonly FixedBitSet docBitSet = new FixedBitSet(BLOCK_SIZE * (sizeof(int) * 8));
         private int docBitSetBase;
         // Reuse docBuffer for cumulative pop counts of the words of the bit set.
-        private readonly int[] docCumulativeWordPopCounts = docBuffer;
+        private readonly int[] docCumulativeWordPopCounts;
         // level 0 skip data
         private int level0LastDocID;
         private long level0DocEndFP;
@@ -342,6 +341,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private bool needsRefilling;
         public BlockPostingsEnum(FieldInfo fieldInfo, int flags, bool needsImpacts)
         {
+            docCumulativeWordPopCounts = docBuffer;
             options = fieldInfo.GetIndexOptions();
             indexHasFreq = options.Subsumes(IndexOptions.DOCS_AND_FREQS);
             indexHasPos = options.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
@@ -439,6 +439,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 payloadBytes = null;
                 payload = null;
             }
+            impacts = new AnonymousImpacts(this);
         }
 
         public bool CanReuse(IndexInput docIn, FieldInfo fieldInfo, int flags, bool needsImpacts)
@@ -446,7 +447,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             return docIn == this.docIn && options == fieldInfo.GetIndexOptions() && indexHasPayloads == fieldInfo.HasPayloads() && this.flags == flags && this.needsImpacts == needsImpacts;
         }
 
-        public BlockPostingsEnum Reset(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState, int flags)
+        public BlockPostingsEnum Reset(IntBlockTermState termState, int flags)
         {
             docFreq = termState.docFreq;
             singletonDocID = termState.singletonDocID;
@@ -581,7 +582,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     // 0 is used to record that all 256 docs in the block are consecutive
                     // 2
                     numLongs = BLOCK_SIZE / (sizeof(long) * 8);
-                    docBitSet[0] = BLOCK_SIZE;
+                    docBitSet.Set(0 , BLOCK_SIZE);
                 }
                 else
                 {
@@ -596,13 +597,13 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     // Note: this for loop auto-vectorizes
                     for (int i = 0; i < numLongs - 1; ++i)
                     {
-                        docCumulativeWordPopCounts[i] = Long.BitCount(docBitSet.GetBits()[i]);
+                        docCumulativeWordPopCounts[i] = LongUtils.BitCount(docBitSet.GetBits()[i]);
                     }
 
                     PrefixSum(docCumulativeWordPopCounts, numLongs - 1, 0);
                     docCumulativeWordPopCounts[numLongs - 1] = BLOCK_SIZE;
-                    if (!(docCumulativeWordPopCounts[numLongs - 2] + Long.BitCount(docBitSet.GetBits()[numLongs - 1]) == BLOCK_SIZE))
-                        Debug.Fail("docCumulativeWordPopCounts[numLongs-2]+Long.BitCount(docBitSet.GetBits()[numLongs-1])==BLOCK_SIZE");
+                    if (!(docCumulativeWordPopCounts[numLongs - 2] + LongUtils.BitCount(docBitSet.GetBits()[numLongs - 1]) == BLOCK_SIZE))
+                        Debug.Fail("docCumulativeWordPopCounts[numLongs-2]+LongUtils.BitCount(docBitSet.GetBits()[numLongs-1])==BLOCK_SIZE");
                 }
 
                 encoding = DeltaEncoding.UNARY;
@@ -1028,7 +1029,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                         int wordIndex = next >> 6;
                         // Take the cumulative pop count for the given word, and subtract bits on the left of
                         // the current doc.
-                        docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - Long.BitCount(docBitSet.GetBits()[wordIndex] >>> next);
+                        docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - LongUtils.BitCount(docBitSet.GetBits()[wordIndex] >>> next);
                     }
                     else
                     {
@@ -1087,7 +1088,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     }
 
                         break;
-                    case UNARY:
+                    case DeltaEncoding.UNARY:
                     {
                         int sourceFrom;
                         if (docBufferUpto == 0)
@@ -1524,7 +1525,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             return docFreq;
         }
 
-        private readonly Impacts impacts = new AnonymousImpacts(this);
+        private readonly Impacts impacts;
         private sealed class AnonymousImpacts : Impacts
         {
             private readonly ByteArrayDataInput scratch = new ByteArrayDataInput();
@@ -1602,7 +1603,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     /// <summary>
     /// </summary>
-    /// <remarks>@seeLucene104PostingsWriter#writeVInt15(org.apache.lucene.store.DataOutput, int)</remarks>
+    /// <remarks>@seeLucene104PostingsWriter#writeVInt15(Lucene.store.DataOutput, int)</remarks>
     internal static int ReadVInt15(Lucene.Store.DataInput @in)
     {
         short s = @in.ReadShort();
@@ -1618,7 +1619,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     /// <summary>
     /// </summary>
-    /// <remarks>@seeLucene104PostingsWriter#writeVLong15(org.apache.lucene.store.DataOutput, long)</remarks>
+    /// <remarks>@seeLucene104PostingsWriter#writeVLong15(Lucene.store.DataOutput, long)</remarks>
     internal static long ReadVLong15(Lucene.Store.DataInput @in)
     {
         short s = @in.ReadShort();
@@ -1632,7 +1633,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         }
     }
 
-    private static void PrefetchPostings(IndexInput docIn, Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state)
+    private static void PrefetchPostings(IndexInput docIn, IntBlockTermState state)
     {
         // Singletons are inlined in the terms dict, nothing to prefetch
         if (!(state.docFreq > 1))
@@ -1666,7 +1667,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 catch (System.IO.IOException e)
                 {
                     // cannot happen on a BADI
-                    throw new Exception(e);
+                    throw new Exception(nameof(IOException), e);
                 }
             }
             else

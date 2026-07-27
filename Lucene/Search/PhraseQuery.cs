@@ -44,7 +44,7 @@ public class PhraseQuery : Query
         {
             slop = 0;
             maxTerms = -1;
-            terms = new List();
+            terms = new List<Term>();
             positions = new IntArrayList();
         }
 
@@ -65,7 +65,7 @@ public class PhraseQuery : Query
         /// <p>If the number of terms added via {@link #add(Term)} or {@link #add(Term, int)} exceeds
         /// this threshold, an {@link IllegalArgumentException} will be thrown.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder SetMaxTerms(int maxTerms)
+        public virtual Builder SetMaxTerms(int maxTerms)
         {
             this.maxTerms = maxTerms;
             return this;
@@ -124,7 +124,7 @@ public class PhraseQuery : Query
         /// </summary>
         public virtual PhraseQuery Build()
         {
-            Term[] terms = this.terms.ToArray<Term[]>();
+            Term[] terms = this.terms.ToArray();
             return new PhraseQuery(slop, terms, positions.ToArray());
         }
     }
@@ -382,7 +382,7 @@ public class PhraseQuery : Query
             nTerms = terms == null ? 0 : terms.Count;
             if (nTerms > 0)
             {
-                Term[] terms2 = terms.ToArray<Term[]>();
+                Term[] terms2 = terms.ToArray();
                 if (nTerms > 1)
                 {
                     DummyArrays.Sort(terms2);
@@ -506,8 +506,8 @@ public class PhraseQuery : Query
                 throw new InvalidOperationException("PhraseWeight requires that the first position is 0, call rewrite first");
             }
 
-            states = new TermStates[this.pclass.terms.length];
-            TermStats[] termStats = new TermStats[this.pclass.terms.length];
+            states = new TermStates[this.pclass.terms.Length];
+            TermStats[] termStats = new TermStats[this.pclass.terms.Length];
             int termUpTo = 0;
             for (int i = 0; i < this.pclass.terms.Length; i++)
             {

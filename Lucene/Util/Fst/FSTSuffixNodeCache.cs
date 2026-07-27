@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
 internal sealed class FSTSuffixNodeCache<T>
+    where T:class
 {
     // primary table -- we add nodes into this until it reaches the requested tableSizeLimit/2, then
     // we move it to fallback
@@ -224,6 +225,8 @@ internal sealed class FSTSuffixNodeCache<T>
         private PagedGrowableWriter copiedNodeAddress;
         internal long count;
         internal long mask;
+        private FSTSuffixNodeCache<T> fSTSuffixNodeCache;
+
         // storing the byte slice from the FST for nodes we added to the hash so that we don't need to
         // look up from the FST itself, so the FST bytes can stream directly to disk as append-only
         // writes.
@@ -236,7 +239,7 @@ internal sealed class FSTSuffixNodeCache<T>
         // 256K blocks, but note that the final block is sized only as needed so it won't use the full
         // block size when just a few elements were written to it
         private static readonly int BLOCK_SIZE_BYTES = 1 << 18;
-        public PagedGrowableHash(NodeHash<T> pclass)
+        public PagedGrowableHash(FSTSuffixNodeCache<T> pclass)
         {
             this.pclass = pclass;
             fstNodeAddress = new PagedGrowableWriter(16, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
@@ -246,7 +249,7 @@ internal sealed class FSTSuffixNodeCache<T>
             bytesReader = new ByteBlockPoolReverseBytesReader(copiedNodes);
         }
 
-        public PagedGrowableHash(long lastNodeAddress, long size, NodeHash<T> pclass)
+        public PagedGrowableHash(long lastNodeAddress, long size, FSTSuffixNodeCache<T> pclass)
         {
             this.pclass = pclass;
             fstNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(lastNodeAddress), PackedInts.COMPACT);
@@ -256,6 +259,12 @@ internal sealed class FSTSuffixNodeCache<T>
                 Trace.Fail("size must be a power-of-2; got size=" + size + " mask=" + mask);
             copiedNodes = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
             bytesReader = new ByteBlockPoolReverseBytesReader(copiedNodes);
+        }
+
+        public PagedGrowableHash(FSTSuffixNodeCache<T> fSTSuffixNodeCache, FSTSuffixNodeCache<T> pclass)
+        {
+            this.pclass = pclass;
+            this.fSTSuffixNodeCache = fSTSuffixNodeCache;
         }
 
         /// <summary>
@@ -484,6 +493,6 @@ internal sealed class FSTSuffixNodeCache<T>
             return bytesReader;
         }
 
-        private readonly FSTSuffixNodeCache pclass;
+        private readonly FSTSuffixNodeCache<T> pclass;
     }
 }

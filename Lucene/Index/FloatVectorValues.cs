@@ -33,7 +33,7 @@ public abstract class FloatVectorValues : KnnVectorValues
 
     /// <summary>
     /// Return the vector value for the given vector ordinal which must be in [0, size() - 1],
-    /// otherwise IndexOutOfBoundsException is thrown. The returned array may be shared across calls.
+    /// otherwise IndexOutOfRangeException is thrown. The returned array may be shared across calls.
     /// </summary>
     /// <returns>the vector value</returns>
     public abstract float[] VectorValue(int ord);

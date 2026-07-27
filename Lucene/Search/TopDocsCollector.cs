@@ -88,7 +88,7 @@ public abstract class TopDocsCollector<T> : Collector, IDocCollectorBase
         // In case pq was populated with sentinel values, there might be less
         // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
-        return Math.Min(totalHits, pq.Count);
+        return Math.Min(totalHits, pq.Size());
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public abstract class TopDocsCollector<T> : Collector, IDocCollectorBase
     /// </summary>
     protected virtual void PruneLeastCompetitiveHitsTo(int keep)
     {
-        for (int i = pq.Count() - keep; i > 0; i--)
+        for (int i = pq.Size() - keep; i > 0; i--)
         {
             pq.Pop();
         }

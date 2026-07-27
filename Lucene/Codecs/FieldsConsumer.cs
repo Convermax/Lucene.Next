@@ -77,7 +77,7 @@ public abstract class FieldsConsumer : IDisposable
             docBase += maxDoc;
         }
 
-        Fields mergedFields = new MappedMultiFields(mergeState, new MultiFields(fields.ToArray<Fields[]>(), slices.ToArray<ReaderSlice[]>()));
+        Fields mergedFields = new MappedMultiFields(mergeState, new MultiFields(fields.ToArray(), slices.ToArray()));
         Write(mergedFields, norms);
     }
 

@@ -59,10 +59,10 @@ public sealed class TaskExecutor
     /// <param name = "<T>">the return type of the task execution</param>
     public IList<T> InvokeAll<T>(ICollection<Callable<T>> callables)
     {
-        IList<RunnableFuture<T>> futures = new List(callables.Count);
+        IList<RunnableFuture<T>> futures = new List<RunnableFuture<T>>(callables.Count);
         foreach (Callable<T> callable in callables)
         {
-            futures.Add(new Task(callable, futures));
+            futures.Add(new FutureTask<T>(callable, futures));
         }
 
         int count = futures.Count;
@@ -107,16 +107,16 @@ public sealed class TaskExecutor
     private static IList<T> CollectResults<T>(IList<RunnableFuture<T>> futures)
     {
         Exception exc = null;
-        IList<T> results = new List(futures.Count);
+        IList<T> results = new List<T>(futures.Count);
         foreach (Future<T> future in futures)
         {
             try
             {
                 results.Add(future.Get());
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                exc = IOUtils.UseOrSuppress(exc, new ThreadInterruptedException(e));
+                exc = IOUtils.UseOrSuppress(exc, new Lucene.Util.ThreadInterruptedException(e));
             }
             catch (ExecutionException e)
             {
@@ -124,7 +124,7 @@ public sealed class TaskExecutor
             }
         }
 
-        if (!(AssertAllFuturesCompleted(futures)))
+        if (!(AssertAllFuturesCompleted< RunnableFuture<T>,T>(futures)))
             Debug.Fail("Some tasks are still running?");
         if (exc != null)
         {
@@ -139,9 +139,10 @@ public sealed class TaskExecutor
         return "TaskExecutor(" + "executor=" + executor + ')';
     }
 
-    private static bool AssertAllFuturesCompleted(Collection<Future<object>> futures)
+    private static bool AssertAllFuturesCompleted<T, K>(IEnumerable<T> futures)
+        where T: RunnableFuture<K>
     {
-        foreach (Future<object> future in futures)
+        foreach (T future in futures)
         {
             if (future.IsDone() == false)
             {
@@ -152,7 +153,7 @@ public sealed class TaskExecutor
         return true;
     }
 
-    private static void CancelAll<T>(Collection<Future<T>> futures)
+    private static void CancelAll<T>(ICollection<Future<T>> futures)
     {
         foreach (Future<object> future in futures)
         {
@@ -163,8 +164,8 @@ public sealed class TaskExecutor
     private class Task<T> : FutureTask<T>
     {
         private readonly AtomicBoolean startedOrCancelled = new AtomicBoolean(false);
-        private readonly Collection<Future<T>> futures;
-        public Task(Callable<T> callable, Collection<Future<T>> futures) : base(callable)
+        private readonly ICollection<Future<T>> futures;
+        public Task(Callable<T> callable, ICollection<Future<T>> futures) : base(callable)
         {
             this.futures = futures;
         }
@@ -198,7 +199,7 @@ public sealed class TaskExecutor
             {
                 // task is cancelled hence it has no results to return. That's fine: they would be
                 // ignored anyway.
-                Set(null);
+                Set(default(T));
                 return true;
             }
 

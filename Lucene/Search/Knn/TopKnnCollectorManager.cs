@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search.Knn;
-public class TopKnnCollectorManager /*: KnnCollectorManager*/
+public class TopKnnCollectorManager : KnnCollectorManager
 {
     // the number of docs to collect
     private readonly int k;

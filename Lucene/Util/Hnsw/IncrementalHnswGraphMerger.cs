@@ -33,7 +33,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     protected readonly RandomVectorScorerSupplier scorerSupplier;
     protected readonly int M;
     protected readonly int beamWidth;
-    protected IList<GraphReader> graphReaders = new List();
+    protected IList<GraphReader> graphReaders = new List<GraphReader>();
     protected GraphReader largestGraphReader;
     private int numReaders = 0;
     /// <summary>
@@ -76,17 +76,17 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         }
 
         HnswGraph graph = hgp.GetGraph(fieldInfo.name);
-        if (graph == null || graph.Count() == 0)
+        if (graph == null || graph.Size() == 0)
         {
             return this;
         }
 
         KnnVectorValues knnVectorValues = fieldInfo.GetVectorEncoding() switch
         {
-            BYTE => reader.GetByteVectorValues(fieldInfo.name),
-            FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)};
+            VectorEncoding.BYTE => reader.GetByteVectorValues(fieldInfo.name),
+            VectorEncoding.FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)};
         int candidateVectorCount = CountLiveVectors(liveDocs, knnVectorValues);
-        int graphSize = graph.Count();
+        int graphSize = graph.Size();
         GraphReader graphReader = new GraphReader(reader, docMap, graphSize);
         int deletePct = ((graphSize - candidateVectorCount) * 100) / graphSize;
         if (deletePct <= DELETE_PCT_THRESHOLD && (largestGraphReader == null || candidateVectorCount > largestGraphReader.graphSize))
@@ -119,11 +119,11 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
 
         if (!graphReaders.Contains(largestGraphReader))
         {
-            graphReaders.AddFirst(largestGraphReader);
+            graphReaders.Insert(0, largestGraphReader);
         }
         else
         {
-            graphReaders.Sort(Comparator.ComparingInt(GraphReader.GraphSize()).Reversed());
+            graphReaders.Sort(Comparator.ComparingInt< GraphReader>(v=>v.graphSize).Reversed());
         }
 
         Lucene.Util.BitSet initializedNodes = graphReaders.Count == numReaders ? null : new FixedBitSet(maxOrd);
@@ -132,7 +132,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         for (int i = 0; i < graphReaders.Count; i++)
         {
             HnswGraph graph = ((HnswGraphProvider)(graphReaders[i].reader)).GetGraph(fieldInfo.name);
-            if (graph.Count() == 0)
+            if (graph.Size() == 0)
             {
                 throw new InvalidOperationException("Graph should not be empty");
             }
@@ -153,17 +153,19 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             KnnVectorValues.DocIndexIterator vectorsIter = null;
             switch (fieldInfo.GetVectorEncoding())
             {
-                case BYTE:
+                case VectorEncoding.BYTE:
                     vectorsIter = graphReaders[i].reader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
-                case FLOAT32:
+                    break;
+                case VectorEncoding.FLOAT32:
                     vectorsIter = graphReaders[i].reader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();
+                    break;
             }
 
             newDocIdToOldOrdinals[i] = new IntIntHashMap(graphReaders[i].graphSize);
-            MergeState.DocMap docMap = graphReaders[i].InitDocMap();
+            MergeState.DocMap docMap = graphReaders[i].initDocMap;
             for (int docId = vectorsIter.NextDoc(); docId != NO_MORE_DOCS; docId = vectorsIter.NextDoc())
             {
-                int newDocId = docMap[docId];
+                int newDocId = docMap(docId);
                 newDocIdToOldOrdinals[i].Put(newDocId, vectorsIter.Index());
             }
 
@@ -205,7 +207,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     {
         if (liveDocs == null)
         {
-            return knnVectorValues.Count();
+            return knnVectorValues.Size();
         }
 
         int count = 0;

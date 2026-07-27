@@ -1,5 +1,4 @@
 using Lucene.Index;
-using Lucene.Search.FieldValueHitQueue;
 using static Lucene.Search.TotalHits;
 using J2N;
 using J2N.IO;
@@ -192,8 +191,8 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     internal class SimpleFieldCollector : TopFieldCollector
     {
         internal readonly Sort sort;
-        internal readonly FieldValueHitQueue<Entry> queue;
-        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
+        internal readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
+        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<FieldValueHitQueue.Entry> queue, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
@@ -220,7 +219,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             public override void Collect(int doc)
             {
                 CountHit();
-                if (this.pclass.pclass.queueFull)
+                if (this.pclass.queueFull)
                 {
                     if (ThresholdCheck(doc))
                     {
@@ -258,12 +257,12 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         internal int collectedHits;
         internal readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
         internal readonly FieldDoc after;
-        public PagingFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, FieldDoc after, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
+        public PagingFieldCollector(Sort sort, FieldValueHitQueue<FieldValueHitQueue.Entry> queue, FieldDoc after, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
             this.after = after;
-            FieldComparator<object>[] comparators = queue.GetComparators();
+            FieldComparator[] comparators = queue.GetComparators();
             // Tell all comparators their top value:
             for (int i = 0; i < comparators.Length; i++)
             {
@@ -294,7 +293,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             public override void Collect(int doc)
             {
                 CountHit();
-                if (this.pclass.pclass.queueFull)
+                if (this.pclass.queueFull)
                 {
                     if (ThresholdCheck(doc))
                     {
@@ -347,7 +346,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     private static readonly ScoreDoc[] EMPTY_SCOREDOCS = new ScoreDoc[0];
     internal readonly int numHits;
     internal readonly int totalHitsThreshold;
-    internal readonly FieldComparator<object> firstComparator;
+    internal readonly FieldComparator firstComparator;
     internal readonly bool canSetMinScore;
     // shows if Search Sort if a part of the Index Sort
     internal bool? searchSortPartOfIndexSort = null;
@@ -366,7 +365,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     // internal versions. If someone will define a constructor with any other
     // visibility, then anyone will be able to extend the class, which is not what
     // we want.
-    private TopFieldCollector(FieldValueHitQueue<Entry> pq, int numHits, int totalHitsThreshold, bool needsScores, MaxScoreAccumulator minScoreAcc) : base(pq)
+    private TopFieldCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> pq, int numHits, int totalHitsThreshold, bool needsScores, MaxScoreAccumulator minScoreAcc) : base(pq)
     {
         this.needsScores = needsScores;
         this.numHits = numHits;
@@ -490,7 +489,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
 
     internal void Add(int slot, int doc)
     {
-        bottom = pq.Add(new Entry(slot, docBase + doc));
+        bottom = pq.Add(new FieldValueHitQueue.Entry(slot, docBase + doc));
         // The queue is full either when totalHits == numHits (in SimpleFieldCollector), in which case
         // slot = totalHits - 1, or when hitsCollected == numHits (in PagingFieldCollector this is hits
         // on the current page) and slot = hitsCollected - 1.
@@ -509,7 +508,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     protected override void PopulateResults(ScoreDoc[] results, int howMany)
     {
         // avoid casting if unnecessary.
-        FieldValueHitQueue<Entry> queue = (FieldValueHitQueue<Entry>)(pq);
+        FieldValueHitQueue<FieldValueHitQueue.Entry> queue = (FieldValueHitQueue<FieldValueHitQueue.Entry>)(pq);
         for (int i = howMany - 1; i >= 0; i--)
         {
             results[i] = queue.FillFields(queue.Pop());
@@ -524,7 +523,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         }
 
         // If this is a maxScoring tracking collector and there were no results,
-        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<Entry>)(pq)).GetFields());
+        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<FieldValueHitQueue.Entry>)(pq)).GetFields());
     }
 
     public override TopFieldDocs TopDocs()

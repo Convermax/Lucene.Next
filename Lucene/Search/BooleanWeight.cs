@@ -59,8 +59,8 @@ internal sealed class BooleanWeight : Weight
     public override Explanation Explain(LeafReaderContext context, int doc)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        IList<Explanation> subs = new List();
-        IList<Explanation> failingOptionals = new List();
+        IList<Explanation> subs = new List<Explanation>();
+        IList<Explanation> failingOptionals = new List<Explanation>();
         bool fail = false;
         int matchCount = 0;
         int shouldMatchCount = 0;
@@ -100,9 +100,9 @@ internal sealed class BooleanWeight : Weight
                 subs.Add(Explanation.NoMatch("no match on required clause (" + c.query.ToString() + ")", e));
                 fail = true;
             }
-            else if (c.Occur() == Occur.SHOULD)
+            else if (c.occur == Occur.SHOULD)
             {
-                failingOptionals.Add(Explanation.NoMatch("no match on optional clause (" + c.Query().ToString() + ")", e));
+                failingOptionals.Add(Explanation.NoMatch("no match on optional clause (" + c.query.ToString() + ")", e));
             }
         }
 

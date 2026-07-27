@@ -86,7 +86,7 @@ public class KeywordField : Lucene.Document.Field
         return binaryValue;
     }
 
-    public override InvertableType InvertableType()
+    public override InvertableType? InvertableType()
     {
         return Lucene.Document.InvertableType.BINARY;
     }

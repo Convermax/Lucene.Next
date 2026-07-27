@@ -50,11 +50,11 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
         }
         else
         {
-            KnnVectorsReader initReader = largestGraphReader.Reader();
-            MergeState.DocMap initDocMap = largestGraphReader.InitDocMap();
-            int initGraphSize = largestGraphReader.GraphSize();
+            KnnVectorsReader initReader = largestGraphReader.reader;
+            MergeState.DocMap initDocMap = largestGraphReader.initDocMap;
+            int initGraphSize = largestGraphReader.graphSize;
             HnswGraph initializerGraph = ((HnswGraphProvider)(initReader)).GetGraph(fieldInfo.name);
-            if (initializerGraph.Count() == 0)
+            if (initializerGraph.Size() == 0)
             {
                 graph = new OnHeapHnswGraph(M, maxOrd);
             }
@@ -82,17 +82,19 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
         KnnVectorValues.DocIndexIterator initializerIterator = null;
         switch (fieldInfo.GetVectorEncoding())
         {
-            case BYTE:
+            case VectorEncoding.BYTE:
                 initializerIterator = initReader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
-            case FLOAT32:
+                break;
+            case VectorEncoding.FLOAT32:
                 initializerIterator = initReader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();
+                break;
         }
 
         IntIntHashMap newIdToOldOrdinal = new IntIntHashMap(initGraphSize);
         int maxNewDocID = -1;
         for (int docId = initializerIterator.NextDoc(); docId != NO_MORE_DOCS; docId = initializerIterator.NextDoc())
         {
-            int newId = initDocMap[docId];
+            int newId = initDocMap(docId);
             if (newId == -1)
             {
                 continue;

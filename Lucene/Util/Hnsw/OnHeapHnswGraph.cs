@@ -154,7 +154,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
                 Debug.Fail("l>0");
             graphRamBytesUsed.Add(l);
         }));
-        maxNodeId.AccumulateAndGet(node, Math.Max());
+        maxNodeId.AccumulateAndGet(node, Math.Max);
     }
 
     public override void Seek(int level, int targetNode)
@@ -165,7 +165,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 
     public override int NeighborCount()
     {
-        return cur.Count();
+        return cur.Size();
     }
 
     public override int NextNeighbor()

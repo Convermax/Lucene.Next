@@ -177,7 +177,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     protected static NumericDocValues GetMergedNumericDocValues(MergeState mergeState, FieldInfo mergeFieldInfo)
     {
-        IList<NumericDocValuesSub> subs = new List();
+        IList<NumericDocValuesSub> subs = new List<NumericDocValuesSub>();
         if (!(mergeState.docMaps.Length == mergeState.docValuesProducers.Length))
             Debug.Fail("mergeState.docMaps.length==mergeState.docValuesProducers.length");
         for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
@@ -300,6 +300,15 @@ public abstract class DocValuesConsumer : IDisposable
 
     private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
     {
+        private FieldInfo mergeFieldInfo;
+        private MergeState mergeState;
+
+        public AnonymousEmptyDocValuesProducer1(FieldInfo mergeFieldInfo, MergeState mergeState)
+        {
+            this.mergeFieldInfo = mergeFieldInfo;
+            this.mergeState = mergeState;
+        }
+
         public override BinaryDocValues GetBinary(FieldInfo fieldInfo)
         {
             if (fieldInfo != mergeFieldInfo)
@@ -317,7 +326,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     protected static BinaryDocValues GetMergedBinaryDocValues(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
-        IList<BinaryDocValuesSub> subs = new List();
+        IList<BinaryDocValuesSub> subs = new List<BinaryDocValuesSub>();
         long cost = 0;
         for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
         {
@@ -339,7 +348,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
         }
 
-        DocIDMerger<BinaryDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<BinaryDocValuesSub> docIDMerger = DocIDMerger<BinaryDocValuesSub>.Of(subs, mergeState.needsIndexSort);
         long finalCost = cost;
         return new AnonymousBinaryDocValues(docIDMerger, finalCost);
     }
@@ -457,7 +466,7 @@ public abstract class DocValuesConsumer : IDisposable
     protected static SortedNumericDocValues GetMergedSortedNumericDocValues(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
         // We must make new iterators + DocIDMerger for each iterator:
-        IList<SortedNumericDocValuesSub> subs = new List();
+        IList<SortedNumericDocValuesSub> subs = new List<SortedNumericDocValuesSub>();
         long cost = 0;
         bool allSingletons = true;
         for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
@@ -492,7 +501,7 @@ public abstract class DocValuesConsumer : IDisposable
             // All subs are single-valued.
             // We specialize for that case since it makes it easier for codecs to optimize
             // for single-valued fields.
-            IList<NumericDocValuesSub> singleValuedSubs = new List();
+            IList<NumericDocValuesSub> singleValuedSubs = new List<NumericDocValuesSub>();
             foreach (SortedNumericDocValuesSub sub in subs)
             {
                 NumericDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
@@ -505,7 +514,7 @@ public abstract class DocValuesConsumer : IDisposable
         }
 
         long finalCost = cost;
-        DocIDMerger<SortedNumericDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<SortedNumericDocValuesSub> docIDMerger = DocIDMerger<SortedNumericDocValuesSub>.Of(subs, mergeState.needsIndexSort);
         return new AnonymousSortedNumericDocValues(docIDMerger, finalCost);
     }
 
@@ -660,7 +669,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Tracks state of one sorted sub-reader that we are merging
     /// </summary>
-    private class SortedDocValuesSub : DocIDMerger<SortedDocValuesSub>.Sub
+    public class SortedDocValuesSub : DocIDMerger<SortedDocValuesSub>.Sub
     {
         internal readonly SortedDocValues values;
         internal readonly Lucene.Util.LongValues map;
@@ -690,11 +699,22 @@ public abstract class DocValuesConsumer : IDisposable
         // step 2: create ordinal map (this conceptually does the "merging")
         OrdinalMap map = CreateOrdinalMapForSortedDV(fieldInfo, mergeState);
         // step 3: add field
-        AddSortedField(fieldInfo, new AnonymousEmptyDocValuesProducer3());
+        AddSortedField(fieldInfo, new AnonymousEmptyDocValuesProducer3(fieldInfo, mergeState, map));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer3 : EmptyDocValuesProducer
     {
+        private FieldInfo fieldInfo;
+        private MergeState mergeState;
+        private OrdinalMap map;
+
+        public AnonymousEmptyDocValuesProducer3(FieldInfo fieldInfo, MergeState mergeState, OrdinalMap map)
+        {
+            this.fieldInfo = fieldInfo;
+            this.mergeState = mergeState;
+            this.map = map;
+        }
+
         public override SortedDocValues GetSorted(FieldInfo fieldInfoIn)
         {
             if (fieldInfoIn != fieldInfo)
@@ -712,7 +732,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     protected static OrdinalMap CreateOrdinalMapForSortedDV(FieldInfo fieldInfo, MergeState mergeState)
     {
-        IList<SortedDocValues> toMerge = new List();
+        IList<SortedDocValues> toMerge = new List<SortedDocValues>();
         for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
         {
             SortedDocValues values = null;
@@ -735,7 +755,7 @@ public abstract class DocValuesConsumer : IDisposable
         }
 
         int numReaders = toMerge.Count;
-        SortedDocValues[] dvs = toMerge.ToArray<SortedDocValues[]>();
+        SortedDocValues[] dvs = toMerge.ToArray();
         Lucene.Index.TermsEnum[] liveTerms = new Lucene.Index.TermsEnum[dvs.Length];
         long[] weights = new long[liveTerms.Length];
         for (int sub = 0; sub < numReaders; sub++)
@@ -778,7 +798,7 @@ public abstract class DocValuesConsumer : IDisposable
     protected static SortedDocValues GetMergedSortedSetDocValues(FieldInfo fieldInfo, MergeState mergeState, OrdinalMap map)
     {
         // We must make new iterators + DocIDMerger for each iterator:
-        IList<SortedDocValuesSub> subs = new List();
+        IList<SortedDocValuesSub> subs = new List<SortedDocValuesSub>();
         for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
         {
             SortedDocValues values = null;
@@ -942,11 +962,24 @@ public abstract class DocValuesConsumer : IDisposable
         IList<SortedSetDocValues> toMerge = SelectLeavesToMerge(mergeFieldInfo, mergeState);
         OrdinalMap map = CreateOrdinalMapForSortedSetDV(toMerge, mergeState);
         // step 3: add field
-        AddSortedSetField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer4());
+        AddSortedSetField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer4(mergeFieldInfo, mergeState, map, toMerge));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer4 : EmptyDocValuesProducer
     {
+        private FieldInfo mergeFieldInfo;
+        private MergeState mergeState;
+        private OrdinalMap map;
+        private IList<SortedSetDocValues> toMerge;
+
+        public AnonymousEmptyDocValuesProducer4(FieldInfo mergeFieldInfo, MergeState mergeState, OrdinalMap map, IList<SortedSetDocValues> toMerge)
+        {
+            this.mergeFieldInfo = mergeFieldInfo;
+            this.mergeState = mergeState;
+            this.map = map;
+            this.toMerge = toMerge;
+        }
+
         public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfo)
         {
             if (fieldInfo != mergeFieldInfo)
@@ -1004,7 +1037,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     protected static IList<SortedSetDocValues> SelectLeavesToMerge(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
-        IList<SortedSetDocValues> toMerge = new List();
+        IList<SortedSetDocValues> toMerge = new List<SortedSetDocValues>();
         for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
         {
             SortedSetDocValues values = null;
@@ -1036,7 +1069,7 @@ public abstract class DocValuesConsumer : IDisposable
     protected static SortedSetDocValues GetMergedSortedSetDocValues(FieldInfo mergeFieldInfo, MergeState mergeState, OrdinalMap map, IList<SortedSetDocValues> toMerge)
     {
         // We must make new iterators + DocIDMerger for each iterator:
-        IList<SortedSetDocValuesSub> subs = new List();
+        IList<SortedSetDocValuesSub> subs = new List<SortedSetDocValuesSub>();
         long cost = 0;
         bool allSingletons = true;
         for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
@@ -1071,7 +1104,7 @@ public abstract class DocValuesConsumer : IDisposable
             // All subs are single-valued.
             // We specialize for that case since it makes it easier for codecs to optimize
             // for single-valued fields.
-            IList<SortedDocValuesSub> singleValuedSubs = new List();
+            IList<SortedDocValuesSub> singleValuedSubs = new List<SortedDocValuesSub>();
             foreach (SortedSetDocValuesSub sub in subs)
             {
                 SortedDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
@@ -1083,7 +1116,7 @@ public abstract class DocValuesConsumer : IDisposable
             return DocValues.Singleton(MergeSortedValues(singleValuedSubs, mergeState, map));
         }
 
-        DocIDMerger<SortedSetDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<SortedSetDocValuesSub> docIDMerger = DocIDMerger<SortedSetDocValuesSub>.Of(subs, mergeState.needsIndexSort);
         long finalCost = cost;
         return new AnonymousSortedSetDocValues(docIDMerger, finalCost, map, toMerge);
     }
@@ -1164,14 +1197,12 @@ public abstract class DocValuesConsumer : IDisposable
         private readonly OrdinalMap map;
         private readonly DocIDMerger<SortedSetDocValuesSub> docIDMerger;
         private readonly long finalCost;
-        private readonly OrdinalMap map;
         private readonly IList<SortedSetDocValues> toMerge;
         public AnonymousSortedSetDocValues(DocIDMerger<SortedSetDocValuesSub> docIDMerger, long finalCost, OrdinalMap map, IList<SortedSetDocValues> toMerge)
         {
             this.map = map;
             this.docIDMerger = docIDMerger;
             this.finalCost = finalCost;
-            this.map = map;
             this.toMerge = toMerge;
         }
     }
@@ -1226,7 +1257,9 @@ public abstract class DocValuesConsumer : IDisposable
         return new AnonymousIEnumerable(docToValueCount, values, missingValue);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    public abstract void Dispose();
+
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<Number>
     {
         public override bool HasNext()
         {
@@ -1251,7 +1284,7 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        private readonly IEnumerator<Number> countIterator;
+        private readonly IPeekableEnumerator<Number> countIterator;
         private readonly IEnumerator<Number> valuesIterator;
         private readonly Number missingValue;
 
@@ -1263,13 +1296,18 @@ public abstract class DocValuesConsumer : IDisposable
         }
     }
 
-    private sealed class AnonymousIEnumerable : IEnumerable
+    private sealed class AnonymousIEnumerable : IEnumerable<Number>
     {
         public IEnumerator<Number> GetEnumerator()
         {
             IPeekableEnumerator<Number> countIterator = docToValueCount.GetEnumerator().AsPeekable();
             IEnumerator<Number> valuesIterator = values.GetEnumerator();
             return new AnonymousIEnumerator(countIterator, valuesIterator, missingValue);
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
 
         private readonly IEnumerable<Number> docToValueCount;

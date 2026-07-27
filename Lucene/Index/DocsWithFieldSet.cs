@@ -89,14 +89,14 @@ public sealed class DocsWithFieldSet : DocIdSet
         if (set != null)
         {
             set = FixedBitSet.EnsureCapacity(set, toExclusive - 1);
-            set[from] = toExclusive;
+            set.Set(from, toExclusive);
         }
         else if (from != cardinality)
         {
             // migrate to a sparse encoding using a bit set
             set = new FixedBitSet(toExclusive);
-            set[0] = cardinality;
-            set[from] = toExclusive;
+            set.Set(0, cardinality);
+            set.Set(from, toExclusive);
         }
 
         lastDocId = toExclusive - 1;

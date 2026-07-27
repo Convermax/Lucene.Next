@@ -50,7 +50,7 @@ public class BayesianScoreEstimator
     /// <param name = "seed">random seed for reproducible sampling</param>
     /// <returns>estimated alpha, beta, and base rate</returns>
     /// <exception cref = "IOException">if an I/O error occurs reading the index</exception>
-    public static Parameters Estimate(IndexSearcher searcher, string field, int nSamples, int tokensPerQuery, long seed)
+    public static Parameters Estimate(IndexSearcher searcher, string field, int nSamples, int tokensPerQuery, int seed)
     {
         if (nSamples <= 0)
         {
@@ -70,20 +70,20 @@ public class BayesianScoreEstimator
         }
 
         Random rng = new Random(seed);
-        IList<BytesRef> sampledTerms = SampleVocabularyTerms(reader, field, Math.MultiplyExact(nSamples, tokensPerQuery), rng);
+        IList<BytesRef> sampledTerms = SampleVocabularyTerms(reader, field, checked(nSamples * tokensPerQuery), rng);
         if (sampledTerms.IsEmpty())
         {
             return new Parameters(1.0F, 0.0F, 0.01F);
         }
 
         // Create pseudo-queries from indexed vocabulary terms and collect scores.
-        IList<float[]> allScoreArrays = new List();
-        IList<float> baseRateFractions = new List();
-        for (int offset = 0; offset < sampledTerms.Count; offset += tokensPerQuery)
+        IList<float[]> allScoreArrays = new List<float[]>();
+        IList<float> baseRateFractions = new List<float>();
+        for (int loopoffset = 0; loopoffset < sampledTerms.Count; loopoffset += tokensPerQuery)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
-            int end = Math.Min(offset + tokensPerQuery, sampledTerms.Count);
-            for (int i = offset; i < end; i++)
+            int end = Math.Min(loopoffset + tokensPerQuery, sampledTerms.Count);
+            for (int i = loopoffset; i < end; i++)
             {
                 builder.Add(new TermQuery(new Term(field, sampledTerms[i])), BooleanClause.Occur.SHOULD);
             }
@@ -98,7 +98,7 @@ public class BayesianScoreEstimator
 
             allScoreArrays.Add(scores);
             // Base rate: fraction of docs above 95th percentile
-            float[] sorted = scores.Clone();
+            float[] sorted = (float[])scores.Clone();
             DummyArrays.Sort(sorted);
             int pIdx = (int)((sorted.Length * PERCENTILE_THRESHOLD));
             pIdx = Math.Min(pIdx, sorted.Length - 1);
@@ -185,10 +185,10 @@ public class BayesianScoreEstimator
         Terms terms = MultiTerms.GetTerms(reader, field);
         if (terms == null)
         {
-            return new List();
+            return new List<BytesRef>();
         }
 
-        IList<BytesRef> reservoir = new List(sampleSize);
+        IList<BytesRef> reservoir = new List<BytesRef>(sampleSize);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         BytesRef term;
         long seen = 0;

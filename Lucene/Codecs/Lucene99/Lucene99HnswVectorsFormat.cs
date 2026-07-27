@@ -64,7 +64,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// an HNSW graph for a segment.
     /// 
     /// <p>This threshold is compared against the value produced by {@link
-    /// org.apache.lucene.util.hnsw.HnswGraphSearcher#expectedVisitedNodes(int, int)}, which estimates
+    /// Lucene.util.hnsw.HnswGraphSearcher#expectedVisitedNodes(int, int)}, which estimates
     /// how many nodes would be visited during a vector search based on the current graph size and
     /// {@code k} (neighbours to find).
     /// 

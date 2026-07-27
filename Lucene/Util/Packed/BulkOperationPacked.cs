@@ -66,22 +66,22 @@ internal class BulkOperationPacked : BulkOperation
             Trace.Fail("longValueCount*bitsPerValue==64*longBlockCount");
     }
 
-    public override override int LongBlockCount()
+    public override int LongBlockCount()
     {
         return longBlockCount;
     }
 
-    public override override int LongValueCount()
+    public override int LongValueCount()
     {
         return longValueCount;
     }
 
-    public override override int ByteBlockCount()
+    public override int ByteBlockCount()
     {
         return byteBlockCount;
     }
 
-    public override override int ByteValueCount()
+    public override int ByteValueCount()
     {
         return byteValueCount;
     }

@@ -96,7 +96,7 @@ public abstract class RateLimiter
         public override long Pause(long bytes)
         {
             long startNS = DummySystem.NanoTime();
-            double secondsToPause = (bytes / 1024. / 1024.) / Volatile.Read(ref mbPerSec);
+            double secondsToPause = (bytes / 1024.0 / 1024.0) / Volatile.Read(ref mbPerSec);
             long targetNS;
             // Sync'd to read + write lastNS:
             lock (this)

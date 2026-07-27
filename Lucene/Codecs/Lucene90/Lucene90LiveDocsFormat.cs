@@ -64,7 +64,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
             Exception priorE = null;
             try
             {
-                CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MAX_RADIX));
+                CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MaxRadix));
                 return ReadLiveDocs(input, maxDoc, deletionRate, delCount);
             }
             catch (Exception exception)
@@ -176,7 +176,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         for (int offset = 0; offset < bits.Length(); offset += copy.Length())
         {
             int numBitsToCopy = Math.Min(bits.Length() - offset, copy.Length());
-            copy[0] = copy.Length();
+            copy.Set(0, copy.Length());
             if (numBitsToCopy < copy.Length())
             {
                 // Clear ghost bits

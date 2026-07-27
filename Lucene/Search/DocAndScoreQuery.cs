@@ -62,7 +62,7 @@ internal class DocAndScoreQuery : Query
         if (!(len > 0))
             Debug.Fail("len>0");
         float maxScore = topK.scoreDocs[0].score;
-        DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt(((a) => a.doc)));
+        DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));
         int[] docs = new int[len];
         float[] scores = new float[len];
         for (int i = 0; i < len; i++)
@@ -72,7 +72,7 @@ internal class DocAndScoreQuery : Query
         }
 
         int[] segmentStarts = FindSegmentStarts(reader.Leaves(), docs);
-        return new DocAndScoreQuery(docs, scores, maxScore, segmentStarts, topK.totalHits.Value(), reader.GetContext().Id(), reentryCount);
+        return new DocAndScoreQuery(docs, scores, maxScore, segmentStarts, topK.totalHits.value, reader.GetContext().Id(), reentryCount);
     }
 
     internal static int[] FindSegmentStarts(IList<LeafReaderContext> leaves, int[] docs)
@@ -117,23 +117,30 @@ internal class DocAndScoreQuery : Query
 
     private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
     {
+        private AnonymousScorer aclass;
+
+        public AnonymousDocIdSetIterator(AnonymousScorer aclass)
+        {
+            this.aclass = aclass;
+        }
+
         public override int DocID()
         {
-            return DocIdNoShadow();
+            return this.aclass.DocIdNoShadow();
         }
 
         public override int NextDoc()
         {
-            if (upTo == -1)
+            if (this.aclass.upTo == -1)
             {
-                upTo = lower;
+                this.aclass.upTo = this.aclass.lower;
             }
             else
             {
-                ++upTo;
+                ++this.aclass.upTo;
             }
 
-            return DocIdNoShadow();
+            return this.aclass.DocIdNoShadow();
         }
 
         public override int Advance(int target)
@@ -143,18 +150,18 @@ internal class DocAndScoreQuery : Query
 
         public override long Cost()
         {
-            return upper - lower;
+            return this.aclass.upper - this.aclass.lower;
         }
     }
 
     private sealed class AnonymousScorer : Scorer
     {
-        internal readonly int lower = this.pclass.segmentStarts[context.ord];
-        internal readonly int upper = this.pclass.segmentStarts[context.ord + 1];
+        internal readonly int lower;
+        internal readonly int upper;
         internal int upTo = -1;
         public override DocIdSetIterator GetEnumerator()
         {
-            return new AnonymousDocIdSetIterator();
+            return new AnonymousDocIdSetIterator(this);
         }
 
         public override float GetMaxScore(int docId)
@@ -172,7 +179,7 @@ internal class DocAndScoreQuery : Query
         /// it from DocIDSetIterator.docID() even though this class is anonymous
         /// </summary>
         /// <returns>the current docid</returns>
-        private int DocIdNoShadow()
+        internal int DocIdNoShadow()
         {
             if (upTo == -1)
             {
@@ -192,12 +199,17 @@ internal class DocAndScoreQuery : Query
             return DocIdNoShadow();
         }
 
-        private readonly AnonymousWeight pclass;
+        private readonly DocAndScoreQuery pclass;
         private readonly LeafReaderContext context;
-        public AnonymousScorer(AnonymousWeight pclass, LeafReaderContext context)
+        private readonly float boost;
+
+        public AnonymousScorer(DocAndScoreQuery pclass, LeafReaderContext context, float boost)
         {
             this.pclass = pclass;
             this.context = context;
+            this.boost = boost;
+            lower = this.pclass.segmentStarts[context.ord];
+            upper = this.pclass.segmentStarts[context.ord + 1];
         }
     }
 
@@ -208,10 +220,10 @@ internal class DocAndScoreQuery : Query
             int found = DummyArrays.BinarySearch(this.pclass.docs, doc + context.docBase);
             if (found < 0)
             {
-                return Explanation.NoMatch("not in top " + this.pclass.docs.length + " docs");
+                return Explanation.NoMatch("not in top " + this.pclass.docs.Length + " docs");
             }
 
-            return Explanation.Match(this.pclass.scores[found] * boost, "within top " + this.pclass.docs.length + " docs");
+            return Explanation.Match(this.pclass.scores[found] * boost, "within top " + this.pclass.docs.Length + " docs");
         }
 
         public override int Count(LeafReaderContext context)
@@ -226,7 +238,7 @@ internal class DocAndScoreQuery : Query
                 return null;
             }
 
-            var scorer = new AnonymousScorer(this, context);
+            var scorer = new AnonymousScorer(this.pclass, context, boost);
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -260,7 +272,7 @@ internal class DocAndScoreQuery : Query
         return visited;
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(Query obj)
     {
         if (SameClassAs(obj) == false)
         {

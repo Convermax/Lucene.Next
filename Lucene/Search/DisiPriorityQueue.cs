@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Search;
 public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
@@ -86,5 +87,9 @@ public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
     /// </summary>
     public abstract void Clear();
     public abstract System.Collections.Generic.IEnumerator<Lucene.Search.DisiWrapper> GetEnumerator();
-    public abstract System.Collections.IEnumerator GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
 }

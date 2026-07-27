@@ -30,7 +30,7 @@ internal sealed class PanamaDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupp
 
     public void DecodeByteAligned(byte[] bytes, int bytesOffset, int bitsPerValue, long[] values, int valuesOffset, int count)
     {
-        if (bitsPerValue != (sizeof(long) * 8) || ByteOrder.NativeOrder() != ByteOrder.LittleEndian || BYTE_SPECIES.VectorByteSize() < 32)
+        if (bitsPerValue != (sizeof(long) * 8) || ByteOrder.NativeOrder != ByteOrder.LittleEndian || BYTE_SPECIES.VectorByteSize() < 32)
         {
             DefaultDocValuesBulkDecodeSupport.INSTANCE.DecodeByteAligned(bytes, bytesOffset, bitsPerValue, values, valuesOffset, count);
             return;

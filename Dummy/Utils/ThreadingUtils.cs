@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N.Threading.Atomic;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -56,7 +57,20 @@ public static class ThreadingUtils
     {
         return sem.WaitOne(0);
     }
+    public static bool TryAcquire(this Semaphore sem, long sleep, TimeUnit timeout)
+    {
+        throw new NotImplementedException();
+    }
     public static void Acquire(this Semaphore sem, int val)
+    {
+        throw new NotImplementedException();
+    }
+    
+    public static int AvailablePermits(this Semaphore sem)
+    {
+        throw new NotImplementedException();
+    }
+    public static void DrainPermits(this Semaphore sem)
     {
         throw new NotImplementedException();
     }
@@ -114,5 +128,10 @@ public static class ThreadingUtils
     public static void Set<T>(this ThreadLocal<T> th, T val)
     {
         th.Value = val;
+    }
+    public static T GetAndUpdate<T>(this AtomicReference<T> r, Func<T, T> update)
+        where T : class
+    {
+        throw new NotImplementedException();
     }
 }

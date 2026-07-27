@@ -1,4 +1,5 @@
 using static Lucene.Util.VectorUtil;
+using static Lucene.Index.VectorSimilarityFunction;
 using Lucene.Index;
 using Lucene.Util;
 using J2N;
@@ -38,8 +39,8 @@ public interface ScalarQuantizedVectorSimilarity
         return sim switch
         {
             EUCLIDEAN => new Euclidean(constMultiplier),
-            COSINE or DOT_PRODUCT => new DotProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct() : VectorUtil.Uint8DotProduct()),
-            MAXIMUM_INNER_PRODUCT => new MaximumInnerProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct() : VectorUtil.Uint8DotProduct())};
+            COSINE or DOT_PRODUCT => new DotProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct : VectorUtil.Uint8DotProduct),
+            MAXIMUM_INNER_PRODUCT => new MaximumInnerProduct(constMultiplier, bits <= 4 ? VectorUtil.Int4DotProduct : VectorUtil.Uint8DotProduct)};
     }
 
     float Score(byte[] queryVector, float queryVectorOffset, byte[] storedVector, float vectorOffset);

@@ -268,7 +268,7 @@ internal sealed class LongDistanceFeatureQuery : Query
         private int currentSkipInterval = MIN_SKIP_INTERVAL;
         // helps to be conservative about increasing the sampling interval
         private int tryUpdateFailCount = 0;
-        protected DistanceScorer(int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
+        internal DistanceScorer(LongDistanceFeatureQuery pclass,int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
         {
             this.pclass = pclass;
             this.maxDoc = maxDoc;
@@ -487,7 +487,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 adder.Add(docID);
             }
 
-            public void Visit(DocIdSetIterator iterator)
+            public override void Visit(DocIdSetIterator iterator)
             {
                 int docID;
                 while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
@@ -496,7 +496,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 }
             }
 
-            public void Visit(IntsRef @ref)
+            public override void Visit(IntsRef @ref)
             {
                 for (int i = 0; i < @ref.length; ++i)
                 {
@@ -504,7 +504,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 }
             }
 
-            public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 long minDocValue = NumericUtils.SortableBytesToLong(minPackedValue, 0);
                 long maxDocValue = NumericUtils.SortableBytesToLong(maxPackedValue, 0);

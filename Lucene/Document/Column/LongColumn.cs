@@ -1,3 +1,4 @@
+using static Lucene.Document.Column.LongColumn.NumericKindEnum;
 using Lucene.Document;
 using Lucene.Index;
 using J2N;
@@ -27,7 +28,7 @@ public abstract class LongColumn : Column
     /// <summary>
     /// The numeric interpretation of the column's long values.
     /// </summary>
-    public enum NumericKind
+    public enum NumericKindEnum
     {
         /// <summary>
         /// Type of integer values.
@@ -47,18 +48,18 @@ public abstract class LongColumn : Column
         DOUBLE
     }
 
-    private readonly NumericKind numericKind;
+    private readonly NumericKindEnum numericKind;
     /// <summary>
     /// Creates a LongColumn with {@link NumericKind#LONG}.
     /// </summary>
-    protected LongColumn(string name, IndexableFieldType fieldType, Density density) : this(name, fieldType, density, NumericKind.LONG)
+    protected LongColumn(string name, IndexableFieldType fieldType, DensityEnum density) : this(name, fieldType, density, NumericKindEnum.LONG)
     {
     }
 
     /// <summary>
     /// Creates a LongColumn with the given numeric interpretation.
     /// </summary>
-    protected LongColumn(string name, IndexableFieldType fieldType, Density density, NumericKind numericKind) : base(name, fieldType, density)
+    protected LongColumn(string name, IndexableFieldType fieldType, DensityEnum density, NumericKindEnum numericKind) : base(name, fieldType, density)
     {
         this.numericKind = Objects.RequireNonNull(numericKind, "numericKind must not be null");
     }
@@ -81,7 +82,7 @@ public abstract class LongColumn : Column
     /// <summary>
     /// The numeric interpretation of the column's long values.
     /// </summary>
-    public NumericKind NumericKind()
+    public NumericKindEnum NumericKind()
     {
         return numericKind;
     }
@@ -90,7 +91,7 @@ public abstract class LongColumn : Column
     /// The stored-field variant emitted for this column. The default derives from {@link
     /// #numericKind()} — {@code INT→INTEGER}, {@code LONG→LONG}, {@code FLOAT→FLOAT}, {@code
     /// DOUBLE→DOUBLE} — so a caller that wants the natural numeric variant does not need to override
-    /// this method. Only numeric {@link org.apache.lucene.document.StoredValue.Type} values are
+    /// this method. Only numeric {@link Lucene.document.StoredValue.Type} values are
     /// permitted; non-numeric stored data should use a {@link BinaryColumn}.
     /// </summary>
     public StoredValue.Type StoredType()

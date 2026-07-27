@@ -44,7 +44,7 @@ public abstract class KnnSearchStrategy
     public class Hnsw : KnnSearchStrategy
     {
         public static readonly Hnsw DEFAULT = new Hnsw(DEFAULT_FILTERED_SEARCH_THRESHOLD);
-        private readonly int filteredSearchThreshold;
+        internal readonly int filteredSearchThreshold;
         /// <summary>
         /// Create a new Hnsw strategy
         /// </summary>

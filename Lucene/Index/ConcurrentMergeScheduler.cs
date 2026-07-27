@@ -344,8 +344,8 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // This Directory is only supposed to be used during merging,
             // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
-            if (!(context.context == IOContext.Context.MERGE))
-                Trace.Fail("got context=" + context.context);
+            if (!(context.DoContext() == IOContext.Context.MERGE))
+                Trace.Fail("got context=" + context.DoContext());
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
 
@@ -582,7 +582,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     {
                         toSync.Join();
                     }
-                    catch (InterruptedException _)
+                    catch (ThreadAbortException _)
                     {
                         // ignore this Exception, we will retry until all threads are dead
                         interrupted = true;
@@ -815,7 +815,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 UpdateMergeThreads();
                 // In case we had stalled indexing, we can now wake up
                 // and possibly un-stall:
-                NotifyAll();
+                this.NotifyAll();
             }
         }
     }

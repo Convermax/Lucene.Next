@@ -127,7 +127,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <p>expert: Use {@link #isAccept(int)} instead, unless you really need to scan bits.
     /// </summary>
     /// <remarks>@lucene.internal This method signature may change in the future</remarks>
-    public virtual Lucene.Util.BitSet GetAcceptStates()
+    public virtual System.BitSet GetAcceptStates()
     {
         return isAccept;
     }

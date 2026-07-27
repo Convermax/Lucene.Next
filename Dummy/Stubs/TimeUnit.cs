@@ -33,7 +33,7 @@ public class TimeUnit
         return (long)Math.Ceiling(seconds * 1000000000L);
     }
 
-    public string ToSeconds(long v)
+    public long ToSeconds(long v)
     {
         throw new NotImplementedException();
     }

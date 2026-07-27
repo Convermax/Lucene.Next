@@ -52,7 +52,7 @@ public class BM25Similarity : Similarity
             throw new ArgumentException("illegal b value: " + b + ", must be between 0 and 1");
         }
 
-        if (Float.IsNaN(k3) || Float.IsInfinite(k3))
+        if (float.IsNaN(k3) || float.IsInfinity(k3))
         {
             throw new ArgumentException("illegal k3 value: " + k3 + ", must be a finite value (negative to disable)");
         }
@@ -143,7 +143,7 @@ public class BM25Similarity : Similarity
     /// </summary>
     protected virtual float AvgFieldLength(FieldStats fieldStats)
     {
-        return (float)((fieldStats.SumTotalTermFreq() / (double)(fieldStats.DocCount())));
+        return (float)((fieldStats.sumTotalTermFreq / (double)(fieldStats.docCount)));
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ public class BM25Similarity : Similarity
     /// </code></pre>
     /// 
     /// Note that {@link FieldStats#docCount()} is used instead of {@link
-    /// org.apache.lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
+    /// Lucene.index.IndexReader#numDocs() IndexReader#numDocs()} because also {@link
     /// TermStats#docFreq()} is used, and when the latter is inaccurate, so is {@link
     /// FieldStats#docCount()}, and in the same direction. In addition, {@link FieldStats#docCount()}
     /// does not skew when fields are sparse.
@@ -179,8 +179,8 @@ public class BM25Similarity : Similarity
     ///     term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
-        long df = termStats.DocFreq();
-        long docCount = fieldStats.DocCount();
+        long df = termStats.docFreq;
+        long docCount = fieldStats.docCount;
         float idf = Idf(df, docCount);
         return Explanation.Match(idf, "idf, computed as log(1 + (N - n + 0.5) / (n + 0.5)) from:", Explanation.Match(df, "n, number of documents containing term"), Explanation.Match(docCount, "N, total number of documents with field"));
     }
@@ -198,7 +198,7 @@ public class BM25Similarity : Similarity
     {
         // sum into a double before casting into a float
         double idf = 0D;
-        IList<Explanation> details = new List();
+        IList<Explanation> details = new List<Explanation>();
         foreach (TermStats stat in termStats)
         {
             Explanation idfExplain = IdfExplain(fieldStats, stat);

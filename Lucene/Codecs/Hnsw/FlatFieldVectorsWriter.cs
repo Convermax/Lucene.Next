@@ -1,33 +1,35 @@
-using Lucene.Codecs;
-using Lucene.Index;
 using J2N;
-using J2N.IO;
 using J2N.Collections;
+using J2N.IO;
 using J2N.Numerics;
 using J2N.Text;
-using J2N.Threading.Atomic;
 using J2N.Threading;
+using J2N.Threading.Atomic;
+using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Util;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs.Hnsw;
 public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, FlatFieldVectorsWriter
+    where T: class
 {
     /// <summary>
     /// </summary>
     /// <returns>a list of vectors to be written</returns>
-    public abstract IList<T> GetVectors();
+    public abstract List<T> GetVectors();
     /// <summary>
     /// Returns a {@link KnnVectorValues} view over the vectors to be written.
     /// 
@@ -42,8 +44,8 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
     {
         return encoding switch
         {
-            FLOAT32 => FloatVectorValues.FromFloats((IList<float[]>)(GetVectors()), dim),
-            BYTE => ByteVectorValues.FromBytes((IList<byte[]>)(GetVectors()), dim)};
+            VectorEncoding.FLOAT32 => FloatVectorValues.FromFloats((IList<float[]>)(GetVectors()), dim),
+            VectorEncoding.BYTE => ByteVectorValues.FromBytes((IList<byte[]>)(GetVectors()), dim)};
     }
 
     /// <summary>
@@ -59,7 +61,16 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
     /// </summary>
     /// <returns>true if the writer is done and no new vectors are allowed to be added</returns>
     public abstract bool IsFinished();
+
+    IReadOnlyList<object> FlatFieldVectorsWriter.GetVectors()
+    {
+        return GetVectors();
+    }
 }
-public interface FlatFieldVectorsWriter:KnnFieldVectorsWriter
+public interface FlatFieldVectorsWriter : KnnFieldVectorsWriter, Accountable
 {
+    void Finish();
+    DocsWithFieldSet GetDocsWithFieldSet();
+    bool IsFinished();
+    IReadOnlyList<object> GetVectors();
 }

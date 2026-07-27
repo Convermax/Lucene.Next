@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Util.Automaton;
 internal sealed class CaseFolding
@@ -34,14 +35,14 @@ internal sealed class CaseFolding
         // add codepoint
         fn.Accept(c);
         // add uppercase from tables
-        int upper = Character.ToUpperCase(c);
+        int upper = Character.ToUpper(c);
         if (upper != c)
         {
             fn.Accept(upper);
         }
 
         // add lowercase from tables
-        int lower = Character.ToLowerCase(c);
+        int lower = Character.ToLower(c);
         if (lower != c)
         {
             fn.Accept(lower);

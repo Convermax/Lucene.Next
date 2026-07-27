@@ -44,7 +44,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
     private readonly int version;
     public Lucene99HnswVectorsReader(SegmentReadState state, FlatVectorsReader flatVectorsReader)
     {
-        this.fields = new IntObjectHashMap();
+        this.fields = new IntObjectHashMap<FieldEntry>();
         this.flatVectorsReader = flatVectorsReader;
         this.fieldInfos = state.fieldInfos;
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99HnswVectorsFormat.META_EXTENSION);
@@ -243,17 +243,17 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
 
     private void Search(FieldEntry fieldEntry, KnnCollector knnCollector, AcceptDocs acceptDocs, IOSupplier<RandomVectorScorer> scorerSupplier)
     {
-        if (fieldEntry.Count() == 0 || knnCollector.K() == 0)
+        if (fieldEntry.size == 0 || knnCollector.K() == 0)
         {
             return;
         }
 
-        RandomVectorScorer scorer = scorerSupplier.Get();
-        KnnCollector collector = new OrdinalTranslatedKnnCollector(knnCollector, scorer.OrdToDoc());
+        RandomVectorScorer scorer = scorerSupplier();
+        KnnCollector collector = new OrdinalTranslatedKnnCollector(knnCollector, scorer.OrdToDoc);
         // Take into account if quantized? E.g. some scorer cost?
         // Use approximate cardinality as this is good enough, but ensure we don't exceed the graph
         // size as that is illogical
-        int graphSize = (fieldEntry.VectorIndexLength() == 0) ? 0 : fieldEntry.Count;
+        int graphSize = (fieldEntry.vectorIndexLength == 0) ? 0 : fieldEntry.size;
         int filteredDocCount = Math.Min(acceptDocs.Cost(), graphSize);
         Bits accepted = acceptDocs.Bits();
         Bits acceptedOrds = scorer.GetAcceptOrds(accepted);

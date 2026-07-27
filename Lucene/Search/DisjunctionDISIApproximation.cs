@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 {
-    public static DisjunctionDISIApproximation Of(Collection<DisiWrapper> subIterators, long leadCost)
+    public static DisjunctionDISIApproximation Of(ICollection<DisiWrapper> subIterators, long leadCost)
     {
         return new DisjunctionDISIApproximation(subIterators, leadCost);
     }
@@ -35,11 +35,11 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     private readonly long cost;
     private DisiWrapper leadTop;
     private int minOtherDoc;
-    public DisjunctionDISIApproximation(Collection<DisiWrapper> subIterators, long leadCost)
+    public DisjunctionDISIApproximation(ICollection<DisiWrapper> subIterators, long leadCost)
     {
-        DisiWrapper[] wrappers = subIterators.ToArray<DisiWrapper[]>();
+        DisiWrapper[] wrappers = subIterators.ToArray();
         // Sort by descending cost.
-        DummyArrays.Sort(wrappers, Comparator.ComparingLong(((w) => w.cost)).Reversed());
+        DummyArrays.Sort(wrappers, Comparator.ComparingLong<DisiWrapper>(((w) => w.cost)).Reversed());
         long reorderThreshold = leadCost + (leadCost >> 1);
         if (reorderThreshold < 0)
         {

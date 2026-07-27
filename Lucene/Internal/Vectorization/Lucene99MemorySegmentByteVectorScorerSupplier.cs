@@ -289,11 +289,11 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 float raw;
                 if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
                 {
-                    raw = NativeVectorUtilSupport.DotProduct(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                    raw = NativeVectorUtilSupport.DotProduct(this.pclass.GetFirstSegment(queryOrd), this.pclass.GetSecondSegment(node));
                 }
                 else
                 {
-                    raw = PanamaVectorUtilSupport.DotProduct(this.pclass.pclass.GetFirstSegment(queryOrd), this.pclass.pclass.GetSecondSegment(node));
+                    raw = PanamaVectorUtilSupport.DotProduct(this.pclass.GetFirstSegment(queryOrd), this.pclass.GetSecondSegment(node));
                 }
 
                 if (raw < 0)
@@ -306,7 +306,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
             public override void SetScoringOrdinal(int node)
             {
-                this.pclass.pclass.CheckOrdinal(node);
+                this.pclass.CheckOrdinal(node);
                 queryOrd = node;
             }
 

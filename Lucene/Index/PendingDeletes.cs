@@ -69,7 +69,7 @@ public class PendingDeletes
             else
             {
                 writableLiveDocs = new FixedBitSet(info.info.MaxDoc());
-                writableLiveDocs[0] = info.info.MaxDoc();
+                writableLiveDocs.Set(0, info.info.MaxDoc());
             }
 
             liveDocs = writableLiveDocs.AsReadOnlyBits();

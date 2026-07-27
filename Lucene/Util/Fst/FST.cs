@@ -427,12 +427,16 @@ public partial class FST
         return (flags & bit) != 0;
     }
 
-    private static readonly int DEFAULT_MAX_BLOCK_BITS = Constants.JRE_IS_64BIT ? 30 : 28;
+    internal static readonly int DEFAULT_MAX_BLOCK_BITS = Constants.JRE_IS_64BIT ? 30 : 28;
+}
+public sealed partial class FST<T> : FST, Accountable
+    where T : class
+{
     /// <summary>
     /// Load a previously saved FST with a DataInput for metadata using an {@link OnHeapFSTStore} with
     /// maxBlockBits set to {@link #DEFAULT_MAX_BLOCK_BITS}
     /// </summary>
-    public FST(FSTMetadata<T> metadata, Lucene.Store.DataInput @in) : this(metadata, new OnHeapFSTStore(DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
+    public FST(FSTMetadata<T> metadata, Lucene.Store.DataInput @in) : this(metadata, new OnHeapFSTStore(FST.DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
     {
     }
 

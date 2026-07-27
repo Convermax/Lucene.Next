@@ -345,7 +345,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         long i64bit = 1L << i64;
         if ((index & i64bit) != 0)
         {
-            int o = Long.BitCount(index & (i64bit - 1));
+            int o = LongUtils.BitCount(index & (i64bit - 1));
             this.bits[i4096][o] |= newBits;
         }
         else if (index == 0)
@@ -559,7 +559,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
                 continue;
             }
 
-            int o = Long.BitCount(index & (i64bit - 1));
+            int o = LongUtils.BitCount(index & (i64bit - 1));
             long wordBits = bitArray[o];
             int sub = pos - wStart;
             long tail = wordBits >>> sub;
@@ -568,7 +568,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             long inv = (~tail) & spanMask;
             if (inv != 0)
             {
-                int cand = pos + Long.NumberOfTrailingZeros(inv);
+                int cand = pos + LongUtils.NumberOfTrailingZeros(inv);
                 if (cand < blockCap)
                 {
                     return cand;
@@ -887,9 +887,5 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             return Get(i);
         }
 
-        set
-        {
-            Set(i, value);
-        }
     }
 }

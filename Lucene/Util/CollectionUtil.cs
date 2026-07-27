@@ -176,4 +176,9 @@ public sealed class CollectionUtil
             return;
         TimSort(list, Comparator.NaturalOrder<T>());
     }
+
+    internal static Dictionary<T1, T2> NewHashMap<T1, T2>(int count)
+    {
+        throw new NotImplementedException();
+    }
 }

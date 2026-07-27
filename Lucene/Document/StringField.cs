@@ -89,7 +89,7 @@ public sealed class StringField : Lucene.Document.Field
         }
     }
 
-    public override InvertableType InvertableType()
+    public override InvertableType? InvertableType()
     {
         return Lucene.Document.InvertableType.BINARY;
     }

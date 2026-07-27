@@ -33,7 +33,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     private readonly Lucene.Util.Automaton.Automaton automaton;
     private readonly int[] points;
     // guarded by stateRegistryLock
-    private readonly Dictionary<DState, int> dStateToOrd = new Dictionary();
+    private readonly Dictionary<DState, int> dStateToOrd = new Dictionary<DState, int>();
     private readonly object stateRegistryLock = new object ();
     private DState[] dStates;
     private readonly int alphabetSize;
@@ -359,7 +359,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
 
                         // to the right
                         cls = charClass;
-                        while (cls < this.pclass.points.length - 1 && this.pclass.points[++cls] <= minimalTransition.max)
+                        while (cls < this.pclass.points.Length - 1 && this.pclass.points[++cls] <= minimalTransition.max)
                         {
                             if (!(transitions[cls] == NOT_COMPUTED || transitions[cls] == transitions[charClass]))
                                 Debug.Fail("transitions[cls]==NOT_COMPUTED||transitions[cls]==transitions[charClass]");
@@ -424,7 +424,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 }
             }
 
-            if (statesSet.Count() == 0)
+            if (statesSet.Size() == 0)
             {
                 return null;
             }
@@ -432,7 +432,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             minimalTransition = new Transition();
             minimalTransition.min = left;
             minimalTransition.max = right;
-            return new DState(statesSet.GetArray());
+            return new DState(statesSet.GetArray(), this.pclass);
         }
 
         // determinize this state only
@@ -477,29 +477,29 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 for (int i = 0; i < transitionSet.count; i++)
                 {
                     int point = transitionSet.points[i].point;
-                    if (statesSet.Count() > 0)
+                    if (statesSet.Size() > 0)
                     {
                         if (!(lastPoint != -1))
                             Debug.Fail("lastPoint!=-1");
-                        int ord = this.pclass.FindDState(new DState(statesSet.GetArray()));
-                        while (charClass < this.pclass.points.length && this.pclass.points[charClass] < lastPoint)
+                        int ord = this.pclass.FindDState(new DState(statesSet.GetArray(), this.pclass));
+                        while (charClass < this.pclass.points.Length && this.pclass.points[charClass] < lastPoint)
                         {
                             AssignTransition(charClass++, MISSING);
                         }
 
-                        if (!(charClass == this.pclass.points.length || this.pclass.points[charClass] == lastPoint))
+                        if (!(charClass == this.pclass.points.Length || this.pclass.points[charClass] == lastPoint))
                             Debug.Fail("charClass==points.length||points[charClass]==lastPoint");
-                        while (charClass < this.pclass.points.length && this.pclass.points[charClass] < point)
+                        while (charClass < this.pclass.points.Length && this.pclass.points[charClass] < point)
                         {
                             if (!(transitions[charClass] == NOT_COMPUTED || transitions[charClass] == ord))
                                 Debug.Fail("transitions[charClass]==NOT_COMPUTED||transitions[charClass]==ord");
                             AssignTransition(charClass++, ord);
                         }
 
-                        if (!(charClass == this.pclass.points.length || this.pclass.points[charClass] == point))
+                        if (!(charClass == this.pclass.points.Length || this.pclass.points[charClass] == point))
                             Debug.Fail("charClass==points.length||points[charClass]==point");
                     }
-
+                    { 
                     // process transitions that end on this point
                     // (closes an overlapping interval)
                     int[] transitions = transitionSet.points[i].ends.transitions;
@@ -523,9 +523,10 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
 
                     lastPoint = point;
                     transitionSet.points[i].starts.next = 0;
+                        }
                 }
 
-                if (!(statesSet.Count() == 0))
+                if (!(statesSet.Size() == 0))
                     Debug.Fail("statesSet.Count==0");
                 if (!(computedTransitions >= charClass))
                     Debug.Fail("computedTransitions>=charClass"); // it's also possible that some transitions after the charClass has already

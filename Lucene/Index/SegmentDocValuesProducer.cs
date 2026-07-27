@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal class SegmentDocValuesProducer : DocValuesProducer
 {
-    internal readonly IntObjectHashMap<DocValuesProducer> dvProducersByField = new IntObjectHashMap();
+    internal readonly IntObjectHashMap<DocValuesProducer> dvProducersByField = new IntObjectHashMap<DocValuesProducer>();
     internal readonly HashSet<DocValuesProducer> dvProducers = Collections.NewSetFromMap(new IdentityHashMap<DocValuesProducer, bool>());
     internal readonly LongArrayList dvGens = new LongArrayList();
     /// <summary>

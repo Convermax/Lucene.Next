@@ -31,4 +31,10 @@ public static class J2NUtils
         buf.Order = order;
         return buf;
     }
+
+    public static J2N.IO.ByteBuffer Order(this J2N.IO.ByteBuffer buf, ByteOrder order)
+    {
+        buf.Order = order;
+        return buf;
+    }
 }

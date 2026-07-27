@@ -91,6 +91,9 @@ internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, 
     Dictionary<TK, TV> result = new Dictionary<TK, TV>();
     private Func<TIn, TK> fnK;
     private Func<TIn, TV> fnV;
+    private Func<TIn, TK> fnK1;
+    private Func<TIn, TV> fnV1;
+    private Func<TV, TV, TV> merge;
 
     public DictionaryCollector(Func<TIn, TK> fnK, Func<TIn, TV> fnV)
     {
@@ -98,9 +101,23 @@ internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, 
         this.fnV = fnV;
     }
 
+    public DictionaryCollector(Func<TIn, TK> fnK1, Func<TIn, TV> fnV1, Func<TV, TV, TV> merge)
+    {
+        this.fnK1 = fnK1;
+        this.fnV1 = fnV1;
+        this.merge = merge;
+    }
+
     public void Add(TIn el)
     {
-        result.Add(fnK(el), fnV(el));
+        if (merge is not null)
+        {
+            throw new NotImplementedException();
+        }
+        else
+        {
+            result.Add(fnK(el), fnV(el));
+        }
     }
 
     public Dictionary<TK, TV> Done()

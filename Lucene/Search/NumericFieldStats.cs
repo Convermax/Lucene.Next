@@ -72,8 +72,8 @@ public sealed class NumericFieldStats
 
     private static Stats GetStatsFromSkipper(IndexReader reader, string field)
     {
-        long min = null;
-        long max = null;
+        long? min = null;
+        long? max = null;
         int docCount = 0;
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
@@ -96,8 +96,8 @@ public sealed class NumericFieldStats
             }
             else
             {
-                min = Math.Min(min, skipper.MinValue());
-                max = Math.Max(max, skipper.MaxValue());
+                min = Math.Min(min.Value, skipper.MinValue());
+                max = Math.Max(max.Value, skipper.MaxValue());
             }
 
             docCount += skipper.DocCount();
@@ -108,7 +108,7 @@ public sealed class NumericFieldStats
             return null;
         }
 
-        return new Stats(min, max, docCount);
+        return new Stats(min.Value, max.Value, docCount);
     }
 
     /// <summary>

@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TimeLimitingKnnCollectorManager /*: KnnCollectorManager*/
+public class TimeLimitingKnnCollectorManager : KnnCollectorManager
 {
     private readonly KnnCollectorManager @delegate;
     private readonly QueryTimeout queryTimeout;
@@ -53,13 +53,14 @@ public class TimeLimitingKnnCollectorManager /*: KnnCollectorManager*/
 
     internal class TimeLimitingKnnCollector : KnnCollector.Decorator
     {
-        public TimeLimitingKnnCollector(KnnCollector collector) : base(collector)
+        public TimeLimitingKnnCollector(TimeLimitingKnnCollectorManager pclass, KnnCollector collector) : base(collector)
         {
+            this.pclass = pclass;
         }
 
         public override bool EarlyTerminated()
         {
-            return this.pclass.queryTimeout.ShouldExit() || base.EarlyTerminated();
+            return this.pclass.queryTimeout() || base.EarlyTerminated();
         }
 
         public override TopDocs TopDocs()

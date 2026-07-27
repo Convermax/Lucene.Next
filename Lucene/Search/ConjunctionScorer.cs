@@ -34,7 +34,7 @@ internal class ConjunctionScorer : Scorer
         if (!(required.ContainsAll(scorers)))
             Trace.Fail("required.ContainsAll(scorers)");
         this.disi = ConjunctionUtils.IntersectScorers(required);
-        this.scorers = scorers.ToArray<Scorer[]>();
+        this.scorers = scorers.ToArray();
         this.required = required;
     }
 

@@ -192,7 +192,7 @@ public class ParallelLeafReader : LeafReader
     // Single instance of this, per ParallelReader instance
     private sealed class ParallelFields : Fields
     {
-        internal readonly IDictionary<string, Terms> fields = new TreeMap<string, Terms>();
+        internal readonly SortedDictionary<string, Terms> fields = new TreeMap<string, Terms>();
         internal ParallelFields()
         {
         }

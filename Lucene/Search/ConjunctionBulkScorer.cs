@@ -38,8 +38,8 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         IList<Scorer> allScorers = new List<Scorer>();
         allScorers.AddAll(requiredScoring);
         allScorers.AddAll(requiredNoScoring);
-        this.scoringScorers = requiredScoring.Stream().Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
-        IList<DocIdSetIterator> iterators = new List();
+        this.scoringScorers = requiredScoring.Stream().Map(ScorerUtil.LikelyTermScorer).ToArray();
+        IList<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
         foreach (Scorer scorer in allScorers)
         {
             iterators.Add(scorer.GetEnumerator());

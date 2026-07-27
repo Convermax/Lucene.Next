@@ -196,7 +196,7 @@ public abstract class IndexReader : IDisposable
         if (rc == 0)
         {
             closed = true;
-            using (IDisposable _ = this.NotifyReaderClosedListeners())
+            using (IDisposable _ = WrapperUtils.Create(this.NotifyReaderClosedListeners))
             {
                 DoClose();
             }

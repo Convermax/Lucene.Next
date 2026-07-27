@@ -64,7 +64,7 @@ public class HnswQueueSaturationCollector : KnnCollector.Decorator
         {
             // this avoids re-running exact search in the filtered scenario when patience is exhausted
             TopDocs delegateDocs = @delegate.TopDocs();
-            TotalHits totalHits = new TotalHits(delegateDocs.totalHits.Value(), TotalHits.Relation.EQUAL_TO);
+            TotalHits totalHits = new TotalHits(delegateDocs.totalHits.value, TotalHits.Relation.EQUAL_TO);
             topDocs = new TopDocs(totalHits, delegateDocs.scoreDocs);
         }
         else
@@ -103,12 +103,12 @@ public class HnswQueueSaturationCollector : KnnCollector.Decorator
         }
         else if (delegateStrategy is KnnSearchStrategy.Seeded seededStrategy)
         {
-            if (seededStrategy.OriginalStrategy()is KnnSearchStrategy.Hnsw hnswStrategy)
+            if (seededStrategy.OriginalStrategy()is KnnSearchStrategy.Hnsw orighnswStrategy)
             {
                 // rewrap the underlying HNSW strategy with patience
                 // this way we still use the seeded entry points, filter threshold,
                 // and can utilize patience thresholds
-                KnnSearchStrategy.Patience patienceStrategy = new KnnSearchStrategy.Patience(this, hnswStrategy.FilteredSearchThreshold());
+                KnnSearchStrategy.Patience patienceStrategy = new KnnSearchStrategy.Patience(this, orighnswStrategy.FilteredSearchThreshold());
                 return new KnnSearchStrategy.Seeded(seededStrategy.EntryPoints(), seededStrategy.NumberOfEntryPoints(), patienceStrategy);
             }
         }

@@ -523,12 +523,12 @@ internal abstract class SpatialQuery : Query
             adder.Add(iterator);
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             adder.Add(@ref);
         }
 
-        public void Visit(int docID, byte[] t)
+        public override void Visit(int docID, byte[] t)
         {
             if (leafPredicate.Test(t))
             {
@@ -584,7 +584,7 @@ internal abstract class SpatialQuery : Query
             cost[0] += iterator.Cost();
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             for (int i = 0; i < @ref.length; i++)
             {
@@ -594,7 +594,7 @@ internal abstract class SpatialQuery : Query
             cost[0] += @ref.length;
         }
 
-        public void Visit(int docID, byte[] t)
+        public override  void Visit(int docID, byte[] t)
         {
             if (result[docID] == false)
             {
@@ -893,7 +893,7 @@ internal abstract class SpatialQuery : Query
             result.AndNot(iterator);
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             for (int i = 0; i < @ref.length; i++)
             {
@@ -901,7 +901,7 @@ internal abstract class SpatialQuery : Query
             }
         }
 
-        public void Visit(int docID, byte[] packedTriangle)
+        public override void Visit(int docID, byte[] packedTriangle)
         {
         }
 

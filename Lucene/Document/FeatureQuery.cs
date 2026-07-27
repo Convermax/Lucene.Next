@@ -78,7 +78,7 @@ internal sealed class FeatureQuery : Query
             return searcher.Rewrite(tq).CreateWeight(searcher, scoreMode, boost);
         }
 
-        return new AnonymousWeight(this, this, boost);
+        return new AnonymousWeight(this, boost);
     }
 
     private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -86,7 +86,7 @@ internal sealed class FeatureQuery : Query
         private bool topLevelScoringClause = false;
         public override Scorer Get(long leadCost)
         {
-            Lucene.Search.Similarities.Similarity.SimScorer scorer = this.pclass.function.Scorer(boost);
+            Lucene.Search.Similarities.Similarity.SimScorer scorer = this.pclass.function.Scorer(this.aclass.boost);
             ImpactsEnum impacts = termsEnum.Impacts(PostingsEnum.FREQS);
             return new TermScorer(impacts, scorer, null, topLevelScoringClause);
         }
@@ -101,12 +101,16 @@ internal sealed class FeatureQuery : Query
             topLevelScoringClause = true;
         }
 
-        private readonly AnonymousWeight pclass;
+        private readonly FeatureQuery pclass;
+        private readonly AnonymousWeight aclass;
         private readonly Lucene.Index.TermsEnum termsEnum;
         private readonly int docFreq;
-        public AnonymousScorerSupplier(AnonymousWeight pclass, Lucene.Index.TermsEnum termsEnum, int docFreq)
+        private readonly float boost;
+
+        public AnonymousScorerSupplier(AnonymousWeight aclass,Lucene.Index.TermsEnum termsEnum, int docFreq, FeatureQuery pclass, float boost)
         {
             this.pclass = pclass;
+            this.aclass = aclass;
             this.termsEnum = termsEnum;
             this.docFreq = docFreq;
             this.boost = boost;
@@ -154,13 +158,12 @@ internal sealed class FeatureQuery : Query
             }
 
             int docFreq = termsEnum.DocFreq();
-            return new AnonymousScorerSupplier(this, termsEnum, docFreq);
+            return new AnonymousScorerSupplier(this, termsEnum, docFreq, this.pclass, boost);
         }
 
-        private readonly Lucene.Search.Query query;
         private readonly FeatureQuery pclass;
-        private readonly float boost;
-        public AnonymousWeight(Lucene.Search.Query query, FeatureQuery pclass, float boost) : base(query)
+        internal readonly float boost;
+        public AnonymousWeight(FeatureQuery pclass, float boost) : base(pclass)
         {
             this.pclass = pclass;
             this.boost = boost;

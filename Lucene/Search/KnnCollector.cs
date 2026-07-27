@@ -81,7 +81,7 @@ public interface KnnCollector
     /// the object with new behaviors.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    internal abstract class Decorator : KnnCollector
+    public abstract class Decorator : KnnCollector
     {
         protected readonly KnnCollector collector;
         public Decorator(KnnCollector collector)

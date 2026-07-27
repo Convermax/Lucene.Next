@@ -115,7 +115,7 @@ public abstract class NumericDocValues : DocValuesIterator
     }
 
     /// <summary>
-    /// Fills a {@link org.apache.lucene.util.FixedBitSet} with the doc IDs in {@code [fromDoc, toDoc)}
+    /// Fills a {@link Lucene.util.FixedBitSet} with the doc IDs in {@code [fromDoc, toDoc)}
     /// whose values are in {@code [minValue, maxValue]}. This is a bulk operation that avoids per-doc
     /// virtual dispatch overhead.
     /// 

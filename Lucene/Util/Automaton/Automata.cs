@@ -680,7 +680,7 @@ public sealed class Automata
     {
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int lastState = a.CreateState();
-        for (int i = 0, cp = 0; i < s.Length(); i += Character.CharCount(cp))
+        for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
         {
             int state = a.CreateState();
             cp = s.CodePointAt(i);

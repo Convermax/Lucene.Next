@@ -28,11 +28,11 @@ public abstract class TokenStreamColumn : Column
     /// Creates a TokenStreamColumn with the given field name, type, and density.
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if {@code fieldType} is not indexed or not tokenized</exception>
-    protected TokenStreamColumn(string name, IndexableFieldType fieldType, Density density) : base(name, fieldType, density)
+    protected TokenStreamColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
-        if (fieldType.IndexOptions() == IndexOptions.NONE || fieldType.Tokenized() == false)
+        if (fieldType.IndexOptions == IndexOptions.NONE || fieldType.IsTokenized == false)
         {
-            throw new ArgumentException("TokenStreamColumn \"" + name + "\" requires fieldType.indexOptions() != NONE and fieldType.tokenized() == true; got" + " indexOptions=" + fieldType.IndexOptions() + ", tokenized=" + fieldType.Tokenized());
+            throw new ArgumentException("TokenStreamColumn \"" + name + "\" requires fieldType.indexOptions() != NONE and fieldType.tokenized() == true; got" + " indexOptions=" + fieldType.IndexOptions + ", tokenized=" + fieldType.IsTokenized);
         }
     }
 

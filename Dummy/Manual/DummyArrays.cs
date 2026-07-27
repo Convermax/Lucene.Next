@@ -323,5 +323,25 @@ public class DummyArrays
     {
         Array.Sort(innerTerms, v, innerTermCount, comparer);
     }
+
+    public static bool DeepEquals(float[][] queryVector1, float[][] queryVector2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string DeepToString(float[][] queryVector)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool FormatHex(byte[] id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static object DeepHashCode(float[][] queryVector)
+    {
+        throw new NotImplementedException();
+    }
 }
 

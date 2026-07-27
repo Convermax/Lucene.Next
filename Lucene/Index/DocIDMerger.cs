@@ -172,18 +172,18 @@ public abstract class DocIDMerger<T>
             }
 
             this.subs = subs;
-            queue = PriorityQueue.UsingComparator(maxCount - 1, ((a, b) =>
+            queue = PriorityQueue<T>.UsingComparator(maxCount - 1, WrapperUtils.Create<T>((a, b) =>
             {
                 if (!(a.mappedDocID != b.mappedDocID))
                     Debug.Fail("a.mappedDocID!=b.mappedDocID");
-                return Integer.Compare(a.mappedDocID, b.mappedDocID);
+                return a.mappedDocID.CompareTo(b.mappedDocID);
             }));
             Reset();
         }
 
         private void SetQueueMinDocID()
         {
-            if (queue.Count() > 0)
+            if (queue.Size() > 0)
             {
                 queueMinDocID = queue.Top().mappedDocID;
             }
@@ -230,7 +230,7 @@ public abstract class DocIDMerger<T>
 
             if (nextDoc == NO_MORE_DOCS)
             {
-                if (queue.Count() == 0)
+                if (queue.Size() == 0)
                 {
                     current = null;
                 }

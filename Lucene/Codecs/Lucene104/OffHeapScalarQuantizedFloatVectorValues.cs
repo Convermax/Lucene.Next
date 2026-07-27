@@ -1,4 +1,5 @@
 using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
+using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene90;
 using Lucene.Codecs.Lucene95;
@@ -63,7 +64,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         this.byteSize = docPackedLength + (sizeof(float) * 3) + sizeof(int);
         this.byteBuffer = ByteBuffer.Allocate(docPackedLength);
         this.vectorValue = new float[dimension];
-        this.byteValue = byteBuffer.Array();
+        this.byteValue = byteBuffer.Array;
         this.unpackedByteVectorValue = new byte[dimension];
     }
 
@@ -86,7 +87,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
 
         // read quantized byte vector, correctiveValues and quantizedComponentSum
         slice.Seek((long)(targetOrd) * byteSize);
-        slice.ReadBytes(byteBuffer.Array(), byteBuffer.ArrayOffset(), byteValue.Length);
+        slice.ReadBytes(byteBuffer.Array, byteBuffer.ArrayOffset, byteValue.Length);
         slice.ReadFloats(correctiveValues, 0, 3);
         quantizedComponentSum = slice.ReadInt();
         // unpack bytes
@@ -94,10 +95,13 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         {
             case PACKED_NIBBLE:
                 OffHeapScalarQuantizedVectorValues.UnpackNibbles(byteValue, unpackedByteVectorValue);
+                break;
             case SINGLE_BIT_QUERY_NIBBLE:
                 OptimizedScalarQuantizer.UnpackBinary(byteValue, unpackedByteVectorValue);
+                break;
             case DIBIT_QUERY_NIBBLE:
                 OptimizedScalarQuantizer.UntransposeDibit(byteValue, unpackedByteVectorValue);
+                break;
             case UNSIGNED_BYTE:
             case SEVEN_BIT:
             {
@@ -195,9 +199,9 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerDense(scorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;
@@ -299,9 +303,9 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerSparse(scorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;

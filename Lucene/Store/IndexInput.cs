@@ -256,6 +256,6 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// </summary>
     public virtual Optional<bool> IsLoaded()
     {
-        return Optional.Empty();
+        return Optional<bool>.Empty();
     }
 }

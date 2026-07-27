@@ -21,30 +21,31 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Util;
-public class PriorityQueue<T> : IEnumerable<T>
+
+public class PriorityQueue
 {
     /// <summary>
     /// Represents a {@code < } operation , which  is  less  prescriptive  than { @ link  Comparator }
     /// </summary>
-    public interface LessThan<T>
+    public delegate bool LessThan<TQ>(TQ a, TQ b);
+}
+public class PriorityQueue<T>: IEnumerable<T>
+{
+    
+    /// <summary>
+    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
+    /// </summary>
+    public static PriorityQueue<TVal> UsingLessThan<TVal>(int maxSize, PriorityQueue.LessThan<TVal> lessThan)
     {
-        bool LessThan(T a, T b);
+        return new PriorityQueue<TVal>(maxSize, lessThan);
     }
 
     /// <summary>
     /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
     /// </summary>
-    public static PriorityQueue<T> UsingLessThan<T>(int maxSize, LessThan<T> lessThan)
+    public static PriorityQueue<T> UsingLessThan<T>(int maxSize, Func<T> sentinelObjectSupplier, PriorityQueue.LessThan<T> lessThan)
     {
-        return new PriorityQueue(maxSize, lessThan);
-    }
-
-    /// <summary>
-    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
-    /// </summary>
-    public static PriorityQueue<T> UsingLessThan<T>(int maxSize, Func<T> sentinelObjectSupplier, LessThan<T> lessThan)
-    {
-        return new PriorityQueue(maxSize, lessThan, sentinelObjectSupplier);
+        return new PriorityQueue<T>(maxSize, lessThan, sentinelObjectSupplier);
     }
 
     /// <summary>
@@ -52,7 +53,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public static PriorityQueue<T> UsingComparator<T>(int maxSize, IComparer<T> comparator)
     {
-        return new PriorityQueue(maxSize, ((a, b) => comparator.Compare(a, b) < 0));
+        return new PriorityQueue<T>(maxSize, ((a, b) => comparator.Compare(a, b) < 0));
     }
 
     /// <summary>
@@ -60,17 +61,17 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public static PriorityQueue<T> UsingComparator<T>(int maxSize, Func<T> sentinelObjectSupplier, IComparer<T> comparator)
     {
-        return new PriorityQueue(maxSize, ((a, b) => comparator.Compare(a, b) < 0), sentinelObjectSupplier);
+        return new PriorityQueue<T>(maxSize, ((a, b) => comparator.Compare(a, b) < 0), sentinelObjectSupplier);
     }
 
     protected int size = 0;
     private readonly int maxSize;
     private readonly T[] heap;
-    private readonly LessThan<T> lessThan;
+    private readonly PriorityQueue.LessThan<T> lessThan;
     /// <summary>
     /// Create an empty priority queue of the configured size using the specified {@link LessThan}.
     /// </summary>
-    public PriorityQueue(int maxSize, LessThan<T> lessThan) : this(maxSize, lessThan, (() => null))
+    public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan) : this(maxSize, lessThan, (() => default(T)))
     {
     }
 
@@ -104,7 +105,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// this method creates a new instance and behaves consistently, e.g., it cannot return null if it
     /// previously returned non-null and all returned instances must {@link LessThan compare equal}.
     /// </summary>
-    public PriorityQueue(int maxSize, LessThan<T> lessThan, Func<T> sentinelObjectSupplier)
+    public PriorityQueue(int maxSize, PriorityQueue.LessThan<T> lessThan, Func<T> sentinelObjectSupplier)
     {
         int heapSize;
         if (0 == maxSize)
@@ -243,7 +244,7 @@ public class PriorityQueue<T> : IEnumerable<T>
             Add(element);
             return default(T);
         }
-        else if (size > 0 && lessThan.LessThan(heap[1], element))
+        else if (size > 0 && lessThan(heap[1], element))
         {
             T? ret = heap[1];
             heap[1] = element;
@@ -337,7 +338,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public void Clear()
     {
-        DummyArrays.Fill(heap, 0, size + 1, null);
+        DummyArrays.Fill(heap, 0, size + 1, default(T));
         size = 0;
     }
 
@@ -347,7 +348,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public virtual T[] DrainToArrayLowestFirst(IntFunction<T[]> newArray)
     {
-        T[] array = newArray.Apply(size);
+        T[] array = newArray(size);
         for (int i = 0; i < array.Length; i++)
         {
             array[i] = Pop();
@@ -362,7 +363,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public virtual T[] DrainToArrayHighestFirst(IntFunction<T[]> newArray)
     {
-        T[] array = newArray.Apply(size);
+        T[] array = newArray(size);
         for (int i = array.Length - 1; i >= 0; i--)
         {
             array[i] = Pop();
@@ -377,7 +378,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         // save bottom node
         T? node = heap[i];
         int j = i >>> 1;
-        while (j > 0 && lessThan.LessThan(node, heap[j]))
+        while (j > 0 && lessThan(node, heap[j]))
         {
             // shift parents down
             heap[i] = heap[j];
@@ -397,19 +398,19 @@ public class PriorityQueue<T> : IEnumerable<T>
         // find smaller child
         int j = i << 1;
         int k = j + 1;
-        if (k <= size && lessThan.LessThan(heap[k], heap[j]))
+        if (k <= size && lessThan(heap[k], heap[j]))
         {
             j = k;
         }
 
-        while (j <= size && lessThan.LessThan(heap[j], node))
+        while (j <= size && lessThan(heap[j], node))
         {
             // shift up child
             heap[i] = heap[j];
             i = j;
             j = i << 1;
             k = j + 1;
-            if (k <= size && lessThan.LessThan(heap[k], heap[j]))
+            if (k <= size && lessThan(heap[k], heap[j]))
             {
                 j = k;
             }
@@ -433,7 +434,17 @@ public class PriorityQueue<T> : IEnumerable<T>
         return new AnonymousIEnumerator(this);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    IEnumerator<T> IEnumerable<T>.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<T?>
     {
         internal int i = 1;
         public override bool HasNext()
@@ -451,15 +462,10 @@ public class PriorityQueue<T> : IEnumerable<T>
             return this.pclass.heap[i++];
         }
 
-        private readonly PriorityQueue pclass;
+        private readonly PriorityQueue<T> pclass;
         public AnonymousIEnumerator(PriorityQueue<T> pclass)
         {
             this.pclass = pclass;
         }
-    }
-
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
-    {
-        return GetEnumerator();
     }
 }

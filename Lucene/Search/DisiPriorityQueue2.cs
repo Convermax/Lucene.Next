@@ -23,7 +23,7 @@ namespace Lucene.Search;
 internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
 {
     private DisiWrapper top, top2;
-    public override override IEnumerator<DisiWrapper> GetEnumerator()
+    public override IEnumerator<DisiWrapper> GetEnumerator()
     {
         if (top2 != null)
         {
@@ -35,7 +35,7 @@ internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
         }
         else
         {
-            return Collections.EmptyIterator();
+            return Collections.EmptyIterator<DisiWrapper>();
         }
     }
 

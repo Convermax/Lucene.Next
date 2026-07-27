@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Nito.Collections;
 
 namespace Lucene.Search;
 public class NamedMatches : Matches
@@ -70,12 +71,12 @@ public class NamedMatches : Matches
     /// </summary>
     public static IList<NamedMatches> FindNamedMatches(Matches matches)
     {
-        IList<NamedMatches> nm = new List();
-        Queue<Matches> toProcess = new ArrayDeque();
+        IList<NamedMatches> nm = new List<NamedMatches>();
+        Deque<Matches> toProcess = new Deque<Matches>();
         toProcess.Add(matches);
         while (toProcess.Count > 0)
         {
-            matches = toProcess.Remove();
+            matches = toProcess.Pop();
             if (matches is NamedMatches namedMatches)
             {
                 nm.Add(namedMatches);

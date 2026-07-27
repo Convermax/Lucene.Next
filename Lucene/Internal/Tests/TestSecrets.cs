@@ -24,19 +24,9 @@ using Xunit.Abstractions;
 namespace Lucene.Internal.Tests;
 public sealed class TestSecrets
 {
-    private static readonly MethodHandles.Lookup LOOKUP = MethodHandles.Lookup();
-    private static readonly StackWalker SW_CLASSNAME = StackWalker.GetInstance(Set.Of(Option.DROP_METHOD_INFO), 3);
-    private static readonly StackWalker SW_CLASSREF = StackWalker.GetInstance(Set.Of(Option.DROP_METHOD_INFO, Option.RETAIN_CLASS_REFERENCE), 3);
     private static void EnsureInitialized(Type clazz)
     {
-        try
-        {
-            LOOKUP.EnsureInitialized(clazz);
-        }
-        catch (IllegalAccessException e)
-        {
-            throw new InvalidOperationException(e);
-        }
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(clazz.TypeHandle);
     }
 
     private static IndexPackageAccess indexPackageAccess;
@@ -165,7 +155,8 @@ public sealed class TestSecrets
 
     private static void EnsureCallerForSetter(Type allowedCaller, object needsNull)
     {
-        bool validCaller = SW_CLASSREF.Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetDeclaringClass()).AnyMatch(allowedCaller.Equals())));
+        var trace = new System.Diagnostics.StackTrace();
+        bool validCaller = trace.GetFrames().Skip(2).Take(1).Select(v=> v.GetMethod().DeclaringType).Any(allowedCaller.Equals);
         if (!validCaller || needsNull != null)
         {
             throw new IllegalCallerException("The accessor can only be set once by " + allowedCaller.GetName() + ".");
@@ -174,7 +165,8 @@ public sealed class TestSecrets
 
     private static void EnsureCallerForGetter()
     {
-        bool validCaller = SW_CLASSNAME.Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetClassName()).AnyMatch(((c) => c.StartsWith("org.apache.lucene.tests.") || c.Equals("org.apache.lucene.index.TestClassloadingDeadlock")))));
+        var trace = new System.Diagnostics.StackTrace();
+        bool validCaller = trace.GetFrames().Skip(2).Take(1).Select(v => v.GetMethod().DeclaringType).Any(((c) => c.FullName.StartsWith("Lucene.Tests.") || c.Equals("Lucene.Index.TestClassloadingDeadlock")));
         if (!validCaller)
         {
             throw new IllegalCallerException("Lucene TestSecrets can only be used by the test-framework.");

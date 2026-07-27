@@ -90,7 +90,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// </summary>
     public void RemoveFields(string name)
     {
-        fields.RemoveIf(((field) => field.Name().Equals(name)));
+        fields.RemoveIf<IndexableField>(((field) => field.Name().Equals(name)));
     }
 
     /// <summary>

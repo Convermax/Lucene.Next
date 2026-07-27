@@ -25,7 +25,7 @@ public abstract class AbstractDocIdSetIterator : DocIdSetIterator
     /// <summary>
     /// The current doc ID, initialized at -1.
     /// </summary>
-    protected int doc = -1;
+    public int doc = -1;
     /// <summary>
     /// Sole constructor, invoked by sub-classes.
     /// </summary>

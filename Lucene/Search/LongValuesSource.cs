@@ -338,7 +338,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
     private class LongValuesComparatorSource : FieldComparatorSource
     {
         private readonly LongValuesSource producer;
-        private readonly long missingValue;
+        internal readonly long missingValue;
         public LongValuesComparatorSource(LongValuesSource producer, long missingValue)
         {
             this.producer = producer;
@@ -353,7 +353,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         private sealed class AnonymousLongLeafComparator : LongComparator.LongLeafComparator
         {
             internal LeafReaderContext ctx;
-            protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+            public override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
             {
                 ctx = context;
                 return AsNumericDocValues(holder);

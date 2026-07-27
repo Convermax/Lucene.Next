@@ -60,7 +60,7 @@ internal sealed class FrozenBufferedUpdates
         if (!(privateSegment == null || updates.deleteTerms.IsEmpty()))
             Trace.Fail("segment private packet should only have del queries");
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
-        updates.deleteTerms.ForEachOrdered(((term, _) => builder.Add(term)));
+        updates.deleteTerms.ForEachOrdered<BytesRef>(((term, _) => builder.Add(term)));
         deleteTerms = builder.Finish();
         deleteQueries = new Query[updates.deleteQueries.Count];
         deleteQueryLimits = new int[updates.deleteQueries.Count];
@@ -485,7 +485,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took %.2f msec for %d segments and %d del terms; %d new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Count, delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took %.2f msec for %d segments and %d del terms; %d new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Size(), delCount));
         }
 
         return delCount;
@@ -557,7 +557,7 @@ internal sealed class FrozenBufferedUpdates
         private BytesRef readerTerm;
         // only set with asserts
         private BytesRef lastTerm;
-        internal TermDocsIterator(Fields fields, bool sortedTerms) : this(fields.Terms(), sortedTerms)
+        internal TermDocsIterator(Fields fields, bool sortedTerms) : this(fields.Terms, sortedTerms)
         {
         }
 
@@ -576,7 +576,7 @@ internal sealed class FrozenBufferedUpdates
             if (this.field == null || this.field.Equals(field) == false)
             {
                 this.field = field;
-                Terms terms = provider.Apply(field);
+                Terms terms = provider(field);
                 if (terms != null)
                 {
                     termsEnum = terms.GetEnumerator();

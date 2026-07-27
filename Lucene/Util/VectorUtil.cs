@@ -41,8 +41,8 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.DotProduct(a, b);
-        if (!(Float.IsFinite(r)))
-            Debug.Fail("not finite: " + r + " from <" + java.util.Arrays.ToString(a) + "," + java.util.Arrays.ToString(b) + ">");
+        if (!(float.IsFinite(r)))
+            Debug.Fail("not finite: " + r + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
         return r;
     }
 

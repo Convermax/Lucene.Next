@@ -47,9 +47,9 @@ public abstract class SimilarityBase : Similarity
         Lucene.Search.Similarities.Similarity.SimScorer[] weights = new Lucene.Search.Similarities.Similarity.SimScorer[termStats.Length];
         for (int i = 0; i < termStats.Length; i++)
         {
-            BasicStats stats = NewStats(fieldStats.Field(), boost);
+            BasicStats stats = NewStats(fieldStats.field, boost);
             FillBasicStats(stats, fieldStats, termStats[i]);
-            weights[i] = new BasicSimScorer(stats);
+            weights[i] = new BasicSimScorer(stats, this);
         }
 
         if (weights.Length == 1)
@@ -77,16 +77,16 @@ public abstract class SimilarityBase : Similarity
     protected virtual void FillBasicStats(BasicStats stats, FieldStats fieldStats, TermStats termStats)
     {
         // TODO: validate this for real, somewhere else
-        if (!(termStats.TotalTermFreq() <= fieldStats.SumTotalTermFreq()))
+        if (!(termStats.totalTermFreq <= fieldStats.sumTotalTermFreq))
             Debug.Fail("termStats.TotalTermFreq()<=fieldStats.SumTotalTermFreq()");
-        if (!(termStats.DocFreq() <= fieldStats.SumDocFreq()))
+        if (!(termStats.docFreq <= fieldStats.sumDocFreq))
             Debug.Fail("termStats.DocFreq()<=fieldStats.SumDocFreq()");
         // TODO: add sumDocFreq for field (numberOfFieldPostings)
-        stats.SetNumberOfDocuments(fieldStats.DocCount());
-        stats.SetNumberOfFieldTokens(fieldStats.SumTotalTermFreq());
-        stats.SetAvgFieldLength(fieldStats.SumTotalTermFreq() / (double)(fieldStats.DocCount()));
-        stats.SetDocFreq(termStats.DocFreq());
-        stats.SetTotalTermFreq(termStats.TotalTermFreq());
+        stats.SetNumberOfDocuments(fieldStats.docCount);
+        stats.SetNumberOfFieldTokens(fieldStats.sumTotalTermFreq);
+        stats.SetAvgFieldLength(fieldStats.sumTotalTermFreq / (double)(fieldStats.docCount));
+        stats.SetDocFreq(termStats.docFreq);
+        stats.SetTotalTermFreq(termStats.totalTermFreq);
     }
 
     /// <summary>

@@ -483,7 +483,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         }));
         double maxScoreSum = 0;
         firstEssentialScorer = 0;
-        nextMinCompetitiveScore = Float.POSITIVE_INFINITY;
+        nextMinCompetitiveScore = float.PositiveInfinity;
         for (int i = 0; i < allScorers.Length; ++i)
         {
             DisiWrapper w = scratch[i];

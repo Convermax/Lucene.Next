@@ -81,12 +81,12 @@ internal sealed class XYPointInGeometryQuery : Query
             adder.Add(iterator);
         }
 
-        public void Visit(IntsRef @ref)
+        public override void Visit(IntsRef @ref)
         {
             adder.Add(@ref);
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             double x = XYEncodingUtils.Decode(packedValue, 0);
             double y = XYEncodingUtils.Decode(packedValue, sizeof(int));
@@ -133,8 +133,8 @@ internal sealed class XYPointInGeometryQuery : Query
     private sealed class AnonymousScorerSupplier : ScorerSupplier
     {
         internal long cost = -1;
-        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result, tree);
+        internal readonly DocIdSetBuilder result;
+        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor;
         public override Scorer Get(long leadCost)
         {
             values.Intersect(visitor);
@@ -156,12 +156,18 @@ internal sealed class XYPointInGeometryQuery : Query
 
         private readonly LeafReader reader;
         private readonly PointValues values;
-        public AnonymousScorerSupplier(LeafReader reader, PointValues values)
+        private readonly AnonymousConstantScoreWeight aclass;
+        private readonly XYPointInGeometryQuery pclass;
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousScorerSupplier(LeafReader reader, PointValues values, AnonymousConstantScoreWeight aclass, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree)
         {
             this.reader = reader;
             this.values = values;
+            this.aclass = aclass;
+            this.pclass = pclass;
             this.scoreMode = scoreMode;
-            result = new DocIdSetBuilder(reader.MaxDoc(), values, pclass.field);
+            result = new DocIdSetBuilder(reader.MaxDoc(), values);
             visitor = pclass.GetIntersectVisitor(result, tree);
         }
     }
@@ -186,7 +192,7 @@ internal sealed class XYPointInGeometryQuery : Query
             }
 
             XYPointField.CheckCompatible(fieldInfo);
-            return new AnonymousScorerSupplier(reader, values);
+            return new AnonymousScorerSupplier(reader, values, this, this.pclass, scoreMode, tree);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)

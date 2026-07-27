@@ -167,9 +167,9 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerDense(scorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;
@@ -264,9 +264,9 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerSparse(scorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer scorer;

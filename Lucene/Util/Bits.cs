@@ -61,7 +61,7 @@ public interface Bits
         }
     }
 
-    internal Bits[] EMPTY_ARRAY = new Bits[0];
+    internal static Bits[] EMPTY_ARRAY = new Bits[0];
     /// <summary>
     /// Bits impl of the specified length with all bits set.
     /// </summary>

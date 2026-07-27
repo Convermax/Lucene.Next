@@ -34,21 +34,21 @@ internal class TrieReader
         0xFFFFFFFFFFL,
         0xFFFFFFFFFFFFL,
         0xFFFFFFFFFFFFFFL,
-        0xFFFFFFFFFFFFFFFFL
+        unchecked((long)0xFFFFFFFFFFFFFFFFL)
     };
     internal class Node
     {
         // single child
-        private long childDeltaFp;
+        internal long childDeltaFp;
         // multi children
-        private long strategyFp;
-        private int childSaveStrategy;
-        private int strategyBytes;
-        private int childrenDeltaFpBytes;
+        internal long strategyFp;
+        internal int childSaveStrategy;
+        internal int strategyBytes;
+        internal int childrenDeltaFpBytes;
         // common
-        private int sign;
-        private long fp;
-        private int minChildrenLabel;
+        internal int sign;
+        internal long fp;
+        internal int minChildrenLabel;
         internal int label;
         internal long outputFp;
         internal bool hasTerms;
@@ -228,7 +228,7 @@ internal class TrieReader
         }
         else if (targetLabel > minLabel)
         {
-            position = TrieBuilder.ChildSaveStrategy.ByCode(parent.childSaveStrategy).Lookup(targetLabel, access, strategyBytesStartFp, strategyBytes, minLabel);
+            position = ChildSaveStrategyUtils.ByCode(parent.childSaveStrategy).Lookup(targetLabel, access, strategyBytesStartFp, strategyBytes, minLabel);
         }
 
         if (position < 0)

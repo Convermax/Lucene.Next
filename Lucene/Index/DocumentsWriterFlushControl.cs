@@ -50,7 +50,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     // already actively flushing. They are only in the state of flushing and might be picked up in the
     // future by
     // polling the flushQueue
-    private readonly HashSet<DocumentsWriterPerThread> flushingWriters = new HashSet();
+    private readonly HashSet<DocumentsWriterPerThread> flushingWriters = new HashSet<DocumentsWriterPerThread>();
     private double maxConfiguredRamBuffer = 0;
     // only with assert
     private long peakActiveBytes = 0;
@@ -343,7 +343,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             {
                 if (stall)
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", NetBytes() / 1024. / 1024., GetFlushingBytes() / 1024. / 1024., fullFlush));
+                    infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush));
                     stallStartNS = DummySystem.NanoTime();
                 }
                 else

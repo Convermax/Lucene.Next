@@ -66,7 +66,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
     /// </summary>
     public virtual void WriteField(FieldInfo info, StoredFieldDataInput value)
     {
-        int length = value.length();
+        int length = value.length;
         byte[] bytes = new byte[length];
         value.GetDataInput().ReadBytes(bytes, 0, length);
         WriteField(info, new BytesRef(bytes, 0, length));

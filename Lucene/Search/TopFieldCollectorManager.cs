@@ -125,7 +125,7 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
 
     public virtual TopFieldCollector NewCollector()
     {
-        FieldValueHitQueue<FieldValueHitQueue.Entry> queue = FieldValueHitQueue.Create(sort.GetSort(), numHits);
+        FieldValueHitQueue<FieldValueHitQueue.Entry> queue = FieldValueHitQueue <FieldValueHitQueue.Entry>.Create <FieldValueHitQueue.Entry>(sort.GetSort(), numHits);
         TopFieldCollector collector;
         if (after == null)
         {

@@ -112,27 +112,27 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
         return WrapDirectoryReader(@in.DoOpenIfChanged());
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService)
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(executorService));
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(commit));
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(commit, executorService));
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes)
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes));
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes, executorService));
     }
@@ -194,7 +194,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
             // here we wrap the listener and call it with our cache key
             // this is important since this key will be used to cache the reader and otherwise we won't
             // free caches etc.
-            @delegate.AddClosedListener(((_) => listener.OnClose(cacheKey)));
+            @delegate.AddClosedListener(((_) => listener(cacheKey)));
         }
     }
 }

@@ -130,7 +130,7 @@ internal sealed class PForUtil
     internal void Decode(PostingDecodingUtil pdu, int[] ints)
     {
         var @in = pdu.@in;
-        int token = (uint)(@in.ReadByte());
+        int token = unchecked((int)(uint)(@in.ReadByte()));
         int bitsPerValue = token & 0x1f;
         if (bitsPerValue == 0)
         {
@@ -144,7 +144,7 @@ internal sealed class PForUtil
         int numExceptions = token >>> 5;
         for (int i = 0; i < numExceptions; ++i)
         {
-            ints[(uint)(@in.ReadByte())] |= (uint)(@in.ReadByte()) << bitsPerValue;
+            ints[(uint)(@in.ReadByte())] |= unchecked((int)(uint)(@in.ReadByte()) << bitsPerValue);
         }
     }
 

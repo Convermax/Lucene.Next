@@ -49,6 +49,10 @@ public static class StringUtils
     {
         return list.Length == 0;
     }
+    public static bool IsEmpty(this StringBuilder s)
+    {
+        return s.Length == 0;
+    }
     public static IEnumerable<int> CodePoints(this string s)
     {
         bool useBigEndian = !BitConverter.IsLittleEndian;

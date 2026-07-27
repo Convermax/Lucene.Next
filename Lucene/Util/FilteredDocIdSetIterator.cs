@@ -62,7 +62,7 @@ internal sealed class FilteredDocIdSetIterator : DocIdSetIterator
         doc = target;
         while (doc < maxDoc)
         {
-            if (predicate.Test(doc))
+            if (predicate(doc))
             {
                 return doc;
             }

@@ -110,7 +110,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         }
     }
 
-    internal override BinaryDocValues GetDocValues()
+    public BinaryDocValues GetDocValues()
     {
         if (finalLengths == null)
         {

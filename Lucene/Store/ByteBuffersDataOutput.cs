@@ -32,7 +32,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
-    public static readonly Action<ByteBuffer> NO_REUSE = ((_) =>
+    public static readonly Action<Special.ByteBuffer> NO_REUSE = ((_) =>
     {
         throw new Exception("reset() is not allowed on this buffer.");
     });
@@ -262,7 +262,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// read-only view of source buffers will always return {@code false} from {@link
     /// Special.ByteBuffer#hasArray()} (which sometimes may be required to avoid double copying).
     /// </summary>
-    public List<ByteBuffer> ToWritableBufferList()
+    public List<Special.ByteBuffer> ToWritableBufferList()
     {
         List<Special.ByteBuffer> result = new List<Special.ByteBuffer>(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
@@ -460,15 +460,15 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         try
         {
-            int charCount = v.Length();
+            int charCount = v.Length;
             int byteLen = UnicodeUtil.CalcUTF16toUTF8Length(v, 0, charCount);
             WriteVInt(byteLen);
-            ByteBuffer currentBlock = this.currentBlock;
-            if (currentBlock.HasArray() && currentBlock.Remaining() >= byteLen)
+            Special.ByteBuffer currentBlock = this.currentBlock;
+            if (currentBlock.HasArray && currentBlock.Remaining >= byteLen)
             {
-                int startingPos = currentBlock.Position();
-                UnicodeUtil.UTF16toUTF8(v, 0, charCount, currentBlock.Array(), currentBlock.ArrayOffset() + startingPos);
-                currentBlock.Position(startingPos + byteLen);
+                int startingPos = currentBlock.Position;
+                UnicodeUtil.UTF16toUTF8(CharBuffer.Wrap(v.ToCharArray()), 0, charCount, currentBlock.Array, currentBlock.ArrayOffset + startingPos);
+                currentBlock.Position = (startingPos + byteLen);
             }
             else
             {

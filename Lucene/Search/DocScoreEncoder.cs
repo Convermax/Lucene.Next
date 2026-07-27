@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal class DocScoreEncoder
 {
-    internal static readonly long LEAST_COMPETITIVE_CODE = Encode(int.MaxValue, Float.NEGATIVE_INFINITY);
+    internal static readonly long LEAST_COMPETITIVE_CODE = Encode(int.MaxValue, float.NegativeInfinity);
     internal static long Encode(int docId, float score)
     {
         return (((long)(NumericUtils.FloatToSortableInt(score))) << 32) | (int.MaxValue - docId);

@@ -23,17 +23,17 @@ namespace Lucene.Util.Hnsw;
 public sealed class HnswLock
 {
     private static readonly int NUM_LOCKS = 512;
-    private readonly ReentrantReadWriteLock[] locks;
+    private readonly J2N.ReentrantReadWriteLock[] locks;
     internal HnswLock()
     {
-        locks = new ReentrantReadWriteLock[NUM_LOCKS];
+        locks = new J2N.ReentrantReadWriteLock[NUM_LOCKS];
         for (int i = 0; i < NUM_LOCKS; i++)
         {
-            locks[i] = new ReaderWriterLockSlim(LockRecursionPolicy.SupportsRecursion);
+            locks[i] = J2N.ReentrantReadWriteLock.Create(new ReaderWriterLockSlim(LockRecursionPolicy.SupportsRecursion));
         }
     }
 
-    internal Lucene.Store.Lock Read(int level, int node)
+    internal J2N.ReentrantReadWriteLock.Lock Read(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
         ReentrantReadWriteLock.ReadLock @lock = locks[lockid].GetReadLock();
@@ -41,7 +41,7 @@ public sealed class HnswLock
         return @lock;
     }
 
-    internal Lucene.Store.Lock Write(int level, int node)
+    internal J2N.ReentrantReadWriteLock.Lock Write(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
         ReentrantReadWriteLock.WriteLock @lock = locks[lockid].GetWriteLock();

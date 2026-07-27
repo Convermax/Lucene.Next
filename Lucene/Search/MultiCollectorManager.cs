@@ -52,13 +52,13 @@ public class MultiCollectorManager : CollectorManager<Collector, object[]>
         return MultiCollector.Wrap(collectors);
     }
 
-    public virtual object[] Reduce(Collection<Collector> reducibleCollectors)
+    public object[] Reduce(ICollection<Collector> reducibleCollectors)
     {
         int size = reducibleCollectors.Count;
         object[] results = new object[collectorManagers.Length];
         for (int i = 0; i < collectorManagers.Length; i++)
         {
-            IList<Collector> reducibleCollector = new List(size);
+            IList<Collector> reducibleCollector = new List<Collector>(size);
             foreach (Collector collector in reducibleCollectors)
             {
                 // MultiCollector will not actually wrap the collector if only one is provided, so we

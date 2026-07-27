@@ -217,7 +217,7 @@ public sealed class DirectWriter
 
     private static void CheckBitsPerValue(int bitsPerValue)
     {
-        if (Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
+        if (DummyArrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
         {
             throw new ArgumentException("Unsupported bitsPerValue " + bitsPerValue + ". Did you use bitsRequired?");
         }

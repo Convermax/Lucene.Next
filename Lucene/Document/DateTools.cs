@@ -25,38 +25,19 @@ namespace Lucene.Document;
 public class DateTools
 {
     internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
-    private static readonly ThreadLocal<Calendar> TL_CAL = new AnonymousThreadLocal();
-    private sealed class AnonymousThreadLocal : ThreadLocal
-    {
-        public AnonymousThreadLocal() : base(InitialValue)
-        {
-
-        }
-        protected static Calendar InitialValue()
-        {
-            return Calendar.GetInstance(GMT, Locale.ROOT);
-        }
-    }
+    private static readonly ThreadLocal<Calendar> TL_CAL = new ThreadLocal<Calendar>(()=> Calendar.GetInstance(GMT, Locale.ROOT));
 
     // indexed by format length
-    private static readonly ThreadLocal<SimpleDateFormat[]> TL_FORMATS = new AnonymousThreadLocal1();
-    private sealed class AnonymousThreadLocal1 : ThreadLocal
+    private static readonly ThreadLocal<SimpleDateFormat[]> TL_FORMATS = new ThreadLocal<SimpleDateFormat[]>(() =>
     {
-        public AnonymousThreadLocal1() : base(InitialValue)
+        SimpleDateFormat[] arr = new SimpleDateFormat[((int)Resolution.MILLISECOND) + 1];
+        foreach (Resolution resolution in Enum.GetValues<Resolution>())
         {
-
+            arr[(int)resolution] = (SimpleDateFormat)(resolution.Format().Clone());
         }
-        protected static SimpleDateFormat[] InitialValue()
-        {
-            SimpleDateFormat[] arr = new SimpleDateFormat[((int)Resolution.MILLISECOND) + 1];
-            foreach (Resolution resolution in Enum.GetValues<Resolution>())
-            {
-                arr[(int)resolution] = (SimpleDateFormat)(resolution.Format().Clone());
-            }
 
-            return arr;
-        }
-    }
+        return arr;
+    });
 
     // cannot create, the class has static methods only
     private DateTools()

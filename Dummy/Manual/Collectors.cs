@@ -10,6 +10,11 @@ namespace J2N;
 
 public class Collectors
 {
+    public static Collector<Dictionary<Type, IList<T>>, T, Dictionary<Type, IList<T>>> GroupingBy<T>(Func<T, object> value)
+    {
+        throw new NotImplementedException();
+    }
+
     public static Collector<string, string,string> Joining(string vals)
     {
         return new StringCollector(vals);
@@ -34,6 +39,10 @@ public class Collectors
         return new DictionaryCollector<TIn, TK, TV>(fnK, fnV);
     }
 
+    public static Collector<Dictionary<TK, TV>, TIn, Dictionary<TK, TV>> ToMap<TIn, TK, TV>(Func<TIn, TK> fnK, Func<TIn, TV> fnV, Func<TV, TV, TV> merge)
+    {
+        return new DictionaryCollector<TIn, TK, TV>(fnK, fnV, merge);
+    }
     public static Collector<HashSet<T>, T, HashSet<T>> ToSet<T>()
     {
         return new HashSetCollector<T>();

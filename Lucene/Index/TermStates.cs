@@ -119,7 +119,7 @@ public sealed class TermStates
             for (int ord = 0; ord < pendingTermLookups.Length; ++ord)
             {
                 PendingTermLookup pendingTermLookup = pendingTermLookups[ord];
-                if (pendingTermLookup != null && pendingTermLookup.supplier())
+                if (pendingTermLookup != null && pendingTermLookup.supplier.Get())
                 {
                     Lucene.Index.TermsEnum termsEnum = pendingTermLookup.termsEnum;
                     perReaderTermState.Register(termsEnum.TermState(), ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
@@ -248,9 +248,9 @@ public sealed class TermStates
             }
             else
             {
-                stateSupplier.Get();
-                TermState termState = this.states[ctx.ord];
-                return termState == EMPTY_TERMSTATE ? null : (() => termState);
+                stateSupplier();
+                TermState etermState = this.states[ctx.ord];
+                return etermState == EMPTY_TERMSTATE ? null : (() => etermState);
             }
         }
 
@@ -311,7 +311,7 @@ public sealed class TermStates
 
     public override int GetHashCode()
     {
-        return Integer.GetHashCode(docFreq);
+        return docFreq.GetHashCode();
     }
 
     public Lucene.Util.IOSupplier<Lucene.Index.TermState> this[Lucene.Index.LeafReaderContext ctx]

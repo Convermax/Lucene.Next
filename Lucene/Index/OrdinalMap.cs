@@ -244,7 +244,7 @@ public class OrdinalMap : Accountable
         long[] ordDeltaBits = new long[subs.Length];
         long[] segmentOrds = new long[subs.Length];
         // Just merge-sorts by term:
-        PriorityQueue<TermsEnumIndex> queue = PriorityQueue.UsingComparator(subs.Length, TermsEnumIndex.CompareTermTo());
+        PriorityQueue<TermsEnumIndex> queue = PriorityQueue<TermsEnumIndex>.UsingComparator(subs.Length,WrapperUtils.Create<TermsEnumIndex>( (l, r)=>l.CompareTermTo(r)));
         for (int i = 0; i < subs.Length; i++)
         {
             TermsEnumIndex sub = new TermsEnumIndex(subs[segmentMap.NewToOld(i)], i);
@@ -256,7 +256,7 @@ public class OrdinalMap : Accountable
 
         TermsEnumIndex.TermState topState = new TermsEnumIndex.TermState();
         long globalOrd = 0;
-        while (queue.Count() != 0)
+        while (queue.Size() != 0)
         {
             TermsEnumIndex top = queue.Top();
             topState.CopyFrom(top);
@@ -294,7 +294,7 @@ public class OrdinalMap : Accountable
                 if (top.Next() == null)
                 {
                     queue.Pop();
-                    if (queue.Count() == 0)
+                    if (queue.Size() == 0)
                     {
                         break;
                     }

@@ -229,7 +229,7 @@ public class TieredMergePolicy : MergePolicy
     /// <param name = "delCount">number of deleted documents in this segment</param>
     /// <param name = "maxDoc">maxDoc in this segment</param>
     /// <param name = "name">name of the segment</param>
-    record SegmentSizeAndDocs(SegmentCommitInfo segInfo, long sizeInBytes, int delCount, int maxDoc, string name)
+    public record SegmentSizeAndDocs(SegmentCommitInfo segInfo, long sizeInBytes, int delCount, int maxDoc, string name)
     {
         /// <summary>
         /// Creates a new SegmentSizeAndDocs from an info, the byte size and deleted doc count
@@ -489,7 +489,7 @@ public class TieredMergePolicy : MergePolicy
             long bestMergeBytes = 0;
             for (int startIdx = 0; startIdx < sortedEligible.Count; startIdx++)
             {
-                IList<SegmentCommitInfo> candidate = new List();
+                IList<SegmentCommitInfo> candidate = new List<SegmentCommitInfo>();
                 bool hitTooLarge = false;
                 long bytesThisMerge = 0;
                 long docCountThisMerge = 0;
@@ -559,7 +559,7 @@ public class TieredMergePolicy : MergePolicy
                 MergeScore score = Score(candidate, hitTooLarge, segInfosSizes);
                 if (Verbose(mergeContext))
                 {
-                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "%.3f MB", bytesThisMerge / 1024. / 1024.), mergeContext);
+                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "%.3f MB", bytesThisMerge / 1024.0 / 1024.0), mergeContext);
                 }
 
                 if ((bestScore == null || score.GetScore() < bestScore.GetScore()) && (!hitTooLarge || !maxMergeIsRunning))
@@ -969,8 +969,8 @@ public class TieredMergePolicy : MergePolicy
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("[" + GetType().GetSimpleName() + ": ");
-        sb.Append("maxMergedSegmentMB=").Append(maxMergedSegmentBytes / 1024. / 1024.).Append(", ");
-        sb.Append("floorSegmentMB=").Append(floorSegmentBytes / 1024. / 1024.).Append(", ");
+        sb.Append("maxMergedSegmentMB=").Append(maxMergedSegmentBytes / 1024.0 / 1024.0).Append(", ");
+        sb.Append("floorSegmentMB=").Append(floorSegmentBytes / 1024.0 / 1024.0).Append(", ");
         sb.Append("forceMergeDeletesPctAllowed=").Append(forceMergeDeletesPctAllowed).Append(", ");
         sb.Append("segmentsPerTier=").Append(segsPerTier).Append(", ");
         sb.Append("deletesPctAllowed=").Append(deletesPctAllowed).Append(", ");

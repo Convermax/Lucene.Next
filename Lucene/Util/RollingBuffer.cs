@@ -178,7 +178,8 @@ public abstract class RollingBuffer<T>
         count -= toFree;
     }
 
-    public Lucene.Analysis.TokenStreamToAutomaton.Position this[int pos]
+
+    public T this[int pos]
     {
         get
         {

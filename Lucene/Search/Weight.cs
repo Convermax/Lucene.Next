@@ -63,7 +63,7 @@ public abstract class Weight /*: SegmentCacheable*/
         }
         else
         {
-            if (twoPhase.Approximation().Advance(doc) != doc || twoPhase.Matches() == false)
+            if (twoPhase.approximation.Advance(doc) != doc || twoPhase.Matches() == false)
             {
                 return null;
             }
@@ -227,7 +227,7 @@ public abstract class Weight /*: SegmentCacheable*/
             }
             else
             {
-                this.iterator = twoPhase.Approximation();
+                this.iterator = twoPhase.approximation;
             }
         }
 

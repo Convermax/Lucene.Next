@@ -601,7 +601,14 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     public sealed class KeysContainer : IntContainer
     {
-        public override override IEnumerator<IntCursor> GetEnumerator()
+        private readonly IntIntHashMap pclass;
+
+        public KeysContainer(IntIntHashMap pclass) : base(pclass)
+        {
+            this.pclass = pclass;
+        }
+
+        public override IEnumerator<IntCursor> GetEnumerator()
         {
             return new KeysIterator(pclass);
         }
@@ -667,7 +674,14 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     private sealed class ValuesContainer : IntContainer
     {
-        public override override IEnumerator<IntCursor> GetEnumerator()
+        private readonly IntIntHashMap pclass;
+
+        public ValuesContainer(IntIntHashMap pclass) : base(pclass)
+        {
+            this.pclass = pclass;
+        }
+
+        public override IEnumerator<IntCursor> GetEnumerator()
         {
             return new ValuesIterator(pclass);
         }

@@ -42,7 +42,7 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
     /// queryVector} and the multi-vector indexed in {@code fieldName}. If document does not have a
     /// value indexed in {@code fieldName}, a 0f score is assigned.
     /// </summary>
-    /// <param name = "fieldName">the {@link org.apache.lucene.document.LateInteractionField} used for
+    /// <param name = "fieldName">the {@link Lucene.document.LateInteractionField} used for
     ///     reranking.</param>
     /// <param name = "queryVector">query multi-vector to use for similarity comparison</param>
     /// <param name = "vectorSimilarityFunction">function used for vector similarity comparisons</param>
@@ -64,7 +64,7 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
     /// queryVector} and the multi-vector indexed in {@code fieldName}. Falls back to score from the
     /// first pass query if a document does not have a value indexed in {@code fieldName}.
     /// </summary>
-    /// <param name = "fieldName">the {@link org.apache.lucene.document.LateInteractionField} used for
+    /// <param name = "fieldName">the {@link Lucene.document.LateInteractionField} used for
     ///     reranking.</param>
     /// <param name = "queryVector">query multi-vector to use for similarity comparison</param>
     /// <param name = "vectorSimilarityFunction">function used for vector similarity comparisons.</param>
@@ -76,6 +76,10 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
 
     private sealed class AnonymousLateInteractionRescorer : LateInteractionRescorer
     {
+        public AnonymousLateInteractionRescorer(LateInteractionFloatValuesSource valuesSource) : base(valuesSource)
+        {
+        }
+
         protected override float Combine(float firstPassScore, bool valuePresent, double sourceValue)
         {
             return valuePresent ? (float)(sourceValue) : firstPassScore;

@@ -546,7 +546,6 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
 
             private readonly ExitableFilterAtomicReader pclass;
-            private readonly ExitableFilterAtomicReader pclass;
         }
 
         public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)

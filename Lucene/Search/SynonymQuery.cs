@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Codecs;
 
 namespace Lucene.Search;
 public sealed class SynonymQuery : Query
@@ -91,8 +92,8 @@ public sealed class SynonymQuery : Query
         /// </summary>
         public virtual SynonymQuery Build()
         {
-            terms.Sort(Comparator.Comparing(((a) => a.term)));
-            return new SynonymQuery(terms.ToArray<TermAndBoost[]>(), field);
+            terms.Sort(Comparator.Comparing<TermAndBoost, BytesRef>(((a) => a.term)));
+            return new SynonymQuery(terms.ToArray(), field);
         }
     }
 
@@ -227,8 +228,8 @@ public sealed class SynonymQuery : Query
                 if (ts.DocFreq() > 0)
                 {
                     TermStats termStats = searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq());
-                    docFreq = Math.Max(termStats.DocFreq(), docFreq);
-                    totalTermFreq += termStats.TotalTermFreq();
+                    docFreq = Math.Max(termStats.docFreq, docFreq);
+                    totalTermFreq += termStats.totalTermFreq;
                 }
             }
 
@@ -385,7 +386,7 @@ public sealed class SynonymQuery : Query
                 else
                 {
                     // we use termscorers + disjunction as an impl detail
-                    IList<DisiWrapper> wrappers = new List();
+                    IList<DisiWrapper> wrappers = new List<DisiWrapper>();
                     for (int i = 0; i < iterators.Count; i++)
                     {
                         PostingsEnum postings = iterators[i];
@@ -405,7 +406,7 @@ public sealed class SynonymQuery : Query
                         boosts[i] = termBoosts[i];
                     }
 
-                    ImpactsSource impactsSource = MergeImpacts(impacts.ToArray<ImpactsEnum[]>(), boosts);
+                    ImpactsSource impactsSource = MergeImpacts(impacts.ToArray(), boosts);
                     MaxScoreCache maxScoreCache = new MaxScoreCache(impactsSource, this.pclass.simWeight);
                     ImpactsDISI impactsDisi = new ImpactsDISI(iterator, maxScoreCache);
                     if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
@@ -522,9 +523,9 @@ public sealed class SynonymQuery : Query
         public override FreqAndNormBuffer GetImpacts(int level)
         {
             int docIdUpTo = GetDocIdUpTo(level);
-            IList<FreqAndNormBuffer> toMerge = new List();
+            IList<FreqAndNormBuffer> toMerge = new List<FreqAndNormBuffer>();
             FreqAndNormBuffer mergedImpacts = new FreqAndNormBuffer();
-            for (int i = 0; i < impactsEnums.length; ++i)
+            for (int i = 0; i < impactsEnums.Length; ++i)
             {
                 if (impactsEnums[i].DocID() <= docIdUpTo)
                 {
@@ -551,7 +552,7 @@ public sealed class SynonymQuery : Query
                         float boost = boosts[i];
                         for (int j = 0; j < unboostedImpacts.size; ++j)
                         {
-                            boostedImpacts.freqs[j] = (int)(Math.Ceil(unboostedImpacts.freqs[j] * boost));
+                            boostedImpacts.freqs[j] = (int)(Math.Ceiling(unboostedImpacts.freqs[j] * boost));
                         }
 
                         impactList = boostedImpacts;
@@ -573,23 +574,23 @@ public sealed class SynonymQuery : Query
                 return toMerge[0];
             }
 
-            PriorityQueue<SubIterator> pq = PriorityQueue.UsingComparator(impacts.length, ((a, b) =>
+            PriorityQueue<AnonymousImpactsSource.SubIterator> pq = PriorityQueue<AnonymousImpactsSource.SubIterator>.UsingComparator(impacts.Length, WrapperUtils.Create<AnonymousImpactsSource.SubIterator>((a, b) =>
             {
-                int cmp = Boolean.Compare(a.exhausted, b.exhausted);
+                int cmp = a.exhausted.CompareTo(b.exhausted);
                 if (cmp != 0)
                 {
                     return cmp;
                 }
 
-                return Long.CompareUnsigned(a.norm, b.norm);
+                return a.norm.CompareTo(b.norm);
             }));
             foreach (FreqAndNormBuffer impacts in toMerge)
             {
-                pq.Add(new SubIterator(impacts));
+                pq.Add(new AnonymousImpactsSource.SubIterator(impacts));
             }
 
             long sumTf = 0;
-            SubIterator top = pq.Top();
+            AnonymousImpactsSource.SubIterator top = pq.Top();
             do
             {
                 long norm = top.norm;
@@ -609,7 +610,7 @@ public sealed class SynonymQuery : Query
                 {
                     int prevFreq = mergedImpacts.freqs[mergedImpacts.size - 1];
                     long prevNorm = mergedImpacts.norms[mergedImpacts.size - 1];
-                    if (!(Long.CompareUnsigned(prevNorm, norm) < 0))
+                    if (!(LongUtils.CompareUnsigned(prevNorm, norm) < 0))
                         Debug.Fail("Long.CompareUnsigned(prevNorm,norm)<0");
                     if (freqUpperBound > prevFreq)
                     {

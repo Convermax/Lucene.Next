@@ -21,20 +21,17 @@ public class Comparator
         return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
 
-    public static IComparer<T> Comparing<T>(Func<T, IComparable> value)
+    public static IComparer<T> Comparing<T, K>(Func<T, K> value)
+        where K: IComparable<K>
     {
         return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
     }
-    public static IComparer<T> Comparing<T, T2>(Func<T, IComparable<T2>> value)
-    {
-        throw new NotImplementedException();
-    }
-    public static IComparer<T> Comparing<T, K>(Func<T, K> func)
-        where K: IComparable<K>
-    {
-        return WrapperUtils.Create<T>((l, r) => func(l).CompareTo(func(r)));
-    }
 
+
+    public static IComparer<T> Comparing<T, K>(Func<T, K> value, IComparer<K> comparer)
+    {
+        return WrapperUtils.Create<T>((l, r) => comparer.Compare( value(l), value(r)));
+    }
     public static IComparer<T> NaturalOrder<T>()
         where T: IComparable<T>
     {

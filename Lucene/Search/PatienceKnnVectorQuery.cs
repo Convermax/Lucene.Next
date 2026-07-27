@@ -129,22 +129,22 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
         return "PatienceKnnVectorQuery{" + "saturationThreshold=" + saturationThreshold + ", patience=" + patience + ", delegate=" + @delegate + '}';
     }
 
-    protected override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
+    public override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
         return new PatienceCollectorManager(@delegate.GetKnnCollectorManager(k, searcher));
     }
 
-    protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
         return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, knnCollectorManager);
     }
 
-    protected override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+    public override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
     {
         return @delegate.ExactSearch(context, acceptIterator, queryTimeout);
     }
 
-    protected override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
+    public override TopDocs MergeLeafResults(TopDocs[] perLeafResults)
     {
         return @delegate.MergeLeafResults(perLeafResults);
     }
@@ -154,10 +154,8 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
         @delegate.Visit(visitor);
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
-        if (this == o)
-            return true;
         if (o == null || GetType() != o.GetType())
             return false;
         if (!base.Equals(o))

@@ -102,8 +102,8 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
     private class FieldsWriter : FieldsConsumer
     {
         internal readonly SegmentWriteState writeState;
-        internal readonly IList<IDisposable> toClose = new List();
-        public FieldsWriter(SegmentWriteState writeState)
+        internal readonly IList<IDisposable> toClose = new List<IDisposable>();
+        public FieldsWriter(SegmentWriteState writeState, PerFieldPostingsFormat pclass)
         {
             this.pclass = pclass;
             this.writeState = writeState;
@@ -223,7 +223,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 fieldInfo.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(groupBuilder.suffix)));
             }
 
-            Dictionary<PostingsFormat, FieldsGroup> formatToGroups = CollectionUtil.NewHashMap(formatToGroupBuilders.Count);
+            Dictionary<PostingsFormat, FieldsGroup> formatToGroups = CollectionUtil.NewHashMap<PostingsFormat, FieldsGroup>(formatToGroupBuilders.Count);
             formatToGroupBuilders.ForEach(((postingsFormat, builder) => formatToGroups.Put(postingsFormat, builder.Build())));
             return formatToGroups;
         }

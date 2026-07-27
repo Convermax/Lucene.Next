@@ -132,7 +132,7 @@ public static class CollectionUtils
     {
         return new KeySetView<TK, TV>(dic);
     }
-    public static TV ComputeIfAbsent<TK, TV>(this Dictionary<TK, TV> dic,TK key, Func<TK, TV> func)
+    public static TV ComputeIfAbsent<TK, TV>(this IDictionary<TK, TV> dic,TK key, Func<TK, TV> func)
     {
         if(dic.TryGetValue(key, out var val))
         {
@@ -271,13 +271,6 @@ public static class CollectionUtils
     {
         return new Sublist<TK>(list, start, last);
     }
-    public static void ToArray<TK>(this IList<TK> list, TK[] dest)
-    {
-        for(var i = 0; i< list.Count; i++)
-        {
-            dest[i] = list[i];
-        }
-    }
     public static TK? Poll<TK>(this Queue<TK> list)
     {
         return list.Count == 0 ? default : list.Dequeue();
@@ -345,6 +338,10 @@ public static class CollectionUtils
         return list.IsSupersetOf(other);
     }
     public static bool RemoveIf<TK>(this ISet<TK> list, Func<TK, bool> cb)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool RemoveIf<TK>(this IList<TK> list, Func<TK, bool> cb)
     {
         throw new NotImplementedException();
     }
@@ -538,6 +535,22 @@ public static class CollectionUtils
         });
     }
     public static IComparer<TK> ThenComparingInt<TK>(this IComparer<TK> first, Func<TK, int> second)
+    {
+        return WrapperUtils.Create((TK c1, TK c2) =>
+        {
+            int res = first.Compare(c1, c2);
+            return (res != 0) ? res : second(c1).CompareTo(second(c2));
+        });
+    }
+    public static IComparer<TK> ThenComparingLong<TK>(this IComparer<TK> first, Func<TK, long> second)
+    {
+        return WrapperUtils.Create((TK c1, TK c2) =>
+        {
+            int res = first.Compare(c1, c2);
+            return (res != 0) ? res : second(c1).CompareTo(second(c2));
+        });
+    }
+    public static IComparer<TK> ThenComparingDouble<TK>(this IComparer<TK> first, Func<TK, double> second)
     {
         return WrapperUtils.Create((TK c1, TK c2) =>
         {

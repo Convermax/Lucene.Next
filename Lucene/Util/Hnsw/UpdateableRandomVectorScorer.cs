@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
 public interface UpdateableRandomVectorScorer : RandomVectorScorer
@@ -48,7 +49,7 @@ public interface UpdateableRandomVectorScorer : RandomVectorScorer
 
         public virtual int MaxOrd()
         {
-            return values.Count();
+            return values.Size();
         }
 
         public virtual int OrdToDoc(int ord)

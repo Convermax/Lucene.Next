@@ -190,7 +190,7 @@ public abstract class PointInSetQuery : Query, Accountable
         public override Scorer Get(long leadCost)
         {
             DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-            SinglePointVisitor visitor = new SinglePointVisitor(result);
+            SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
             Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
             for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
             {
@@ -208,7 +208,7 @@ public abstract class PointInSetQuery : Query, Accountable
                 if (cost == -1)
                 {
                     DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-                    SinglePointVisitor visitor = new SinglePointVisitor(result);
+                    SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
                     Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
                     cost = 0;
                     for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
@@ -281,7 +281,7 @@ public abstract class PointInSetQuery : Query, Accountable
                 for (int i = 0; i < this.pclass.numDims; ++i)
                 {
                     int offset = i * this.pclass.bytesPerDim;
-                    if (comparator.Compare(this.pclass.lowerPoint, offset, fieldPackedUpper, offset) > 0 || comparator.Compare(this.pclass.upperPoint, offset, fieldPackedLower, offset) < 0)
+                    if (comparator(this.pclass.lowerPoint, offset, fieldPackedUpper, offset) > 0 || comparator(this.pclass.upperPoint, offset, fieldPackedLower, offset) < 0)
                     {
                         return null;
                     }
@@ -540,7 +540,7 @@ public abstract class PointInSetQuery : Query, Accountable
         return new AnonymousAbstractCollection(this);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<byte[]>
     {
         internal int upto = 0;
         public override bool HasNext()
@@ -569,7 +569,7 @@ public abstract class PointInSetQuery : Query, Accountable
         }
     }
 
-    private sealed class AnonymousAbstractCollection : AbstractCollection
+    private sealed class AnonymousAbstractCollection : AbstractCollection<byte[]>
     {
         public override IEnumerator<byte[]> GetEnumerator()
         {

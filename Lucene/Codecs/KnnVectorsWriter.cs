@@ -114,7 +114,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         }
 
         // Phase 1: merge flat vectors for all fields, collecting deferred work
-        IList<IORunnable> deferredWork = new List();
+        IList<IORunnable> deferredWork = new List<IORunnable>();
         foreach (FieldInfo fieldInfo in mergeState.mergeFieldInfos)
         {
             if (fieldInfo.HasVectorValues())
@@ -145,7 +145,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 mergeState.infoStream.Message("VV", "merging deferred work" + mergeState.segmentInfo);
             }
 
-            runnable.Run();
+            runnable();
             if (mergeState.infoStream.IsEnabled("VV"))
             {
                 mergeState.infoStream.Message("VV", "merge deferred work done " + mergeState.segmentInfo);

@@ -93,7 +93,7 @@ public interface LeafCollector
     }
     void DefaultCollect(DocIdStream stream)
     {
-        stream.ForEach(this.Collect);
+        stream.ForEach((v) => this.Collect(v));
     }
 
     /// <summary>

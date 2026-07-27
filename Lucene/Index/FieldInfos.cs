@@ -65,7 +65,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         bool hasVectorValues = false;
         string softDeletesField = null;
         string parentField = null;
-        byName = HashMap.NewHashMap(infos.Length);
+        byName = new Dictionary<string, FieldInfo>(infos.Length);
         int maxFieldNumber = -1;
         bool fieldNumberStrictlyAscending = true;
         foreach (FieldInfo info in infos)
@@ -787,7 +787,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         internal FieldInfos Finish()
         {
             finished = true;
-            return new FieldInfos(byName.Values().ToArray<FieldInfo[]>());
+            return new FieldInfos(byName.Values().ToArray());
         }
     }
 

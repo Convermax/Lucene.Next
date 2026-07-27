@@ -125,7 +125,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
 
             string formatName = format.GetName();
-            int suffix;
+            int? suffix;
             WriterAndSuffix writerAndSuffix = formats[format];
             if (writerAndSuffix == null)
             {
@@ -171,9 +171,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// VectorReader that can wrap multiple delegate readers, selected by field.
     /// </summary>
-    public class FieldsReader : KnnVectorsReader, HnswGraphProvider
+    public class FieldsReaderClass : KnnVectorsReader, HnswGraphProvider
     {
-        private readonly IntObjectHashMap<KnnVectorsReader> fields = new IntObjectHashMap();
+        private readonly IntObjectHashMap<KnnVectorsReader> fields = new IntObjectHashMap<KnnVectorsReader>();
         private readonly FieldInfos fieldInfos;
         /// <summary>
         /// Create a FieldsReader over a segment, opening VectorReaders for each KnnVectorsFormat
@@ -185,7 +185,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         {
             this.fieldInfos = readState.fieldInfos;
             // Init each unique format:
-            Dictionary<string, KnnVectorsReader> formats = new Dictionary();
+            Dictionary<string, KnnVectorsReader> formats = new Dictionary<string, KnnVectorsReader>();
             try
             {
                 // Read field name -> format name
@@ -223,7 +223,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
         }
 
-        private FieldsReader(FieldsReader fieldsReader)
+        private FieldsReaderClass(FieldsReaderClass fieldsReader)
         {
             this.fieldInfos = fieldsReader.fieldInfos;
             foreach (FieldInfo fi in this.fieldInfos)
@@ -237,7 +237,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override KnnVectorsReader GetMergeInstance()
         {
-            return new FieldsReader(this);
+            return new FieldsReaderClass(this);
         }
 
         public override void FinishMerge()
@@ -337,7 +337,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override void Dispose()
         {
-            IList<KnnVectorsReader> readers = new List(fields.Count);
+            IList<KnnVectorsReader> readers = new List<KnnVectorsReader>(fields.Size());
             foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values())
             {
                 readers.Add(cursor.value);

@@ -129,7 +129,7 @@ public abstract class CompoundFormat
     /// <returns>the maximum compound file segment size in MB</returns>
     public virtual double GetMaxCFSSegmentSizeMB()
     {
-        return maxCFSSegmentSize / 1024. / 1024.;
+        return maxCFSSegmentSize / 1024.0 / 1024.0;
     }
 
     /// <summary>

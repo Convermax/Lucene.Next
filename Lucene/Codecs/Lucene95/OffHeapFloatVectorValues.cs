@@ -167,9 +167,9 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerDense(randomVectorScorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerDense(randomVectorScorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer randomVectorScorer;
@@ -264,9 +264,9 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
                 return iterator;
             }
 
-            public VectorScorer.Bulk Bulk(DocIdSetIterator matchingDocs)
+            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return Bulk.FromRandomScorerSparse(randomVectorScorer, iterator, matchingDocs);
+                return VectorScorer.BulkClass.FromRandomScorerSparse(randomVectorScorer, iterator, matchingDocs);
             }
 
             private readonly RandomVectorScorer randomVectorScorer;

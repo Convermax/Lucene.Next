@@ -91,7 +91,7 @@ public sealed class MultiTerms : Terms
         }
         else
         {
-            return new MultiTerms(termsPerLeaf.ToArray<Terms[]>(), slicePerLeaf.ToArray<ReaderSlice[]>());
+            return new MultiTerms(termsPerLeaf.ToArray(), slicePerLeaf.ToArray());
         }
     }
 
@@ -160,7 +160,7 @@ public sealed class MultiTerms : Terms
 
         if (termsEnums.Count > 0)
         {
-            return new MultiTermsEnum(subSlices).Reset(termsEnums.ToArray<TermsEnumIndex[]>());
+            return new MultiTermsEnum(subSlices).Reset(termsEnums.ToArray());
         }
         else
         {
@@ -212,7 +212,7 @@ public sealed class MultiTerms : Terms
 
         if (termsEnums.Count > 0)
         {
-            return new MultiTermsEnum(subSlices).Reset(termsEnums.ToArray<TermsEnumIndex[]>());
+            return new MultiTermsEnum(subSlices).Reset(termsEnums.ToArray());
         }
         else
         {

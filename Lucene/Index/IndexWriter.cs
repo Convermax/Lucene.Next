@@ -130,10 +130,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private readonly SegmentInfos segmentInfos;
     internal readonly Lucene.Index.FieldInfos.FieldNumbers globalFieldNumberMap;
     internal readonly DocumentsWriter docWriter;
-    private readonly EventQueue eventQueue = new EventQueue(this);
-    private readonly MergeScheduler.MergeSource mergeSource = new IndexWriterMergeSource(this);
-    private readonly AddIndexesMergeSource addIndexesMergeSource = new AddIndexesMergeSource(this);
-    private readonly ReentrantLock writeDocValuesLock = new ReentrantLock();
+    private readonly EventQueue eventQueue;
+    private readonly MergeScheduler.MergeSource mergeSource;
+    private readonly AddIndexesMergeSource addIndexesMergeSource;
+    private readonly System.Threading.Lock writeDocValuesLock = new System.Threading.Lock();
+
     /// <summary>
     /// Queue for internal atomic events. See {@link DocumentsWriter} for details. Events are executed
     /// concurrently and no order is guaranteed. Each event should only rely on the serializability
@@ -146,8 +147,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // we use a semaphore here instead of simply synced methods to allow
         // events to be processed concurrently by multiple threads such that all events
         // for a certain thread are processed once the thread returns from IW
-        private readonly Semaphore permits = new Semaphore(int.MaxValue);
-        private readonly Queue<IOConsumer<Lucene.Index.IndexWriter>> queue = new ConcurrentQueue();
+        private readonly Semaphore permits = new Semaphore(int.MaxValue, int.MaxValue);
+        private readonly ConcurrentQueue<IOConsumer<Lucene.Index.IndexWriter>> queue = new ConcurrentQueue<IOConsumer<Lucene.Index.IndexWriter>>();
         private readonly Lucene.Index.IndexWriter writer;
         internal EventQueue(Lucene.Index.IndexWriter writer)
         {
@@ -202,7 +203,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             IOConsumer<Lucene.Index.IndexWriter> @event;
             while ((@event = queue.Poll()) != null)
             {
-                @event.Accept(writer);
+                @event(writer);
             }
         }
 
@@ -438,7 +439,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 Release(rld);
             }
         });
-        IDisposable onGetReaderMergeResources = (() =>
+        IDisposable onGetReaderMergeResources = WrapperUtils.Create(() =>
         {
         });
         SegmentInfos openingSegmentInfos = null;
@@ -536,7 +537,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                                 lock (this)
                                 {
                                     stopCollectingMergedReaders.Set(true);
-                                    IOUtils.Dispose(mergedReaders.Values().Stream().FlatMap(((sr) => Stream.Of((() => deleter.DecRef(sr.GetSegmentInfo().Files())), sr))).ToList());
+                                    IOUtils.Dispose(mergedReaders.Values().Stream().FlatMap(((sr) => Stream<IDisposable>.Of(WrapperUtils.Create(() => deleter.DecRef(sr.GetSegmentInfo().Files())), sr))).ToList());
                                 }
                             });
                         }
@@ -555,7 +556,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
 
                 // Done: finish the full flush!
-                if (!(Thread.HoldsLock(fullFlushLock)))
+                if (!(ThreadingUtils.HoldsLock(fullFlushLock)))
                     Debug.Fail("Thread.HoldsLock(fullFlushLock)");
                 docWriter.FinishFullFlush(true);
                 ProcessEvents(false);
@@ -754,7 +755,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for %d segments: now %.2f MB used vs IWC Buffer %.2f MB; took %.2f sec", count, readerPool.RamBytesUsed() / 1024. / 1024., ramBufferSizeMB, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for %d segments: now %.2f MB used vs IWC Buffer %.2f MB; took %.2f sec", count, readerPool.RamBytesUsed() / 1024.0 / 1024.0, ramBufferSizeMB, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
                         }
                     }
                 }
@@ -1008,7 +1009,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 infoStream.Message("IW", "init " + segmentInfos.ToStringVerbose());
             }
 
-            commitUserData = new Dictionary(segmentInfos.GetUserData()).EntrySet();
+            commitUserData = new Dictionary<string, string>(segmentInfos.GetUserData()).EntrySet();
             pendingNumDocs.Set(segmentInfos.TotalMaxDoc());
             // start with previous field numbers, but new FieldInfos
             // NOTE: this is correct even for an NRT reader because we'll pull FieldInfos even for the
@@ -3507,7 +3508,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
 
             lock (this)
@@ -3638,7 +3639,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         // Best-effort up front check:
         TestReserveDocs(numDocs);
-        Lucene.Store.IOContext context = IOContext.Merge(new MergeInfo(Math.ToIntExact(numDocs), -1, false, UNBOUNDED_MAX_MERGE_SEGMENTS));
+        Lucene.Store.IOContext context = IOContext.Merge(new MergeInfo(checked((int)(numDocs)), -1, false, UNBOUNDED_MAX_MERGE_SEGMENTS));
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(mergeDirectory);
         Codec codec = config.GetCodec();
         // We set the min version to null for now, it will be set later by SegmentMerger
@@ -3690,7 +3691,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 lock (this)
                 {
                     runningAddIndexesMerges.Remove(merger);
-                    NotifyAll();
+                    this.NotifyAll();
                 }
             }
         }
@@ -3717,7 +3718,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             ICollection<string> filesToDelete = merge.GetMergeInfo().Files();
             TrackingDirectoryWrapper trackingCFSDir = new TrackingDirectoryWrapper(mergeDirectory);
             // createCompoundFile tries to clean up, but it might not always be able to...
-            CreateCompoundFile(infoStream, trackingCFSDir, merge.GetMergeInfo().info, context, this.DeleteNewFiles());
+            CreateCompoundFile(infoStream, trackingCFSDir, merge.GetMergeInfo().info, context, this.DeleteNewFiles);
             // creating cfs resets the files tracked in SegmentInfo. if it succeeds, we
             // delete the non cfs files directly as they are not tracked anymore.
             DeleteNewFiles(filesToDelete);
@@ -3946,7 +3947,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                                 // we can safely call preparePointInTimeMerge since writeReaderPool(true) above
                                 // wrote all
                                 // necessary files to disk and checkpointed them.
-                                pointInTimeMerges = PreparePointInTimeMerge(toCommit, stopAddingMergedSegments.Get(), MergeTrigger.COMMIT, ((_) =>
+                                pointInTimeMerges = PreparePointInTimeMerge(toCommit, stopAddingMergedSegments.Get, MergeTrigger.COMMIT, ((_) =>
                                 {
                                 }));
                             }
@@ -3963,7 +3964,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                     finally
                     {
-                        if (!(Thread.HoldsLock(fullFlushLock)))
+                        if (!(ThreadingUtils.HoldsLock(fullFlushLock)))
                             Debug.Fail("Thread.HoldsLock(fullFlushLock)");
                         // Done: finish the full flush!
                         docWriter.FinishFullFlush(flushed);
@@ -4195,7 +4196,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             if (!(ThreadingUtils.HoldsLock(this)))
                 Debug.Fail("Thread.HoldsLock(this)");
-            if (stopCollectingMergeResults.GetAsBoolean() == false && IsAborted() == false && info.info.MaxDoc() > 0)
+            if (stopCollectingMergeResults() == false && IsAborted() == false && info.info.MaxDoc() > 0)
             /* never do this if the segment is dropped / empty */
             {
                 mergeFinished(info);
@@ -4848,7 +4849,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // that were not deleted before. Otherwise the segDocMap doesn't contain a mapping.
         // yet this is also required if any MergePolicy modifies the liveDocs since this is
         // what the segDocMap is built on.
-        Func<int, bool> carryOverDelete = ((docId) => segDocMap[docId] != -1 && currentHardLiveDocs[docId] == false);
+        Func<int, bool> carryOverDelete = ((docId) => segDocMap(docId) != -1 && currentHardLiveDocs[docId] == false);
         if (prevHardLiveDocs != null)
         {
             // If we had deletions on starting the merge we must
@@ -5026,7 +5027,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 DeleteNewFiles(merge.info.Files());
             }
 
-            using (IDisposable _ = this.Checkpoint())
+            using (IDisposable _ = WrapperUtils.Create(this.Checkpoint))
             {
                 // Must close before checkpoint, otherwise IFD won't be
                 // able to delete the held-open files from the merge
@@ -5159,7 +5160,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             if (infoStream.IsEnabled("IW"))
             {
                 infoStream.Message("IW", "merged new segment " + merge.info.ToStringVerbose());
-                infoStream.Message("IW", "merge time " + (System.CurrentTimeMillis() - t0) + " ms for " + merge.info.info.MaxDoc() + " docs");
+                infoStream.Message("IW", "merge time " + (DummySystem.CurrentTimeMillis() - t0) + " ms for " + merge.info.info.MaxDoc() + " docs");
             }
         }
     }
@@ -5432,7 +5433,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             // forceMerge, addIndexes or waitForMerges may be waiting
             // on merges to finish.
-            NotifyAll();
+            this.NotifyAll();
             // It's possible we are called twice, e.g. if there was an exception inside mergeInit
             if (merge.registerDone)
             {
@@ -5647,7 +5648,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             MergeState.DocMap[] docMaps;
             try
             {
-                merge.info.SetSoftDelCount(Math.ToIntExact(softDeleteCount.Get()));
+                merge.info.SetSoftDelCount(checked((int)(softDeleteCount.Get())));
                 merge.CheckAborted();
                 if (reorderDocMaps == null)
                 {
@@ -5665,7 +5666,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     for (int i = 0; i < docMaps.Length; ++i)
                     {
                         MergeState.DocMap reorderDocMap = reorderDocMaps[i];
-                        docMaps[i] = ((docID) => compactionDocMap[reorderDocMap[docID]]);
+                        docMaps[i] = ((docID) => compactionDocMap(reorderDocMap(docID)));
                     }
                 }
 
@@ -5697,7 +5698,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                     long t1 = DummySystem.NanoTime();
                     double sec = (t1 - Interlocked.Read(ref merge.mergeStartNS)) / (double)(TimeUnit.SECONDS.ToNanos(1));
-                    double segmentMB = (merge.info.SizeInBytes() / 1024. / 1024.);
+                    double segmentMB = (merge.info.SizeInBytes() / 1024.0 / 1024.0);
                     infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "%.1f sec%s to merge segment [%.2f MB, %.2f MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
                 }
                 else
@@ -5730,14 +5731,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (useCompoundFile)
             {
-                Collection<string> filesToRemove = merge.info.Files();
+                ICollection<string> filesToRemove = merge.info.Files();
                 // NOTE: Creation of the CFS file must be performed with the original
                 // directory rather than with the merging directory, so that it is not
                 // subject to merge throttling.
                 TrackingDirectoryWrapper trackingCFSDir = new TrackingDirectoryWrapper(directory);
                 try
                 {
-                    CreateCompoundFile(infoStream, trackingCFSDir, merge.info.info, context, this.DeleteNewFiles());
+                    CreateCompoundFile(infoStream, trackingCFSDir, merge.info.info, context, this.DeleteNewFiles);
                 }
                 catch (Exception t)
                 {
@@ -6108,7 +6109,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                 // This call can take a long time -- 10s of seconds
                 // or more.  We do it without syncing on this:
-                Collection<string> filesToSync;
+                ICollection<string> filesToSync;
                 try
                 {
                     filesToSync = toSync.Files(false);
@@ -6387,7 +6388,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         catch (Exception t)
         {
             // Safe: these files must exist
-            deleteFiles.Accept(directory.GetCreatedFiles());
+            deleteFiles(directory.GetCreatedFiles());
             throw t;
         }
 
@@ -7020,7 +7021,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             throw;
         }
 
-        return segStates.ToArray<BufferedUpdatesStream.SegmentState[]>();
+        return segStates.ToArray();
     }
 
     /// <summary>

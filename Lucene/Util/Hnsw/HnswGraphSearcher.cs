@@ -85,7 +85,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
         {
             // Use approximate cardinality as this is good enough, but ensure we don't exceed the graph
             // size as that is illogical
-            filteredDocCount = Math.Min(bitSet.ApproximateCardinality(), graph.Count);
+            filteredDocCount = Math.Min(bitSet.ApproximateCardinality(), graph.Size());
         }
 
         Search(scorer, knnCollector, graph, acceptOrds, filteredDocCount);
@@ -105,16 +105,16 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <param name = "filteredDocCount">the number of docs that pass the filter</param>
     public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds, int filteredDocCount)
     {
-        if (!(filteredDocCount >= 0 && filteredDocCount <= graph.Count()))
+        if (!(filteredDocCount >= 0 && filteredDocCount <= graph.Size()))
             Debug.Fail("filteredDocCount>=0&&filteredDocCount<=graph.Count");
         KnnSearchStrategy.Hnsw hnswStrategy;
         if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Hnsw hnsw)
         {
             hnswStrategy = hnsw;
         }
-        else if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seeded && seeded.OriginalStrategy()is KnnSearchStrategy.Hnsw hnsw)
+        else if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seededStr && seededStr.OriginalStrategy()is KnnSearchStrategy.Hnsw seedhnsw)
         {
-            hnswStrategy = hnsw;
+            hnswStrategy = seedhnsw;
         }
         else
         {
@@ -123,7 +123,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
         AbstractHnswGraphSearcher innerSearcher;
         // First, check if we should use a filtered searcher
-        if (acceptOrds != null && graph.MaxConn() != HnswGraph.UNKNOWN_MAX_CONN && filteredDocCount > 0 && hnswStrategy.UseFilteredSearch((float)(filteredDocCount) / graph.Count()))
+        if (acceptOrds != null && graph.MaxConn() != HnswGraph.UNKNOWN_MAX_CONN && filteredDocCount > 0 && hnswStrategy.UseFilteredSearch((float)(filteredDocCount) / graph.Size()))
         {
             innerSearcher = FilteredHnswGraphSearcher.Create(knnCollector.K(), graph, filteredDocCount, acceptOrds);
         }
@@ -136,7 +136,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
         AbstractHnswGraphSearcher graphSearcher;
         if (knnCollector.GetSearchStrategy()is KnnSearchStrategy.Seeded seeded && seeded.NumberOfEntryPoints() > 0)
         {
-            graphSearcher = SeededHnswGraphSearcher.FromEntryPoints(innerSearcher, seeded.NumberOfEntryPoints(), seeded.EntryPoints(), graph.Count);
+            graphSearcher = SeededHnswGraphSearcher.FromEntryPoints(innerSearcher, seeded.NumberOfEntryPoints(), seeded.EntryPoints(), graph.Size());
         }
         else
         {
@@ -240,7 +240,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                     bulkNodes[numNodes++] = friendOrd;
                 }
 
-                float maxScore = numNodes > 0 ? scorer.BulkScore(bulkNodes, bulkScores, numNodes) : Float.NEGATIVE_INFINITY;
+                float maxScore = numNodes > 0 ? scorer.BulkScore(bulkNodes, bulkScores, numNodes) : float.NegativeInfinity;
                 collector.IncVisitedCount(numNodes);
                 if (maxScore > currentScore)
                 {
@@ -297,10 +297,10 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
         // A bound that holds the minimum similarity to the query vector that a candidate vector must
         // have to be considered.
-        float minAcceptedSimilarity = Math.NextUp(results.MinCompetitiveSimilarity());
+        float minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
         // We should allow exploring equivalent minAcceptedSimilarity values at least once
         bool shouldExploreMinSim = true;
-        while (candidates.Count() > 0 && results.EarlyTerminated() == false)
+        while (candidates.Size() > 0 && results.EarlyTerminated() == false)
         {
             // get the best candidate (closest or best scoring)
             float topCandidateSimilarity = candidates.TopScore();
@@ -310,7 +310,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                 // we should explore one candidate
                 // however, running into many duplicates can be expensive,
                 // so we should stop exploring if equivalent minimum scores are found
-                if (shouldExploreMinSim && Math.NextUp(topCandidateSimilarity) == minAcceptedSimilarity)
+                if (shouldExploreMinSim && MathUtils.NextUp(topCandidateSimilarity) == minAcceptedSimilarity)
                 {
                     shouldExploreMinSim = false;
                 }
@@ -357,7 +357,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                             if (results.Collect(node, score))
                             {
                                 float oldMinAcceptedSimilarity = minAcceptedSimilarity;
-                                minAcceptedSimilarity = Math.NextUp(results.MinCompetitiveSimilarity());
+                                minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
                                 if (minAcceptedSimilarity > oldMinAcceptedSimilarity)
                                 {
                                     // we adjusted our minAcceptedSimilarity, so we should explore the next equivalent

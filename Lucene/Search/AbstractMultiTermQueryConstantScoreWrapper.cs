@@ -232,7 +232,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             // count we estimate the cost and defer term collection to ScorerSupplier#get().
             if (q.GetTermsCount() >= 0)
             {
-                IList<TermAndState> collectedTerms = new List();
+                IList<TermAndState> collectedTerms = new List<TermAndState>();
                 bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
                 if (collectResult)
                 {
@@ -278,7 +278,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 cost = EstimateCost(terms, q.GetTermsCount());
                 weightOrIteratorSupplier = ((leadCost) =>
                 {
-                    IList<TermAndState> collectedTerms = new List();
+                    IList<TermAndState> collectedTerms = new List<TermAndState>();
                     if (CollectTerms(fieldDocCount, termsEnum, collectedTerms))
                     {
                         return RewriteAsBooleanQuery(context, collectedTerms);
@@ -299,7 +299,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         {
             public override Scorer Get(long leadCost)
             {
-                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Apply(leadCost);
+                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier(leadCost);
                 Scorer scorer;
                 if (weightOrIterator == null)
                 {
@@ -323,7 +323,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
 
             public override BulkScorer BulkScorer()
             {
-                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Apply(long.MaxValue);
+                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier(long.MaxValue);
                 BulkScorer bulkScorer;
                 if (weightOrIterator == null)
                 {
@@ -335,7 +335,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 }
                 else
                 {
-                    bulkScorer = ConstantScoreScorerSupplier.FromIterator(weightOrIterator.iterator, this.pclass.pclass.Score(), this.pclass.scoreMode, context.Reader().MaxDoc()).BulkScorer();
+                    bulkScorer = ConstantScoreScorerSupplier.FromIterator(weightOrIterator.iterator, this.pclass.Score(), this.pclass.scoreMode, context.Reader().MaxDoc()).BulkScorer();
                 }
 
                 // It's against the API contract to return a null scorer from a non-null ScoreSupplier.
@@ -363,10 +363,8 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             }
         }
 
-        private interface IOLongFunction<T>
-        {
-            T Apply(long arg);
-        }
+        private delegate
+            T IOLongFunction<T>(long arg);
 
         private static long EstimateCost(Terms terms, long queryTermsCount)
         {

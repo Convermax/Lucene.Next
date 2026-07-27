@@ -18,15 +18,18 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Store.IOContext;
 
 namespace Lucene.Store;
-record DefaultIOContext(HashSet<FileOpenHint> hints) : Lucene.Store.IOContext
+record DefaultIOContext: Lucene.Store.IOContext
 {
-    public DefaultIOContext(HashSet<FileOpenHint> hints)
+    private ISet<object> hints;
+
+    public DefaultIOContext(HashSet<object> hints)
     {
         this.hints = Set.CopyOf(Objects.RequireNonNull(hints));
         // there should only be one hint of each type in the IOContext
-        Dictionary<Type, IList<FileOpenHint>> hintClasses = hints.Stream().Collect(Collectors.GroupingBy(IOContext.FileOpenHint.GetType()));
+        Dictionary<Type, IList<object>> hintClasses = hints.Stream().Collect(Collectors.GroupingBy<object>(v=>v.GetType()));
         foreach (var hintType in hintClasses.EntrySet())
         {
             if (hintType.GetValue().Count > 1)
@@ -36,11 +39,11 @@ record DefaultIOContext(HashSet<FileOpenHint> hints) : Lucene.Store.IOContext
         }
     }
 
-    public DefaultIOContext(params FileOpenHint[] hints) : this(Set.Of(hints))
+    public DefaultIOContext(params object[] hints) : this(Set.Of(hints))
     {
     }
 
-    public virtual Context Context()
+    public virtual Context DoContext()
     {
         return Context.DEFAULT;
     }
@@ -55,12 +58,12 @@ record DefaultIOContext(HashSet<FileOpenHint> hints) : Lucene.Store.IOContext
         return null;
     }
 
-    public virtual Lucene.Store.IOContext WithHints(params FileOpenHint[] hints)
+    public virtual Lucene.Store.IOContext WithHints(params object[] hints)
     {
         return new DefaultIOContext(hints);
     }
 
-    public System.Collections.Generic.HashSet<Lucene.Store.IOContext.FileOpenHint> Hints()
+    public System.Collections.Generic.HashSet<object> Hints()
     {
         throw new NotImplementedException();
     }
@@ -70,8 +73,13 @@ record DefaultIOContext(HashSet<FileOpenHint> hints) : Lucene.Store.IOContext
         throw new NotImplementedException();
     }
 
-    Lucene.Store.IOContext.Context Lucene.Store.IOContext.Context()
+    Lucene.Store.IOContext.Context Lucene.Store.IOContext.DoContext()
     {
-        return Context();
+        return DoContext();
+    }
+
+    public IOContext WithHints(params int[] hints)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -189,7 +189,6 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         public readonly int floorLeadByte;
         public PendingBlock(BytesRef prefix, long fp, bool hasTerms, bool isFloor, int floorLeadByte, IList<TrieBuilder> subIndices) : base(false)
         {
-            this.pclass = pclass;
             this.prefix = prefix;
             this.fp = fp;
             this.hasTerms = hasTerms;
@@ -531,7 +530,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             else
             {
                 // Block has at least one prefix term or a sub block:
-                subIndices = new List<FST<BytesRef>>();
+                subIndices = new List<TrieBuilder>();
                 StatsWriter statsWriter = new StatsWriter(this.statsWriter, fieldInfo.GetIndexOptions() != IndexOptions.DOCS);
                 for (int i = start; i < end; i++)
                 {
@@ -610,7 +609,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                     }
 
                     LZ4.Compress(suffixWriter.Bytes(), 0, suffixWriter.Length(), spareWriter, compressionHashTable);
-                    if (spareWriter.Count() < suffixWriter.Length() - (suffixWriter.Length() >>> 2))
+                    if (spareWriter.Size() < suffixWriter.Length() - (suffixWriter.Length() >>> 2))
                     {
                         // LZ4 saved more than 25%, go for it
                         compressionAlg = CompressionAlgorithm.LZ4;
@@ -683,10 +682,10 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 prefix.bytes[prefix.length++] = (byte)(floorLeadLabel);
             }
 
-            return new PendingBlock(prefix, startFP, hasTerms, isFloor, floorLeadLabel, subIndices, pclass);
+            return new PendingBlock(prefix, startFP, hasTerms, isFloor, floorLeadLabel, subIndices);
         }
 
-        internal TermsWriter(FieldInfo fieldInfo, Lucene90BlockTreeTermsWriter pclass)
+        internal TermsWriter(FieldInfo fieldInfo, Lucene103BlockTreeTermsWriter pclass)
         {
             this.fieldInfo = fieldInfo;
             if (!(fieldInfo.GetIndexOptions() != IndexOptions.NONE))
@@ -834,7 +833,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         private readonly ByteBuffersDataOutput spareWriter = ByteBuffersDataOutput.NewResettableInstance();
         private byte[] spareBytes = BytesRef.EMPTY_BYTES;
         private LZ4.HighCompressionHashTable compressionHashTable;
-        private Lucene90BlockTreeTermsWriter pclass;
+        private Lucene103BlockTreeTermsWriter pclass;
     }
 
     private bool closed;

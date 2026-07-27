@@ -28,15 +28,15 @@ public abstract class BinaryColumn : Column
     /// <summary>
     /// Creates a BinaryColumn with the given field name, type, and density.
     /// </summary>
-    protected BinaryColumn(string name, IndexableFieldType fieldType, Density density) : base(name, fieldType, density)
+    protected BinaryColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
     }
 
     /// <summary>
-    /// The {@link org.apache.lucene.document.StoredValue.Type} to emit when this column is written to
-    /// stored fields. The default is {@link org.apache.lucene.document.StoredValue.Type#BINARY}. Only
-    /// {@link org.apache.lucene.document.StoredValue.Type#BINARY} and {@link
-    /// org.apache.lucene.document.StoredValue.Type#STRING} are supported; numeric stored types require
+    /// The {@link Lucene.document.StoredValue.Type} to emit when this column is written to
+    /// stored fields. The default is {@link Lucene.document.StoredValue.Type#BINARY}. Only
+    /// {@link Lucene.document.StoredValue.Type#BINARY} and {@link
+    /// Lucene.document.StoredValue.Type#STRING} are supported; numeric stored types require
     /// {@link LongColumn}.
     /// </summary>
     public virtual StoredValue.Type StoredType()

@@ -27,7 +27,7 @@ public abstract class VectorColumn<T> : Column
     /// Creates a VectorColumn with the given field name, type, and density.
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if {@code fieldType.vectorDimension() <  =  0 } </exception>
-    protected VectorColumn(string name, IndexableFieldType fieldType, Density density) : base(name, fieldType, density)
+    protected VectorColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
         if (fieldType.VectorDimension() <= 0)
         {

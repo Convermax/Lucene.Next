@@ -38,20 +38,28 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSup
         {
             case (sizeof(byte) * 8):
                 Decode8(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             case (sizeof(short) * 8):
                 Decode16(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             case 24:
                 Decode24(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             case (sizeof(int) * 8):
                 Decode32(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             case 40:
                 Decode40(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             case 48:
                 Decode48(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             case 56:
                 Decode56(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             case (sizeof(long) * 8):
                 Decode64(bytes, bytesOffset, values, valuesOffset, count);
+                break;
             default:
                 throw new ArgumentException("unsupported bitsPerValue: " + bitsPerValue);
                 break;
@@ -62,7 +70,7 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSup
     {
         for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi++)
         {
-            values[vi] = (ulong)(bytes[bi]);
+            values[vi] = (long)(ulong)(bytes[bi]);
         }
     }
 
@@ -70,7 +78,7 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSup
     {
         for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(short))
         {
-            values[vi] = Short.ToUnsignedLong((short)(BitUtil.VH_LE_SHORT.Get(bytes, bi)));
+            values[vi] = unchecked((long)ShortUtils.ToUnsignedLong((short)(BitUtil.VH_LE_SHORT.Get(bytes, bi))));
         }
     }
 
@@ -86,7 +94,7 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSup
     {
         for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(int))
         {
-            values[vi] = Integer.ToUnsignedLong((int)(BitUtil.VH_LE_INT.Get(bytes, bi)));
+            values[vi] = unchecked((long)(ulong)((int)(BitUtil.VH_LE_INT.Get(bytes, bi))));
         }
     }
 

@@ -1,4 +1,5 @@
 using static Lucene.Index.VectorSimilarityFunction;
+using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 using Lucene.Codecs.Hnsw;
 using Lucene.Index;
 using Lucene.Util;
@@ -95,11 +96,11 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
             return QuantizedScore(targetQuantized, targetCorrectiveTerms, qv, node, similarityFunction);
         }
 
-        private readonly Lucene.Index.KnnVectorValues qv;
+        private readonly QuantizedByteVectorValues qv;
         private readonly byte[] targetQuantized;
-        private readonly var targetCorrectiveTerms;
+        private readonly OptimizedScalarQuantizer.QuantizationResult targetCorrectiveTerms;
         private readonly VectorSimilarityFunction similarityFunction;
-        public AnonymousAbstractRandomVectorScorer(Lucene.Index.KnnVectorValues qv, byte[] targetQuantized, var targetCorrectiveTerms, VectorSimilarityFunction similarityFunction) : base(qv)
+        public AnonymousAbstractRandomVectorScorer(QuantizedByteVectorValues qv, byte[] targetQuantized, OptimizedScalarQuantizer.QuantizationResult targetCorrectiveTerms, VectorSimilarityFunction similarityFunction) : base(qv)
         {
             this.qv = qv;
             this.targetQuantized = targetQuantized;
@@ -216,6 +217,7 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
                     case UNSIGNED_BYTE:
                     case SEVEN_BIT:
                         targetVector = rawTargetVector;
+                        break;
                     case PACKED_NIBBLE:
                     {
                         if (targetVector == null)
@@ -224,6 +226,7 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
                         }
 
                         OffHeapScalarQuantizedVectorValues.UnpackNibbles(rawTargetVector, targetVector);
+                        break;
                     }
 
                     case SINGLE_BIT_QUERY_NIBBLE:
@@ -276,19 +279,19 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
         OptimizedScalarQuantizer.QuantizationResult indexCorrections = targetVectors.GetCorrectiveTerms(targetOrd);
         float queryScale = SCALE_LUT[scalarEncoding.GetQueryBits() - 1];
         float scale = SCALE_LUT[scalarEncoding.GetBits() - 1];
-        float x1 = indexCorrections.QuantizedComponentSum();
-        float ax = indexCorrections.LowerInterval();
+        float x1 = indexCorrections.quantizedComponentSum;
+        float ax = indexCorrections.lowerInterval;
         // Here we must scale according to the bits
-        float lx = (indexCorrections.UpperInterval() - ax) * scale;
-        float ay = queryCorrections.LowerInterval();
-        float ly = (queryCorrections.UpperInterval() - ay) * queryScale;
-        float y1 = queryCorrections.QuantizedComponentSum();
+        float lx = (indexCorrections.upperInterval - ax) * scale;
+        float ay = queryCorrections.lowerInterval;
+        float ly = (queryCorrections.upperInterval - ay) * queryScale;
+        float y1 = queryCorrections.quantizedComponentSum;
         float score = ax * ay * targetVectors.Dimension() + ay * lx * x1 + ax * ly * y1 + lx * ly * qcDist;
         // For euclidean, we need to invert the score and apply the additional correction, which is
         // assumed to be the squared l2norm of the centroid centered vectors.
         if (similarityFunction == EUCLIDEAN)
         {
-            score = queryCorrections.AdditionalCorrection() + indexCorrections.AdditionalCorrection() - 2 * score;
+            score = queryCorrections.additionalCorrection + indexCorrections.additionalCorrection - 2 * score;
             // Ensure that 'score' (the squared euclidean distance) is non-negative. The computed value
             // may be negative as a result of quantization loss.
             return 1 / (1F + Math.Max(score, 0F));
@@ -297,7 +300,7 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
         {
             // For cosine and max inner product, we need to apply the additional correction, which is
             // assumed to be the non-centered dot-product between the vector and the centroid
-            score += queryCorrections.AdditionalCorrection() + indexCorrections.AdditionalCorrection() - targetVectors.GetCentroidDP();
+            score += queryCorrections.additionalCorrection + indexCorrections.additionalCorrection - targetVectors.GetCentroidDP();
             if (similarityFunction == MAXIMUM_INNER_PRODUCT)
             {
                 return VectorUtil.ScaleMaxInnerProductScore(score);

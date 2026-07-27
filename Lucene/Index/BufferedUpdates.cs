@@ -243,7 +243,6 @@ public class BufferedUpdates : Accountable
         /// </summary>
         /// <remarks>@seeBytesRefHash#sort</remarks>
         internal virtual void ForEachOrdered<E>(DeletedTermConsumer<E> consumer)
-            where E : Exception
         {
             IList<KeyValuePair<string, BytesRefIntMap>> deleteFields = new List<KeyValuePair<string, BytesRefIntMap>>(deleteTerms.EntrySet());
             deleteFields.Sort(Map.Entry.ComparingByKey<string, BytesRefIntMap>());

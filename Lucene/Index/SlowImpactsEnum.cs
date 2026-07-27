@@ -90,7 +90,7 @@ public sealed class SlowImpactsEnum : ImpactsEnum
     private sealed class AnonymousImpacts : Impacts
     {
         private readonly FreqAndNormBuffer impacts = new FreqAndNormBuffer();
-        AnonymousImpacts()
+        internal AnonymousImpacts()
         {
             impacts.GrowNoCopy(1);
         }

@@ -130,7 +130,7 @@ public class MultiPhraseQuery : Query
         /// </summary>
         public virtual MultiPhraseQuery Build()
         {
-            Term[][] termArraysArray = termArrays.ToArray<Term[][]>();
+            Term[][] termArraysArray = termArrays.ToArray();
             return new MultiPhraseQuery(field, termArraysArray, positions.ToArray(), slop);
         }
     }
@@ -223,7 +223,7 @@ public class MultiPhraseQuery : Query
         protected override Similarity.SimScorer GetStats(IndexSearcher searcher)
         {
             // compute idf
-            List<TermStats> allTermStats = new List();
+            List<TermStats> allTermStats = new List<TermStats>();
             foreach (Term[] terms in this.pclass.termArrays)
             {
                 foreach (Term term in terms)
@@ -249,7 +249,7 @@ public class MultiPhraseQuery : Query
             }
             else
             {
-                return similarity.Scorer(boost, searcher.FieldStats(field), allTermStats.ToArray<TermStats[]>());
+                return similarity.Scorer(boost, searcher.FieldStats(field), allTermStats.ToArray());
             }
         }
 
@@ -480,7 +480,7 @@ public class MultiPhraseQuery : Query
         internal readonly PostingsEnum[] subs;
         public UnionPostingsEnum(ICollection<PostingsEnum> subs)
         {
-            docsQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(this.pclass.PostingsEnum.DocID()));
+            docsQueue = PriorityQueue<PostingsEnum>.UsingComparator(subs.Count, Comparator.ComparingInt< PostingsEnum>(v=>v.DocID()));
             long cost = 0;
             foreach (PostingsEnum sub in subs)
             {
@@ -489,7 +489,7 @@ public class MultiPhraseQuery : Query
             }
 
             this.cost = cost;
-            this.subs = subs.ToArray<PostingsEnum[]>();
+            this.subs = subs.ToArray();
         }
 
         public override int Freq()
@@ -653,8 +653,8 @@ public class MultiPhraseQuery : Query
         internal readonly ICollection<PostingsAndPosition> subs;
         public UnionFullPostingsEnum(IList<PostingsEnum> subs) : base(subs)
         {
-            this.posQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(((p) => p.pos)));
-            this.subs = new List();
+            this.posQueue = PriorityQueue<PostingsAndPosition>.UsingComparator(subs.Count, Comparator.ComparingInt<PostingsAndPosition>(((p) => p.pos)));
+            this.subs = new List<PostingsAndPosition>();
             foreach (PostingsEnum pe in subs)
             {
                 this.subs.Add(new PostingsAndPosition(pe));

@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Lucene.Search;
 
 namespace Lucene.Util.Hnsw;
 public interface RandomVectorScorer
@@ -41,7 +42,7 @@ public interface RandomVectorScorer
     /// <returns>the maximum scored value of any node, or Float.NEGATIVE_INFINITY if numNodes == 0.</returns>
     float BulkScore(int[] nodes, float[] scores, int numNodes)
     {
-        float max = Float.NEGATIVE_INFINITY;
+        float max = float.NegativeInfinity;
         for (int i = 0; i < numNodes; i++)
         {
             scores[i] = Score(nodes[i]);

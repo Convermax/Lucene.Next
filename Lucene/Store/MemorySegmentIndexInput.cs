@@ -107,12 +107,12 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             return new ObjectDisposedException("Already closed: " + this);
         }
 
-        // in Java 22 or later we can check the isAlive status of all segments
-        // (see https://bugs.openjdk.org/browse/JDK-8310644):
-        if (Arrays.Stream(segments).AnyMatch(Not(((s) => s.Scope().IsAlive()))))
-        {
-            return new ObjectDisposedException("Already closed: " + this);
-        }
+        //// in Java 22 or later we can check the isAlive status of all segments
+        //// (see https://bugs.openjdk.org/browse/JDK-8310644):
+        //if (DummyArrays.Stream(segments).AnyMatch(Not(((s) => s.Scope().IsAlive()))))
+        //{
+        //    return new ObjectDisposedException("Already closed: " + this);
+        //}
 
         // otherwise rethrow unmodified NPE/ISE (as it possibly a bug with passing a null parameter to
         // the IndexInput method):
@@ -127,7 +127,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             curPosition++;
             return v;
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             do
             {
@@ -162,7 +162,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             MemorySegment.Copy(curSegment, LAYOUT_BYTE, curPosition, b, offset, len);
             curPosition += len;
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             ReadBytesBoundary(b, offset, len);
         }
@@ -217,7 +217,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             MemorySegment.Copy(curSegment, LAYOUT_LE_INT, curPosition, dst, offset, length);
             curPosition += sizeof(int) * (long)(length);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             base.ReadInts(dst, offset, length);
         }
@@ -238,7 +238,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             MemorySegment.Copy(curSegment, LAYOUT_LE_LONG, curPosition, dst, offset, length);
             curPosition += sizeof(long) * (long)(length);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             base.ReadLongs(dst, offset, length);
         }
@@ -259,7 +259,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             MemorySegment.Copy(curSegment, LAYOUT_LE_FLOAT, curPosition, dst, offset, length);
             curPosition += sizeof(float) * (long)(length);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             base.ReadFloats(dst, offset, length);
         }
@@ -281,7 +281,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             curPosition += sizeof(short);
             return v;
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             return base.ReadShort();
         }
@@ -303,7 +303,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             curPosition += sizeof(int);
             return v;
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             return base.ReadInt();
         }
@@ -337,7 +337,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             curPosition += sizeof(long);
             return v;
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             return base.ReadLong();
         }
@@ -375,7 +375,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
             this.curPosition = Objects.CheckIndex(pos & chunkSizeMask, curSegment.ByteSize() + 1);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             throw HandlePositionalIOOBE("seek", pos);
         }
@@ -478,9 +478,9 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             }
 
             MemorySegment advisedSlice = segment.AsSlice(offset, length);
-            return advice.Apply(advisedSlice);
+            return advice(advisedSlice);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             throw new System.IO.EndOfStreamException("Read past EOF: " + this);
         }
@@ -509,10 +509,10 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         if (Constants.WINDOWS && isLoaded == false)
         {
             // see https://github.com/apache/lucene/issues/14050
-            return Optional.Empty();
+            return Optional<bool>.Empty();
         }
 
-        return Optional.Of(isLoaded);
+        return Optional<bool>.Of(isLoaded);
     }
 
     public virtual byte ReadByte(long pos)
@@ -522,7 +522,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             int si = (int)((pos >> chunkSizePower));
             return segments[si].Get(LAYOUT_BYTE, pos & chunkSizeMask);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             throw HandlePositionalIOOBE("read", pos);
         }
@@ -560,7 +560,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
             MemorySegment.Copy(segments[si], LAYOUT_BYTE, pos, b, offset, len);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             throw HandlePositionalIOOBE("read", pos);
         }
@@ -585,7 +585,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             this.curSegmentIndex = si;
             this.curSegment = seg;
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             throw HandlePositionalIOOBE("read", pos);
         }
@@ -606,7 +606,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         {
             return segments[si].Get(LAYOUT_LE_SHORT, pos & chunkSizeMask);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             // either it's a boundary, or read past EOF, fall back:
             SetPos(pos, si);
@@ -629,7 +629,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         {
             return segments[si].Get(LAYOUT_LE_INT, pos & chunkSizeMask);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             // either it's a boundary, or read past EOF, fall back:
             SetPos(pos, si);
@@ -652,7 +652,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         {
             return segments[si].Get(LAYOUT_LE_LONG, pos & chunkSizeMask);
         }
-        catch (IndexOutOfBoundsException _)
+        catch (IndexOutOfRangeException _)
         {
             // either it's a boundary, or read past EOF, fall back:
             SetPos(pos, si);
@@ -831,7 +831,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             {
                 curPosition = Objects.CheckIndex(pos, length + 1);
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
                 throw HandlePositionalIOOBE("seek", pos);
             }
@@ -849,7 +849,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             {
                 return curSegment.Get(LAYOUT_BYTE, pos);
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
                 throw HandlePositionalIOOBE("read", pos);
             }
@@ -869,7 +869,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             {
                 MemorySegment.Copy(curSegment, LAYOUT_BYTE, pos, bytes, offset, length);
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
                 throw HandlePositionalIOOBE("read", pos);
             }
@@ -889,7 +889,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             {
                 return curSegment.Get(LAYOUT_LE_SHORT, pos);
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
                 throw HandlePositionalIOOBE("read", pos);
             }
@@ -909,7 +909,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             {
                 return curSegment.Get(LAYOUT_LE_INT, pos);
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
                 throw HandlePositionalIOOBE("read", pos);
             }
@@ -929,7 +929,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             {
                 return curSegment.Get(LAYOUT_LE_LONG, pos);
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
                 throw HandlePositionalIOOBE("read", pos);
             }
@@ -950,7 +950,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
                 Objects.CheckIndex(pos + len, this.length + 1);
                 return curSegment.AsSlice(pos, len);
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
                 throw HandlePositionalIOOBE("segmentSliceOrNull", pos);
             }
@@ -968,7 +968,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     /// </summary>
     internal sealed class MultiSegmentImpl : MemorySegmentIndexInput
     {
-        private readonly long offset;
+        internal readonly long offset;
         internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, AtomicInt32 sharedPrefetchCounter) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, sharedPrefetchCounter)
         {
             this.offset = offset;

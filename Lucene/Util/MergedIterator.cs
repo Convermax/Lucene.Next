@@ -37,8 +37,8 @@ public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnum
     public MergedIterator(bool removeDuplicates, params IPeekableEnumerator<T>[] iterators)
     {
         this.removeDuplicates = removeDuplicates;
-        queue = PriorityQueue.UsingComparator(iterators.Length, Comparator.Comparing(((it) => it.current)).ThenComparingInt(((it) => it.index)));
-        top = new SubIterator[iterators.Length];
+        queue = PriorityQueue<SubIterator<T>>.UsingComparator(iterators.Length, Comparator.Comparing(((SubIterator<T> it) => it.current)).ThenComparingInt(((it) => it.index)));
+        top = new SubIterator<T>[iterators.Length];
         int index = 0;
         foreach (IPeekableEnumerator<T> iterator in iterators)
         {
@@ -55,7 +55,7 @@ public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnum
 
     public override bool HasNext()
     {
-        if (queue.Count() > 0)
+        if (queue.Size() > 0)
         {
             return true;
         }
@@ -76,7 +76,7 @@ public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnum
         // restore queue
         PushTop();
         // gather equal top elements
-        if (queue.Count() > 0)
+        if (queue.Size() > 0)
         {
             PullTop();
         }
@@ -106,7 +106,7 @@ public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnum
         if (removeDuplicates)
         {
             // extract all subs from the queue that have the same top element
-            while (queue.Count() != 0 && queue.Top().current.Equals(top[0].current))
+            while (queue.Size() != 0 && queue.Top().current.Equals(top[0].current))
             {
                 top[numTop++] = queue.Pop();
             }
@@ -137,6 +137,7 @@ public sealed class MergedIterator<T> : Java2CSAdapterIterator<T>, IPeekableEnum
 
 
     private class SubIterator<I>
+        where I: IComparable<I>
     {
         internal IPeekableEnumerator<I> iterator;
         internal I current;

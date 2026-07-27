@@ -1,5 +1,6 @@
 using Lucene.Search;
 using Lucene.Util;
+using static Lucene.Search.SortField.Type;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -46,7 +47,7 @@ public abstract class SegmentOrder
 
         return type switch
         {
-            INT => NumericSorter(primarySort.GetField(), missingValue == null ? null : ((int)(missingValue)).LongValue(), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToInt(b, 0))),
+            INT => NumericSorter(primarySort.GetField(), missingValue == null ? null : ((int)(missingValue)), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToInt(b, 0))),
             LONG => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)(missingValue), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToLong(b, 0))),
             FLOAT => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)(NumericUtils.FloatToSortableInt((float)(missingValue))), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToInt(b, 0))),
             DOUBLE => NumericSorter(primarySort.GetField(), missingValue == null ? null : NumericUtils.DoubleToSortableLong((double)(missingValue)), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToLong(b, 0))),
@@ -61,29 +62,26 @@ public abstract class SegmentOrder
         }
     }
 
-    private static SegmentOrder NumericSorter(string field, long missingValue, bool reverse, ToLongFunction<byte[]> pointDecoder)
+    private static SegmentOrder NumericSorter(string field, long? missingValue, bool reverse, ToLongFunction<byte[]> pointDecoder)
     {
         NumericFieldReaderContextComparator comparator = new NumericFieldReaderContextComparator(field, missingValue, reverse, pointDecoder);
-        return new AnonymousSegmentOrder1(this, comparator);
+        return new AnonymousSegmentOrder1(comparator);
     }
 
-    private sealed class AnonymousBaseCompositeReader : BaseCompositeReader
+    private sealed class AnonymousBaseCompositeReader : BaseCompositeReader<LeafReader>
     {
-        protected void DoClose()
+        public override void DoClose()
         {
         }
 
-        public CacheHelper GetReaderCacheHelper()
+        public override CacheHelper GetReaderCacheHelper()
         {
             return reader.GetReaderCacheHelper();
         }
 
-        private readonly object arg1;
-        private readonly object comparator;
         private readonly IndexReader reader;
-        public AnonymousBaseCompositeReader(object arg1, object comparator, IndexReader reader) : base(arg1, comparator)
+        public AnonymousBaseCompositeReader(LeafReader[] arg1, NumericFieldReaderContextComparator comparator, IndexReader reader) : base(arg1, comparator)
         {
-            this.comparator = comparator;
             this.reader = reader;
         }
     }
@@ -92,26 +90,24 @@ public abstract class SegmentOrder
     {
         public override IndexReader Reorder(IndexReader reader)
         {
-            return new AnonymousBaseCompositeReader(reader.Leaves().Stream().Map(LeafReaderContext.Reader()).ToArray<LeafReader[]>(), comparator, reader);
+            return new AnonymousBaseCompositeReader(reader.Leaves().Stream().Map(v=>v.Reader()).ToArray(), comparator, reader);
         }
 
-        private readonly SegmentOrder pclass;
         private readonly NumericFieldReaderContextComparator comparator;
-        public AnonymousSegmentOrder1(SegmentOrder pclass, NumericFieldReaderContextComparator comparator)
+        public AnonymousSegmentOrder1(NumericFieldReaderContextComparator comparator)
         {
-            this.pclass = pclass;
             this.comparator = comparator;
         }
     }
 
     private class NumericFieldReaderContextComparator : IComparer<LeafReader>
     {
-        private readonly Dictionary<object, long> cachedSortValues = new Dictionary();
+        private readonly Dictionary<object, long> cachedSortValues = new Dictionary<object, long>();
         private readonly string field;
         private readonly bool reverse;
-        private readonly long missingValue;
+        private readonly long? missingValue;
         private readonly ToLongFunction<byte[]> pointDecoder;
-        internal NumericFieldReaderContextComparator(string field, long missingValue, bool reverse, ToLongFunction<byte[]> pointDecoder)
+        internal NumericFieldReaderContextComparator(string field, long? missingValue, bool reverse, ToLongFunction<byte[]> pointDecoder)
         {
             this.field = field;
             this.missingValue = missingValue;
@@ -121,7 +117,7 @@ public abstract class SegmentOrder
 
         public virtual int Compare(LeafReader o1, LeafReader o2)
         {
-            return reverse ? Long.Compare(GetSortValue(o2), GetSortValue(o1)) : Long.Compare(GetSortValue(o1), GetSortValue(o2));
+            return reverse ? GetSortValue(o2).CompareTo(GetSortValue(o1)) : GetSortValue(o1).CompareTo(GetSortValue(o2));
         }
 
         private long GetSortValue(LeafReader reader)
@@ -149,11 +145,11 @@ public abstract class SegmentOrder
 
                     if (reverse)
                     {
-                        return Math.Max(skipper.MaxValue(), missingValue);
+                        return Math.Max(skipper.MaxValue(), missingValue.Value);
                     }
                     else
                     {
-                        return Math.Min(skipper.MinValue(), missingValue);
+                        return Math.Min(skipper.MinValue(), missingValue.Value);
                     }
                 }
 
@@ -164,21 +160,21 @@ public abstract class SegmentOrder
                     {
                         if (reverse)
                         {
-                            return pointDecoder.ApplyAsLong(pointValues.GetMaxPackedValue());
+                            return pointDecoder(pointValues.GetMaxPackedValue());
                         }
                         else
                         {
-                            return pointDecoder.ApplyAsLong(pointValues.GetMinPackedValue());
+                            return pointDecoder(pointValues.GetMinPackedValue());
                         }
                     }
 
                     if (reverse)
                     {
-                        return Math.Max(pointDecoder.ApplyAsLong(pointValues.GetMaxPackedValue()), missingValue);
+                        return Math.Max(pointDecoder(pointValues.GetMaxPackedValue()), missingValue.Value);
                     }
                     else
                     {
-                        return Math.Min(pointDecoder.ApplyAsLong(pointValues.GetMinPackedValue()), missingValue);
+                        return Math.Min(pointDecoder(pointValues.GetMinPackedValue()), missingValue.Value);
                     }
                 }
             }

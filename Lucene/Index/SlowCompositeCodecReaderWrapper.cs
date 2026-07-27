@@ -318,7 +318,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     {
         internal virtual DocValuesSub<T> Copy()
         {
-            return new DocValuesSub((T)((sub.Copy())), docStart, ordStart);
+            return new DocValuesSub<T>((T)((sub.Copy())), docStart, ordStart);
         }
     }
 
@@ -954,7 +954,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
         {
-            Dictionary<string, long> map = new Dictionary();
+            Dictionary<string, long> map = new Dictionary<string, long>();
             foreach (var reader in readers)
             {
                 map = KnnVectorsReader.MergeOffHeapByteSizeMaps(map, reader.GetOffHeapByteSize(fieldInfo));
@@ -976,7 +976,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 this.dimension = dimension;
                 this.size = size;
                 this.subs = subs;
-                iter = new MergedDocIterator(subs);
+                iter = new MergedDocIterator<FloatVectorValues>(subs);
                 // [0, start(1), ..., size] - we want the extra element
                 // to avoid checking for out-of-array bounds
                 starts = new int[subs.Count + 1];
@@ -1005,7 +1005,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override FloatVectorValues Copy()
             {
-                IList<DocValuesSub<FloatVectorValues>> subsCopy = new List();
+                IList<DocValuesSub<FloatVectorValues>> subsCopy = new List<DocValuesSub<FloatVectorValues>>();
                 foreach (DocValuesSub<FloatVectorValues> sub in subs)
                 {
                     subsCopy.Add(sub.Copy());
@@ -1067,7 +1067,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 this.dimension = dimension;
                 this.size = size;
                 this.subs = subs;
-                iter = new MergedDocIterator(subs);
+                iter = new MergedDocIterator<ByteVectorValues>(subs);
                 // [0, start(1), ..., size] - we want the extra element
                 // to avoid checking for out-of-array bounds
                 starts = new int[subs.Count + 1];
@@ -1108,7 +1108,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             public override ByteVectorValues Copy()
             {
-                IList<DocValuesSub<ByteVectorValues>> newSubs = new List();
+                IList<DocValuesSub<ByteVectorValues>> newSubs = new List<DocValuesSub<ByteVectorValues>>();
                 foreach (DocValuesSub<ByteVectorValues> sub in subs)
                 {
                     newSubs.Add(sub.Copy());

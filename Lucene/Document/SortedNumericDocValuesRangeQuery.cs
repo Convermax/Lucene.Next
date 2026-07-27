@@ -79,12 +79,12 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         Stats stats = NumericFieldStats.GetStats(indexSearcher.GetIndexReader(), field);
         if (stats != null)
         {
-            if (lowerValue > stats.Max() || upperValue < stats.Min())
+            if (lowerValue > stats.max || upperValue < stats.min)
             {
                 return MatchNoDocsQuery.INSTANCE;
             }
 
-            if (lowerValue <= stats.Min() && upperValue >= stats.Max() && stats.DocCount() == indexSearcher.GetIndexReader().MaxDoc())
+            if (lowerValue <= stats.min && upperValue >= stats.max && stats.docCount == indexSearcher.GetIndexReader().MaxDoc())
             {
                 return MatchAllDocsQuery.INSTANCE;
             }
@@ -120,7 +120,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
             for (; doc < DocIdSetIterator.NO_MORE_DOCS; doc = singleton.NextDoc())
             {
-                if (predicate.Test(singleton.LongValue()))
+                if (predicate(singleton.LongValue()))
                 {
                     break;
                 }
@@ -133,9 +133,9 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         private readonly Lucene.Search.SortField sortField;
         private readonly float score;
         private readonly Lucene.Search.ScoreMode scoreMode;
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly NumericDocValues singleton;
-        public AnonymousSortedSkipperScorerSupplier(Lucene.Index.DocValuesSkipper skipper, Lucene.Search.SortField sortField, float score, Lucene.Search.ScoreMode scoreMode, AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(skipper, sortField, score, scoreMode)
+        public AnonymousSortedSkipperScorerSupplier(Lucene.Index.DocValuesSkipper skipper, Lucene.Search.SortField sortField, float score, Lucene.Search.ScoreMode scoreMode, SortedNumericDocValuesRangeQuery pclass, NumericDocValues singleton) : base(skipper, sortField, score, scoreMode)
         {
             this.skipper = skipper;
             this.sortField = sortField;
@@ -228,7 +228,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         private ScorerSupplier GetScorerSupplierFromDensePrimarySort(NumericDocValues singleton, DocValuesSkipper skipper, SortField sortField)
         {
-            return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, this, singleton);
+            return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, this.pclass, singleton);
         }
 
         private readonly Lucene.Search.Query query;

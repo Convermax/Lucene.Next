@@ -29,7 +29,7 @@ public sealed class CompetitiveImpactAccumulator
     // This TreeSet stores competitive (freq,norm) pairs for norm values that fall
     // outside of -128..127. It is always empty with the default similarity, which
     // encodes norms as bytes.
-    private readonly TreeSet<Lucene.Index.Impact> otherFreqNormPairs;
+    private readonly TreeSet<Impact> otherFreqNormPairs;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -74,7 +74,7 @@ public sealed class CompetitiveImpactAccumulator
         }
         else
         {
-            Add(new Lucene.Index.Impact(freq, norm), otherFreqNormPairs);
+            Add(new Impact(freq, norm), otherFreqNormPairs);
         }
 
         if (!(AssertConsistent()))
@@ -93,7 +93,7 @@ public sealed class CompetitiveImpactAccumulator
             maxFreqs[i] = Math.Max(maxFreqs[i], otherMaxFreqs[i]);
         }
 
-        foreach (Lucene.Index.Impact entry in acc.otherFreqNormPairs)
+        foreach (Impact entry in acc.otherFreqNormPairs)
         {
             Add(entry, otherFreqNormPairs);
         }
@@ -119,16 +119,16 @@ public sealed class CompetitiveImpactAccumulator
     /// <summary>
     /// Get the set of competitive freq and norm pairs, ordered by increasing freq and norm.
     /// </summary>
-    public IReadOnlyList<Lucene.Index.Impact> GetCompetitiveFreqNormPairs()
+    public IReadOnlyList<Impact> GetCompetitiveFreqNormPairs()
     {
-        List<Lucene.Index.Impact> impacts = new List<Lucene.Index.Impact>();
+        List<Impact> impacts = new List<Impact>();
         int maxFreqForLowerNorms = 0;
         for (int i = 0; i < maxFreqs.Length; ++i)
         {
             int maxFreq = maxFreqs[i];
             if (maxFreq > maxFreqForLowerNorms)
             {
-                impacts.Add(new Lucene.Index.Impact(maxFreq, (byte)(i)));
+                impacts.Add(new Impact(maxFreq, (byte)(i)));
                 maxFreqForLowerNorms = maxFreq;
             }
         }
@@ -139,8 +139,8 @@ public sealed class CompetitiveImpactAccumulator
             return impacts;
         }
 
-        TreeSet<Lucene.Index.Impact> freqNormPairs = new TreeSet<Lucene.Index.Impact>(this.otherFreqNormPairs);
-        foreach (Lucene.Index.Impact impact in impacts)
+        TreeSet<Impact> freqNormPairs = new TreeSet<Impact>(this.otherFreqNormPairs);
+        foreach (Impact impact in impacts)
         {
             Add(impact, freqNormPairs);
         }
@@ -148,9 +148,9 @@ public sealed class CompetitiveImpactAccumulator
         return ListUtils.CopyOf(freqNormPairs);
     }
 
-    private void Add(Lucene.Index.Impact newEntry, TreeSet<Lucene.Index.Impact> freqNormPairs)
+    private void Add(Impact newEntry, TreeSet<Impact> freqNormPairs)
     {
-        Lucene.Index.Impact next = freqNormPairs.Ceiling(newEntry);
+        Impact next = freqNormPairs.Ceiling(newEntry);
         if (next == null)
         {
             // nothing is more competitive
@@ -169,9 +169,9 @@ public sealed class CompetitiveImpactAccumulator
         }
         List<Impact> toRemove = new List<Impact>();
         var set = freqNormPairs.HeadSet(newEntry, false);
-        for (IEnumerator<Lucene.Index.Impact> it = set.Reverse().GetEnumerator(); it.MoveNext();)
+        for (IEnumerator<Impact> it = set.Reverse().GetEnumerator(); it.MoveNext();)
         {
-            Lucene.Index.Impact entry = it.Current;
+            Impact entry = it.Current;
             if (LongUtils.CompareUnsigned(entry.norm, newEntry.norm) >= 0)
             {
                 // less competitive
@@ -200,7 +200,7 @@ public sealed class CompetitiveImpactAccumulator
     {
         int previousFreq = 0;
         long previousNorm = 0;
-        foreach (Lucene.Index.Impact impact in otherFreqNormPairs)
+        foreach (Impact impact in otherFreqNormPairs)
         {
             if (!(impact.norm < byte.MinValue || impact.norm > byte.MaxValue))
                 Trace.Fail("impact.norm<byte.MinValue||impact.norm>byte.MaxValue");

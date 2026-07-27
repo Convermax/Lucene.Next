@@ -20,7 +20,4 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public interface FloatToFloatFunction
-{
-    float Apply(float f);
-}
+public delegate float FloatToFloatFunction(float f);

@@ -93,7 +93,7 @@ internal sealed class LatLonPointSortField : SortField
         builder.Append(latitude);
         builder.Append(" longitude=");
         builder.Append(longitude);
-        if (double.PositiveInfinity != GetMissingValue())
+        if (double.PositiveInfinity != (double)GetMissingValue())
         {
             builder.Append(" missingValue=").Append(GetMissingValueD());
         }

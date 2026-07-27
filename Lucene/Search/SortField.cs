@@ -1,6 +1,7 @@
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search.Comparators;
+using static Lucene.Search.SortField.Type;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;
@@ -95,7 +96,7 @@ public class SortField: IEquatable<object>
     // defaults to determining type dynamically
     private readonly Type type;
     // defaults to natural order
-    protected readonly bool reverse;
+    public readonly bool reverse;
     // Used for CUSTOM sort
     private FieldComparatorSource comparatorSource;
     // Used for 'sortMissingFirst/Last'
@@ -484,7 +485,7 @@ public class SortField: IEquatable<object>
                 fieldComparator = new IntComparator(numHits, field, (int?)(missingValue), reverse, pruning);
                 break;
             case SortField.Type.FLOAT:
-                fieldComparator = new FloatComparator(numHits, field, (float?)(missingValue), reverse, pruning);
+                fieldComparator = new Lucene.Search.Comparators.FloatComparator(numHits, field, (float?)(missingValue), reverse, pruning);
                 break;
             case SortField.Type.LONG:
                 fieldComparator = new LongComparator(numHits, field, (long?)(missingValue), reverse, pruning);

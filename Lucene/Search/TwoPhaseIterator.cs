@@ -59,7 +59,7 @@ public abstract class TwoPhaseIterator
     private class TwoPhaseIteratorAsDocIdSetIterator : FilterDocIdSetIterator
     {
         internal readonly TwoPhaseIterator twoPhaseIterator;
-        internal TwoPhaseIteratorAsDocIdSetIterator(TwoPhaseIterator twoPhaseIterator) : base(twoPhaseIterator.Approximation())
+        internal TwoPhaseIteratorAsDocIdSetIterator(TwoPhaseIterator twoPhaseIterator) : base(twoPhaseIterator.approximation)
         {
             this.twoPhaseIterator = twoPhaseIterator;
         }

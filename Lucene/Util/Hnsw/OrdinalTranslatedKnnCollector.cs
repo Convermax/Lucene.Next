@@ -31,7 +31,7 @@ public sealed class OrdinalTranslatedKnnCollector : KnnCollector.Decorator
 
     public override bool Collect(int vectorId, float similarity)
     {
-        return base.Collect(vectorOrdinalToDocId.Apply(vectorId), similarity);
+        return base.Collect(vectorOrdinalToDocId(vectorId), similarity);
     }
 
     public override TopDocs TopDocs()

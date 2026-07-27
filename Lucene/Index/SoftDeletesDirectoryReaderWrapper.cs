@@ -94,7 +94,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
                 }
             }
 
-            return wrapped.ToArray<LeafReader[]>();
+            return wrapped.ToArray();
         }
 
         public override LeafReader Wrap(LeafReader reader)

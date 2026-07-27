@@ -44,7 +44,7 @@ public class NeighborArray
         this.onHeapMemoryUsageListener = onHeapMemoryUsageListener;
         if (onHeapMemoryUsageListener != null)
         {
-            onHeapMemoryUsageListener.Accept(BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(nodes) + RamUsageEstimator.SizeOf(scores));
+            onHeapMemoryUsageListener(BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(nodes) + RamUsageEstimator.SizeOf(scores));
         }
     }
 
@@ -115,7 +115,7 @@ public class NeighborArray
         if (onHeapMemoryUsageListener != null)
         {
             int lengthDelta = newLength - previousLength;
-            onHeapMemoryUsageListener.Accept((long)((lengthDelta)) * sizeof(int) + (long)((lengthDelta)) * sizeof(float));
+            onHeapMemoryUsageListener((long)((lengthDelta)) * sizeof(int) + (long)((lengthDelta)) * sizeof(float));
         }
     }
 

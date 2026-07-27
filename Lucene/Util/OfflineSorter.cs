@@ -510,7 +510,7 @@ public class OfflineSorter
                 }
             }
 
-            sortInfo.readTimeMS += System.CurrentTimeMillis() - start;
+            sortInfo.readTimeMS += DummySystem.CurrentTimeMillis() - start;
             return new Partition(buffer, exhausted);
         }
         catch (Exception t)
@@ -696,8 +696,8 @@ public class OfflineSorter
         {
             try
             {
-                using (Lucene.Store.IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", this.pclass.IOContext.DEFAULT))
-                using (ByteSequencesWriter @out = GetWriter(tempFile, part.buffer.Count))
+                using (Lucene.Store.IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT))
+                using (ByteSequencesWriter @out = this.pclass.GetWriter(tempFile, part.buffer.Size()))
                 {
                     BytesRef spare;
                     long startMS = DummySystem.CurrentTimeMillis();
@@ -769,13 +769,13 @@ public class OfflineSorter
                 totalCount += this.pclass.GetPartition(segment).count;
             }
 
-            PriorityQueue<FileAndTop> queue = PriorityQueue.UsingComparator(segmentsToMerge.Count, Comparator.Comparing(((ft) => ft.current), this.pclass.comparator));
+            PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>((( ft) => ft.current), this.pclass.comparator));
             Lucene.Util.OfflineSorter.ByteSequencesReader[] streams = new Lucene.Util.OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
             string newSegmentName = null;
             long startMS = DummySystem.CurrentTimeMillis();
             try
             {
-                using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", this.pclass.IOContext.DEFAULT), totalCount))
+                using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT), totalCount))
                 {
                     newSegmentName = writer.@out.GetName();
                     // Open streams and read the top for each file

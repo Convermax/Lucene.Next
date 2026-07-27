@@ -331,7 +331,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// 
     /// <p><b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
     /// However, if you attempt to reopen any of those readers, you'll hit an {@link
-    /// org.apache.lucene.store.AlreadyClosedException}.
+    /// Lucene.store.AlreadyClosedException}.
     /// </summary>
     /// <returns>DirectoryReader that covers entire index plus all changes made so far by this
     ///     IndexWriter instance, or null if there are no new changes</returns>
@@ -513,7 +513,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    protected abstract Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService);
+    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexCommit)}. If this
     /// reader does not support reopen from a specific {@link IndexCommit}, throw {@link
@@ -529,7 +529,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    protected abstract Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService);
+    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexWriter,boolean)}.
     /// If this reader does not support reopen from {@link IndexWriter}, throw {@link
@@ -545,7 +545,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    protected abstract Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService);
+    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService);
     /// <summary>
     /// Version number when this IndexReader was opened.
     /// 

@@ -159,13 +159,13 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 }
 
                 // use index sort optimization if possible
-                Sort indexSort = reader.GetMetaData().Sort();
+                Sort indexSort = reader.GetMetaData().sort;
                 if (indexSort != null && indexSort.GetSort().Length > 0 && indexSort.GetSort()[0].GetField().Equals(this.pclass.field))
                 {
                     SortField sortField = indexSort.GetSort()[0];
                     SortField.Type sortFieldType = GetSortFieldType(sortField);
                     // The index sort optimization is only supported for Type.INT and Type.LONG
-                    if (sortFieldType == Type.INT || sortFieldType == Type.LONG)
+                    if (sortFieldType == SortField.Type.INT || sortFieldType == SortField.Type.LONG)
                     {
                         object missingValue = sortField.GetMissingValue();
                         long missingLongValue = missingValue == null ? 0L : ((Number)(missingValue)).LongValue();

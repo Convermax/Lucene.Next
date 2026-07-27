@@ -41,10 +41,10 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             throw new ArgumentException("Expected 2 or more scorers, got " + scorers.Count);
         }
 
-        this.scorers = scorers.ToArray<Scorer[]>();
-        DummyArrays.Sort(this.scorers, Comparator.ComparingLong(((scorer) => scorer.GetEnumerator().Cost())));
-        this.scorables = DummyArrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
-        this.iterators = DummyArrays.Stream(this.scorers).Map(Scorer.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum()).ToArray<DocIdSetIterator[]>();
+        this.scorers = scorers.ToArray();
+        DummyArrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((scorer) => scorer.GetEnumerator().Cost())));
+        this.scorables = DummyArrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
+        this.iterators = DummyArrays.Stream(this.scorers).Map(v=>v.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
         lead = iterators[0];
         this.sumOfOtherClauses = new double[this.scorers.Length];
         DummyArrays.Fill(sumOfOtherClauses, double.PositiveInfinity);

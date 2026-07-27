@@ -179,7 +179,7 @@ public class OptimizedScalarQuantizer
             for (int h = 0; h < vector.Length; h++)
             {
                 float xi = (float)(Clamp(vector[h], a, b));
-                int assignment = Math.Round((xi - a) / step);
+                int assignment = (int)Math.Round((xi - a) / step);
                 sumQuery += assignment;
                 destinations[i][h] = (byte)(assignment);
             }
@@ -248,7 +248,7 @@ public class OptimizedScalarQuantizer
         for (int h = 0; h < vector.Length; h++)
         {
             float xi = (float)(Clamp(vector[h], a, b));
-            int assignment = Math.Round((xi - a) / step);
+            int assignment = (int)Math.Round((xi - a) / step);
             sumQuery += assignment;
             destination[h] = (byte)(assignment);
         }
@@ -324,7 +324,7 @@ public class OptimizedScalarQuantizer
     {
         double initialLoss = Loss(vector, initInterval, points, norm2);
         float scale = (1.0F - lambda) / norm2;
-        if (Float.IsFinite(scale) == false)
+        if (float.IsFinite(scale) == false)
         {
             return;
         }
@@ -342,7 +342,7 @@ public class OptimizedScalarQuantizer
             double dbx = 0;
             foreach (float xi in vector)
             {
-                float k = Math.Round((Clamp(xi, a, b) - a) * stepInv);
+                float k = (float)Math.Round((Clamp(xi, a, b) - a) * stepInv);
                 float s = k / (points - 1);
                 daa += (1.0 - s) * (1.0 - s);
                 dab += (1.0 - s) * s;
@@ -492,10 +492,10 @@ public class OptimizedScalarQuantizer
         int index = 0;
         for (; i < limit; i += 8, index++)
         {
-            int lowerByte = (vector[i] & 1) << 7 | (vector[i + 1] & 1) << 6 | (vector[i + 2] & 1) << 5 | (vector[i + 3] & 1) << 4 | (vector[i + 4] & 1) << 3 | (vector[i + 5] & 1) << 2 | (vector[i + 6] & 1) << 1 | (vector[i + 7] & 1);
-            int upperByte = ((vector[i] >> 1) & 1) << 7 | ((vector[i + 1] >> 1) & 1) << 6 | ((vector[i + 2] >> 1) & 1) << 5 | ((vector[i + 3] >> 1) & 1) << 4 | ((vector[i + 4] >> 1) & 1) << 3 | ((vector[i + 5] >> 1) & 1) << 2 | ((vector[i + 6] >> 1) & 1) << 1 | ((vector[i + 7] >> 1) & 1);
-            packed[index] = (byte)(lowerByte);
-            packed[index + packed.Length / 2] = (byte)(upperByte);
+            int lowerByteL = (vector[i] & 1) << 7 | (vector[i + 1] & 1) << 6 | (vector[i + 2] & 1) << 5 | (vector[i + 3] & 1) << 4 | (vector[i + 4] & 1) << 3 | (vector[i + 5] & 1) << 2 | (vector[i + 6] & 1) << 1 | (vector[i + 7] & 1);
+            int upperByteL = ((vector[i] >> 1) & 1) << 7 | ((vector[i + 1] >> 1) & 1) << 6 | ((vector[i + 2] >> 1) & 1) << 5 | ((vector[i + 3] >> 1) & 1) << 4 | ((vector[i + 4] >> 1) & 1) << 3 | ((vector[i + 5] >> 1) & 1) << 2 | ((vector[i + 6] >> 1) & 1) << 1 | ((vector[i + 7] >> 1) & 1);
+            packed[index] = (byte)(lowerByteL);
+            packed[index + packed.Length / 2] = (byte)(upperByteL);
         }
 
         if (i == vector.Length)

@@ -55,8 +55,12 @@ public abstract class AttributeFactory
     public static readonly AttributeFactory DEFAULT_ATTRIBUTE_FACTORY = new DefaultAttributeFactory();
     private sealed class DefaultAttributeFactory : AttributeFactory
     {
-        private readonly ClassValue<MethodHandle> constructors = new AnonymousClassValue();
-        private sealed class AnonymousClassValue : ClassValue
+        private readonly AnonymousClassValue constructors;
+        public DefaultAttributeFactory()
+        {
+            constructors = new AnonymousClassValue(this);
+        }
+        private sealed class AnonymousClassValue
         {
             private ConcurrentDictionary<Type, ConstructorInfo> CtorMap = new ConcurrentDictionary<Type, ConstructorInfo>();
             private ConstructorInfo ComputeValue(Type attClass)
@@ -80,10 +84,6 @@ public abstract class AttributeFactory
             }
         }
 
-        internal DefaultAttributeFactory()
-        {
-            constructors = new AnonymousClassValue(this);
-        }
 
         public override AttributeImpl CreateAttributeInstance(Type attClass)
         {
@@ -173,9 +173,10 @@ public abstract class AttributeFactory
         return new AnonymousStaticImplementationAttributeFactory<A>(@delegate, clazz, constr);
     }
 
-    private sealed class AnonymousStaticImplementationAttributeFactory : StaticImplementationAttributeFactory
+    private sealed class AnonymousStaticImplementationAttributeFactory<A> : StaticImplementationAttributeFactory<A>
+        where A : AttributeImpl
     {
-        protected A CreateInstance()
+        protected override A CreateInstance()
         {
             try
             {
@@ -192,8 +193,8 @@ public abstract class AttributeFactory
 
         private readonly object @delegate;
         private readonly object clazz;
-        private readonly MethodHandle constr;
-        public AnonymousStaticImplementationAttributeFactory(object @delegate, object clazz, MethodHandle constr) : base(@delegate, clazz)
+        private readonly ConstructorInfo constr;
+        public AnonymousStaticImplementationAttributeFactory(AttributeFactory @delegate, Type clazz, ConstructorInfo constr) : base(@delegate, clazz)
         {
             this.@delegate = @delegate;
             this.clazz = clazz;

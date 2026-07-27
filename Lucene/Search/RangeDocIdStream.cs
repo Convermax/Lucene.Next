@@ -48,7 +48,7 @@ internal sealed class RangeDocIdStream : DocIdStream
             upTo = Math.Min(upTo, max);
             for (int doc = this.upTo; doc < upTo; ++doc)
             {
-                consumer.Accept(doc);
+                consumer(doc);
             }
 
             this.upTo = upTo;

@@ -11,7 +11,10 @@ public class ReentrantReadWriteLock:ReadWriteLock
     {
         this.v = v;
     }
-
+    public static ReentrantReadWriteLock Create(ReaderWriterLockSlim l)
+    {
+        throw new NotImplementedException();
+    }
     public ReadLock GetReadLock()
     {
         throw new NotImplementedException();
@@ -24,7 +27,11 @@ public class ReentrantReadWriteLock:ReadWriteLock
 
     public class Lock
     {
-
+        public bool IsHeldByCurrentThread()
+        {
+            throw new NotImplementedException();
+        }
+        
         public void Unlock()
         {
             throw new NotImplementedException();

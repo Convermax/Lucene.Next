@@ -119,7 +119,7 @@ public class HnswGraphBuilder : HnswBuilder
     {
     }
 
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Count)))
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Size())))
     {
     }
 
@@ -396,7 +396,7 @@ public class HnswGraphBuilder : HnswBuilder
             int nbr = candidates.Nodes()[i];
             if (hnswLock != null)
             {
-                Lucene.Store.Lock @lock = hnswLock.Write(level, nbr);
+                ReentrantReadWriteLock.Lock @lock = hnswLock.Write(level, nbr);
                 try
                 {
                     UpdateNeighbor(GetGraph().GetNeighbors(level, nbr), node, candidates.GetScores(i), nbr, scorer, isLinkRepair);
@@ -419,7 +419,7 @@ public class HnswGraphBuilder : HnswBuilder
         // construction
         if (isLinkRepair)
         {
-            for (int j = 0; j < nbrsOfNbr.Count(); j++)
+            for (int j = 0; j < nbrsOfNbr.Size(); j++)
             {
                 if (nbrsOfNbr.Nodes()[j] == node)
                     return;
@@ -491,10 +491,10 @@ public class HnswGraphBuilder : HnswBuilder
     /// <returns>whether the candidate is diverse given the existing neighbors</returns>
     private bool DiversityCheck(float score, NeighborArray neighbors, RandomVectorScorer scorer)
     {
-        int bulkScoreChunk = Math.Min((neighbors.Count() + 1) / 2, bulkScoreNodes.Length);
-        for (int scored = 0; scored < neighbors.Count(); scored += bulkScoreChunk)
+        int bulkScoreChunk = Math.Min((neighbors.Size() + 1) / 2, bulkScoreNodes.Length);
+        for (int scored = 0; scored < neighbors.Size(); scored += bulkScoreChunk)
         {
-            int chunkSize = Math.Min(bulkScoreChunk, neighbors.Count() - scored);
+            int chunkSize = Math.Min(bulkScoreChunk, neighbors.Size() - scored);
             Array.Copy(neighbors.Nodes(), scored, bulkScoreNodes, 0, chunkSize);
             if (scorer.BulkScore(bulkScoreNodes, bulkScores, chunkSize) >= score)
             {
@@ -592,8 +592,8 @@ public class HnswGraphBuilder : HnswBuilder
                     }
 
                     beam.Clear();
-                    eps[0] = c0.Start();
-                    scorer.SetScoringOrdinal(c.Start());
+                    eps[0] = c0.start;
+                    scorer.SetScoringOrdinal(c.start);
                     // find the closest node in the largest component to the lowest-numbered node in this
                     // component that has room to make a connection
                     graphSearcher.SearchLevel(beam, scorer, level, eps, hnsw, notFullyConnected);

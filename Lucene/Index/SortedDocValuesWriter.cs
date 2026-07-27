@@ -139,7 +139,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     /// </summary>
     internal virtual void AddDenseOrdinalValues(int firstDocID, IList<BytesRef> dictionary, OrdinalsCursor cursor)
     {
-        int n = cursor.Count();
+        int n = cursor.Size();
         if (n == 0)
         {
             return;

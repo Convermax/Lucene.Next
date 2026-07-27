@@ -52,7 +52,7 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Argument for {@link #setGroupingFunction(Function)} that configures no grouping.
     /// </summary>
-    public static readonly Func<string, Optional<string>> NO_GROUPING = ((_) => Optional.Empty());
+    public static readonly Func<string, Optional<string>> NO_GROUPING = ((_) => Optional<string>.Empty());
     /// <summary>
     /// Argument for {@link #setGroupingFunction(Function)} that configures grouping by segment.
     /// </summary>
@@ -96,24 +96,24 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     public static readonly Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = ((string _, Lucene.Store.IOContext context) =>
     {
-        if (context.Context() == IOContext.Context.MERGE || context.Context() == IOContext.Context.FLUSH)
+        if (context.DoContext() == IOContext.Context.MERGE || context.DoContext() == IOContext.Context.FLUSH)
         {
-            return Optional.Of(ReadAdvice.SEQUENTIAL);
+            return Optional<ReadAdvice>.Of(ReadAdvice.SEQUENTIAL);
         }
 
         if (context.Hints().Contains(DataAccessHint.RANDOM))
         {
-            return Optional.Of(ReadAdvice.RANDOM);
+            return Optional<ReadAdvice>.Of(ReadAdvice.RANDOM);
         }
 
         if (context.Hints().Contains(DataAccessHint.SEQUENTIAL))
         {
-            return Optional.Of(ReadAdvice.SEQUENTIAL);
+            return Optional<ReadAdvice>.Of(ReadAdvice.SEQUENTIAL);
         }
 
-        return Optional.Of(Constants.DEFAULT_READADVICE);
+        return Optional<ReadAdvice>.Of(Constants.DEFAULT_READADVICE);
     });
-    private Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> readAdvice = ((_, _) => Optional.Empty());
+    private Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> readAdvice = ((_, _) => Optional<ReadAdvice>.Empty());
     private BiPredicate<string, Lucene.Store.IOContext> preload = NO_FILES;
     /// <summary>
     /// Default max chunk size:
@@ -128,7 +128,7 @@ public class MMapDirectory : FSDirectory
     private static readonly int SHARED_ARENA_PERMITS = CheckMaxPermits(GetSharedArenaMaxPermitsSysprop());
     private Func<string, Optional<string>> groupingFunction = GROUP_BY_SEGMENT;
     internal readonly int chunkSizePower;
-    internal readonly ConcurrentDictionary<string, RefCountedSharedArena> arenas = new ConcurrentDictionary();
+    internal readonly ConcurrentDictionary<string, RefCountedSharedArena> arenas = new ConcurrentDictionary<string, RefCountedSharedArena>();
     /// <summary>
     /// Create a new MMapDirectory for the named location. The directory is created at the named
     /// location if it does not yet exist.
@@ -256,23 +256,23 @@ public class MMapDirectory : FSDirectory
     {
         EnsureOpen();
         EnsureCanRead(name);
-        System.IO.DirectoryInfo path = directory.Resolve(name);
+        System.IO.FileSystemInfo path = directory.Resolve(name);
         string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
         bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
         Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice = ((c) => readAdvice.Apply(name, c).OrElse(Constants.DEFAULT_READADVICE));
         Arena arena = confined ? Arena.OfConfined() : GetSharedArena(name, arenas);
         try
         {
-            using (var fc = FileChannel.Open(path, StandardOpenOption.READ))
+            using (var fc = FileChannel.Open(path, OpenOption.READ))
             {
                 long fileSize = fc.Count();
-                return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, toReadAdvice.Apply(context), chunkSizePower, preload.Test(name, context), fileSize), fileSize, chunkSizePower, confined, toReadAdvice);
+                return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, toReadAdvice.Apply(context), chunkSizePower, preload(name, context), fileSize), fileSize, chunkSizePower, confined, toReadAdvice);
             }
         }
         catch (Exception t)
         {
             arena.Dispose();
-            throw t;
+            throw;
         }
     }
 
@@ -332,7 +332,7 @@ public class MMapDirectory : FSDirectory
         }
 
         string key = group.Get();
-        var refCountedArena = arenas.ComputeIfAbsent(key, ((s) => new RefCountedSharedArena(s, (() => arenas.Remove(s)), SHARED_ARENA_PERMITS)));
+        var refCountedArena = arenas.ComputeIfAbsent(key, ((s) => new RefCountedSharedArena(s, (() => arenas.Remove(s, out _)), SHARED_ARENA_PERMITS)));
         if (refCountedArena.Acquire())
         {
             return refCountedArena;
@@ -347,7 +347,7 @@ public class MMapDirectory : FSDirectory
                 }
                 else
                 {
-                    v = new RefCountedSharedArena(s, (() => arenas.Remove(s)), SHARED_ARENA_PERMITS);
+                    v = new RefCountedSharedArena(s, (() => arenas.Remove(s, out _)), SHARED_ARENA_PERMITS);
                     // guaranteed to succeed
                     v.Acquire();
                     return v;
@@ -391,7 +391,7 @@ public class MMapDirectory : FSDirectory
         }
 
         System.IO.IOException newIoe = new System.IO.IOException(String.Format(Locale.ENGLISH, "%s: %s [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of %d bytes. %sMore information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
-        newIoe.SetStackTrace(ioe.GetStackTrace());
+        //newIoe.SetStackTrace(ioe.GetStackTrace());
         return newIoe;
     }
 

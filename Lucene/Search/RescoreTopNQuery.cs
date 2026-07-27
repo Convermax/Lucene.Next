@@ -82,7 +82,7 @@ public class RescoreTopNQuery : Query
         }
 
         int i = 0;
-        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count()];
+        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
         foreach (ScoreDoc topDoc in queue)
         {
             scoreDocs[i++] = topDoc;
@@ -110,7 +110,7 @@ public class RescoreTopNQuery : Query
         return result;
     }
 
-    public override bool Equals(object o)
+    public override bool Equals(Query o)
     {
         if (this == o)
             return true;
@@ -156,7 +156,7 @@ public class RescoreTopNQuery : Query
     /// </summary>
     /// <param name = "in">the inner Query to rescore</param>
     /// <param name = "n">number of results to keep</param>
-    /// <param name = "fieldName">the {@link org.apache.lucene.document.LateInteractionField} for recomputing
+    /// <param name = "fieldName">the {@link Lucene.document.LateInteractionField} for recomputing
     ///     top N hits</param>
     /// <param name = "queryVector">query multi-vector to use for similarity comparisons</param>
     /// <param name = "vectorSimilarityFunction">function to use for vector similarity comparisons.</param>

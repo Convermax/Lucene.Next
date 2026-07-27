@@ -42,14 +42,14 @@ public abstract class VectorizationProvider
         TESTS_VECTOR_SIZE = vs;
     }
 
-    private static readonly string UPPER_JAVA_FEATURE_VERSION_SYSPROP = "org.apache.lucene.vectorization.upperJavaFeatureVersion";
+    private static readonly string UPPER_JAVA_FEATURE_VERSION_SYSPROP = "Lucene.vectorization.upperJavaFeatureVersion";
     private static readonly int DEFAULT_UPPER_JAVA_FEATURE_VERSION = 26;
     private static int GetUpperJavaFeatureVersion()
     {
         int runtimeVersion = DEFAULT_UPPER_JAVA_FEATURE_VERSION;
         try
         {
-            string str = System.GetProperty(UPPER_JAVA_FEATURE_VERSION_SYSPROP);
+            string str = DummySystem.GetProperty(UPPER_JAVA_FEATURE_VERSION_SYSPROP);
             if (str != null)
             {
                 runtimeVersion = Math.Max(int.Parse(str), runtimeVersion);
@@ -115,7 +115,7 @@ public abstract class VectorizationProvider
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
     {
-        return new DefaultVectorizationProvider();
+        return new DefaultVectorizationProvider();/*
         int runtimeVersion = System.Environment.Version.Major;
         if (!(runtimeVersion >= 21))
             Debug.Fail("runtimeVersion>=21");
@@ -173,46 +173,46 @@ public abstract class VectorizationProvider
             LOG.Warning("You are running with unsupported Java " + runtimeVersion + ". To make full use of the Vector API, please update Apache Lucene.");
         }
 
-        return new DefaultVectorizationProvider();
+        return new DefaultVectorizationProvider();*/
     }
 
     private static VectorizationProvider Lookup(string className)
     {
         try
         {
-            // we use method handles with lookup, so we do not need to deal with setAccessible as we
-            // have private access through the lookup:
-            var lookup = MethodHandles.Lookup();
-            var cls = lookup.FindClass("org.apache.lucene.internal.vectorization." + className);
-            var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void)));
-            try
-            {
-                return (VectorizationProvider)(constr.Invoke());
-            }
-            catch (NotSupportedException uoe)
-            {
+            //// we use method handles with lookup, so we do not need to deal with setAccessible as we
+            //// have private access through the lookup:
+            //var lookup = MethodHandles.Lookup();
+            //var cls = lookup.FindClass("Lucene.internal.vectorization." + className);
+            //var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void)));
+            //try
+            //{
+            //    return (VectorizationProvider)(constr.Invoke());
+            //}
+            //catch (NotSupportedException uoe)
+            //{
                 // not supported because preferred vector size too small or similar
-                LOG.Warning("Java vector incubator API was not enabled. " + uoe.GetMessage());
+                //LOG.Warning("Java vector incubator API was not enabled. " + uoe.GetMessage());
                 return new DefaultVectorizationProvider();
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            catch (Exception th)
-            {
-                throw new InvalidOperationException(th);
-            }
+            //}
+            //catch (Exception e)
+            //{
+            //    throw;
+            //}
+            //catch (Exception e)
+            //{
+            //    throw;
+            //}
+            //catch (Exception th)
+            //{
+            //    throw new InvalidOperationException(nameof(Exception) , th);
+            //}
         }
         catch (NoSuchMethodException e)
         {
             throw new LinkageError(className + " is missing correctly typed constructor", e);
         }
-        catch (IllegalAccessException e)
+        catch (MemberAccessException e)
         {
             throw new LinkageError(className + " is missing correctly typed constructor", e);
         }

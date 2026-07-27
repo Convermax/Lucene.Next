@@ -20,8 +20,14 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public record FieldStats(string field, long maxDoc, long docCount, long sumTotalTermFreq, long sumDocFreq)
+public record FieldStats
 {
+    public string field;
+    public long maxDoc;
+    public long docCount;
+    public long sumTotalTermFreq;
+    public long sumDocFreq;
+
     /// <summary>
     /// Creates statistics instance for a field.
     /// </summary>
@@ -30,7 +36,7 @@ public record FieldStats(string field, long maxDoc, long docCount, long sumTotal
     /// <exception cref = "IllegalArgumentException">if {@code docCount} is more than {@code maxDoc}.</exception>
     /// <exception cref = "IllegalArgumentException">if {@code sumDocFreq} is less than {@code docCount}.</exception>
     /// <exception cref = "IllegalArgumentException">if {@code sumTotalTermFreq} is less than {@code sumDocFreq}.</exception>
-    public FieldStats()
+    public FieldStats(string field, long maxDoc, long docCount, long sumTotalTermFreq, long sumDocFreq)
     {
         Objects.RequireNonNull(field);
         if (maxDoc <= 0)
@@ -67,5 +73,11 @@ public record FieldStats(string field, long maxDoc, long docCount, long sumTotal
         {
             throw new ArgumentException("sumTotalTermFreq must be at least sumDocFreq, sumTotalTermFreq: " + sumTotalTermFreq + ", sumDocFreq: " + sumDocFreq);
         }
+
+        this.field = field;
+        this.maxDoc = maxDoc;
+        this.docCount = docCount;
+        this.sumTotalTermFreq = sumTotalTermFreq;
+        this.sumDocFreq = sumDocFreq;
     }
 }

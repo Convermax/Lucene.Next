@@ -1,23 +1,25 @@
 using J2N;
-using J2N.IO;
 using J2N.Collections;
+using J2N.IO;
 using J2N.Numerics;
 using J2N.Text;
-using J2N.Threading.Atomic;
 using J2N.Threading;
+using J2N.Threading.Atomic;
 using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Lucene.Util.Quantization.QuantizedByteVectorValues;
+using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 namespace Lucene.Util.Quantization;
 public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
@@ -36,7 +38,6 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
          // /**
         //  * Each dimension is quantized to 8 bits and treated as an unsigned value.
         //  */
-        // UNSIGNED_BYTE(0, (byte) 8, 8)
         UNSIGNED_BYTE,
         /// <summary>
         /// Each dimension is quantized to 4 bits two values are packed into each output byte.
@@ -44,7 +45,6 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
          // /**
         //  * Each dimension is quantized to 4 bits two values are packed into each output byte.
         //  */
-        // PACKED_NIBBLE(1, (byte) 4, 4)
         PACKED_NIBBLE,
         /// <summary>
         /// Each dimension is quantized to 7 bits and treated as a signed value.
@@ -60,7 +60,6 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
         //  * This setting will produce an index the same size as {@link #UNSIGNED_BYTE} but will produce
         //  * less accurate vector comparisons.
         //  */
-        // SEVEN_BIT(2, (byte) 7, 8)
         SEVEN_BIT,
         /// <summary>
         /// Each dimension is quantized to a single bit and packed into bytes. During query time, the
@@ -76,7 +75,6 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
         //  * <p>This is the most space efficient encoding, and will produce an index 8x smaller than
         //  * {@link #UNSIGNED_BYTE}. However, this comes at the cost of accuracy.
         //  */
-        // SINGLE_BIT_QUERY_NIBBLE(3, (byte) 1, 1, (byte) 4, 4)
         SINGLE_BIT_QUERY_NIBBLE,
         /// <summary>
         /// Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
@@ -94,28 +92,6 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
         //  * between the compression of {@link #SINGLE_BIT_QUERY_NIBBLE} and the accuracy of {@link
         //  * #PACKED_NIBBLE}.
         //  */
-        // DIBIT_QUERY_NIBBLE(4, (byte) 2, 2, (byte) 4, 4) {
-        // 
-        //     @Override
-        //     public int getDiscreteDimensions(int dimensions) {
-        //         int queryDiscretized = (dimensions * 4 + 7) / 8 * 8 / 4;
-        //         // we want to force dibit packing to byte boundaries assuming single bit striping
-        //         // so we discretize to the same as single bit encoding
-        //         int docDiscretized = (dimensions + 7) / 8 * 8;
-        //         int maxDiscretized = Math.max(queryDiscretized, docDiscretized);
-        //         assert maxDiscretized % (8.0 / 4) == 0 : "bad discretized=" + maxDiscretized + " for dim=" + dimensions;
-        //         assert maxDiscretized % (8.0 / 2) == 0 : "bad discretized=" + maxDiscretized + " for dim=" + dimensions;
-        //         return maxDiscretized;
-        //     }
-        // 
-        //     @Override
-        //     public int getDocPackedLength(int dimensions) {
-        //         int discretized = getDiscreteDimensions(dimensions);
-        //         // DIBIT should be stored as two single bits striped
-        //         return 2 * ((discretized + 7) / 8);
-        //     }
-        // }
-        // 
         DIBIT_QUERY_NIBBLE
     // --------------------
     // TODO enum body members
@@ -130,52 +106,6 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
     // /**
     //  * The number used to identify this encoding on the wire, rather than relying on ordinal.
     //  */
-    // private final int wireNumber;
-    // private final byte bits, queryBits;
-    // private final int bitsPerDim, queryBitsPerDim;
-    // ScalarEncoding(int wireNumber, byte bits, int bitsPerDim) {
-    //     this.wireNumber = wireNumber;
-    //     this.bits = bits;
-    //     this.queryBits = bits;
-    //     this.bitsPerDim = bitsPerDim;
-    //     this.queryBitsPerDim = bitsPerDim;
-    // }
-    // ScalarEncoding(int wireNumber, byte bits, int bitsPerDim, byte queryBits, int queryBitsPerDim) {
-    //     this.wireNumber = wireNumber;
-    //     this.bits = bits;
-    //     this.queryBits = queryBits;
-    //     this.bitsPerDim = bitsPerDim;
-    //     this.queryBitsPerDim = queryBitsPerDim;
-    // }
-    // public boolean isAsymmetric() {
-    //     return bits != queryBits;
-    // }
-    // public int getWireNumber() {
-    //     return wireNumber;
-    // }
-    // /**
-    //  * Return the number of bits used per dimension.
-    //  */
-    // public byte getBits() {
-    //     return bits;
-    // }
-    // public byte getQueryBits() {
-    //     return queryBits;
-    // }
-    // /**
-    //  * Return the number of dimensions rounded up to fit into whole bytes.
-    //  */
-    // public int getDiscreteDimensions(int dimensions) {
-    //     if (queryBits == bits) {
-    //         int totalBits = dimensions * bitsPerDim;
-    //         return (totalBits + 7) / 8 * 8 / bitsPerDim;
-    //     }
-    //     int queryDiscretized = (dimensions * queryBitsPerDim + 7) / 8 * 8 / queryBitsPerDim;
-    //     int docDiscretized = (dimensions * bitsPerDim + 7) / 8 * 8 / bitsPerDim;
-    //     int maxDiscretized = Math.max(queryDiscretized, docDiscretized);
-    //     assert maxDiscretized % (8.0 / queryBitsPerDim) == 0 : "bad discretized=" + maxDiscretized + " for dim=" + dimensions;
-    //     assert maxDiscretized % (8.0 / bitsPerDim) == 0 : "bad discretized=" + maxDiscretized + " for dim=" + dimensions;
-    //     return maxDiscretized;
     // }
     // /**
     //  * Return the number of dimensions that can be packed into a single byte.
@@ -185,21 +115,6 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
     // }
     // public int getQueryBitsPerDim() {
     //     return this.queryBitsPerDim;
-    // }
-    // /**
-    //  * Return the number of bytes required to store a packed vector of the given dimensions.
-    //  */
-    // public int getDocPackedLength(int dimensions) {
-    //     int discretized = getDiscreteDimensions(dimensions);
-    //     // how many bytes do we need to store the quantized vector?
-    //     int totalBits = discretized * bitsPerDim;
-    //     return (totalBits + 7) / 8;
-    // }
-    // public int getQueryPackedLength(int dimensions) {
-    //     int discretized = getDiscreteDimensions(dimensions);
-    //     // how many bytes do we need to store the quantized vector?
-    //     int totalBits = discretized * queryBitsPerDim;
-    //     return (totalBits + 7) / 8;
     // }
     // /**
     //  * Returns the encoding for the given wire number, or empty if unknown.
@@ -256,4 +171,121 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
     /// <returns>the dot product of the centroid.</returns>
     public abstract float GetCentroidDP();
     public abstract override QuantizedByteVectorValues Copy();
+}
+
+public  static class ScalarEncodingUtils
+{
+    record ScalarEncodingInfo(int wireNumber, byte bits, int bitsPerDim, byte queryBits, int queryBitsPerDim)
+    {
+        public ScalarEncodingInfo(int wireNumber, byte bits, int bitsPerDim):this(wireNumber, bits, bitsPerDim, 0, 0)
+        {
+
+        }
+    }
+    static Dictionary<ScalarEncoding, ScalarEncodingInfo> Map = new()
+    {
+        { UNSIGNED_BYTE, new ScalarEncodingInfo(0, (byte) 8, 8) },
+        { PACKED_NIBBLE, new ScalarEncodingInfo(1, (byte) 4, 4) },
+        { SEVEN_BIT, new ScalarEncodingInfo(2, (byte) 7, 8) },
+        { SINGLE_BIT_QUERY_NIBBLE, new ScalarEncodingInfo(3, (byte) 1, 1, (byte) 4, 4) },
+        { DIBIT_QUERY_NIBBLE, new ScalarEncodingInfo(4, (byte) 2, 2, (byte) 4, 4) }
+    };
+    
+    public static byte GetBits(this ScalarEncoding enc)
+    {
+        return Map[enc].bits;
+    }
+
+    public static byte GetQueryBits(this ScalarEncoding enc)
+    {
+        return Map[enc].queryBits;
+    }
+    public static bool IsAsymmetric(this ScalarEncoding enc)
+    {
+        return Map[enc].bits != Map[enc].queryBits;
+    }
+    public static int GetWireNumber(this ScalarEncoding enc)
+    {
+        return Map[enc].wireNumber;
+    }
+    public static int GetDiscreteDimensions(this ScalarEncoding enc, int dimensions)
+    {
+        if (enc == ScalarEncoding.DIBIT_QUERY_NIBBLE)
+        {
+            int queryDiscretized = (dimensions * 4 + 7) / 8 * 8 / 4;
+            // we want to force dibit packing to byte boundaries assuming single bit striping
+            // so we discretize to the same as single bit encoding
+            int docDiscretized = (dimensions + 7) / 8 * 8;
+            int maxDiscretized = Math.Max(queryDiscretized, docDiscretized);
+            if(!(maxDiscretized % (8.0 / 4) == 0 ))
+                Debug.Fail("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
+            if(!(maxDiscretized % (8.0 / 2) == 0 ))
+                Debug.Fail("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
+            return maxDiscretized;
+        } 
+        else 
+        {
+            if (Map[enc].queryBits == Map[enc].bits)
+            {
+                int totalBits = dimensions * Map[enc].bitsPerDim;
+                return (totalBits + 7) / 8 * 8 / Map[enc].bitsPerDim;
+            }
+            int queryDiscretized = (dimensions * Map[enc].queryBitsPerDim + 7) / 8 * 8 / Map[enc].queryBitsPerDim;
+            int docDiscretized = (dimensions * Map[enc].bitsPerDim + 7) / 8 * 8 / Map[enc].bitsPerDim;
+            int maxDiscretized = Math.Max(queryDiscretized, docDiscretized);
+            if(!( maxDiscretized % (8.0 / Map[enc].queryBitsPerDim) == 0))
+                Debug.Fail("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
+            if (!(maxDiscretized % (8.0 / Map[enc].bitsPerDim) == 0))
+                Debug.Fail("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
+            return maxDiscretized;
+        }
+    }
+
+    public static int GetQueryPackedLength(this ScalarEncoding enc, int dimensions)
+    {
+        int discretized = enc.GetDiscreteDimensions(dimensions);
+        // how many bytes do we need to store the quantized vector?
+        int totalBits = discretized * Map[enc].queryBitsPerDim;
+        return (totalBits + 7) / 8;
+    }
+
+    public static int GetDocPackedLength(this ScalarEncoding enc, int dimensions)
+    {
+        if (enc == ScalarEncoding.DIBIT_QUERY_NIBBLE)
+        {
+
+            int discretized = enc.GetDiscreteDimensions(dimensions);
+            // dibit should be stored as two single bits striped
+            return 2 * ((discretized + 7) / 8);
+        }
+        else 
+        {
+            int discretized = enc.GetDiscreteDimensions(dimensions);
+            // how many bytes do we need to store the quantized vector?
+            int totalBits = discretized * Map[enc].bitsPerDim;
+            return (totalBits + 7) / 8;
+        }
+    }
+    public static ScalarEncoding FromNumBits(int bits)
+    {
+        foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
+        {
+            if (Map[encoding].bits == bits)
+            {
+                return encoding;
+            }
+        }
+        throw new ArgumentException("No encoding for " + bits + " bits");
+    }
+    public static Optional<ScalarEncoding> FromWireNumber(int wireNumber)
+    {
+        foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
+        {
+            if (Map[encoding].wireNumber == wireNumber)
+            {
+                return Optional<ScalarEncoding>.Of(encoding);
+            }
+        }
+        return Optional<ScalarEncoding>.Empty();
+    }
 }

@@ -665,7 +665,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return null;
         }
 
-        return new AnonymousNormsProducer(@delegate);
+        return new AnonymousNormsProducer(this, @delegate);
     }
 
     private sealed class AnonymousNormsProducer : NormsProducer
@@ -702,7 +702,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return null;
         }
 
-        return new AnonymousDocValuesProducer(@delegate);
+        return new AnonymousDocValuesProducer(this, @delegate);
     }
 
     private sealed class AnonymousDocValuesProducer : DocValuesProducer
@@ -896,7 +896,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         if (!(ThreadingUtils.HoldsLock(this)))
             Trace.Fail("Thread.HoldsLock(this)");
         // this is mainly there to make sure we change anything in the way we merge we realize it early
-        int timesCached = cacheStats.Compute(field + "N:" + norms, ((_, i) => i == null ? 1 : i + 1));
+        int? timesCached = cacheStats.Compute(field + "N:" + norms, ((_, i) => i == null ? 1 : i + 1));
         if (timesCached > 1)
         {
             if (!(norms == false))

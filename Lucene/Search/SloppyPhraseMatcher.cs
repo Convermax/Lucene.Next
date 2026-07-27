@@ -57,7 +57,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         this.slop = slop;
         this.numPostings = postings.Length;
         this.captureLeadMatch = captureLeadMatch;
-        pq = PriorityQueue.UsingLessThan(postings.Length, ((pp1, pp2) =>
+        pq = PriorityQueue<PhrasePositions>.UsingLessThan<PhrasePositions>(postings.Length, ((pp1, pp2) =>
         {
             if (pp1.position == pp2.position)
                 // same doc and pp.position, so decide by actual term positions.
@@ -94,7 +94,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private sealed class AnonymousImpacts : Impacts
     {
         private readonly FreqAndNormBuffer impactBuffer = new FreqAndNormBuffer();
-        AnonymousImpacts()
+        internal AnonymousImpacts()
         {
             impactBuffer.Add(int.MaxValue, 1);
         }
@@ -640,7 +640,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         IComparer<PhrasePositions> cmprtr = Comparator.ComparingInt<PhrasePositions>(((pp) => pp.offset));
         for (int i = 0; i < rptGroups.Length; i++)
         {
-            PhrasePositions[] rg = rgs[i].ToArray<PhrasePositions[]>();
+            PhrasePositions[] rg = rgs[i].ToArray();
             DummyArrays.Sort(rg, cmprtr);
             rptGroups[i] = rg;
             for (int j = 0; j < rg.Length; j++)
@@ -749,7 +749,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         {
             foreach (Term t in pp.terms)
             {
-                int cnt = tcnt.Compute(t, ((_, old) => old == null ? 1 : 1 + old));
+                int? cnt = tcnt.Compute(t, ((_, old) => old == null ? 1 : 1 + old));
                 if (cnt == 2)
                 {
                     tord.Put(t, tord.Count);
@@ -779,7 +779,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             }
         }
 
-        return rp.ToArray<PhrasePositions[]>();
+        return rp.ToArray();
     }
 
     /// <summary>
@@ -839,8 +839,8 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     /// </summary>
     private Dictionary<Term, int> TermGroups(LinkedHashMap<Term, int> tord, List<FixedBitSet> bb)
     {
-        Dictionary<Term, int> tg = new Dictionary();
-        Term[] t = tord.KeySet().ToArray<Term[]>();
+        Dictionary<Term, int> tg = new Dictionary<Term, int>();
+        Term[] t = tord.KeySet().ToArray();
         for (int i = 0; i < bb.Count; i++)
         {
             // i is the group no.

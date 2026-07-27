@@ -25,15 +25,15 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : DoubleValuesSource
 {
     private readonly float[] queryVector;
     private readonly string fieldName;
-    private VectorSimilarityFunction vectorSimilarityFunction;
+    private VectorSimilarityFunction? vectorSimilarityFunction;
     /// <summary>
     /// Creates a {@link DoubleValuesSource} that returns vector similarity score between provided
     /// query vector and field for documents.
     /// </summary>
     /// <param name = "vector">the query vector</param>
-    /// <param name = "fieldName">the field name of the {@link org.apache.lucene.document.KnnFloatVectorField}</param>
+    /// <param name = "fieldName">the field name of the {@link Lucene.document.KnnFloatVectorField}</param>
     /// <param name = "vectorSimilarityFunction">the vector similarity function to use</param>
-    public FullPrecisionFloatVectorSimilarityValuesSource(float[] vector, string fieldName, VectorSimilarityFunction vectorSimilarityFunction)
+    public FullPrecisionFloatVectorSimilarityValuesSource(float[] vector, string fieldName, VectorSimilarityFunction? vectorSimilarityFunction)
     {
         this.queryVector = vector;
         this.fieldName = fieldName;
@@ -46,7 +46,7 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : DoubleValuesSource
     /// field.
     /// </summary>
     /// <param name = "vector">the query vector</param>
-    /// <param name = "fieldName">the field name of the {@link org.apache.lucene.document.KnnFloatVectorField}</param>
+    /// <param name = "fieldName">the field name of the {@link Lucene.document.KnnFloatVectorField}</param>
     public FullPrecisionFloatVectorSimilarityValuesSource(float[] vector, string fieldName) : this(vector, fieldName, null)
     {
     }
@@ -82,8 +82,8 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : DoubleValuesSource
                 return DoubleValues.EMPTY;
             }
 
-            DocIdSetIterator iterator = scorer.GetEnumerator();
-            return new AnonymousDoubleValues(scorer, iterator);
+            DocIdSetIterator vectiterator = scorer.GetEnumerator();
+            return new AnonymousDoubleValues(scorer, vectiterator);
         }
 
         KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
@@ -115,7 +115,7 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : DoubleValuesSource
     {
         public override double DoubleValue()
         {
-            return this.pclass.vectorSimilarityFunction.Compare(this.pclass.queryVector, vectorValues.VectorValue(iterator.Index()));
+            return this.pclass.vectorSimilarityFunction.Value.Compare(this.pclass.queryVector, vectorValues.VectorValue(iterator.Index()));
         }
 
         public override bool AdvanceExact(int doc)
@@ -125,8 +125,8 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : DoubleValuesSource
 
         private readonly FullPrecisionFloatVectorSimilarityValuesSource pclass;
         private readonly FloatVectorValues vectorValues;
-        private readonly DocIdSetIterator iterator;
-        public AnonymousDoubleValues1(FullPrecisionFloatVectorSimilarityValuesSource pclass, FloatVectorValues vectorValues, DocIdSetIterator iterator)
+        private readonly KnnVectorValues.DocIndexIterator iterator;
+        public AnonymousDoubleValues1(FullPrecisionFloatVectorSimilarityValuesSource pclass, FloatVectorValues vectorValues, KnnVectorValues.DocIndexIterator iterator)
         {
             this.pclass = pclass;
             this.vectorValues = vectorValues;
@@ -161,7 +161,7 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : DoubleValuesSource
 
     public override string ToString()
     {
-        return "FullPrecisionFloatVectorSimilarityValuesSource(fieldName=" + fieldName + " vectorSimilarityFunction=" + vectorSimilarityFunction.Name() + " queryVector=" + DummyArrays.ToString(queryVector) + ")";
+        return "FullPrecisionFloatVectorSimilarityValuesSource(fieldName=" + fieldName + " vectorSimilarityFunction=" + vectorSimilarityFunction.Value.Name() + " queryVector=" + DummyArrays.ToString(queryVector) + ")";
     }
 
     public override bool IsCacheable(LeafReaderContext ctx)

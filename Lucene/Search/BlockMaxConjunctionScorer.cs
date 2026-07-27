@@ -32,10 +32,10 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     /// </summary>
     internal BlockMaxConjunctionScorer(ICollection<Scorer> scorersList)
     {
-        this.scorers = scorersList.ToArray<Scorer[]>();
+        this.scorers = scorersList.ToArray();
         // Sort scorer by cost
-        DummyArrays.Sort(this.scorers, Comparator.ComparingLong(((s) => s.GetEnumerator().Cost())));
-        this.scorables = DummyArrays.Stream(scorers).Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
+        DummyArrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((s) => s.GetEnumerator().Cost())));
+        this.scorables = DummyArrays.Stream(scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
         this.approximations = new DocIdSetIterator[scorers.Length];
         IList<TwoPhaseIterator> twoPhaseList = new List<TwoPhaseIterator>();
         for (int i = 0; i < scorers.Length; i++)
@@ -45,7 +45,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             if (twoPhase != null)
             {
                 twoPhaseList.Add(twoPhase);
-                approximations[i] = twoPhase.Approximation();
+                approximations[i] = twoPhase.approximation;
             }
             else
             {
@@ -56,8 +56,8 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             scorer.AdvanceShallow(0);
         }
 
-        this.twoPhases = twoPhaseList.ToArray<TwoPhaseIterator[]>();
-        DummyArrays.Sort(this.twoPhases, Comparator.ComparingDouble(TwoPhaseIterator.MatchCost()));
+        this.twoPhases = twoPhaseList.ToArray();
+        DummyArrays.Sort(this.twoPhases, Comparator.ComparingDouble<TwoPhaseIterator>(v=>v.MatchCost()));
     }
 
     public override TwoPhaseIterator TwoPhaseIterator()
@@ -78,8 +78,8 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         {
             foreach (TwoPhaseIterator twoPhase in this.pclass.twoPhases)
             {
-                if (!(twoPhase.Approximation().DocID() == this.pclass.DocID()))
-                    Trace.Fail("twoPhase.Approximation().DocID()==DocID()");
+                if (!(twoPhase.approximation.DocID() == this.pclass.DocID()))
+                    Trace.Fail("twoPhase.approximation.DocID()==DocID()");
                 if (twoPhase.Matches() == false)
                 {
                     return false;
@@ -113,7 +113,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     private DocIdSetIterator Approximation()
     {
         DocIdSetIterator lead = approximations[0];
-        return new AnonymousFilterDocIdSetIterator(lead, this, lead);
+        return new AnonymousFilterDocIdSetIterator(lead, this);
     }
 
     private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
@@ -227,10 +227,8 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
         private readonly Lucene.Search.DocIdSetIterator lead;
         private readonly BlockMaxConjunctionScorer pclass;
-        private readonly DocIdSetIterator lead;
-        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator lead, BlockMaxConjunctionScorer pclass, DocIdSetIterator lead) : base(lead)
+        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator lead, BlockMaxConjunctionScorer pclass) : base(lead)
         {
-            this.lead = lead;
             this.pclass = pclass;
             this.lead = lead;
         }

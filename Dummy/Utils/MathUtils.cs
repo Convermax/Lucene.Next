@@ -234,4 +234,9 @@ public class MathUtils
     {
         return DoubleUtils.LongBitsToDouble((long)(n + D_EXP_BIAS) << 24 - 1);
     }
+
+    public static float Log1p(double v)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -34,9 +34,9 @@ internal sealed class SegmentMerger
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
     internal SegmentMerger(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
     {
-        if (context.context != IOContext.Context.MERGE)
+        if (context.DoContext() != IOContext.Context.MERGE)
         {
-            throw new ArgumentException("IOContext.context should be MERGE; got: " + context.context);
+            throw new ArgumentException("IOContext.context should be MERGE; got: " + context.DoContext());
         }
 
         mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor);

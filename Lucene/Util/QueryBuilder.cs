@@ -510,11 +510,11 @@ public class QueryBuilder
             {
                 if (enablePositionIncrements)
                 {
-                    mpqb.Add(multiTerms.ToArray<Term[]>(), position);
+                    mpqb.Add(multiTerms.ToArray(), position);
                 }
                 else
                 {
-                    mpqb.Add(multiTerms.ToArray<Term[]>());
+                    mpqb.Add(multiTerms.ToArray());
                 }
 
                 multiTerms.Clear();
@@ -526,11 +526,11 @@ public class QueryBuilder
 
         if (enablePositionIncrements)
         {
-            mpqb.Add(multiTerms.ToArray<Term[]>(), position);
+            mpqb.Add(multiTerms.ToArray(), position);
         }
         else
         {
-            mpqb.Add(multiTerms.ToArray<Term[]>());
+            mpqb.Add(multiTerms.ToArray());
         }
 
         return mpqb.Build();
