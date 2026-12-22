@@ -72,7 +72,8 @@ function summary(rows) {
 
 async function run([checkout, project, out], named) {
   const root = path.resolve(checkout);
-  const exe = path.join(root, project, 'bin', 'Release', 'net9.0', `${project}.exe`);
+  const [, framework] = fs.readFileSync(path.join(root, project, `${project}.csproj`), 'utf8').match(/<TargetFramework>(.+?)</);
+  const exe = path.join(root, project, 'bin', 'Release', framework, `${project}.exe`);
   const temp = path.join(path.dirname(path.resolve(out)), `temp-${project}-${process.pid}`);
   fs.mkdirSync(temp, { recursive: true });
   const logs = `${path.resolve(out)}.log`;
