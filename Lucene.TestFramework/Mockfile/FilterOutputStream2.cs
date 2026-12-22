@@ -70,4 +70,20 @@ public abstract class FilterOutputStream2 : System.IO.Stream, IDisposable
     {
         @delegate.Write(b);
     }
+
+    public override bool CanRead => false;
+
+    public override bool CanSeek => @delegate.CanSeek;
+
+    public override bool CanWrite => @delegate.CanWrite;
+
+    public override long Length => @delegate.Length;
+
+    public override long Position { get => @delegate.Position; set => @delegate.Position = value; }
+
+    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    public override long Seek(long offset, System.IO.SeekOrigin origin) => @delegate.Seek(offset, origin);
+
+    public override void SetLength(long value) => @delegate.SetLength(value);
 }

@@ -99,7 +99,7 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
 
     public override void Write(byte[] buffer, int offset, int count)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public override bool CanWrite => @delegate.CanWrite;
@@ -118,6 +118,6 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
 
     public override long Seek(long offset, SeekOrigin origin)
     {
-        throw new NotImplementedException();
+        return @delegate.Seek(offset, origin);
     }
 }
