@@ -1,70 +1,327 @@
-
+using System.Diagnostics;
 
 namespace J2N;
-public class ThreadPoolExecutor:ExecutorService
+
+public class ThreadPoolExecutor : ExecutorService
 {
-    private int v1;
-    private int v2;
-    private long v3;
-    private object mINUTES;
-    private SynchronousQueue synchronousQueue;
-    private Action<Runnable> action;
-    private int threadCount;
-    private ThreadFactory threadFactory;
+    private readonly Action<Runnable>? action;
+    private readonly object sync = new object();
+    private readonly Queue<Runnable> queue = new Queue<Runnable>();
+    private readonly Queue<Runnable> directHandoffs = new Queue<Runnable>();
+    private readonly HashSet<ThreadWrapper> workers = new HashSet<ThreadWrapper>();
+
+    private int corePoolSize;
+    private int maximumPoolSize;
+    private long keepAliveNanos;
+    private bool synchronousHandoff;
+    private ThreadFactory? threadFactory;
+    private bool shutdown;
+    private bool stop;
+    private int idleWorkers;
 
     public ThreadPoolExecutor(Action<Runnable> action)
     {
-        this.action = action;
+        this.action = action ?? throw new ArgumentNullException(nameof(action));
     }
 
     public ThreadPoolExecutor(ThreadFactory threadFactory)
     {
-        this.threadFactory = threadFactory;
+        Init(0, int.MaxValue, 60L, TimeUnit.SECONDS, true, threadFactory);
     }
 
     public ThreadPoolExecutor(int threadCount, ThreadFactory threadFactory)
     {
-        this.threadCount = threadCount;
-        this.threadFactory = threadFactory;
+        Init(threadCount, threadCount, 0L, TimeUnit.MILLISECONDS, false, threadFactory);
     }
 
-    public ThreadPoolExecutor(int v1, int v2, long v3, object mINUTES, SynchronousQueue synchronousQueue)
+    public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, object unit, SynchronousQueue synchronousQueue)
     {
-        this.v1 = v1;
-        this.v2 = v2;
-        this.v3 = v3;
-        this.mINUTES = mINUTES;
-        this.synchronousQueue = synchronousQueue;
+        Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, true, null);
     }
 
-    public ThreadPoolExecutor(int v1, int v2, long v3, object mINUTES, SynchronousQueue synchronousQueue, ThreadFactory namedThreadFactory)
+    public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, object unit, SynchronousQueue synchronousQueue, ThreadFactory threadFactory)
     {
-
+        Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, true, threadFactory);
     }
 
-    public ThreadPoolExecutor(int threads1, int threads2, long v, TimeUnit mILLISECONDS, LinkedBlockingQueue<Runnable> linkedBlockingQueue, ThreadFactory namedThreadFactory)
+    public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, LinkedBlockingQueue<Runnable> workQueue, ThreadFactory threadFactory)
     {
+        Init(corePoolSize, maximumPoolSize, keepAliveTime, unit, false, threadFactory);
     }
 
-    public override bool AwaitTermination(long v, TimeUnit sECONDS)
+    private void Init(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, bool synchronousHandoff, ThreadFactory? threadFactory)
     {
-        //throw new NotImplementedException();
-        return true;
+        if (corePoolSize < 0 || maximumPoolSize <= 0 || maximumPoolSize < corePoolSize || keepAliveTime < 0)
+            throw new ArgumentException($"Invalid pool parameters: core={corePoolSize}, max={maximumPoolSize}, keepAlive={keepAliveTime}");
+        ArgumentNullException.ThrowIfNull(unit);
+        this.corePoolSize = corePoolSize;
+        this.maximumPoolSize = maximumPoolSize;
+        this.keepAliveNanos = unit.ToNanos(keepAliveTime);
+        this.synchronousHandoff = synchronousHandoff;
+        this.threadFactory = threadFactory ?? new ThreadFactory();
+    }
+
+    public override void Execute(Runnable command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (action is not null)
+        {
+            lock (sync)
+            {
+                if (shutdown)
+                    throw new RejectedExecutionException("Already shutdown");
+            }
+            action(command);
+            return;
+        }
+
+        ThreadWrapper? toStart = null;
+        lock (sync)
+        {
+            if (shutdown)
+                throw new RejectedExecutionException("Already shutdown");
+
+            if (synchronousHandoff)
+            {
+                if (idleWorkers > directHandoffs.Count)
+                {
+                    directHandoffs.Enqueue(command);
+                    Monitor.Pulse(sync);
+                    return;
+                }
+                if (workers.Count < maximumPoolSize)
+                {
+                    toStart = CreateWorkerLocked(command);
+                }
+                else
+                {
+                    throw new RejectedExecutionException("Thread pool exhausted");
+                }
+            }
+            else if (workers.Count < corePoolSize)
+            {
+                toStart = CreateWorkerLocked(command);
+            }
+            else
+            {
+                queue.Enqueue(command);
+                if (workers.Count == 0 && maximumPoolSize > 0)
+                    toStart = CreateWorkerLocked(null);
+                else
+                    Monitor.Pulse(sync);
+            }
+        }
+
+        StartWorker(toStart);
+    }
+
+    private ThreadWrapper CreateWorkerLocked(Runnable? firstTask)
+    {
+        ThreadWrapper? self = null;
+        self = threadFactory!.NewThread(() => RunWorker(firstTask, self!));
+        workers.Add(self);
+        return self;
+    }
+
+    private void StartWorker(ThreadWrapper? worker)
+    {
+        if (worker is null)
+            return;
+        try
+        {
+            worker.Start();
+        }
+        catch
+        {
+            lock (sync)
+            {
+                workers.Remove(worker);
+                if (shutdown && workers.Count == 0)
+                    Monitor.PulseAll(sync);
+            }
+            throw;
+        }
+    }
+
+    private void RunWorker(Runnable? firstTask, ThreadWrapper self)
+    {
+        Runnable? task = firstTask;
+        bool completedAbruptly = true;
+        try
+        {
+            while (task is not null || (task = GetTask()) is not null)
+            {
+                bool shouldInterrupt;
+                lock (sync)
+                {
+                    shouldInterrupt = stop;
+                }
+                if (shouldInterrupt && !self.IsInterrupted)
+                    self.Interrupt();
+                try
+                {
+                    task();
+                }
+                finally
+                {
+                    task = null;
+                }
+            }
+            completedAbruptly = false;
+        }
+        finally
+        {
+            ProcessWorkerExit(self, completedAbruptly);
+        }
+    }
+
+    private Runnable? GetTask()
+    {
+        long waitStart = 0;
+        bool waiting = false;
+        lock (sync)
+        {
+            while (true)
+            {
+                if (stop)
+                    return null;
+                if (directHandoffs.Count > 0)
+                    return directHandoffs.Dequeue();
+                if (queue.Count > 0)
+                    return queue.Dequeue();
+                if (shutdown)
+                    return null;
+
+                bool timed = workers.Count > corePoolSize;
+                if (timed && keepAliveNanos <= 0)
+                    return null;
+
+                if (timed)
+                {
+                    if (!waiting)
+                    {
+                        waitStart = Stopwatch.GetTimestamp();
+                        waiting = true;
+                    }
+                    long remainingNanos = keepAliveNanos - Stopwatch.GetElapsedTime(waitStart).Ticks * 100;
+                    if (remainingNanos <= 0)
+                        return null;
+                    int waitMs = (int)Math.Min((remainingNanos - 1) / 1_000_000 + 1, int.MaxValue);
+                    idleWorkers++;
+                    try
+                    {
+                        Monitor.Wait(sync, waitMs);
+                    }
+                    catch (ThreadInterruptedException)
+                    {
+                        waiting = false;
+                    }
+                    finally
+                    {
+                        idleWorkers--;
+                    }
+                }
+                else
+                {
+                    waiting = false;
+                    idleWorkers++;
+                    try
+                    {
+                        Monitor.Wait(sync);
+                    }
+                    catch (ThreadInterruptedException)
+                    {
+                    }
+                    finally
+                    {
+                        idleWorkers--;
+                    }
+                }
+            }
+        }
+    }
+
+    private void ProcessWorkerExit(ThreadWrapper self, bool completedAbruptly)
+    {
+        ThreadWrapper? replacement = null;
+        lock (sync)
+        {
+            workers.Remove(self);
+            if (!stop && workers.Count < maximumPoolSize)
+            {
+                bool needReplacement = (completedAbruptly && !shutdown && workers.Count < corePoolSize)
+                    || ((queue.Count > 0 || directHandoffs.Count > 0) && workers.Count == 0);
+                if (needReplacement)
+                    replacement = CreateWorkerLocked(null);
+            }
+            if (shutdown && workers.Count == 0)
+                Monitor.PulseAll(sync);
+        }
+
+        StartWorker(replacement);
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        lock (sync)
+        {
+            shutdown = true;
+            Monitor.PulseAll(sync);
+        }
+    }
+
+    public override IList<Runnable> ShutdownNow()
+    {
+        base.Shutdown();
+        List<Runnable> remaining;
+        ThreadWrapper[] toInterrupt;
+        lock (sync)
+        {
+            shutdown = true;
+            stop = true;
+            remaining = new List<Runnable>(directHandoffs.Count + queue.Count);
+            while (directHandoffs.Count > 0)
+                remaining.Add(directHandoffs.Dequeue());
+            while (queue.Count > 0)
+                remaining.Add(queue.Dequeue());
+            toInterrupt = workers.ToArray();
+            Monitor.PulseAll(sync);
+        }
+        foreach (var worker in toInterrupt)
+            worker.Interrupt();
+        return remaining;
+    }
+
+    public override bool AwaitTermination(long timeout, TimeUnit unit)
+    {
+        ArgumentNullException.ThrowIfNull(unit);
+        if (action is not null)
+        {
+            lock (sync)
+            {
+                return shutdown;
+            }
+        }
+
+        long timeoutNanos = unit.ToNanos(timeout);
+        long start = Stopwatch.GetTimestamp();
+        lock (sync)
+        {
+            while (!(shutdown && workers.Count == 0))
+            {
+                long remainingNanos = timeoutNanos - Stopwatch.GetElapsedTime(start).Ticks * 100;
+                if (remainingNanos <= 0)
+                    return false;
+                int waitMs = (int)Math.Min((remainingNanos - 1) / 1_000_000 + 1, int.MaxValue);
+                Monitor.Wait(sync, waitMs);
+            }
+            return true;
+        }
     }
 
     public override void Dispose()
     {
-    }
-
-    public override void Execute(Runnable value)
-    {
-        value();
-    }
-
-
-    public override IList<Runnable> ShutdownNow()
-    {
-        this.Shutdown();
-        return new List<Runnable>();
+        Shutdown();
     }
 }

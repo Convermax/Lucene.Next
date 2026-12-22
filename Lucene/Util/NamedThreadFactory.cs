@@ -51,7 +51,7 @@ public class NamedThreadFactory : ThreadFactory
     /// Creates a new {@link Thread}
     /// </summary>
     /// <remarks>@seejava.util.concurrent.ThreadFactory#newThread(java.lang.Runnable)</remarks>
-    public virtual ThreadWrapper NewThread(Runnable r)
+    public override ThreadWrapper NewThread(Runnable r)
     {
         ThreadWrapper t = new ThreadWrapper(group, r, String.Format(Locale.ROOT, "{0}-{1}", this.threadNamePrefix, threadNumber.GetAndIncrement()), 0);
         t.SetDaemon(false);

@@ -133,6 +133,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
             defaultFieldToType.Reset();
             RestoreIndexWriterMaxDocs();
             TestRuleLimitSysouts.DetachTestCapture();
+            ShutdownExecutorService();
             RandomizedContext.Current().TriggerClose();
         }
     }
@@ -2807,6 +2808,10 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     [BeforeClass]
     public static void SetUpExecutorService()
     {
+        if (executor != null)
+        {
+            ShutdownExecutorService();
+        }
         int threads = TestUtil.NextInt(Random(), 1, 2);
         executor = new ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("LuceneTestCase"));
         // uncomment to intensify LUCENE-3840
@@ -2820,8 +2825,9 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
     [AfterClass]
     public static void ShutdownExecutorService()
     {
-        TestUtil.ShutdownExecutorService(executor);
+        var ex = executor;
         executor = null;
+        TestUtil.ShutdownExecutorService(ex);
     }
 
     /// <summary>
