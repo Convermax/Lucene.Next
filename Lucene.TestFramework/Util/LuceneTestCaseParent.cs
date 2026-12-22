@@ -130,7 +130,10 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
         }
         finally
         {
-            defaultFieldToType.Reset();
+            if (Volatile.Read(ref testFrameworkInfra) is ClassTestFrameworkInfra classInfra)
+                classInfra.ResetFieldToType();
+            else
+                defaultFieldToType.Reset();
             RestoreIndexWriterMaxDocs();
             TestRuleLimitSysouts.DetachTestCapture();
             ShutdownExecutorService();
@@ -295,6 +298,36 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
         {
             throw new Exception("Test framework infrastructure is not set to the expected value: " + prev + ", expected: " + expected);
         }
+    }
+
+    internal static IDisposable EnterClassScope(TestRuleMarkFailure failureMarker, SetupAndRestoreStaticEnv classEnv, TemporaryFilesSupplier tempFiles)
+    {
+        var infra = new ClassTestFrameworkInfra(failureMarker, classEnv, tempFiles);
+        var prev = Interlocked.Exchange(ref testFrameworkInfra, infra);
+        return new ActionDisposable(() => Interlocked.Exchange(ref testFrameworkInfra, prev));
+    }
+
+    private sealed class ClassTestFrameworkInfra : TestFrameworkInfra
+    {
+        private readonly TestRuleMarkFailure failureMarker;
+        private readonly SetupAndRestoreStaticEnv classEnv;
+        private readonly TemporaryFilesSupplier tempFiles;
+        private readonly FieldToType fieldToType = new FieldToType();
+
+        public ClassTestFrameworkInfra(TestRuleMarkFailure failureMarker, SetupAndRestoreStaticEnv classEnv, TemporaryFilesSupplier tempFiles)
+        {
+            this.failureMarker = failureMarker;
+            this.classEnv = classEnv;
+            this.tempFiles = tempFiles;
+        }
+
+        public Random ThreadRandom() => RandomizedContext.Current().GetRandom();
+        public void ResetFieldToType() => fieldToType.Reset();
+        public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
+        public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
+        public SuiteFailureState GetSuiteFailureState() => failureMarker;
+        public Lucene.Document.Field NewField(Random random, string name, object value, FieldType type) =>
+            fieldToType.NewField(random, name, value, type);
     }
 
     protected static TestFrameworkInfra GetTestFrameworkInfra()

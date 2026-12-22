@@ -295,8 +295,10 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
     /// </summary>
     public void After()
     {
-        Codec.SetDefault(savedCodec);
-        InfoStream.SetDefault(savedInfoStream);
+        if (savedCodec != null)
+            Codec.SetDefault(savedCodec);
+        if (savedInfoStream != null)
+            InfoStream.SetDefault(savedInfoStream);
         if (savedLocale != null)
         {
             locale = savedLocale;

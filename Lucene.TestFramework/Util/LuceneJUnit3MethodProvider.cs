@@ -23,6 +23,7 @@ using Xunit.Internal;
 using System.Diagnostics;
 using Xunit;
 using Lucene.Net.Tests.TestFramework;
+using Lucene.Tests.Util;
 using static Lucene.Tests.Util.LuceneTestCase;
 
 namespace Lucene.Net.Tests.TestFramework;
@@ -77,6 +78,21 @@ internal sealed class LuceneXunitTestAssemblyRunner : XunitTestAssemblyRunner
 {
     public static new LuceneXunitTestAssemblyRunner Instance { get; } = new();
 
+    protected override async ValueTask<RunSummary> RunTestCollections(XunitTestAssemblyRunnerContext ctxt, Exception? exception)
+    {
+        if (exception is not null)
+            return await base.RunTestCollections(ctxt, exception);
+
+        var summary = new RunSummary();
+        foreach (var collection in OrderTestCollections(ctxt))
+        {
+            summary.Aggregate(await RunTestCollection(ctxt, collection.Collection, collection.TestCases));
+            if (ctxt.CancellationTokenSource.IsCancellationRequested)
+                break;
+        }
+        return summary;
+    }
+
     protected override ValueTask<RunSummary> RunTestCollection(XunitTestAssemblyRunnerContext ctxt, IXunitTestCollection testCollection, IReadOnlyCollection<IXunitTestCase> testCases)
     {
         return LuceneXunitTestCollectionRunner.Instance.Run(
@@ -97,8 +113,10 @@ internal sealed class LuceneXunitTestCollectionRunner : XunitTestCollectionRunne
 
     protected override ValueTask<RunSummary> RunTestClass(XunitTestCollectionRunnerContext ctxt, IXunitTestClass testClass, IReadOnlyCollection<IXunitTestCase> testCases)
     {
-        var messageBus = new LuceneMessageBus(ctxt.MessageBus);
-        return LuceneXunitTestClassRunner.Instance.Run(
+        var failureMarker = new TestRuleMarkFailure();
+        var messageBus = new LuceneMessageBus(ctxt.MessageBus, failureMarker);
+        var classRunner = new LuceneXunitTestClassRunner(failureMarker);
+        return classRunner.Run(
             testClass,
             testCases,
             ctxt.ExplicitOption,
@@ -112,46 +130,108 @@ internal sealed class LuceneXunitTestCollectionRunner : XunitTestCollectionRunne
 
 internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
 {
-    public static new LuceneXunitTestClassRunner Instance { get; } = new();
+    private readonly TestRuleMarkFailure failureMarker;
+    private IDisposable? classScope;
+    private SetupAndRestoreStaticEnv? classEnv;
+    private TemporaryFilesSupplier? tempFiles;
+    private bool classEnvStarted;
+    private bool tempFilesInitialized;
+    private string? classSkipReason;
+
+    public LuceneXunitTestClassRunner(TestRuleMarkFailure failureMarker)
+    {
+        this.failureMarker = failureMarker;
+    }
 
     protected override ValueTask<bool> OnTestClassStarting(XunitTestClassRunnerContext ctxt)
     {
-        RandomizedContext.Current().BeginSuite(ctxt.TestClass.Class);
+        Type testClass = ctxt.TestClass.Class;
+        RandomizedContext.Current().BeginSuite(testClass);
+        if (typeof(LuceneTestCaseParent).IsAssignableFrom(testClass))
+        {
+            classEnv = new SetupAndRestoreStaticEnv(() => RandomizedContext.Current().GetRandom(), () => testClass);
+            tempFiles = new TemporaryFilesSupplier(failureMarker, () => RandomizedContext.Current().GetRandom(), () => testClass);
+            classScope = LuceneTestCaseParent.EnterClassScope(failureMarker, classEnv, tempFiles);
+            try
+            {
+                classEnvStarted = true;
+                classEnv.Before();
+                tempFilesInitialized = true;
+                tempFiles.Before();
+            }
+            catch (Exception ex) when (ex is Xunit.Sdk.SkipException || ex is AssumptionViolatedException)
+            {
+                classSkipReason = ex.Message;
+            }
+        }
         return base.OnTestClassStarting(ctxt);
     }
 
-    protected override ValueTask<RunSummary> RunTestMethod(XunitTestClassRunnerContext ctxt, IXunitTestMethod testMethod, IReadOnlyCollection<IXunitTestCase> testCases, object?[] constructorArguments)
+    protected override ValueTask<RunSummary> RunTestMethods(XunitTestClassRunnerContext ctxt, Exception? exception)
+    {
+        if (classSkipReason is not null)
+        {
+            return new ValueTask<RunSummary>(XunitRunnerHelper.SkipTestCases(
+                ctxt.MessageBus,
+                ctxt.CancellationTokenSource,
+                ctxt.TestCases,
+                classSkipReason,
+                sendTestCollectionMessages: false,
+                sendTestClassMessages: false,
+                sendTestMethodMessages: true,
+                sendTestCaseMessages: true,
+                sendTestMessages: true));
+        }
+        return base.RunTestMethods(ctxt, exception);
+    }
+
+    protected override async ValueTask<RunSummary> RunTestMethod(XunitTestClassRunnerContext ctxt, IXunitTestMethod testMethod, IReadOnlyCollection<IXunitTestCase> testCases, object?[] constructorArguments)
     {
         RandomizedContext.Current().BeginTest(testMethod.MethodName);
-        return base.RunTestMethod(ctxt, testMethod, testCases, constructorArguments);
+        try
+        {
+            return await base.RunTestMethod(ctxt, testMethod, testCases, constructorArguments);
+        }
+        finally
+        {
+            ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.TEST));
+        }
     }
 
     protected override async ValueTask<bool> OnTestClassFinished(XunitTestClassRunnerContext ctxt, RunSummary summary)
     {
-        try
-        {
-            return await base.OnTestClassFinished(ctxt, summary);
-        }
-        finally
-        {
-            RandomizedContext.Current().EndSuite();
-        }
+        if (summary.Failed > 0)
+            failureMarker.MarkFailed();
+
+        ctxt.Aggregator.Run(() => RandomizedContext.Current().TriggerClose(LifecycleScope.SUITE));
+        if (tempFilesInitialized && tempFiles is not null)
+            ctxt.Aggregator.Run(() => tempFiles.After());
+        if (classEnvStarted && classEnv is not null)
+            ctxt.Aggregator.Run(() => classEnv.After());
+        classScope?.Dispose();
+        classScope = null;
+        RandomizedContext.Current().EndSuite();
+
+        return await base.OnTestClassFinished(ctxt, summary);
     }
 }
 
 internal sealed class LuceneMessageBus : IMessageBus
 {
     private readonly IMessageBus inner;
+    private readonly TestRuleMarkFailure failureMarker;
 
-    public LuceneMessageBus(IMessageBus inner)
+    public LuceneMessageBus(IMessageBus inner, TestRuleMarkFailure failureMarker)
     {
         this.inner = inner;
+        this.failureMarker = failureMarker;
     }
 
     public bool QueueMessage(IMessageSinkMessage message)
     {
         if (message is TestFailed failed)
         {
+            failureMarker.MarkFailed();
             string repro = $"Reproduce with: TESTS_SEED={RandomizedContext.Current().GetRunnerSeedAsString()}";
             string[] msgs = failed.Messages;
             if (msgs is { Length: > 0 })

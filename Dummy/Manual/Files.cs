@@ -369,19 +369,25 @@ public static class Files
 
     public static void WalkFileTree<T>(FileSystemInfo location, FileVisitor<T> visitor)
     {
-        if(location is DirectoryInfo preDir)
-            visitor.PreVisitDirectory(preDir, new BasicFileAttributes(new FileInfo(location.FullName)));
-        foreach (var dir in Directory.GetDirectories(location.FullName))
+        if (!IsDirectory(location))
         {
-            var res = new DirectoryInfo(dir);
-            WalkFileTree<T>(res, visitor);
+            visitor.VisitFile(location, ReadAttributes(location, typeof(BasicFileAttributes)));
+            return;
         }
-        foreach (var dir in Directory.GetFiles(location.FullName))
+
+        visitor.PreVisitDirectory(location, ReadAttributes(location, typeof(BasicFileAttributes)));
+
+        var entries = new List<FileSystemInfo>();
+        using (var stream = NewDirectoryStream(location))
         {
-            visitor.VisitFile(new DirectoryInfo(dir), new BasicFileAttributes(new FileInfo(dir)));
+            foreach (var entry in stream)
+                entries.Add(entry);
         }
-        if (location is DirectoryInfo postDir)
-            visitor.PostVisitDirectory(postDir, null);
+
+        foreach (var entry in entries)
+            WalkFileTree<T>(entry, visitor);
+
+        visitor.PostVisitDirectory(location, null);
     }
 
     public static bool IsWritable(FileSystemInfo path)

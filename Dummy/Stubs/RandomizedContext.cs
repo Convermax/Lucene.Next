@@ -1,18 +1,21 @@
 
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 
 namespace J2N;
 public class RandomizedContext
 {
     private static readonly object InitLock = new();
+    private static readonly object CloseLock = new();
     private static RandomizedContext? current;
     private static readonly long rootSeed = ReadRootSeed();
     private long activeSeed = rootSeed;
     private long suiteSeed = rootSeed;
     private Type? targetClass;
     private readonly ThreadLocal<(long Seed, Random Rng)> random = new(() => (0, new Random(0)));
-    private static List<IDisposable> toClose = new List<IDisposable>();
+    private static readonly List<IDisposable> testToClose = new();
+    private static readonly List<IDisposable> suiteToClose = new();
 
     public RandomizedContext()
     {
@@ -91,9 +94,13 @@ public class RandomizedContext
         Volatile.Write(ref activeSeed, rootSeed);
     }
 
-    public T CloseAtEnd<T>(T resource, LifecycleScope sUITE) where T : IDisposable
+    public T CloseAtEnd<T>(T resource, LifecycleScope scope) where T : IDisposable
     {
-        toClose.Add(resource);
+        lock (CloseLock)
+        {
+            var list = scope == LifecycleScope.TEST ? testToClose : suiteToClose;
+            list.Add(resource);
+        }
         return resource;
     }
 
@@ -131,14 +138,36 @@ public class RandomizedContext
         return testType;
     }
 
-    public void TriggerClose()
+    public void TriggerClose(LifecycleScope scope = LifecycleScope.TEST)
     {
-        //foreach (var item in toClose)
-        //{
-        //    item.Dispose();
-        //}
-        toClose.Clear();
-        GC.Collect();
+        IDisposable[] items;
+        lock (CloseLock)
+        {
+            var list = scope == LifecycleScope.TEST ? testToClose : suiteToClose;
+            if (list.Count == 0)
+                return;
+            items = list.ToArray();
+            list.Clear();
+        }
+
+        List<Exception>? exceptions = null;
+        for (int i = items.Length - 1; i >= 0; i--)
+        {
+            try
+            {
+                items[i].Dispose();
+            }
+            catch (Exception ex)
+            {
+                exceptions ??= new List<Exception>();
+                exceptions.Add(ex);
+            }
+        }
+
+        if (exceptions is { Count: 1 })
+            ExceptionDispatchInfo.Capture(exceptions[0]).Throw();
+        if (exceptions is { Count: > 1 })
+            throw new AggregateException(exceptions);
     }
 
     ~RandomizedContext()
