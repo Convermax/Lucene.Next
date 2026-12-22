@@ -103,7 +103,7 @@ async function run([checkout, project, out], named) {
 }
 
 function load(file) {
-  const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+  const [head, ...lines] = fs.readFileSync(file, 'utf8').replace(/\n$/, '').split('\n');
   const columns = head.split('\t');
   return new Map(
     lines.map((line) => {
