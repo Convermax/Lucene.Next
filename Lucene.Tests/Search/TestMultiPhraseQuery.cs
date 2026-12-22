@@ -48,7 +48,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         MultiPhraseQuery.Builder query2builder = new MultiPhraseQuery.Builder();
         query1builder.Add(new Term("body", "blueberry"));
         query2builder.Add(new Term("body", "strawberry"));
-        IList<Term> termsWithPrefix = new List();
+        IList<Term> termsWithPrefix = new List<Term>();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
         Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
@@ -66,10 +66,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
             }
         }
         while (te.Next() != null);
-        query1builder.Add(termsWithPrefix.ToArray<Term[]>());
+        query1builder.Add(termsWithPrefix.ToArray());
         MultiPhraseQuery query1 = query1builder.Build();
         AssertEquals("body:\"blueberry (piccadilly pie pizza)\"", query1.ToString());
-        query2builder.Add(termsWithPrefix.ToArray<Term[]>());
+        query2builder.Add(termsWithPrefix.ToArray());
         MultiPhraseQuery query2 = query2builder.Build();
         AssertEquals("body:\"strawberry (piccadilly pie pizza)\"", query2.ToString());
         ScoreDoc[] result;
@@ -90,7 +90,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
             }
         }
         while (te.Next() != null);
-        query3builder.Add(termsWithPrefix.ToArray<Term[]>());
+        query3builder.Add(termsWithPrefix.ToArray());
         query3builder.Add(new Term("body", "pizza"));
         MultiPhraseQuery query3 = query3builder.Build();
         result = searcher.Search(query3, 1000).scoreDocs;

@@ -52,7 +52,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             leaves.Add(SlowCodecReaderWrapper.Wrap(leaf.Reader()));
         }
 
-        iwOut.AddIndexes(leaves.ToArray<CodecReader[]>());
+        iwOut.AddIndexes(leaves.ToArray());
         iwOut.ForceMerge(1);
         iwOut.Dispose();
         rdOut.Dispose();

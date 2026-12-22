@@ -32,9 +32,9 @@ using Version = Lucene.Util.Version;
 namespace Lucene.Index;
 public class TestDoc : LuceneTestCase
 {
-    private System.IO.DirectoryInfo workDir;
-    private System.IO.DirectoryInfo indexDir;
-    private Collection<System.IO.DirectoryInfo> files;
+    private System.IO.FileSystemInfo workDir;
+    private System.IO.FileSystemInfo indexDir;
+    private IList<System.IO.FileSystemInfo> files;
     /// <summary>
     /// Set the test case. This test case needs a few text files created in the current working
     /// directory.
@@ -51,7 +51,7 @@ public class TestDoc : LuceneTestCase
         indexDir = CreateTempDir("testIndex");
         Lucene.Store.Directory directory = NewFSDirectory(indexDir);
         directory.Dispose();
-        files = new List();
+        files = new List<System.IO.FileSystemInfo>();
         files.Add(CreateOutput("test.txt", "This is the first test file"));
         files.Add(CreateOutput("test2.txt", "This is the second test file"));
     }

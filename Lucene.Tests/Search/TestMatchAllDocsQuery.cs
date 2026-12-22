@@ -101,13 +101,13 @@ public class TestMatchAllDocsQuery : LuceneTestCase
         int totalHitsThreshold = 200;
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, totalHitsThreshold);
         TopDocs topDocs = singleThreadedSearcher.Search(MatchAllDocsQuery.INSTANCE, collectorManager);
-        AssertEquals(totalHitsThreshold + 1, topDocs.totalHits.Value());
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+        AssertEquals(totalHitsThreshold + 1, topDocs.totalHits.value);
+        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
         IndexSearcher @is = NewSearcher(ir);
         collectorManager = new TopScoreDocCollectorManager(10, numDocs);
         topDocs = @is.Search(MatchAllDocsQuery.INSTANCE, collectorManager);
-        AssertEquals(numDocs, topDocs.totalHits.Value());
-        AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
+        AssertEquals(numDocs, topDocs.totalHits.value);
+        AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
         iw.Dispose();
         ir.Dispose();
         dir.Dispose();

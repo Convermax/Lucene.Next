@@ -1024,7 +1024,7 @@ public class TestAddIndexes : LuceneTestCase
                         }
                         else
                         {
-                            throw ioe;
+                            throw;
                         }
                     }
 

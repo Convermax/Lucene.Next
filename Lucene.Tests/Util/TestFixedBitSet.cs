@@ -84,7 +84,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         while (aa != DocIdSetIterator.NO_MORE_DOCS);
     }
 
-    internal virtual void DoNextClearBit(java.util.BitSet a, FixedBitSet b)
+    internal virtual void DoNextClearBit(System.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int len = b.Length();
@@ -109,7 +109,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         while (aa != DocIdSetIterator.NO_MORE_DOCS);
     }
 
-    internal virtual void DoPrevSetBit(java.util.BitSet a, FixedBitSet b)
+    internal virtual void DoPrevSetBit(System.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int aa = a.Count() + Random().NextInt(100);
@@ -146,7 +146,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     }
 
     // test interleaving different FixedBitSetIterator.next()/skipTo()
-    internal virtual void DoIterate(java.util.BitSet a, FixedBitSet b)
+    internal virtual void DoIterate(System.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int aa = -1, bb = -1;
@@ -810,15 +810,15 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     private void DoTestForEach(FixedBitSet bitSet, int from, int to)
     {
         int @base = TestUtil.NextInt(Random(), 0, 100);
-        IList<int> expected = new List();
+        IList<int> expected = new List<int>();
         BitSetIterator iterator = new BitSetIterator(bitSet, bitSet.ApproximateCardinality());
         for (int doc = iterator.Advance(from); doc < to; doc = iterator.NextDoc())
         {
             expected.Add(@base + doc);
         }
 
-        IList<int> actual = new List();
-        bitSet.ForEach(from, to, @base, actual.Add());
+        IList<int> actual = new List<int>();
+        bitSet.ForEach(from, to, @base, actual.Add);
         AssertEquals(expected, actual);
     }
 
@@ -865,7 +865,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             };
             bitSet.ForEach(from, to, @base, ((bit) =>
             {
-                if (index[0] < array.length)
+                if (index[0] < array.Length)
                 {
                     AssertEquals(bit, array[index[0]++]);
                 }
@@ -915,7 +915,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 }
 
                 // Verify fast and slow path bit matches
-                AssertEquals("orMask mismatch: startBit=" + startBit + ", mask=0b" + Long.ToBinaryString(mask) + ", maskLen=" + maskLen, slow, fast);
+                AssertEquals("orMask mismatch: startBit=" + startBit + ", mask=0b" + Convert.ToString(mask, 2) + ", maskLen=" + maskLen, slow, fast);
             }
         }
     }

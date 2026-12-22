@@ -561,9 +561,9 @@ public class TestKnnGraph : LuceneTestCase
     /// </summary>
     private static void AssertConnected(int[][] graph)
     {
-        IList<int> nodes = new List();
-        HashSet<int> visited = new HashSet();
-        IList<int> queue = new List();
+        IList<int> nodes = new List<int>();
+        HashSet<int> visited = new HashSet<int>();
+        IList<int> queue = new List<int>();
         for (int i = 0; i < graph.Length; i++)
         {
             if (graph[i] != null)
@@ -577,7 +577,7 @@ public class TestKnnGraph : LuceneTestCase
         queue.Add(nodes[startIdx]);
         while (queue.IsEmpty() == false)
         {
-            int i = queue.First.Value;
+            int i = queue.GetFirst();
             queue.RemoveFirst();
             AssertNotNull("expected neighbors of " + i, graph[i]);
             visited.Add(i);

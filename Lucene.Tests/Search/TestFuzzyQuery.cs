@@ -550,7 +550,7 @@ public class TestFuzzyQuery : LuceneTestCase
             IList<TermAndScore>[] expected = new IList<TermAndScore>[3];
             for (int ed = 0; ed < 3; ed++)
             {
-                expected[ed] = new List();
+                expected[ed] = new List<TermAndScore>();
             }
 
             foreach (string term in terms)
@@ -751,6 +751,12 @@ public class TestFuzzyQuery : LuceneTestCase
 
     private sealed class AnonymousQueryVisitor : QueryVisitor
     {
+        private readonly AtomicBoolean visited;
+        public AnonymousQueryVisitor(AtomicBoolean visited)
+        {
+            this.visited = visited;
+        }
+
         public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
         {
             visited.Set(true);

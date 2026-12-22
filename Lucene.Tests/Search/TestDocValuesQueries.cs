@@ -28,6 +28,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestDocValuesQueries : LuceneTestCaseJupiter
 {
@@ -365,7 +366,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     Query query = SortedSetDocValuesField.NewSlowRangeQuery("dv", NewBytesRef(encodedMin), NewBytesRef(encodedMax), true, true);
                     LeafReaderContext leaf = reader.Leaves()[0];
                     AssertSame(query, searcher.Rewrite(query));
-                    AssertNull(leaf.Reader().GetMetaData().Sort());
+                    AssertNull(leaf.Reader().GetMetaData().sort);
                     AssertNotNull(leaf.Reader().GetDocValuesSkipper("dv"));
                     AssertEquals(multiValued == false, DocValues.UnwrapSingleton(DocValues.GetSortedSet(leaf.Reader(), "dv")) != null);
                     Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
@@ -595,7 +596,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         int iters = AtLeast(2);
         for (int iter = 0; iter < iters; ++iter)
         {
-            IList<long> allNumbers = new List();
+            IList<long> allNumbers = new List<long>();
             int numNumbers = TestUtil.NextInt(random, 1, 1 << TestUtil.NextInt(random, 1, 10));
             for (int i = 0; i < numNumbers; ++i)
             {
@@ -636,8 +637,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             {
                 float boost = random.NextFloat() * 10;
                 int numQueryNumbers = TestUtil.NextInt(random, 1, 1 << TestUtil.NextInt(random, 1, 8));
-                HashSet<long> queryNumbers = new HashSet();
-                HashSet<long> queryNumbersX2 = new HashSet();
+                HashSet<long> queryNumbers = new HashSet<long>();
+                HashSet<long> queryNumbersX2 = new HashSet<long>();
                 for (int j = 0; j < numQueryNumbers; ++j)
                 {
                     long number = allNumbers[random.NextInt(allNumbers.Count)];
@@ -732,7 +733,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         {
             for (int i = 0; i < 100; i++)
             {
-                string val = String.Format(Locale.ROOT, "%03d", i);
+                string val = String.Format(Locale.ROOT, "{0:D3}", i);
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(SortedSetDocValuesField.IndexedField("with_index", NewBytesRef(val)));
                 doc.Add(new SortedSetDocValuesField("without_index", NewBytesRef(val)));
@@ -912,7 +913,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             for (int j = 0; j < sizes[i]; j++)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
-                IndexableField dv = fields.Apply(i);
+                IndexableField dv = fields(i);
                 doc.Add(dv);
                 iw.AddDocument(doc);
                 if (deletes && random.NextInt(10) == 0)
@@ -938,9 +939,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         iw.Dispose();
         for (int i = 0; i < numBlocks; i++)
         {
-            Query q = queries.Apply(i);
+            Query q = queries(i);
             AssertEquals(sizes[i], searcher.Count(q));
-            AssertEquals(sizes[i], searcher.Search(q, 1000).totalHits.Value());
+            AssertEquals(sizes[i], searcher.Search(q, 1000).totalHits.value);
             // check cost
             AssertEquals(1, reader.Leaves().Count);
             LeafReaderContext ctx = reader.Leaves()[0];

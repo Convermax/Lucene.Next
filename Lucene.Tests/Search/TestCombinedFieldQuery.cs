@@ -34,7 +34,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
     public virtual void TestInvalid()
     {
         CombinedFieldQuery.Builder builder = new CombinedFieldQuery.Builder("foo");
-        ArgumentException exc = ExpectThrows(typeof(ArgumentException), (() => builder.AddField("foo", 0.5F)));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => builder.AddField("foo", 0.5F)));
         AssertEquals(exc.GetMessage(), "weight must be greater or equal to 1");
     }
 
@@ -83,10 +83,10 @@ public class TestCombinedFieldQuery : LuceneTestCase
         iwc.SetSimilarity(similarity);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "a", Store.NO));
+        doc.Add(new StringField("f", "a", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("g", "a", Store.NO));
+        doc.Add(new StringField("g", "a", Field.Store.NO));
         for (int i = 0; i < 10; ++i)
         {
             w.AddDocument(doc);
@@ -128,7 +128,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
             int freqA = Random().NextInt(20) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "foo", Store.NO));
+                doc.Add(new TextField("a", "foo", Field.Store.NO));
             }
 
             freqA = Random().NextInt(20) + 1;
@@ -136,20 +136,20 @@ public class TestCombinedFieldQuery : LuceneTestCase
             {
                 for (int j = 0; j < freqA; j++)
                 {
-                    doc.Add(new TextField("a", "foo" + j, Store.NO));
+                    doc.Add(new TextField("a", "foo" + j, Field.Store.NO));
                 }
             }
 
             freqA = Random().NextInt(20) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "zoo", Store.NO));
+                doc.Add(new TextField("a", "zoo", Field.Store.NO));
             }
 
             int freqB = Random().NextInt(20) + 1;
             for (int j = 0; j < freqB; j++)
             {
-                doc.Add(new TextField("b", "zoo", Store.NO));
+                doc.Add(new TextField("b", "zoo", Field.Store.NO));
             }
 
             freqB = Random().NextInt(20) + 1;
@@ -157,14 +157,14 @@ public class TestCombinedFieldQuery : LuceneTestCase
             {
                 for (int j = 0; j < freqB; j++)
                 {
-                    doc.Add(new TextField("b", "zoo" + j, Store.NO));
+                    doc.Add(new TextField("b", "zoo" + j, Field.Store.NO));
                 }
             }
 
             int freqC = Random().NextInt(20) + 1;
             for (int j = 0; j < freqC; j++)
             {
-                doc.Add(new TextField("c", "bla" + j, Store.NO));
+                doc.Add(new TextField("c", "bla" + j, Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -189,14 +189,14 @@ public class TestCombinedFieldQuery : LuceneTestCase
         iwc.SetSimilarity(similarity);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("a", "value", Store.NO));
-        doc.Add(new StringField("b", "value", Store.NO));
-        doc.Add(new TextField("c", "value", Store.NO));
+        doc.Add(new StringField("a", "value", Field.Store.NO));
+        doc.Add(new StringField("b", "value", Field.Store.NO));
+        doc.Add(new TextField("c", "value", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("a", "value", Store.NO));
-        doc.Add(new TextField("c", "value", Store.NO));
+        doc.Add(new StringField("a", "value", Field.Store.NO));
+        doc.Add(new TextField("c", "value", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -207,7 +207,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         TopDocs topDocs = searcher.Search(query, collectorManager);
         AssertEquals(new TotalHits(2, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
         CombinedFieldQuery invalidQuery = new CombinedFieldQuery.Builder("value").AddField("b", 1.0F).AddField("c", 1.0F).Build();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => searcher.Search(invalidQuery, collectorManager)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => searcher.Search(invalidQuery, collectorManager)));
         AssertTrue(e.GetMessage().Contains("requires norms to be consistent across fields"));
         reader.Dispose();
         w.Dispose();
@@ -229,11 +229,11 @@ public class TestCombinedFieldQuery : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
-                doc.Add(new TextField("a", "baz", Store.NO));
-                doc.Add(new TextField("b", "baz", Store.NO));
+                doc.Add(new TextField("a", "baz", Field.Store.NO));
+                doc.Add(new TextField("b", "baz", Field.Store.NO));
                 for (int k = 0; k < boost1 + boost2; k++)
                 {
-                    doc.Add(new TextField("ab", "baz", Store.NO));
+                    doc.Add(new TextField("ab", "baz", Field.Store.NO));
                 }
 
                 w.AddDocument(doc);
@@ -243,19 +243,19 @@ public class TestCombinedFieldQuery : LuceneTestCase
             int freqA = Random().NextInt(5) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "foo", Store.NO));
+                doc.Add(new TextField("a", "foo", Field.Store.NO));
             }
 
             int freqB = Random().NextInt(5) + 1;
             for (int j = 0; j < freqB; j++)
             {
-                doc.Add(new TextField("b", "foo", Store.NO));
+                doc.Add(new TextField("b", "foo", Field.Store.NO));
             }
 
             int freqAB = freqA * boost1 + freqB * boost2;
             for (int j = 0; j < freqAB; j++)
             {
-                doc.Add(new TextField("ab", "foo", Store.NO));
+                doc.Add(new TextField("ab", "foo", Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -286,13 +286,13 @@ public class TestCombinedFieldQuery : LuceneTestCase
             int freqA = Random().NextInt(5) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "foo", Store.NO));
+                doc.Add(new TextField("a", "foo", Field.Store.NO));
             }
 
             int freqB = freqA * boost;
             for (int j = 0; j < freqB; j++)
             {
-                doc.Add(new TextField("b", "foo", Store.NO));
+                doc.Add(new TextField("b", "foo", Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -324,20 +324,20 @@ public class TestCombinedFieldQuery : LuceneTestCase
             int freqA = Random().NextInt(5) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "foo", Store.NO));
+                doc.Add(new TextField("a", "foo", Field.Store.NO));
             }
 
             // Choose frequencies such that sometimes we don't add field B
             int freqB = Random().NextInt(3);
             for (int j = 0; j < freqB; j++)
             {
-                doc.Add(new TextField("b", "foo", Store.NO));
+                doc.Add(new TextField("b", "foo", Field.Store.NO));
             }
 
             int freqAB = freqA * boost1 + freqB * boost2;
             for (int j = 0; j < freqAB; j++)
             {
-                doc.Add(new TextField("ab", "foo", Store.NO));
+                doc.Add(new TextField("ab", "foo", Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -355,14 +355,14 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
     private static Similarity RandomCompatibleSimilarity()
     {
-        return RandomPicks.RandomFrom(Random(), DummyArrays.AsList(new BM25Similarity(), new BooleanSimilarity(), new ClassicSimilarity(), new LMDirichletSimilarity(), new LMJelinekMercerSimilarity(0.1F)));
+        return RandomPicks.RandomFrom(Random(), DummyArrays.AsList<Similarity>(new BM25Similarity(), new BooleanSimilarity(), new ClassicSimilarity(), new LMDirichletSimilarity(), new LMJelinekMercerSimilarity(0.1F)));
     }
 
     private void CheckExpectedHits(IndexSearcher searcher, int numHits, Query firstQuery, Query secondQuery)
     {
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
         TopDocs firstTopDocs = searcher.Search(firstQuery, collectorManager);
-        AssertEquals(numHits, firstTopDocs.totalHits.Value());
+        AssertEquals(numHits, firstTopDocs.totalHits.value);
         collectorManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
         TopDocs secondTopDocs = searcher.Search(secondQuery, collectorManager);
         CheckHits.CheckEqual(firstQuery, secondTopDocs.scoreDocs, firstTopDocs.scoreDocs);
@@ -377,8 +377,8 @@ public class TestCombinedFieldQuery : LuceneTestCase
         string queryString = "foo";
         Lucene.Document.Document doc = new Lucene.Document.Document();
         // both fields must contain tokens that match the query string "foo"
-        doc.Add(new TextField("f", "foo", Store.NO));
-        doc.Add(new TextField("g", "foo baz", Store.NO));
+        doc.Add(new TextField("f", "foo", Field.Store.NO));
+        doc.Add(new TextField("g", "foo baz", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -399,13 +399,13 @@ public class TestCombinedFieldQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         string queryString = "foo";
         Lucene.Document.Document doc0 = new Lucene.Document.Document();
-        doc0.Add(new TextField("f", "foo", Store.NO));
-        doc0.Add(new TextField("g", "foo baz", Store.NO));
+        doc0.Add(new TextField("f", "foo", Field.Store.NO));
+        doc0.Add(new TextField("g", "foo baz", Field.Store.NO));
         w.AddDocument(doc0);
         Lucene.Document.Document doc1 = new Lucene.Document.Document();
         // add another match on the query string to the second doc
-        doc1.Add(new TextField("f", "foo is foo", Store.NO));
-        doc1.Add(new TextField("g", "foo baz", Store.NO));
+        doc1.Add(new TextField("f", "foo is foo", Field.Store.NO));
+        doc1.Add(new TextField("g", "foo baz", Field.Store.NO));
         w.AddDocument(doc1);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -445,11 +445,11 @@ public class TestCombinedFieldQuery : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
-                doc.Add(new TextField("a", "baz", Store.NO));
-                doc.Add(new TextField("b", "baz", Store.NO));
+                doc.Add(new TextField("a", "baz", Field.Store.NO));
+                doc.Add(new TextField("b", "baz", Field.Store.NO));
                 for (int k = 0; k < 2; k++)
                 {
-                    doc.Add(new TextField("ab", "baz", Store.NO));
+                    doc.Add(new TextField("ab", "baz", Field.Store.NO));
                 }
 
                 w.AddDocument(doc);
@@ -459,19 +459,19 @@ public class TestCombinedFieldQuery : LuceneTestCase
             int freqA = Random().NextInt(5) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "foo", Store.NO));
+                doc.Add(new TextField("a", "foo", Field.Store.NO));
             }
 
             int freqB = Random().NextInt(5) + 1;
             for (int j = 0; j < freqB; j++)
             {
-                doc.Add(new TextField("b", "foo", Store.NO));
+                doc.Add(new TextField("b", "foo", Field.Store.NO));
             }
 
             int freqAB = freqA + freqB;
             for (int j = 0; j < freqAB; j++)
             {
-                doc.Add(new TextField("ab", "foo", Store.NO));
+                doc.Add(new TextField("ab", "foo", Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -516,17 +516,17 @@ public class TestCombinedFieldQuery : LuceneTestCase
                 throw new InvalidOperationException("should never be called");
             }
 
-            return new FieldStats(field, shardStatistics.MaxDoc() + extraMaxDoc, shardStatistics.DocCount() + extraDocCount, shardStatistics.SumTotalTermFreq() + extraSumTotalTermFreq, shardStatistics.SumDocFreq() + extraSumDocFreq);
+            return new FieldStats(field, shardStatistics.maxDoc + extraMaxDoc, shardStatistics.docCount + extraDocCount, shardStatistics.sumTotalTermFreq + extraSumTotalTermFreq, shardStatistics.sumDocFreq + extraSumDocFreq);
         }
 
-        private readonly object reader;
+        private readonly IndexReader reader;
         private readonly int extraSumTotalTermFreqA;
         private readonly int extraSumTotalTermFreqB;
         private readonly int extraSumTotalTermFreqAB;
         private readonly int extraMaxDoc;
         private readonly int extraDocCount;
         private readonly int extraSumDocFreq;
-        public AnonymousIndexSearcher(object reader, int extraSumTotalTermFreqA, int extraSumTotalTermFreqB, int extraSumTotalTermFreqAB, int extraMaxDoc, int extraDocCount, int extraSumDocFreq) : base(reader)
+        public AnonymousIndexSearcher(IndexReader reader, int extraSumTotalTermFreqA, int extraSumTotalTermFreqB, int extraSumTotalTermFreqAB, int extraMaxDoc, int extraDocCount, int extraSumDocFreq) : base(reader)
         {
             this.reader = reader;
             this.extraSumTotalTermFreqA = extraSumTotalTermFreqA;
@@ -555,7 +555,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
             int freqA = Random().NextInt(20) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "foo", Store.NO));
+                doc.Add(new TextField("a", "foo", Field.Store.NO));
             }
 
             freqA = Random().NextInt(20) + 1;
@@ -563,20 +563,20 @@ public class TestCombinedFieldQuery : LuceneTestCase
             {
                 for (int j = 0; j < freqA; j++)
                 {
-                    doc.Add(new TextField("a", "foo" + j, Store.NO));
+                    doc.Add(new TextField("a", "foo" + j, Field.Store.NO));
                 }
             }
 
             freqA = Random().NextInt(20) + 1;
             for (int j = 0; j < freqA; j++)
             {
-                doc.Add(new TextField("a", "zoo", Store.NO));
+                doc.Add(new TextField("a", "zoo", Field.Store.NO));
             }
 
             int freqB = Random().NextInt(20) + 1;
             for (int j = 0; j < freqB; j++)
             {
-                doc.Add(new TextField("b", "zoo", Store.NO));
+                doc.Add(new TextField("b", "zoo", Field.Store.NO));
             }
 
             freqB = Random().NextInt(20) + 1;
@@ -584,14 +584,14 @@ public class TestCombinedFieldQuery : LuceneTestCase
             {
                 for (int j = 0; j < freqB; j++)
                 {
-                    doc.Add(new TextField("b", "zoo" + j, Store.NO));
+                    doc.Add(new TextField("b", "zoo" + j, Field.Store.NO));
                 }
             }
 
             int freqC = Random().NextInt(20) + 1;
             for (int j = 0; j < freqC; j++)
             {
-                doc.Add(new TextField("c", "bla" + j, Store.NO));
+                doc.Add(new TextField("c", "bla" + j, Field.Store.NO));
             }
 
             w.AddDocument(doc);

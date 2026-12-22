@@ -195,7 +195,7 @@ public class TestIndexableField : LuceneTestCase
             }
         }
 
-        public virtual InvertableType InvertableType()
+        public virtual InvertableType? InvertableType()
         {
             return Document.InvertableType.TOKEN_STREAM;
         }
@@ -340,12 +340,13 @@ public class TestIndexableField : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : IEnumerator<IndexableField>
     {
         internal int fieldUpto;
         private int fieldCount;
         private int finalDocCount;
         private int finalBaseCount;
+        private IndexableField current;
 
         public AnonymousIEnumerator(int fieldCount, int finalDocCount, int finalBaseCount)
         {
@@ -354,38 +355,48 @@ public class TestIndexableField : LuceneTestCase
             this.finalBaseCount = finalBaseCount;
         }
 
-        public override bool HasNext()
-        {
-            return fieldUpto < fieldCount;
-        }
+        public IndexableField Current => current;
+        object System.Collections.IEnumerator.Current => current;
 
-        public override IndexableField Next()
+        public bool MoveNext()
         {
-            if (!(fieldUpto < fieldCount))
-                throw new InvalidOperationException("fieldUpto<fieldCount");
+            if (fieldUpto >= fieldCount)
+                return false;
             if (fieldUpto == 0)
             {
                 fieldUpto = 1;
-                return NewStringField("id", "" + finalDocCount, Field.Store.YES);
+                current = NewStringField("id", "" + finalDocCount, Field.Store.YES);
             }
             else
             {
-                return new MyField(finalBaseCount + (fieldUpto++ - 1));
+                current = new MyField(finalBaseCount + (fieldUpto++ - 1));
             }
+            return true;
         }
 
-        public void Remove()
-        {
-            throw new NotSupportedException();
-        }
+        public void Reset() => fieldUpto = 0;
+        public void Dispose() { }
     }
 
-    private sealed class AnonymousIEnumerable : IEnumerable
+    private sealed class AnonymousIEnumerable : IEnumerable<IndexableField>
     {
+        private readonly int fieldCount;
+        private readonly int finalDocCount;
+        private readonly int finalBaseCount;
+
+        public AnonymousIEnumerable(int fieldCount, int finalDocCount, int finalBaseCount)
+        {
+            this.fieldCount = fieldCount;
+            this.finalDocCount = finalDocCount;
+            this.finalBaseCount = finalBaseCount;
+        }
+
         public IEnumerator<IndexableField> GetEnumerator()
         {
             return new AnonymousIEnumerator(fieldCount, finalDocCount, finalBaseCount);
         }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     private class CustomField : IndexableField
@@ -433,7 +444,7 @@ public class TestIndexableField : LuceneTestCase
             return null;
         }
 
-        public virtual InvertableType InvertableType()
+        public virtual InvertableType? InvertableType()
         {
             return Document.InvertableType.TOKEN_STREAM;
         }

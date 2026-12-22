@@ -309,12 +309,12 @@ public class TestTermInSetQuery : LuceneTestCase
             }
         }
 
-        TermInSetQuery tq1 = new TermInSetQuery("thing", List.Of(NewBytesRef("apple")));
-        TermInSetQuery tq2 = new TermInSetQuery("thing", List.Of(NewBytesRef("orange")));
+        TermInSetQuery tq1 = new TermInSetQuery("thing", ListUtils.Of(NewBytesRef("apple")));
+        TermInSetQuery tq2 = new TermInSetQuery("thing", ListUtils.Of(NewBytesRef("orange")));
         AssertNotEquals(tq1.GetHashCode(), tq2.GetHashCode());
         // different fields with the same term should have differing hashcodes
-        tq1 = new TermInSetQuery("thing", List.Of(NewBytesRef("apple")));
-        tq2 = new TermInSetQuery("thing2", List.Of(NewBytesRef("apple")));
+        tq1 = new TermInSetQuery("thing", ListUtils.Of(NewBytesRef("apple")));
+        tq2 = new TermInSetQuery("thing2", ListUtils.Of(NewBytesRef("apple")));
         AssertNotEquals(tq1.GetHashCode(), tq2.GetHashCode());
     }
 

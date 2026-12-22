@@ -746,7 +746,7 @@ public class TestDirectoryReader : LuceneTestCase
 
     public virtual void TestNoDirWithExecutor()
     {
-        System.IO.DirectoryInfo tempDir = CreateTempDir("doesnotexist");
+        System.IO.FileSystemInfo tempDir = CreateTempDir("doesnotexist");
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
         ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReader"));
         try
@@ -1147,7 +1147,7 @@ public class TestDirectoryReader : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
         ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
-        IComparer<LeafReader> sorter = ((r1, r2) => Integer.Compare(r1.NumDocs(), r2.NumDocs()));
+        IComparer<LeafReader> sorter = WrapperUtils.Create<LeafReader>((r1, r2) => r1.NumDocs().CompareTo(r2.NumDocs()));
         try
         {
             Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir, sorter, executor);
@@ -1191,13 +1191,13 @@ public class TestDirectoryReader : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
         ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
-        IComparer<LeafReader> sorter = ((r1, r2) => Integer.Compare(r1.NumDocs(), r2.NumDocs()));
+        IComparer<LeafReader> sorter = WrapperUtils.Create<LeafReader>((r1, r2) => r1.NumDocs().CompareTo(r2.NumDocs()));
         try
         {
             using (Lucene.Index.DirectoryReader baseReader = DirectoryReader.Open(dir))
             {
                 IndexCommit commit = baseReader.GetIndexCommit();
-                Lucene.Index.DirectoryReader reader = DirectoryReader.Open(commit, Version.MIN_SUPPORTED_MAJOR, sorter, executor);
+                Lucene.Index.DirectoryReader reader = DirectoryReader.Open(commit, Lucene.Util.Version.MIN_SUPPORTED_MAJOR, sorter, executor);
                 AssertNotNull(reader);
                 AssertEquals(baseReader.NumDocs(), reader.NumDocs());
                 reader.Dispose();
@@ -1265,14 +1265,14 @@ public class TestDirectoryReader : LuceneTestCase
     {
         private int taskCount = 0;
         private readonly ExecutorService @delegate = Executors.NewFixedThreadPool(2, new NamedThreadFactory("TestDirectoryReader"));
-        public Future<T> Submit<T>(Callable<T> task)
+        public override Future<T> Submit<T>(Func<T> task)
         {
             taskCount++;
             if (taskCount == 2)
             {
                 // Second task fails
-                CompletableFuture<T> future = new CompletableFuture();
-                future.CompleteExceptionally(new Exception(new System.IO.IOException("Simulated failure on segment")));
+                CompletableFuture<T> future = new CompletableFuture<T>();
+                future.CompleteExceptionally(new Exception(new System.IO.IOException("Simulated failure on segment").Message, new System.IO.IOException("Simulated failure on segment")));
                 return future;
             }
             else
@@ -1282,62 +1282,27 @@ public class TestDirectoryReader : LuceneTestCase
             }
         }
 
-        public void Shutdown()
+        public override void Shutdown()
         {
             @delegate.Shutdown();
         }
 
-        public IList<Runnable> ShutdownNow()
+        public override IList<Runnable> ShutdownNow()
         {
             return @delegate.ShutdownNow();
         }
 
-        public bool IsShutdown()
+        public override void Dispose()
         {
-            return @delegate.IsShutdown();
+            @delegate.Dispose();
         }
 
-        public bool IsTerminated()
-        {
-            return @delegate.IsTerminated();
-        }
-
-        public bool AwaitTermination(long timeout, TimeUnit unit)
+        public override bool AwaitTermination(long timeout, TimeUnit unit)
         {
             return @delegate.AwaitTermination(timeout, unit);
         }
 
-        public Future<object> Submit(Runnable task)
-        {
-            return @delegate.Submit(task);
-        }
-
-        public IList<Future<T>> InvokeAll<T>(Collection<Callable<T>> tasks)
-        {
-            return @delegate.InvokeAll(tasks);
-        }
-
-        public IList<Future<T>> InvokeAll<T>(Collection<Callable<T>> tasks, long timeout, TimeUnit unit)
-        {
-            return @delegate.InvokeAll(tasks, timeout, unit);
-        }
-
-        public T InvokeAny<T>(Collection<Callable<T>> tasks)
-        {
-            return @delegate.InvokeAny(tasks);
-        }
-
-        public T InvokeAny<T>(Collection<Callable<T>> tasks, long timeout, TimeUnit unit)
-        {
-            return @delegate.InvokeAny(tasks, timeout, unit);
-        }
-
-        public Future<T> Submit<T>(Runnable task, T result)
-        {
-            return @delegate.Submit(task, result);
-        }
-
-        public void Execute(Runnable command)
+        public override void Execute(Runnable command)
         {
             @delegate.Execute(command);
         }
@@ -1349,7 +1314,7 @@ public class TestDirectoryReader : LuceneTestCase
         for (int i = 0; i < numSegments; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewStringField("id", String.ValueOf(i), Field.Store.YES));
+            doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(NewTextField("content", "segment " + i + " content", Field.Store.YES));
             writer.AddDocument(doc);
             // Force new segment

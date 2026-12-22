@@ -31,11 +31,11 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
     private static readonly string LATE_I_FIELD = "lateIF";
     public virtual void TestValidations()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", null, null)));
-        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", new float[0][], null)));
+        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", null, default)));
+        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", new float[0][], default)));
         float[][] emptyTokens = new float[1][];
         emptyTokens[0] = new float[0];
-        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", emptyTokens, null)));
+        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", emptyTokens, default)));
         float[][] valueBad = new float[Random().NextInt(3, 12)][];
         for (int i = 0; i < valueBad.Length; i++)
         {
@@ -52,11 +52,11 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
 
     public virtual void TestValues()
     {
-        List<float[][]> corpus = new List();
+        List<float[][]> corpus = new List<float[][]>();
         int numDocs = AtLeast(100);
         int numSegments = Random().NextInt(2, 5);
-        VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.Values()[Random().NextInt(VectorSimilarityFunction.Values().length)];
-        LateInteractionFloatValuesSource.ScoreFunction scoreFunction = LateInteractionFloatValuesSource.ScoreFunction.Values()[Random().NextInt(LateInteractionFloatValuesSource.ScoreFunction.Values().length)];
+        VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
+        LateInteractionFloatValuesSource.ScoreFunction scoreFunction = Enum.GetValues<LateInteractionFloatValuesSource.ScoreFunction>()[Random().NextInt(Enum.GetValues<LateInteractionFloatValuesSource.ScoreFunction>().Length)];
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             int id = 0;
@@ -98,7 +98,7 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
             }
 
             float[][] queryVector = CreateMultiVector();
-            LateInteractionFloatValuesSource source = new LateInteractionFloatValuesSource(LATE_I_FIELD, queryVector, vectorSimilarityFunction, scoreFunction);
+            LateInteractionFloatValuesSource source = new LateInteractionFloatValuesSource(LATE_I_FIELD, queryVector, vectorSimilarityFunction, (a, b, s) => scoreFunction.Compare(a, b, s));
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())

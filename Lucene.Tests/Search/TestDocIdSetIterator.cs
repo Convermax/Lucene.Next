@@ -115,6 +115,7 @@ public class TestDocIdSetIterator : LuceneTestCase
                     {
                         expectedDisi.NextDoc();
                         actualDisi.NextDoc();
+                        break;
                     }
 
                     case 1:
@@ -122,6 +123,7 @@ public class TestDocIdSetIterator : LuceneTestCase
                         int jump = expectedDisi.DocID() + Random().NextInt(5);
                         expectedDisi.Advance(jump);
                         actualDisi.Advance(jump);
+                        break;
                     }
 
                     case 2:
@@ -134,6 +136,7 @@ public class TestDocIdSetIterator : LuceneTestCase
                         new FilterDocIdSetIterator(expectedDisi).IntoBitSet(upTo, expected, offset);
                         actualDisi.IntoBitSet(upTo, actual, offset);
                         AssertArrayEquals(expected.GetBits(), actual.GetBits());
+                        break;
                     }
                 }
 

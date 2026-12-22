@@ -40,7 +40,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             bool reverse = Random().NextBoolean();
             bool enableMissingValue = Random().NextBoolean();
-            long missingValue = null;
+            long? missingValue = null;
             if (enableMissingValue)
             {
                 missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
@@ -95,7 +95,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             bool reverse = Random().NextBoolean();
             bool enableMissingValue = Random().NextBoolean();
-            int missingValue = null;
+            int? missingValue = null;
             if (enableMissingValue)
             {
                 missingValue = Random().NextBoolean() ? TestUtil.NextInt(Random(), -100, 10000) : (Random().NextBoolean() ? int.MinValue : int.MaxValue);
@@ -518,7 +518,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             bool enableMissingValue = Random().NextBoolean();
-            long missingValue = null;
+            long? missingValue = null;
             if (enableMissingValue)
             {
                 missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);

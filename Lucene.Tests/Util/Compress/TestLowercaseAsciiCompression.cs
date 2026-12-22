@@ -80,7 +80,7 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
     public virtual void TestFarAwayExceptions()
     {
         string s = "01W" + IntStream.Range(0, 300).MapToObj(((_) => "a")).Collect(Collectors.Joining()) + "W.";
-        AssertTrue(DoTestCompress(s.GetBytes(StandardCharsets.UTF_8)));
+        AssertTrue(DoTestCompress(s.GetBytes(Encoding.UTF8)));
     }
 
     public virtual void TestRandomAscii()

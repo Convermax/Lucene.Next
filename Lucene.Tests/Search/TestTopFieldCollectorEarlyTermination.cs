@@ -183,7 +183,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
                 TopDocs td1 = searcher.Search(query, manager1);
                 TopDocs td2 = searcher.Search(query, manager2);
-                AssertNotEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td1.totalHits.Relation());
+                AssertNotEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td1.totalHits.relation);
                 if (paging == false && maxSliceSize > numHits && query is MatchAllDocsQuery)
                 {
                     // Make sure that we sometimes early terminate

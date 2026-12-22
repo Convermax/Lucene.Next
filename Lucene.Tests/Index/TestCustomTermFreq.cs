@@ -105,7 +105,7 @@ public class TestCustomTermFreq : LuceneTestCase
             FieldType fieldType = GetTermDocFieldType();
             Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "foo" }, new int[] { 42, 128 }), fieldType);
             doc.Add(field);
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
             AssertEquals("Document update skipped due to duplicate termdoc term", e.GetMessage());
             TermsHashPerField.DuplicateTermException dte = (TermsHashPerField.DuplicateTermException)(e.GetCause());
             AssertEquals("field 'field' has duplicate term 'foo'", dte.GetMessage());

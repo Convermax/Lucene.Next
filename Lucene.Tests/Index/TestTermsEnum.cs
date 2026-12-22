@@ -986,7 +986,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        HashSet<string> terms = new HashSet();
+        HashSet<string> terms = new HashSet<string>();
         // String prefix = TestUtil.randomSimpleString(random(), 1, 20);
         string prefix = TestUtil.RandomRealisticUnicodeString(Random(), 1, 20);
         int numTerms = AtLeast(100);
@@ -1086,7 +1086,7 @@ public class TestTermsEnum : LuceneTestCase
     public virtual void TestVaryingTermsPerSegment()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        HashSet<BytesRef> terms = new HashSet();
+        HashSet<BytesRef> terms = new HashSet<BytesRef>();
         int MAX_TERMS = AtLeast(1000);
         while (terms.Count < MAX_TERMS)
         {

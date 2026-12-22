@@ -6,6 +6,7 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using J2N;
 using J2N.IO;
@@ -61,17 +62,17 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
 
     private KnnVectorsFormat GetKnnFormat(int bits)
     {
-        return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.FromNumBits(bits), Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null);
+        return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncodingUtils.FromNumBits(bits), Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null);
     }
 
     // TODO: incredibly slow
     [Nightly]
     public virtual void TestFullPrecisionVectorSimilarityDVS()
     {
-        IList<float[]> vectors = new List();
+        IList<float[]> vectors = new List<float[]>();
         int numVectors = AtLeast(NUM_VECTORS);
         int numSegments = Random().NextInt(2, 10);
-        VectorSimilarityFunction indexingSimilarityFunction = VectorSimilarityFunction.Values()[Random().NextInt(VectorSimilarityFunction.Values().length)];
+        VectorSimilarityFunction indexingSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             int id = 0;
@@ -160,7 +161,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                     DoubleValues fpSimValues;
                     if (Random().NextBoolean())
                     {
-                        rerankSimilarityFunction = VectorSimilarityFunction.Values()[Random().NextInt(VectorSimilarityFunction.Values().length)];
+                        rerankSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
                         fpSimValues = new FullPrecisionFloatVectorSimilarityValuesSource(queryVector, KNN_FIELD, rerankSimilarityFunction).GetSimilarityScores(ctx);
                     }
                     else

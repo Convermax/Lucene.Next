@@ -80,7 +80,7 @@ public class TestCollectorManager : LuceneTestCase
         where C : Collector
     {
         var rnd = NonAssertingRandom(Random());
-        IList<C> collectors = new List();
+        IList<C> collectors = new List<C>();
         C collector = collectorManager.NewCollector();
         collectors.Add(collector);
         LeafCollector leafCollector = collector.GetLeafCollector(ctx);

@@ -39,7 +39,7 @@ public class TestAcceptDocs : LuceneTestCase
         int maxDoc = 5;
         int deletedDoc = 3;
         FixedBitSet liveDocs = new FixedBitSet(maxDoc);
-        liveDocs[0] = liveDocs.Length();
+        liveDocs.Set(0, liveDocs.Length());
         liveDocs.Clear(deletedDoc);
         Bits liveDocsBits = liveDocs.AsReadOnlyBits();
         AcceptDocs bitsAcceptDocs = AcceptDocs.FromLiveDocs(liveDocsBits, maxDoc);

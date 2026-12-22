@@ -9,6 +9,7 @@ using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 using J2N;
 using J2N.IO;
@@ -31,6 +32,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Codecs.Lucene104;
 public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTestCase
 {
@@ -39,8 +41,8 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
     [Before]
     public override void SetUp()
     {
-        var encodingValues = ScalarEncoding.Values();
-        encoding = encodingValues[Random().NextInt(encodingValues.length)];
+        var encodingValues = Enum.GetValues<ScalarEncoding>();
+        encoding = encodingValues[Random().NextInt(encodingValues.Length)];
         format = new Lucene104HnswScalarQuantizedVectorsFormat(encoding, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null);
         base.SetUp();
     }
@@ -53,14 +55,18 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
     public virtual void TestToString()
     {
         FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
-        string expectedPattern = "Lucene104HnswScalarQuantizedVectorsFormat(name=Lucene104HnswScalarQuantizedVectorsFormat," + " maxConn=10, beamWidth=20, tinySegmentsThreshold=100," + " flatVectorFormat=Lucene104ScalarQuantizedVectorsFormat(name=Lucene104ScalarQuantizedVectorsFormat," + " encoding=UNSIGNED_BYTE," + " flatVectorScorer=Lucene104ScalarQuantizedVectorScorer(nonQuantizedDelegate=%s())," + " rawVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer=%s())))";
-        var defaultScorer = Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer", "DefaultFlatVectorScorer");
-        var memSegScorer = Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer", "Lucene99MemorySegmentFlatVectorsScorer");
+        string expectedPattern = "Lucene104HnswScalarQuantizedVectorsFormat(name=Lucene104HnswScalarQuantizedVectorsFormat," + " maxConn=10, beamWidth=20, tinySegmentsThreshold=100," + " flatVectorFormat=Lucene104ScalarQuantizedVectorsFormat(name=Lucene104ScalarQuantizedVectorsFormat," + " encoding=UNSIGNED_BYTE," + " flatVectorScorer=Lucene104ScalarQuantizedVectorScorer(nonQuantizedDelegate={0}())," + " rawVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer={1}())))";
+        var defaultScorer = String.Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer", "DefaultFlatVectorScorer");
+        var memSegScorer = String.Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer", "Lucene99MemorySegmentFlatVectorsScorer");
         AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
     }
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
         public override KnnVectorsFormat KnnVectorsFormat()
         {
             return new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UNSIGNED_BYTE, 10, 20, 1, null);
@@ -70,7 +76,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
     public virtual void TestSingleVectorCase()
     {
         float[] vector = RandomVector(Random().NextInt(12, 500));
-        foreach (VectorSimilarityFunction similarityFunction in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction similarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
             using (Lucene.Store.Directory dir = NewDirectory())
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
@@ -85,7 +91,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues("f");
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
-                    if (!((vectorValues.Count() == 1)))
+                    if (!((vectorValues.Size() == 1)))
                         throw new InvalidOperationException("(vectorValues.Count==1)");
                     while (docIndexIterator.NextDoc() != NO_MORE_DOCS)
                     {
@@ -95,7 +101,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     float[] randomVector = similarityFunction == VectorSimilarityFunction.DOT_PRODUCT ? RandomNormalizedVector(vector.Length) : RandomVector(vector.Length);
                     float trueScore = similarityFunction.Compare(docVector, randomVector);
                     TopDocs td = r.SearchNearestVectors("f", randomVector, 1, AcceptDocs.FromLiveDocs(null, r.MaxDoc()), int.MaxValue);
-                    AssertEquals(1, td.totalHits.Value());
+                    AssertEquals(1, td.totalHits.value);
                     AssertTrue(td.scoreDocs[0].score >= 0);
                     // When it's the only vector in a segment, the score should be very close to the true
                     // score
@@ -121,7 +127,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
     {
         // This does not necessarily have to be all similarity functions, but
         // differences should be considered carefully.
-        var expectedValues = DummyArrays.Stream(VectorSimilarityFunction.Values()).ToList();
+        var expectedValues = DummyArrays.Stream(Enum.GetValues<VectorSimilarityFunction>()).ToList();
         AssertEquals(Lucene99HnswVectorsReader.SIMILARITY_FUNCTIONS, expectedValues);
     }
 

@@ -657,7 +657,7 @@ public class TestIndexedDISI : LuceneTestCase
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
-                int disi2length = set.length();
+                int disi2length = set.Length();
                 AssertIntoBitsetRandomized(disi, disi2, disi2length, step);
             }
         }
@@ -676,7 +676,7 @@ public class TestIndexedDISI : LuceneTestCase
             {
                 IndexedDISI disi = new IndexedDISI(@in, 0L, length, jumpTableentryCount, denseRankPower, cardinality);
                 BitSetIterator disi2 = new BitSetIterator(set, cardinality);
-                int disi2length = set.length();
+                int disi2length = set.Length();
                 AssertDocIDRunEndRandomized(disi, disi2, disi2length, step);
             }
         }

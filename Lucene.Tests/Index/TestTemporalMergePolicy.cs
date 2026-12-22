@@ -34,11 +34,11 @@ public class TestTemporalMergePolicy : LuceneTestCase
         SegmentCommitInfo large = NewSegment("large", 1000);
         SegmentCommitInfo smallOne = NewSegment("small1", 100);
         SegmentCommitInfo smallTwo = NewSegment("small2", 100);
-        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary();
+        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange>();
         ranges.Put(large, new TemporalMergePolicy.SegmentDateRange(0, 3000));
         ranges.Put(smallOne, new TemporalMergePolicy.SegmentDateRange(0, 2000));
         ranges.Put(smallTwo, new TemporalMergePolicy.SegmentDateRange(0, 1000));
-        Dictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap();
+        IDictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap<long, IList<SegmentCommitInfo>>();
         buckets.Put(0L, DummyArrays.AsList(large, smallOne, smallTwo));
         MergePolicy.MergeSpecification spec = policy.FindMergeCandidates(buckets, ranges);
         AssertNull("Merge should wait for more small segments to accumulate", spec);
@@ -54,7 +54,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         SegmentCommitInfo segD = NewSegment("segD", 200);
         SegmentCommitInfo segE = NewSegment("segE", 200);
         IList<SegmentCommitInfo> segments = DummyArrays.AsList(segA, segB, segC, segD, segE);
-        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary();
+        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange>();
         long timestamp = 5000;
         foreach (SegmentCommitInfo segment in segments)
         {
@@ -62,7 +62,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
             timestamp -= 100;
         }
 
-        Dictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap();
+        IDictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap<long, IList<SegmentCommitInfo>>();
         buckets.Put(0L, segments);
         MergePolicy.MergeSpecification spec = policy.FindMergeCandidates(buckets, ranges);
         AssertNotNull(spec);
@@ -74,18 +74,18 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedMergeReducesSegments()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
         SegmentCommitInfo segA = NewSegment("forceA", 400);
         SegmentCommitInfo segB = NewSegment("forceB", 300);
         SegmentCommitInfo segC = NewSegment("forceC", 200);
         infos.Add(segA);
         infos.Add(segB);
         infos.Add(segC);
-        Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary();
+        Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary<SegmentCommitInfo, bool>();
         segmentsToMerge.Put(segA, true);
         segmentsToMerge.Put(segB, true);
         segmentsToMerge.Put(segC, true);
-        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary();
+        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange>();
         ranges.Put(segA, Range(10000));
         ranges.Put(segB, Range(11000));
         ranges.Put(segC, Range(12000));
@@ -100,18 +100,18 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedDeletesMergesRespectThreshold()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
         SegmentCommitInfo segA = NewSegment("delA", 100);
         SegmentCommitInfo segB = NewSegment("delB", 100);
         SegmentCommitInfo segC = NewSegment("delC", 100);
         infos.Add(segA);
         infos.Add(segB);
         infos.Add(segC);
-        Dictionary<SegmentCommitInfo, int> deletes = new Dictionary();
+        Dictionary<SegmentCommitInfo, int> deletes = new Dictionary<SegmentCommitInfo, int>();
         deletes.Put(segA, 10);
         deletes.Put(segB, 1);
         deletes.Put(segC, 20);
-        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary();
+        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange>();
         ranges.Put(segA, Range(10000));
         ranges.Put(segB, Range(11000));
         ranges.Put(segC, Range(12000));
@@ -125,7 +125,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedMergeKeepsWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
         SegmentCommitInfo segA1 = NewSegment("bucketA1", 100);
         SegmentCommitInfo segA2 = NewSegment("bucketA2", 100);
         SegmentCommitInfo segB1 = NewSegment("bucketB1", 100);
@@ -134,12 +134,12 @@ public class TestTemporalMergePolicy : LuceneTestCase
         infos.Add(segA2);
         infos.Add(segB1);
         infos.Add(segB2);
-        Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary();
+        Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary<SegmentCommitInfo, bool>();
         segmentsToMerge.Put(segA1, true);
         segmentsToMerge.Put(segA2, true);
         segmentsToMerge.Put(segB1, true);
         segmentsToMerge.Put(segB2, true);
-        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary();
+        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange>();
         ranges.Put(segA1, Range(5000));
         ranges.Put(segA2, Range(6000));
         ranges.Put(segB1, Range(25000));
@@ -148,33 +148,33 @@ public class TestTemporalMergePolicy : LuceneTestCase
         MergePolicy.MergeSpecification spec = policy.FindForcedMerges(infos, 1, segmentsToMerge, new StubMergeContext());
         AssertNotNull(spec);
         AssertEquals("one merge per window", 2, spec.merges.Count);
-        HashSet<HashSet<SegmentCommitInfo>> actual = new HashSet();
+        HashSet<HashSet<SegmentCommitInfo>> actual = new HashSet<HashSet<SegmentCommitInfo>>();
         foreach (MergePolicy.OneMerge merge in spec.merges)
         {
-            actual.Add(new HashSet(merge.segments));
+            actual.Add(new HashSet<SegmentCommitInfo>(merge.segments));
         }
 
-        HashSet<HashSet<SegmentCommitInfo>> expected = new HashSet();
-        expected.Add(new HashSet(DummyArrays.AsList(segA1, segA2)));
-        expected.Add(new HashSet(DummyArrays.AsList(segB1, segB2)));
+        HashSet<HashSet<SegmentCommitInfo>> expected = new HashSet<HashSet<SegmentCommitInfo>>();
+        expected.Add(new HashSet<SegmentCommitInfo>(DummyArrays.AsList(segA1, segA2)));
+        expected.Add(new HashSet<SegmentCommitInfo>(DummyArrays.AsList(segB1, segB2)));
         AssertEquals(expected, actual);
     }
 
     public virtual void TestForcedDeletesKeepWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
         SegmentCommitInfo segA1 = NewSegment("delA1", 100);
         SegmentCommitInfo segA2 = NewSegment("delA2", 100);
         SegmentCommitInfo segB1 = NewSegment("delB1", 100);
         infos.Add(segA1);
         infos.Add(segA2);
         infos.Add(segB1);
-        Dictionary<SegmentCommitInfo, int> deletes = new Dictionary();
+        Dictionary<SegmentCommitInfo, int> deletes = new Dictionary<SegmentCommitInfo, int>();
         deletes.Put(segA1, 20);
         deletes.Put(segA2, 15);
         deletes.Put(segB1, 12);
-        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary();
+        Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange> ranges = new Dictionary<SegmentCommitInfo, TemporalMergePolicy.SegmentDateRange>();
         ranges.Put(segA1, Range(5000));
         ranges.Put(segA2, Range(6000));
         ranges.Put(segB1, Range(25000));
@@ -196,7 +196,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     private SegmentCommitInfo NewSegment(string name, int maxDoc)
     {
         string segmentName = name.StartsWith("_") ? name.ToLowerCase(Locale.ROOT) : "_" + name.ToLowerCase(Locale.ROOT);
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(new ByteBuffersDirectory(), Version.LATEST, Version.LATEST, segmentName, maxDoc, false, true, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(new ByteBuffersDirectory(), Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, segmentName, maxDoc, false, true, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.Singleton(IndexFileNames.SegmentFileName(segmentName, "", "si")));
         return new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
     }
@@ -244,13 +244,13 @@ public class TestTemporalMergePolicy : LuceneTestCase
         return new TemporalMergePolicy.SegmentDateRange(0, maxMillis);
     }
 
-    private record StubMergeContext(Dictionary<SegmentCommitInfo, int> deleteCounts, HashSet<SegmentCommitInfo> mergingSegments) : MergePolicy.MergeContext
+    private record StubMergeContext(IDictionary<SegmentCommitInfo, int> deleteCounts, ISet<SegmentCommitInfo> mergingSegments) : MergePolicy.MergeContext
     {
-        internal StubMergeContext() : this(Collections.EmptyMap(), Collections.EmptySet())
+        internal StubMergeContext() : this(Collections.EmptyMap<SegmentCommitInfo, int>(), Collections.EmptySet<SegmentCommitInfo>())
         {
         }
 
-        internal StubMergeContext(Dictionary<SegmentCommitInfo, int> deleteCounts) : this(deleteCounts, Collections.EmptySet())
+        internal StubMergeContext(IDictionary<SegmentCommitInfo, int> deleteCounts) : this(deleteCounts, Collections.EmptySet<SegmentCommitInfo>())
         {
         }
 
@@ -269,7 +269,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
             return InfoStream.NO_OUTPUT;
         }
 
-        public virtual HashSet<SegmentCommitInfo> GetMergingSegments()
+        public virtual ISet<SegmentCommitInfo> GetMergingSegments()
         {
             return mergingSegments;
         }

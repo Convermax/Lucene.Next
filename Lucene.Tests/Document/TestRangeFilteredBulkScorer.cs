@@ -30,7 +30,7 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
         BulkScorer bs = NewBulkScorer(20, 80);
         var collector = new RangeRecordingCollector();
         int next = bs.Score(collector, null, 0, 100);
-        AssertCollectedRanges(List.Of(new int[] { 20, 80 }), collector.ranges);
+        AssertCollectedRanges(ListUtils.Of<int[]>(new int[] { 20, 80 }), collector.ranges);
         AssertTrue(next >= 100);
     }
 
@@ -65,7 +65,7 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
         AssertEquals(25, competitive.NextDoc());
         collector.SetCompetitiveIterator(competitive);
         int next = bs.Score(collector, null, 0, 100);
-        AssertCollectedRanges(List.Of(new int[] { 25, 60 }), collector.ranges);
+        AssertCollectedRanges(ListUtils.Of<int[]>(new int[] { 25, 60 }), collector.ranges);
         AssertTrue(next >= 100);
     }
 
@@ -73,10 +73,10 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
     {
         BulkScorer bs = NewBulkScorer(10, 40);
         var bits = new FixedBitSet(200);
-        bits[0] = 200;
+        bits.Set(0, 200);
         var collector = new RangeRecordingCollector();
         int next = bs.Score(collector, bits, 0, 100);
-        AssertCollectedRanges(List.Of(new int[] { 10, 40 }), collector.ranges);
+        AssertCollectedRanges(ListUtils.Of<int[]>(new int[] { 10, 40 }), collector.ranges);
         AssertTrue(next >= 100);
     }
 
@@ -84,11 +84,11 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
     {
         BulkScorer bs = NewBulkScorer(10, 20);
         var bits = new FixedBitSet(30);
-        bits[10] = 20;
+        bits.Set(10, 20);
         bits.Clear(15);
         var collector = new RangeRecordingCollector();
         bs.Score(collector, bits, 0, 100);
-        AssertCollectedRanges(List.Of(new int[] { 10, 15 }, new int[] { 16, 20 }), collector.ranges);
+        AssertCollectedRanges(ListUtils.Of(new int[] { 10, 15 }, new int[] { 16, 20 }), collector.ranges);
     }
 
     public virtual void TestAcceptDocsNoDocsLiveInWindow()
@@ -112,7 +112,7 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
     /// </summary>
     private class RangeRecordingCollector : LeafCollector
     {
-        internal readonly IList<int[]> ranges = new List();
+        internal readonly IList<int[]> ranges = new List<int[]>();
         private DocIdSetIterator competitiveIterator;
         internal virtual void SetCompetitiveIterator(DocIdSetIterator competitiveIterator)
         {

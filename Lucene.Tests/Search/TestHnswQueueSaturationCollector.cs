@@ -102,13 +102,13 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
             if (@delegate.EarlyTerminated())
             {
                 TopDocs topDocs = queueSaturationCollector.TopDocs();
-                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
             }
 
             if (queueSaturationCollector.EarlyTerminated())
             {
                 TopDocs topDocs = queueSaturationCollector.TopDocs();
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
+                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
                 break;
             }
         }

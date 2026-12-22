@@ -39,7 +39,7 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
             a.Append(new BytesRef(bytes));
         }
 
-        BytesRefIterator iterator = a.GetEnumerator(BytesRef.CompareTo());
+        BytesRefIterator iterator = a.GetEnumerator(Comparator.NaturalOrder<BytesRef>());
         BytesRef last = null;
         int count = 0;
         while (true)
@@ -84,7 +84,7 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
         }
 
         DummyArrays.Sort(values);
-        BytesRefIterator iterator = a.GetEnumerator(BytesRef.CompareTo());
+        BytesRefIterator iterator = a.GetEnumerator(Comparator.NaturalOrder<BytesRef>());
         for (int i = 0; i < count; i++)
         {
             BytesRef next = iterator.Next();

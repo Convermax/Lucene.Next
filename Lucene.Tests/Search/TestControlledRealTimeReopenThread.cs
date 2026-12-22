@@ -374,7 +374,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             manager.Release(searcher);
         }
 
-        ControlledRealTimeReopenThread<IndexSearcher> thread = new ControlledRealTimeReopenThread(writer, manager, Duration.OfMillis(1), Duration.OfMillis(1));
+        ControlledRealTimeReopenThread<IndexSearcher> thread = new ControlledRealTimeReopenThread<IndexSearcher>(writer, manager, Duration.OfMillis(1), Duration.OfMillis(1));
         // start reopening
         thread.Start();
         if (VERBOSE)
@@ -589,7 +589,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         config.SetOpenMode(IndexWriterConfig.OpenMode.CREATE_OR_APPEND);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
-        ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread(iw, sm, maxStale, Duration.OfSeconds(0));
+        ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread<IndexSearcher>(iw, sm, maxStale, Duration.OfSeconds(0));
         controlledRealTimeReopenThread.SetDaemon(true);
         controlledRealTimeReopenThread.Start();
         IList<ThreadWrapper> commitThreads = new List<ThreadWrapper>();
@@ -597,7 +597,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (i > 0 && i % 50 == 0)
             {
-                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable(sdp, iw).Run);
+                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable(this, sdp, iw).Run);
                 commitThread.Start();
                 commitThreads.Add(commitThread);
             }
@@ -651,8 +651,9 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         private SnapshotDeletionPolicy sdp;
         private IndexWriter iw;
 
-        public AnonymousRunnable(SnapshotDeletionPolicy sdp, IndexWriter iw)
+        public AnonymousRunnable(TestControlledRealTimeReopenThread pclass, SnapshotDeletionPolicy sdp, IndexWriter iw)
         {
+            this.pclass = pclass;
             this.sdp = sdp;
             this.iw = iw;
         }
@@ -663,7 +664,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         SearcherManager mgr = new SearcherManager(w, new SearcherFactory());
-        nrtDeletesThread = new ControlledRealTimeReopenThread(w, mgr, Duration.OfMillis(10), Duration.OfMillis(1));
+        nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(w, mgr, Duration.OfMillis(10), Duration.OfMillis(1));
         nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();

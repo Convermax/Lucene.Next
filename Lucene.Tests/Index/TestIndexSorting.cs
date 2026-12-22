@@ -2451,14 +2451,9 @@ public class TestIndexSorting : LuceneTestCase
             }
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params Lucene.Search.TermStats[] termStats)
         {
             return @in.Scorer(boost, fieldStats, termStats);
-        }
-
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, Lucene.Search.FieldStats fieldStats, Lucene.Search.TermStats[] termStats)
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -2520,7 +2515,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new Lucene.Document.Field("positions", positions, POSITIONS_TYPE));
             doc.Add(new NumericDocValuesField("numeric", id));
             string value = IntStream.Range(0, id).MapToObj(((_) => Convert.ToString(id))).Collect(Collectors.Joining(" "));
-            TextField norms = new TextField("norms", value, Store.NO);
+            TextField norms = new TextField("norms", value, Field.Store.NO);
             doc.Add(norms);
             doc.Add(new BinaryDocValuesField("binary", NewBytesRef(Convert.ToString(id))));
             doc.Add(new SortedDocValuesField("sorted", NewBytesRef(Convert.ToString(id))));
@@ -2666,11 +2661,11 @@ public class TestIndexSorting : LuceneTestCase
             7 => new SortedNumericSortField("multi_valued_double", SortField.Type.DOUBLE, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextDouble() : null),
             8 => new SortField("bytes", SortField.Type.STRING, reversed, Random().NextBoolean() ? SortField.STRING_LAST : null),
             9 => new SortedSetSortField("multi_valued_bytes", reversed, SortedSetSelector.Type.MIN, Random().NextBoolean() ? SortField.STRING_LAST : null),
-            _ => (Func<object>)(() =>
+            _ => ((Func<SortField>)(() =>
             {
                 Fail();
                 return null;
-            })()};
+            }))()};
     }
 
     private static Sort RandomSort()
@@ -3702,12 +3697,12 @@ public class TestIndexSorting : LuceneTestCase
 
                     if (Random().NextBoolean())
                     {
-                        doc.Add(new LongField("extra-point-" + i, i, Store.NO));
+                        doc.Add(new LongField("extra-point-" + i, i, Field.Store.NO));
                     }
 
                     if (Random().NextBoolean())
                     {
-                        doc.Add(new KeywordField("extra-posting-" + i, new BytesRef(Convert.ToString(i)), Store.NO));
+                        doc.Add(new KeywordField("extra-posting-" + i, new BytesRef(Convert.ToString(i)), Field.Store.NO));
                     }
                 }
             });
@@ -3715,7 +3710,7 @@ public class TestIndexSorting : LuceneTestCase
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h2")));
-                doc.Add(new LongField("@timestamp", 1, Store.NO));
+                doc.Add(new LongField("@timestamp", 1, Field.Store.NO));
                 addExtraFields.Accept(doc);
                 w.AddDocument(doc);
                 w.Commit();
@@ -3740,7 +3735,7 @@ public class TestIndexSorting : LuceneTestCase
             {
                 var doc = new Lucene.Document.Document();
                 addExtraFields.Accept(doc);
-                doc.Add(new LongField("@timestamp", 3, Store.NO));
+                doc.Add(new LongField("@timestamp", 3, Field.Store.NO));
                 doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h1")));
                 w.AddDocument(doc);
                 w.Commit();

@@ -120,7 +120,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            dir.SetReadAdvice(((_, _) => Optional.Of(ReadAdvice.NORMAL)));
+            dir.SetReadAdvice(((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.NORMAL)));
             using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT))
             {
                 byte[] readBytes = new byte[size];
@@ -142,20 +142,20 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         AssertEquals(ReadAdvice.SEQUENTIAL, func.Apply("c", sequential).Get());
         AssertEquals(ReadAdvice.RANDOM, func.Apply("d", random).Get());
         // hint types other than DataAccessHint
-        IList<IOContext.FileOpenHint> hints = new List();
-        hints.AddAll(DummyArrays.AsList(FileDataHint.Values()));
-        hints.AddAll(DummyArrays.AsList(FileTypeHint.Values()));
-        hints.AddAll(DummyArrays.AsList(PreloadHint.Values()));
-        hints.AddAll(DummyArrays.AsList(ReadOnceHint.Values()));
+        IList<IOContext.FileOpenHint> hints = new List<IOContext.FileOpenHint>();
+        hints.AddAll(Enum.GetValues<FileDataHint>().Cast<IOContext.FileOpenHint>());
+        hints.AddAll(Enum.GetValues<FileTypeHint>().Cast<IOContext.FileOpenHint>());
+        hints.AddAll(Enum.GetValues<PreloadHint>().Cast<IOContext.FileOpenHint>());
+        hints.AddAll(Enum.GetValues<ReadOnceHint>().Cast<IOContext.FileOpenHint>());
         foreach (var hint in hints)
         {
             var context = new DefaultIOContext(hint);
             AssertEquals(Constants.DEFAULT_READADVICE, func.Apply("e", context).Get());
         }
 
-        var l1 = List.Of(flush, merge, random, sequential, IOContext.DEFAULT, IOContext.READONCE);
-        var l2 = hints.Stream().Map(DefaultIOContext.New());
-        TestWithAdviseByContext(Stream.Concat(l1.Stream(), l2).ToList());
+        var l1 = ListUtils.Of(flush, merge, random, sequential, IOContext.DEFAULT, IOContext.READONCE);
+        var l2 = hints.Stream().Map<IOContext>((h) => new DefaultIOContext(h));
+        TestWithAdviseByContext(Stream<IOContext>.Concat(l1.Stream(), l2).ToList());
     }
 
     // trivially exercises MMapDirectory.ADVISE_BY_CONTEXT with different contexts
@@ -317,7 +317,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             IList<IndexInput> closeables = new List<IndexInput>();
             foreach (var name in names)
             {
-                closeables.Add(dir.OpenInput(name, this.pclass.IOContext.DEFAULT));
+                closeables.Add(dir.OpenInput(name, IOContext.DEFAULT));
             }
 
             foreach (IndexInput closeable in closeables)
@@ -417,7 +417,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         TestPrefetchWithSegments(16 * 1024);
     }
 
-    internal static readonly Type IOOBE = typeof(IndexOutOfBoundsException);
+    internal static readonly Type IOOBE = typeof(IndexOutOfRangeException);
     // does not verify that the actual segment is prefetched, but rather exercises the code and bounds
     internal virtual void TestPrefetchWithSegments(int maxChunkSize)
     {

@@ -142,7 +142,7 @@ public class TestDocsAndPositions : LuceneTestCase
             }
 
             doc.Add(NewField(fieldName, builder.ToString(), customType));
-            positionsInDoc[i] = positions.ToArray<Integer[]>();
+            positionsInDoc[i] = positions.ToArray();
             writer.AddDocument(doc);
         }
 

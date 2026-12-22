@@ -180,7 +180,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                     AssertEquals(seedCalls.Get(), 1);
                     int expected = Math.Min(Math.Min(n, k), numDocsWithVector);
                     AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
+                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order
                     float last = float.MaxValue;
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
@@ -198,7 +198,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                     AssertEquals(seedCalls.Get(), seedCount > 0 ? 2 : 1);
                     expected = Math.Min(Math.Min(n, k), reader.NumDocs());
                     AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
+                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order
                     last = float.MaxValue;
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
@@ -213,7 +213,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                     results = searcher.Search(query, n);
                     expected = Math.Min(Math.Min(n, k), reader.NumDocs());
                     AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
+                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order
                     last = float.MaxValue;
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
@@ -245,15 +245,16 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             return rewritten.Rewrite(indexSearcher);
         }
 
-        protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
         {
-            return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new AssertingSeededCollectorManager(new SeededCollectorManager(knnCollectorManager)));
+            return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new AssertingSeededCollectorManager(new SeededCollectorManager(knnCollectorManager, this), this));
         }
 
         internal class AssertingSeededCollectorManager : SeededCollectorManager
         {
-            public AssertingSeededCollectorManager(SeededCollectorManager @delegate) : base(@delegate)
+            public AssertingSeededCollectorManager(SeededCollectorManager @delegate, AssertingSeededKnnVectorQuery pclass) : base(@delegate.knnCollectorManager, pclass)
             {
+                this.pclass = pclass;
             }
 
             public override KnnCollector NewCollector(int numVisited, KnnSearchStrategy searchStrategy, LeafReaderContext context)
@@ -266,7 +267,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                         Fail("Expected non-seeded collector but received: " + knnCollector);
                     }
 
-                    return new AssertingKnnCollector(knnCollector);
+                    return new AssertingKnnCollector(this.pclass, knnCollector);
                 }
 
                 if (this.pclass.seedCalls != null)
@@ -282,8 +283,9 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
         internal class AssertingKnnCollector : KnnCollector.Decorator
         {
-            public AssertingKnnCollector(KnnCollector collector) : base(collector)
+            public AssertingKnnCollector(AssertingSeededKnnVectorQuery pclass, KnnCollector collector) : base(collector)
             {
+                this.pclass = pclass;
             }
 
             public override KnnSearchStrategy GetSearchStrategy()
@@ -291,7 +293,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                 KnnSearchStrategy searchStrategy = collector.GetSearchStrategy();
                 if (searchStrategy is KnnSearchStrategy.Seeded seeded)
                 {
-                    return new AssertingSeededStrategy(seeded);
+                    return new AssertingSeededStrategy(this, seeded);
                 }
 
                 return searchStrategy;
@@ -300,8 +302,9 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             internal class AssertingSeededStrategy : KnnSearchStrategy.Seeded
             {
                 private readonly KnnSearchStrategy.Seeded seeded;
-                public AssertingSeededStrategy(KnnSearchStrategy.Seeded seeded) : base(seeded.EntryPoints(), seeded.NumberOfEntryPoints(), seeded.OriginalStrategy())
+                public AssertingSeededStrategy(AssertingKnnCollector pclass, KnnSearchStrategy.Seeded seeded) : base(seeded.EntryPoints(), seeded.NumberOfEntryPoints(), seeded.OriginalStrategy())
                 {
+                    this.pclass = pclass;
                     this.seeded = seeded;
                 }
 

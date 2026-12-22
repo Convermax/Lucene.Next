@@ -181,7 +181,7 @@ public class TestSimilarity : LuceneTestCase
             return new AnonymousScoreAssertingCollector1(scores);
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -191,7 +191,7 @@ public class TestSimilarity : LuceneTestCase
     {
         using (Lucene.Store.Directory store = NewDirectory())
         {
-            Func<CharSequence, int> termFreq = ((term) => term.ToString() switch
+            Func<ICharSequence, int> termFreq = ((term) => term.ToString() switch
             {
                 "a" => 17,
                 "b" => int.MaxValue,
@@ -236,7 +236,7 @@ public class TestSimilarity : LuceneTestCase
 
     private static void AssertResults(IndexSearcher searcher, Query query, float[] scores)
     {
-        CollectorManager<SimpleCollector, int> collector = new AnonymousCollectorManager2();
+        CollectorManager<SimpleCollector, int> collector = new AnonymousCollectorManager2(scores);
         int expectedCount = 0;
         foreach (float score in scores)
         {
@@ -252,7 +252,15 @@ public class TestSimilarity : LuceneTestCase
 
     private sealed class AnonymousScoreAssertingCollector2 : ScoreAssertingCollector
     {
+        private readonly float[] scores;
+        private readonly LongAdder count;
         private int @base = 0;
+        public AnonymousScoreAssertingCollector2(float[] scores, LongAdder count)
+        {
+            this.scores = scores;
+            this.count = count;
+        }
+
         public override void Collect(int doc)
         {
             // System.out.println("Doc=" + doc + " score=" + scorer.score());
@@ -266,15 +274,21 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager2 : CollectorManager
+    private sealed class AnonymousCollectorManager2 : CollectorManager<SimpleCollector, int>
     {
+        private readonly float[] scores;
         internal readonly LongAdder count = new LongAdder();
-        public SimpleCollector NewCollector()
+        public AnonymousCollectorManager2(float[] scores)
         {
-            return new AnonymousScoreAssertingCollector2();
+            this.scores = scores;
         }
 
-        public int Reduce(Collection<SimpleCollector> collectors)
+        public SimpleCollector NewCollector()
+        {
+            return new AnonymousScoreAssertingCollector2(scores, count);
+        }
+
+        public int Reduce(ICollection<SimpleCollector> collectors)
         {
             return count.IntValue();
         }
@@ -282,14 +296,14 @@ public class TestSimilarity : LuceneTestCase
 
     private static void AssertScore(IndexSearcher searcher, Query query, float score)
     {
-        searcher.Search(query, new AnonymousCollectorManager3());
+        searcher.Search(query, new AnonymousCollectorManager3(score));
     }
 
     private sealed class AnonymousScoreAssertingCollector3 : ScoreAssertingCollector
     {
         private float score;
 
-        public AnonymousScoreAssertingCollector1(float score)
+        public AnonymousScoreAssertingCollector3(float score)
         {
             this.score = score;
         }
@@ -305,14 +319,14 @@ public class TestSimilarity : LuceneTestCase
     {
         private float score;
 
-        public AnonymousCollectorManager1(float score)
+        public AnonymousCollectorManager3(float score)
         {
             this.score = score;
         }
 
         public SimpleCollector NewCollector()
         {
-            return new AnonymousScoreAssertingCollector3();
+            return new AnonymousScoreAssertingCollector3(score);
         }
 
         public DummyVoid Reduce(ICollection<SimpleCollector> collectors)

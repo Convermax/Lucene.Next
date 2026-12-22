@@ -282,7 +282,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int b = 0; b < numBlocks; b++)
                 {
-                    IList<Lucene.Document.Document> block = new List();
+                    IList<Lucene.Document.Document> block = new List<Lucene.Document.Document>();
                     int numChildren = Random().NextInt(3);
                     for (int c = 0; c < numChildren; c++)
                     {
@@ -564,7 +564,7 @@ public class TestBinarySortField : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
-                    IList<byte[]> aValues = new List();
+                    IList<byte[]> aValues = new List<byte[]>();
                     // low-card first value -> ties
                     aValues.Add(new byte[] { (byte)(Random().NextInt(3)) });
                     if (Random().NextBoolean())
@@ -591,7 +591,7 @@ public class TestBinarySortField : LuceneTestCase
                 // the persisted sort deserializes through three different providers
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
-                    AssertEquals(sort, ctx.Reader().GetMetaData().Sort());
+                    AssertEquals(sort, ctx.Reader().GetMetaData().sort);
                     BinaryDocValues da = ctx.Reader().GetBinaryDocValues("a");
                     BinaryDocValues db = ctx.Reader().GetBinaryDocValues("b");
                     NumericDocValues dn = ctx.Reader().GetNumericDocValues("n");
@@ -649,7 +649,7 @@ public class TestBinarySortField : LuceneTestCase
             using (Lucene.Index.DirectoryReader r1 = DirectoryReader.Open(src1))
             using (Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(src2))
             {
-                IList<CodecReader> readers = new List();
+                IList<CodecReader> readers = new List<CodecReader>();
                 foreach (LeafReaderContext ctx in r1.Leaves())
                 {
                     readers.Add(SlowCodecReaderWrapper.Wrap(ctx.Reader()));
@@ -660,7 +660,7 @@ public class TestBinarySortField : LuceneTestCase
                     readers.Add(SlowCodecReaderWrapper.Wrap(ctx.Reader()));
                 }
 
-                w.AddIndexes(readers.ToArray(new CodecReader[0]));
+                w.AddIndexes(readers.ToArray());
                 w.ForceMerge(1);
             }
 
@@ -678,7 +678,7 @@ public class TestBinarySortField : LuceneTestCase
     {
         int numDocs = AtLeast(300);
         bool reverse = Random().NextBoolean();
-        IList<byte[]> values = new List();
+        IList<byte[]> values = new List<byte[]>();
         for (int i = 0; i < numDocs; i++)
         {
             // low cardinality so SortedDocValues is a fair comparison
@@ -733,7 +733,7 @@ public class TestBinarySortField : LuceneTestCase
                 bool first = true;
                 foreach (ScoreDoc sd in td.scoreDocs)
                 {
-                    BytesRef current = (BytesRef)(((FieldDoc)(sd)).fields[0]);
+                    BytesRef current = (BytesRef)(((FieldDoc)(sd)).fields.GetValue(0));
                     bool missing = current == null;
                     if (first == false)
                     {
@@ -796,7 +796,7 @@ public class TestBinarySortField : LuceneTestCase
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
                     // the persisted sort was deserialized through FirstValueSortField.Provider
-                    AssertEquals(new Sort(new FirstValueSortField("dv", reverse)), ctx.Reader().GetMetaData().Sort());
+                    AssertEquals(new Sort(new FirstValueSortField("dv", reverse)), ctx.Reader().GetMetaData().sort);
                     BinaryDocValues dv = ctx.Reader().GetBinaryDocValues("dv");
                     BytesRef previous = null;
                     for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
@@ -824,7 +824,7 @@ public class TestBinarySortField : LuceneTestCase
     private IList<byte[]> RandomValues()
     {
         int count = TestUtil.NextInt(Random(), 1, 3);
-        IList<byte[]> values = new List();
+        IList<byte[]> values = new List<byte[]>();
         for (int i = 0; i < count; i++)
         {
             byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
@@ -851,7 +851,7 @@ public class TestBinarySortField : LuceneTestCase
         }
         catch (System.IO.IOException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(e.Message, e);
         }
 
         return new BytesRef(@out.ToArrayCopy());
@@ -881,7 +881,7 @@ public class TestBinarySortField : LuceneTestCase
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     int count = TestUtil.NextInt(Random(), 1, 4);
-                    IList<byte[]> values = new List();
+                    IList<byte[]> values = new List<byte[]>();
                     for (int v = 0; v < count; v++)
                     {
                         byte[] b = new byte[TestUtil.NextInt(Random(), 1, 6)];
@@ -908,7 +908,7 @@ public class TestBinarySortField : LuceneTestCase
 
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
-                    AssertEquals(new Sort(new MinValueSortField("dv", reverse)), ctx.Reader().GetMetaData().Sort());
+                    AssertEquals(new Sort(new MinValueSortField("dv", reverse)), ctx.Reader().GetMetaData().sort);
                     BinaryDocValues dv = ctx.Reader().GetBinaryDocValues("dv");
                     BytesRef previous = null;
                     for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
@@ -941,7 +941,7 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestCustomComparator()
     {
         // order by length first, then by unsigned bytes
-        IComparer<BytesRef> cmp = Comparator.ComparingInt(((BytesRef b) => b.length)).ThenComparing(Comparator.NaturalOrder());
+        IComparer<BytesRef> cmp = Comparator.ComparingInt(((BytesRef b) => b.length)).ThenComparing(Comparator.NaturalOrder<BytesRef>());
         IndexSorter.BinarySorter sorter = new IndexSorter.BinarySorter("test", false, cmp, ((r) => DocValues.GetBinary(r, "dv")));
         using (Lucene.Store.Directory dir = NewDirectory())
         {
@@ -975,7 +975,7 @@ public class TestBinarySortField : LuceneTestCase
                     {
                         int a = Random().NextInt(leaf.MaxDoc());
                         int b = Random().NextInt(leaf.MaxDoc());
-                        AssertEquals(Integer.Signum(cmp.Compare(docValues[a], docValues[b])), Integer.Signum(dc.Compare(a, b)));
+                        AssertEquals(Integer.Signum(cmp.Compare(docValues[a], docValues[b])), Integer.Signum(dc(a, b)));
                     }
                 }
 
@@ -983,14 +983,14 @@ public class TestBinarySortField : LuceneTestCase
                 // comparator
                 if (reader.Leaves().Count >= 2)
                 {
-                    IList<LeafReader> leaves = new List();
+                    IList<LeafReader> leaves = new List<LeafReader>();
                     foreach (LeafReaderContext ctx in reader.Leaves())
                     {
                         leaves.Add(ctx.Reader());
                     }
 
                     IndexSorter.ComparableValues cv = sorter.GetComparableValues(leaves);
-                    IList<IList<BytesRef>> values = new List();
+                    IList<IList<BytesRef>> values = new List<IList<BytesRef>>();
                     foreach (LeafReader leaf in leaves)
                     {
                         values.Add(ReadAll(leaf, "dv"));
@@ -1107,7 +1107,7 @@ public class TestBinarySortField : LuceneTestCase
 
     private static IList<BytesRef> ReadAll(LeafReader leaf, string field)
     {
-        IList<BytesRef> values = new List();
+        IList<BytesRef> values = new List<BytesRef>();
         BinaryDocValues dv = leaf.GetBinaryDocValues(field);
         for (int doc = 0; doc < leaf.MaxDoc(); doc++)
         {
@@ -1202,7 +1202,7 @@ public class TestBinarySortField : LuceneTestCase
                 AssertLeavesSorted(reader, reverse, missingLast);
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
-                    AssertNotNull("index sort not persisted", ctx.Reader().GetMetaData().Sort());
+                    AssertNotNull("index sort not persisted", ctx.Reader().GetMetaData().sort);
                 }
             }
         }
@@ -1257,7 +1257,7 @@ public class TestBinarySortField : LuceneTestCase
                 w.ForceMerge(1);
             }
 
-            IList<int> order = new List();
+            IList<int> order = new List<int>();
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 LeafReader leaf = GetOnlyLeafReader(reader);
@@ -1268,7 +1268,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            return order.Stream().MapToInt(@int.IntValue()).ToArray();
+            return order.ToArray();
         }
     }
 

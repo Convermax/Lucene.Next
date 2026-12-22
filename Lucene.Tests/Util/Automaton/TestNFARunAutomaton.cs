@@ -198,7 +198,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 }
                 else
                 {
-                    a = Operations.Union(List.Of(a, Automata.MakeString(term)));
+                    a = Operations.Union(ListUtils.Of(a, Automata.MakeString(term)));
                 }
             }
 

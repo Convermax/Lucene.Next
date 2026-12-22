@@ -16,6 +16,7 @@ using System.Collections.Concurrent;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Reflection;
 using System.Threading;
 using System.Diagnostics;
 using Xunit;
@@ -34,21 +35,18 @@ public class TestPrefetchableFlatVectorScorer : LuceneTestCase
 
     private void ImplTestDeclaredMethodsOverridden(Type interfaceClass, Type implClass)
     {
-        foreach (Method superClassMethod in interfaceClass.GetDeclaredMethods())
+        foreach (MethodInfo superClassMethod in interfaceClass.GetMethods(BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
         {
-            int modifiers = superClassMethod.GetModifiers();
-            if (Modifier.IsFinal(modifiers))
+            if (superClassMethod.IsFinal || superClassMethod.IsStatic)
                 continue;
-            if (Modifier.IsStatic(modifiers))
-                continue;
-            try
-            {
-                Method subClassMethod = implClass.GetDeclaredMethod(superClassMethod.GetName(), superClassMethod.GetParameterTypes());
-                AssertEquals("getReturnType() difference", superClassMethod.GetReturnType(), subClassMethod.GetReturnType());
-            }
-            catch (NoSuchMethodException _)
+            MethodInfo subClassMethod = implClass.GetMethod(superClassMethod.Name, BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, null, superClassMethod.GetParameters().Select(p => p.ParameterType).ToArray(), null);
+            if (subClassMethod == null)
             {
                 Fail(implClass + " needs to override '" + superClassMethod + "'");
+            }
+            else
+            {
+                AssertEquals("getReturnType() difference", superClassMethod.ReturnType, subClassMethod.ReturnType);
             }
         }
     }

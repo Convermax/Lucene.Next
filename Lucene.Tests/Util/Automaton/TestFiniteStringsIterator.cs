@@ -110,7 +110,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     /// </summary>
     public virtual void TestFiniteStringsBasic()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Union(List.Of(Automata.MakeString("dog"), Automata.MakeString("duck")));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("dog"), Automata.MakeString("duck")));
         a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
@@ -131,7 +131,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         string bigString1 = new string (chars);
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
         string bigString2 = new string (chars);
-        Lucene.Util.Automaton.Automaton a = Operations.Union(List.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);
@@ -165,7 +165,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestShortAccept()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Union(List.Of(Automata.MakeString("x"), Automata.MakeString("xy")));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("x"), Automata.MakeString("xy")));
         a = MinimizationOperations.Minimize(a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);

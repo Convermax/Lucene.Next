@@ -37,7 +37,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     private Codec codec;
     public override void SetUp()
     {
-        codec = new RandomCodec(new Random(Random().NextInt()), Collections.EmptySet<string>());
+        codec = new RandomCodec(new Random(Random().NextInt()), new HashSet<string>());
         base.SetUp();
     }
 

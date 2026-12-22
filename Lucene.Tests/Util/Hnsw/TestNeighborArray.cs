@@ -31,7 +31,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddInOrder(1, 0.8F);
         if (TEST_ASSERTS_ENABLED)
         {
-            InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.9F)));
+            InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.9F)));
             if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
                 throw new InvalidOperationException(ex.GetMessage());
         }
@@ -75,7 +75,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddInOrder(1, 0.3F);
         if (TEST_ASSERTS_ENABLED)
         {
-            InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.15F)));
+            InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.15F)));
             if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
                 throw new InvalidOperationException(ex.GetMessage());
         }
@@ -195,7 +195,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddOutOfOrder(7, Float.NaN);
         neighbors.AddOutOfOrder(6, Float.NaN);
         neighbors.AddOutOfOrder(4, Float.NaN);
-        int[] @unchecked = neighbors.Sort((TestRandomVectorScorer)(((nodeId) => 7 - nodeId + 1)));
+        int[] @unchecked = neighbors.Sort(TestRandomVectorScorer.Create(((nodeId) => 7 - nodeId + 1)));
         AssertArrayEquals(new int[] { 0, 1, 2, 3, 4, 5, 6 }, @unchecked);
         AssertNodesEqual(new int[] { 1, 2, 3, 4, 5, 6, 7 }, neighbors);
         AssertScoresEqual(new float[] { 7, 6, 5, 4, 3, 2, 1 }, neighbors);
@@ -216,7 +216,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddOutOfOrder(17, Float.NaN);
         neighbors.AddOutOfOrder(16, Float.NaN);
         neighbors.AddOutOfOrder(14, Float.NaN);
-        int[] @unchecked = neighbors.Sort((TestRandomVectorScorer)(((nodeId) => 7 - nodeId + 11)));
+        int[] @unchecked = neighbors.Sort(TestRandomVectorScorer.Create(((nodeId) => 7 - nodeId + 11)));
         AssertArrayEquals(new int[] { 0, 1, 2, 3, 4, 5, 6 }, @unchecked);
         AssertNodesEqual(new int[] { 11, 12, 13, 14, 15, 16, 17 }, neighbors);
         AssertScoresEqual(new float[] { 7, 6, 5, 4, 3, 2, 1 }, neighbors);
@@ -287,7 +287,7 @@ public class TestNeighborArray : LuceneTestCase
     {
         // Test with empty array
         NeighborArray neighbors = new NeighborArray(3, true);
-        AssertEquals(0, neighbors.Count);
+        AssertEquals(0, neighbors.Size());
         // Test with single element
         neighbors.AddInOrder(0, float.MaxValue);
         AssertScoresEqual(new float[] { float.MaxValue }, neighbors);
@@ -343,7 +343,7 @@ public class TestNeighborArray : LuceneTestCase
         AssertNodesEqual(new int[] { 2 }, neighbors);
         // Test remove last remaining
         neighbors.RemoveLast();
-        AssertEquals(0, neighbors.Count);
+        AssertEquals(0, neighbors.Size());
     }
 
     public virtual void TestClearOperation()
@@ -354,7 +354,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddInOrder(2, 0.6F);
         // Test clear
         neighbors.Clear();
-        AssertEquals(0, neighbors.Count);
+        AssertEquals(0, neighbors.Size());
         // Test adding after clear
         neighbors.AddInOrder(3, 1.0F);
         AssertScoresEqual(new float[] { 1.0F }, neighbors);
@@ -388,7 +388,7 @@ public class TestNeighborArray : LuceneTestCase
     public virtual void TestScorerOperations()
     {
         NeighborArray neighbors = new NeighborArray(5, true);
-        TestRandomVectorScorer scorer = ((nodeId) =>
+        RandomVectorScorer scorer = TestRandomVectorScorer.Create(((nodeId) =>
         {
             switch (nodeId)
             {
@@ -404,7 +404,7 @@ public class TestNeighborArray : LuceneTestCase
                     return 0.0F;
                     break;
             }
-        });
+        }));
         // Add nodes with NaN scores
         neighbors.AddOutOfOrder(0, Float.NaN);
         neighbors.AddOutOfOrder(1, Float.NaN);

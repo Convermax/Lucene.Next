@@ -458,7 +458,7 @@ public class TestBoolean2 : LuceneTestCase
         {
             // For easier debugging
             DummySystem.@out.Println("failed query: " + q1);
-            throw e;
+            throw;
         } // System.out.println("Total hits:"+tot);
     }
 

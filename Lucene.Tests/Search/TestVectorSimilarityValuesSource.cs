@@ -99,7 +99,6 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
     [AfterClass]
     public static void AfterClass()
     {
-        base.Dispose();
         searcher = null;
         IOUtils.Dispose(reader, dir, analyzer);
     }

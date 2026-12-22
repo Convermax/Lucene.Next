@@ -33,7 +33,7 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
 
     private static IList<int> CollectMatches(DocValuesRangeIterator iter)
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         DocIdSetIterator approx = iter.Approximation();
         while (approx.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
         {
@@ -87,12 +87,12 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
         }
         else
         {
-            return (d / 2) % 3 switch
+            return ((d / 2) % 3) switch
             {
                 0 => (int)((queryMin - 1)),
                 1 => (int)((queryMax + 1)),
                 2 => (int)(((queryMin + queryMax) >> 1)),
-                _ => new InvalidOperationException()};
+                _ => throw new InvalidOperationException()};
         }
     }
 
@@ -104,7 +104,7 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
 
     private static IList<int> ExpectedSingleOrdMatches()
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         for (int doc = 0; doc < 2048; doc++)
         {
             if (DocHasValue(doc) && SingleOrdInRange(doc))
@@ -315,7 +315,7 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
         }
         else
         {
-            return (d / 2) % 3 switch
+            return ((d / 2) % 3) switch
             {
                 0 => new long[]
                 {
@@ -332,7 +332,7 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
                     queryMin - 1,
                     mid
                 },
-                _ => new InvalidOperationException()};
+                _ => throw new InvalidOperationException()};
         }
     }
 
@@ -352,7 +352,7 @@ public class TestDocValuesOrdinalRangeIterator : BaseDocValuesSkipperTests
 
     private static IList<int> ExpectedMultiOrdMatches()
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         for (int doc = 0; doc < 2048; doc++)
         {
             if (DocHasValue(doc) && MultiOrdInRange(doc))

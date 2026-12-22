@@ -39,7 +39,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    internal static readonly BasicModel[] BASIC_MODELS = new[]
+    internal static readonly BasicModel[] BASIC_MODELS = new BasicModel[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -49,7 +49,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    internal static readonly AfterEffect[] AFTER_EFFECTS = new[]
+    internal static readonly AfterEffect[] AFTER_EFFECTS = new AfterEffect[]
     {
         new AfterEffectB(),
         new AfterEffectL()
@@ -57,7 +57,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The DFR normalizations to test.
     /// </summary>
-    internal static readonly Normalization[] NORMALIZATIONS = new[]
+    internal static readonly Normalization[] NORMALIZATIONS = new Normalization[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -68,7 +68,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    internal static readonly Distribution[] DISTRIBUTIONS = new[]
+    internal static readonly Distribution[] DISTRIBUTIONS = new Distribution[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -76,7 +76,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    internal static readonly Lambda[] LAMBDAS = new[]
+    internal static readonly Lambda[] LAMBDAS = new Lambda[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -84,7 +84,7 @@ public class TestSimilarityBase : LuceneTestCase
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    internal static readonly Independence[] INDEPENDENCE_MEASURES = new[]
+    internal static readonly Independence[] INDEPENDENCE_MEASURES = new Independence[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),

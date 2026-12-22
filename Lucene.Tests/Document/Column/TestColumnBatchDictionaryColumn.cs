@@ -30,7 +30,7 @@ using Xunit.Abstractions;
 namespace Lucene.Document.Column;
 public class TestColumnBatchDictionaryColumn : LuceneTestCase
 {
-    private static readonly IList<BytesRef> COLORS = List.Of(new BytesRef("blue"), new BytesRef("green"), new BytesRef("red"));
+    private static readonly IList<BytesRef> COLORS = ListUtils.Of(new BytesRef("blue"), new BytesRef("green"), new BytesRef("red"));
     public virtual void TestSortedSparse()
     {
         Lucene.Store.Directory dir = NewDirectory();
@@ -192,7 +192,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // Dictionary: ["blue", "blue", "red"] — two slots for blue
-        IList<BytesRef> dict = List.Of(new BytesRef("blue"), new BytesRef("blue"), new BytesRef("red"));
+        IList<BytesRef> dict = ListUtils.Of(new BytesRef("blue"), new BytesRef("blue"), new BytesRef("red"));
         // ords 0 and 1 both mean "blue"; ord 2 means "red"
         w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, dict, new int[] { 0, 1 }, new int[] { 0, 1 }))); // doc 0 → ord 0 (blue), doc 1 → ord 1 (also blue)
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -213,8 +213,8 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        IList<BytesRef> dict1 = List.Of(new BytesRef("blue"), new BytesRef("green"));
-        IList<BytesRef> dict2 = List.Of(new BytesRef("green"), new BytesRef("purple"), new BytesRef("red"));
+        IList<BytesRef> dict1 = ListUtils.Of(new BytesRef("blue"), new BytesRef("green"));
+        IList<BytesRef> dict2 = ListUtils.Of(new BytesRef("green"), new BytesRef("purple"), new BytesRef("red"));
         w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, dict1, new int[] { 0, 1 }, new int[] { 0, 1 })));
         w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, dict2, new int[] { 0, 1 }, new int[] { 1, 2 }))); // purple, red
         // merge to one segment; ordinals remapped globally
@@ -292,7 +292,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     public virtual void TestEmptyDictionaryThrows()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, List.Of(), new int[0], new int[0])));
+        ExpectThrows(typeof(ArgumentException), (() => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, ListUtils.Of<BytesRef>(), new int[0], new int[0])));
     }
 
     public virtual void TestNullDictionaryEntryThrows()
@@ -328,7 +328,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
             ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", binaryType, COLORS, new int[] { 0 }, new int[] { 0 });
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, col))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, col))));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("BinaryColumn"));
         }
 
@@ -474,7 +474,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
-        IList<BytesRef> phrases = List.Of(new BytesRef("quick brown fox"), new BytesRef("lazy brown dog"), new BytesRef("quick fox jumps"));
+        IList<BytesRef> phrases = ListUtils.Of(new BytesRef("quick brown fox"), new BytesRef("lazy brown dog"), new BytesRef("quick fox jumps"));
         // ords 0,1,2 → each phrase goes to a separate doc
         w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("text", TextField.TYPE_NOT_STORED, phrases, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 })));
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -496,7 +496,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
-        IList<BytesRef> phrases = List.Of(new BytesRef("hello world"), new BytesRef("goodbye world"));
+        IList<BytesRef> phrases = ListUtils.Of(new BytesRef("hello world"), new BytesRef("goodbye world"));
         w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("text", TextField.TYPE_STORED, phrases, new int[] { 0, 1 }, new int[] { 0, 1 }, StoredValue.Type.STRING)));
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
@@ -526,7 +526,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             using (Lucene.Index.IndexWriter plainW = new Lucene.Index.IndexWriter(plainDir, NewIndexWriterConfig()))
             {
                 // Per-insertion-id expected term, or null if the doc has no value.
-                IList<BytesRef> expected = new List();
+                IList<BytesRef> expected = new List<BytesRef>();
                 int nextId = 0;
                 for (int b = 0; b < numBatches; b++)
                 {
@@ -553,8 +553,8 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
                     }
                     else
                     {
-                        IList<int> ds = new List();
-                        IList<int> os = new List();
+                        IList<int> ds = new List<int>();
+                        IList<int> os = new List<int>();
                         for (int i = 0; i < batchDocs; i++)
                         {
                             ids[i] = nextId;
@@ -577,8 +577,8 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
                             nextId++;
                         }
 
-                        int[] docIds = ds.Stream().MapToInt(@int.IntValue()).ToArray();
-                        int[] ords = os.Stream().MapToInt(@int.IntValue()).ToArray();
+                        int[] docIds = ds.ToArray();
+                        int[] ords = os.ToArray();
                         dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, dict, docIds, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.TYPE, ids)));
                     }
                 }
@@ -607,7 +607,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             IList<BytesRef> dict = RandomDictionary(dictSize);
             int numBatches = TestUtil.NextInt(Random(), 1, 4);
             // Per-insertion-id expected term SETS (deduped across the doc).
-            IList<HashSet<BytesRef>> expected = new List();
+            IList<HashSet<BytesRef>> expected = new List<HashSet<BytesRef>>();
             int nextId = 0;
             using (Lucene.Store.Directory dictDir = NewDirectory())
             using (Lucene.Store.Directory plainDir = NewDirectory())
@@ -617,14 +617,14 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
                 for (int b = 0; b < numBatches; b++)
                 {
                     int batchDocs = TestUtil.NextInt(Random(), 1, 40);
-                    IList<int> ds = new List();
-                    IList<int> os = new List();
+                    IList<int> ds = new List<int>();
+                    IList<int> os = new List<int>();
                     long[] ids = new long[batchDocs];
                     for (int i = 0; i < batchDocs; i++)
                     {
                         // 0..4 values per doc
                         int numValues = Random().NextInt(5);
-                        HashSet<BytesRef> docTerms = new HashSet();
+                        HashSet<BytesRef> docTerms = new HashSet<BytesRef>();
                         Lucene.Document.Document plainDoc = new Lucene.Document.Document();
                         plainDoc.Add(new NumericDocValuesField("id", nextId));
                         ids[i] = nextId;
@@ -645,8 +645,8 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
                         nextId++;
                     }
 
-                    int[] docIds = ds.Stream().MapToInt(@int.IntValue()).ToArray();
-                    int[] ords = os.Stream().MapToInt(@int.IntValue()).ToArray();
+                    int[] docIds = ds.ToArray();
+                    int[] ords = os.ToArray();
                     dictW.AddBatch(SimpleBatch(batchDocs, new ArrayDictionaryColumn("f", SortedSetDocValuesField.TYPE, dict, docIds, ords), new ArrayDenseLongColumn("id", NumericDocValuesField.TYPE, ids)));
                 }
 
@@ -667,13 +667,13 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     private static IList<BytesRef> RandomDictionary(int size)
     {
-        HashSet<string> uniq = new HashSet();
+        HashSet<string> uniq = new HashSet<string>();
         while (uniq.Count < size)
         {
             uniq.Add(TestUtil.RandomSimpleString(Random(), 1, 12));
         }
 
-        IList<BytesRef> dict = new List(size);
+        IList<BytesRef> dict = new List<BytesRef>(size);
         foreach (string s in uniq)
         {
             dict.Add(new BytesRef(s));
@@ -686,7 +686,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         AssertEquals(expected.Count, dictR.MaxDoc());
         AssertEquals(expected.Count, plainR.MaxDoc());
-        bool anyValue = expected.Stream().AnyMatch(Objects.NonNull());
+        bool anyValue = expected.Stream().AnyMatch(Objects.NonNull);
         if (!anyValue)
         {
             // No doc carries a value for "f"; nothing to compare.
@@ -748,7 +748,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             {
                 int insertionId = (int)(ids.LongValue());
                 HashSet<BytesRef> want = expected[insertionId];
-                HashSet<BytesRef> got = (dv != null && dv.AdvanceExact(docID)) ? Collect(dv) : Set.Of();
+                HashSet<BytesRef> got = (dv != null && dv.AdvanceExact(docID)) ? Collect(dv) : Set.Of<BytesRef>();
                 AssertEquals(label + " at insertionId " + insertionId, want, got);
                 seen++;
             }
@@ -759,7 +759,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     private static HashSet<BytesRef> Collect(SortedSetDocValues dv)
     {
-        HashSet<BytesRef> @out = new HashSet();
+        HashSet<BytesRef> @out = new HashSet<BytesRef>();
         for (int i = 0; i < dv.DocValueCount(); i++)
         {
             @out.Add(BytesRef.DeepCopyOf(dv.LookupOrd(dv.NextOrd())));

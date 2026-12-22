@@ -512,7 +512,7 @@ public class TestMatchesIterator : MatchesTestBase
                 return null;
             }
 
-            return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms);
+            return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms, this);
         }
 
         private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
@@ -534,8 +534,9 @@ public class TestMatchesIterator : MatchesTestBase
         private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
         {
             private readonly SeekCountingLeafReader pclass;
-            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
+            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in, SeekCountingLeafReader pclass) : base(@in)
             {
+                this.pclass = pclass;
             }
 
             public override Lucene.Index.TermsEnum GetEnumerator()

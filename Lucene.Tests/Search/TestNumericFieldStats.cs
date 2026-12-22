@@ -82,9 +82,9 @@ public class TestNumericFieldStats : LuceneTestCase
                 {
                     Stats stats = NumericFieldStats.GetStats(reader, "field");
                     AssertNotNull("numBytes=" + numBytes, stats);
-                    AssertEquals("numBytes=" + numBytes, min, stats.Min());
-                    AssertEquals("numBytes=" + numBytes, max, stats.Max());
-                    AssertEquals("numBytes=" + numBytes, 3, stats.DocCount());
+                    AssertEquals("numBytes=" + numBytes, min, stats.min);
+                    AssertEquals("numBytes=" + numBytes, max, stats.max);
+                    AssertEquals("numBytes=" + numBytes, 3, stats.docCount);
                 }
             }
         }
@@ -114,8 +114,8 @@ public class TestNumericFieldStats : LuceneTestCase
             {
                 Stats stats = NumericFieldStats.GetStats(reader, "field");
                 AssertNotNull(stats);
-                AssertEquals(10L, stats.Min());
-                AssertEquals(30L, stats.Max());
+                AssertEquals(10L, stats.min);
+                AssertEquals(30L, stats.max);
             }
         }
     }
@@ -144,8 +144,8 @@ public class TestNumericFieldStats : LuceneTestCase
             {
                 Stats stats = NumericFieldStats.GetStats(reader, "field");
                 AssertNotNull(stats);
-                AssertEquals(-5L, stats.Min());
-                AssertEquals(42L, stats.Max());
+                AssertEquals(-5L, stats.min);
+                AssertEquals(42L, stats.max);
             }
         }
     }
@@ -174,8 +174,8 @@ public class TestNumericFieldStats : LuceneTestCase
             {
                 Stats stats = NumericFieldStats.GetStats(reader, "field");
                 AssertNotNull(stats);
-                AssertEquals(100L, stats.Min());
-                AssertEquals(300L, stats.Max());
+                AssertEquals(100L, stats.min);
+                AssertEquals(300L, stats.max);
             }
         }
     }
@@ -260,7 +260,7 @@ public class TestNumericFieldStats : LuceneTestCase
             w.Commit();
             using (IndexReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(3, NumericFieldStats.GetStats(reader, "field").DocCount());
+                AssertEquals(3, NumericFieldStats.GetStats(reader, "field").docCount);
             }
         }
     }
@@ -288,7 +288,7 @@ public class TestNumericFieldStats : LuceneTestCase
             w.Commit();
             using (IndexReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(3, NumericFieldStats.GetStats(reader, "field").DocCount());
+                AssertEquals(3, NumericFieldStats.GetStats(reader, "field").docCount);
             }
         }
     }
@@ -309,8 +309,8 @@ public class TestNumericFieldStats : LuceneTestCase
             {
                 Stats stats = NumericFieldStats.GetStats(reader, "field");
                 AssertNotNull(stats);
-                AssertEquals(long.MinValue, stats.Min());
-                AssertEquals(long.MaxValue, stats.Max());
+                AssertEquals(long.MinValue, stats.min);
+                AssertEquals(long.MaxValue, stats.max);
             }
         }
     }
@@ -331,8 +331,8 @@ public class TestNumericFieldStats : LuceneTestCase
             {
                 Stats stats = NumericFieldStats.GetStats(reader, "field");
                 AssertNotNull(stats);
-                AssertEquals(int.MinValue, stats.Min());
-                AssertEquals(int.MaxValue, stats.Max());
+                AssertEquals(int.MinValue, stats.min);
+                AssertEquals(int.MaxValue, stats.max);
             }
         }
     }
@@ -354,8 +354,8 @@ public class TestNumericFieldStats : LuceneTestCase
             {
                 Stats stats = NumericFieldStats.GetStats(reader, "field");
                 AssertNotNull(stats);
-                AssertEquals(5L, stats.Min());
-                AssertEquals(50L, stats.Max());
+                AssertEquals(5L, stats.min);
+                AssertEquals(50L, stats.max);
             }
         }
     }
@@ -385,9 +385,9 @@ public class TestNumericFieldStats : LuceneTestCase
                     AssertTrue(reader.Leaves().Count > 1);
                     Stats stats = NumericFieldStats.GetStats(reader, "field");
                     AssertNotNull(stats);
-                    AssertEquals(50L, stats.Min());
-                    AssertEquals(200L, stats.Max());
-                    AssertEquals(3, stats.DocCount());
+                    AssertEquals(50L, stats.min);
+                    AssertEquals(200L, stats.max);
+                    AssertEquals(3, stats.docCount);
                 }
             }
         }
@@ -408,9 +408,9 @@ public class TestNumericFieldStats : LuceneTestCase
             {
                 Stats stats = NumericFieldStats.GetStats(reader, "field");
                 AssertNotNull(stats);
-                AssertEquals(100L, stats.Min());
-                AssertEquals(100L, stats.Max());
-                AssertEquals(1, stats.DocCount());
+                AssertEquals(100L, stats.min);
+                AssertEquals(100L, stats.max);
+                AssertEquals(1, stats.docCount);
             }
         }
     }
@@ -421,7 +421,7 @@ public class TestNumericFieldStats : LuceneTestCase
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new InetAddressPoint("field", InetAddress.GetByName("192.168.0.1")));
+            doc.Add(new InetAddressPoint("field", IPAddress.Parse("192.168.0.1")));
             w.AddDocument(doc);
             w.Commit();
             using (IndexReader reader = DirectoryReader.Open(w))

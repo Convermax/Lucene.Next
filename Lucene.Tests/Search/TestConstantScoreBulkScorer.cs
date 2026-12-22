@@ -81,12 +81,19 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
     private static FixedBitSet Collect(BulkScorer scorer, int maxDoc, Bits acceptDocs)
     {
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         return result;
     }
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
+        private readonly FixedBitSet result;
+
+        public AnonymousLeafCollector(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -129,7 +136,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         FixedBitSet competitive = ModBitSet(maxDoc, 7);
         BulkScorer scorer = new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, new BulkTwoPhase(SupersetOf(match, maxDoc), match));
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector1(competitive, result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = match.Clone();
         expected.And(competitive);
         AssertEquals(expected, result);
@@ -137,7 +144,15 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector1 : LeafCollector
     {
-        private readonly DocIdSetIterator competitiveIt = new BitSetIterator(competitive, competitive.ApproximateCardinality());
+        private readonly FixedBitSet result;
+        private readonly DocIdSetIterator competitiveIt;
+
+        public AnonymousLeafCollector1(FixedBitSet competitive, FixedBitSet result)
+        {
+            this.result = result;
+            this.competitiveIt = new BitSetIterator(competitive, competitive.ApproximateCardinality());
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -192,7 +207,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         int maxDoc = 100000;
         FixedBitSet match = ModBitSet(maxDoc, 5);
         DocIdSetIterator wrapped = TwoPhaseIterator.AsDocIdSetIterator(new BulkTwoPhase(SupersetOf(match, maxDoc), match));
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, wrapped)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, wrapped)));
         AssertEquals("Iterator must not wrap a TwoPhaseIterator", e.GetMessage());
     }
 }

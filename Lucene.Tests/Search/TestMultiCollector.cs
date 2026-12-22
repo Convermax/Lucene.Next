@@ -130,7 +130,7 @@ public class TestMultiCollector : LuceneTestCase
                 collectors.Add(new TerminateAfterCollector(collector, terminateAfter));
             }
 
-            searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager());
+            searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager(collectors));
             foreach (KeyValuePair<DummyTotalHitCountCollector, int> expectedCount in expectedCounts.EntrySet())
             {
                 AssertEquals(expectedCount.GetValue(), expectedCount.GetKey().GetTotalHits());

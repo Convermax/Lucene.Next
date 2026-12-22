@@ -317,7 +317,7 @@ public class TestFSTs : LuceneTestCase
                     termsSet.Add(FSTTester<string>.ToIntsRef(term, inputMode));
                 }
 
-                DoTest(inputMode, termsSet.ToArray<IntsRef[]>());
+                DoTest(inputMode, termsSet.ToArray());
             }
         }
     }
@@ -579,7 +579,7 @@ public class TestFSTs : LuceneTestCase
                     ord++;
                     if (ord % 500000 == 0)
                     {
-                        System.@out.Printf(Locale.ROOT, "%6.2fs: %9d...", (DummySystem.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)), ord);
+                        DummySystem.@out.Printf(Locale.ROOT, "%6.2fs: %9d...", (DummySystem.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)), ord);
                     }
 
                     if (ord >= limit)
@@ -589,10 +589,10 @@ public class TestFSTs : LuceneTestCase
                 }
 
                 long tMid = DummySystem.NanoTime();
-                System.@out.Println(((tMid - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to add all terms");
+                DummySystem.@out.Println(((tMid - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to add all terms");
                 FST<T> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 long tEnd = DummySystem.NanoTime();
-                System.@out.Println(((tEnd - tMid) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to finish/pack");
+                DummySystem.@out.Println(((tEnd - tMid) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to finish/pack");
                 if (dirOut == null)
                 {
                     return;
@@ -608,7 +608,7 @@ public class TestFSTs : LuceneTestCase
                 }
 
                 Lucene.Store.Directory dir = FSDirectory.Open(dirOut);
-                Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", this.pclass.IOContext.DEFAULT);
+                Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
                 fst.Save(@out, @out);
                 @out.Dispose();
                 DummySystem.@out.Println("Saved FST to fst.bin.");
@@ -646,7 +646,7 @@ public class TestFSTs : LuceneTestCase
                     ord++;
                     if (ord % 500000 == 0)
                     {
-                        System.@out.Println((DummySystem.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)) + "sec: " + ord + "...");
+                        DummySystem.@out.Println((DummySystem.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)) + "sec: " + ord + "...");
                     }
 
                     if (ord >= limit)
@@ -656,7 +656,7 @@ public class TestFSTs : LuceneTestCase
                 }
 
                 double totSec = (DummySystem.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1));
-                System.@out.Println("Verify took " + totSec + " sec + (" + (int)(((totSec * 1000000000 / ord))) + " nsec per lookup)");
+                DummySystem.@out.Println("Verify took " + totSec + " sec + (" + (int)(((totSec * 1000000000 / ord))) + " nsec per lookup)");
             }
             finally
             {
@@ -752,8 +752,8 @@ public class TestFSTs : LuceneTestCase
             // Store both ord & docFreq:
             PositiveIntOutputs o1 = PositiveIntOutputs.GetSingleton();
             PositiveIntOutputs o2 = PositiveIntOutputs.GetSingleton();
-            PairOutputs<long, long> outputs = new PairOutputs(o1, o2);
-            new AnonymousVisitTerms(dirOut, wordsFileIn, inputMode, outputs, noArcArrays, outputs).Run(limit, verify);
+            PairOutputs<Int64, Int64> outputs = new PairOutputs<Int64, Int64>(o1, o2);
+            new AnonymousVisitTerms(dirOut, wordsFileIn, inputMode, outputs, noArcArrays).Run(limit, verify);
         }
         else if (storeOrds)
         {
@@ -779,34 +779,24 @@ public class TestFSTs : LuceneTestCase
     private sealed class AnonymousVisitTerms : VisitTerms<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>
     {
         internal Random rand;
-        public PairOutputs<long, long>.Pair<long, long> GetOutput(IntsRef input, int ord)
+        private readonly PairOutputs<Int64, Int64> pairOutputs;
+        public AnonymousVisitTerms(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, PairOutputs<Int64, Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        {
+            this.pairOutputs = outputs;
+        }
+
+        protected override PairOutputs<Int64, Int64>.Pair<Int64, Int64> GetOutput(IntsRef input, int ord)
         {
             if (ord == 0)
             {
                 rand = new Random(17);
             }
 
-            return outputs.NewPair((long)(ord), (long)(Tests.Util.TestUtil.NextInt(rand, 1, 5000)));
-        }
-
-        private readonly object dirOut;
-        private readonly object wordsFileIn;
-        private readonly object inputMode;
-        private readonly object outputs;
-        private readonly object noArcArrays;
-        private readonly PairOutputs<long, long> outputs;
-        public AnonymousVisitTerms(object dirOut, object wordsFileIn, object inputMode, object outputs, object noArcArrays, PairOutputs<long, long> outputs) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
-        {
-            this.dirOut = dirOut;
-            this.wordsFileIn = wordsFileIn;
-            this.inputMode = inputMode;
-            this.outputs = outputs;
-            this.noArcArrays = noArcArrays;
-            this.outputs = outputs;
+            return pairOutputs.NewPair((long)(ord), (long)(Tests.Util.TestUtil.NextInt(rand, 1, 5000)));
         }
     }
 
-    private sealed class AnonymousVisitTerms1 : VisitTerms
+    private sealed class AnonymousVisitTerms1 : VisitTerms<Int64>
     {
         public AnonymousVisitTerms1(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<Int64> outputs, bool noArcArrays) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
@@ -818,7 +808,7 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousVisitTerms2 : VisitTerms
+    private sealed class AnonymousVisitTerms2 : VisitTerms<Int64>
     {
         internal Random rand;
 
@@ -837,26 +827,16 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousVisitTerms3 : VisitTerms
+    private sealed class AnonymousVisitTerms3 : VisitTerms<object>
     {
         protected override object GetOutput(IntsRef input, int ord)
         {
             return NO_OUTPUT;
         }
 
-        private readonly object dirOut;
-        private readonly object wordsFileIn;
-        private readonly object inputMode;
-        private readonly object outputs;
-        private readonly object noArcArrays;
         private readonly object NO_OUTPUT;
-        public AnonymousVisitTerms3(object dirOut, object wordsFileIn, object inputMode, object outputs, object noArcArrays, object NO_OUTPUT) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        public AnonymousVisitTerms3(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<object> outputs, bool noArcArrays, object NO_OUTPUT) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
         {
-            this.dirOut = dirOut;
-            this.wordsFileIn = wordsFileIn;
-            this.inputMode = inputMode;
-            this.outputs = outputs;
-            this.noArcArrays = noArcArrays;
             this.NO_OUTPUT = NO_OUTPUT;
         }
     }
@@ -1170,7 +1150,7 @@ public class TestFSTs : LuceneTestCase
         List<string> @out = new List<string>();
         StringBuilder b = new StringBuilder();
         s.Generate(@out, b, 'a', 'i', 10);
-        string[] input = @out.ToArray<String[]>();
+        string[] input = @out.ToArray();
         DummyArrays.Sort(input);
         FST<object> fst = s.Compile(input);
         FST<object>.Arc<object> arc = fst.GetFirstArc(new FST<object>.Arc<object>());
@@ -1303,9 +1283,9 @@ public class TestFSTs : LuceneTestCase
         OutputStreamDataOutput dataOut = new OutputStreamDataOutput(dataOS);
         loadedFST.Save(metaOut, dataOut);
         // finally load it again
-        ByteArrayDataInput metaIn = new ByteArrayDataInput(metadataOS.ToByteArray());
-        ByteArrayDataInput dataIn = new ByteArrayDataInput(dataOS.ToByteArray());
-        loadedFST = new FST<long>(FST<long>.ReadMetadata(metaIn, outputs), dataIn);
+        ByteArrayDataInput metaIn = new ByteArrayDataInput(metadataOS.ToArray());
+        ByteArrayDataInput dataIn = new ByteArrayDataInput(dataOS.ToArray());
+        loadedFST = new FST<Int64>(FST.ReadMetadata(metaIn, outputs), dataIn);
         AssertEquals(22L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aab"), scratch)));
         AssertEquals(7L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aac"), scratch)));
         AssertEquals(17L, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("ax"), scratch)));
@@ -1470,7 +1450,7 @@ public class TestFSTs : LuceneTestCase
     }
 
     // compares just the weight side of the pair
-    internal static readonly IComparer<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> minPairWeightComparator = Comparator.Comparing<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(((left) => left.output1));
+    internal static readonly IComparer<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> minPairWeightComparator = Comparator.Comparing<PairOutputs<Int64, Int64>.Pair<Int64, Int64>, Int64>(((left) => left.output1));
     /// <summary>
     /// like testShortestPaths, but uses pairoutputs so we have both a weight and an output
     /// </summary>
@@ -1507,8 +1487,8 @@ public class TestFSTs : LuceneTestCase
     {
         Random random = Random();
         int numWords = AtLeast(1000);
-        TreeMap<string, long> slowCompleter = new TreeMap();
-        TreeSet<string> allPrefixes = new TreeSet();
+        TreeMap<string, long> slowCompleter = new TreeMap<string, long>();
+        TreeSet<string> allPrefixes = new TreeSet<string>();
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         FSTCompiler<Int64> fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -1520,13 +1500,13 @@ public class TestFSTs : LuceneTestCase
                 s = Tests.Util.TestUtil.RandomSimpleString(random);
             }
             while (slowCompleter.ContainsKey(s));
-            for (int j = 1; j < s.Length(); j++)
+            for (int j = 1; j < s.Length; j++)
             {
                 allPrefixes.Add(s.Substring(0, j));
             }
 
             // weights 1..100
-            int weight = TestUtil.NextInt(random, 1, 100);
+            int weight = Tests.Util.TestUtil.NextInt(random, 1, 100);
             slowCompleter.Put(s, (long)(weight));
         }
 
@@ -1557,7 +1537,7 @@ public class TestFSTs : LuceneTestCase
             Util.TopResults<Int64> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minLongComparator, topN, true);
             AssertTrue(r.isComplete);
             // 2. go thru whole treemap (slowCompleter) and check it's actually the best suggestion
-            IList<Result<long>> matches = new List();
+            IList<Result<Int64>> matches = new List<Result<Int64>>();
             // TODO: could be faster... but it's slowCompleter for a reason
             foreach (KeyValuePair<string, long> e in slowCompleter.EntrySet())
             {
@@ -1619,10 +1599,10 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestShortestPathsWFSTRandom()
     {
         int numWords = AtLeast(1000);
-        TreeMap<string, TwoLongs> slowCompleter = new TreeMap();
-        TreeSet<string> allPrefixes = new TreeSet();
-        PairOutputs<long, long> outputs = new PairOutputs(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
-        FSTCompiler<Pair<long, long>> fstCompiler = new FSTCompiler.Builder(FST<long>.INPUT_TYPE.BYTE1, outputs).Build();
+        TreeMap<string, TwoLongs> slowCompleter = new TreeMap<string, TwoLongs>();
+        TreeSet<string> allPrefixes = new TreeSet<string>();
+        PairOutputs<Int64, Int64> outputs = new PairOutputs<Int64, Int64>(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
+        FSTCompiler<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> fstCompiler = new FSTCompiler.Builder<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         Random random = Random();
         for (int i = 0; i < numWords; i++)
@@ -1633,7 +1613,7 @@ public class TestFSTs : LuceneTestCase
                 s = Tests.Util.TestUtil.RandomSimpleString(random);
             }
             while (slowCompleter.ContainsKey(s));
-            for (int j = 1; j < s.Length(); j++)
+            for (int j = 1; j < s.Length; j++)
             {
                 allPrefixes.Add(s.Substring(0, j));
             }
@@ -1641,7 +1621,7 @@ public class TestFSTs : LuceneTestCase
             // weights 1..100
             int weight = Tests.Util.TestUtil.NextInt(random, 1, 100);
             // outputs 0..500
-            int output = TestUtil.NextInt(random, 0, 500);
+            int output = Tests.Util.TestUtil.NextInt(random, 0, 500);
             slowCompleter.Put(s, new TwoLongs(weight, output));
         }
 
@@ -1674,7 +1654,7 @@ public class TestFSTs : LuceneTestCase
             Util.TopResults<PairOutputs<Int64, Int64>.Pair<Int64, Int64>> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minPairWeightComparator, topN, true);
             AssertTrue(r.isComplete);
             // 2. go thru whole treemap (slowCompleter) and check it's actually the best suggestion
-            IList<Result<Pair<long, long>>> matches = new List();
+            IList<Result<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>> matches = new List<Result<PairOutputs<Int64, Int64>.Pair<Int64, Int64>>>();
             // TODO: could be faster... but it's slowCompleter for a reason
             foreach (KeyValuePair<string, TwoLongs> e in slowCompleter.EntrySet())
             {
@@ -1735,7 +1715,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestIllegallyModifyRootArc()
     {
         AssumeTrue("test relies on assertions", TEST_ASSERTS_ENABLED);
-        HashSet<BytesRef> terms = new HashSet();
+        HashSet<BytesRef> terms = new HashSet<BytesRef>();
         for (int i = 0; i < 100; i++)
         {
             string prefix = Convert.ToString((char)(('a' + i)));

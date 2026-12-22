@@ -34,13 +34,13 @@ public class TestDisiPriorityQueue : LuceneTestCase
         w1.doc = 1;
         w2.doc = 0;
         AssertNull(pq.Top());
-        AssertEquals(0, pq.Count);
+        AssertEquals(0, pq.Size());
         AssertSame(w1, pq.Add(w1));
         AssertSame(w1, pq.Top());
-        AssertEquals(1, pq.Count);
+        AssertEquals(1, pq.Size());
         AssertSame(w2, pq.Add(w2));
         AssertSame(w2, pq.Top());
-        AssertEquals(2, pq.Count);
+        AssertEquals(2, pq.Size());
         ExpectThrows(typeof(InvalidOperationException), (() => pq.Add(w3)));
         w2.doc = 1;
         AssertSame(w2, pq.UpdateTop());
@@ -172,7 +172,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
     private class DummyQuery : Query
     {
-        private static readonly IntSupplier COUNTER = new AnonymousIntSupplier();
+        private static readonly AnonymousIntSupplier COUNTER = new AnonymousIntSupplier();
         private sealed class AnonymousIntSupplier : IntSupplier
         {
             internal int counter = 0;

@@ -30,6 +30,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestTermScorer : LuceneTestCase
 {
@@ -83,7 +84,7 @@ public class TestTermScorer : LuceneTestCase
         // we have 2 documents with the term all in them, one document for all the
         // other values
         IList<TestHit> docs = new List<TestHit>();
-        ts.Score(new AnonymousSimpleCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        ts.Score(new AnonymousSimpleCollector(docs), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertThat(docs, HasSize(2));
         TestHit doc0 = docs[0];
         TestHit doc5 = docs[1];

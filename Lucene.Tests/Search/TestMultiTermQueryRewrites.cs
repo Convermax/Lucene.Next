@@ -312,7 +312,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), BooleanClause.Occur.SHOULD).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), BooleanClause.Occur.SHOULD).Build();
         BooleanQuery rewritten = (BooleanQuery)(searcher.Rewrite(bq));
-        IList<TermQuery> termQueries = ExtractTermQueries(rewritten, new List());
+        IList<TermQuery> termQueries = ExtractTermQueries(rewritten, new List<TermQuery>());
         // check if "aaaa" term query was kept and not merged with blended term query
         // with wrong docFreq produced from fuzzy query
         bool found = termQueries.Stream().AnyMatch(((q) => q.GetTerm().Text().Equals("aaaa") && q.GetTermStates() == null));
@@ -324,7 +324,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     {
         if (query is BooleanQuery)
         {
-            ((BooleanQuery)(query)).Clauses().ForEach(((c) => ExtractTermQueries(c.Query(), result)));
+            ((BooleanQuery)(query)).Clauses().ForEach(((c) => ExtractTermQueries(c.query, result)));
         }
         else if (query is BoostQuery)
         {

@@ -27,6 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestFieldExistsQuery : LuceneTestCase
 {
@@ -802,7 +803,7 @@ public class TestFieldExistsQuery : LuceneTestCase
                     docWithValue.Set(i);
                 }
 
-                doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 iw.AddDocument(doc);
             }
 

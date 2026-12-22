@@ -107,7 +107,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             using (Lucene.Index.DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher(reader, executor);
-                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager());
+                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager(searcher));
             }
         }
     }
@@ -213,7 +213,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             using (Lucene.Index.DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher1(reader, executor);
-                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager1());
+                searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager1(reader, executor));
             }
         }
     }

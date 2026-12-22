@@ -257,8 +257,8 @@ public class TestIntObjectHashMap : LuceneTestCase
     public virtual void TestPutWithExpansions()
     {
         int COUNT = 10000;
-        Random rnd = new Random(Random().NextLong());
-        HashSet<object> values = new HashSet();
+        Random rnd = new Random(unchecked((int)Random().NextLong()));
+        HashSet<object> values = new HashSet<object>();
         for (int i = 0; i < COUNT; i++)
         {
             int v = rnd.NextInt();
@@ -579,7 +579,7 @@ public class TestIntObjectHashMap : LuceneTestCase
 
     internal static IList<T> ToList<T>(IEnumerable<ObjectCursor<T>> values)
     {
-        List<T> list = new List();
+        List<T> list = new List<T>();
         foreach (var c in values)
         {
             list.Add(c.value);

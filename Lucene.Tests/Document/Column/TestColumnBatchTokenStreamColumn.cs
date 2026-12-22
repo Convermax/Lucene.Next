@@ -46,8 +46,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
         int offset = 0;
         for (int i = 0; i < terms.Length; i++)
         {
-            tokens[i] = new Token(terms[i], offset, offset + terms[i].Length());
-            offset += terms[i].Length() + 1;
+            tokens[i] = new Token(terms[i], offset, offset + terms[i].Length);
+            offset += terms[i].Length + 1;
         }
 
         int finalOffset = terms.Length == 0 ? 0 : tokens[terms.Length - 1].EndOffset();
@@ -56,7 +56,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
 
     private static IList<int> Positions(LeafReader leaf, string field, string term)
     {
-        IList<int> all = new List();
+        IList<int> all = new List<int>();
         Terms terms = leaf.Terms(field);
         if (terms == null)
         {

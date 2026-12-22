@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 using static System.MatcherAssert;
 
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Util;
 public class TestPriorityQueue : LuceneTestCase
 {
@@ -31,9 +32,9 @@ public class TestPriorityQueue : LuceneTestCase
         {
         }
 
-        protected void CheckValidity()
+        protected internal void CheckValidity()
         {
-            int[] heapArray = GetHeapArray();
+            int?[] heapArray = GetHeapArray();
             for (int i = 1; i <= Size(); i++)
             {
                 int parent = i >>> 1;
@@ -57,7 +58,7 @@ public class TestPriorityQueue : LuceneTestCase
 
     public virtual void TestNoExtraWorkOnEqualElements()
     {
-        PriorityQueue<Value> pq = new PriorityQueue(5, ((a, b) => a.value < b.value));
+        PriorityQueue<Value> pq = new PriorityQueue<Value>(5, ((a, b) => a.value < b.value));
         // Make all elements equal but record insertion order.
         for (int i = 0; i < 100; i++)
         {
@@ -95,10 +96,10 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestComparatorPQ()
     {
         int size = AtLeast(10000);
-        TestPQ(PriorityQueue.UsingComparator(size, @int.CompareTo()), size, Random());
+        TestPQ(PriorityQueue.UsingComparator(size, Comparer<int?>.Default), size, Random());
     }
 
-    public static void TestPQ(PriorityQueue<int> pq, int count, Random gen)
+    public static void TestPQ(PriorityQueue<int?> pq, int count, Random gen)
     {
         int sum = 0, sum2 = 0;
         for (int i = 0; i < count; i++)
@@ -111,9 +112,9 @@ public class TestPriorityQueue : LuceneTestCase
         int last = int.MinValue;
         for (int i = 0; i < count; i++)
         {
-            int next = pq.Pop();
+            int next = pq.Pop().Value;
             AssertThat(next, GreaterThanOrEqualTo(last));
-            last = next.IntValue();
+            last = next;
             sum2 += last;
         }
 
@@ -159,58 +160,58 @@ public class TestPriorityQueue : LuceneTestCase
         AssertNull(pq.InsertWithOverflow(i3));
         AssertNull(pq.InsertWithOverflow(i4));
         // i3 should have been dropped
-        AssertThat(pq.InsertWithOverflow(i5), EqualTo(i3));
+        AssertEquals((object)i3, pq.InsertWithOverflow(i5));
         // i6 should not have been inserted
-        AssertThat(pq.InsertWithOverflow(i6), EqualTo(i6));
-        AssertThat(pq.Count, EqualTo(size));
-        AssertThat(pq.Top(), EqualTo(2));
+        AssertEquals((object)i6, pq.InsertWithOverflow(i6));
+        AssertThat(pq.Size(), EqualTo(size));
+        AssertEquals((object)2, pq.Top());
     }
 
     public virtual void TestAddAllWithStream()
     {
-        PriorityQueue<int> pq = new IntegerQueue(6);
-        IList<string> elements = new List();
+        PriorityQueue<int?> pq = new IntegerQueue(6);
+        IList<string> elements = new List<string>();
         foreach (string s in DummyArrays.AsList("a", "b", "c", "d", "e", "f"))
         {
             if (Random().NextBoolean())
             {
-                elements.AddFirst(s);
+                elements.Insert(0, s);
             }
             else
             {
-                elements.AddLast(s);
+                elements.Add(s);
             }
         }
 
-        pq.AddAll(elements.Stream().Map(@string.GetHashCode()));
-        AssertEquals("a".GetHashCode(), pq.Top().IntValue());
+        pq.AddAll(elements.Stream().Map<int?>(s => s.GetHashCode()));
+        AssertEquals("a".GetHashCode(), pq.Top());
     }
 
     public virtual void TestAddAllWithStreamNotFitIntoQueue()
     {
-        PriorityQueue<int> pq = new IntegerQueue(10);
-        IList<string> elements = new List();
+        PriorityQueue<int?> pq = new IntegerQueue(10);
+        IList<string> elements = new List<string>();
         foreach (string s in DummyArrays.AsList("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"))
         {
             if (Random().NextBoolean())
             {
-                elements.AddFirst(s);
+                elements.Insert(0, s);
             }
             else
             {
-                elements.AddLast(s);
+                elements.Add(s);
             }
         }
 
-        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfBoundsException), (() => pq.AddAll(elements.Stream().Map(@string.GetHashCode()))));
+        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfRangeException), (() => pq.AddAll(elements.Stream().Map<int?>(s => s.GetHashCode()))));
         // Partly added.
-        AssertEquals(10, pq.Count);
+        AssertEquals(10, pq.Size());
         AssertTrue(AssertHeap(pq));
     }
 
-    private bool AssertHeap(PriorityQueue<int> pq)
+    private bool AssertHeap(PriorityQueue<int?> pq)
     {
-        object[] heapArray = pq.GetHeapArray();
+        int?[] heapArray = pq.GetHeapArray();
         // The loop goes down to 1 as heap is 1-based not 0-based.
         for (int i = (heapArray.Length >>> 1); i >= 1; i--)
         {
@@ -288,10 +289,10 @@ public class TestPriorityQueue : LuceneTestCase
             pq.Add(random.NextInt());
         }
 
-        AssertEquals(11, pq.Count);
-        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 9", typeof(IndexOutOfBoundsException), (() => pq.AddAll(list)));
+        AssertEquals(11, pq.Size());
+        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 9", typeof(IndexOutOfRangeException), (() => pq.AddAll(list)));
         // Partly added.
-        AssertEquals(20, pq.Count);
+        AssertEquals(20, pq.Size());
         AssertTrue(AssertHeap(pq));
     }
 
@@ -302,23 +303,23 @@ public class TestPriorityQueue : LuceneTestCase
     {
         int maxElement = RandomNumbers.RandomIntBetween(Random(), 1, 500);
         int size = maxElement / 2 + 1;
-        var reference = new java.util.PriorityQueue<int>();
+        var reference = new System.Collections.Generic.PriorityQueue<int, int>();
         var pq = new IntegerQueue(size);
         Random localRandom = NonAssertingRandom(Random());
         // Lucene's PriorityQueue.remove uses reference equality, not .equals to determine which
         // elements
         // to remove (!).
-        Dictionary<int, int> ints = new Dictionary();
+        Dictionary<int, int> ints = new Dictionary<int, int>();
         for (int i = 0, iters = size * 2; i < iters; i++)
         {
             int element = ints.ComputeIfAbsent(localRandom.NextInt(maxElement), ((k) => k));
             // additions.
             var dropped = pq.InsertWithOverflow(element);
-            reference.Add(element);
-            int droppedReference;
-            if (reference.Count() > size)
+            reference.Enqueue(element, element);
+            int? droppedReference;
+            if (reference.Count > size)
             {
-                droppedReference = reference.Remove();
+                droppedReference = reference.Dequeue();
             }
             else
             {
@@ -326,8 +327,8 @@ public class TestPriorityQueue : LuceneTestCase
             }
 
             AssertEquals("insertWithOverflow() difference.", dropped, droppedReference);
-            AssertEquals("insertWithOverflow() size difference?", reference.Count, pq.Count);
-            AssertEquals("top() difference?", reference.Peek(), pq.Top());
+            AssertEquals("insertWithOverflow() size difference?", reference.Count, pq.Size());
+            AssertEquals("top() difference?", (int?)reference.Peek(), pq.Top());
         }
 
         pq.CheckValidity();

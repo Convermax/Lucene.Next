@@ -119,8 +119,8 @@ public class TestInfoStream : LuceneTestCase
         // examine info stream output from IW, MP, MS
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         HashSet<string> components = Set.Of("IW", "MP", "MS", "BD", "BU");
-        IList<string> infoStream = Collections.SynchronizedList(new List());
-        iwc.SetInfoStream(new AnonymousInfoStream2());
+        IList<string> infoStream = Collections.SynchronizedList(new List<string>());
+        iwc.SetInfoStream(new AnonymousInfoStream2(components, infoStream));
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
@@ -174,6 +174,15 @@ public class TestInfoStream : LuceneTestCase
 
     private sealed class AnonymousInfoStream2 : InfoStream
     {
+        private readonly HashSet<string> components;
+        private readonly IList<string> infoStream;
+
+        public AnonymousInfoStream2(HashSet<string> components, IList<string> infoStream)
+        {
+            this.components = components;
+            this.infoStream = infoStream;
+        }
+
         public override void Dispose()
         {
         }

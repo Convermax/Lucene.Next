@@ -170,7 +170,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     AssertEquals(seedCalls.Get(), 1);
                     int expected = Math.Min(Math.Min(n, k), numDocsWithVector);
                     AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
+                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order
                     float last = float.MaxValue;
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
@@ -187,7 +187,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     AssertEquals(seedCalls.Get(), seedCount > 0 ? 2 : 1);
                     expected = Math.Min(Math.Min(n, k), reader.NumDocs());
                     AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
+                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order
                     last = float.MaxValue;
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
@@ -202,7 +202,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     results = searcher.Search(query, n);
                     expected = Math.Min(Math.Min(n, k), reader.NumDocs());
                     AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
+                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order
                     last = float.MaxValue;
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)

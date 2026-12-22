@@ -71,7 +71,7 @@ public class TestMultiFields : LuceneTestCase
                     BytesRef term = new BytesRef(s);
                     if (!docs.ContainsKey(term))
                     {
-                        docs.Put(term, new List());
+                        docs.Put(term, new List<int>());
                     }
 
                     docs[term].Add(i);

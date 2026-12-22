@@ -408,7 +408,7 @@ public class TestConjunctionDISI : LuceneTestCase
             int maxDoc = TestUtil.NextInt(Random(), 100, 10000);
             int numIterators = TestUtil.NextInt(Random(), 5, 10);
             FixedBitSet[] sets = new FixedBitSet[numIterators];
-            IList<Scorer> scorers = new List();
+            IList<Scorer> scorers = new List<Scorer>();
             for (int i = 0; i < numIterators; ++i)
             {
                 FixedBitSet set = RandomSet(maxDoc);

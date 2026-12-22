@@ -202,7 +202,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testSimpleEqualScores1", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -223,7 +223,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testSimpleEqualScores2", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -244,7 +244,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testSimpleEqualScores3", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -266,7 +266,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testSimpleTiebreaker", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -301,7 +301,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testBooleanRequiredEqualScores1", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -339,7 +339,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testBooleanOptionalNoTiebreaker", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -382,7 +382,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testBooleanOptionalWithTiebreaker", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -390,13 +390,13 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         {
-            DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(DummyArrays.AsList(Tq("hed", "albino", 1.5F), Tq("dek", "albino")), 0.01F);
+            DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(DummyArrays.AsList<Query>(Tq("hed", "albino", 1.5F), Tq("dek", "albino")), 0.01F);
             // false,false);
             q.Add(q1, BooleanClause.Occur.SHOULD);
         }
 
         {
-            DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(DummyArrays.AsList(Tq("hed", "elephant", 1.5F), Tq("dek", "elephant")), 0.01F);
+            DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(DummyArrays.AsList<Query>(Tq("hed", "elephant", 1.5F), Tq("dek", "elephant")), 0.01F);
             // false,false);
             q.Add(q2, BooleanClause.Occur.SHOULD);
         }
@@ -425,7 +425,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testBooleanOptionalWithTiebreakerAndBoost", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -505,19 +505,19 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         string[] terms = new string[clauseNbr];
         for (int i = 0; i < clauseNbr; i++)
         {
-            terms[i] = Character.ToString((char)(('a' + i)));
+            terms[i] = ((char)('a' + i)).ToString();
         }
 
         string expected = DummyArrays.Stream(terms).Map(((term) => "test:" + term)).Collect(Collectors.Joining(" | ", "(", ")~1.0"));
-        DisjunctionMaxQuery source = new DisjunctionMaxQuery(Arrays.Stream(terms).Map(((term) => Tq("test", term))).ToList(), 1.0F);
+        DisjunctionMaxQuery source = new DisjunctionMaxQuery(terms.Select(term => Tq("test", term)).ToList(), 1.0F);
         AssertEquals(expected, source.ToString(""));
-        Collection<Query> disjuncts = source.GetDisjuncts();
+        ICollection<Query> disjuncts = source.GetDisjuncts();
         AssertEquals(terms.Length, disjuncts.Count);
-        int i = 0;
+        int idx = 0;
         foreach (Query query in disjuncts)
         {
-            AssertEquals(terms[i], ((TermQuery)(query)).GetTerm().Text());
-            i++;
+            AssertEquals(terms[idx], ((TermQuery)(query)).GetTerm().Text());
+            idx++;
         }
     }
 
@@ -660,9 +660,9 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     // Ensure generics and type inference play nicely together
     public virtual void TestGenerics()
     {
-        var query = new DisjunctionMaxQuery(Arrays.Stream(new string[] { "term" }).Map(((term) => Tq("test", term))).ToList(), 1.0F);
+        var query = new DisjunctionMaxQuery(new string[] { "term" }.Select(term => Tq("test", term)).ToList(), 1.0F);
         AssertEquals(1, query.GetDisjuncts().Count);
-        var disjuncts = List.Of(new RegexpQuery(new Term("field", "foobar")), new WildcardQuery(new Term("field", "foobar")));
+        var disjuncts = ListUtils.Of<Query>(new RegexpQuery(new Term("field", "foobar")), new WildcardQuery(new Term("field", "foobar")));
         query = new DisjunctionMaxQuery(disjuncts, 1.0F);
         AssertEquals(2, query.GetDisjuncts().Count);
     }

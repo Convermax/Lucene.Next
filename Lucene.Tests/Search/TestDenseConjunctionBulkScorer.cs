@@ -39,14 +39,14 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause3.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(clause1, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(clause1.Cardinality(), collector.count);
@@ -54,6 +54,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -69,22 +75,22 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         int maxDoc = 100000;
         FixedBitSet clause1 = new FixedBitSet(maxDoc);
         FixedBitSet clause2 = new FixedBitSet(maxDoc);
-        clause1[0] = maxDoc;
-        clause2[0] = maxDoc;
+        clause1.Set(0, maxDoc);
+        clause2.Set(0, maxDoc);
         FixedBitSet acceptDocs = new FixedBitSet(maxDoc);
         for (int i = 0; i < maxDoc; i += 2)
         {
             acceptDocs.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector1(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector1(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(acceptDocs, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(acceptDocs.Cardinality(), collector.count);
@@ -92,6 +98,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector1 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector1(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -113,14 +125,14 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause2.Set(i + 1);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector2(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector2(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertTrue(result.ScanIsEmpty());
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(0, collector.count);
@@ -128,6 +140,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector2 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector2(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -144,20 +162,20 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         FixedBitSet clause1 = new FixedBitSet(maxDoc);
         FixedBitSet clause2 = new FixedBitSet(maxDoc);
         FixedBitSet clause3 = new FixedBitSet(maxDoc);
-        clause1[10000] = 90000;
-        clause2[0] = 80000;
-        clause3[20000] = 100000;
-        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        clause1.Set(10000, 90000);
+        clause2.Set(0, 80000);
+        clause3.Set(20000, 100000);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector3(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector3(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
-        expected[20000] = 80000;
+        expected.Set(20000, 80000);
         AssertArrayEquals(expected.GetBits(), result.GetBits());
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -165,6 +183,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector3 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector3(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -199,11 +223,11 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause3.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector4(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector4(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 0; i < maxDoc; i += 13 * 17 * 19)
         {
@@ -212,7 +236,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -220,6 +244,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector4 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector4(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -233,15 +263,15 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     public virtual void TestMatchAllNoLiveDocs()
     {
         int maxDoc = 100000;
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector5(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector5(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         result.Flip(0, maxDoc);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, result.NextSetBit(0));
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(maxDoc, collector.count);
@@ -249,6 +279,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector5 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector5(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -262,21 +298,21 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     public virtual void TestMatchAllWithLiveDocs()
     {
         int maxDoc = 100000;
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet acceptDocs = new FixedBitSet(maxDoc);
-        acceptDocs[10000] = 20000;
+        acceptDocs.Set(10000, 20000);
         for (int i = 30000; i < maxDoc; i += 3)
         {
             acceptDocs.Set(i);
         }
 
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector6(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector6(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(acceptDocs, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(DocIdSetIterator.All(maxDoc)), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(acceptDocs.Cardinality(), collector.count);
@@ -284,6 +320,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector6 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector6(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -303,14 +345,14 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause1.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector7(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector7(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(clause1, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(clause1.Cardinality(), collector.count);
@@ -318,6 +360,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector7 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector7(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -337,24 +385,24 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause1.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet acceptDocs = new FixedBitSet(maxDoc);
-        acceptDocs[10000] = 20000;
+        acceptDocs.Set(10000, 20000);
         for (int i = 30000; i < maxDoc; i += 3)
         {
             acceptDocs.Set(i);
         }
 
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector8(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector8(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         expected.Or(acceptDocs);
         expected.And(clause1);
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -362,6 +410,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector8 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector8(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -387,16 +441,22 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause2.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(DummyArrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector9(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector9(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
     }
 
     private sealed class AnonymousLeafCollector9 : LeafCollector
     {
+        private readonly FixedBitSet result;
         private Scorable scorable;
+        public AnonymousLeafCollector9(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
             this.scorable = scorer;
@@ -430,17 +490,21 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     {
         int maxDoc = 100000;
         TwoPhaseIterator twoPhase = new AnonymousTwoPhaseIterator(DocIdSetIterator.Range(10000, 60000));
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), Collections.SingletonList(twoPhase), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), Collections.SingletonList(twoPhase), maxDoc, 0F);
         int[] collectedViaRange = new[]
         {
             0
         };
-        scorer.Score(new AnonymousLeafCollector10(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector10(collectedViaRange), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(50000, collectedViaRange[0]);
     }
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
     {
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation) : base(approximation)
+        {
+        }
+
         public override bool Matches()
         {
             // every doc in the run matches, like a YES block
@@ -460,6 +524,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector10 : LeafCollector
     {
+        private readonly int[] collectedViaRange;
+        public AnonymousLeafCollector10(int[] collectedViaRange)
+        {
+            this.collectedViaRange = collectedViaRange;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -507,14 +577,14 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         DocIdSetIterator clause2 = DocIdSetIterator.Range(30000, 80000);
         IList<DocIdSetIterator> clauses = DummyArrays.AsList(clause1, clause2);
         Collections.Shuffle(clauses, Random());
-        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // Matches are collected as a single DocIdStream
         scorer.Score(new AnonymousLeafCollector11(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         clause1 = DocIdSetIterator.Range(10000, 60000);
         clause2 = DocIdSetIterator.Range(30000, 80000);
         clauses = DummyArrays.AsList(clause1, clause2);
         Collections.Shuffle(clauses, Random());
-        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(30000, collector.count);
@@ -562,11 +632,11 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             acceptDocs.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector12(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector12(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 30000; i < 60000; i += 2)
         {
@@ -579,7 +649,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         clause2 = DocIdSetIterator.Range(30000, 80000);
         clauses = DummyArrays.AsList(clause1, clause2);
         Collections.Shuffle(clauses, Random());
-        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -587,6 +657,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector12 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector12(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -607,11 +683,11 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         }
 
         DocIdSetIterator rangeIterator = new AnonymousFilterDocIdSetIterator(DocIdSetIterator.Range(10000, 50000));
-        IList<DocIdSetIterator> clauses = DummyArrays.AsList(rangeIterator, new BitSetIterator(clause2, 40000));
+        IList<DocIdSetIterator> clauses = DummyArrays.AsList<DocIdSetIterator>(rangeIterator, new BitSetIterator(clause2, 40000));
         Collections.Shuffle(clauses, Random());
-        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector13(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector13(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 10000; i < 50000; i += 2)
         {
@@ -620,9 +696,9 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        clauses = DummyArrays.AsList(DocIdSetIterator.Range(10000, 50000), new BitSetIterator(clause2, 40000));
+        clauses = DummyArrays.AsList<DocIdSetIterator>(DocIdSetIterator.Range(10000, 50000), new BitSetIterator(clause2, 40000));
         Collections.Shuffle(clauses, Random());
-        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -630,6 +706,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
     {
+        public AnonymousFilterDocIdSetIterator(DocIdSetIterator @in) : base(@in)
+        {
+        }
+
         public override int DocIDRunEnd()
         {
             return @in.DocIDRunEnd();
@@ -643,6 +723,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector13 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector13(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -662,7 +748,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause2.Set(i);
         }
 
-        IList<DocIdSetIterator> clauses = DummyArrays.AsList(DocIdSetIterator.Range(10000, 60000), new BitSetIterator(clause2, 50000));
+        IList<DocIdSetIterator> clauses = DummyArrays.AsList<DocIdSetIterator>(DocIdSetIterator.Range(10000, 60000), new BitSetIterator(clause2, 50000));
         Collections.Shuffle(clauses, Random());
         FixedBitSet acceptDocs = new FixedBitSet(maxDoc);
         for (int i = 0; i < maxDoc; i += 2)
@@ -670,11 +756,11 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             acceptDocs.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector14(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector14(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 10002; i < 60000; i += 6)
         {
@@ -683,9 +769,9 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        clauses = DummyArrays.AsList(DocIdSetIterator.Range(10000, 60000), new BitSetIterator(clause2, 50000));
+        clauses = DummyArrays.AsList<DocIdSetIterator>(DocIdSetIterator.Range(10000, 60000), new BitSetIterator(clause2, 50000));
         Collections.Shuffle(clauses, Random());
-        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList(), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -693,6 +779,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector14 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector14(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -724,10 +816,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause3.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), DummyArrays.AsList(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector15(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector15(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 0; i < maxDoc; i += 3 * 5 * 7)
         {
@@ -736,7 +828,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), DummyArrays.AsList(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -744,6 +836,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector15 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector15(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -775,10 +873,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             acceptDocs.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), DummyArrays.AsList(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality()))), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality()))), maxDoc, 0F);
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector16(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector16(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 0; i < maxDoc; i += 2 * 3 * 5)
         {
@@ -787,7 +885,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), DummyArrays.AsList(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality()))), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.ApproximateCardinality()))), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -795,6 +893,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector16 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector16(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -826,10 +930,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause3.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause2, clause2.ApproximateCardinality())), DummyArrays.AsList(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause2, clause2.ApproximateCardinality())), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector17(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector17(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 0; i < maxDoc; i += 3 * 5 * 7)
         {
@@ -838,7 +942,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
-        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause2, clause2.ApproximateCardinality())), DummyArrays.AsList(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause2, clause2.ApproximateCardinality())), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), new BitSetIterator(clause1, clause1.ApproximateCardinality())), new RandomTwoPhaseView(Random(), new BitSetIterator(clause3, clause3.ApproximateCardinality()))), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -846,6 +950,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector17 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector17(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -862,17 +972,17 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         DocIdSetIterator clause1 = DocIdSetIterator.Range(10000, 60000);
         DocIdSetIterator clause2 = DocIdSetIterator.Range(30000, 80000);
         DocIdSetIterator clause3 = DocIdSetIterator.Range(20000, 70000);
-        IList<TwoPhaseIterator> clauses = DummyArrays.AsList(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3));
+        IList<TwoPhaseIterator> clauses = DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3));
         Collections.Shuffle(clauses, Random());
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), clauses, maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), clauses, maxDoc, 0F);
         // Matches arrive in order, as ranges and/or bit-set windows.
         scorer.Score(new AnonymousLeafCollector18(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         clause1 = DocIdSetIterator.Range(10000, 60000);
         clause2 = DocIdSetIterator.Range(30000, 80000);
         clause3 = DocIdSetIterator.Range(20000, 70000);
-        clauses = DummyArrays.AsList(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3));
+        clauses = DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3));
         Collections.Shuffle(clauses, Random());
-        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), clauses, maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), clauses, maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(30000, collector.count);
@@ -910,13 +1020,13 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         DocIdSetIterator clause1 = DocIdSetIterator.Range(10000, 60000);
         DocIdSetIterator clause2 = DocIdSetIterator.Range(30000, 80000);
         DocIdSetIterator clause3 = DocIdSetIterator.Range(20000, 70000);
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(clause1), DummyArrays.AsList(new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3)), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(clause1), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3)), maxDoc, 0F);
         // Matches arrive in order, as ranges and/or bit-set windows.
         scorer.Score(new AnonymousLeafCollector19(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         clause1 = DocIdSetIterator.Range(10000, 60000);
         clause2 = DocIdSetIterator.Range(30000, 80000);
         clause3 = DocIdSetIterator.Range(20000, 70000);
-        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(clause1), DummyArrays.AsList(new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3)), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(clause1), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause2), new RandomTwoPhaseView(Random(), clause3)), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(30000, collector.count);
@@ -958,11 +1068,11 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause2.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause2, clause2.Cardinality())), Collections.SingletonList(new RandomTwoPhaseView(Random(), clause1)), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause2, clause2.Cardinality())), Collections.SingletonList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause1)), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector20(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector20(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 10000; i < 60000; i += 2)
         {
@@ -972,7 +1082,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
         clause1 = DocIdSetIterator.Range(10000, 60000);
-        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList(new BitSetIterator(clause2, clause2.Cardinality())), Collections.SingletonList(new RandomTwoPhaseView(Random(), clause1)), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.SingletonList<DocIdSetIterator>(new BitSetIterator(clause2, clause2.Cardinality())), Collections.SingletonList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause1)), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -980,6 +1090,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector20 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector20(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -1000,11 +1116,11 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             clause2.Set(i);
         }
 
-        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), DummyArrays.AsList(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.Cardinality()))), maxDoc, 0F);
+        BulkScorer scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.Cardinality()))), maxDoc, 0F);
         // AssertingBulkScorer randomly splits the scored range into smaller ranges
         scorer = AssertingBulkScorer.Wrap(Random(), scorer, maxDoc);
         FixedBitSet result = new FixedBitSet(maxDoc);
-        scorer.Score(new AnonymousLeafCollector21(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector21(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         for (int i = 10000; i < 60000; i += 2)
         {
@@ -1014,7 +1130,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
         clause1 = DocIdSetIterator.Range(10000, 60000);
-        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList(), DummyArrays.AsList(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.Cardinality()))), maxDoc, 0F);
+        scorer = new DenseConjunctionBulkScorer(Collections.EmptyList<DocIdSetIterator>(), DummyArrays.AsList<TwoPhaseIterator>(new RandomTwoPhaseView(Random(), clause1), new RandomTwoPhaseView(Random(), new BitSetIterator(clause2, clause2.Cardinality()))), maxDoc, 0F);
         CountingLeafCollector collector = new CountingLeafCollector();
         scorer.Score(collector, null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(expected.Cardinality(), collector.count);
@@ -1022,6 +1138,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector21 : LeafCollector
     {
+        private readonly FixedBitSet result;
+        public AnonymousLeafCollector21(FixedBitSet result)
+        {
+            this.result = result;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }

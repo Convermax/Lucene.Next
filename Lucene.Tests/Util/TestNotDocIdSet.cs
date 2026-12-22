@@ -38,7 +38,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
     public virtual void TestDocIDRunEndContiguousRun()
     {
         int maxDoc = Random().NextInt(2, 1000);
-        Lucene.Util.BitSet bs = new Lucene.Util.BitSet();
+        System.BitSet bs = new System.BitSet();
         int start = Random().NextInt(0, maxDoc - 1);
         int end = Random().NextInt(start + 1, maxDoc);
         for (int d = start; d < end; d++)
@@ -55,7 +55,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         for (int iter = 0; iter < iters; iter++)
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
-            Lucene.Util.BitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
+            System.BitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
             if (bs.IsEmpty())
             {
                 continue;
@@ -65,13 +65,13 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         }
     }
 
-    private static Lucene.Util.BitSet RandomBitSet(int numBits, float percentSet)
+    private static System.BitSet RandomBitSet(int numBits, float percentSet)
     {
         int numBitsSet = Math.Min(numBits, (int)((percentSet * numBits)));
-        Lucene.Util.BitSet set = new Lucene.Util.BitSet(numBits);
+        System.BitSet set = new System.BitSet(numBits);
         if (numBitsSet >= numBits)
         {
-            set[0] = numBits;
+            set.Set(0, numBits);
             return set;
         }
 
@@ -91,7 +91,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         return set;
     }
 
-    private static int ExpectedDocIDRunEnd(Lucene.Util.BitSet bs, int maxDoc, int doc)
+    private static int ExpectedDocIDRunEnd(System.BitSet bs, int maxDoc, int doc)
     {
         int end = doc + 1;
         while (end < maxDoc && bs[end])
@@ -102,7 +102,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         return end;
     }
 
-    private static void AssertDocIDRunEndMatches(Lucene.Util.BitSet bs, int maxDoc, NotDocIdSet set)
+    private static void AssertDocIDRunEndMatches(System.BitSet bs, int maxDoc, NotDocIdSet set)
     {
         DocIdSetIterator it = set.GetEnumerator();
         AssertNotNull(it);

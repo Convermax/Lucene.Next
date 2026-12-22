@@ -29,6 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestBooleanScorer : LuceneTestCase
 {
@@ -222,7 +223,7 @@ public class TestBooleanScorer : LuceneTestCase
         };
         CountingDocIdSetIterator iterator = new CountingDocIdSetIterator(docs);
         FixedBitSet liveDocs = new FixedBitSet(9000);
-        liveDocs[0] = 9000;
+        liveDocs.Set(0, 9000);
         liveDocs.Clear(2);
         liveDocs.Clear(4097);
         liveDocs.Clear(5000);
@@ -248,7 +249,7 @@ public class TestBooleanScorer : LuceneTestCase
 
         public void Collect(DocIdStream stream)
         {
-            int[] buffer = new int[docs.length];
+            int[] buffer = new int[docs.Length];
             for (int size = stream.IntoArray(buffer); size != 0; size = stream.IntoArray(buffer))
             {
                 Array.Copy(buffer, 0, collected, count[0], size);
@@ -298,6 +299,10 @@ public class TestBooleanScorer : LuceneTestCase
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
     {
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation) : base(approximation)
+        {
+        }
+
         public override bool Matches()
         {
             return approximation.DocID() != 2;
@@ -395,7 +400,7 @@ public class TestBooleanScorer : LuceneTestCase
         private readonly int[] docs;
         private int index = -1;
         private int doc = -1;
-        private int intoBitSetCalls;
+        internal int intoBitSetCalls;
         internal CountingDocIdSetIterator(int[] docs)
         {
             this.docs = docs;
@@ -622,7 +627,7 @@ public class TestBooleanScorer : LuceneTestCase
         int totalHitsThreshold = 7;
         TopScoreDocCollectorManager topScoreDocCollectorManager = new TopScoreDocCollectorManager(3, null, totalHitsThreshold);
         TopDocs topDocs = searcher.Search(builder.Build(), topScoreDocCollectorManager);
-        AssertEquals(totalHitsThreshold + 1, topDocs.totalHits.Value());
+        AssertEquals(totalHitsThreshold + 1, topDocs.totalHits.value);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -639,9 +644,9 @@ public class TestBooleanScorer : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("foo", "bar", Store.NO));
-            doc.Add(new StringField("foo", "baz", Store.NO));
-            doc.Add(new StringField("foo", "qux", Store.NO));
+            doc.Add(new StringField("foo", "bar", Field.Store.NO));
+            doc.Add(new StringField("foo", "baz", Field.Store.NO));
+            doc.Add(new StringField("foo", "qux", Field.Store.NO));
             w.AddDocument(doc);
         }
 

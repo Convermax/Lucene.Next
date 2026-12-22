@@ -98,7 +98,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 readers.Add(wrap);
             }
 
-            w.AddIndexes(readers.ToArray<CodecReader[]>());
+            w.AddIndexes(readers.ToArray());
         }
 
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -202,7 +202,7 @@ public class TestSortingCodecReader : LuceneTestCase
                             clone.Dispose();
                         }
 
-                        writer.AddIndexes(readers.ToArray<CodecReader[]>());
+                        writer.AddIndexes(readers.ToArray());
                     }
 
                     AssumeTrue("must have at least one doc", actualNumDocs > 0);
@@ -257,7 +257,7 @@ public class TestSortingCodecReader : LuceneTestCase
                             if (dense || prevValue % 2 == 0)
                             {
                                 AssertEquals(idNext, valuesIterator.Advance(idNext));
-                                if (graph != null && graph.Count() > 0)
+                                if (graph != null && graph.Size() > 0)
                                 {
                                     graph.Seek(0, valuesIterator.Index());
                                     AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, graph.NextNeighbor());
@@ -284,12 +284,12 @@ public class TestSortingCodecReader : LuceneTestCase
                             TopDocs result = searcher.Search(LongPoint.NewExactQuery("point_id", ids.LongValue()), 10);
                             if (dense || ids.LongValue() % 3 == 0)
                             {
-                                AssertEquals(1, result.totalHits.Value());
+                                AssertEquals(1, result.totalHits.value);
                                 AssertEquals(idNext, result.scoreDocs[0].doc);
                             }
                             else
                             {
-                                AssertEquals(0, result.totalHits.Value());
+                                AssertEquals(0, result.totalHits.value);
                             }
 
                             result = searcher.Search(new TermQuery(new Term("string_id", "" + ids.LongValue())), 1);

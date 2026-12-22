@@ -39,9 +39,9 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
             Codec codec = iwc.GetCodec();
-            Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, null, "_0", -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+            Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, null, "_0", -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
             AtomicInt32 numSeeks = new AtomicInt32();
-            Lucene.Store.Directory trackingDir = new AnonymousFilterDirectory(dir);
+            Lucene.Store.Directory trackingDir = new AnonymousFilterDirectory(dir, numSeeks);
             SortingStoredFieldsConsumer consumer = new SortingStoredFieldsConsumer(codec, trackingDir, si);
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
             for (int i = 0; i < numDocs; i++)
@@ -72,6 +72,13 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
 
     private sealed class AnonymousFilterIndexInput : FilterIndexInput
     {
+        private readonly AtomicInt32 numSeeks;
+
+        public AnonymousFilterIndexInput(string resourceDescription, IndexInput @in, AtomicInt32 numSeeks) : base(resourceDescription, @in)
+        {
+            this.numSeeks = numSeeks;
+        }
+
         public override void Seek(long pos)
         {
             numSeeks.IncrementAndGet();
@@ -81,11 +88,18 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
+        private readonly AtomicInt32 numSeeks;
+
+        public AnonymousFilterDirectory(Lucene.Store.Directory @in, AtomicInt32 numSeeks) : base(@in)
+        {
+            this.numSeeks = numSeeks;
+        }
+
         public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             if (name.Contains(Lucene90CompressingStoredFieldsWriter.FIELDS_EXTENSION))
             {
-                return new AnonymousFilterIndexInput(name, base.OpenInput(name, context));
+                return new AnonymousFilterIndexInput(name, base.OpenInput(name, context), numSeeks);
             }
 
             return base.OpenInput(name, context);

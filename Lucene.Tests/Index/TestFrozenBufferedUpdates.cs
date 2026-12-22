@@ -41,6 +41,10 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
 
         private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
         {
+            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(Lucene.Index.TermsEnum @in) : base(@in)
+            {
+            }
+
             public override bool PreferSeekExact()
             {
                 return true;
@@ -49,6 +53,10 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
 
         private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
         {
+            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
+            {
+            }
+
             public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in.GetEnumerator());
@@ -119,7 +127,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 {
                     bool sorted = Random().NextBoolean();
                     bool preferSeekExact = Random().NextBoolean();
-                    BytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder()) : array.GetEnumerator();
+                    BytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder<BytesRef>()) : array.GetEnumerator();
                     AssertEquals(1, reader.Leaves().Count);
                     LeafReader leafReader = reader.Leaves()[0].Reader();
                     if (preferSeekExact)

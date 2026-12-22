@@ -45,7 +45,7 @@ public class TestBitSetIterator : LuceneTestCase
     {
         int n = 500;
         FixedBitSet fbs = new FixedBitSet(n);
-        fbs[0] = n;
+        fbs.Set(0, n);
         BitSetIterator it = new BitSetIterator(fbs, n);
         AssertEquals(0, it.NextDoc());
         AssertEquals(n, it.DocIDRunEnd());
@@ -155,7 +155,7 @@ public class TestBitSetIterator : LuceneTestCase
     private static int ExpectedDocIDRunEnd(Lucene.Util.BitSet bits, int doc)
     {
         int end = doc + 1;
-        int len = bits.length();
+        int len = bits.Length();
         while (end < len && bits[end])
         {
             end++;

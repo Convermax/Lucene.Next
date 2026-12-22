@@ -29,7 +29,7 @@ public class TestStoredFieldsConsumer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, null, "_0", -1, false, false, iwc.GetCodec(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, null, "_0", -1, false, false, iwc.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         AtomicInt32 startDocCounter = new AtomicInt32(), finishDocCounter = new AtomicInt32();
         StoredFieldsConsumer consumer = new AnonymousStoredFieldsConsumer(iwc.GetCodec(), dir, si, startDocCounter, finishDocCounter);
         int numDocs = 3;

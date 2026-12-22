@@ -861,7 +861,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", String.ValueOf(i), Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             if (i == 0 || i == numDocs - 1 || Random().NextBoolean())
             {
                 doc.Add(new NumericDocValuesField("numeric", 1));
@@ -873,7 +873,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         writer.Flush();
         for (int i = 1; i < numDocs - 1; i++)
         {
-            writer.UpdateDocValues(new Term("id", String.ValueOf(i)), new NumericDocValuesField("numeric", null));
+            writer.UpdateDocValues(new Term("id", Convert.ToString(i)), new NumericDocValuesField("numeric", null));
         }
 
         using (IndexReader reader = writer.GetReader(true, true))

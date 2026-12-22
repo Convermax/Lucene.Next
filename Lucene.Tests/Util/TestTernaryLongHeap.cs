@@ -27,7 +27,7 @@ public class TestTernaryLongHeap : LuceneTestCase
     {
         long[] heapArray = heap.GetHeapArray();
         int d = 3;
-        int size = heap.Count();
+        int size = heap.Size();
         for (int parent = 1; parent <= size; parent++)
         {
             int firstChild = d * (parent - 1) + 2;
@@ -74,9 +74,9 @@ public class TestTernaryLongHeap : LuceneTestCase
         pq.Push(2);
         pq.Push(3);
         pq.Push(1);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Size());
         pq.Clear();
-        AssertEquals(0, pq.Count);
+        AssertEquals(0, pq.Size());
     }
 
     public virtual void TestExceedBounds()
@@ -85,7 +85,7 @@ public class TestTernaryLongHeap : LuceneTestCase
         pq.Push(2);
         pq.Push(0);
         // the heap has been extended to a new max size
-        AssertEquals(2, pq.Count);
+        AssertEquals(2, pq.Size());
         AssertEquals(0, pq.Top());
     }
 
@@ -98,7 +98,7 @@ public class TestTernaryLongHeap : LuceneTestCase
         pq.InsertWithOverflow(5);
         pq.InsertWithOverflow(7);
         pq.InsertWithOverflow(1);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Size());
         AssertEquals(3, pq.Top());
     }
 
@@ -110,7 +110,7 @@ public class TestTernaryLongHeap : LuceneTestCase
         pq.Push(1);
         AssertEquals(1, pq.Top());
         pq.UpdateTop(3);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Size());
         AssertArrayEquals(new long[] { 0, 2, 3, 3 }, pq.GetHeapArray());
     }
 
@@ -119,9 +119,9 @@ public class TestTernaryLongHeap : LuceneTestCase
         Random random = Random();
         int numDocsInPQ = TestUtil.NextInt(random, 1, 100);
         TernaryLongHeap pq = new TernaryLongHeap(numDocsInPQ);
-        long lastLeast = null;
+        long? lastLeast = null;
         // Basic insertion of new content
-        List<long> sds = new List(numDocsInPQ);
+        List<long> sds = new List<long>(numDocsInPQ);
         for (int i = 0; i < numDocsInPQ * 10; i++)
         {
             long newEntry = Math.Abs(random.NextLong());
@@ -165,7 +165,7 @@ public class TestTernaryLongHeap : LuceneTestCase
             }
             else
             {
-                bool full = pq.Count() >= initialSize;
+                bool full = pq.Size() >= initialSize;
                 if (pq.InsertWithOverflow(value))
                 {
                     if (full == false)
@@ -178,9 +178,9 @@ public class TestTernaryLongHeap : LuceneTestCase
             maxValue = Math.Max(maxValue, value);
         }
 
-        AssertEquals(count, pq.Count);
+        AssertEquals(count, pq.Size());
         long last = long.MinValue;
-        while (pq.Count() > 0)
+        while (pq.Size() > 0)
         {
             long top = pq.Top();
             long next = pq.Pop();

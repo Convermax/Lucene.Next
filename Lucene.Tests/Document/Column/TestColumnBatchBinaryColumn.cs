@@ -459,7 +459,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("field", allType, LongColumn.NumericKind.INT, docIds, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("field", allType, LongColumn.NumericKindEnum.INT, docIds, values)));
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields — decoded as ints.
@@ -478,7 +478,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         // Verify points
-        AssertEquals(3, leaf.GetPointValues("field").Count);
+        AssertEquals(3, leaf.GetPointValues("field").Size());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -500,7 +500,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             0,
             1
         };
-        long[] values = new[]
+        long[] values = new long[]
         {
             10,
             20,
@@ -843,7 +843,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // SORTED DV + 1-D 4-byte points. Same BytesRef serves both.
         FieldType type = new FieldType();
-        type.SetDocValuesType(org.apache.lucene.index.DocValuesType.SORTED);
+        type.SetDocValuesType(DocValuesType.SORTED);
         type.SetDimensions(1, sizeof(int));
         type.Freeze();
         // 4 docs; sort-encoded ints are used for both DV and points.
@@ -874,7 +874,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         // Verify points: exact query for each encoded value returns exactly 1 doc.
         for (int i = 0; i < n; i++)
         {
-            AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("sdv", encoded[i].bytes.Clone())));
+            AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("sdv", (byte[])encoded[i].bytes.Clone())));
         }
 
         // Range query spanning all values.
@@ -917,8 +917,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         NumericUtils.LongToSortableBytes(long.MaxValue, maxB, 0);
         AssertEquals(n, searcher.Count(BinaryPoint.NewRangeQuery("p1d8", minB, maxB)));
         // Values at and around the chunk boundary (index 511 / 512) round-trip correctly.
-        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", encoded[511].bytes.Clone())));
-        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", encoded[512].bytes.Clone())));
+        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", (byte[])encoded[511].bytes.Clone())));
+        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", (byte[])encoded[512].bytes.Clone())));
         // A value that was not indexed.
         byte[] absent = new byte[bytesPerDim];
         // sorts above everything we indexed
@@ -982,7 +982,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
         )
         {
-            byte[] exact = perValueArray[idx].bytes.Clone();
+            byte[] exact = (byte[])perValueArray[idx].bytes.Clone();
             AssertEquals("default path mismatch at idx=" + idx, 1, searcherDefault.Count(BinaryPoint.NewExactQuery("p", exact)));
             AssertEquals("bulk override path mismatch at idx=" + idx, 1, searcherBulk.Count(BinaryPoint.NewExactQuery("p", exact)));
         }

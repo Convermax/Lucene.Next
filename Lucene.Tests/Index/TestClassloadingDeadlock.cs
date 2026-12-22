@@ -33,29 +33,31 @@ public class TestClassloadingDeadlock : DummyAssert
     {
         // pick random codec names for stress test in separate process:
         Random rnd = RandomizedContext.Current().GetRandom();
-        HashSet<string> avail = Codec.AvailableCodecs();
+        ISet<string> avail = Codec.AvailableCodecs();
         string codecName = new List<string>(avail)[rnd.NextInt(avail.Count)];
         string pfName = new List<string>(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
         string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
         DummySystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
-        args.Add(ListUtils.Of(DummySystem.GetProperty("java.home"), "bin", "java").Select(v=>new FileSystemInfo(v)).ToString());
+        args.Add(System.IO.Path.Combine(DummySystem.GetProperty("java.home"), "bin", "java"));
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
         args.AddAll(ListUtils.Of(GetType().GetName(), codecName, pfName, dvfName));
         // Fork a separate JVM to reinitialize classes.
-        System.IO.FileSystemInfo output = RandomizedTest.NewTempFile(LifecycleScope.TEST);
+        System.IO.FileSystemInfo output = LuceneTestCase.CreateTempFile();
         System.Diagnostics.Process p = new ProcessBuilder(args).RedirectErrorStream(true).RedirectOutput(output.ToFile()).Start();
         bool success = false;
         try
         {
-            if (p.WaitFor(MAX_TIME_SECONDS * 2, TimeUnit.SECONDS))
+            if (p.WaitForExit(MAX_TIME_SECONDS * 2 * 1000))
             {
-                AssertEquals("Process died abnormally?", 0, p.WaitFor());
+                p.WaitForExit();
+                AssertEquals("Process died abnormally?", 0, p.ExitCode);
                 success = true;
             }
             else
             {
-                p.DestroyForcibly().WaitFor();
+                p.Kill();
+                p.WaitForExit();
                 Fail("Process did not exit after 60 secs?");
             }
         }
@@ -75,11 +77,11 @@ public class TestClassloadingDeadlock : DummyAssert
         string codecName = args[0];
         string pfName = args[1];
         string dvfName = args[2];
-        var lookup = MethodHandles.Lookup();
-        IList<Callable<object>> tasks = List.Of(Codec.GetDefault(), (() => Codec.ForName(codecName)), (() => PostingsFormat.ForName(pfName)), (() => DocValuesFormat.ForName(dvfName)), Codec.AvailableCodecs(), PostingsFormat.AvailablePostingsFormats(), DocValuesFormat.AvailableDocValuesFormats(), TestSecrets.GetIndexWriterAccess(), (() => lookup.EnsureInitialized(typeof(Lucene.Index.IndexWriter))), (() => lookup.EnsureInitialized(typeof(SegmentReader))));
+        var lookup = MethodHandles.GetLookup();
+        IList<Callable<object>> tasks = ListUtils.Of<Callable<object>>((() => Codec.GetDefault()), (() => Codec.ForName(codecName)), (() => PostingsFormat.ForName(pfName)), (() => DocValuesFormat.ForName(dvfName)), (() => Codec.AvailableCodecs()), (() => PostingsFormat.AvailablePostingsFormats()), (() => DocValuesFormat.AvailableDocValuesFormats()), (() => TestSecrets.GetIndexWriterAccess()), (() => lookup.EnsureInitialized(typeof(Lucene.Index.IndexWriter))), (() => lookup.EnsureInitialized(typeof(SegmentReader))));
         int numTasks = tasks.Count, numThreads = numTasks * 2;
-        CopyOnWriteArrayList<ThreadWrapper> allThreads = new CopyOnWriteArrayList();
-        ExecutorService pool = Executors.NewFixedThreadPool(numThreads, new AnonymousNamedThreadFactory("deadlockchecker"));
+        CopyOnWriteArrayList<ThreadWrapper> allThreads = new CopyOnWriteArrayList<ThreadWrapper>();
+        ExecutorService pool = Executors.NewFixedThreadPool(numThreads, new AnonymousNamedThreadFactory("deadlockchecker", allThreads));
         CyclicBarrier barrier = new CyclicBarrier(numThreads);
         IntStream.Range(0, numThreads).ForEach(((taskNo) => pool.Execute((() =>
         {
@@ -88,14 +90,14 @@ public class TestClassloadingDeadlock : DummyAssert
                 // Await a common barrier point for all threads and then
                 // run racy code. This is intentional.
                 barrier.Await();
-                tasks[taskNo % numTasks].Call();
+                tasks[taskNo % numTasks]();
             }
             catch (Exception t)
             {
                 lock (args)
                 {
-                    System.err.Println(Thread.CurrentThread().GetName() + " failed to call racy method:");
-                    t.PrintStackTrace(System.err);
+                    DummySystem.err.Println(Thread.CurrentThread.GetName() + " failed to call racy method:");
+                    t.PrintStackTrace(DummySystem.err);
                 }
 
                 // signal failure to caller
@@ -119,8 +121,10 @@ public class TestClassloadingDeadlock : DummyAssert
 
     private sealed class AnonymousNamedThreadFactory : NamedThreadFactory
     {
-        public AnonymousNamedThreadFactory(string threadNamePrefix) : base(threadNamePrefix)
+        private readonly CopyOnWriteArrayList<ThreadWrapper> allThreads;
+        public AnonymousNamedThreadFactory(string threadNamePrefix, CopyOnWriteArrayList<ThreadWrapper> allThreads) : base(threadNamePrefix)
         {
+            this.allThreads = allThreads;
         }
 
         public override ThreadWrapper NewThread(Runnable r)

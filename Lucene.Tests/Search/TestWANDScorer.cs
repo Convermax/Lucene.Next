@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 using System.IO;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestWANDScorer : LuceneTestCase
 {
@@ -51,7 +52,7 @@ public class TestWANDScorer : LuceneTestCase
     private void DoTestScalingFactor(float f)
     {
         int scalingFactor = WANDScorer.ScalingFactor(f);
-        float scaled = Math.Scalb(f, scalingFactor);
+        float scaled = MathUtils.Scalb(f, scalingFactor);
         AssertThat(scaled, GreaterThanOrEqualTo((float)((1 << (WANDScorer.FLOAT_MANTISSA_BITS - 1)))));
         AssertThat(scaled, LessThan((float)((1 << WANDScorer.FLOAT_MANTISSA_BITS))));
     }
@@ -693,7 +694,7 @@ public class TestWANDScorer : LuceneTestCase
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
             var weight = query.CreateWeight(searcher, scoreMode, boost);
-            return new AnonymousFilterWeight(weight);
+            return new AnonymousFilterWeight(this, weight);
         }
 
         private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -732,8 +733,9 @@ public class TestWANDScorer : LuceneTestCase
 
             private readonly Lucene.Search.Weight weight;
             private readonly MaxScoreWrapperQuery pclass;
-            public AnonymousFilterWeight(Lucene.Search.Weight weight) : base(weight)
+            public AnonymousFilterWeight(MaxScoreWrapperQuery pclass, Lucene.Search.Weight weight) : base(weight)
             {
+                this.pclass = pclass;
                 this.weight = weight;
             }
         }
@@ -743,7 +745,7 @@ public class TestWANDScorer : LuceneTestCase
     {
         private readonly BooleanQuery query;
         private readonly bool doBlocks;
-        private WANDScorerQuery(BooleanQuery query, bool doBlocks)
+        internal WANDScorerQuery(BooleanQuery query, bool doBlocks)
         {
             if (!(query.Clauses().Count == query.GetClauses(Occur.SHOULD).Count))
                 throw new InvalidOperationException("This test utility query is only used to create WANDScorer for disjunctions.");

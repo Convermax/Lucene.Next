@@ -99,7 +99,7 @@ public class TestIndriAndQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testSimpleEqualScores1", h, s);
-            throw e;
+            throw;
         }
     }
 
@@ -116,7 +116,7 @@ public class TestIndriAndQuery : LuceneTestCase
         catch (Exception e)
         {
             PrintHits("testSimpleEqualScores1", h, s);
-            throw e;
+            throw;
         }
     }
 

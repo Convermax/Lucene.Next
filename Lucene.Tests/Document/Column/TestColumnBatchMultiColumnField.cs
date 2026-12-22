@@ -166,7 +166,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
-        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("n", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 7L, 8L }), new ArrayLongColumn("n", pointType, LongColumn.NumericKind.INT, new int[] { 0, 1 }, new long[] { 7L, 8L })));
+        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("n", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 7L, 8L }), new ArrayLongColumn("n", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0, 1 }, new long[] { 7L, 8L })));
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
@@ -330,7 +330,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, LongColumn.NumericKind.INT, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, LongColumn.NumericKind.INT, new int[] { 0 }, new long[] { 2L })))));
+        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 2L })))));
         w.Dispose();
         dir.Dispose();
     }

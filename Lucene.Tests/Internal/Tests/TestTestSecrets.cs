@@ -25,7 +25,7 @@ public class TestTestSecrets : LuceneTestCase
 {
     public virtual void TestCallerOfGetter()
     {
-        IllegalCallerException expected = ExpectThrows(typeof(IllegalCallerException), TestTestSecrets.IllegalCaller());
+        IllegalCallerException expected = ExpectThrows<IllegalCallerException>(typeof(IllegalCallerException), TestTestSecrets.IllegalCaller);
         AssertEquals("Lucene TestSecrets can only be used by the test-framework.", expected.GetMessage());
     }
 

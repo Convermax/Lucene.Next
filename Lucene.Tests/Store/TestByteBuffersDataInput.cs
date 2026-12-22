@@ -125,7 +125,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
 
             int max = 1000;
             IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, Random(), max);
-            ByteBuffersDataInput @in = dst.ToDataInput().Slice(prefix.Length, dst.Count() - prefix.Length);
+            ByteBuffersDataInput @in = dst.ToDataInput().Slice(prefix.Length, dst.Size() - prefix.Length);
             @in.Seek(0);
             foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
             {
@@ -176,7 +176,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         AssertEquals(0, dst.ToDataInput().Slice(0, 0).Length());
-        dst.WriteBytes(RandomBytesOfLength(1024 * 8));
+        dst.WriteBytes(RandomBytesOfLength(Random(), 1024 * 8));
         ByteBuffersDataInput @in = dst.ToDataInput();
         for (int offset = 0, max = (int)(dst.Size()); offset < max; offset++)
         {
@@ -189,7 +189,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         AssertEquals(0, @in.Slice((int)(dst.Size()), 0).Length());
     }
 
-    [Timeout(millis: 5000)]
+    //[Timeout(millis: 5000)]
     public void TestEofOnArrayReadPastBufferSize()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
@@ -212,7 +212,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         // Simulate a "large" (> 4GB) input by duplicating
         // buffers with the same content.
         int MB = 1024 * 1024;
-        byte[] pageBytes = RandomBytesOfLength(4 * MB);
+        byte[] pageBytes = RandomBytesOfLength(Random(), 4 * MB);
         Special.ByteBuffer page = Special.ByteBuffer.Wrap(pageBytes);
         // Add some head shift on the first buffer.
         int shift = RandomIntBetween(0, pageBytes.Length / 2);

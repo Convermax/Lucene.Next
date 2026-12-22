@@ -78,23 +78,23 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = ByteVectorType(4, VectorSimilarityFunction.EUCLIDEAN);
-        byte[][] vectors = new[]
+        byte[][] vectors = new byte[][]
         {
-            new[]
+            new byte[]
             {
                 1,
                 2,
                 3,
                 4
             },
-            new[]
+            new byte[]
             {
                 5,
                 6,
                 7,
                 8
             },
-            new[]
+            new byte[]
             {
                 9,
                 10,
@@ -194,14 +194,14 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
             1,
             4
         };
-        byte[][] vectors = new[]
+        byte[][] vectors = new byte[][]
         {
-            new[]
+            new byte[]
             {
                 1,
                 2
             },
-            new[]
+            new byte[]
             {
                 3,
                 4
@@ -241,14 +241,14 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // FieldType says FLOAT32 but column carries byte[] vectors.
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
-        byte[][] vectors = new[]
+        byte[][] vectors = new byte[][]
         {
-            new[]
+            new byte[]
             {
                 1,
                 2
             },
-            new[]
+            new byte[]
             {
                 3,
                 4
@@ -278,7 +278,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 5F
             }
         };
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, new ArrayDenseFloatVectorColumn("v", vectorType, vectors)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, new ArrayDenseFloatVectorColumn("v", vectorType, vectors)))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("expected dimension 3"));
         w.Rollback();
         dir.Dispose();
@@ -290,7 +290,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         // No vector attributes set -> vectorDimension() == 0
         bad.SetDocValuesType(DocValuesType.NUMERIC);
         bad.Freeze();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("vectorDimension() > 0"));
     }
 
@@ -302,7 +302,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         bad.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         bad.SetDocValuesType(DocValuesType.NUMERIC);
         bad.Freeze();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("must be vector-only"));
         w.Rollback();
         dir.Dispose();
@@ -316,7 +316,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         bad.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         bad.SetStored(true);
         bad.Freeze();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("must be vector-only"));
         w.Rollback();
         dir.Dispose();
@@ -331,7 +331,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         bad.SetIndexOptions(IndexOptions.DOCS);
         bad.SetTokenized(false);
         bad.Freeze();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("must be vector-only"));
         w.Rollback();
         dir.Dispose();
@@ -345,7 +345,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         bad.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         bad.SetDimensions(1, sizeof(int));
         bad.Freeze();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } })))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("must be vector-only"));
         w.Rollback();
         dir.Dispose();
@@ -374,7 +374,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 4F
             }
         };
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, new ArrayFloatVectorColumn("v", vectorType, docIds, vectors)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, new ArrayFloatVectorColumn("v", vectorType, docIds, vectors)))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("strictly increasing"));
         w.Rollback();
         dir.Dispose();
@@ -403,7 +403,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 4F
             }
         };
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(4, new ArrayFloatVectorColumn("v", vectorType, docIds, vectors)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(4, new ArrayFloatVectorColumn("v", vectorType, docIds, vectors)))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("strictly increasing"));
         w.Rollback();
         dir.Dispose();
@@ -432,7 +432,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 4F
             }
         };
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayFloatVectorColumn("v", vectorType, docIds, vectors)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayFloatVectorColumn("v", vectorType, docIds, vectors)))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("out of range"));
         w.Rollback();
         dir.Dispose();
@@ -457,7 +457,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 4F
             }
         };
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayDenseFloatVectorColumn("v", vectorType, vectors)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayDenseFloatVectorColumn("v", vectorType, vectors)))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("Dense column"));
         w.Rollback();
         dir.Dispose();
@@ -470,7 +470,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         FieldType float32Type = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", float32Type, new float[][] { new[] { 1F, 2F } })));
         FieldType byteType = ByteVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseByteVectorColumn("v", byteType, new byte[][] { new[] { 1, 2 } })))));
+        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayDenseByteVectorColumn("v", byteType, new byte[][] { new byte[] { 1, 2 } })))));
         w.Rollback();
         dir.Dispose();
     }

@@ -193,14 +193,14 @@ public abstract class LZ4TestCase : LuceneTestCase
     public virtual void TestEmpty()
     {
         // literals and matches lengths <= 15
-        byte[] data = "".GetBytes(StandardCharsets.UTF_8);
+        byte[] data = "".GetBytes(Encoding.UTF8);
         DoTest(data, NewHashTable());
     }
 
     public virtual void TestShortLiteralsAndMatches()
     {
         // literals and matches lengths <= 15
-        byte[] data = "1234562345673456745678910123".GetBytes(StandardCharsets.UTF_8);
+        byte[] data = "1234562345673456745678910123".GetBytes(Encoding.UTF8);
         DoTest(data, NewHashTable());
         DoTestWithDictionary(data, NewHashTable());
     }

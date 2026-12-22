@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 using Xunit.Internal;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Util.Automaton;
 public class TestRegExp : LuceneTestCase
 {
@@ -199,7 +200,7 @@ public class TestRegExp : LuceneTestCase
         {
             case 0:
                 // OR with random alpha of same length
-                result.Append("(" + replacementPart + "|d" + RandomDocValue(replacementPart.Length(), false) + ")");
+                result.Append("(" + replacementPart + "|d" + RandomDocValue(replacementPart.Length, false) + ")");
                 break;
             case 1:
                 // OR with non-existent value
@@ -294,8 +295,8 @@ public class TestRegExp : LuceneTestCase
         string regexPattern = result.ToString();
         // Assert our randomly generated regex actually matches the provided raw input using java's
         // expression matcher
-        Regex pattern = caseSensitiveQuery ? Pattern.Compile(regexPattern) : Pattern.Compile(regexPattern, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-        AssertThat(docValue, MatchesRegex(pattern));
+        Regex pattern = caseSensitiveQuery ? new Regex($"\\A(?:{regexPattern})\\z") : new Regex($"\\A(?:{regexPattern})\\z", RegexOptions.IgnoreCase);
+        AssertTrue($"[{docValue}] should match regex [{regexPattern}]", pattern.IsMatch(docValue));
         int matchFlags = caseSensitiveQuery ? 0 : RegExp.ASCII_CASE_INSENSITIVE | RegExp.CASE_INSENSITIVE;
         RegExp regex = new RegExp(regexPattern, RegExp.ALL, matchFlags);
         Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);

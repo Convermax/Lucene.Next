@@ -21,6 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Util;
 public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 {
@@ -44,7 +45,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     public virtual void TestDocIDRunEndContiguousWithinBlock()
     {
         int maxDoc = Random().NextInt(2, 50000);
-        Lucene.Util.BitSet bs = new Lucene.Util.BitSet();
+        System.BitSet bs = new System.BitSet();
         int start = Random().NextInt(0, maxDoc - 1);
         int end = Random().NextInt(start + 1, maxDoc);
         for (int d = start; d < end; d++)
@@ -60,7 +61,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         int boundary = 1 << 16;
         int maxDoc = boundary + 100;
-        Lucene.Util.BitSet bs = new Lucene.Util.BitSet();
+        System.BitSet bs = new System.BitSet();
         for (int d = boundary - 3; d < boundary; d++)
         {
             bs.Set(d);
@@ -74,7 +75,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         int boundary = 1 << 16;
         int maxDoc = boundary + 100;
-        Lucene.Util.BitSet bs = new Lucene.Util.BitSet();
+        System.BitSet bs = new System.BitSet();
         for (int d = boundary - 3; d < boundary + 7; d++)
         {
             bs.Set(d);
@@ -84,13 +85,13 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         AssertDocIDRunEndMatches(bs, maxDoc, set);
     }
 
-    private static Lucene.Util.BitSet RandomBitSet(int numBits, float percentSet)
+    private static System.BitSet RandomBitSet(int numBits, float percentSet)
     {
         int numBitsSet = Math.Min(numBits, (int)((percentSet * numBits)));
-        Lucene.Util.BitSet set = new Lucene.Util.BitSet(numBits);
+        System.BitSet set = new System.BitSet(numBits);
         if (numBitsSet >= numBits)
         {
-            set[0] = numBits;
+            set.Set(0, numBits);
             return set;
         }
 
@@ -116,7 +117,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         for (int iter = 0; iter < iters; iter++)
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
-            Lucene.Util.BitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
+            System.BitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
             if (bs.IsEmpty())
             {
                 AssertNull(CopyOf(bs, maxDoc).GetEnumerator());
@@ -127,7 +128,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         }
     }
 
-    private static int ExpectedDocIDRunEnd(Lucene.Util.BitSet bs, int maxDoc, int doc)
+    private static int ExpectedDocIDRunEnd(System.BitSet bs, int maxDoc, int doc)
     {
         int end = doc + 1;
         while (end < maxDoc && bs[end])
@@ -138,7 +139,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         return end;
     }
 
-    private static void AssertDocIDRunEndMatches(Lucene.Util.BitSet bs, int maxDoc, RoaringDocIdSet set)
+    private static void AssertDocIDRunEndMatches(System.BitSet bs, int maxDoc, RoaringDocIdSet set)
     {
         DocIdSetIterator it = set.GetEnumerator();
         AssertNotNull(it);
@@ -155,8 +156,8 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         long bytesSparseValues;
         long bytesDenseRange;
         {
-            Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
-            expected[10] = 79;
+            System.BitSet expected = new System.BitSet(maxDoc);
+            expected.Set(10, 79);
             expected.Set(80);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
             b.Add(10, 79);
@@ -167,8 +168,8 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         }
 
         {
-            Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
-            expected[10] = 80;
+            System.BitSet expected = new System.BitSet(maxDoc);
+            expected.Set(10, 80);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
             b.Add(10, 80);
             RoaringDocIdSet set = b.Build();
@@ -185,8 +186,8 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         long bytesSparseValues;
         long bytesDenseRange;
         {
-            Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
-            expected[7] = 42999;
+            System.BitSet expected = new System.BitSet(maxDoc);
+            expected.Set(7, 42999);
             expected.Set(43000);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
             b.Add(7, 42999);
@@ -197,8 +198,8 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         }
 
         {
-            Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
-            expected[7] = 43000;
+            System.BitSet expected = new System.BitSet(maxDoc);
+            expected.Set(7, 43000);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
             b.Add(7, 43000);
             RoaringDocIdSet set = b.Build();
@@ -212,8 +213,8 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     public virtual void TestAddRangeCrossesBlockBoundary()
     {
         int maxDoc = 70000;
-        Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
-        expected[65530] = 65545;
+        System.BitSet expected = new System.BitSet(maxDoc);
+        expected.Set(65530, 65545);
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
         b.Add(65530, 65545);
         AssertEquals(maxDoc, expected, b.Build());
@@ -222,9 +223,9 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     public virtual void TestAddRangeAfterSingletonAdd()
     {
         int maxDoc = 1000;
-        Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
+        System.BitSet expected = new System.BitSet(maxDoc);
         expected.Set(5);
-        expected[100] = 200;
+        expected.Set(100, 200);
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
         b.Add(5);
         b.Add(100, 200);
@@ -244,13 +245,13 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 
         )
         {
-            Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
+            System.BitSet expected = new System.BitSet(maxDoc);
             expected.Set(0);
             // contiguous-range after the singleton at doc 0
             int docsInRange = blockCardinality - 1;
             // added via the contiguous-range add(min, max)
             int rangeEnd = 2 + docsInRange;
-            expected[2] = rangeEnd;
+            expected.Set(2, rangeEnd);
             RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
             b.Add(0);
             b.Add(2, rangeEnd);
@@ -264,22 +265,22 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
         b.Add(10, 10);
         b.Add(0, 100);
-        Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
-        expected[0] = 100;
+        System.BitSet expected = new System.BitSet(maxDoc);
+        expected.Set(0, 100);
         AssertEquals(maxDoc, expected, b.Build());
     }
 
     public virtual void TestAddRandomRange()
     {
         int maxDoc = Random().NextInt(10, 250000);
-        Lucene.Util.BitSet expected = new Lucene.Util.BitSet(maxDoc);
+        System.BitSet expected = new System.BitSet(maxDoc);
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(maxDoc);
         int index = 0;
         int iters = 0;
         while (index + 1 < maxDoc && iters++ < 10)
         {
             int end = Random().NextInt(index + 1, maxDoc);
-            expected[index] = end;
+            expected.Set(index, end);
             b.Add(index, end);
             index = end;
         }

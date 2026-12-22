@@ -64,7 +64,7 @@ public class TestOperations : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyLanguageConcatenate()
     {
-        Lucene.Util.Automaton.Automaton concat = Operations.Concatenate(List.Of(Automata.MakeString("a"), Automata.MakeEmpty()));
+        Lucene.Util.Automaton.Automaton concat = Operations.Concatenate(ListUtils.Of(Automata.MakeString("a"), Automata.MakeEmpty()));
         AutomatonTestUtil.AssertMinimalDFA(concat);
         AssertTrue(Operations.IsEmpty(concat));
     }
@@ -116,11 +116,11 @@ public class TestOperations : LuceneTestCase
         Lucene.Util.Automaton.Automaton singleton = Automata.MakeString("");
         Lucene.Util.Automaton.Automaton expandedSingleton = singleton;
         // an NFA (two transitions for 't' from initial state)
-        Lucene.Util.Automaton.Automaton nfa = Operations.Union(List.Of(Automata.MakeString("this"), Automata.MakeString("three")));
+        Lucene.Util.Automaton.Automaton nfa = Operations.Union(ListUtils.Of(Automata.MakeString("this"), Automata.MakeString("three")));
         AutomatonTestUtil.AssertCleanNFA(nfa);
-        Lucene.Util.Automaton.Automaton concat1 = Operations.Concatenate(List.Of(expandedSingleton, nfa));
+        Lucene.Util.Automaton.Automaton concat1 = Operations.Concatenate(ListUtils.Of(expandedSingleton, nfa));
         AutomatonTestUtil.AssertCleanNFA(concat1);
-        Lucene.Util.Automaton.Automaton concat2 = Operations.Concatenate(List.Of(singleton, nfa));
+        Lucene.Util.Automaton.Automaton concat2 = Operations.Concatenate(ListUtils.Of(singleton, nfa));
         AutomatonTestUtil.AssertCleanNFA(concat2);
         AssertFalse(concat2.IsDeterministic());
         AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(concat1, 100), Operations.Determinize(concat2, 100)));
@@ -176,8 +176,8 @@ public class TestOperations : LuceneTestCase
         string bigString1 = new string (chars);
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
         string bigString2 = new string (chars);
-        Lucene.Util.Automaton.Automaton a = Operations.Union(List.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
-        ArgumentException exc = ExpectThrows(typeof(ArgumentException), (() => AutomatonTestUtil.IsFinite(a)));
+        Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => AutomatonTestUtil.IsFinite(a)));
         AssertTrue(exc.GetMessage().Contains("input automaton is too large"));
     }
 
@@ -191,14 +191,14 @@ public class TestOperations : LuceneTestCase
         AssertFalse(Operations.IsTotal(Automata.MakeNonEmptyBinary(), 0, 255));
         // deterministic, but not minimal
         AssertTrue(Operations.IsTotal(Operations.Repeat(Automata.MakeAnyChar())));
-        Lucene.Util.Automaton.Automaton tricky = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT))));
+        Lucene.Util.Automaton.Automaton tricky = Operations.Repeat(Operations.Union(ListUtils.Of(Automata.MakeCharRange(0x000000, 100), Automata.MakeCharRange(101, 0x10FFFF))));
         AssertTrue(Operations.IsTotal(tricky));
         // not total, but close
-        Lucene.Util.Automaton.Automaton tricky2 = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT + 1, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT))));
+        Lucene.Util.Automaton.Automaton tricky2 = Operations.Repeat(Operations.Union(ListUtils.Of(Automata.MakeCharRange(0x000000 + 1, 100), Automata.MakeCharRange(101, 0x10FFFF))));
         AssertFalse(Operations.IsTotal(tricky2));
-        Lucene.Util.Automaton.Automaton tricky3 = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT, 99), Automata.MakeCharRange(101, Character.MAX_CODE_POINT))));
+        Lucene.Util.Automaton.Automaton tricky3 = Operations.Repeat(Operations.Union(ListUtils.Of(Automata.MakeCharRange(0x000000, 99), Automata.MakeCharRange(101, 0x10FFFF))));
         AssertFalse(Operations.IsTotal(tricky3));
-        Lucene.Util.Automaton.Automaton tricky4 = Operations.Repeat(Operations.Union(List.Of(Automata.MakeCharRange(Character.MIN_CODE_POINT, 100), Automata.MakeCharRange(101, Character.MAX_CODE_POINT - 1))));
+        Lucene.Util.Automaton.Automaton tricky4 = Operations.Repeat(Operations.Union(ListUtils.Of(Automata.MakeCharRange(0x000000, 100), Automata.MakeCharRange(101, 0x10FFFF - 1))));
         AssertFalse(Operations.IsTotal(tricky4));
     }
 
@@ -374,7 +374,7 @@ public class TestOperations : LuceneTestCase
         expected.AddTransition(2, 0, 'c');
         expected.FinishState();
         Lucene.Util.Automaton.Automaton abs = Operations.Repeat(Automata.MakeString("ab"));
-        Lucene.Util.Automaton.Automaton absThenC = Operations.Concatenate(List.Of(abs, Automata.MakeChar('c')));
+        Lucene.Util.Automaton.Automaton absThenC = Operations.Concatenate(ListUtils.Of(abs, Automata.MakeChar('c')));
         Lucene.Util.Automaton.Automaton actual = Operations.Repeat(absThenC);
         AutomatonTestUtil.AssertMinimalDFA(actual);
         AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
@@ -383,7 +383,7 @@ public class TestOperations : LuceneTestCase
     public virtual void TestRepeatOptionalConcatenation()
     {
         Lucene.Util.Automaton.Automaton abs = Operations.Repeat(Automata.MakeString("ab"));
-        Lucene.Util.Automaton.Automaton absThenC = Operations.Concatenate(List.Of(abs, Automata.MakeChar('c')));
+        Lucene.Util.Automaton.Automaton absThenC = Operations.Concatenate(ListUtils.Of(abs, Automata.MakeChar('c')));
         Lucene.Util.Automaton.Automaton expected = Operations.Repeat(absThenC);
         Lucene.Util.Automaton.Automaton actual = Operations.Repeat(expected);
         AutomatonTestUtil.AssertMinimalDFA(actual);

@@ -25,6 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestSort : LuceneTestCase
 {
@@ -88,7 +89,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.STRING));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'foo'
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("foo", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -116,7 +117,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.STRING, true));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
         // 'foo' comes after 'bar' in reverse order
         AssertEquals("foo", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -144,7 +145,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.STRING_VAL));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
         // 'bar' comes before 'foo'
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("foo", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -172,7 +173,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.STRING_VAL, true));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
         // 'foo' comes after 'bar' in reverse order
         AssertEquals("foo", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -204,7 +205,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.INT));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // numeric order
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -237,7 +238,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.INT, true));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // reverse numeric order
         AssertEquals("300000", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -268,7 +269,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.INT));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // null is treated as a 0
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertNull(searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -300,7 +301,7 @@ public class TestSort : LuceneTestCase
         SortField sortField = new SortField("value", SortField.Type.INT, false, int.MaxValue);
         Sort sort = new Sort(sortField);
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // null is treated as a int.MaxValue
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -333,7 +334,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.LONG));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // numeric order
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -366,7 +367,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.LONG, true));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // reverse numeric order
         AssertEquals("3000000000", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -397,7 +398,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.LONG));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // null is treated as 0
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertNull(searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -429,7 +430,7 @@ public class TestSort : LuceneTestCase
         SortField sortField = new SortField("value", SortField.Type.LONG, false, long.MaxValue);
         Sort sort = new Sort(sortField);
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // null is treated as long.MaxValue
         AssertEquals("-1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -462,7 +463,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.FLOAT));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // numeric order
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4.2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -495,7 +496,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.FLOAT, true));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // reverse numeric order
         AssertEquals("30.1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4.2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -526,7 +527,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.FLOAT));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // null is treated as 0
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertNull(searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -558,7 +559,7 @@ public class TestSort : LuceneTestCase
         SortField sortField = new SortField("value", SortField.Type.FLOAT, false, float.MaxValue);
         Sort sort = new Sort(sortField);
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
         // null is treated as float.MaxValue
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4.2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -595,7 +596,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.DOUBLE));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
         // numeric order
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4.2333333333332", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -626,7 +627,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.DOUBLE));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
         // numeric order
         AssertEquals("-0", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("+0", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -662,7 +663,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.DOUBLE, true));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
         // numeric order
         AssertEquals("30.1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4.2333333333333", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -698,7 +699,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.DOUBLE));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
         // null treated as a 0
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertNull(searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -736,7 +737,7 @@ public class TestSort : LuceneTestCase
         SortField sortField = new SortField("value", SortField.Type.DOUBLE, false, double.MaxValue);
         Sort sort = new Sort(sortField);
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
         // null treated as double.MaxValue
         AssertEquals("-1.3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4.2333333333332", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value"]);
@@ -782,7 +783,7 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value1", SortField.Type.STRING), new SortField("value2", SortField.Type.LONG));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
         // 'bar' comes before 'foo'
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value1"]);
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[1].doc)["value1"]);
@@ -795,7 +796,7 @@ public class TestSort : LuceneTestCase
         AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[3].doc)["value2"]);
         // Now with overflow
         td = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, sort);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
         AssertEquals("bar", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value1"]);
         AssertEquals("0", searcher.StoredFields().Document(td.scoreDocs[0].doc)["value2"]);
         ir.Dispose();
@@ -848,9 +849,9 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.STRING));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
-        AssertNull(((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertNull(((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(2, td.totalHits.value);
+        AssertNull(((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertNull(((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -885,9 +886,9 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.INT));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(2, td.totalHits.value);
+        AssertEquals(0, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(0, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -922,9 +923,9 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.LONG));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(2, td.totalHits.value);
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -959,9 +960,9 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.DOUBLE));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
-        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(2, td.totalHits.value);
+        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -996,9 +997,9 @@ public class TestSort : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortField("value", SortField.Type.FLOAT));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
-        AssertEquals(2, td.totalHits.Value());
-        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[1])).fields[0]);
+        AssertEquals(2, td.totalHits.value);
+        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }

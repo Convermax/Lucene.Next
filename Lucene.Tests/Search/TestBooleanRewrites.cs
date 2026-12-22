@@ -178,8 +178,8 @@ public class TestBooleanRewrites : LuceneTestCase
         for (int i = depth; i > 0; i--)
         {
             TermQuery tq = termQueryFunction.Apply(i);
-            BooleanQuery.Builder bq = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(tq, Occur.SHOULD).Add(deepBuilder, Occur.SHOULD);
-            deepBuilder = bq.Build();
+            BooleanQuery.Builder bqInner = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(2).Add(tq, Occur.SHOULD).Add(deepBuilder, Occur.SHOULD);
+            deepBuilder = bqInner.Build();
             expectedQueryBuilder.Add(tq, Occur.FILTER);
             if (i == depth)
             {
@@ -208,8 +208,8 @@ public class TestBooleanRewrites : LuceneTestCase
         for (int i = depth; i > 0; i--)
         {
             TermQuery tq = termQueryFunction.Apply(i);
-            BooleanQuery.Builder bq = new BooleanQuery.Builder().Add(tq, Occur.MUST).Add(deepBuilder, Occur.MUST);
-            deepBuilder = bq.Build();
+            BooleanQuery.Builder bqInner = new BooleanQuery.Builder().Add(tq, Occur.MUST).Add(deepBuilder, Occur.MUST);
+            deepBuilder = bqInner.Build();
             expectedQueryBuilder.Add(tq, Occur.FILTER);
             if (i == depth)
             {
@@ -290,17 +290,17 @@ public class TestBooleanRewrites : LuceneTestCase
             }
             catch (InvalidOperationException e)
             {
-                System.@out.Println(query);
+                DummySystem.@out.Println(query);
                 Query rewritten = query;
                 do
                 {
                     query = rewritten;
                     rewritten = query.Rewrite(searcher1);
-                    System.@out.Println(rewritten);
+                    DummySystem.@out.Println(rewritten);
                     TopDocs tdx = searcher2.Search(rewritten, 100);
-                    if (td2.totalHits.Value() != tdx.totalHits.Value())
+                    if (td2.totalHits.value != tdx.totalHits.value)
                     {
-                        System.@out.Println("Bad");
+                        DummySystem.@out.Println("Bad");
                     }
                 }
                 while (query != rewritten);

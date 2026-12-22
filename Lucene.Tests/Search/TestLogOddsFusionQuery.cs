@@ -102,7 +102,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
 
     public virtual void TestEmptyClauseRewrite()
     {
-        LogOddsFusionQuery loq = new LogOddsFusionQuery(Collections.EmptyList(), 0.5F);
+        LogOddsFusionQuery loq = new LogOddsFusionQuery(Collections.EmptyList<Query>(), 0.5F);
         Query rewritten = searcher.Rewrite(loq);
         AssertEquals(MatchNoDocsQuery.INSTANCE, rewritten);
     }
@@ -226,9 +226,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
 
     public virtual void TestIllegalAlpha()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList(), -0.1F)));
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList(), 1.1F)));
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList(), Float.NaN)));
+        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList<Query>(), -0.1F)));
+        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList<Query>(), 1.1F)));
+        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList<Query>(), Float.NaN)));
     }
 
     public virtual void TestNonMatchingSubQueries()

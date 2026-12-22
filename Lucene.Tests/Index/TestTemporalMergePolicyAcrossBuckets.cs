@@ -161,12 +161,12 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         long timestamp1970 = 0L;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Document.Document doc = new Lucene.Document.Document();
             // Old data
             long timestamp = timestamp1970 + (i * 1000L);
-            d.Add(new LongPoint("timestamp_tl", timestamp * 1000));
-            d.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
-            writer.AddDocument(d);
+            doc.Add(new LongPoint("timestamp_tl", timestamp * 1000));
+            doc.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
+            writer.AddDocument(doc);
         }
 
         // Add one recent doc to set max_timestamp = 2024
@@ -181,12 +181,12 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         long timestamp2023 = 1704067200000L;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document d2 = new Lucene.Document.Document();
+            Lucene.Document.Document doc2 = new Lucene.Document.Document();
             // Old data
             long timestamp = timestamp1970 + (i * 2000L);
-            d2.Add(new LongPoint("timestamp_tl", timestamp * 1000));
-            d2.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
-            writer.AddDocument(d2);
+            doc2.Add(new LongPoint("timestamp_tl", timestamp * 1000));
+            doc2.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
+            writer.AddDocument(doc2);
         }
 
         // Add one recent doc to set max_timestamp = 2023

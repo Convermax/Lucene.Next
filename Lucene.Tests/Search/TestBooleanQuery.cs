@@ -175,9 +175,9 @@ public class TestBooleanQuery : LuceneTestCase
         pq = new PhraseQuery("field", new string[0]);
         q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
         q.Add(pq, BooleanClause.Occur.MUST);
-        AssertEquals(0, s.Search(q.Build(), 10).totalHits.Value());
-        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("field", "a")), pq), 1.0F);
-        AssertEquals(1, s.Search(dmq, 10).totalHits.Value());
+        AssertEquals(0, s.Search(q.Build(), 10).totalHits.value);
+        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(DummyArrays.AsList<Query>(new TermQuery(new Term("field", "a")), pq), 1.0F);
+        AssertEquals(1, s.Search(dmq, 10).totalHits.value);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -394,7 +394,7 @@ public class TestBooleanQuery : LuceneTestCase
         w.Commit();
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        foreach (IList<string> requiredTerms in DummyArrays.AsList(DummyArrays.AsList("a", "d"), DummyArrays.AsList("a", "b", "d"), DummyArrays.AsList("d"), DummyArrays.AsList("e"), DummyArrays.AsList()))
+        foreach (IList<string> requiredTerms in DummyArrays.AsList<IList<string>>(DummyArrays.AsList("a", "d"), DummyArrays.AsList("a", "b", "d"), DummyArrays.AsList("d"), DummyArrays.AsList("e"), DummyArrays.AsList<string>()))
         {
             BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
             BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
@@ -1282,7 +1282,7 @@ public class TestBooleanQuery : LuceneTestCase
         AssertEquals(1, bq.GetClauses(Occur.FILTER).Count);
         AssertEquals(1, bq.GetClauses(Occur.MUST_NOT).Count);
         // check immutability
-        foreach (var occur in Occur.Values())
+        foreach (var occur in Enum.GetValues<Occur>())
         {
             AssertThrows(typeof(NotSupportedException), (() => bq.GetClauses(occur).Add(MatchNoDocsQuery.INSTANCE)));
         }

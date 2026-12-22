@@ -26,9 +26,9 @@ public class TestFSTSuffixNodeCache : LuceneTestCase
     public virtual void TestCopyFallbackNodeBytes()
     {
         // we don't need the FSTCompiler in this test
-        FSTSuffixNodeCache<object> suffixCache = new FSTSuffixNodeCache(null, 1);
-        FSTSuffixNodeCache<Object>.PagedGrowableHash primaryHashTable = new PagedGrowableHash();
-        FSTSuffixNodeCache<Object>.PagedGrowableHash fallbackHashTable = new PagedGrowableHash();
+        FSTSuffixNodeCache<object> suffixCache = new FSTSuffixNodeCache<object>(null, 1);
+        FSTSuffixNodeCache<Object>.PagedGrowableHash primaryHashTable = new FSTSuffixNodeCache<Object>.PagedGrowableHash(suffixCache);
+        FSTSuffixNodeCache<Object>.PagedGrowableHash fallbackHashTable = new FSTSuffixNodeCache<Object>.PagedGrowableHash(suffixCache);
         int nodeLength = AtLeast(500);
         long fallbackHashSlot = 1;
         byte[] fallbackBytes = RandomBytes.RandomBytesOfLength(Random(), nodeLength);

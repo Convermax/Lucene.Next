@@ -32,8 +32,8 @@ public class TestLateInteractionRescorer : LuceneTestCase
     private readonly int DIMENSION = 16;
     public virtual void TestBasic()
     {
-        List<float[][]> corpus = new List();
-        VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.Values()[Random().NextInt(VectorSimilarityFunction.Values().length)];
+        List<float[][]> corpus = new List<float[][]>();
+        VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
         ScoreFunction scoreFunction = ScoreFunction.SUM_MAX_SIM;
         using (Lucene.Store.Directory dir = NewDirectory())
         {
@@ -48,7 +48,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
                 LateInteractionRescorer rescorer = LateInteractionRescorer.Create(LATE_I_FIELD, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs rerankedHits = rescorer.Rescore(s, knnHits, topN);
-                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet());
+                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 AssertEquals(topN, rerankedHits.scoreDocs.Length);
                 StoredFields storedFields = reader.StoredFields();
                 for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
@@ -69,8 +69,8 @@ public class TestLateInteractionRescorer : LuceneTestCase
 
     public virtual void TestMissingLateIValues()
     {
-        List<float[][]> corpus = new List();
-        VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.Values()[Random().NextInt(VectorSimilarityFunction.Values().length)];
+        List<float[][]> corpus = new List<float[][]>();
+        VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             IndexMultiVectors(dir, corpus);
@@ -84,7 +84,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
                 LateInteractionRescorer rescorer = LateInteractionRescorer.Create("bad-test-field", lateIQueryVector, vectorSimilarityFunction);
                 TopDocs rerankedHits = rescorer.Rescore(s, knnHits, topN);
-                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet());
+                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 AssertEquals(topN, rerankedHits.scoreDocs.Length);
                 for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
                 {
@@ -95,7 +95,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 LateInteractionRescorer rescorerWithFallback = LateInteractionRescorer.WithFallbackToFirstPassScore("bad-test-field", lateIQueryVector, vectorSimilarityFunction);
                 knnHits = s.Search(knnQuery, 5 * topN);
                 rerankedHits = rescorerWithFallback.Rescore(s, knnHits, topN);
-                knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet());
+                knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 AssertEquals(topN, rerankedHits.scoreDocs.Length);
                 for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
                 {

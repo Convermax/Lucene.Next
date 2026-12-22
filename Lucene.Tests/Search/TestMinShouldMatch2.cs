@@ -154,7 +154,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                 return new SlowMinShouldMatchScorer(weight, reader, searcher);
             case Mode.SCORER:
                 return weight.Scorer(reader.GetContext());
-            case BULK_SCORER:
+            case Mode.BULK_SCORER:
                 ScorerSupplier ss = weight.ScorerSupplier(reader.GetContext());
                 BulkScorer bulkScorer = ss.BulkScorer();
                 if (bulkScorer == null)
@@ -324,7 +324,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         Collections.Shuffle(termsList, Random());
         for (int numTerms = 2; numTerms <= termsList.Count; numTerms++)
         {
-            string[] terms = termsList.SubList(0, numTerms).ToArray<String[]>();
+            string[] terms = termsList.SubList(0, numTerms).ToArray();
             for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
             {
                 Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
@@ -352,7 +352,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         {
             for (int numTerms = 2; numTerms <= termsList.Count; numTerms++)
             {
-                string[] terms = termsList.SubList(0, numTerms).ToArray<String[]>();
+                string[] terms = termsList.SubList(0, numTerms).ToArray();
                 for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
                 {
                     Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
@@ -378,7 +378,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         internal int currentMatched = -1;
         internal readonly SortedSetDocValues dv;
         internal readonly int maxDoc;
-        internal readonly HashSet<long> ords = new HashSet();
+        internal readonly HashSet<long> ords = new HashSet<long>();
         internal readonly Lucene.Search.Similarities.Similarity.SimScorer[] sims;
         internal readonly NumericDocValues norms;
         internal readonly int minNrShouldMatch;

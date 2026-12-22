@@ -20,6 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Util;
 public class TestRadixSelector : LuceneTestCase
 {
@@ -97,11 +98,11 @@ public class TestRadixSelector : LuceneTestCase
             }
             else if (i <= k)
             {
-                AssertThat(actual[i], LessThanOrEqualTo(actual[k]));
+                AssertTrue(actual[i].CompareTo(actual[k]) <= 0);
             }
             else
             {
-                AssertThat(actual[i], GreaterThanOrEqualTo(actual[k]));
+                AssertTrue(actual[i].CompareTo(actual[k]) >= 0);
             }
         }
     }

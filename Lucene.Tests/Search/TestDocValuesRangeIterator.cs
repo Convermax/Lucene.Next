@@ -44,12 +44,12 @@ public class TestDocValuesRangeIterator : BaseDocValuesSkipperTests
         }
         else
         {
-            value = (d / 2) % 3 switch
+            value = ((d / 2) % 3) switch
             {
                 0 => QUERY_MIN - 1,
                 1 => QUERY_MAX + 1,
                 2 => (QUERY_MIN + QUERY_MAX) >> 1,
-                _ => new InvalidOperationException()};
+                _ => throw new InvalidOperationException()};
         }
 
         return value >= QUERY_MIN && value <= QUERY_MAX;
@@ -67,7 +67,7 @@ public class TestDocValuesRangeIterator : BaseDocValuesSkipperTests
     /// </summary>
     private static IList<int> ExpectedMatches()
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         for (int doc = 0; doc < 2048; doc++)
         {
             if (DocHasValue(doc) && ValueInRange(doc))
@@ -81,7 +81,7 @@ public class TestDocValuesRangeIterator : BaseDocValuesSkipperTests
 
     private static IList<int> CollectMatches(DocValuesRangeIterator iter)
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         DocIdSetIterator approx = iter.Approximation();
         while (approx.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
         {

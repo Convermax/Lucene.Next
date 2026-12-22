@@ -27,6 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
@@ -56,7 +57,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     private bool isNRT;
     protected override void DoAfterWriter(ExecutorService es)
     {
-        SearcherFactory factory = new AnonymousSearcherFactory(es);
+        SearcherFactory factory = new AnonymousSearcherFactory(this, es);
         if (Random().NextBoolean())
         {
             // TODO: can we randomize the applyAllDeletes?  But
@@ -89,8 +90,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
         private readonly ExecutorService es;
         private readonly TestSearcherManager pclass;
-        public AnonymousSearcherFactory(ExecutorService es)
+        public AnonymousSearcherFactory(TestSearcherManager pclass, ExecutorService es)
         {
+            this.pclass = pclass;
             this.es = es;
         }
     }
@@ -306,7 +308,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                     awaitClose.Await();
                 }
             }
-            catch (InterruptedException _)
+            catch (System.Threading.ThreadInterruptedException _)
             {
             }
 

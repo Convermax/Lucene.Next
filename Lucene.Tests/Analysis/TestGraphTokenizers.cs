@@ -465,7 +465,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("x", 0, 3), Token("b", 3, 1) });
         Lucene.Util.Automaton.Automaton a1 = Join(S2a("a"), SEP_A, HOLE_A, SEP_A, HOLE_A, SEP_A, S2a("b"));
         Lucene.Util.Automaton.Automaton a2 = Join(S2a("x"), SEP_A, S2a("b"));
-        AssertSameLanguage(Operations.Union(List.Of(a1, a2)), ts);
+        AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
     private static readonly Lucene.Util.Automaton.Automaton SEP_A = Automata.MakeChar(TokenStreamToAutomaton.POS_SEP);
@@ -511,7 +511,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 0, 1) });
         Lucene.Util.Automaton.Automaton a1 = S2a("abc");
         Lucene.Util.Automaton.Automaton a2 = S2a("xyz");
-        AssertSameLanguage(Operations.Union(List.Of(a1, a2)), ts);
+        AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
     public virtual void TestOverlappedTokensLattice()
@@ -519,21 +519,21 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 0, 2), Token("def", 1, 1) });
         Lucene.Util.Automaton.Automaton a1 = S2a("xyz");
         Lucene.Util.Automaton.Automaton a2 = Join("abc", "def");
-        AssertSameLanguage(Operations.Union(List.Of(a1, a2)), ts);
+        AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
     public virtual void TestSynOverHole()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("X", 0, 2), Token("b", 2, 1) });
-        Lucene.Util.Automaton.Automaton a1 = Operations.Union(List.Of(Join(S2a("a"), SEP_A, HOLE_A), S2a("X")));
-        Lucene.Util.Automaton.Automaton expected = Operations.Concatenate(List.Of(a1, Join(SEP_A, S2a("b"))));
+        Lucene.Util.Automaton.Automaton a1 = Operations.Union(ListUtils.Of(Join(S2a("a"), SEP_A, HOLE_A), S2a("X")));
+        Lucene.Util.Automaton.Automaton expected = Operations.Concatenate(ListUtils.Of(a1, Join(SEP_A, S2a("b"))));
         AssertSameLanguage(expected, ts);
     }
 
     public virtual void TestSynOverHole2()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("xyz", 1, 1), Token("abc", 0, 3), Token("def", 2, 1) });
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(List.Of(Join(S2a("xyz"), SEP_A, HOLE_A, SEP_A, S2a("def")), S2a("abc")));
+        Lucene.Util.Automaton.Automaton expected = Operations.Union(ListUtils.Of(Join(S2a("xyz"), SEP_A, HOLE_A, SEP_A, S2a("def")), S2a("abc")));
         AssertSameLanguage(expected, ts);
     }
 
@@ -542,7 +542,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 0, 3), Token("def", 1, 1), Token("ghi", 1, 1) });
         Lucene.Util.Automaton.Automaton a1 = S2a("xyz");
         Lucene.Util.Automaton.Automaton a2 = Join("abc", "def", "ghi");
-        AssertSameLanguage(Operations.Union(List.Of(a1, a2)), ts);
+        AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
     public virtual void TestToDot()
@@ -568,7 +568,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestSynHangingOverEnd()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("X", 0, 10) });
-        AssertSameLanguage(Operations.Union(List.Of(S2a("a"), S2a("X"))), ts);
+        AssertSameLanguage(Operations.Union(ListUtils.Of(S2a("a"), S2a("X"))), ts);
     }
 
     /// <summary>
@@ -633,6 +633,6 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestTokenStreamGraphWithHoles()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 1, 8), Token("def", 1, 1), Token("ghi", 1, 1) });
-        AssertSameLanguage(Operations.Union(List.Of(Join(S2a("abc"), SEP_A, S2a("xyz")), Join(S2a("abc"), SEP_A, HOLE_A, SEP_A, S2a("def"), SEP_A, S2a("ghi")))), ts);
+        AssertSameLanguage(Operations.Union(ListUtils.Of(Join(S2a("abc"), SEP_A, S2a("xyz")), Join(S2a("abc"), SEP_A, HOLE_A, SEP_A, S2a("def"), SEP_A, S2a("ghi")))), ts);
     }
 }

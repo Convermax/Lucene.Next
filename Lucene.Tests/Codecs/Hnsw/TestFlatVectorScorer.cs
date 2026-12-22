@@ -37,9 +37,9 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     public static IEnumerable<object[]> ParametersFactory()
     {
-        var scorers = List.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
-        var dirs = List.Of(TestFlatVectorScorer.NewDirectory(), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"))), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024)));
-        IList<object[]> objs = new List();
+        var scorers = ListUtils.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
+        var dirs = ListUtils.Of<Func<Lucene.Store.Directory>>((() => TestFlatVectorScorer.NewDirectory()), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"))), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024)));
+        IList<object[]> objs = new List<object[]>();
         foreach (var scorer in scorers)
         {
             foreach (var dir in dirs)
@@ -225,7 +225,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             {
                 if (!(@in.Length() == (long)(dims) * size * sizeof(byte)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(byte)");
-                foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var values = ByteVectorValues(dims, size, @in, sim, flatVectorsScorer);
                     AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
@@ -237,8 +237,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // TODO: incredibly slow
-    [Nightly]
-    [Theory]
+    [Theory(Skip = "Nightly")]
     [MemberData(nameof(ParametersFactory))]
     public virtual void TestBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
@@ -260,7 +259,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             {
                 if (!(@in.Length() == (long)(dims) * size * sizeof(float)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(float)");
-                foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var values = FloatVectorValues(dims, size, @in, sim, flatVectorsScorer);
                     AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
@@ -277,14 +276,14 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
-        IList<float[]> vectors = new List();
+        IList<float[]> vectors = new List<float[]>();
         for (int i = 0; i < size; i++)
         {
             vectors.Add(RandomFloatVector(dims));
         }
 
-        var values = FloatVectorValues.FromFloats(vectors, dims);
-        foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+        var values = Lucene.Index.FloatVectorValues.FromFloats(vectors, dims);
+        foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
         {
             AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
             AssertBulkEqualsNonBulkSupplier(values, sim, flatVectorsScorer);
@@ -295,7 +294,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     internal virtual void AssertBulkEqualsNonBulk(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
         int dims = values.Dimension();
-        int size = values.Count();
+        int size = values.Size();
         float delta = 1E-3F * size;
         var scorer = values.GetEncoding() == VectorEncoding.BYTE ? flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomByteVector(dims)) : flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomFloatVector(dims));
         int[] indices = RandomIndices(size);
@@ -316,10 +315,10 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // score through the supplier/updatableScorer interface
     internal virtual void AssertBulkEqualsNonBulkSupplier(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
-        int size = values.Count();
+        int size = values.Size();
         float delta = 1E-3F * size;
         var supplier = flatVectorsScorer.GetRandomVectorScorerSupplier(sim, values);
-        foreach (var ss in List.Of(supplier, supplier.Copy()))
+        foreach (var ss in ListUtils.Of(supplier, supplier.Copy()))
         {
             var updatableScorer = ss.Scorer();
             var targetNode = Random().NextInt(size);
@@ -341,7 +340,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // asserts scores against the default scorer.
     internal virtual void AssertScoresAgainstDefaultFlatScorer(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
-        int size = values.Count();
+        int size = values.Size();
         float delta = 1E-3F * size;
         var targetNode = Random().NextInt(size);
         int[] indices = RandomIndices(size);
@@ -356,7 +355,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         }
 
         var supplier = flatVectorsScorer.GetRandomVectorScorerSupplier(sim, values);
-        foreach (var ss in List.Of(supplier, supplier.Copy()))
+        foreach (var ss in ListUtils.Of(supplier, supplier.Copy()))
         {
             var updatableScorer = ss.Scorer();
             updatableScorer.SetScoringOrdinal(targetNode);
@@ -446,7 +445,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     /// </summary>
     public static int[] RandomIndices(int size)
     {
-        IList<int> list = IntStream.Range(0, size).Boxed().Collect(Collectors.ToList());
+        IList<int> list = IntStream.Range(0, size).Boxed().Collect(Collectors.ToList<int>());
         Collections.Shuffle(list, Random());
         return list.Stream().MapToInt(((i) => i)).ToArray();
     }

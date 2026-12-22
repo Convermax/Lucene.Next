@@ -235,7 +235,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         t.SetEmpty().Append(CharBuffer.Wrap(new StringBuilder("01234567890123456789")), 5, 17);
         AssertEquals("567890123456", t.ToString());
         t.Append(new StringBuffer(t));
-        AssertEquals((CharSequence)("567890123456567890123456"), t.ToString());
+        AssertEquals("567890123456567890123456", t.ToString());
         // very weird, to test if a subSlice is wrapped correct :)
         CharBuffer buf = CharBuffer.Wrap("012345678901234567890123456789".ToCharArray(), 3, 15);
         AssertEquals("345678901234567", buf.ToString());

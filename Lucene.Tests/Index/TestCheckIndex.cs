@@ -171,10 +171,6 @@ public class TestCheckIndex : BaseTestCheckIndex
     {
         public AnonymousToken(string text, int start, int end) : base(text, start, end)
         {
-        }
-
-        AnonymousToken()
-        {
             SetPayload(new BytesRef("pay1"));
         }
     }
@@ -182,10 +178,6 @@ public class TestCheckIndex : BaseTestCheckIndex
     private sealed class AnonymousToken1 : Token
     {
         public AnonymousToken1(string text, int start, int end) : base(text, start, end)
-        {
-        }
-
-        AnonymousToken1()
         {
             SetPayload(new BytesRef("pay2"));
         }

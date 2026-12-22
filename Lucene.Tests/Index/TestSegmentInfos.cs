@@ -113,15 +113,15 @@ public class TestSegmentInfos : LuceneTestCase
         // attributes map
         Dictionary<string, string> attributes = Map.Of("akey1", "value1", "akey2", "value2");
         // diagnostics X, attributes X
-        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), Sort.INDEXORDER);
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]", si.ToStringVerbose());
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000", si.ToString());
         // diagnostics O, attributes X
-        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary<string, string>(), Sort.INDEXORDER);
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]", si.ToStringVerbose());
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000", si.ToString());
         // diagnostics X, attributes O
-        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), attributes, Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), attributes, Sort.INDEXORDER);
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[attributes=" + attributes + "]", si.ToStringVerbose());
         AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000", si.ToString());
         // diagnostics O, attributes O

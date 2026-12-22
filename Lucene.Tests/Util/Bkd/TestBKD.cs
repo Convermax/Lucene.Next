@@ -354,7 +354,7 @@ public class TestBKD : LuceneTestCase
                 }
                 else
                 {
-                    throw ioe;
+                    throw;
                 }
             }
 
@@ -636,7 +636,7 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        byte[][][] docValuesArray = docValues.ToArray<byte[][][]>();
+        byte[][][] docValuesArray = docValues.ToArray();
         int[] docIDsArray = new int[docIDs.Count];
         for (int i = 0; i < docIDsArray.Length; i++)
         {

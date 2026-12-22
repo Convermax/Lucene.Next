@@ -52,7 +52,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
             Collections.AddAll(allFields, fields);
         }
 
-        return allFields.ToArray<Field[]>();
+        return allFields.ToArray();
     }
 
     protected override Validator GetValidator()

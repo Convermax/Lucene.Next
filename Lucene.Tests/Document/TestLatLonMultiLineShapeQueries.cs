@@ -51,7 +51,7 @@ public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
             Collections.AddAll(allFields, fields);
         }
 
-        return allFields.ToArray<Field[]>();
+        return allFields.ToArray();
     }
 
     protected override Validator GetValidator()

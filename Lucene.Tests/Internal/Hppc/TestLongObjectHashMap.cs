@@ -21,6 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert;
 namespace Lucene.Internal.Hppc;
 public class TestLongObjectHashMap : LuceneTestCase
 {
@@ -250,8 +251,8 @@ public class TestLongObjectHashMap : LuceneTestCase
     public virtual void TestPutWithExpansions()
     {
         int COUNT = 10000;
-        Random rnd = new Random(Random().NextLong());
-        HashSet<object> values = new HashSet();
+        Random rnd = new Random(unchecked((int)Random().NextLong()));
+        HashSet<object> values = new HashSet<object>();
         for (int i = 0; i < COUNT; i++)
         {
             int v = rnd.NextInt();
@@ -562,12 +563,12 @@ public class TestLongObjectHashMap : LuceneTestCase
         map.Put(key1, value3);
         map.Put(key2, value2);
         map.Put(key3, value1);
-        MatcherAssert.AssertThat(ToList(map.Values()), Matchers.ContainsInAnyOrder(value1, value2, value3));
+        MatcherAssert.AssertThat(ToList(map.Values()), Matchers.ContainsInAnyOrder<object>(value1, value2, value3));
         map.Clear();
         map.Put(key1, value1);
         map.Put(key2, value2);
         map.Put(key3, value2);
-        MatcherAssert.AssertThat(ToList(map.Values()), Matchers.ContainsInAnyOrder(value1, value2, value2));
+        MatcherAssert.AssertThat(ToList(map.Values()), Matchers.ContainsInAnyOrder<object>(value1, value2, value2));
     }
 
     /* */

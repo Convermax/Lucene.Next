@@ -185,7 +185,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                     catch (Exception disaster)
                     {
                         GetTragedy(disaster, iw, exceptionStream);
-                        continue;
+                        goto continueStartOver;
                     }
                 }
                 catch (Exception t)

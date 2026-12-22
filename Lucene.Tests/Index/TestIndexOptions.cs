@@ -157,9 +157,9 @@ public class TestIndexOptions : LuceneTestCase
 
     public virtual void TestChangeIndexOptionsViaAddDocumentFrozenFieldType()
     {
-        foreach (IndexOptions from in IndexOptions.Values())
+        foreach (IndexOptions from in Enum.GetValues<IndexOptions>())
         {
-            foreach (IndexOptions to in IndexOptions.Values())
+            foreach (IndexOptions to in Enum.GetValues<IndexOptions>())
             {
                 DoTestChangeIndexOptionsViaAddDocument(from, to, true);
             }
@@ -247,7 +247,7 @@ public class TestIndexOptions : LuceneTestCase
         doc.Add(new Lucene.Document.Field("foo", "bar1", frozenFt));
         doc.Add(new Lucene.Document.Field("foo", "bar2", differentFt));
         // throw exception because of intra-document inconsistency
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("index options"));
         w.Dispose();
         dir.Dispose();
@@ -266,7 +266,7 @@ public class TestIndexOptions : LuceneTestCase
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(IndexOptions.DOCS);
         ft2.Freeze();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)))));
         AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + IndexOptions.DOCS_AND_FREQS + "', but it has '" + IndexOptions.DOCS + "'.", e.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -343,7 +343,7 @@ public class TestIndexOptions : LuceneTestCase
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(IndexOptions.DOCS);
         ft2.Freeze();
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("index options"));
         w.Dispose();
         dir.Dispose();
@@ -381,7 +381,7 @@ public class TestIndexOptions : LuceneTestCase
         Lucene.Document.Document doc4 = new Lucene.Document.Document();
         doc4.Add(new Lucene.Document.Field("foo", "val4a", ftB));
         doc4.Add(new Lucene.Document.Field("foo", "val4b", ftC));
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc4)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc4)));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("store term vector"));
         w.Dispose();
         dir.Dispose();
@@ -395,7 +395,7 @@ public class TestIndexOptions : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         FieldType ft = new FieldType(TextField.TYPE_STORED);
         ft.Freeze();
-        IList<Lucene.Document.Document> block = new List();
+        IList<Lucene.Document.Document> block = new List<Lucene.Document.Document>();
         for (int i = 0; i < 5; i++)
         {
             Lucene.Document.Document child = new Lucene.Document.Document();

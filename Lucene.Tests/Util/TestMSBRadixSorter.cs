@@ -165,7 +165,7 @@ public class TestMSBRadixSorter : LuceneTestCase
             substringsSet.Add(br); // System.out.println("add substring count=" + substringsSet.size() + ": " + br);
         }
 
-        BytesRef[] substrings = substringsSet.ToArray<BytesRef[]>();
+        BytesRef[] substrings = substringsSet.ToArray();
         double[] chance = new double[substrings.Length];
         double sum = 0.0;
         for (int i = 0; i < substrings.Length; i++)
@@ -209,6 +209,6 @@ public class TestMSBRadixSorter : LuceneTestCase
             iters++;
         }
 
-        Test(stringsSet.ToArray<BytesRef[]>(), stringsSet.Count);
+        Test(stringsSet.ToArray(), stringsSet.Count);
     }
 }

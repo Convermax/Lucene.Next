@@ -71,7 +71,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 AssertTopNMatch(searcher);
                 TopFieldDocs withSkip = SearchSort(searcher, SORT_FIELD_SKIP);
                 TopFieldDocs withoutSkip = SearchSort(searcher, SORT_FIELD_NO_SKIP);
-                AssertTrue("Expected skip-enabled totalHits (" + withSkip.totalHits.Value() + ") to be significantly lower than non-skip (" + withoutSkip.totalHits.Value() + "), proving skipping was not incorrectly disabled", withSkip.totalHits.Value() < withoutSkip.totalHits.Value() * 3 / 4);
+                AssertTrue("Expected skip-enabled totalHits (" + withSkip.totalHits.value + ") to be significantly lower than non-skip (" + withoutSkip.totalHits.value + "), proving skipping was not incorrectly disabled", withSkip.totalHits.value < withoutSkip.totalHits.value * 3 / 4);
             }
         }
     }
@@ -85,12 +85,12 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         BytesRef[] values = new BytesRef[26];
         for (int i = 0; i < 26; i++)
         {
-            values[i] = new BytesRef(Character.ToString((char)(('a' + i))));
+            values[i] = new BytesRef(((char)('a' + i)).ToString());
         }
 
         using (Lucene.Store.Directory dir = NewDirectory())
         {
-            BuildIndex(dir, ((_) => values[Random().NextInt(values.length)]));
+            BuildIndex(dir, ((_) => values[Random().NextInt(values.Length)]));
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 AssertTopNMatch(new IndexSearcher(reader));
@@ -192,7 +192,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField(QUERY_FIELD, QUERY_VALUE, Field.Store.NO));
-                BytesRef value = valueSupplier.Apply(i);
+                BytesRef value = valueSupplier(i);
                 doc.Add(new SortedDocValuesField(SORT_FIELD_NO_SKIP, value));
                 doc.Add(SortedDocValuesField.IndexedField(SORT_FIELD_SKIP, value));
                 writer.AddDocument(doc);
@@ -211,7 +211,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         {
             FieldDoc skipDoc = (FieldDoc)(withSkip.scoreDocs[i]);
             FieldDoc noSkipDoc = (FieldDoc)(withoutSkip.scoreDocs[i]);
-            AssertEquals("Sort value at position " + i + " should match", skipDoc.fields[0], noSkipDoc.fields[0]);
+            AssertEquals("Sort value at position " + i + " should match", skipDoc.fields.GetValue(0), noSkipDoc.fields.GetValue(0));
         }
     }
 

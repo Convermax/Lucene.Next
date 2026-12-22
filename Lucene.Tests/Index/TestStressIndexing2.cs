@@ -36,7 +36,7 @@ public class TestStressIndexing2 : LuceneTestCase
     internal int mergeFactor = 3;
     internal int maxBufferedDocs = 3;
     internal int seed = 0;
-    private readonly Dictionary<string, FieldType> fieldTypes = new ConcurrentDictionary();
+    private readonly ConcurrentDictionary<string, FieldType> fieldTypes = new ConcurrentDictionary<string, FieldType>();
     public virtual void TestRandomIWReader()
     {
         Lucene.Store.Directory dir = NewMaybeVirusCheckingDirectory();
@@ -108,7 +108,7 @@ public class TestStressIndexing2 : LuceneTestCase
     }
 
     internal IndexingThread[] threads;
-    private static readonly IComparer<IndexableField> fieldNameComparator = Comparator.Comparing(IndexableField.Name());
+    private static readonly IComparer<IndexableField> fieldNameComparator = Comparator.Comparing<IndexableField, string>((f) => f.Name());
     public class DocsAndWriter
     {
         internal Dictionary<string, Lucene.Document.Document> docs;
@@ -126,7 +126,7 @@ public class TestStressIndexing2 : LuceneTestCase
         threads = new IndexingThread[nThreads];
         for (int i = 0; i < threads.Length; i++)
         {
-            IndexingThread th = new IndexingThread();
+            IndexingThread th = new IndexingThread(this);
             th.w = w;
             th.@base = 1000000 * i;
             th.range = range;
@@ -170,7 +170,7 @@ public class TestStressIndexing2 : LuceneTestCase
         threads = new IndexingThread[nThreads];
         for (int i = 0; i < threads.Length; i++)
         {
-            IndexingThread th = new IndexingThread();
+            IndexingThread th = new IndexingThread(this);
             th.w = w;
             th.@base = 1000000 * i;
             th.range = range;
@@ -379,7 +379,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 DummySystem.@out.Println("FAILED id=" + term + " id1=" + id1 + " id2=" + id2 + " term=" + term);
                 DummySystem.@out.Println("  d1=" + r1.StoredFields().Document(id1));
                 DummySystem.@out.Println("  d2=" + r2.StoredFields().Document(id2));
-                throw t;
+                throw;
             }
 
             try
@@ -717,6 +717,11 @@ public class TestStressIndexing2 : LuceneTestCase
 
     internal class IndexingThread : ThreadWrapper
     {
+        public IndexingThread(TestStressIndexing2 pclass)
+        {
+            this.pclass = pclass;
+        }
+
         internal Lucene.Index.IndexWriter w;
         internal int @base;
         internal int range;

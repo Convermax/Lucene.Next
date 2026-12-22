@@ -116,7 +116,7 @@ public class TestLongHeap : LuceneTestCase
         LongHeap pq = new LongHeap(numDocsInPQ);
         long? lastLeast = null;
         // Basic insertion of new content
-        List<long> sds = new List(numDocsInPQ);
+        List<long> sds = new List<long>(numDocsInPQ);
         for (int i = 0; i < numDocsInPQ * 10; i++)
         {
             long newEntry = Math.Abs(random.NextLong());

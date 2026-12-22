@@ -418,7 +418,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 }
                 else
                 {
-                    throw t;
+                    throw;
                 }
             }
         }

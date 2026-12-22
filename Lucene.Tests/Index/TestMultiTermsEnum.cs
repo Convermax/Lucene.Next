@@ -206,22 +206,13 @@ public class TestMultiTermsEnum : LuceneTestCase
                 return new AnonymousIEnumerator(fieldInfoIterator);
             }
 
-            private sealed class AnonymousIEnumerator : IEnumerator
+            private sealed class AnonymousIEnumerator : IEnumerator<string>
             {
-                public override bool HasNext()
-                {
-                    return fieldInfoIterator.HasNext();
-                }
-
-                public void Remove()
-                {
-                    throw new NotSupportedException();
-                }
-
-                public override string Next()
-                {
-                    return fieldInfoIterator.Next().name;
-                }
+                public string Current => fieldInfoIterator.Current.name;
+                object System.Collections.IEnumerator.Current => Current;
+                public bool MoveNext() => fieldInfoIterator.MoveNext();
+                public void Reset() => fieldInfoIterator.Reset();
+                public void Dispose() => fieldInfoIterator.Dispose();
 
                 private readonly IEnumerator<FieldInfo> fieldInfoIterator;
                 public AnonymousIEnumerator(IEnumerator<FieldInfo> fieldInfoIterator)

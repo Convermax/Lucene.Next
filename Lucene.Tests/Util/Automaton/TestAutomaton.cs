@@ -75,13 +75,13 @@ public class TestAutomaton : LuceneTestCase
     public virtual void TestSameLanguage()
     {
         Lucene.Util.Automaton.Automaton a1 = Automata.MakeString("foobar");
-        Lucene.Util.Automaton.Automaton a2 = Operations.Concatenate(List.Of(Automata.MakeString("foo"), Automata.MakeString("bar")));
+        Lucene.Util.Automaton.Automaton a2 = Operations.Concatenate(ListUtils.Of(Automata.MakeString("foo"), Automata.MakeString("bar")));
         AssertTrue(AutomatonTestUtil.SameLanguage(a1, a2));
     }
 
     public virtual void TestCommonPrefixString()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeString("foobar"), Automata.MakeAnyString()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("foobar"), Automata.MakeAnyString()));
         // not minimal
         AutomatonTestUtil.AssertCleanDFA(a);
         AssertEquals("foobar", Operations.GetCommonPrefix(a));
@@ -111,33 +111,33 @@ public class TestAutomaton : LuceneTestCase
     {
         Lucene.Util.Automaton.Automaton a = Automata.MakeChar('a');
         Lucene.Util.Automaton.Automaton c = Automata.MakeChar('c');
-        AssertEquals("", Operations.GetCommonPrefix(Operations.Union(List.Of(a, c))));
+        AssertEquals("", Operations.GetCommonPrefix(Operations.Union(ListUtils.Of(a, c))));
     }
 
     public virtual void TestCommonPrefixLeadingWildcard()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeAnyChar(), Automata.MakeString("boo")));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeAnyChar(), Automata.MakeString("boo")));
         AutomatonTestUtil.AssertMinimalDFA(a);
         AssertEquals("", Operations.GetCommonPrefix(a));
     }
 
     public virtual void TestCommonPrefixTrailingWildcard()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeString("boo"), Automata.MakeAnyChar()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("boo"), Automata.MakeAnyChar()));
         AutomatonTestUtil.AssertMinimalDFA(a);
         AssertEquals("boo", Operations.GetCommonPrefix(a));
     }
 
     public virtual void TestCommonPrefixLeadingKleenStar()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeAnyString(), Automata.MakeString("boo")));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeAnyString(), Automata.MakeString("boo")));
         AutomatonTestUtil.AssertCleanNFA(a);
         AssertEquals("", Operations.GetCommonPrefix(a));
     }
 
     public virtual void TestCommonPrefixTrailingKleenStar()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeString("boo"), Automata.MakeAnyString()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("boo"), Automata.MakeAnyString()));
         // not minimal
         AutomatonTestUtil.AssertCleanDFA(a);
         AssertEquals("boo", Operations.GetCommonPrefix(a));
@@ -187,13 +187,13 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestCommonPrefixUnicode()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeString("boo😂😂😂"), Automata.MakeAnyChar()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("boo😂😂😂"), Automata.MakeAnyChar()));
         AssertEquals("boo😂😂😂", Operations.GetCommonPrefix(a));
     }
 
     public virtual void TestConcatenate1()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeString("m"), Automata.MakeAnyString()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("m"), Automata.MakeAnyString()));
         // not minimal
         AutomatonTestUtil.AssertCleanDFA(a);
         AssertTrue(Operations.Run(a, "m"));
@@ -360,21 +360,21 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestCommonSuffixTrailingWildcard()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeString("boo"), Automata.MakeAnyChar()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("boo"), Automata.MakeAnyChar()));
         AutomatonTestUtil.AssertMinimalDFA(a);
         AssertEquals(NewBytesRef(), Operations.GetCommonSuffixBytesRef(a));
     }
 
     public virtual void TestCommonSuffixLeadingKleenStar()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeAnyString(), Automata.MakeString("boo")));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeAnyString(), Automata.MakeString("boo")));
         AutomatonTestUtil.AssertCleanNFA(a);
         AssertEquals(NewBytesRef("boo"), Operations.GetCommonSuffixBytesRef(a));
     }
 
     public virtual void TestCommonSuffixTrailingKleenStar()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeString("boo"), Automata.MakeAnyString()));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("boo"), Automata.MakeAnyString()));
         // not minimal
         AutomatonTestUtil.AssertCleanDFA(a);
         AssertEquals(NewBytesRef(), Operations.GetCommonSuffixBytesRef(a));
@@ -382,7 +382,7 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestCommonSuffixUnicode()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeAnyString(), Automata.MakeString("boo😂😂😂")));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeAnyString(), Automata.MakeString("boo😂😂😂")));
         AutomatonTestUtil.AssertCleanNFA(a);
         Lucene.Util.Automaton.Automaton binary = new UTF32ToUTF8().Convert(a);
         AssertEquals(NewBytesRef("boo😂😂😂"), Operations.GetCommonSuffixBytesRef(binary));
@@ -719,12 +719,12 @@ public class TestAutomaton : LuceneTestCase
     public virtual void TestConcatEmpty()
     {
         // If you concat empty automaton to anything the result should still be empty:
-        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(List.Of(Automata.MakeEmpty(), Automata.MakeString("foo")));
+        Lucene.Util.Automaton.Automaton a = Operations.Concatenate(ListUtils.Of(Automata.MakeEmpty(), Automata.MakeString("foo")));
         AutomatonTestUtil.AssertMinimalDFA(a);
-        AssertEquals(new HashSet(), TestOperations.GetFiniteStrings(a));
-        a = Operations.Concatenate(List.Of(Automata.MakeString("foo"), Automata.MakeEmpty()));
+        AssertEquals(new HashSet<IntsRef>(), TestOperations.GetFiniteStrings(a));
+        a = Operations.Concatenate(ListUtils.Of(Automata.MakeString("foo"), Automata.MakeEmpty()));
         AutomatonTestUtil.AssertMinimalDFA(a);
-        AssertEquals(new HashSet(), TestOperations.GetFiniteStrings(a));
+        AssertEquals(new HashSet<IntsRef>(), TestOperations.GetFiniteStrings(a));
     }
 
     public virtual void TestSeemsNonEmptyButIsNot1()
@@ -814,14 +814,14 @@ public class TestAutomaton : LuceneTestCase
                     DummySystem.@out.Println("  randomNoOp: concat empty string");
                 }
 
-                return Operations.Concatenate(List.Of(a, Automata.MakeEmptyString()));
+                return Operations.Concatenate(ListUtils.Of(a, Automata.MakeEmptyString()));
             case 5:
                 if (VERBOSE)
                 {
                     DummySystem.@out.Println("  randomNoOp: union empty automaton");
                 }
 
-                return Operations.Union(List.Of(a, Automata.MakeEmpty()));
+                return Operations.Union(ListUtils.Of(a, Automata.MakeEmpty()));
             case 6:
                 if (VERBOSE)
                 {
@@ -934,7 +934,7 @@ public class TestAutomaton : LuceneTestCase
 
                     terms = newTerms;
                     bool wasDeterministic = a.IsDeterministic();
-                    a = Operations.Concatenate(List.Of(Automata.MakeString(prefix.Utf8ToString()), a));
+                    a = Operations.Concatenate(ListUtils.Of(Automata.MakeString(prefix.Utf8ToString()), a));
                     if (wasDeterministic)
                     {
                         AssertEquals(wasDeterministic, a.IsDeterministic());
@@ -961,7 +961,7 @@ public class TestAutomaton : LuceneTestCase
                     }
 
                     terms = newTerms;
-                    a = Operations.Concatenate(List.Of(a, Automata.MakeString(suffix.Utf8ToString())));
+                    a = Operations.Concatenate(ListUtils.Of(a, Automata.MakeString(suffix.Utf8ToString())));
                 }
 
                     break;
@@ -1009,7 +1009,7 @@ public class TestAutomaton : LuceneTestCase
 
                     terms.AddAll(newTerms);
                     Lucene.Util.Automaton.Automaton newA = UnionTerms(newTerms);
-                    a = Operations.Union(List.Of(a, newA));
+                    a = Operations.Union(ListUtils.Of(a, newA));
                 }
 
                     break;
@@ -1227,7 +1227,7 @@ public class TestAutomaton : LuceneTestCase
                         DummySystem.@out.Println("  op=union interval min=" + min + " max=" + max + " digits=" + digits);
                     }
 
-                    a = Operations.Union(List.Of(a, Automata.MakeDecimalInterval(min, max, digits)));
+                    a = Operations.Union(ListUtils.Of(a, Automata.MakeDecimalInterval(min, max, digits)));
                     StringBuilder b = new StringBuilder();
                     for (int i = 0; i < digits; i++)
                     {
@@ -1264,7 +1264,7 @@ public class TestAutomaton : LuceneTestCase
                         DummySystem.@out.Println("  op=add the empty string");
                     }
 
-                    a = Operations.Union(List.Of(a, Automata.MakeEmptyString()));
+                    a = Operations.Union(ListUtils.Of(a, Automata.MakeEmptyString()));
                     terms.Add(NewBytesRef());
                     break;
                 case 14:
@@ -1301,7 +1301,7 @@ public class TestAutomaton : LuceneTestCase
                                 DummySystem.@out.Println("  do suffix");
                             }
 
-                            a = Operations.Concatenate(List.Of(a, RandomNoOp(a2)));
+                            a = Operations.Concatenate(ListUtils.Of(a, RandomNoOp(a2)));
                             BytesRefBuilder newTerm = new BytesRefBuilder();
                             foreach (BytesRef term in terms)
                             {
@@ -1321,7 +1321,7 @@ public class TestAutomaton : LuceneTestCase
                                 DummySystem.@out.Println("  do prefix");
                             }
 
-                            a = Operations.Concatenate(List.Of(RandomNoOp(a2), a));
+                            a = Operations.Concatenate(ListUtils.Of(RandomNoOp(a2), a));
                             BytesRefBuilder newTerm = new BytesRefBuilder();
                             foreach (BytesRef term in terms)
                             {
@@ -1899,7 +1899,7 @@ public class TestAutomaton : LuceneTestCase
 
     public virtual void TestMakeCharSetTwo()
     {
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(List.Of(Automata.MakeChar('a'), Automata.MakeChar('A')));
+        Lucene.Util.Automaton.Automaton expected = Operations.Union(ListUtils.Of(Automata.MakeChar('a'), Automata.MakeChar('A')));
         Lucene.Util.Automaton.Automaton actual = Automata.MakeCharSet(new int[] { 'a', 'A' });
         AutomatonTestUtil.AssertMinimalDFA(actual);
         AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
@@ -1929,8 +1929,8 @@ public class TestAutomaton : LuceneTestCase
         AssertTrue(Operations.Run(a, "ς"));
         // German sharp S: 'ß' (U+00DF) and 'ẞ' (U+1E9E)
         a = Automata.MakeCaseInsensitiveChar(223);
-        AssertTrue(Operations.Run(a, Character.ToString(223)));
-        AssertTrue(Operations.Run(a, Character.ToString(7838)));
+        AssertTrue(Operations.Run(a, char.ConvertFromUtf32(223)));
+        AssertTrue(Operations.Run(a, char.ConvertFromUtf32(7838)));
         AutomatonTestUtil.AssertMinimalDFA(a);
         AutomatonTestUtil.AssertNoDetachedStates(a);
         AssertTrue(AutomatonTestUtil.IsFinite(a));

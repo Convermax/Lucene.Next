@@ -58,7 +58,7 @@ public class TestPhrasePrefixQuery : LuceneTestCase
         MultiPhraseQuery.Builder query2builder = new MultiPhraseQuery.Builder();
         query1builder.Add(new Term("body", "blueberry"));
         query2builder.Add(new Term("body", "strawberry"));
-        IList<Term> termsWithPrefix = new List();
+        IList<Term> termsWithPrefix = new List<Term>();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
         Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
@@ -76,8 +76,8 @@ public class TestPhrasePrefixQuery : LuceneTestCase
             }
         }
         while (te.Next() != null);
-        query1builder.Add(termsWithPrefix.ToArray<Term[]>());
-        query2builder.Add(termsWithPrefix.ToArray<Term[]>());
+        query1builder.Add(termsWithPrefix.ToArray());
+        query2builder.Add(termsWithPrefix.ToArray());
         ScoreDoc[] result;
         result = searcher.Search(query1builder.Build(), 1000).scoreDocs;
         AssertEquals(2, result.Length);

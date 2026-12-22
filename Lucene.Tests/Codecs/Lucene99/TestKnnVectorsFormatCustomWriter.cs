@@ -55,7 +55,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
         {
             // Build a flat writer with our paged strategy, and wrap it in the standard HNSW writer.
-            var flatWriter = new Lucene99FlatVectorsWriter(state, SCORER, PagedFieldVectorsWriter.Create());
+            var flatWriter = new Lucene99FlatVectorsWriter(state, SCORER, PagedFieldVectorsWriter<object>.Create);
             return new Lucene99HnswVectorsWriter(state, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, FLAT_FORMAT, flatWriter, Lucene99HnswVectorsFormat.DEFAULT_NUM_MERGE_WORKER, null);
         }
 
@@ -75,8 +75,9 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
     /// ByteBuffer} pages, each holding {@link #VECTORS_PER_PAGE} vectors.
     /// </summary>
     private abstract class PagedFieldVectorsWriter<T> : FlatFieldVectorsWriter<T>
+        where T : class
     {
-        private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedFieldVectorsWriter));
+        private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedFieldVectorsWriter<T>));
         /// <summary>
         /// Fixed at 10 to keep the test deliberately simple.
         /// </summary>
@@ -84,16 +85,16 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         private readonly FieldInfo fieldInfo;
         private readonly int bytesPerVector;
         private readonly DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        private readonly IList<ByteBuffer> pages = new List();
+        private readonly IList<Special.ByteBuffer> pages = new List<Special.ByteBuffer>();
         private int size;
         private int lastDocID = -1;
         private bool finished;
-        internal static PagedFieldVectorsWriter<object> Create(FieldInfo fi)
+        internal static FlatFieldVectorsWriter Create(FieldInfo fi)
         {
             return fi.GetVectorEncoding() switch
             {
-                FLOAT32 => new FloatPaged(fi),
-                BYTE => new BytePaged(fi)};
+                VectorEncoding.FLOAT32 => new FloatPaged(fi),
+                VectorEncoding.BYTE => new BytePaged(fi)};
         }
 
         internal PagedFieldVectorsWriter(FieldInfo fi, int bytesPerVector)
@@ -105,19 +106,19 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         /// <summary>
         /// Writes one vector's worth of bytes into {@code buf} at its current position.
         /// </summary>
-        internal abstract void Serialize(ByteBuffer buf, T vector);
+        internal abstract void Serialize(Special.ByteBuffer buf, T vector);
         /// <summary>
         /// Reads one vector's worth of bytes from {@code buf} at its current position.
         /// </summary>
-        internal abstract T Deserialize(ByteBuffer buf);
+        internal abstract T Deserialize(Special.ByteBuffer buf);
         /// <summary>
         /// Returns a fresh, positioned view of the byte region holding vector {@code ord}.
         /// </summary>
-        private ByteBuffer BufferFor(int ord)
+        private Special.ByteBuffer BufferFor(int ord)
         {
-            ByteBuffer page = pages[ord / VECTORS_PER_PAGE];
+            Special.ByteBuffer page = pages[ord / VECTORS_PER_PAGE];
             int offset = (ord % VECTORS_PER_PAGE) * bytesPerVector;
-            return page.Slice(offset, bytesPerVector).Order(ByteOrder.LittleEndian);
+            return new Special.ByteBuffer(page.Array, page.ArrayOffset + offset, bytesPerVector);
         }
 
         public override void AddValue(int docID, T vectorValue)
@@ -137,7 +138,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             lastDocID = docID;
             if (size % VECTORS_PER_PAGE == 0)
             {
-                pages.Add(ByteBuffer.Allocate(VECTORS_PER_PAGE * bytesPerVector).Order(ByteOrder.LittleEndian));
+                pages.Add(Special.ByteBuffer.Wrap(new byte[VECTORS_PER_PAGE * bytesPerVector]));
             }
 
             Serialize(BufferFor(size), vectorValue);
@@ -159,20 +160,20 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             return new AnonymousAbstractList(this);
         }
 
-        private sealed class AnonymousAbstractList : AbstractList
+        private sealed class AnonymousAbstractList : AbstractList<T>
         {
-            public T Get(int index)
+            public override T Get(int index)
             {
                 return this.pclass.Deserialize(this.pclass.BufferFor(index));
             }
 
-            public int Size()
+            public override int Size()
             {
                 return this.pclass.size;
             }
 
-            private readonly PagedFieldVectorsWriter pclass;
-            public AnonymousAbstractList(PagedFieldVectorsWriter pclass)
+            private readonly PagedFieldVectorsWriter<T> pclass;
+            public AnonymousAbstractList(PagedFieldVectorsWriter<T> pclass)
             {
                 this.pclass = pclass;
             }
@@ -206,15 +207,15 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
                 this.dim = fi.GetVectorDimension();
             }
 
-            internal override void Serialize(ByteBuffer buf, float[] vector)
+            internal override void Serialize(Special.ByteBuffer buf, float[] vector)
             {
                 buf.AsFloatBuffer().Put(vector);
             }
 
-            internal override float[] Deserialize(ByteBuffer buf)
+            internal override float[] Deserialize(Special.ByteBuffer buf)
             {
                 float[] @out = new float[dim];
-                buf.AsFloatBuffer()[@out];
+                buf.AsFloatBuffer().Get(@out, 0, @out.Length);
                 return @out;
             }
         }
@@ -227,15 +228,15 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
                 this.dim = fi.GetVectorDimension();
             }
 
-            internal override void Serialize(ByteBuffer buf, byte[] vector)
+            internal override void Serialize(Special.ByteBuffer buf, byte[] vector)
             {
-                buf.Put(vector);
+                buf.Put(vector, 0, vector.Length);
             }
 
-            internal override byte[] Deserialize(ByteBuffer buf)
+            internal override byte[] Deserialize(Special.ByteBuffer buf)
             {
                 byte[] @out = new byte[dim];
-                buf[@out];
+                buf.Get(@out);
                 return @out;
             }
         }

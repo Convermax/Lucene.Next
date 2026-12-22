@@ -277,7 +277,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                         DummySystem.@out.Println("  " + Integer.ToHexString(codepoints[j]));
                     }
 
-                    throw e;
+                    throw;
                 }
             }
 

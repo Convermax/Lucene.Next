@@ -48,7 +48,7 @@ public class TestLiveDocs : LuceneTestCase
         // GIVEN
         int maxDoc = 1000;
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         fixedSet.Clear(10);
         fixedSet.Clear(50);
         fixedSet.Clear(100);
@@ -85,7 +85,7 @@ public class TestLiveDocs : LuceneTestCase
         SparseLiveDocs liveDocs = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
         // WHEN
         DocIdSetIterator it = liveDocs.DeletedDocsIterator();
-        IList<int> iteratedDocs = new List();
+        IList<int> iteratedDocs = new List<int>();
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
         {
             iteratedDocs.Add(doc);
@@ -96,7 +96,7 @@ public class TestLiveDocs : LuceneTestCase
         AssertEquals("Should iterate exact number of deleted docs", deletedDocs.Length, iteratedDocs.Count);
         for (int i = 0; i < deletedDocs.Length; i++)
         {
-            AssertEquals("Deleted doc mismatch at position " + i, deletedDocs[i], iteratedDocs[i].IntValue());
+            AssertEquals("Deleted doc mismatch at position " + i, deletedDocs[i], iteratedDocs[i]);
         }
     }
 
@@ -105,7 +105,7 @@ public class TestLiveDocs : LuceneTestCase
         // GIVEN
         int maxDoc = 1000;
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         int[] deletedDocs = new[]
         {
             5,
@@ -123,7 +123,7 @@ public class TestLiveDocs : LuceneTestCase
         DenseLiveDocs liveDocs = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
         // WHEN
         DocIdSetIterator it = liveDocs.DeletedDocsIterator();
-        IList<int> iteratedDocs = new List();
+        IList<int> iteratedDocs = new List<int>();
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
         {
             iteratedDocs.Add(doc);
@@ -134,7 +134,7 @@ public class TestLiveDocs : LuceneTestCase
         AssertEquals("Should iterate exact number of deleted docs", deletedDocs.Length, iteratedDocs.Count);
         for (int i = 0; i < deletedDocs.Length; i++)
         {
-            AssertEquals("Deleted doc mismatch at position " + i, deletedDocs[i], iteratedDocs[i].IntValue());
+            AssertEquals("Deleted doc mismatch at position " + i, deletedDocs[i], iteratedDocs[i]);
         }
     }
 
@@ -144,7 +144,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1000;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         int[] deletedDocs = new[]
         {
             1,
@@ -191,7 +191,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1000;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
         DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
         // WHEN
@@ -207,7 +207,7 @@ public class TestLiveDocs : LuceneTestCase
         // GIVEN
         int maxDoc = 1000;
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         for (int i = 10; i <= 50; i += 10)
         {
             fixedSet.Clear(i);
@@ -230,8 +230,8 @@ public class TestLiveDocs : LuceneTestCase
         double deleteRatio = Random().NextDouble() * 0.5;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
-        IList<int> expectedDeleted = new List();
+        fixedSet.Set(0, maxDoc);
+        IList<int> expectedDeleted = new List<int>();
         for (int i = 0; i < maxDoc; i++)
         {
             if (Random().NextDouble() < deleteRatio)
@@ -267,7 +267,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1000000;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         for (int i = 0; i < maxDoc / 1000; i++)
         {
             sparseSet.Set(i * 1000);
@@ -293,7 +293,7 @@ public class TestLiveDocs : LuceneTestCase
         sparseDeleted.Set(50);
         sparseDeleted.Set(100);
         FixedBitSet liveSet = new FixedBitSet(maxDoc);
-        liveSet[0] = maxDoc;
+        liveSet.Set(0, maxDoc);
         liveSet.Clear(10);
         liveSet.Clear(50);
         liveSet.Clear(100);
@@ -351,7 +351,7 @@ public class TestLiveDocs : LuceneTestCase
         // GIVEN
         int maxDoc = 100;
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         int[] deletedDocs = new[]
         {
             5,
@@ -388,7 +388,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1000;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         int[] deletedDocs = new[]
         {
             1,
@@ -428,7 +428,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1000;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
         DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
         // WHEN
@@ -441,8 +441,8 @@ public class TestLiveDocs : LuceneTestCase
         AssertEquals("Dense iterator should return all docs", maxDoc, denseDocs.Count);
         for (int i = 0; i < maxDoc; i++)
         {
-            AssertEquals("Sparse doc at position " + i, i, sparseDocs[i].IntValue());
-            AssertEquals("Dense doc at position " + i, i, denseDocs[i].IntValue());
+            AssertEquals("Sparse doc at position " + i, i, sparseDocs[i]);
+            AssertEquals("Dense doc at position " + i, i, denseDocs[i]);
         }
     }
 
@@ -451,7 +451,7 @@ public class TestLiveDocs : LuceneTestCase
         // GIVEN
         int maxDoc = 1000;
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         for (int i = 10; i <= 50; i += 10)
         {
             fixedSet.Clear(i);
@@ -475,8 +475,8 @@ public class TestLiveDocs : LuceneTestCase
         double deleteRatio = Random().NextDouble() * 0.5;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
-        IList<int> expectedLive = new List();
+        fixedSet.Set(0, maxDoc);
+        IList<int> expectedLive = new List<int>();
         for (int i = 0; i < maxDoc; i++)
         {
             if (Random().NextDouble() < deleteRatio)
@@ -502,7 +502,7 @@ public class TestLiveDocs : LuceneTestCase
 
     private IList<int> CollectDocs(DocIdSetIterator it)
     {
-        IList<int> docs = new List();
+        IList<int> docs = new List<int>();
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
         {
             docs.Add(doc);
@@ -517,7 +517,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         sparseSet.Set(0);
         fixedSet.Clear(0);
         // WHEN
@@ -532,8 +532,8 @@ public class TestLiveDocs : LuceneTestCase
         AssertFalse("Doc 0 should be deleted", dense[0]);
         AssertEquals(1, sparse.DeletedCount());
         AssertEquals(1, dense.DeletedCount());
-        AssertEquals(List.Of(0), sparseDeleted);
-        AssertEquals(List.Of(0), denseDeleted);
+        AssertEquals(ListUtils.Of(0), sparseDeleted);
+        AssertEquals(ListUtils.Of(0), denseDeleted);
         AssertEquals(0, sparseLive.Count);
         AssertEquals(0, denseLive.Count);
     }
@@ -544,7 +544,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 100;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         for (int i = 0; i < maxDoc; i++)
         {
             sparseSet.Set(i);
@@ -571,8 +571,8 @@ public class TestLiveDocs : LuceneTestCase
         AssertEquals(maxDoc, denseDeleted.Count);
         for (int i = 0; i < maxDoc; i++)
         {
-            AssertEquals(i, sparseDeleted[i].IntValue());
-            AssertEquals(i, denseDeleted[i].IntValue());
+            AssertEquals(i, sparseDeleted[i]);
+            AssertEquals(i, denseDeleted[i]);
         }
 
         AssertEquals(0, sparseLive.Count);
@@ -585,7 +585,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 10000000;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         for (int i = 0; i < maxDoc; i += 1000)
         {
             sparseSet.Set(i);
@@ -614,7 +614,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1000;
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
-        fixedSet[0] = maxDoc;
+        fixedSet.Set(0, maxDoc);
         sparseSet.Set(0);
         sparseSet.Set(maxDoc - 1);
         fixedSet.Clear(0);
@@ -633,11 +633,11 @@ public class TestLiveDocs : LuceneTestCase
         AssertFalse("Last doc should be deleted", dense[maxDoc - 1]);
         AssertEquals(2, sparseDeleted.Count);
         AssertEquals(2, denseDeleted.Count);
-        AssertEquals(0, sparseDeleted[0].IntValue());
-        AssertEquals(maxDoc - 1, sparseDeleted[1].IntValue());
+        AssertEquals(0, sparseDeleted[0]);
+        AssertEquals(maxDoc - 1, sparseDeleted[1]);
         AssertEquals(maxDoc - 2, sparseLive.Count);
         AssertEquals(maxDoc - 2, denseLive.Count);
-        AssertEquals(1, sparseLive[0].IntValue());
-        AssertEquals(maxDoc - 2, sparseLive[sparseLive.Count - 1].IntValue());
+        AssertEquals(1, sparseLive[0]);
+        AssertEquals(maxDoc - 2, sparseLive[sparseLive.Count - 1]);
     }
 }

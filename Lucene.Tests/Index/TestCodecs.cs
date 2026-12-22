@@ -569,24 +569,22 @@ public class TestCodecs : LuceneTestCase
             return new AnonymousIEnumerator(this);
         }
 
-        private sealed class AnonymousIEnumerator : IEnumerator
+        private sealed class AnonymousIEnumerator : IEnumerator<string>
         {
             internal int upto = -1;
-            public override bool HasNext()
+            public string Current => this.pclass.fields[upto].fieldInfo.name;
+            object System.Collections.IEnumerator.Current => Current;
+            public bool MoveNext()
             {
-                return upto + 1 < this.pclass.fields.Length;
+                if (upto + 1 < this.pclass.fields.Length)
+                {
+                    upto++;
+                    return true;
+                }
+                return false;
             }
-
-            public override string Next()
-            {
-                upto++;
-                return this.pclass.fields[upto].fieldInfo.name;
-            }
-
-            public void Remove()
-            {
-                throw new NotSupportedException();
-            }
+            public void Reset() => upto = -1;
+            public void Dispose() { }
 
             private readonly DataFields pclass;
             public AnonymousIEnumerator(DataFields pclass)

@@ -52,7 +52,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
     [Nightly]
     public virtual void TestRescoreField()
     {
-        Dictionary<int, float[]> vectors = new Dictionary();
+        Dictionary<int, float[]> vectors = new Dictionary<int, float[]>();
         Random random = Random();
         int numVectors = AtLeast(NUM_VECTORS);
         int numSegments = random.NextInt(2, 10);
@@ -132,12 +132,12 @@ public class TestRescoreTopNQuery : LuceneTestCase
     {
         string LATE_I_FIELD = "li_vector";
         string KNN_FIELD = "knn_vector";
-        List<float[][]> corpus = new List();
+        List<float[][]> corpus = new List<float[][]>();
         int numDocs = AtLeast(100);
         int numSegments = AtLeast(2);
         int dim = 8;
-        VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.Values()[Random().NextInt(VectorSimilarityFunction.Values().length)];
-        LateInteractionFloatValuesSource.ScoreFunction scoreFunction = LateInteractionFloatValuesSource.ScoreFunction.Values()[Random().NextInt(LateInteractionFloatValuesSource.ScoreFunction.Values().length)];
+        VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
+        LateInteractionFloatValuesSource.ScoreFunction scoreFunction = Enum.GetValues<LateInteractionFloatValuesSource.ScoreFunction>()[Random().NextInt(Enum.GetValues<LateInteractionFloatValuesSource.ScoreFunction>().Length)];
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             int id = 0;
@@ -188,7 +188,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 int topN = 10;
                 IndexSearcher s = new IndexSearcher(reader);
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
-                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet());
+                HashSet<int> knnHitDocs = DummyArrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
                 Query lateIQuery = RescoreTopNQuery.CreateLateInteractionQuery(knnQuery, topN, LATE_I_FIELD, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs lateIHits = s.Search(lateIQuery, 3 * topN);
                 // total match-set for RescoreTopNQuery is topN

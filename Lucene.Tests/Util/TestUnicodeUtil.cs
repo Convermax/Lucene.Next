@@ -249,7 +249,7 @@ public class TestUnicodeUtil : LuceneTestCase
                 AssertEquals(cpString.SubstringFromTo(rs, rs + rc), str);
                 continue;
             }
-            catch (IndexOutOfBoundsException _)
+            catch (IndexOutOfRangeException _)
             {
             }
             catch (ArgumentException _)

@@ -447,7 +447,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         }
 
         int numScoringClauses = q.GetClauses(Occur.SHOULD).Count + q.GetClauses(Occur.MUST).Count;
-        for (int hit = 0; hit < top2.totalHits.Value(); hit++)
+        for (int hit = 0; hit < top2.totalHits.value; hit++)
         {
             int id = top2.scoreDocs[hit].doc;
             float score = top2.scoreDocs[hit].score;
@@ -460,7 +460,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
                     found = true;
                     float otherScore = top1.scoreDocs[other].score;
                     // check if scores match
-                    AssertEquals("Doc " + id + " scores don't match\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString(), score, otherScore, Math.Ulp(score) * numScoringClauses);
+                    AssertEquals("Doc " + id + " scores don't match\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString(), score, otherScore, MathUtils.Ulp(score) * numScoringClauses);
                 }
             }
 

@@ -30,6 +30,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 {
@@ -153,8 +154,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
     internal class MyCollector : FilterCollector
     {
-        public readonly Dictionary<int, int> docCounts = new Dictionary();
-        private readonly HashSet<Scorer> tqsSet = new HashSet();
+        public readonly Dictionary<int, int> docCounts = new Dictionary<int, int>();
+        private readonly HashSet<Scorer> tqsSet = new HashSet<Scorer>();
         internal MyCollector() : base(new TopScoreDocCollectorManager(10, null, int.MaxValue).NewCollector())
         {
         }
@@ -276,7 +277,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         query.Add(new TermQuery(new Term(F2, "miss")), Occur.SHOULD);
         ScoreSummary scoreSummary = scorerSearcher.Search(query.Build(), new ScorerSummarizingCollectorManager());
         AssertEquals(1, scoreSummary.numHits.Get());
-        AssertThat(scoreSummary.summaries, Contains("TermScorer"));
+        MatcherAssert.AssertThat(scoreSummary.summaries, Contains("TermScorer"));
     }
 
     private class ScoreSummary

@@ -40,7 +40,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             1,
             2
         };
-        long[] numericValues = new[]
+        long[] numericValues = new long[]
         {
             100,
             200,
@@ -82,7 +82,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             1,
             2
         };
-        long[] values = new[]
+        long[] values = new long[]
         {
             1,
             2,
@@ -123,7 +123,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                     values[i] = i;
                 }
 
-                ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(oversized, new ArrayLongColumn("v", NumericDocValuesField.TYPE, docIds, values)))));
+                ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(oversized, new ArrayLongColumn("v", NumericDocValuesField.TYPE, docIds, values)))));
                 AssertTrue(e.GetMessage(), e.GetMessage().Contains("number of documents"));
                 // If reservations leaked, even a single addDocument would now fail. Fill the index up
                 // to the cap and then verify the next addDocument is the one that fails.
@@ -134,7 +134,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                     w.AddDocument(doc);
                 }
 
-                ArgumentException overflow = ExpectThrows(typeof(ArgumentException), (() =>
+                ArgumentException overflow = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(new NumericDocValuesField("v", 999));
@@ -164,13 +164,13 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 1,
                 2
             };
-            long[] values = new[]
+            long[] values = new long[]
             {
                 1,
                 2,
                 3
             };
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayLongColumn("_parent", NumericDocValuesField.TYPE, docIds, values)))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayLongColumn("_parent", NumericDocValuesField.TYPE, docIds, values)))));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("_parent"));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("reserved"));
         }
@@ -192,13 +192,13 @@ public class TestColumnBatchIndexing : LuceneTestCase
             1,
             2
         };
-        long[] storedValues = new[]
+        long[] storedValues = new long[]
         {
             100,
             200,
             300
         };
-        long[] dvOnlyValues = new[]
+        long[] dvOnlyValues = new long[]
         {
             1,
             2,
@@ -244,7 +244,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             0
         };
-        long[] values = new[]
+        long[] values = new long[]
         {
             1
         };
@@ -269,7 +269,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // 2 values but batch expects 3 documents
-        long[] values = new[]
+        long[] values = new long[]
         {
             10,
             20
@@ -295,7 +295,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // 5 values but batch only has 3 documents
-        long[] values = new[]
+        long[] values = new long[]
         {
             10,
             20,
@@ -402,7 +402,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             NewBytesRef("fourth")
         };
         // Dense DV column covering every doc.
-        long[] dvValues = new[]
+        long[] dvValues = new long[]
         {
             100,
             200,
@@ -479,7 +479,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 if (next < docIds.Length && docIds[next] == d)
                 {
-                    doc.Add(new StringField("field", values[next], org.apache.lucene.document.Field.Store.YES));
+                    doc.Add(new StringField("field", values[next], Field.Store.YES));
                     next++;
                 }
 
@@ -596,7 +596,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 0.0F
             }
         };
-        long[] longs = new[]
+        long[] longs = new long[]
         {
             10,
             20,
@@ -679,15 +679,15 @@ public class TestColumnBatchIndexing : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
-        IList<float[]> collected = new List();
+        IList<float[]> collected = new List<float[]>();
         while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
         {
-            collected.Add(values.VectorValue(it.Index()).Clone());
+            collected.Add((float[])values.VectorValue(it.Index()).Clone());
         }
 
         // Merge order is not guaranteed when batches flush to separate segments,
         // so compare as a sorted set rather than by doc-ID position.
-        IComparer<float[]> byFirst = Comparator.ComparingDouble(((v) => v[0]));
+        IComparer<float[]> byFirst = Comparator.ComparingDouble<float[]>(((v) => v[0]));
         collected.Sort(byFirst);
         float[][] expected = new[]
         {
@@ -805,7 +805,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             3,
             4
         };
-        long[] values = new[]
+        long[] values = new long[]
         {
             10,
             20,
@@ -825,7 +825,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             0,
             1
         };
-        long[] recoveryVals = new[]
+        long[] recoveryVals = new long[]
         {
             100,
             200
@@ -863,7 +863,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // 6-doc dense batch; LongValuesCursor#fillDocValues throws partway (after 3 fills).
-        long[] values = new[]
+        long[] values = new long[]
         {
             1,
             2,
@@ -887,7 +887,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             0,
             1
         };
-        long[] recoveryVals = new[]
+        long[] recoveryVals = new long[]
         {
             111,
             222
@@ -1055,7 +1055,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(5, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("v");
-        long[] expected = new[]
+        long[] expected = new long[]
         {
             10,
             20,
@@ -1099,7 +1099,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         storedNumericType.SetStored(true);
         storedNumericType.SetDocValuesType(DocValuesType.NUMERIC);
         storedNumericType.Freeze();
-        long[] storedValues = new[]
+        long[] storedValues = new long[]
         {
             100,
             200,
@@ -1197,7 +1197,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(7, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("v");
-        long[] expected = new[]
+        long[] expected = new long[]
         {
             10,
             20,
@@ -1260,7 +1260,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
         // Out-of-order: input is 30, 10, 20 — segment should reorder to 10, 20, 30.
-        long[] values = new[]
+        long[] values = new long[]
         {
             30,
             10,
@@ -1277,7 +1277,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("sort");
-        long[] sorted = new[]
+        long[] sorted = new long[]
         {
             10,
             20,
@@ -1324,7 +1324,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(6, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("v");
-        long[] expected = new[]
+        long[] expected = new long[]
         {
             10,
             20,
@@ -1385,7 +1385,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 }
                 catch (Exception e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(e.Message, e);
                 }
             }));
             threads[t].Start();
@@ -1424,7 +1424,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     private sealed class ParityDoc
     {
         // numeric DV
-        internal long num;
+        internal long? num;
         // multi-valued sorted-numeric DV
         internal long[] snum;
         // binary DV + stored
@@ -1432,7 +1432,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // multi-valued sorted-set DV
         internal BytesRef[] set;
         // single 1-D long point
-        internal long lpoint;
+        internal long? lpoint;
         // indexed StringField for term queries
         internal BytesRef tag;
         // float vector
@@ -1450,7 +1450,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             d.snum = new long[n];
             for (int i = 0; i < n; i++)
                 d.snum[i] = (long)(r.NextInt(1000));
-            java.util.Arrays.Sort(d.snum);
+            DummyArrays.Sort(d.snum);
         }
 
         if (r.NextFloat() < 0.6F)
@@ -1461,10 +1461,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
         if (r.NextFloat() < 0.5F)
         {
             int n = TestUtil.NextInt(r, 1, 3);
-            java.util.TreeSet<string> uniq = new java.util.TreeSet();
-            while (uniq.Count() < n)
+            SortedSet<string> uniq = new SortedSet<string>(StringComparer.Ordinal);
+            while (uniq.Count < n)
                 uniq.Add("s" + r.NextInt(20));
-            d.set = uniq.Stream().Map(LuceneTestCase.NewBytesRef()).ToArray<BytesRef[]>();
+            d.set = uniq.Select((s) => NewBytesRef(s)).ToArray();
         }
 
         if (r.NextFloat() < 0.6F)
@@ -1494,7 +1494,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 if (d.num != null)
-                    doc.Add(new NumericDocValuesField("num", d.num));
+                    doc.Add(new NumericDocValuesField("num", d.num.Value));
                 if (d.snum != null)
                 {
                     foreach (long v in d.snum)
@@ -1514,7 +1514,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 }
 
                 if (d.lpoint != null)
-                    doc.Add(new LongPoint("lpoint", d.lpoint));
+                    doc.Add(new LongPoint("lpoint", d.lpoint.Value));
                 if (d.tag != null)
                     doc.Add(new StringField("tag", d.tag, Field.Store.NO));
                 if (d.vec != null)
@@ -1565,7 +1565,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 int from = starts[bi];
                 int toExcl = starts[bi + 1];
                 int batchSize = toExcl - from;
-                IList<Column> cols = new List();
+                IList<Column> cols = new List<Column>();
                 // num: single-valued NUMERIC
                 AddLongTupleColumn(cols, "num", NumericDocValuesField.TYPE, docs, from, toExcl, ((d) => d.num));
                 // snum: multi-valued SORTED_NUMERIC
@@ -1575,46 +1575,52 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 // set: multi-valued SORTED_SET
                 AddBinaryMultiColumn(cols, "set", SortedSetDocValuesField.TYPE, docs, from, toExcl, ((d) => d.set));
                 // lpoint: 1-D long point
-                AddLongTupleColumn(cols, "lpoint", lpointType, LongColumn.NumericKind.LONG, docs, from, toExcl, ((d) => d.lpoint));
+                AddLongTupleColumn(cols, "lpoint", lpointType, LongColumn.NumericKindEnum.LONG, docs, from, toExcl, ((d) => d.lpoint));
                 // tag: indexed StringField
                 AddBinaryTupleColumn(cols, "tag", tagType, docs, from, toExcl, ((d) => d.tag));
                 // vec: float vectors (sparse)
                 AddFloatVectorColumn(cols, "vec", vecType, docs, from, toExcl);
-                w.AddBatch(new AnonymousColumnBatch());
+                w.AddBatch(new AnonymousColumnBatch(batchSize, cols));
             }
 
             w.ForceMerge(1);
         }
     }
 
-    private sealed class AnonymousColumnBatch : org.apache.lucene.document.column.ColumnBatch
+    private sealed class AnonymousColumnBatch : Lucene.Document.Column.ColumnBatch
     {
-        public int NumDocs()
+        private readonly int batchSize;
+        private readonly IList<Column> cols;
+
+        public AnonymousColumnBatch(int batchSize, IList<Column> cols)
+        {
+            this.batchSize = batchSize;
+            this.cols = cols;
+        }
+
+        public override int NumDocs()
         {
             return batchSize;
         }
 
-        public IEnumerable<Column> Columns()
+        public override IEnumerable<Column> Columns()
         {
             return cols;
         }
     }
 
-    private interface DocFn<T>
+    private delegate T DocFn<T>(ParityDoc d);
+
+    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
     {
-        T Apply(ParityDoc d);
+        AddLongTupleColumn(cols, name, type, LongColumn.NumericKindEnum.LONG, docs, from, toExcl, getter);
     }
 
-    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<long> getter)
-    {
-        AddLongTupleColumn(cols, name, type, LongColumn.NumericKind.LONG, docs, from, toExcl, getter);
-    }
-
-    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, LongColumn.NumericKindEnum kind, ParityDoc[] docs, int from, int toExcl, DocFn<long> getter)
+    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, LongColumn.NumericKindEnum kind, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
-            if (getter.Apply(docs[i]) != null)
+            if (getter(docs[i]) != null)
                 n++;
         if (n == 0)
             return;
@@ -1623,11 +1629,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
         int p = 0;
         for (int i = from; i < toExcl; i++)
         {
-            long v = getter.Apply(docs[i]);
+            long? v = getter(docs[i]);
             if (v != null)
             {
                 docIds[p] = i - from;
-                values[p] = v;
+                values[p] = v.Value;
                 p++;
             }
         }
@@ -1640,7 +1646,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         int n = 0;
         for (int i = from; i < toExcl; i++)
         {
-            long[] v = getter.Apply(docs[i]);
+            long[] v = getter(docs[i]);
             if (v != null)
                 n += v.Length;
         }
@@ -1652,7 +1658,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         int p = 0;
         for (int i = from; i < toExcl; i++)
         {
-            long[] v = getter.Apply(docs[i]);
+            long[] v = getter(docs[i]);
             if (v != null)
             {
                 foreach (long x in v)
@@ -1671,7 +1677,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
-            if (getter.Apply(docs[i]) != null)
+            if (getter(docs[i]) != null)
                 n++;
         if (n == 0)
             return;
@@ -1680,7 +1686,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         int p = 0;
         for (int i = from; i < toExcl; i++)
         {
-            BytesRef v = getter.Apply(docs[i]);
+            BytesRef v = getter(docs[i]);
             if (v != null)
             {
                 docIds[p] = i - from;
@@ -1697,7 +1703,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         int n = 0;
         for (int i = from; i < toExcl; i++)
         {
-            BytesRef[] v = getter.Apply(docs[i]);
+            BytesRef[] v = getter(docs[i]);
             if (v != null)
                 n += v.Length;
         }
@@ -1709,7 +1715,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         int p = 0;
         for (int i = from; i < toExcl; i++)
         {
-            BytesRef[] v = getter.Apply(docs[i]);
+            BytesRef[] v = getter(docs[i]);
             if (v != null)
             {
                 foreach (BytesRef x in v)
@@ -1946,7 +1952,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 1L,
                 2L
             };
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals), new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals)))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals), new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals)))));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("field"));
             // Writer still usable after validation failure.
             w.AddBatch(SimpleBatch(1, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 7 })));

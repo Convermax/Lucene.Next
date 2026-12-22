@@ -189,12 +189,14 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     {
                         case BYTE:
                         {
-                            doc.Add(KnnVectorField(vectorFieldName, (T)(((ByteVectorValues)(vectors)).VectorValue(i)), similarityFunction));
+                            doc.Add(KnnVectorField(vectorFieldName, (T)(object)(((ByteVectorValues)(vectors)).VectorValue(i)), similarityFunction));
+                            break;
                         }
 
                         case FLOAT32:
                         {
-                            doc.Add(KnnVectorField(vectorFieldName, (T)(((FloatVectorValues)(vectors)).VectorValue(i)), similarityFunction));
+                            doc.Add(KnnVectorField(vectorFieldName, (T)(object)(((FloatVectorValues)(vectors)).VectorValue(i)), similarityFunction));
+                            break;
                         }
                     }
 
@@ -221,7 +223,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
                     HnswGraph graphValues = ((Lucene99HnswVectorsReader)(((CodecReader)(ctx.Reader())).GetVectorReader().UnwrapReaderForField(vectorFieldName))).GetGraph(vectorFieldName);
-                    AssertEquals(numVectors - deleteCount, graphValues.Count);
+                    AssertEquals(numVectors - deleteCount, graphValues.Size());
                 }
             }
         }
@@ -543,9 +545,9 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         KnnVectorValues vectors = VectorValues(nDoc, dim);
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, seed);
-        HnswGraph graph = builder.Build(vectors.Count);
+        HnswGraph graph = builder.Build(vectors.Size());
         IntHashSet j = UpdateGraphsUtils.ComputeJoinSet(graph);
-        AssertTrue("Join set size [" + j.Count()() + "] is not less than graph size [" + graph.Count()() + "]", j.Count()() < graph.Count()());
+        AssertTrue("Join set size [" + j.Size() + "] is not less than graph size [" + graph.Size() + "]", j.Size() < graph.Size());
     }
 
     public virtual void TestHnswGraphBuilderInitializationFromGraph_withOffsetZero()
@@ -559,14 +561,14 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         KnnVectorValues initializerVectors = VectorValues(initializerSize, dim);
         RandomVectorScorerSupplier initialscorerSupplier = BuildScorerSupplier(initializerVectors);
         HnswGraphBuilder initializerBuilder = HnswGraphBuilder.Create(initialscorerSupplier, 10, beamWidth, seed);
-        OnHeapHnswGraph initializerGraph = initializerBuilder.Build(initializerVectors.Count);
+        OnHeapHnswGraph initializerGraph = initializerBuilder.Build(initializerVectors.Size());
         KnnVectorValues finalVectorValues = VectorValues(totalSize, dim, initializerVectors, docIdOffset);
         int[] initializerOrdMap = CreateOffsetOrdinalMap(initializerSize, finalVectorValues, docIdOffset);
         RandomVectorScorerSupplier finalscorerSupplier = BuildScorerSupplier(finalVectorValues);
         // we cannot call getNodesOnLevel before the graph reaches the size it claimed, so here we
         // create
         // another graph to do the assertion
-        OnHeapHnswGraph graphAfterInit = InitializedHnswGraphBuilder.InitGraph(initializerGraph, initializerOrdMap, initializerGraph.Count, beamWidth, initialscorerSupplier);
+        OnHeapHnswGraph graphAfterInit = InitializedHnswGraphBuilder.InitGraph(initializerGraph, initializerOrdMap, initializerGraph.Size(), beamWidth, initialscorerSupplier);
         HnswGraphBuilder finalBuilder = InitializedHnswGraphBuilder.FromGraph(finalscorerSupplier, 30, seed, initializerGraph, initializerOrdMap, BitSet.Of(DocIdSetIterator.Range(docIdOffset, initializerSize + docIdOffset), totalSize + 1), totalSize);
         // When offset is 0, the graphs should be identical before vectors are added
         AssertGraphEqual(initializerGraph, graphAfterInit);
@@ -698,17 +700,17 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         {
             float score = GetVectorEncoding() switch
             {
-                BYTE => similarityFunction.Compare(((ByteVectorValues)(vectorValues)).VectorValue(i), (byte[])(target)),
-                FLOAT32 => similarityFunction.Compare(((FloatVectorValues)(vectorValues)).VectorValue(i), (float[])(target))};
+                BYTE => similarityFunction.Compare(((ByteVectorValues)(vectorValues)).VectorValue(i), (byte[])(object)(target)),
+                FLOAT32 => similarityFunction.Compare(((FloatVectorValues)(vectorValues)).VectorValue(i), (float[])(object)(target))};
             minScore = Math.Min(minScore, score);
         }
 
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectorValues);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(numVectors);
-        float finalMinScore = Math.NextDown(minScore);
+        float finalMinScore = MathUtils.NextDown(minScore);
         AbstractKnnCollector collector = new AnonymousAbstractKnnCollector(numVectors, long.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT, finalMinScore);
-        HnswGraphSearcher.Search(BuildScorer(vectorValues, target), collector, hnsw, new BitSet.MatchAllBits(numVectors));
+        HnswGraphSearcher.Search(BuildScorer(vectorValues, target), collector, hnsw, new Bits.MatchAllBits(numVectors));
         AssertEquals(numVectors, collector.NumCollected());
     }
 

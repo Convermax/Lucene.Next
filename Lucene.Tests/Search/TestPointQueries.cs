@@ -2044,8 +2044,8 @@ public class TestPointQueries : LuceneTestCase
             values.Add(new byte[] { i });
         }
 
-        PointInSetQuery query = (PointInSetQuery)(BinaryPoint.NewSetQuery("field", values.ToArray<byte[][]>()));
-        Collection<byte[]> packedPoints = query.GetPackedPoints();
+        PointInSetQuery query = (PointInSetQuery)(BinaryPoint.NewSetQuery("field", values.ToArray()));
+        ICollection<byte[]> packedPoints = query.GetPackedPoints();
         AssertEquals(numValues, packedPoints.Count);
         IEnumerator<byte[]> iterator = packedPoints.GetEnumerator();
         foreach (byte[] expectedValue in values)
@@ -2395,7 +2395,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         // Should rewrite to match all docs query if fully contained
-        w.AddDocument(List.Of(new IntPoint("field", point), new SortedNumericDocValuesField("field", 1)));
+        w.AddDocument(ListUtils.Of<IndexableField>(new IntPoint("field", point), new SortedNumericDocValuesField("field", 1)));
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         Query query = IntPoint.NewRangeQuery("field", lower, upper);
@@ -2489,7 +2489,7 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestOutOfOrderValuesInPointInSetQuery()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new AnonymousPointInSetQuery2("foo", 1, 1, new AnonymousStream2());
         }));
@@ -2498,6 +2498,10 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousPointInSetQuery2 : PointInSetQuery
     {
+        public AnonymousPointInSetQuery2(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] point)
         {
             return DummyArrays.ToString(point);

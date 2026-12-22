@@ -121,7 +121,7 @@ public class TestAttributeSource : LuceneTestCase
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AttributeSource src = new AttributeSource();
-            src.AddAttribute(typeof(Token));
+            src.AddAttribute<Token>(typeof(Token));
         }));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {

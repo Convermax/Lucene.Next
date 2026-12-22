@@ -21,6 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Util;
 public class TestArrayUtil : LuceneTestCase
 {
@@ -323,7 +324,7 @@ public class TestArrayUtil : LuceneTestCase
         {
             if (i < from || i >= to)
             {
-                AssertThat(actual[i], SameInstance(arr[i]));
+                AssertEquals(arr[i], actual[i]);
             }
             else if (i <= k)
             {
@@ -423,9 +424,9 @@ public class TestArrayUtil : LuceneTestCase
         int minLength = 4;
         int maxLength = int.MaxValue;
         // The array grows normally if maxLength permits
-        AssertEquals(Oversize(minLength, sizeof(float)), GrowInRange(new float[] { 1F, 2F, 3F }, minLength, maxLength).length);
+        AssertEquals(Oversize(minLength, sizeof(float)), GrowInRange(new float[] { 1F, 2F, 3F }, minLength, maxLength).Length);
         // The array grows to maxLength if maxLength is limiting
-        AssertEquals(minLength, GrowInRange(new float[] { 1F, 2F, 3F }, minLength, minLength).length);
+        AssertEquals(minLength, GrowInRange(new float[] { 1F, 2F, 3F }, minLength, minLength).Length);
     }
 
     public virtual void TestCopyOfSubArray()

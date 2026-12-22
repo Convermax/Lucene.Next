@@ -97,11 +97,16 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
 
         public LeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            return ScoreCachingWrappingScorer.Wrap(new AnonymousLeafCollector());
+            return ScoreCachingWrappingScorer.Wrap(new AnonymousLeafCollector(this));
         }
 
         private sealed class AnonymousLeafCollector : LeafCollector
         {
+            public AnonymousLeafCollector(ScoreCachingCollector pclass)
+            {
+                this.pclass = pclass;
+            }
+
             public void SetScorer(Scorable scorer)
             {
                 this.pclass.scorer = scorer;

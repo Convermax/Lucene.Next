@@ -418,10 +418,10 @@ public class TestIndexWriterMerging : LuceneTestCase
                 allowMergeToFinish.Await();
                 base.DoMerge(mergeSource, merge);
             }
-            catch (InterruptedException e)
+            catch (System.Threading.ThreadInterruptedException e)
             {
-                Thread.CurrentThread().Interrupt();
-                throw new System.IO.IOException(e);
+                Thread.CurrentThread.Interrupt();
+                throw new System.IO.IOException(e.Message, e);
             }
         }
 

@@ -273,7 +273,7 @@ public class TestVectorScorer : LuceneTestCase
                     scorer1.SetScoringOrdinal(2);
                     var expectedScore2 = scorer1.Score(3);
                     var scorer = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
-                    var tasks = List.Of(new AssertingScoreCallable(scorer.Copy().Scorer(), 0, 1, expectedScore1), new AssertingScoreCallable(scorer.Copy().Scorer(), 2, 3, expectedScore2));
+                    var tasks = ListUtils.Of<Func<Optional<Exception>>>(new AssertingScoreCallable(scorer.Copy().Scorer(), 0, 1, expectedScore1).Call, new AssertingScoreCallable(scorer.Copy().Scorer(), 2, 3, expectedScore2).Call);
                     var executor = Executors.NewFixedThreadPool(2, new NamedThreadFactory("copiesThreads"));
                     var results = executor.InvokeAll(tasks);
                     executor.Shutdown();
@@ -289,7 +289,7 @@ public class TestVectorScorer : LuceneTestCase
     }
 
     // A callable that scores the given ord and scorer and asserts the expected result.
-    record AssertingScoreCallable(UpdateableRandomVectorScorer scorer, int target, int ord, float expectedScore) : Callable<Optional<Exception>>
+    record AssertingScoreCallable(UpdateableRandomVectorScorer scorer, int target, int ord, float expectedScore)
     {
         public virtual Optional<Exception> Call()
         {
@@ -391,10 +391,10 @@ public class TestVectorScorer : LuceneTestCase
                         var supplier2 = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         // these assertion assumes that the supplier and scorer's toString will have float
                         // in it, since it's based on float vectors.
-                        AssertTrue(supplier1.ToString().ToLowerCase(ROOT).Contains("float"));
-                        AssertTrue(supplier2.ToString().ToLowerCase(ROOT).Contains("float"));
-                        AssertTrue(supplier1.Scorer().ToString().ToLowerCase(ROOT).Contains("float"));
-                        AssertTrue(supplier2.Scorer().ToString().ToLowerCase(ROOT).Contains("float"));
+                        AssertTrue(supplier1.ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
+                        AssertTrue(supplier2.ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
+                        AssertTrue(supplier1.Scorer().ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
+                        AssertTrue(supplier2.Scorer().ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
                         var scorer1idx0 = supplier1.Scorer();
                         scorer1idx0.SetScoringOrdinal(0);
                         float expected = scorer1idx0.Score(0);
@@ -459,7 +459,7 @@ public class TestVectorScorer : LuceneTestCase
     /// </summary>
     public static byte[] FloatToByteArray(float value)
     {
-        return ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian).PutFloat(value).Array();
+        return Special.ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian).PutFloat(value).Array;
     }
 
     internal static int RandomIntBetween(int minInclusive, int maxInclusive)

@@ -62,14 +62,14 @@ public class TestUpdateableDocIdSetIterator : LuceneTestCase
         iterator.IntoBitSet(15, bitSet, 5);
         AssertEquals(15, iterator.DocID());
         FixedBitSet expected = new FixedBitSet(100);
-        expected[5] = 10;
+        expected.Set(5, 10);
         AssertEquals(expected, bitSet);
         iterator.Update(DocIdSetIterator.Range(12, 25));
         bitSet.Clear();
         iterator.IntoBitSet(20, bitSet, 8);
         AssertEquals(20, iterator.DocID());
         expected.Clear();
-        expected[7] = 12;
+        expected.Set(7, 12);
         AssertEquals(expected, bitSet);
         DocIdSetIterator @in = DocIdSetIterator.Range(15, 25);
         @in.Advance(23);
@@ -78,7 +78,7 @@ public class TestUpdateableDocIdSetIterator : LuceneTestCase
         iterator.IntoBitSet(30, bitSet, 10);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, iterator.DocID());
         expected.Clear();
-        expected[13] = 15;
+        expected.Set(13, 15);
         AssertEquals(expected, bitSet);
     }
 

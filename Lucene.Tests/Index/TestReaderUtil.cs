@@ -182,13 +182,13 @@ public class TestReaderUtil : LuceneTestCase
                     AssertEquals(numSegments, leaves.Count);
                     // Generate random hits (0 to totalDocs inclusive - covers empty and all-match)
                     int numHits = Random().NextInt(totalDocs + 1);
-                    HashSet<int> hitSet = new HashSet();
+                    HashSet<int> hitSet = new HashSet<int>();
                     while (hitSet.Count < numHits)
                     {
                         hitSet.Add(Random().NextInt(totalDocs));
                     }
 
-                    int[] docIds = hitSet.Stream().MapToInt(@int.IntValue()).ToArray();
+                    int[] docIds = hitSet.ToArray();
                     ScoreDoc[] hits = new ScoreDoc[docIds.Length];
                     for (int i = 0; i < docIds.Length; i++)
                     {
@@ -199,7 +199,7 @@ public class TestReaderUtil : LuceneTestCase
                     // Verify: result length matches leaves
                     AssertEquals(numSegments, result.Length);
                     // Verify: total hits preserved
-                    int totalResultDocs = DummyArrays.Stream(result).MapToInt(((a) => a.length)).Sum();
+                    int totalResultDocs = DummyArrays.Stream(result).MapToInt(((a) => a.Length)).Sum();
                     AssertEquals(docIds.Length, totalResultDocs);
                     // Verify: each doc in correct leaf and sorted
                     for (int leafIdx = 0; leafIdx < result.Length; leafIdx++)

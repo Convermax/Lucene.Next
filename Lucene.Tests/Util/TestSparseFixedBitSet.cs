@@ -161,8 +161,8 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
             {
                 int from = random.NextInt(numBits);
                 int to = random.NextInt(numBits + 1);
-                expected[from] = to;
-                set[from] = to;
+                expected.Set(from, to);
+                set.Set(from, to);
                 AssertEquals(expected, set, numBits);
             }
         }

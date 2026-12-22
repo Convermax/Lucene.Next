@@ -915,7 +915,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     public virtual void TestReseekAfterSkipDecompression()
     {
         int CARDINALITY = (Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE << 1) + 11;
-        HashSet<string> valueSet = HashSet.NewHashSet(CARDINALITY);
+        HashSet<string> valueSet = new HashSet<string>(CARDINALITY);
         for (int i = 0; i < CARDINALITY; i++)
         {
             valueSet.Add(TestUtil.RandomSimpleString(Random(), 64));
@@ -1204,6 +1204,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     private sealed class AnonymousFilterIndexInput : FilterIndexInput
     {
+        public AnonymousFilterIndexInput(string resourceDescription, IndexInput @in) : base(resourceDescription, @in)
+        {
+        }
+
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
             throw new InvalidOperationException("should not slice .dvd file for skip index access: " + sliceDescription);
@@ -1212,6 +1216,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
+        public AnonymousFilterDirectory(Lucene.Store.Directory @in) : base(@in)
+        {
+        }
+
         public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             IndexInput @in = base.OpenInput(name, context);

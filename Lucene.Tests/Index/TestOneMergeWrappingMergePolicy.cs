@@ -111,8 +111,8 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
             // append up to 10 (random non-sensical) one merge objects
             for (int ii = 0; ii < Random().NextInt(10); ++ii)
             {
-                Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
-                IList<SegmentCommitInfo> segments = new List();
+                Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(), Random().NextBoolean(), false, null, Collections.EmptyMap<string, string>(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(Encoding.ASCII), Collections.EmptyMap<string, string>(), null);
+                IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
                 segments.Add(new SegmentCommitInfo(si, 0, 0, 0, 0, 0, StringHelper.RandomId()));
                 ms.Add(new MergePolicy.OneMerge(segments));
             }

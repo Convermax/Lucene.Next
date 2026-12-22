@@ -101,7 +101,7 @@ public class TestAutomatonQuery : LuceneTestCase
         AssertAutomatonHits(2, Automata.MakeCharRange('a', 'b'));
         AssertAutomatonHits(2, Automata.MakeDecimalInterval(1233, 2346, 0));
         AssertAutomatonHits(1, Operations.Determinize(Automata.MakeDecimalInterval(0, 2000, 0), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
-        AssertAutomatonHits(2, Operations.Union(List.Of(Automata.MakeChar('a'), Automata.MakeChar('b'))));
+        AssertAutomatonHits(2, Operations.Union(ListUtils.Of(Automata.MakeChar('a'), Automata.MakeChar('b'))));
         AssertAutomatonHits(0, Operations.Intersection(Automata.MakeChar('a'), Automata.MakeChar('b')));
         AssertAutomatonHits(1, AutomatonTestUtil.Minus(Automata.MakeCharRange('a', 'b'), Automata.MakeChar('a'), DEFAULT_DETERMINIZE_WORK_LIMIT));
     }
@@ -112,7 +112,7 @@ public class TestAutomatonQuery : LuceneTestCase
         // reference to a1
         AutomatonQuery a2 = a1;
         // same as a1 (accepts the same language, same term)
-        AutomatonQuery a3 = new AutomatonQuery(NewTerm("foobar"), Operations.Concatenate(List.Of(Automata.MakeString("foo"), Automata.MakeString("bar"))));
+        AutomatonQuery a3 = new AutomatonQuery(NewTerm("foobar"), Operations.Concatenate(ListUtils.Of(Automata.MakeString("foo"), Automata.MakeString("bar"))));
         // different than a1 (same term, but different language)
         AutomatonQuery a4 = new AutomatonQuery(NewTerm("foobar"), Automata.MakeString("different"));
         // different than a1 (different term, same language)
@@ -150,7 +150,7 @@ public class TestAutomatonQuery : LuceneTestCase
     public virtual void TestRewritePrefix()
     {
         Lucene.Util.Automaton.Automaton pfx = Automata.MakeString("do");
-        Lucene.Util.Automaton.Automaton prefixAutomaton = Operations.Concatenate(List.Of(pfx, Automata.MakeAnyString()));
+        Lucene.Util.Automaton.Automaton prefixAutomaton = Operations.Concatenate(ListUtils.Of(pfx, Automata.MakeAnyString()));
         AutomatonQuery aq = new AutomatonQuery(NewTerm("bogus"), prefixAutomaton);
         AssertEquals(3, AutomatonQueryNrHits(aq));
     }

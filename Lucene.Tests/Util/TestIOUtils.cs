@@ -21,6 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Util;
 public class TestIOUtils : LuceneTestCase
 {
@@ -54,11 +55,11 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestCloseExposesErrors()
     {
-        IDisposable exceptionClose = (() =>
+        IDisposable exceptionClose = WrapperUtils.Create(() =>
         {
             throw new System.IO.IOException("IO");
         });
-        IDisposable errorClose = (() =>
+        IDisposable errorClose = WrapperUtils.Create(() =>
         {
             throw new IOError(new System.IO.IOException("IOERR"));
         });
@@ -68,7 +69,10 @@ public class TestIOUtils : LuceneTestCase
         Exception topErr = new Exception("Err");
         Exception thrown = ExpectThrows(typeof(Exception), (() => IOUtils.CloseWhileSuppressingExceptions(topErr, exceptionClose, errorClose)));
         AssertThat(thrown, SameInstance(topErr));
-        AssertThat(thrown.GetSuppressed(), ArrayContainingInAnyOrder(InstanceOf(typeof(System.IO.IOException)), InstanceOf(typeof(IOError))));
+        Exception[] suppressed = thrown.GetSuppressed();
+        AssertEquals(2, suppressed.Length);
+        AssertTrue(suppressed.Any(e => e is System.IO.IOException));
+        AssertTrue(suppressed.Any(e => e is IOError));
         // the IOError takes precedence, and is thrown in preference to the Exception
         Exception suppressedEx = new Exception("Ex");
         thrown = ExpectThrows(typeof(IOError), (() => IOUtils.CloseWhileSuppressingExceptions(suppressedEx, exceptionClose, errorClose)));

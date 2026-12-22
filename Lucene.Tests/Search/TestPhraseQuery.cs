@@ -712,31 +712,31 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         DummyImpactsEnum impacts1 = new DummyImpactsEnum(1000);
         DummyImpactsEnum impacts2 = new DummyImpactsEnum(2000);
         ImpactsSource mergedImpacts = ExactPhraseMatcher.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 });
-        impacts1.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 });
+        impacts1.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 });
         // Merge with empty impacts
-        impacts2.Reset(new Lucene.Index.Impact[0][], new int[0]);
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Codecs.Impact[0][], new int[0]);
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Merge with dummy impacts
-        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(int.MaxValue, 1) } }, new int[] { 5000 });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(int.MaxValue, 1) } }, new int[] { 5000 });
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Merge with dummy impacts that we don't special case
-        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(int.MaxValue, 2) } }, new int[] { 5000 });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(int.MaxValue, 2) } }, new int[] { 5000 });
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // First level of impacts2 doesn't cover the first level of impacts1
-        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(6, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 90, 1000 });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(7, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(6, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(7, 13) } }, new int[] { 90, 1000 });
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(7, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(7, 13) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Second level of impacts2 doesn't cover the first level of impacts1
-        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(6, 11) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 150, 900 });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(3, 11), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(6, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
-        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(4, 10), new Lucene.Index.Impact(9, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(1, 1), new Lucene.Index.Impact(4, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14), new Lucene.Index.Impact(13, 15) } }, new int[] { 113, 950 });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(4, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(6, 11) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(7, 13) } }, new int[] { 150, 900 });
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(3, 11), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(6, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts2.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(4, 10), new Lucene.Codecs.Impact(9, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(1, 1), new Lucene.Codecs.Impact(4, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14), new Lucene.Codecs.Impact(13, 15) } }, new int[] { 113, 950 });
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(4, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
         // Make sure negative norms are treated as unsigned
-        impacts1.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, -10), new Lucene.Index.Impact(8, -5) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, -15), new Lucene.Index.Impact(8, -5), new Lucene.Index.Impact(12, -3) } }, new int[] { 110, 945 });
-        impacts2.Reset(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(12, -4) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(12, -4), new Lucene.Index.Impact(20, -1) } }, new int[] { 150, 960 });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(8, -4) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(8, -4), new Lucene.Index.Impact(12, -3) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        impacts1.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, -10), new Lucene.Codecs.Impact(8, -5) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, -15), new Lucene.Codecs.Impact(8, -5), new Lucene.Codecs.Impact(12, -3) } }, new int[] { 110, 945 });
+        impacts2.Reset(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(12, -4) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(12, -4), new Lucene.Codecs.Impact(20, -1) } }, new int[] { 150, 960 });
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(8, -4) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(8, -4), new Lucene.Codecs.Impact(12, -3) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
     }
 
-    private static void AssertEquals(Lucene.Index.Impact[][] impacts, int[] docIdUpTo, Impacts actual)
+    private static void AssertEquals(Lucene.Codecs.Impact[][] impacts, int[] docIdUpTo, Impacts actual)
     {
         AssertEquals(impacts.Length, actual.NumLevels());
         for (int i = 0; i < impacts.Length; ++i)
@@ -746,12 +746,12 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         }
     }
 
-    private static IList<Lucene.Index.Impact> CopyOf(FreqAndNormBuffer buffer)
+    private static IList<Lucene.Codecs.Impact> CopyOf(FreqAndNormBuffer buffer)
     {
-        IList<Lucene.Index.Impact> copy = new List();
+        IList<Lucene.Codecs.Impact> copy = new List<Lucene.Codecs.Impact>();
         for (int i = 0; i < buffer.size; ++i)
         {
-            copy.Add(new Lucene.Index.Impact(buffer.freqs[i], buffer.norms[i]));
+            copy.Add(new Lucene.Codecs.Impact(buffer.freqs[i], buffer.norms[i]));
         }
 
         return copy;
@@ -760,14 +760,14 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     private class DummyImpactsEnum : ImpactsEnum
     {
         private readonly long cost;
-        private Lucene.Index.Impact[][] impacts;
+        private Lucene.Codecs.Impact[][] impacts;
         private int[] docIdUpTo;
         internal DummyImpactsEnum(long cost)
         {
             this.cost = cost;
         }
 
-        internal virtual void Reset(Lucene.Index.Impact[][] impacts, int[] docIdUpTo)
+        internal virtual void Reset(Lucene.Codecs.Impact[][] impacts, int[] docIdUpTo)
         {
             this.impacts = impacts;
             this.docIdUpTo = docIdUpTo;
@@ -865,7 +865,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             Lucene.Document.Document doc = new Lucene.Document.Document();
             int numTerms = Random().NextInt(1 << Random().NextInt(5));
             string text = IntStream.Range(0, numTerms).MapToObj(((_) => Random().NextBoolean() ? "a" : Random().NextBoolean() ? "b" : "c")).Collect(Collectors.Joining(" "));
-            doc.Add(new TextField("foo", text, Store.NO));
+            doc.Add(new TextField("foo", text, Field.Store.NO));
             w.AddDocument(doc);
         }
 

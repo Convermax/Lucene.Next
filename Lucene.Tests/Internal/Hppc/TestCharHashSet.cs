@@ -128,7 +128,7 @@ public class TestCharHashSet : LuceneTestCase
 
         MatcherAssert.AssertThat(set.Size(), Is(EqualTo(0)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(true));
-        MatcherAssert.AssertThat<HashSet<char>>(Set(set.ToArray()), Is(Empty<HashSet<char>, char>()));
+        MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty<HashSet<char>, char>()));
         MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(false));
         index = set.IndexOf(EMPTY_KEY);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(false));

@@ -90,7 +90,7 @@ public class TestMaxTermFrequency : LuceneTestCase
 
         expected.Add(max);
         Collections.Shuffle(terms, Random());
-        return DummyArrays.ToString(terms.ToArray<String[]>());
+        return DummyArrays.ToString(terms.ToArray());
     }
 
     /// <summary>

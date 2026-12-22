@@ -115,9 +115,9 @@ public class TestNumericComparator : LuceneTestCase
                 }
 
                 // Index one doc with without long_field_1 and long_field_2 fields
-                var doc = new Lucene.Document.Document();
-                doc.Add(new NumericDocValuesField("another_field", numDocs));
-                writer.AddDocument(doc);
+                var missingDoc = new Lucene.Document.Document();
+                missingDoc.Add(new NumericDocValuesField("another_field", numDocs));
+                writer.AddDocument(missingDoc);
                 writer.Flush();
                 using (var reader = DirectoryReader.Open(writer))
                 {
@@ -127,22 +127,22 @@ public class TestNumericComparator : LuceneTestCase
                         var sortField = new SortField("long_field_1", SortField.Type.LONG, false, long.MinValue);
                         var topDocs = indexSearcher.Search(MatchAllDocsQuery.INSTANCE, 3, new Sort(sortField));
                         AssertEquals(numDocs, topDocs.scoreDocs[0].doc);
-                        AssertEquals(long.MinValue, ((FieldDoc)(topDocs.scoreDocs[0])).fields[0]);
+                        AssertEquals(long.MinValue, ((FieldDoc)(topDocs.scoreDocs[0])).fields.GetValue(0));
                         AssertEquals(0, topDocs.scoreDocs[1].doc);
-                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[1])).fields[0]);
+                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[1])).fields.GetValue(0));
                         AssertEquals(1, topDocs.scoreDocs[2].doc);
-                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[2])).fields[0]);
+                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[2])).fields.GetValue(0));
                     }
 
                     {
                         var sortField = new SortField("long_field_2", SortField.Type.LONG, false, long.MinValue);
                         var topDocs = indexSearcher.Search(MatchAllDocsQuery.INSTANCE, 3, new Sort(sortField));
                         AssertEquals(numDocs, topDocs.scoreDocs[0].doc);
-                        AssertEquals(long.MinValue, ((FieldDoc)(topDocs.scoreDocs[0])).fields[0]);
+                        AssertEquals(long.MinValue, ((FieldDoc)(topDocs.scoreDocs[0])).fields.GetValue(0));
                         AssertEquals(0, topDocs.scoreDocs[1].doc);
-                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[1])).fields[0]);
+                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[1])).fields.GetValue(0));
                         AssertEquals(1, topDocs.scoreDocs[2].doc);
-                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[2])).fields[0]);
+                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[2])).fields.GetValue(0));
                     }
                 }
             }
@@ -183,14 +183,14 @@ public class TestNumericComparator : LuceneTestCase
                     {
                         var sortField = new SortField(field, SortField.Type.LONG, false);
                         var topDocs = indexSearcher.Search(MatchAllDocsQuery.INSTANCE, 3, new Sort(sortField));
-                        AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
-                        AssertEquals(numDocs, topDocs.totalHits.Value());
+                        AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
+                        AssertEquals(numDocs, topDocs.totalHits.value);
                         AssertEquals(0, topDocs.scoreDocs[0].doc);
-                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[0])).fields[0]);
+                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[0])).fields.GetValue(0));
                         AssertEquals(1, topDocs.scoreDocs[1].doc);
-                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[1])).fields[0]);
+                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[1])).fields.GetValue(0));
                         AssertEquals(2, topDocs.scoreDocs[2].doc);
-                        AssertEquals(2L, ((FieldDoc)(topDocs.scoreDocs[2])).fields[0]);
+                        AssertEquals(2L, ((FieldDoc)(topDocs.scoreDocs[2])).fields.GetValue(0));
                     }
                 }
             }

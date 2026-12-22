@@ -175,7 +175,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     public virtual void TestDeleteAndList()
     {
         // relies on windows semantics
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         System.IO.FileSystemInfo indexPath = provider.WrapPath(path);
         using (FileSwitchDirectory dir = new FileSwitchDirectory(Collections.Singleton("tim"), new NIOFSDirectory(indexPath), new NIOFSDirectory(indexPath), true))

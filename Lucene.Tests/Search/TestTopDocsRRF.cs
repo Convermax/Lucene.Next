@@ -65,7 +65,7 @@ public class TestTopDocsRRF : LuceneTestCase
     {
         TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 10F, 0), new ScoreDoc(10, 5F, 1), new ScoreDoc(20, 3F, 0) });
         TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(10, 10F, -1), new ScoreDoc(20, 5F, -1) });
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => TopDocs.Rrf(3, 20, new TopDocs[] { td1, td2 })));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TopDocs.Rrf(3, 20, new TopDocs[] { td1, td2 })));
         AssertTrue(e.GetMessage().Contains("shardIndex"));
     }
 
@@ -73,7 +73,7 @@ public class TestTopDocsRRF : LuceneTestCase
     {
         TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
         TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => TopDocs.Rrf(0, 20, new TopDocs[] { td1, td2 })));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TopDocs.Rrf(0, 20, new TopDocs[] { td1, td2 })));
         AssertTrue(e.GetMessage().Contains("topN"));
     }
 
@@ -81,7 +81,7 @@ public class TestTopDocsRRF : LuceneTestCase
     {
         TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
         TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => TopDocs.Rrf(3, 0, new TopDocs[] { td1, td2 })));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TopDocs.Rrf(3, 0, new TopDocs[] { td1, td2 })));
         AssertTrue(e.GetMessage().Contains("k"));
     }
 }

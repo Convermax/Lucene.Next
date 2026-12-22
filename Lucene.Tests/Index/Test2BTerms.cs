@@ -173,7 +173,7 @@ public class Test2BTerms : LuceneTestCase
             {
                 long t0 = DummySystem.NanoTime();
                 w.AddDocument(doc);
-                System.@out.Println(i + " of " + numDocs + " " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms");
+                DummySystem.@out.Println(i + " of " + numDocs + " " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms");
             }
 
             savedTerms = ts.savedTerms;
@@ -235,7 +235,7 @@ public class Test2BTerms : LuceneTestCase
         for (int iter = 0; iter < 10 * terms.Count; iter++)
         {
             BytesRef term = terms[Random().NextInt(terms.Count)];
-            System.@out.Println("TEST: search " + term);
+            DummySystem.@out.Println("TEST: search " + term);
             long t0 = DummySystem.NanoTime();
             long count = s.Count(new TermQuery(new Term("field", term)));
             if (count <= 0)
@@ -244,7 +244,7 @@ public class Test2BTerms : LuceneTestCase
                 failed = true;
             }
 
-            System.@out.Println("  took " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms");
+            DummySystem.@out.Println("  took " + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms");
             TermsEnum.SeekStatus result = termsEnum.SeekCeil(term);
             if (result != TermsEnum.SeekStatus.FOUND)
             {

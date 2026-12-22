@@ -451,7 +451,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             int totalThreads = 4;
             for (int i = 0; i < totalThreads; i++)
             {
-                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeScheduler, mergeSource, merge, executor, threadsExecutedOnSelf, threadsExecutedOnPool));
+                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeScheduler, mergeSource, merge, executor, threadsExecutedOnSelf, threadsExecutedOnPool, latch));
             }
 
             foreach (ConcurrentMergeScheduler.MergeThread thread in mergeScheduler.mergeThreads)
@@ -498,7 +498,20 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousMergeThread : ConcurrentMergeScheduler.MergeThread
     {
-        public void Run()
+        private readonly Executor executor;
+        private readonly AtomicInt32 threadsExecutedOnSelf;
+        private readonly AtomicInt32 threadsExecutedOnPool;
+        private readonly CountDownLatch latch;
+
+        public AnonymousMergeThread(ConcurrentMergeScheduler pclass, ConcurrentMergeScheduler.MergeSource mergeSource, MergePolicy.OneMerge merge, Executor executor, AtomicInt32 threadsExecutedOnSelf, AtomicInt32 threadsExecutedOnPool, CountDownLatch latch) : base(pclass, mergeSource, merge)
+        {
+            this.executor = executor;
+            this.threadsExecutedOnSelf = threadsExecutedOnSelf;
+            this.threadsExecutedOnPool = threadsExecutedOnPool;
+            this.latch = latch;
+        }
+
+        public override void Run()
         {
             executor.Execute((() =>
             {
@@ -1026,7 +1039,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetOpenMode(OpenMode.APPEND);
-        iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler8());
+        iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler8(closed));
         // Opening with APPEND on an empty directory should fail with IndexNotFoundException,
         // which happens after mergeScheduler.initialize() has already created the CachedExecutor.
         ExpectThrows(typeof(IndexNotFoundException), (() => new Lucene.Index.IndexWriter(dir, iwc)));
@@ -1037,6 +1050,13 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler8 : ConcurrentMergeScheduler
     {
+        private readonly AtomicBoolean closed;
+
+        public AnonymousConcurrentMergeScheduler8(AtomicBoolean closed)
+        {
+            this.closed = closed;
+        }
+
         public override void Dispose()
         {
             base.Dispose();

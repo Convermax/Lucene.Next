@@ -29,18 +29,18 @@ public class TestTrie : LuceneTestCase
     public virtual void TestStrategyChoose()
     {
         // bits use 32 bytes while reverse_array use 31 bytes, choose reverse_array
-        AssertSame(ChildSaveStrategy.REVERSE_ARRAY, ChildSaveStrategy.Choose(0, 255, 226));
+        AssertSame(ChildSaveStrategy.REVERSE_ARRAY, ChildSaveStrategyUtils.Choose(0, 255, 226));
         // bits use 32 bytes while array use 31 bytes, choose array
-        AssertSame(ChildSaveStrategy.ARRAY, ChildSaveStrategy.Choose(0, 255, 32));
+        AssertSame(ChildSaveStrategy.ARRAY, ChildSaveStrategyUtils.Choose(0, 255, 32));
         // array and bits both use 32 position bytes, we choose bits.
-        AssertSame(ChildSaveStrategy.BITS, ChildSaveStrategy.Choose(0, 255, 33));
+        AssertSame(ChildSaveStrategy.BITS, ChildSaveStrategyUtils.Choose(0, 255, 33));
         // reverse_array and bits both use 32 position bytes, we choose bits.
-        AssertSame(ChildSaveStrategy.BITS, ChildSaveStrategy.Choose(0, 255, 225));
+        AssertSame(ChildSaveStrategy.BITS, ChildSaveStrategyUtils.Choose(0, 255, 225));
     }
 
     public virtual void TestRandomTerms()
     {
-        Func<byte[]> supplier = TestTrie.RandomBytes();
+        Func<byte[]> supplier = TestTrie.RandomBytes;
         TestTrieBuilder(supplier, AtLeast(1000));
         TestTrieLookup(supplier, 12);
     }
@@ -80,7 +80,7 @@ public class TestTrie : LuceneTestCase
 
     private void TestTrieBuilder(Func<byte[]> randomBytesSupplier, int count)
     {
-        Dictionary<BytesRef, TrieBuilder.Output> expected = new TreeMap();
+        IDictionary<BytesRef, TrieBuilder.Output> expected = new TreeMap<BytesRef, TrieBuilder.Output>();
         expected.Put(new BytesRef(""), new TrieBuilder.Output(0L, false, new BytesRef("emptyOutput")));
         for (int i = 0; i < count; i++)
         {
@@ -101,8 +101,8 @@ public class TestTrie : LuceneTestCase
             trieBuilder.Append(add);
         }
 
-        Dictionary<BytesRef, TrieBuilder.Output> actual = new TreeMap();
-        trieBuilder.Visit(actual.Put());
+        IDictionary<BytesRef, TrieBuilder.Output> actual = new TreeMap<BytesRef, TrieBuilder.Output>();
+        trieBuilder.Visit((k, v) => actual.Put(k, v));
         AssertEquals(expected, actual);
     }
 
@@ -110,7 +110,7 @@ public class TestTrie : LuceneTestCase
     {
         for (int iter = 1; iter <= round; iter++)
         {
-            Dictionary<BytesRef, TrieBuilder.Output> expected = new TreeMap();
+            IDictionary<BytesRef, TrieBuilder.Output> expected = new TreeMap<BytesRef, TrieBuilder.Output>();
             expected.Put(new BytesRef(""), new TrieBuilder.Output(0L, false, new BytesRef("emptyOutput")));
             int n = 1 << iter;
             for (int i = 0; i < n; i++)
@@ -207,17 +207,17 @@ public class TestTrie : LuceneTestCase
         }
 
         AssertTrue(parent.HasOutput());
-        AssertEquals(expected.Fp(), parent.outputFp);
-        AssertEquals(expected.HasTerms(), parent.hasTerms);
-        if (expected.FloorData() == null)
+        AssertEquals(expected.fp, parent.outputFp);
+        AssertEquals(expected.hasTerms, parent.hasTerms);
+        if (expected.floorData == null)
         {
             AssertFalse(parent.IsFloor());
         }
         else
         {
-            byte[] bytes = new byte[expected.FloorData().length];
+            byte[] bytes = new byte[expected.floorData.length];
             parent.FloorData(reader).ReadBytes(bytes, 0, bytes.Length);
-            AssertArrayEquals(BytesRef.DeepCopyOf(expected.FloorData()).bytes, bytes);
+            AssertArrayEquals(BytesRef.DeepCopyOf(expected.floorData).bytes, bytes);
         }
     }
 

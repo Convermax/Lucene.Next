@@ -134,7 +134,7 @@ public class TestTessellator : LuceneTestCase
     {
         string wkt = "POLYGON((172.42 51.3, 180.0 51.3, 180.0 71.4, 172.42 71.4, 172.42 51.3), " + "(-180.0 51.3, -129.99 51.3, -129.99 71.4, -180.0 71.4, -180.0 51.3))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
         AssertEquals("Illegal hole detected: [[-180.0, 51.3], [-129.99, 51.3], [-129.99, 71.4], [-180.0, 71.4], [-180.0, 51.3]]", ex.GetMessage());
         float[] xs = new float[polygon.NumPoints()];
         float[] ys = new float[polygon.NumPoints()];
@@ -153,7 +153,7 @@ public class TestTessellator : LuceneTestCase
         }
 
         XYPolygon xyPolygon = new XYPolygon(xs, ys, new XYPolygon(xsHole, ysHole));
-        ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(xyPolygon, true)));
+        ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(xyPolygon, true)));
         AssertEquals("Illegal hole detected: [[-180.0, 51.3], [-129.99, 51.3], [-129.99, 71.4], [-180.0, 71.4], [-180.0, 51.3]]", ex.GetMessage());
     }
 
@@ -257,7 +257,7 @@ public class TestTessellator : LuceneTestCase
     {
         string wkt = "POLYGON((14.1989238 40.8274753, 14.1990593 40.8275004, 14.1991793 40.8275226, 14.1993451 40.8275478, 14.1993761 40.8275525, 14.1994599 40.8275746, 14.1996909 40.8276174, 14.1996769 40.8276728, 14.1993975 40.8277665, " + "14.1993717 40.8277752, 14.1992074 40.8278304, 14.1990929 40.8278688, 14.1989635 40.8279122, 14.1988594 40.8276864, 14.1989238 40.8274753), (14.1993717 40.8277752, 14.1993975 40.8277665, 14.1995864 40.8276576, 14.1994599 40.8275746," + " 14.1993761 40.8275525, 14.1993451 40.8275478, 14.1993073 40.8276704, 14.1993717 40.8277752), (14.1990593 40.8275004, 14.1989907 40.8276889, 14.1990929 40.8278688, 14.1992074 40.8278304, 14.1991335 40.8276763, 14.1991793 40.8275226, 14.1990593 40.8275004))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
         AssertEquals("Polygon ring self-intersection at lat=40.8277665 lon=14.1993975", ex.GetMessage());
     }
 

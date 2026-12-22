@@ -56,7 +56,7 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
         }
 
         riw.Dispose();
-        CheckHeaders(dir, new Dictionary());
+        CheckHeaders(dir, new Dictionary<string, string>());
         dir.Dispose();
     }
 

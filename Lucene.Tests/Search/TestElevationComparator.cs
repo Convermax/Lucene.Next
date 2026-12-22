@@ -198,33 +198,33 @@ internal class ElevationComparatorSource : FieldComparatorSource
         }
     }
 
-    private sealed class AnonymousFieldComparator : FieldComparator
+    private sealed class AnonymousFieldComparator : FieldComparator<int>
     {
         internal readonly int[] values;
         internal int bottomVal;
-        public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
             return new AnonymousLeafFieldComparator(pclass, this, context);
         }
 
-        public int Compare(int slot1, int slot2)
+        public override int Compare(int slot1, int slot2)
         {
             // values will be small enough that there is no overflow concern
             return values[slot2] - values[slot1];
         }
 
-        public int CompareValues(int first, int second)
+        public override int CompareValues(int first, int second)
         {
             // values will be small enough that there is no overflow concern
             return second - first;
         }
 
-        public void SetTopValue(int value)
+        public override void SetTopValue(int value)
         {
             throw new NotSupportedException();
         }
 
-        public int Value(int slot)
+        public override int Value(int slot)
         {
             return values[slot];
         }

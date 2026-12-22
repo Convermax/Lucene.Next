@@ -41,7 +41,7 @@ public class TestDecompressLZ4 : LuceneTestCase
             0
         };
         byte[] output = new byte[18];
-        var e = AssertThrows(typeof(System.IO.IOException), (() => LZ4.Decompress(new ByteArrayDataInput(input), output.Length, output, 0)));
+        var e = AssertThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => LZ4.Decompress(new ByteArrayDataInput(input), output.Length, output, 0)));
         AssertEquals("offset 0 is invalid", e.GetMessage());
     }
 }

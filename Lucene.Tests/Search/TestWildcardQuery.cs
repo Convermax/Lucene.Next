@@ -27,6 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestWildcardQuery : LuceneTestCase
 {
@@ -62,9 +63,9 @@ public class TestWildcardQuery : LuceneTestCase
         Query q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.SCORING_BOOLEAN_REWRITE));
         AssertThat(q, InstanceOf(typeof(TermQuery)));
         q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.CONSTANT_SCORE_REWRITE));
-        AssertThat(q, InstanceOf(typeof(MultiTermQueryConstantScoreWrapper)));
+        AssertThat(q, InstanceOf(typeof(MultiTermQueryConstantScoreWrapper<MultiTermQuery>)));
         q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE));
-        AssertThat(q, InstanceOf(typeof(MultiTermQueryConstantScoreBlendedWrapper)));
+        AssertThat(q, InstanceOf(typeof(MultiTermQueryConstantScoreBlendedWrapper<MultiTermQuery>)));
         q = searcher.Rewrite(new WildcardQuery(new Term("field", "nowildcard"), MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE));
         AssertThat(q, InstanceOf(typeof(ConstantScoreQuery)));
         reader.Dispose();
@@ -472,7 +473,7 @@ public class TestWildcardQuery : LuceneTestCase
 
     private static Lucene.Index.TermsEnum NextCountingTermsEnum(Lucene.Index.TermsEnum @in, AtomicInt32 counter)
     {
-        return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in, this);
+        return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in, counter);
     }
 
     private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : FilterLeafReader.FilterTermsEnum
@@ -498,7 +499,7 @@ public class TestWildcardQuery : LuceneTestCase
     private class NextCountingReaderWrapper : FilterDirectoryReader
     {
         private readonly AtomicInt32 counter;
-        internal NextCountingReaderWrapper(Lucene.Index.DirectoryReader @in, AtomicInt32 counter) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        internal NextCountingReaderWrapper(Lucene.Index.DirectoryReader @in, AtomicInt32 counter) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper(counter))
         {
             this.counter = counter;
         }
@@ -507,25 +508,32 @@ public class TestWildcardQuery : LuceneTestCase
         {
             public override Lucene.Index.TermsEnum GetEnumerator()
             {
-                return NextCountingTermsEnum(@in.GetEnumerator(), this.pclass.counter);
+                return NextCountingTermsEnum(@in.GetEnumerator(), counter);
             }
 
             public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton, BytesRef startTerm)
             {
-                return NextCountingTermsEnum(@in.Intersect(automaton, startTerm), this.pclass.counter);
+                return NextCountingTermsEnum(@in.Intersect(automaton, startTerm), counter);
             }
 
             private readonly Lucene.Index.Terms @in;
-            private readonly TestWildcardQuery pclass;
-            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Lucene.Index.Terms @in, TestWildcardQuery pclass) : base(@in)
+            private readonly AtomicInt32 counter;
+            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Lucene.Index.Terms @in, AtomicInt32 counter) : base(@in)
             {
                 this.@in = @in;
-                this.pclass = pclass;
+                this.counter = counter;
             }
         }
 
         private sealed class AnonymousFilterLeafReader : FilterLeafReader
         {
+            private readonly AtomicInt32 counter;
+
+            public AnonymousFilterLeafReader(LeafReader @in, AtomicInt32 counter) : base(@in)
+            {
+                this.counter = counter;
+            }
+
             public override Terms Terms(string field)
             {
                 Terms terms = base.Terms(field);
@@ -534,7 +542,7 @@ public class TestWildcardQuery : LuceneTestCase
                     return null;
                 }
 
-                return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms);
+                return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms, counter);
             }
 
             public override CacheHelper GetCoreCacheHelper()
@@ -550,9 +558,16 @@ public class TestWildcardQuery : LuceneTestCase
 
         private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
         {
+            private readonly AtomicInt32 counter;
+
+            public AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper(AtomicInt32 counter)
+            {
+                this.counter = counter;
+            }
+
             public override LeafReader Wrap(LeafReader reader)
             {
-                return new AnonymousFilterLeafReader(reader);
+                return new AnonymousFilterLeafReader(reader, counter);
             }
         }
 

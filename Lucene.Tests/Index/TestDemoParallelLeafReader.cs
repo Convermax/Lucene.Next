@@ -423,7 +423,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             // Marker file, telling us this index is in fact done.  This way if we crash while
                             // doing the reindexing for a given segment, we will
                             // later try again:
-                            dir.CreateOutput("done", this.pclass.IOContext.DEFAULT).Dispose();
+                            dir.CreateOutput("done", IOContext.DEFAULT).Dispose();
                         }
                         else
                         {
@@ -436,7 +436,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
                         if (!(infos.Count() == 1))
                             throw new InvalidOperationException("infos.Count==1");
-                        LeafReader parLeafReader = new SegmentReader(infos.Info(0), Version.LATEST.major, this.pclass.IOContext.DEFAULT);
+                        LeafReader parLeafReader = new SegmentReader(infos.Info(0), Lucene.Util.Version.LATEST.major, IOContext.DEFAULT);
                         if (DEBUG)
                             DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: opened parallel reader: " + parLeafReader);
                         if (doCache)

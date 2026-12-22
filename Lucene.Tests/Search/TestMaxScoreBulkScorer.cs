@@ -214,15 +214,15 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 case 0:
                     AssertEquals(0, doc);
                     AssertEquals(2, scorer.Score(), 0);
-                    scorer.SetMinCompetitiveScore(Math.NextUp(2));
+                    scorer.SetMinCompetitiveScore(MathUtils.NextUp(2));
                     break;
                 case 1:
                     AssertEquals(12288, doc);
                     AssertEquals(2 + 1, scorer.Score(), 0);
-                    scorer.SetMinCompetitiveScore(Math.NextUp(2 + 1));
+                    scorer.SetMinCompetitiveScore(MathUtils.NextUp(2 + 1));
                     break;
                 default:
-                    System.@out.Println(i);
+                    DummySystem.@out.Println(i);
                     Fail();
                     break;
             }
@@ -491,7 +491,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         )
         {
             BulkScorer scorer = weight.BulkScorer(searcher.GetIndexReader().Leaves()[0]);
-            LeafCollector collector = new AnonymousLeafCollector6();
+            LeafCollector collector = new AnonymousLeafCollector6(minCompetitiveScore);
             scorer.Score(collector, liveDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
             collector.Finish();
         }
@@ -518,7 +518,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         internal int i = 0;
         private float minCompetitiveScore;
 
-        public AnonymousLeafCollector4(float minCompetitiveScore)
+        public AnonymousLeafCollector6(float minCompetitiveScore)
         {
             this.minCompetitiveScore = minCompetitiveScore;
         }
@@ -736,7 +736,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         FakeScorer fox = new FakeScorer("fox");
         fox.cost = 900;
         fox.maxScore = 1.1F;
-        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, DummyArrays.AsList(the, quick, fox), null);
+        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, DummyArrays.AsList<Scorer>(the, quick, fox), null);
         the.docID = 4;
         the.maxScoreUpTo = 130;
         quick.docID = 4;
@@ -1123,7 +1123,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
             Weight inner = @delegate.CreateWeight(searcher, scoreMode, boost);
-            return new AnonymousFilterWeight(this, inner, inner);
+            return new AnonymousFilterWeight(this, inner, scoreMode);
         }
 
         private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
@@ -1175,9 +1175,15 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             }
 
             private readonly ScorerSupplier innerSS;
-            public AnonymousScorerSupplier(ScorerSupplier innerSS)
+            internal readonly int[] intoBitSetCalls;
+            internal readonly int[] advanceCalls;
+            private readonly ScoreMode scoreMode;
+            public AnonymousScorerSupplier(ScorerSupplier innerSS, int[] intoBitSetCalls, int[] advanceCalls, ScoreMode scoreMode)
             {
                 this.innerSS = innerSS;
+                this.intoBitSetCalls = intoBitSetCalls;
+                this.advanceCalls = advanceCalls;
+                this.scoreMode = scoreMode;
             }
         }
 
@@ -1188,16 +1194,17 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 ScorerSupplier innerSS = inner.ScorerSupplier(context);
                 if (innerSS == null)
                     return null;
-                return new AnonymousScorerSupplier(innerSS);
+                return new AnonymousScorerSupplier(innerSS, query.intoBitSetCalls, query.advanceCalls, scoreMode);
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly CountingFilterQuery query;
             private readonly Lucene.Search.Weight inner;
-            private readonly Weight inner;
-            public AnonymousFilterWeight(Lucene.Search.Query query, Lucene.Search.Weight inner, Weight inner) : base(query, inner)
+            private readonly ScoreMode scoreMode;
+            public AnonymousFilterWeight(CountingFilterQuery query, Lucene.Search.Weight inner, ScoreMode scoreMode) : base(query, inner)
             {
+                this.query = query;
                 this.inner = inner;
-                this.inner = inner;
+                this.scoreMode = scoreMode;
             }
         }
 
@@ -1211,7 +1218,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             return "CountingFilter(" + @delegate.ToString(field) + ")";
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return obj is CountingFilterQuery cfq && @delegate.Equals(cfq.@delegate);
         }

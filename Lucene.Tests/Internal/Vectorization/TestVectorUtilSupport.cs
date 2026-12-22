@@ -339,7 +339,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
             vector[i] = (r.NextFloat() * (max - min)) + min;
         }
 
-        IList<byte[]> outputs = new List();
+        IList<byte[]> outputs = new List<byte[]>();
         AssertFloatReturningProviders(((p) =>
         {
             byte[] output = new byte[size];
@@ -362,19 +362,19 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
 
     private void AssertFloatReturningProviders(ToDoubleFunction<VectorUtilSupport> func)
     {
-        double luceneProviderResults = func.ApplyAsDouble(LUCENE_PROVIDER.GetVectorUtilSupport());
-        double panamaProviderResults = func.ApplyAsDouble(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport());
+        double luceneProviderResults = func(LUCENE_PROVIDER.GetVectorUtilSupport());
+        double panamaProviderResults = func(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport());
         double delta = Math.Max(this.delta, this.delta * Math.Max(luceneProviderResults, panamaProviderResults));
         AssertEquals(luceneProviderResults, panamaProviderResults, delta);
     }
 
     private void AssertIntReturningProviders(ToIntFunction<VectorUtilSupport> func)
     {
-        AssertEquals(func.ApplyAsInt(LUCENE_PROVIDER.GetVectorUtilSupport()), func.ApplyAsInt(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport()));
+        AssertEquals(func(LUCENE_PROVIDER.GetVectorUtilSupport()), func(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport()));
     }
 
     private void AssertLongReturningProviders(ToLongFunction<VectorUtilSupport> func)
     {
-        AssertEquals(func.ApplyAsLong(LUCENE_PROVIDER.GetVectorUtilSupport()), func.ApplyAsLong(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport()));
+        AssertEquals(func(LUCENE_PROVIDER.GetVectorUtilSupport()), func(PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport()));
     }
 }

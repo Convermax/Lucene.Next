@@ -32,15 +32,17 @@ public class TestMultiLevelSkipList : LuceneTestCase
 {
     internal class CountingDirectory : MockDirectoryWrapper
     {
-        public CountingDirectory(Lucene.Store.Directory @delegate) : base(Random(), @delegate)
+        private readonly TestMultiLevelSkipList pclass;
+        public CountingDirectory(TestMultiLevelSkipList pclass, Lucene.Store.Directory @delegate) : base(Random(), @delegate)
         {
+            this.pclass = pclass;
         }
 
         public override IndexInput OpenInput(string fileName, Lucene.Store.IOContext context)
         {
             IndexInput @in = base.OpenInput(fileName, context);
             if (fileName.EndsWith(".frq"))
-                @in = new CountingStream(@in);
+                @in = new CountingStream(pclass, @in);
             return @in;
         }
     }
@@ -52,7 +54,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
 
     public virtual void TestSimpleSkip()
     {
-        Lucene.Store.Directory dir = new CountingDirectory(new ByteBuffersDirectory());
+        Lucene.Store.Directory dir = new CountingDirectory(this, new ByteBuffersDirectory());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new PayloadAnalyzer()).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())).SetMergePolicy(NewLogMergePolicy()));
         Term term = new Term("test", "a");
         for (int i = 0; i < 5000; i++)
@@ -136,8 +138,9 @@ public class TestMultiLevelSkipList : LuceneTestCase
     // of bytes read
     internal class CountingStream : FilterIndexInput
     {
-        internal CountingStream(IndexInput input) : base("CountingStream(" + input + ")", input)
+        internal CountingStream(TestMultiLevelSkipList pclass, IndexInput input) : base("CountingStream(" + input + ")", input)
         {
+            this.pclass = pclass;
         }
 
         public override byte ReadByte()
@@ -154,12 +157,12 @@ public class TestMultiLevelSkipList : LuceneTestCase
 
         public override CountingStream Clone()
         {
-            return new CountingStream(@in.Clone());
+            return new CountingStream(pclass, @in.Clone());
         }
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            return new CountingStream(@in.Slice(sliceDescription, offset, length));
+            return new CountingStream(pclass, @in.Slice(sliceDescription, offset, length));
         }
         private readonly TestMultiLevelSkipList pclass;
     }

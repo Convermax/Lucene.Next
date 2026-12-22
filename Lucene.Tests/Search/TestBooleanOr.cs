@@ -248,7 +248,7 @@ public class TestBooleanOr : LuceneTestCase
         Collections.Shuffle(optionalScorers, Random());
         BooleanScorer scorer = new BooleanScorer(optionalScorers, 1, Random().NextBoolean());
         IList<int> matches = new List<int>();
-        scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector(matches), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(DummyArrays.AsList(4000, 5000, 100000, 1000001, 1000051, 9999998, 9999999), matches);
     }
 

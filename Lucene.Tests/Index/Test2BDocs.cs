@@ -110,7 +110,7 @@ public class Test2BDocs : LuceneTestCase
         r.Dispose();
         dir.Dispose();
         long end = DummySystem.NanoTime();
-        System.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
+        DummySystem.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
         if (!(skips > 0))
             throw new InvalidOperationException("skips>0");
     }

@@ -428,7 +428,7 @@ public class TestPayloads : LuceneTestCase
         ThreadWrapper[] ingesters = new ThreadWrapper[numThreads];
         for (int i = 0; i < numThreads; i++)
         {
-            ingesters[i] = new AnonymousThreadWrapper(numDocs, field, pool, writer);
+            ingesters[i] = new AnonymousThreadWrapper(this, numDocs, field, pool, writer);
             ingesters[i].Start();
         }
 
@@ -471,7 +471,7 @@ public class TestPayloads : LuceneTestCase
                 for (int j = 0; j < numDocs; j++)
                 {
                     Lucene.Document.Document d = new Lucene.Document.Document();
-                    d.Add(new TextField(field, new PoolingPayloadTokenStream(pool)));
+                    d.Add(new TextField(field, new PoolingPayloadTokenStream(pclass, pool)));
                     writer.AddDocument(d);
                 }
             }
@@ -482,12 +482,14 @@ public class TestPayloads : LuceneTestCase
             }
         }
 
+        private readonly TestPayloads pclass;
         private readonly int numDocs;
         private readonly string field;
         private readonly ByteArrayPool pool;
         private readonly Lucene.Index.IndexWriter writer;
-        public AnonymousThreadWrapper(int numDocs, string field, ByteArrayPool pool, Lucene.Index.IndexWriter writer)
+        public AnonymousThreadWrapper(TestPayloads pclass, int numDocs, string field, ByteArrayPool pool, Lucene.Index.IndexWriter writer)
         {
+            this.pclass = pclass;
             this.numDocs = numDocs;
             this.field = field;
             this.pool = pool;
@@ -503,8 +505,9 @@ public class TestPayloads : LuceneTestCase
         private string term;
         internal CharTermAttribute termAtt;
         internal PayloadAttribute payloadAtt;
-        internal PoolingPayloadTokenStream(ByteArrayPool pool)
+        internal PoolingPayloadTokenStream(TestPayloads pclass, ByteArrayPool pool)
         {
+            this.pclass = pclass;
             this.pool = pool;
             payload = pool.Get();
             this.pclass.GenerateRandomData(payload);

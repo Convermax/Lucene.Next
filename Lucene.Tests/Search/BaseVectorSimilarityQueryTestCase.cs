@@ -30,11 +30,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCase
     where F: Field
-    where Q: Query
+    where Q: AbstractVectorSimilarityQuery
 {
     internal string vectorField, idField;
     internal VectorSimilarityFunction function;
@@ -146,8 +147,8 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     {
         ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), Float.NaN, DEFAULT_DECAY, null)));
         ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, Float.NaN, null)));
-        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, Math.NextDown(DECAY_MAX_APPROXIMATION), null)));
-        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, Math.NextUp(DECAY_MAX_QUALITY), null)));
+        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextDown(DECAY_MAX_APPROXIMATION), null)));
+        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextUp(DECAY_MAX_QUALITY), null)));
     }
 
     public virtual void TestEmptyIndex()
@@ -442,7 +443,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             searcher.SetQueryCache(null);
             // Use Math.nextDown(DECAY_MAX_QUALITY) to ensure approximate graph search is used,
             // since DECAY_MAX_QUALITY now triggers exact search which bypasses graph traversal
-            float highQualityNoExact = Math.NextDown(DECAY_MAX_QUALITY);
+            float highQualityNoExact = MathUtils.NextDown(DECAY_MAX_QUALITY);
             Query query = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, highQualityNoExact, null));
             // Expect some results without timeout
             AssertEquals(numDocs, searcher.Count(query));

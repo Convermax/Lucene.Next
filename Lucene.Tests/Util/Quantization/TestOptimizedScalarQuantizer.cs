@@ -72,7 +72,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                 AssertValidResults(result);
                 AssertValidQuantizedRange(destination, bit);
                 float[] dequantized = new float[dims];
-                DeQuantize(destination, dequantized, bit, result.LowerInterval(), result.UpperInterval(), centroid);
+                DeQuantize(destination, dequantized, bit, result.lowerInterval, result.upperInterval, centroid);
                 float mae = 0;
                 for (int k = 0; k < dims; ++k)
                 {
@@ -88,7 +88,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
     public virtual void TestAbusiveEdgeCases()
     {
         // large zero array
-        foreach (VectorSimilarityFunction vectorSimilarityFunction in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction vectorSimilarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
             if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
             {
@@ -98,13 +98,18 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
             float[] vector = new float[4096];
             float[] centroid = new float[4096];
             OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(vectorSimilarityFunction);
-            byte[][] destinations = new byte[MINIMUM_MSE_GRID.length][4096];
-            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(vector, destinations, ALL_BITS, centroid);
-            AssertEquals(MINIMUM_MSE_GRID.length, results.Length);
-            AssertValidResults(results);
-            foreach (byte[] destination in destinations)
+            byte[][] destinations = new byte[MINIMUM_MSE_GRID.Length][];
+            for (int i = 0; i < destinations.Length; i++)
             {
-                AssertArrayEquals(new byte[4096], destination);
+                destinations[i] = new byte[4096];
+            }
+
+            OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(vector, destinations, ALL_BITS, centroid);
+            AssertEquals(MINIMUM_MSE_GRID.Length, results.Length);
+            AssertValidResults(results);
+            foreach (byte[] dest in destinations)
+            {
+                AssertArrayEquals(new byte[4096], dest);
             }
 
             byte[] destination = new byte[4096];
@@ -117,7 +122,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         }
 
         // single value array
-        foreach (VectorSimilarityFunction vectorSimilarityFunction in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction vectorSimilarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
             float[] vector = new float[]
             {
@@ -134,9 +139,13 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
             }
 
             OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(vectorSimilarityFunction);
-            byte[][] destinations = new byte[MINIMUM_MSE_GRID.length][1];
+            byte[][] destinations = new byte[MINIMUM_MSE_GRID.Length][];
+            for (int i = 0; i < destinations.Length; i++)
+            {
+                destinations[i] = new byte[1];
+            }
             OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(vector, destinations, ALL_BITS, centroid);
-            AssertEquals(MINIMUM_MSE_GRID.length, results.Length);
+            AssertEquals(MINIMUM_MSE_GRID.Length, results.Length);
             AssertValidResults(results);
             for (int i = 0; i < ALL_BITS.Length; i++)
             {
@@ -183,7 +192,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         }
 
         float[] copy = new float[dims];
-        foreach (VectorSimilarityFunction vectorSimilarityFunction in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction vectorSimilarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
             // copy the vector to avoid modifying it
             Array.Copy(vector, 0, copy, 0, dims);
@@ -194,9 +203,13 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
             }
 
             OptimizedScalarQuantizer osq = new OptimizedScalarQuantizer(vectorSimilarityFunction);
-            byte[][] destinations = new byte[MINIMUM_MSE_GRID.length][dims];
+            byte[][] destinations = new byte[MINIMUM_MSE_GRID.Length][];
+            for (int i = 0; i < destinations.Length; i++)
+            {
+                destinations[i] = new byte[dims];
+            }
             OptimizedScalarQuantizer.QuantizationResult[] results = osq.MultiScalarQuantize(copy, destinations, ALL_BITS, centroid);
-            AssertEquals(MINIMUM_MSE_GRID.length, results.Length);
+            AssertEquals(MINIMUM_MSE_GRID.Length, results.Length);
             AssertValidResults(results);
             for (int i = 0; i < ALL_BITS.Length; i++)
             {
@@ -271,11 +284,11 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
     {
         foreach (OptimizedScalarQuantizer.QuantizationResult result in results)
         {
-            AssertTrue(Float.IsFinite(result.LowerInterval()));
-            AssertTrue(Float.IsFinite(result.UpperInterval()));
-            AssertTrue(result.LowerInterval() <= result.UpperInterval());
-            AssertTrue(Float.IsFinite(result.AdditionalCorrection()));
-            AssertTrue(result.QuantizedComponentSum() >= 0);
+            AssertTrue(Float.IsFinite(result.lowerInterval));
+            AssertTrue(Float.IsFinite(result.upperInterval));
+            AssertTrue(result.lowerInterval <= result.upperInterval);
+            AssertTrue(Float.IsFinite(result.additionalCorrection));
+            AssertTrue(result.quantizedComponentSum >= 0);
         }
     }
 }

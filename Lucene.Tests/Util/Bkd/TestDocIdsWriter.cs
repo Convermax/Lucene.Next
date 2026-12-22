@@ -99,7 +99,7 @@ public class TestDocIdsWriter : LuceneTestCase
             for (int iter = 0; iter < numIters; ++iter)
             {
                 int size = 1 + Random().NextInt(5000);
-                HashSet<int> set = HashSet.NewHashSet(size);
+                HashSet<int> set = new HashSet<int>(size);
                 int small = Random().NextInt(1000);
                 while (set.Count < size)
                 {
@@ -160,7 +160,7 @@ public class TestDocIdsWriter : LuceneTestCase
         using (IndexInput @in = dir.OpenInput("tmp", IOContext.READONCE))
         {
             int[] read = new int[ints.Length];
-            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousLuceneIndexPointValuesIntersectVisitor(), new int[ints.Length]);
+            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousLuceneIndexPointValuesIntersectVisitor(read), new int[ints.Length]);
             AssertArrayEquals(ints, read);
             AssertEquals(len, @in.GetFilePointer());
         }

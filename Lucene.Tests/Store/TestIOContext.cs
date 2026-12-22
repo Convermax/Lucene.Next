@@ -30,13 +30,13 @@ public class TestIOContext : LuceneTestCase
         foreach (var context in GetContexts())
         {
             ExpectThrows(UOE, (() => context.Hints().Remove(RandomHint())));
-            ExpectThrows(UOE, (() => context.Hints().RemoveAll(List.Of(RandomHint()))));
+            ExpectThrows(UOE, (() => context.Hints().RemoveAll(ListUtils.Of(RandomHint()))));
             ExpectThrows(UOE, (() => context.Hints().Add(RandomHint())));
             var prevHints = context.Hints();
             var newHint = RandomHint();
             var newContext = context.WithHints(newHint);
             AssertEquals(prevHints, context.Hints());
-            AssertEquals(context.Context(), newContext.Context());
+            AssertEquals(context.DoContext(), newContext.DoContext());
             AssertEquals(context.MergeInfo(), newContext.MergeInfo());
             AssertEquals(context.FlushInfo(), newContext.FlushInfo());
             if (context != newContext)
@@ -53,20 +53,20 @@ public class TestIOContext : LuceneTestCase
 
     protected virtual IList<Lucene.Store.IOContext> GetContexts()
     {
-        return List.Of(IOContext.DEFAULT, IOContext.READONCE, IOContext.Flush(new FlushInfo(1, 2)), IOContext.Merge(new MergeInfo(1, 2, true, 4)));
+        return ListUtils.Of(IOContext.DEFAULT, IOContext.READONCE, IOContext.Flush(new FlushInfo(1, 2)), IOContext.Merge(new MergeInfo(1, 2, true, 4)));
     }
 
-    internal static FileOpenHint RandomHint()
+    internal static object RandomHint()
     {
-        var values = Random().NextInt(5) switch
+        Array values = Random().NextInt(5) switch
         {
-            0 => DataAccessHint.Values(),
-            1 => FileDataHint.Values(),
-            2 => FileTypeHint.Values(),
-            3 => PreloadHint.Values(),
-            4 => CustomTestHint.Values(),
-            _ => new InvalidOperationException("Unexpected value")};
-        return values[Random().NextInt(values.length)];
+            0 => Enum.GetValues<DataAccessHint>(),
+            1 => Enum.GetValues<FileDataHint>(),
+            2 => Enum.GetValues<FileTypeHint>(),
+            3 => Enum.GetValues<PreloadHint>(),
+            4 => Enum.GetValues<CustomTestHint>(),
+            _ => throw new InvalidOperationException("Unexpected value")};
+        return values.GetValue(Random().NextInt(values.Length));
     }
 
     internal enum CustomTestHint

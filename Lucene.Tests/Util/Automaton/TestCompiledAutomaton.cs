@@ -119,7 +119,7 @@ public class TestCompiledAutomaton : LuceneTestCase
             terms.Add(RandomString());
         }
 
-        TestTerms(numTerms * 100, terms.ToArray<String[]>());
+        TestTerms(numTerms * 100, terms.ToArray());
     }
 
     private string RandomString()

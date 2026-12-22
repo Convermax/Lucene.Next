@@ -30,7 +30,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     /// <summary>
     /// Matching ordinals: all of [10, 20] except 15.
     /// </summary>
-    private static readonly long[] MATCHING_ORDS = new[]
+    private static readonly long[] MATCHING_ORDS = new long[]
     {
         10,
         11,
@@ -58,7 +58,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         public override BytesRef Next()
         {
             idx++;
-            if (idx >= ordinals.length)
+            if (idx >= ordinals.Length)
             {
                 return null;
             }
@@ -150,7 +150,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
 
     private static IList<int> CollectMatches(DocValuesRangeIterator iter)
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         DocIdSetIterator approx = iter.Approximation();
         while (approx.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
         {
@@ -187,18 +187,18 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         }
         else
         {
-            return (d / 2) % 3 switch
+            return ((d / 2) % 3) switch
             {
                 0 => (int)((QUERY_MIN - 1)),
                 1 => (int)((QUERY_MAX + 1)),
                 2 => (int)(GAP_ORD),
-                _ => new InvalidOperationException()};
+                _ => throw new InvalidOperationException()};
         }
     }
 
     private static IList<int> ExpectedSingleOrdMatches()
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         for (int doc = 0; doc < 2048; doc++)
         {
             if (DocHasValue(doc) && OrdInSet(SingleOrdinal(doc)))
@@ -341,7 +341,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     public virtual void TestSortedDocValuesContiguousOrdinalSetUsesRangeFastPath()
     {
         // Contiguous: every ordinal in [10, 20] is present.
-        long[] contiguousOrds = new[]
+        long[] contiguousOrds = new long[]
         {
             10,
             11,
@@ -389,7 +389,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     public virtual void TestSortedDocValuesDuplicateOrdsNotMisclassifiedAsContiguous()
     {
         // {10, 10, 12}: three next() calls, but only two distinct ords with ord 11 missing.
-        long[] ordsWithDuplicate = new[]
+        long[] ordsWithDuplicate = new long[]
         {
             10,
             10,
@@ -475,7 +475,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         }
         else
         {
-            return (d / 2) % 3 switch
+            return ((d / 2) % 3) switch
             {
                 0 => new long[]
                 {
@@ -492,7 +492,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
                     QUERY_MIN - 1,
                     GAP_ORD
                 },
-                _ => new InvalidOperationException()};
+                _ => throw new InvalidOperationException()};
         }
     }
 
@@ -512,7 +512,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
 
     private static IList<int> ExpectedMultiOrdMatches()
     {
-        IList<int> matches = new List();
+        IList<int> matches = new List<int>();
         for (int doc = 0; doc < 2048; doc++)
         {
             if (DocHasValue(doc) && MultiOrdInSet(doc))
@@ -709,7 +709,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     /// </summary>
     public virtual void TestSortedSetContiguousOrdinalSetUsesRangeFastPath()
     {
-        long[] contiguousOrds = new[]
+        long[] contiguousOrds = new long[]
         {
             10,
             11,

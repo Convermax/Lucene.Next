@@ -118,7 +118,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
             }
             else
             {
-                throw ioe;
+                throw;
             }
         }
 

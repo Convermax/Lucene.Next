@@ -114,12 +114,12 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             }
             else
             {
-                return (d / 2) % 3 switch
+                return ((d / 2) % 3) switch
                 {
                     0 => queryMin - 1,
                     1 => queryMax + 1,
                     2 => (queryMin + queryMax) >> 1,
-                    _ => new InvalidOperationException()};
+                    _ => throw new InvalidOperationException()};
             }
         }
 

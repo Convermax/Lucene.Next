@@ -76,7 +76,7 @@ public class SorterBenchmark
                 sorter.Sort(0, clone.Length);
             }
 
-            System.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));
+            DummySystem.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));
         }
     }
 

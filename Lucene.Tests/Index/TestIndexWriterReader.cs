@@ -344,7 +344,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Lucene.Store.Directory mainDir = GetAssertNoDeletesDirectory(NewDirectory());
         Lucene.Index.IndexWriter mainWriter = new Lucene.Index.IndexWriter(mainDir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetMaxFullFlushMergeWaitMillis(0));
         TestUtil.ReduceOpenFiles(mainWriter);
-        AddDirectoriesThreads addDirThreads = new AddDirectoriesThreads(numIter, mainWriter);
+        AddDirectoriesThreads addDirThreads = new AddDirectoriesThreads(this, numIter, mainWriter);
         addDirThreads.LaunchThreads(numDirs);
         addDirThreads.JoinThreads();
         // assertEquals(100 + numDirs * (3 * numIter / 4) * addDirThreads.numThreads
@@ -373,8 +373,9 @@ public class TestIndexWriterReader : LuceneTestCase
         internal Lucene.Index.DirectoryReader[] readers;
         internal AtomicInt32 count = new AtomicInt32(0);
         internal AtomicInt32 numaddIndexes = new AtomicInt32(0);
-        public AddDirectoriesThreads(int numDirs, Lucene.Index.IndexWriter mainWriter)
+        public AddDirectoriesThreads(TestIndexWriterReader pclass, int numDirs, Lucene.Index.IndexWriter mainWriter)
         {
+            this.pclass = pclass;
             this.threads = new ThreadWrapper[this.pclass.numThreads];
             this.numDirs = numDirs;
             this.mainWriter = mainWriter;

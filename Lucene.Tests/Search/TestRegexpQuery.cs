@@ -140,9 +140,9 @@ public class TestRegexpQuery : LuceneTestCase
 
     public virtual void TestCustomProvider()
     {
-        AutomatonProvider myProvider = new AnonymousAutomatonProvider();
+        AutomatonProvider myProvider = new AnonymousAutomatonProvider().GetAutomaton;
         RegexpQuery query = new RegexpQuery(NewTerm("<quickBrown>"), RegExp.ALL, 0, myProvider, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
-        AssertEquals(1, searcher.Search(query, 5).totalHits.Value());
+        AssertEquals(1, searcher.Search(query, 5).totalHits.value);
     }
 
     private sealed class AnonymousAutomatonProvider/* : AutomatonProvider*/

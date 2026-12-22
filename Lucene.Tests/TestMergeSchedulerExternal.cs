@@ -37,6 +37,11 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     internal volatile InfoStream infoStream;
     private class MyMergeScheduler : ConcurrentMergeScheduler
     {
+        public MyMergeScheduler(TestMergeSchedulerExternal pclass)
+        {
+            this.pclass = pclass;
+        }
+
         private class MyMergeThread : ConcurrentMergeScheduler.MergeThread
         {
             public MyMergeThread(MyMergeScheduler pclass, MergeSource mergeSource, MergePolicy.OneMerge merge) : base(pclass, mergeSource, merge)
@@ -76,14 +81,18 @@ public class TestMergeSchedulerExternal : LuceneTestCase
 
     private class FailOnlyOnMerge : MockDirectoryWrapper.Failure
     {
+        public FailOnlyOnMerge(TestMergeSchedulerExternal pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
             if (CallStackContainsAnyOf("doMerge"))
             {
                 System.IO.IOException ioe = new System.IO.IOException("now failing during merge");
                 System.IO.StringWriter sw = new System.IO.StringWriter();
-                PrintWriter pw = new PrintWriter(sw);
-                ioe.PrintStackTrace(pw);
+                ioe.PrintStackTrace(sw);
                 if (this.pclass.infoStream.IsEnabled("IW"))
                 {
                     this.pclass.infoStream.Message("IW", "TEST: now throw exc:\n" + sw);
@@ -105,11 +114,11 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     public virtual void TestSubclassConcurrentMergeScheduler()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        dir.FailOn(new FailOnlyOnMerge());
+        dir.FailOn(new FailOnlyOnMerge(this));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
         doc.Add(idField);
-        MyMergeScheduler mergeScheduler = new MyMergeScheduler();
+        MyMergeScheduler mergeScheduler = new MyMergeScheduler(this);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
         System.IO.MemoryStream baos = new System.IO.MemoryStream();
         System.IO.StreamWriter baoswriter = new System.IO.StreamWriter(baos, Encoding.UTF8);
@@ -142,7 +151,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         {
             DummySystem.@out.Println("TEST FAILED; IW infoStream output:");
             DummySystem.@out.Println(baos.ToString(Encoding.UTF8));
-            throw ae;
+            throw;
         }
 
         dir.Dispose();

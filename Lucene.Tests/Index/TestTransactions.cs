@@ -31,9 +31,16 @@ public class TestTransactions : LuceneTestCase
     private volatile bool doFail;
     private class RandomFailure : MockDirectoryWrapper.Failure
     {
+        private readonly TestTransactions pclass;
+
+        public RandomFailure(TestTransactions pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
-            if (this.doFail && Random().NextInt(10) <= 3)
+            if (this.pclass.doFail && Random().NextInt(10) <= 3)
             {
                 if (VERBOSE)
                 {
@@ -93,12 +100,14 @@ public class TestTransactions : LuceneTestCase
 
     private class IndexerThread : TimedThread
     {
+        internal readonly TestTransactions pclass;
         internal Lucene.Store.Directory dir1;
         internal Lucene.Store.Directory dir2;
         internal object @lock;
         internal int nextID;
-        public IndexerThread(object @lock, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, TimedThread[] threads) : base(threads)
+        public IndexerThread(TestTransactions pclass, object @lock, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, TimedThread[] threads) : base(threads)
         {
+            this.pclass = pclass;
             this.@lock = @lock;
             this.dir1 = dir1;
             this.dir2 = dir2;
@@ -130,7 +139,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer1.Rollback();
                         }
-                        catch (Exception _)
+                        catch (Exception __)
                         {
                         }
 
@@ -138,7 +147,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer2.Rollback();
                         }
-                        catch (Exception _)
+                        catch (Exception __)
                         {
                         }
 
@@ -156,7 +165,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer1.Rollback();
                         }
-                        catch (Exception _)
+                        catch (Exception __)
                         {
                         }
 
@@ -164,7 +173,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer2.Rollback();
                         }
-                        catch (Exception _)
+                        catch (Exception __)
                         {
                         }
 
@@ -235,7 +244,7 @@ public class TestTransactions : LuceneTestCase
                     // can be rethrown as RuntimeException if it happens during a close listener
                     if (!e.GetMessage().Contains("on purpose"))
                     {
-                        throw e;
+                        throw;
                     }
 
                     // release resources
@@ -274,8 +283,8 @@ public class TestTransactions : LuceneTestCase
         // we cant use non-ramdir on windows, because this test needs to double-write.
         MockDirectoryWrapper dir1 = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
         MockDirectoryWrapper dir2 = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
-        dir1.FailOn(new RandomFailure());
-        dir2.FailOn(new RandomFailure());
+        dir1.FailOn(new RandomFailure(this));
+        dir2.FailOn(new RandomFailure(this));
         dir1.SetFailOnOpenInput(false);
         dir2.SetFailOnOpenInput(false);
         // We throw exceptions in deleteFile, which creates
@@ -286,7 +295,7 @@ public class TestTransactions : LuceneTestCase
         InitIndex(dir2);
         TimedThread[] threads = new TimedThread[3];
         int numThread = 0;
-        IndexerThread indexerThread = new IndexerThread(this, dir1, dir2, threads);
+        IndexerThread indexerThread = new IndexerThread(this, this, dir1, dir2, threads);
         threads[numThread++] = indexerThread;
         indexerThread.Start();
         SearcherThread searcherThread1 = new SearcherThread(this, dir1, dir2, threads);

@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestSkipBlockRangeIterator : BaseDocValuesSkipperTests
 {
-    public virtual void TestSkipBlockRangeIterator()
+    public virtual void TestSkipBlockRangeIteratorImpl()
     {
         DocValuesSkipper skipper = DocValuesSkipper(10, 20, true);
         SkipBlockRangeIterator it = new SkipBlockRangeIterator(skipper, 10, 20);
@@ -52,7 +52,7 @@ public class TestSkipBlockRangeIterator : BaseDocValuesSkipperTests
         FixedBitSet bitSet = new FixedBitSet(2048);
         it.IntoBitSet(1500, bitSet, 512);
         FixedBitSet expected = new FixedBitSet(2048);
-        expected[0] = 640;
+        expected.Set(0, 640);
         AssertEquals(expected, bitSet);
     }
 }

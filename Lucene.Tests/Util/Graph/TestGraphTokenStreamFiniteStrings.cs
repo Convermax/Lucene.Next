@@ -508,12 +508,12 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
             tokens.Add(Token("network", 1, 1));
         }
 
-        TokenStream ts = new CannedTokenStream(tokens.ToArray<Token[]>());
+        TokenStream ts = new CannedTokenStream(tokens.ToArray());
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(ts);
         AssertThrows(typeof(ArgumentException), () => graph.ArticulationPoints());
     }
 
-    private sealed class AnonymousList : List
+    private sealed class AnonymousList : List<Token>
     {
         public AnonymousList()
         {

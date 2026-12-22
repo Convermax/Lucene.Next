@@ -313,7 +313,7 @@ public class TestGeoUtils : LuceneTestCase
                             ed.AddRect(latMin, latMax, lonMin, lonMax);
                             ed.AddCircle(centerLat, centerLon, radius, true);
                             DummySystem.@out.Println(ed.Finish());
-                            throw e;
+                            throw;
                         }
                     }
                 }

@@ -31,12 +31,12 @@ public class TestMergedVectorValues : LuceneTestCase
     public virtual void TestSkipsInMergedByteVectorValues()
     {
         // Data
-        IList<byte[]> vectors = List.Of(new byte[] { 0 }, new byte[] { 1 });
+        IList<byte[]> vectors = ListUtils.Of(new byte[] { 0 }, new byte[] { 1 });
         // Setup
         KnnVectorsWriter.ByteVectorValuesSub sub = new KnnVectorsWriter.ByteVectorValuesSub(((x) => x), ByteVectorValues.FromBytes(vectors, 1));
         MergeState state = new MergeState(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, false);
         // Run the test
-        ByteVectorValues values = new KnnVectorsWriter.MergedVectorValues.MergedByteVectorValues(List.Of(sub), state);
+        ByteVectorValues values = new KnnVectorsWriter.MergedVectorValues.MergedByteVectorValues(ListUtils.Of(sub), state);
         // Skip doc 0 and load doc 1
         // doc 0
         values.GetEnumerator().NextDoc();
@@ -53,12 +53,12 @@ public class TestMergedVectorValues : LuceneTestCase
     public virtual void TestSkipsInMergedFloat32VectorValues()
     {
         // Data
-        IList<float[]> vectors = List.Of(new float[] { 0.0F }, new float[] { 1.0F });
+        IList<float[]> vectors = ListUtils.Of(new float[] { 0.0F }, new float[] { 1.0F });
         // Setup
         KnnVectorsWriter.FloatVectorValuesSub sub = new KnnVectorsWriter.FloatVectorValuesSub(((x) => x), FloatVectorValues.FromFloats(vectors, 1));
         MergeState state = new MergeState(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, false);
         // Run the test
-        FloatVectorValues values = new KnnVectorsWriter.MergedVectorValues.MergedFloat32VectorValues(List.Of(sub), state);
+        FloatVectorValues values = new KnnVectorsWriter.MergedVectorValues.MergedFloat32VectorValues(ListUtils.Of(sub), state);
         // Skip doc 0 and load doc 1
         // doc 0
         values.GetEnumerator().NextDoc();

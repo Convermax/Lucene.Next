@@ -30,7 +30,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
-[HandleLimitFS.MaxOpenHandles(limit: HandleLimitFS.MaxOpenHandles.MAX_OPEN_FILES * 4)]
+[HandleLimitFS.MaxOpenHandlesAttribute(limit: HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES * 4)]
 public class TestIndexWriterWithThreads : LuceneTestCase
 {
     // Used by test cases below
@@ -91,9 +91,9 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
                     if (ioe.GetMessage().StartsWith("fake disk full at") || ioe.GetMessage().Equals("now failing on purpose"))
                     {
-                        if (Thread.CurrentThread().IsInterrupted())
+                        if (ThreadWrapper.Create(Thread.CurrentThread).IsInterrupted)
                         {
-                            throw new ThreadInterruptedException(new InterruptedException());
+                            throw new Lucene.Util.ThreadInterruptedException(new System.Threading.ThreadInterruptedException());
                         }
 
                         if (fullCount++ >= 5)

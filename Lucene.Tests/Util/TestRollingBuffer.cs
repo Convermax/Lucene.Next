@@ -86,13 +86,10 @@ public class TestRollingBuffer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousRollingBuffer : RollingBuffer
+    private sealed class AnonymousRollingBuffer : RollingBuffer<Position>
     {
-        protected Position NewInstance()
+        public AnonymousRollingBuffer() : base(() => new Position { pos = -1 })
         {
-            Position pos = new Position();
-            pos.pos = -1;
-            return pos;
         }
     }
 }

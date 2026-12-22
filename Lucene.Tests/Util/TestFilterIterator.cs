@@ -40,9 +40,13 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator : FilterIterator
+    private sealed class AnonymousFilterIterator : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return false;
         }
@@ -56,9 +60,13 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator1 : FilterIterator
+    private sealed class AnonymousFilterIterator1 : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator1(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return "a".Equals(s);
         }
@@ -72,9 +80,13 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator2 : FilterIterator
+    private sealed class AnonymousFilterIterator2 : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator2(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return "a".Equals(s);
         }
@@ -88,9 +100,13 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator3 : FilterIterator
+    private sealed class AnonymousFilterIterator3 : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator3(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return "b".Equals(s);
         }
@@ -104,9 +120,13 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator4 : FilterIterator
+    private sealed class AnonymousFilterIterator4 : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator4(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return "b".Equals(s);
         }
@@ -124,9 +144,13 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator5 : FilterIterator
+    private sealed class AnonymousFilterIterator5 : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator5(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return true;
         }
@@ -141,9 +165,13 @@ public class TestFilterIterator : LuceneTestCase
         AssertNoMore(it);
     }
 
-    private sealed class AnonymousFilterIterator6 : FilterIterator
+    private sealed class AnonymousFilterIterator6 : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator6(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return true;
         }
@@ -159,9 +187,13 @@ public class TestFilterIterator : LuceneTestCase
         }));
     }
 
-    private sealed class AnonymousFilterIterator7 : FilterIterator
+    private sealed class AnonymousFilterIterator7 : FilterIterator<string, string>
     {
-        protected bool PredicateFunction(string s)
+        public AnonymousFilterIterator7(IEnumerator<string> baseIterator) : base(baseIterator)
+        {
+        }
+
+        protected override bool PredicateFunction(string s)
         {
             return true;
         }

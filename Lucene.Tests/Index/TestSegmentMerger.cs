@@ -77,7 +77,7 @@ public class TestSegmentMerger : LuceneTestCase
     public virtual void TestMerge()
     {
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(mergedDir, Version.LATEST, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(mergedDir, Lucene.Util.Version.LATEST, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentMerger merger = new SegmentMerger(DummyArrays.AsList(reader1, reader2), si, InfoStream.GetDefault(), mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService());
         MergeState mergeState = merger.Merge();
         merger.CleanupMerge();

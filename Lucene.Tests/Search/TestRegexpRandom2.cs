@@ -99,15 +99,16 @@ public class TestRegexpRandom2 : LuceneTestCase
 
         protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
-            return new SimpleAutomatonTermsEnum(terms.GetEnumerator());
+            return new SimpleAutomatonTermsEnum(this, terms.GetEnumerator());
         }
 
         private class SimpleAutomatonTermsEnum : FilteredTermsEnum
         {
             internal CharacterRunAutomaton runAutomaton;
             internal CharsRefBuilder utf16 = new CharsRefBuilder();
-            public SimpleAutomatonTermsEnum(Lucene.Index.TermsEnum tenum) : base(tenum)
+            public SimpleAutomatonTermsEnum(DumbRegexpQuery pclass, Lucene.Index.TermsEnum tenum) : base(tenum)
             {
+                this.pclass = pclass;
                 SetInitialSeekTerm(NewBytesRef(""));
                 runAutomaton = new CharacterRunAutomaton(this.pclass.automaton);
             }

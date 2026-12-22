@@ -120,25 +120,25 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
     public virtual void TestImpactSerialization()
     {
         // omit norms and omit freqs
-        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(1, 1L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Codecs.Impact(1, 1L)));
         // omit freqs
-        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(1, 42L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Codecs.Impact(1, 42L)));
         // omit freqs with very large norms
-        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(1, -100L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Codecs.Impact(1, -100L)));
         // omit norms
-        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(30, 1L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Codecs.Impact(30, 1L)));
         // omit norms with large freq
-        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Index.Impact(500, 1L)));
+        DoTestImpactSerialization(Collections.SingletonList(new Lucene.Codecs.Impact(500, 1L)));
         // freqs and norms, basic
-        DoTestImpactSerialization(DummyArrays.AsList(new Lucene.Index.Impact(1, 7L), new Lucene.Index.Impact(3, 9L), new Lucene.Index.Impact(7, 10L), new Lucene.Index.Impact(15, 11L), new Lucene.Index.Impact(20, 13L), new Lucene.Index.Impact(28, 14L)));
+        DoTestImpactSerialization(DummyArrays.AsList(new Lucene.Codecs.Impact(1, 7L), new Lucene.Codecs.Impact(3, 9L), new Lucene.Codecs.Impact(7, 10L), new Lucene.Codecs.Impact(15, 11L), new Lucene.Codecs.Impact(20, 13L), new Lucene.Codecs.Impact(28, 14L)));
         // freqs and norms, high values
-        DoTestImpactSerialization(DummyArrays.AsList(new Lucene.Index.Impact(2, 2L), new Lucene.Index.Impact(10, 10L), new Lucene.Index.Impact(12, 50L), new Lucene.Index.Impact(50, -100L), new Lucene.Index.Impact(1000, -80L), new Lucene.Index.Impact(1005, -3L)));
+        DoTestImpactSerialization(DummyArrays.AsList(new Lucene.Codecs.Impact(2, 2L), new Lucene.Codecs.Impact(10, 10L), new Lucene.Codecs.Impact(12, 50L), new Lucene.Codecs.Impact(50, -100L), new Lucene.Codecs.Impact(1000, -80L), new Lucene.Codecs.Impact(1005, -3L)));
     }
 
-    private void DoTestImpactSerialization(IList<Lucene.Index.Impact> impacts)
+    private void DoTestImpactSerialization(IList<Lucene.Codecs.Impact> impacts)
     {
         CompetitiveImpactAccumulator acc = new CompetitiveImpactAccumulator();
-        foreach (Lucene.Index.Impact impact in impacts)
+        foreach (Lucene.Codecs.Impact impact in impacts)
         {
             acc.Add(impact.freq, impact.norm);
         }
@@ -157,10 +157,10 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
                 FreqAndNormBuffer impactBuffer = new FreqAndNormBuffer();
                 impactBuffer.GrowNoCopy(impacts.Count + Random().NextInt(3));
                 impactBuffer = Lucene104PostingsReader.ReadImpacts(new ByteArrayDataInput(b), impactBuffer);
-                IList<Lucene.Index.Impact> impacts2 = new List();
+                IList<Lucene.Codecs.Impact> impacts2 = new List<Lucene.Codecs.Impact>();
                 for (int i = 0; i < impactBuffer.size; ++i)
                 {
-                    impacts2.Add(new Lucene.Index.Impact(impactBuffer.freqs[i], impactBuffer.norms[i]));
+                    impacts2.Add(new Lucene.Codecs.Impact(impactBuffer.freqs[i], impactBuffer.norms[i]));
                 }
             }
         }

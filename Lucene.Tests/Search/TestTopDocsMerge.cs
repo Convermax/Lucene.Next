@@ -25,6 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestTopDocsMerge : LuceneTestCase
 {
@@ -113,7 +114,7 @@ public class TestTopDocsMerge : LuceneTestCase
         int size = 1 + Random().NextInt(numHitsTotal - from);
         // passing false here means TopDocs.merge uses the incoming ScoreDoc.shardIndex
         // that we already set, instead of the position of that TopDocs in the array:
-        TopDocs merge = TopDocs.Merge(from, size, topDocs.ToArray<TopDocs[]>());
+        TopDocs merge = TopDocs.Merge(from, size, topDocs.ToArray());
         AssertThat(merge.scoreDocs, Not(EmptyArray()));
         foreach (ScoreDoc scoreDoc in merge.scoreDocs)
         {
@@ -135,7 +136,7 @@ public class TestTopDocsMerge : LuceneTestCase
 
         // now ensure merge is stable even if we use our own shard IDs
         Collections.Shuffle(topDocs, Random());
-        TopDocs merge2 = TopDocs.Merge(from, size, topDocs.ToArray<TopDocs[]>());
+        TopDocs merge2 = TopDocs.Merge(from, size, topDocs.ToArray());
         AssertArrayEquals(merge.scoreDocs, merge2.scoreDocs);
     }
 

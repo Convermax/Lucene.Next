@@ -30,7 +30,7 @@ public class TestAnalysisSPILoader : LuceneTestCase
         return new AnonymousDictionary();
     }
 
-    private sealed class AnonymousDictionary : Dictionary
+    private sealed class AnonymousDictionary : Dictionary<string, string>
     {
         internal AnonymousDictionary()
         {
@@ -49,11 +49,11 @@ public class TestAnalysisSPILoader : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            TokenizerFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary());
+            TokenizerFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
         }));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            TokenizerFactory.ForName("!(**#$U*#$*", new Dictionary());
+            TokenizerFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
         }));
     }
 
@@ -92,11 +92,11 @@ public class TestAnalysisSPILoader : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            TokenFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary());
+            TokenFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
         }));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            TokenFilterFactory.ForName("!(**#$U*#$*", new Dictionary());
+            TokenFilterFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
         }));
     }
 
@@ -135,11 +135,11 @@ public class TestAnalysisSPILoader : LuceneTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            CharFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary());
+            CharFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
         }));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            CharFilterFactory.ForName("!(**#$U*#$*", new Dictionary());
+            CharFilterFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
         }));
     }
 

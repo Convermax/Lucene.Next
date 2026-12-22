@@ -27,10 +27,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
 {
     protected abstract T NewInstance();
     protected abstract byte[] ToBytes(T instance);
-    private interface IOBiFunction<T, U, R>
-    {
-        R Apply(T t, U u);
-    }
+    private delegate R IOBiFunction<T1, T2, R>(T1 t, T2 u);
 
     public virtual void TestRandomizedWrites()
     {
@@ -49,7 +46,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         try
         {
             rnd = LuceneTestCase.NonAssertingRandom(rnd);
-            IList<IOConsumer<Lucene.Store.DataInput>> reply = new List();
+            IList<IOConsumer<Lucene.Store.DataInput>> reply = new List<IOConsumer<Lucene.Store.DataInput>>();
             for (int i = 0; i < maxAddCalls; i++)
             {
                 reply.Add(RandomPicks.RandomFrom(rnd, GENERATORS)(dst, rnd));
@@ -66,7 +63,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
     private static readonly IList<IOBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>> GENERATORS;
     static BaseDataOutputTestCase()
     {
-        GENERATORS = new List<ThrowingBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>>();
+        GENERATORS = new List<IOBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>>();
         // writeByte/ readByte
         GENERATORS.Add(((dst, rnd) =>
         {

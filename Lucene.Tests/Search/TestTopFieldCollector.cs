@@ -30,6 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 using static Lucene.Tests.Index.PointsStackTracker;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestTopFieldCollector : LuceneTestCase
 {
@@ -222,8 +223,8 @@ public class TestTopFieldCollector : LuceneTestCase
                 if (totalHitsThreshold < 3)
                 {
                     ExpectThrows(typeof(CollectionTerminatedException), (() => leafCollector2.Collect(0)));
-                    TopDocs topDocs = collector.TopDocs();
-                    AssertEquals(new TotalHits(3, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), topDocs.totalHits);
+                    TopDocs subTopDocs = collector.TopDocs();
+                    AssertEquals(new TotalHits(3, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), subTopDocs.totalHits);
                     continue;
                 }
                 else
@@ -366,7 +367,7 @@ public class TestTopFieldCollector : LuceneTestCase
         };
         for (int i = 0; i < sort.Length; i++)
         {
-            TopDocsCollector<Entry> tdc = new TopFieldCollectorManager(sort[i], 10, null, int.MaxValue).NewCollector();
+            TopDocsCollector<FieldValueHitQueue.Entry> tdc = new TopFieldCollectorManager(sort[i], 10, null, int.MaxValue).NewCollector();
             TopDocs td = tdc.TopDocs();
             AssertEquals(0, td.totalHits.value);
         }
@@ -647,7 +648,7 @@ public class TestTopFieldCollector : LuceneTestCase
         AssertEquals(7F, scorer2.minCompetitiveScore, 0F);
         AssertEquals(11F, scorer3.minCompetitiveScore, 0F);
         TopFieldDocs topDocs = manager.Reduce(DummyArrays.AsList(collector, collector2, collector3));
-        AssertEquals(11, topDocs.totalHits.Value());
+        AssertEquals(11, topDocs.totalHits.value);
         AssertEquals(new TotalHits(11, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), topDocs.totalHits);
         leafCollector.SetScorer(scorer);
         leafCollector2.SetScorer(scorer2);
@@ -699,8 +700,8 @@ public class TestTopFieldCollector : LuceneTestCase
             Sort sort = new Sort(new SortField[] { SortField.FIELD_SCORE, SortField.FIELD_DOC });
             TopDocs tdc = DoConcurrentSearchWithThreshold(5, 0, query, sort, indexReader);
             TopDocs tdc2 = DoSearchWithThreshold(5, 0, query, sort, indexReader);
-            AssertThat(tdc.totalHits.Value(), GreaterThan(0L));
-            AssertThat(tdc2.totalHits.Value(), GreaterThan(0L));
+            AssertThat(tdc.totalHits.value, GreaterThan(0L));
+            AssertThat(tdc2.totalHits.value, GreaterThan(0L));
             CheckHits.CheckEqual(query, tdc.scoreDocs, tdc2.scoreDocs);
         }
 
@@ -726,11 +727,11 @@ public class TestTopFieldCollector : LuceneTestCase
                 TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, 2, null, 10);
                 TopDocs topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertEquals(10, topDocs.totalHits.value);
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
+                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
                 collectorManager = new TopFieldCollectorManager(sort, 2, null, 2);
                 topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
-                AssertThat(topDocs.totalHits.Value(), LessThanOrEqualTo(10L));
-                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+                AssertThat(topDocs.totalHits.value, LessThanOrEqualTo(10L));
+                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
                 collectorManager = new TopFieldCollectorManager(sort, 10, null, 2);
                 topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertEquals(10, topDocs.totalHits.value);

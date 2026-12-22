@@ -37,9 +37,9 @@ public class TestSloppyMath : LuceneTestCase
     private static readonly double REASONABLE_HAVERSIN_DELTA = 1E-5;
     public virtual void TestCos()
     {
-        AssertTrue(Double.IsNaN(Cos(double.NaN)));
-        AssertTrue(Double.IsNaN(Cos(double.NegativeInfinity)));
-        AssertTrue(Double.IsNaN(Cos(double.PositiveInfinity)));
+        AssertTrue(double.IsNaN(Cos(double.NaN)));
+        AssertTrue(double.IsNaN(Cos(double.NegativeInfinity)));
+        AssertTrue(double.IsNaN(Cos(double.PositiveInfinity)));
         AssertEquals(StrictMath.Cos(1), Cos(1), COS_DELTA);
         AssertEquals(StrictMath.Cos(0), Cos(0), COS_DELTA);
         AssertEquals(StrictMath.Cos(Math.PI / 2), Cos(Math.PI / 2), COS_DELTA);
@@ -66,9 +66,9 @@ public class TestSloppyMath : LuceneTestCase
 
     public virtual void TestSin()
     {
-        AssertTrue(Double.IsNaN(Sin(double.NaN)));
-        AssertTrue(Double.IsNaN(Sin(double.NegativeInfinity)));
-        AssertTrue(Double.IsNaN(Sin(double.PositiveInfinity)));
+        AssertTrue(double.IsNaN(Sin(double.NaN)));
+        AssertTrue(double.IsNaN(Sin(double.NegativeInfinity)));
+        AssertTrue(double.IsNaN(Sin(double.PositiveInfinity)));
         AssertEquals(StrictMath.Sin(1), Sin(1), SIN_DELTA);
         AssertEquals(StrictMath.Sin(0), Sin(0), SIN_DELTA);
         AssertEquals(StrictMath.Sin(Math.PI / 2), Sin(Math.PI / 2), SIN_DELTA);
@@ -95,9 +95,9 @@ public class TestSloppyMath : LuceneTestCase
 
     public virtual void TestAsin()
     {
-        AssertTrue(Double.IsNaN(Asin(double.NaN)));
-        AssertTrue(Double.IsNaN(Asin(2)));
-        AssertTrue(Double.IsNaN(Asin(-2)));
+        AssertTrue(double.IsNaN(Asin(double.NaN)));
+        AssertTrue(double.IsNaN(Asin(2)));
+        AssertTrue(double.IsNaN(Asin(-2)));
         AssertEquals(-Math.PI / 2, Asin(-1), ASIN_DELTA);
         AssertEquals(-Math.PI / 3, Asin(-0.8660254), ASIN_DELTA);
         AssertEquals(-Math.PI / 4, Asin(-0.7071068), ASIN_DELTA);
@@ -124,10 +124,10 @@ public class TestSloppyMath : LuceneTestCase
 
     public virtual void TestHaversin()
     {
-        AssertTrue(Double.IsNaN(HaversinMeters(1, 1, 1, double.NaN)));
-        AssertTrue(Double.IsNaN(HaversinMeters(1, 1, double.NaN, 1)));
-        AssertTrue(Double.IsNaN(HaversinMeters(1, double.NaN, 1, 1)));
-        AssertTrue(Double.IsNaN(HaversinMeters(double.NaN, 1, 1, 1)));
+        AssertTrue(double.IsNaN(HaversinMeters(1, 1, 1, double.NaN)));
+        AssertTrue(double.IsNaN(HaversinMeters(1, 1, double.NaN, 1)));
+        AssertTrue(double.IsNaN(HaversinMeters(1, double.NaN, 1, 1)));
+        AssertTrue(double.IsNaN(HaversinMeters(double.NaN, 1, 1, 1)));
         AssertEquals(0, HaversinMeters(0, 0, 0, 0), 0D);
         AssertEquals(0, HaversinMeters(0, -180, 0, -180), 0D);
         AssertEquals(0, HaversinMeters(0, -180, 0, 180), 0D);

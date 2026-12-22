@@ -40,9 +40,9 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
     public virtual void TestToString()
     {
         FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
-        string expectedPattern = "Lucene99HnswVectorsFormat(name=Lucene99HnswVectorsFormat, maxConn=10, beamWidth=20, tinySegmentsThreshold=100, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer=%s()))";
-        var defaultScorer = Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer");
-        var memSegScorer = Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer");
+        string expectedPattern = "Lucene99HnswVectorsFormat(name=Lucene99HnswVectorsFormat, maxConn=10, beamWidth=20, tinySegmentsThreshold=100, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer={0}()))";
+        var defaultScorer = String.Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer");
+        var memSegScorer = String.Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer");
         AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
     }
 

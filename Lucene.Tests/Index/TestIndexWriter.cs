@@ -1074,7 +1074,7 @@ public class TestIndexWriter : LuceneTestCase
         // Force class loader to load ThreadInterruptedException up front...
         // else we can see a false failure if 2nd interrupt arrives while class loader is trying to
         // init this class (in servicing a first interrupt):
-        AssertTrue(new ThreadInterruptedException(new InterruptedException()).GetCause() is InterruptedException);
+        AssertTrue(new Lucene.Util.ThreadInterruptedException(new System.Threading.ThreadInterruptedException()).GetCause() is System.Threading.ThreadInterruptedException);
         // issue 20 interrupts to child thread
         int numInterrupts = AtLeast(20);
         int i = 0;
@@ -1216,7 +1216,7 @@ public class TestIndexWriter : LuceneTestCase
             // relies on Windows semantics
             System.IO.FileSystemInfo path = CreateTempDir();
             WindowsFS provider = new WindowsFS(path.GetFileSystem());
-            System.IO.DirectoryInfo indexPath = provider.WrapPath(path);
+            System.IO.FileSystemInfo indexPath = provider.WrapPath(path);
             // NOTE: We cannot use MMapDir, because WindowsFS doesn't see/think it keeps file
             // handles open.
             FSDirectory dir = new NIOFSDirectory(indexPath);
@@ -2246,23 +2246,13 @@ public class TestIndexWriter : LuceneTestCase
         IOUtils.Dispose(dir);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : IEnumerator<Lucene.Document.Document>
     {
-        public override bool HasNext()
-        {
-            return true;
-        }
-
-        public override Lucene.Document.Document Next()
-        {
-            throw new Exception("boom");
-        }
-
-        public void Remove()
-        {
-            if (!(false))
-                throw new InvalidOperationException("false");
-        }
+        public Lucene.Document.Document Current => throw new Exception("boom");
+        object System.Collections.IEnumerator.Current => Current;
+        public bool MoveNext() => true;
+        public void Reset() { }
+        public void Dispose() { }
     }
 
     private sealed class AnonymousIEnumerable : IEnumerable<Lucene.Document.Document>
@@ -2379,7 +2369,7 @@ public class TestIndexWriter : LuceneTestCase
                 if (mode == 0)
                 {
                     // Unexpected
-                    throw ioe;
+                    throw;
                 }
             }
 
@@ -2923,7 +2913,7 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestPendingDeleteDVGeneration()
     {
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         // Use WindowsFS to prevent open files from being deleted:
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         System.IO.FileSystemInfo root = provider.WrapPath(path);
@@ -2987,7 +2977,7 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestPendingDeletionsRollbackWithReader()
     {
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         // Use WindowsFS to prevent open files from being deleted:
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         System.IO.FileSystemInfo root = provider.WrapPath(path);
@@ -3027,7 +3017,7 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestWithPendingDeletions()
     {
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         // Use WindowsFS to prevent open files from being deleted:
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         System.IO.FileSystemInfo root = provider.WrapPath(path);
@@ -3068,7 +3058,7 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestPendingDeletesAlreadyWrittenFiles()
     {
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         // irony: currently we don't emulate Windows well enough to work on Windows!
         AssumeFalse("Windows is not supported", Constants.WINDOWS);
         // Use WindowsFS to prevent open files from being deleted:
@@ -5255,13 +5245,13 @@ public class TestIndexWriter : LuceneTestCase
                 // Single-document "block" — the lone doc is both first and last in the block
                 Lucene.Document.Document single = new Lucene.Document.Document();
                 single.Add(new StringField("id", "s0", Field.Store.YES));
-                writer.AddDocuments(List.Of(single));
+                writer.AddDocuments(ListUtils.Of(single));
                 // Multi-document block for comparison
                 Lucene.Document.Document child = new Lucene.Document.Document();
                 child.Add(new StringField("id", "c0", Field.Store.YES));
                 Lucene.Document.Document parent = new Lucene.Document.Document();
                 parent.Add(new StringField("id", "p0", Field.Store.YES));
-                writer.AddDocuments(List.Of(child, parent));
+                writer.AddDocuments(ListUtils.Of(child, parent));
             }
 
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
@@ -5294,7 +5284,7 @@ public class TestIndexWriter : LuceneTestCase
                 writer.AddDocument(doc1);
                 Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(new SortedNumericDocValuesField("test", Random().NextLong()));
-                ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
+                ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
                 AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index type: expected 'RANGE', but it has 'NONE'.", ex.GetMessage());
             }
         }

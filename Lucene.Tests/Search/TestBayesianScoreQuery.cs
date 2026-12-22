@@ -345,10 +345,10 @@ public class TestBayesianScoreQuery : LuceneTestCase
     public virtual void TestEstimatorReturnsFiniteValues()
     {
         BayesianScoreEstimator.Parameters @params = BayesianScoreEstimator.Estimate(searcher, "body");
-        AssertTrue("alpha should be positive and finite", @params.Alpha() > 0 && Float.IsFinite(@params.Alpha()));
-        AssertTrue("beta should be finite", Float.IsFinite(@params.Beta()));
-        AssertTrue("beta should reflect matching indexed terms", @params.Beta() > 0F);
-        AssertTrue("baseRate in (0, 0.5]", @params.BaseRate() > 0 && @params.BaseRate() <= 0.5F);
+        AssertTrue("alpha should be positive and finite", @params.alpha > 0 && Float.IsFinite(@params.alpha));
+        AssertTrue("beta should be finite", Float.IsFinite(@params.beta));
+        AssertTrue("beta should reflect matching indexed terms", @params.beta > 0F);
+        AssertTrue("baseRate in (0, 0.5]", @params.baseRate > 0 && @params.baseRate <= 0.5F);
     }
 
     public virtual void TestEstimatorSamplesIndexedVocabularyFromUnstoredField()
@@ -373,7 +373,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
             IndexSearcher prefixSearcher = new IndexSearcher(prefixReader);
             prefixSearcher.SetSimilarity(new BM25Similarity());
             BayesianScoreEstimator.Parameters @params = BayesianScoreEstimator.Estimate(prefixSearcher, "body", 4, 3, 7);
-            AssertTrue("estimation should use indexed terms from non-stored fields", @params.Beta() > 0F);
+            AssertTrue("estimation should use indexed terms from non-stored fields", @params.beta > 0F);
         }
         finally
         {
@@ -386,7 +386,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
     {
         BayesianScoreEstimator.Parameters @params = BayesianScoreEstimator.Estimate(searcher, "body");
         Query inner = new TermQuery(new Term("body", "alpha"));
-        BayesianScoreQuery bsq = new BayesianScoreQuery(inner, @params.Alpha(), @params.Beta(), @params.BaseRate());
+        BayesianScoreQuery bsq = new BayesianScoreQuery(inner, @params.alpha, @params.beta, @params.baseRate);
         ScoreDoc[] hits = searcher.Search(bsq, 10).scoreDocs;
         AssertTrue("should have hits", hits.Length > 0);
         foreach (ScoreDoc hit in hits)
@@ -399,7 +399,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
     {
         BayesianScoreEstimator.Parameters @params = BayesianScoreEstimator.Estimate(searcher, "body");
         Query inner = new TermQuery(new Term("body", "alpha"));
-        BayesianScoreQuery bsq = new BayesianScoreQuery(inner, @params.Alpha(), @params.Beta(), @params.BaseRate());
+        BayesianScoreQuery bsq = new BayesianScoreQuery(inner, @params.alpha, @params.beta, @params.baseRate);
         CheckHits.CheckTopScores(Random(), bsq, searcher);
     }
 
@@ -407,9 +407,9 @@ public class TestBayesianScoreQuery : LuceneTestCase
     {
         BayesianScoreEstimator.Parameters p1 = BayesianScoreEstimator.Estimate(searcher, "body", 20, 3, 123);
         BayesianScoreEstimator.Parameters p2 = BayesianScoreEstimator.Estimate(searcher, "body", 20, 3, 123);
-        AssertEquals("same seed should produce same alpha", p1.Alpha(), p2.Alpha(), 0F);
-        AssertEquals("same seed should produce same beta", p1.Beta(), p2.Beta(), 0F);
-        AssertEquals("same seed should produce same baseRate", p1.BaseRate(), p2.BaseRate(), 0F);
+        AssertEquals("same seed should produce same alpha", p1.alpha, p2.alpha, 0F);
+        AssertEquals("same seed should produce same beta", p1.beta, p2.beta, 0F);
+        AssertEquals("same seed should produce same baseRate", p1.baseRate, p2.baseRate, 0F);
     }
 
     private static bool ContainsTerm(IList<BytesRef> terms, string expected)

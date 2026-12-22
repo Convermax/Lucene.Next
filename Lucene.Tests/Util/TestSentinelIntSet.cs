@@ -52,7 +52,7 @@ public class TestSentinelIntSet : LuceneTestCase
             int initSz = Random().NextInt(20);
             int num = Random().NextInt(30);
             int maxVal = (Random().NextBoolean() ? Random().NextInt(50) : Random().NextInt(int.MaxValue)) + 1;
-            HashSet<int> a = HashSet.NewHashSet(initSz);
+            HashSet<int> a = new HashSet<int>(initSz);
             SentinelIntSet b = new SentinelIntSet(initSz, -1);
             for (int j = 0; j < num; j++)
             {

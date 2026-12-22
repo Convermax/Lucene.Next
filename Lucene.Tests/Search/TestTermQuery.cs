@@ -146,7 +146,7 @@ public class TestTermQuery : LuceneTestCase
         Similarity existingSimilarity = searcher.GetSimilarity();
         foreach (ScoreMode scoreMode in Enum.GetValues<ScoreMode>())
         {
-            AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference();
+            AtomicInt32 scoreModeInWeight = new AtomicInt32(-1);
             AtomicBoolean scorerCalled = new AtomicBoolean();
             searcher.SetSimilarity(new AnonymousSimilarity(existingSimilarity, scorerCalled));
             TermQuery termQuery = new AnonymousTermQuery(new Term("foo", "bar"), scoreModeInWeight);

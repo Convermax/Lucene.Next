@@ -419,14 +419,9 @@ public class TestDocumentWriter : LuceneTestCase
             return null;
         }
 
-        public virtual InvertableType InvertableType()
+        public virtual InvertableType? InvertableType()
         {
             return Document.InvertableType.BINARY;
-        }
-
-        public Lucene.Index.IndexableFieldType FieldType()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -566,7 +561,7 @@ public class TestDocumentWriter : LuceneTestCase
                 {
                     Terms terms = leafReader.Terms("field");
                     AssertEquals(1, terms.GetSumDocFreq());
-                    if (ft.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
+                    if (ft.IndexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS))
                     {
                         AssertEquals(2, terms.GetSumTotalTermFreq());
                     }
@@ -579,7 +574,7 @@ public class TestDocumentWriter : LuceneTestCase
                     AssertTrue(termsEnum.SeekExact(new BytesRef("a")));
                     PostingsEnum pe = termsEnum.Postings(null, PostingsEnum.ALL);
                     AssertEquals(0, pe.NextDoc());
-                    if (ft.IndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS))
+                    if (ft.IndexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS))
                     {
                         AssertEquals(2, pe.Freq());
                     }

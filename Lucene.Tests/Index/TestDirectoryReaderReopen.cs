@@ -1144,7 +1144,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         try
         {
             CreateIndex(Random(), dir1, false);
-            PerformDefaultTests(new AnonymousTestReopen3());
+            PerformDefaultTests(new AnonymousTestReopen3(dir1, executorService1));
         }
         finally
         {
@@ -1157,7 +1157,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         try
         {
             CreateIndex(Random(), dir2, true);
-            PerformDefaultTests(new AnonymousTestReopen4());
+            PerformDefaultTests(new AnonymousTestReopen4(dir2, executorService2));
         }
         finally
         {
@@ -1169,12 +1169,20 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     private sealed class AnonymousTestReopen3 : TestReopen
     {
-        protected override void ModifyIndex(int i)
+        private readonly Lucene.Store.Directory dir1;
+        private readonly ExecutorService executorService1;
+        public AnonymousTestReopen3(Lucene.Store.Directory dir1, ExecutorService executorService1)
+        {
+            this.dir1 = dir1;
+            this.executorService1 = executorService1;
+        }
+
+        public override void ModifyIndex(int i)
         {
             TestDirectoryReaderReopen.ModifyIndex(i, dir1);
         }
 
-        protected override Lucene.Index.DirectoryReader OpenReader()
+        public override Lucene.Index.DirectoryReader OpenReader()
         {
             return DirectoryReader.Open(dir1, executorService1);
         }
@@ -1182,12 +1190,20 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     private sealed class AnonymousTestReopen4 : TestReopen
     {
-        protected override void ModifyIndex(int i)
+        private readonly Lucene.Store.Directory dir2;
+        private readonly ExecutorService executorService2;
+        public AnonymousTestReopen4(Lucene.Store.Directory dir2, ExecutorService executorService2)
+        {
+            this.dir2 = dir2;
+            this.executorService2 = executorService2;
+        }
+
+        public override void ModifyIndex(int i)
         {
             TestDirectoryReaderReopen.ModifyIndex(i, dir2);
         }
 
-        protected override Lucene.Index.DirectoryReader OpenReader()
+        public override Lucene.Index.DirectoryReader OpenReader()
         {
             return DirectoryReader.Open(dir2, executorService2);
         }
@@ -1306,7 +1322,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             Lucene.Index.DirectoryReader firstReader = DirectoryReader.Open(dir, executorService);
             Lucene.Index.DirectoryReader reader = firstReader;
             ReaderThread[] threads = new ReaderThread[n];
-            HashSet<Lucene.Index.DirectoryReader> readersToClose = Collections.SynchronizedSet(new HashSet<Lucene.Index.DirectoryReader>());
+            ICollection<Lucene.Index.DirectoryReader> readersToClose = Collections.SynchronizedSet(new HashSet<Lucene.Index.DirectoryReader>());
             for (int i = 0; i < n; i++)
             {
                 if (i % 2 == 0)
@@ -1324,7 +1340,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 ReaderThreadTask task;
                 if (i < 4 || (i >= 10 && i < 14) || i > 18)
                 {
-                    task = new AnonymousReaderThreadTask2(index, r, test, readersToClose, readers, executorService);
+                    task = new AnonymousReaderThreadTask2(this, index, r, test, readersToClose, readers, executorService);
                 }
                 else
                 {
@@ -1337,7 +1353,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
             lock (this)
             {
-                Wait(1000);
+                this.Wait(1000);
             }
 
             for (int i = 0; i < n; i++)
@@ -1385,14 +1401,14 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     private sealed class AnonymousTestReopen5 : TestReopen
     {
-        protected override void ModifyIndex(int i)
+        public override void ModifyIndex(int i)
         {
             Lucene.Index.IndexWriter modifier = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
             modifier.AddDocument(CreateDocument(n + i, 6));
             modifier.Dispose();
         }
 
-        protected override Lucene.Index.DirectoryReader OpenReader()
+        public override Lucene.Index.DirectoryReader OpenReader()
         {
             return DirectoryReader.Open(dir, executorService);
         }
@@ -1420,7 +1436,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 if (index % 2 == 0)
                 {
                     // refresh reader synchronized
-                    ReaderCouple c = (RefreshReader(r, test, index, true));
+                    ReaderCouple c = (this.pclass.RefreshReader(r, test, index, true));
                     readersToClose.Add(c.newReader);
                     readersToClose.Add(c.refreshedReader);
                     readers.Add(c);
@@ -1451,19 +1467,21 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
                 lock (this)
                 {
-                    Wait(TestUtil.NextInt(Random(), 1, 100));
+                    this.Wait(TestUtil.NextInt(Random(), 1, 100));
                 }
             }
         }
 
+        private readonly TestDirectoryReaderReopen pclass;
         private readonly int index;
         private readonly Lucene.Index.DirectoryReader r;
         private readonly TestReopen test;
-        private readonly HashSet<Lucene.Index.DirectoryReader> readersToClose;
+        private readonly ICollection<Lucene.Index.DirectoryReader> readersToClose;
         private readonly IList<ReaderCouple> readers;
         private readonly ExecutorService executorService;
-        public AnonymousReaderThreadTask2(int index, Lucene.Index.DirectoryReader r, TestReopen test, HashSet<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers, ExecutorService executorService)
+        public AnonymousReaderThreadTask2(TestDirectoryReaderReopen pclass, int index, Lucene.Index.DirectoryReader r, TestReopen test, ICollection<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers, ExecutorService executorService)
         {
+            this.pclass = pclass;
             this.index = index;
             this.r = r;
             this.test = test;
@@ -1489,7 +1507,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
                 lock (this)
                 {
-                    Wait(TestUtil.NextInt(Random(), 1, 100));
+                    this.Wait(TestUtil.NextInt(Random(), 1, 100));
                 }
             }
         }
@@ -1513,7 +1531,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(NewStringField("id", "" + i, Field.Store.NO));
                 writer.AddDocument(doc);
-                Dictionary<string, string> data = new Dictionary();
+                Dictionary<string, string> data = new Dictionary<string, string>();
                 data.Put("index", i + "");
                 writer.SetLiveCommitData(data.EntrySet());
                 writer.Commit();
@@ -1522,7 +1540,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             for (int i = 0; i < 4; i++)
             {
                 writer.DeleteDocuments(new Term("id", "" + i));
-                Dictionary<string, string> data = new Dictionary();
+                Dictionary<string, string> data = new Dictionary<string, string>();
                 data.Put("index", (4 + i) + "");
                 writer.SetLiveCommitData(data.EntrySet());
                 writer.Commit();
@@ -1531,13 +1549,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             writer.Dispose();
             Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir, executorService);
             AssertEquals(0, r.NumDocs());
-            Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+            IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
             foreach (IndexCommit commit in commits)
             {
                 Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r, commit);
                 AssertNotNull(r2);
                 AssertTrue(r2 != r);
-                Dictionary<string, string> s = commit.GetUserData();
+                IDictionary<string, string> s = commit.GetUserData();
                 int v;
                 if (s.Count == 0)
                 {
@@ -1650,8 +1668,8 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: now fail; exc:");
-                    new Exception().PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("TEST: now fail; exc:");
+                    new Exception().PrintStackTrace(DummySystem.@out);
                 }
 
                 failed = true;

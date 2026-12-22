@@ -31,9 +31,19 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
     private static readonly string DOC_VAL_FIELD = "docVal";
     private static readonly string DOC_VAL_STORED_FIELD = "storedDocVal";
     private readonly DoubleValuesSource doubleValuesSource = DoubleValuesSource.FromIntField(DOC_VAL_FIELD);
-    private readonly DoubleValuesSourceRescorer rescorer = new AnonymousDoubleValuesSourceRescorer(doubleValuesSource);
+    private readonly DoubleValuesSourceRescorer rescorer;
+
+    public TestDoubleValuesSourceRescorer()
+    {
+        rescorer = new AnonymousDoubleValuesSourceRescorer(doubleValuesSource);
+    }
+
     private sealed class AnonymousDoubleValuesSourceRescorer : DoubleValuesSourceRescorer
     {
+        public AnonymousDoubleValuesSourceRescorer(DoubleValuesSource valuesSource) : base(valuesSource)
+        {
+        }
+
         protected override float Combine(float firstPassScore, bool valuePresent, double sourceValue)
         {
             return valuePresent ? (float)(sourceValue) : 0F;

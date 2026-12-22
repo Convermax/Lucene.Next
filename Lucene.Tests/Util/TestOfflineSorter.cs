@@ -70,7 +70,7 @@ public class TestOfflineSorter : LuceneTestCase
         else
         {
             int maxThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 2, 6) : 2;
-            return new ThreadPoolExecutor(1, maxThreads, long.MaxValue, TimeUnit.MILLISECONDS, new LinkedBlockingQueue(), new NamedThreadFactory("TestOfflineSorter"));
+            return new ThreadPoolExecutor(1, maxThreads, long.MaxValue, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestOfflineSorter"));
         }
     }
 
@@ -132,7 +132,7 @@ public class TestOfflineSorter : LuceneTestCase
             howMuchDataInBytes -= current.Length;
         }
 
-        byte[][] bytes = data.ToArray<byte[][]>();
+        byte[][] bytes = data.ToArray();
         return bytes;
     }
 
@@ -160,12 +160,12 @@ public class TestOfflineSorter : LuceneTestCase
             }
         }
 
-        byte[][] bytes = data.ToArray<byte[][]>();
+        byte[][] bytes = data.ToArray();
         return bytes;
     }
 
     internal static readonly IComparer<byte[]> unsignedByteOrderComparator = new AnonymousIComparer();
-    private sealed class AnonymousIComparer : IComparer
+    private sealed class AnonymousIComparer : IComparer<byte[]>
     {
         public int Compare(byte[] left, byte[] right)
         {
@@ -400,8 +400,8 @@ public class TestOfflineSorter : LuceneTestCase
         protected override void CorruptFile()
         {
             string newTempName;
-            using (Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", this.pclass.IOContext.DEFAULT))
-            using (IndexInput @in = dir0.OpenInput(@out.GetName(), this.pclass.IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
+            using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.DEFAULT))
             {
                 newTempName = tmpOut.GetName();
                 // Replace length at the end with a too-long value:
@@ -413,11 +413,10 @@ public class TestOfflineSorter : LuceneTestCase
 
             // Delete original and copy corrupt version back:
             dir0.DeleteFile(@out.GetName());
-            dir0.CopyFrom(dir0, newTempName, @out.GetName(), this.pclass.IOContext.DEFAULT);
+            dir0.CopyFrom(dir0, newTempName, @out.GetName(), IOContext.DEFAULT);
             dir0.DeleteFile(newTempName);
         }
 
-        private readonly Lucene.Store.Directory dir0;
         private readonly long byteToCorrupt;
         private readonly Lucene.Store.IndexOutput @out;
         private readonly AnonymousFilterDirectory1 pclass;
@@ -526,8 +525,8 @@ public class TestOfflineSorter : LuceneTestCase
         protected override void CorruptFile()
         {
             string newTempName;
-            using (Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", this.pclass.IOContext.DEFAULT))
-            using (IndexInput @in = dir0.OpenInput(@out.GetName(), this.pclass.IOContext.DEFAULT))
+            using (Lucene.Store.IndexOutput tmpOut = dir0.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
+            using (IndexInput @in = dir0.OpenInput(@out.GetName(), IOContext.DEFAULT))
             {
                 newTempName = tmpOut.GetName();
                 tmpOut.CopyBytes(@in, 1025905);
@@ -539,11 +538,10 @@ public class TestOfflineSorter : LuceneTestCase
 
             // Delete original and copy corrupt version back:
             dir0.DeleteFile(@out.GetName());
-            dir0.CopyFrom(dir0, newTempName, @out.GetName(), this.pclass.IOContext.DEFAULT);
+            dir0.CopyFrom(dir0, newTempName, @out.GetName(), IOContext.DEFAULT);
             dir0.DeleteFile(newTempName);
         }
 
-        private readonly Lucene.Store.Directory dir0;
         private readonly long byteToCorrupt;
         private readonly Lucene.Store.IndexOutput @out;
         private readonly AnonymousFilterDirectory3 pclass;

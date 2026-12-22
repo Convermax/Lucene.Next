@@ -79,9 +79,13 @@ public class TestLiveFieldValues : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLiveFieldValues : LiveFieldValues
+    private sealed class AnonymousLiveFieldValues : LiveFieldValues<IndexSearcher, int?>
     {
-        protected int LookupFromSearcher(IndexSearcher s, string id)
+        public AnonymousLiveFieldValues(ReferenceManager<IndexSearcher> mgr, int? missingValue) : base(mgr, missingValue)
+        {
+        }
+
+        protected override int? LookupFromSearcher(IndexSearcher s, string id)
         {
             TermQuery tq = new TermQuery(new Term("id", id));
             TopDocs hits = s.Search(tq, 1);

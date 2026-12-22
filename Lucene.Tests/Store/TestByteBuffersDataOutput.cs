@@ -204,7 +204,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     public void TestToWritableBufferListReturnsOriginalBuffers()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
-        foreach (ByteBuffer bb in dst.ToWritableBufferList())
+        foreach (Special.ByteBuffer bb in dst.ToWritableBufferList())
         {
             AssertTrue(!bb.IsReadOnly);
             // even the empty buffer should have a backing array.
@@ -212,7 +212,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
 
         dst.WriteBytes(new byte[100]);
-        foreach (ByteBuffer bb in dst.ToWritableBufferList())
+        foreach (Special.ByteBuffer bb in dst.ToWritableBufferList())
         {
             AssertTrue(!bb.IsReadOnly);
             // heap-based by default, so array should be there.

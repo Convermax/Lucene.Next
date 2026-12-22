@@ -126,7 +126,7 @@ public class TestMathUtil : LuceneTestCase
     public virtual void TestAcoshMethod()
     {
         // acosh(NaN) == NaN
-        AssertTrue(Double.IsNaN(MathUtil.Acosh(double.NaN)));
+        AssertTrue(double.IsNaN(MathUtil.Acosh(double.NaN)));
         // acosh(1) == +0
         AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Acosh(1D)));
         // acosh(POSITIVE_INFINITY) == POSITIVE_INFINITY
@@ -155,7 +155,7 @@ public class TestMathUtil : LuceneTestCase
     public virtual void TestAsinhMethod()
     {
         // asinh(NaN) == NaN
-        AssertTrue(Double.IsNaN(MathUtil.Asinh(double.NaN)));
+        AssertTrue(double.IsNaN(MathUtil.Asinh(double.NaN)));
         // asinh(+0) == +0
         AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Asinh(0D)));
         // asinh(-0) == -0
@@ -177,7 +177,7 @@ public class TestMathUtil : LuceneTestCase
     public virtual void TestAtanhMethod()
     {
         // atanh(NaN) == NaN
-        AssertTrue(Double.IsNaN(MathUtil.Atanh(double.NaN)));
+        AssertTrue(double.IsNaN(MathUtil.Atanh(double.NaN)));
         // atanh(+0) == +0
         AssertEquals(0, DoubleUtils.DoubleToInt64Bits(MathUtil.Atanh(0D)));
         // atanh(-0) == -0
@@ -210,8 +210,8 @@ public class TestMathUtil : LuceneTestCase
         AssertEquals(0, MathUtil.UnsignedMin(3, 0));
         AssertEquals(0, MathUtil.UnsignedMin(0, int.MaxValue));
         AssertEquals(0, MathUtil.UnsignedMin(int.MaxValue, 0));
-        AssertEquals(int.MaxValue, MathUtil.UnsignedMin(int.MaxValue, int.MaxValue + 1));
-        AssertEquals(int.MaxValue, MathUtil.UnsignedMin(int.MaxValue + 1, int.MaxValue));
+        AssertEquals(int.MaxValue, MathUtil.UnsignedMin(int.MaxValue, unchecked(int.MaxValue + 1)));
+        AssertEquals(int.MaxValue, MathUtil.UnsignedMin(unchecked(int.MaxValue + 1), int.MaxValue));
         AssertEquals(int.MaxValue, MathUtil.UnsignedMin(int.MaxValue, int.MinValue));
         AssertEquals(int.MaxValue, MathUtil.UnsignedMin(int.MinValue, int.MaxValue));
         AssertEquals(int.MinValue, MathUtil.UnsignedMin(int.MinValue, -1));

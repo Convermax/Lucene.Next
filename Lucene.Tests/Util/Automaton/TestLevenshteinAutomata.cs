@@ -124,7 +124,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton NaiveLev1(string s)
     {
-        return Operations.Determinize(Operations.Union(List.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
 
     /// <summary>
@@ -133,7 +133,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton NaiveLev1T(string s)
     {
-        return Operations.Determinize(Operations.Union(List.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s), TranspositionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s), TranspositionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
             Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
             Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i));
-            list.Add(Operations.Concatenate(List.Of(pre, middle, post)));
+            list.Add(Operations.Concatenate(ListUtils.Of(pre, middle, post)));
         }
 
         return Operations.Union(list);
@@ -163,7 +163,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
         {
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
             Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i + 1));
-            list.Add(Operations.Concatenate(List.Of(pre, post)));
+            list.Add(Operations.Concatenate(ListUtils.Of(pre, post)));
         }
 
         return Operations.Union(list);
@@ -180,7 +180,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
             Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
             Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i + 1));
-            list.Add(Operations.Concatenate(List.Of(pre, middle, post)));
+            list.Add(Operations.Concatenate(ListUtils.Of(pre, middle, post)));
         }
 
         return Operations.Union(list);

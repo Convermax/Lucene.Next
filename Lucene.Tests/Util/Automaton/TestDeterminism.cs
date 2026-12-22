@@ -60,7 +60,7 @@ public class TestDeterminism : LuceneTestCase
         Lucene.Util.Automaton.Automaton equivalent = Operations.Complement(Operations.Complement(a, DEFAULT_DETERMINIZE_WORK_LIMIT), DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         // a union a = a
-        equivalent = Operations.Determinize(Operations.RemoveDeadStates(Operations.Union(List.Of(a, a))), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        equivalent = Operations.Determinize(Operations.RemoveDeadStates(Operations.Union(ListUtils.Of(a, a))), DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         // a intersect a = a
         equivalent = Operations.Determinize(Operations.RemoveDeadStates(Operations.Intersection(a, a)), DEFAULT_DETERMINIZE_WORK_LIMIT);

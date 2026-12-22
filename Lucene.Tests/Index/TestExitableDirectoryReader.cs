@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 using static System.RandomizedTest;
 
+using static System.MatcherAssert;
 namespace Lucene.Index;
 public class TestExitableDirectoryReader : LuceneTestCase
 {
@@ -61,7 +62,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                     // Sleep for 100ms before each .next() call.
                     Thread.Sleep(100);
                 }
-                catch (InterruptedException _)
+                catch (System.Threading.ThreadInterruptedException _)
                 {
                 }
 
@@ -331,7 +332,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
             writer.Dispose();
             Lucene.Index.DirectoryReader directoryReader;
             Lucene.Index.DirectoryReader exitableDirectoryReader;
-            foreach (IOFunction<LeafReader, DocValuesIterator> dvFactory in DummyArrays.AsList(((r) => r.GetSortedDocValues("sorted")), ((r) => r.GetSortedSetDocValues("sortedset")), ((r) => r.GetSortedNumericDocValues("sortednumeric")), ((r) => r.GetNumericDocValues("numeric")), ((r) => r.GetBinaryDocValues("binary"))))
+            foreach (IOFunction<LeafReader, DocValuesIterator> dvFactory in DummyArrays.AsList<IOFunction<LeafReader, DocValuesIterator>>(((r) => r.GetSortedDocValues("sorted")), ((r) => r.GetSortedSetDocValues("sortedset")), ((r) => r.GetSortedNumericDocValues("sortednumeric")), ((r) => r.GetNumericDocValues("numeric")), ((r) => r.GetBinaryDocValues("binary"))))
             {
                 directoryReader = DirectoryReader.Open(directory);
                 exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, ImmediateQueryTimeout());
@@ -340,7 +341,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                     ExpectThrows(typeof(ExitingReaderException), (() =>
                     {
                         LeafReader leaf = reader.Leaves()[0].Reader();
-                        DocValuesIterator iter = dvFactory.Apply(leaf);
+                        DocValuesIterator iter = dvFactory(leaf);
                         Scan(leaf, iter);
                     }));
                 }
@@ -350,7 +351,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 using (IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader)))
                 {
                     LeafReader leaf = reader.Leaves()[0].Reader();
-                    Scan(leaf, dvFactory.Apply(leaf));
+                    Scan(leaf, dvFactory(leaf));
                     AssertNull(leaf.GetNumericDocValues("absent"));
                     AssertNull(leaf.GetBinaryDocValues("absent"));
                     AssertNull(leaf.GetSortedDocValues("absent"));

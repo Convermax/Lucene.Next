@@ -31,6 +31,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Codecs.Lucene104;
 public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTestCase
 {
@@ -39,8 +40,8 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     [Before]
     public override void SetUp()
     {
-        var encodingValues = ScalarEncoding.Values();
-        encoding = encodingValues[Random().NextInt(encodingValues.length)];
+        var encodingValues = Enum.GetValues<ScalarEncoding>();
+        encoding = encodingValues[Random().NextInt(encodingValues.Length)];
         format = new Lucene104ScalarQuantizedVectorsFormat(encoding);
         base.SetUp();
     }
@@ -79,8 +80,8 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     float[] queryVector = RandomVector(dims);
                     Query q = new KnnFloatVectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
-                    AssertEquals(k, collectedDocs.totalHits.Value());
-                    AssertEquals(TotalHits.Relation.EQUAL_TO, collectedDocs.totalHits.Relation());
+                    AssertEquals(k, collectedDocs.totalHits.value);
+                    AssertEquals(TotalHits.Relation.EQUAL_TO, collectedDocs.totalHits.relation);
                 }
             }
         }
@@ -89,14 +90,18 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     public virtual void TestToString()
     {
         FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
-        string expectedPattern = "Lucene104ScalarQuantizedVectorsFormat(" + "name=Lucene104ScalarQuantizedVectorsFormat, " + "encoding=UNSIGNED_BYTE, " + "flatVectorScorer=Lucene104ScalarQuantizedVectorScorer(nonQuantizedDelegate=%s()), " + "rawVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer=%s()))";
-        var defaultScorer = Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer", "DefaultFlatVectorScorer");
-        var memSegScorer = Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer", "Lucene99MemorySegmentFlatVectorsScorer");
+        string expectedPattern = "Lucene104ScalarQuantizedVectorsFormat(" + "name=Lucene104ScalarQuantizedVectorsFormat, " + "encoding=UNSIGNED_BYTE, " + "flatVectorScorer=Lucene104ScalarQuantizedVectorScorer(nonQuantizedDelegate={0}()), " + "rawVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer={1}()))";
+        var defaultScorer = String.Format(Locale.ROOT, expectedPattern, "DefaultFlatVectorScorer", "DefaultFlatVectorScorer");
+        var memSegScorer = String.Format(Locale.ROOT, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer", "Lucene99MemorySegmentFlatVectorsScorer");
         AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
     }
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
         public override KnnVectorsFormat KnnVectorsFormat()
         {
             return new Lucene104ScalarQuantizedVectorsFormat();
@@ -141,7 +146,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 {
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
-                    AssertEquals(vectorValues.Count, numVectors);
+                    AssertEquals(vectorValues.Size(), numVectors);
                     QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)(vectorValues)).GetQuantizedVectorValues();
                     float[] centroid = qvectorValues.GetCentroid();
                     AssertEquals(centroid.Length, dims);
@@ -159,23 +164,27 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                         OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(vectorValues.VectorValue(docIndexIterator.Index()), scratch, encoding.GetBits(), centroid);
                         switch (encoding)
                         {
-                            case UNSIGNED_BYTE:
-                            case SEVEN_BIT:
+                            case ScalarEncoding.UNSIGNED_BYTE:
+                            case ScalarEncoding.SEVEN_BIT:
                                 Array.Copy(scratch, 0, expectedVector, 0, dims);
-                            case PACKED_NIBBLE:
+                                break;
+                            case ScalarEncoding.PACKED_NIBBLE:
                                 OffHeapScalarQuantizedVectorValues.PackNibbles(scratch, expectedVector);
-                            case SINGLE_BIT_QUERY_NIBBLE:
+                                break;
+                            case ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE:
                                 OptimizedScalarQuantizer.PackAsBinary(scratch, expectedVector);
-                            case DIBIT_QUERY_NIBBLE:
+                                break;
+                            case ScalarEncoding.DIBIT_QUERY_NIBBLE:
                                 OptimizedScalarQuantizer.TransposeDibit(scratch, expectedVector);
+                                break;
                         }
 
                         AssertArrayEquals(expectedVector, qvectorValues.VectorValue(docIndexIterator.Index()));
                         var actualCorrections = qvectorValues.GetCorrectiveTerms(docIndexIterator.Index());
-                        AssertEquals(corrections.LowerInterval(), actualCorrections.LowerInterval(), 0.00001F);
-                        AssertEquals(corrections.UpperInterval(), actualCorrections.UpperInterval(), 0.00001F);
-                        AssertEquals(corrections.AdditionalCorrection(), actualCorrections.AdditionalCorrection(), 0.00001F);
-                        AssertEquals(corrections.QuantizedComponentSum(), actualCorrections.QuantizedComponentSum());
+                        AssertEquals(corrections.lowerInterval, actualCorrections.lowerInterval, 0.00001F);
+                        AssertEquals(corrections.upperInterval, actualCorrections.upperInterval, 0.00001F);
+                        AssertEquals(corrections.additionalCorrection, actualCorrections.additionalCorrection, 0.00001F);
+                        AssertEquals(corrections.quantizedComponentSum, actualCorrections.quantizedComponentSum);
                     }
                 }
             }

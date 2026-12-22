@@ -219,7 +219,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     scoreDocsList.Add(new ScoreDoc(doc, RandomFloat()));
                 }
 
-                ScoreDoc[] scoreDocs = scoreDocsList.ToArray<ScoreDoc[]>();
+                ScoreDoc[] scoreDocs = scoreDocsList.ToArray();
                 int[] docs = new int[scoreDocs.Length];
                 float[] scores = new float[scoreDocs.Length];
                 float maxScore = float.Epsilon;
@@ -235,10 +235,10 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 DocAndScoreQuery query = new DocAndScoreQuery(docs, scores, maxScore, segments, scoreDocs.Length, indexReader.GetContext().Id(), 0);
                 Weight w = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1.0F);
                 TopDocs topDocs = searcher.Search(query, 100);
-                AssertEquals(scoreDocs.Length, topDocs.totalHits.Value());
-                AssertEquals(query.Visited(), topDocs.totalHits.Value());
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
-                DummyArrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
+                AssertEquals(scoreDocs.Length, topDocs.totalHits.value);
+                AssertEquals(query.Visited(), topDocs.totalHits.value);
+                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
+                DummyArrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
                 AssertEquals(scoreDocs.Length, topDocs.scoreDocs.Length);
                 AssertEquals(0, query.ReentryCount());
                 for (int i = 0; i < scoreDocs.Length; i++)
@@ -279,7 +279,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         {
         }
 
-        protected override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
+        public override TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
         {
             throw new NotSupportedException("exact search is not supported");
         }
@@ -298,10 +298,10 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             this.maxResults = maxResults;
         }
 
-        protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
         {
             TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
-            long results = Math.Min(topDocs.totalHits.Value(), maxResults);
+            long results = Math.Min(topDocs.totalHits.value, maxResults);
             ScoreDoc[] scoreDocs = new ScoreDoc[(int)(results)];
             Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
             return new TopDocs(new TotalHits(results, TotalHits.Relation.EQUAL_TO), scoreDocs);

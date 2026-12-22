@@ -76,7 +76,7 @@ public class TestRecyclingIntBlockAllocator : LuceneTestCase
                 AssertEquals(4 * size * (allocated.Count + allocator.NumBufferedBlocks()), allocator.BytesUsed());
             }
 
-            int[][] array = allocated.ToArray<int[][]>();
+            int[][] array = allocated.ToArray();
             int begin = Random().NextInt(array.Length);
             int end = begin + Random().NextInt(array.Length - begin);
             IList<int[]> selected = new List<int[]>();
@@ -118,7 +118,7 @@ public class TestRecyclingIntBlockAllocator : LuceneTestCase
                 AssertEquals("" + (4 * size * (allocated.Count + allocator.NumBufferedBlocks()) - allocator.BytesUsed()), 4 * size * (allocated.Count + allocator.NumBufferedBlocks()), allocator.BytesUsed());
             }
 
-            int[][] array = allocated.ToArray<int[][]>();
+            int[][] array = allocated.ToArray();
             int begin = Random().NextInt(array.Length);
             int end = begin + Random().NextInt(array.Length - begin);
             for (int j = begin; j < end; j++)

@@ -390,15 +390,15 @@ public class TestVectorUtil : LuceneTestCase
         };
         byte[] b = new byte[]
         {
-            -10,
+            unchecked((byte)-10),
             0,
             5
         };
         AssertEquals(261, VectorUtil.Uint8DotProduct(a, b), 0);
         byte[] min = new byte[]
         {
-            -128,
-            -128
+            unchecked((byte)-128),
+            unchecked((byte)-128)
         };
         byte[] max = new byte[]
         {
@@ -424,7 +424,7 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestBasicSquareDistanceUint8()
     {
-        AssertEquals(64524, VectorUtil.Uint8SquareDistance(new byte[] { 1, 2, 3 }, new byte[] { -1, 0, 5 }), 0);
+        AssertEquals(64524, VectorUtil.Uint8SquareDistance(new byte[] { 1, 2, 3 }, new byte[] { unchecked((byte)-1), 0, 5 }), 0);
     }
 
     public virtual void TestBasicCosineBytes()
@@ -628,20 +628,17 @@ public class TestVectorUtil : LuceneTestCase
     internal static readonly VectorizationProvider defOrPanamaProvider = BaseVectorizationTestCase.MaybePanamaOrNativeProvider();
     public virtual void TestBasicInt4BitDotProduct()
     {
-        TestBasicInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct());
-        TestBasicInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct());
-        TestBasicInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct());
+        TestBasicInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct);
+        TestBasicInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct);
+        TestBasicInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct);
     }
 
-    public interface Int4BitDotProduct
-    {
-        long Apply(byte[] q, byte[] d);
-    }
+    public delegate long Int4BitDotProduct(byte[] q, byte[] d);
 
     internal virtual void TestBasicInt4BitDotProductImpl(Int4BitDotProduct Int4BitDotProductFunc)
     {
-        AssertEquals(15L, Int4BitDotProductFunc.Apply(new byte[] { 1, 1, 1, 1 }, new byte[] { 1 }));
-        AssertEquals(30L, Int4BitDotProductFunc.Apply(new byte[] { 1, 2, 1, 2, 1, 2, 1, 2 }, new byte[] { 1, 2 }));
+        AssertEquals(15L, Int4BitDotProductFunc(new byte[] { 1, 1, 1, 1 }, new byte[] { 1 }));
+        AssertEquals(30L, Int4BitDotProductFunc(new byte[] { 1, 2, 1, 2, 1, 2, 1, 2 }, new byte[] { 1, 2 }));
         var d = new byte[]
         {
             1,
@@ -666,7 +663,7 @@ public class TestVectorUtil : LuceneTestCase
         // 4 + 8 + 16 + 32
         if (!(ScalarInt4BitDotProduct(q, d) == 60L))
             throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==60L");
-        AssertEquals(60L, Int4BitDotProductFunc.Apply(q, d));
+        AssertEquals(60L, Int4BitDotProductFunc(q, d));
         d = new byte[]
         {
             1,
@@ -696,7 +693,7 @@ public class TestVectorUtil : LuceneTestCase
         // 5 + 10 + 20 + 40
         if (!(ScalarInt4BitDotProduct(q, d) == 75L))
             throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==75L");
-        AssertEquals(75L, Int4BitDotProductFunc.Apply(q, d));
+        AssertEquals(75L, Int4BitDotProductFunc(q, d));
         d = new byte[]
         {
             1,
@@ -731,7 +728,7 @@ public class TestVectorUtil : LuceneTestCase
         // 7 + 14 + 28 + 56
         if (!(ScalarInt4BitDotProduct(q, d) == 105L))
             throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==105L");
-        AssertEquals(105L, Int4BitDotProductFunc.Apply(q, d));
+        AssertEquals(105L, Int4BitDotProductFunc(q, d));
         d = new byte[]
         {
             1,
@@ -771,7 +768,7 @@ public class TestVectorUtil : LuceneTestCase
         // 9 + 18 + 36 + 72
         if (!(ScalarInt4BitDotProduct(q, d) == 135L))
             throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==135L");
-        AssertEquals(135L, Int4BitDotProductFunc.Apply(q, d));
+        AssertEquals(135L, Int4BitDotProductFunc(q, d));
         d = new byte[]
         {
             1,
@@ -816,7 +813,7 @@ public class TestVectorUtil : LuceneTestCase
         // 12 + 24 + 48 + 96
         if (!(ScalarInt4BitDotProduct(q, d) == 180L))
             throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==180L");
-        AssertEquals(180L, Int4BitDotProductFunc.Apply(q, d));
+        AssertEquals(180L, Int4BitDotProductFunc(q, d));
         d = new byte[]
         {
             1,
@@ -866,7 +863,7 @@ public class TestVectorUtil : LuceneTestCase
         // 13 + 26 + 52 + 104
         if (!(ScalarInt4BitDotProduct(q, d) == 195L))
             throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==195L");
-        AssertEquals(195L, Int4BitDotProductFunc.Apply(q, d));
+        AssertEquals(195L, Int4BitDotProductFunc(q, d));
         d = new byte[]
         {
             1,
@@ -921,14 +918,14 @@ public class TestVectorUtil : LuceneTestCase
         // 15 + 30 + 60 + 120
         if (!(ScalarInt4BitDotProduct(q, d) == 225L))
             throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==225L");
-        AssertEquals(225L, Int4BitDotProductFunc.Apply(q, d));
+        AssertEquals(225L, Int4BitDotProductFunc(q, d));
     }
 
     public virtual void TestInt4BitDotProduct()
     {
-        TestInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct());
-        TestInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct());
-        TestInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct());
+        TestInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct);
+        TestInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct);
+        TestInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct);
     }
 
     internal virtual void TestInt4BitDotProductImpl(Int4BitDotProduct Int4BitDotProductFunc)
@@ -941,13 +938,13 @@ public class TestVectorUtil : LuceneTestCase
             var q = new byte[size * 4];
             Random().NextBytes(d);
             Random().NextBytes(q);
-            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc.Apply(q, d));
+            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc(q, d));
             DummyArrays.Fill(d, byte.MaxValue);
             DummyArrays.Fill(q, byte.MaxValue);
-            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc.Apply(q, d));
+            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc(q, d));
             DummyArrays.Fill(d, byte.MinValue);
             DummyArrays.Fill(q, byte.MinValue);
-            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc.Apply(q, d));
+            AssertEquals(ScalarInt4BitDotProduct(q, d), Int4BitDotProductFunc(q, d));
         }
     }
 
@@ -964,32 +961,29 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestBasicInt4DibitDotProduct()
     {
-        TestBasicInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct());
-        TestBasicInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct());
-        TestBasicInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct());
+        TestBasicInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct);
+        TestBasicInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct);
+        TestBasicInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct);
     }
 
-    public interface Int4DibitDotProduct
-    {
-        long Apply(byte[] q, byte[] d);
-    }
+    public delegate long Int4DibitDotProduct(byte[] q, byte[] d);
 
     internal virtual void TestBasicInt4DibitDotProductImpl(Int4DibitDotProduct int4DibitDotProductFunc)
     {
         // q is 4 stripes, d is 2 stripes (lower bits first, then upper bits)
-        AssertEquals(45L, int4DibitDotProductFunc.Apply(new byte[] { 1, 1, 1, 1 }, new byte[] { 1, 1 }));
-        AssertEquals(90L, int4DibitDotProductFunc.Apply(new byte[] { 3, 3, 3, 3 }, new byte[] { 3, 3 }));
-        AssertEquals(1L, int4DibitDotProductFunc.Apply(new byte[] { 1, 2, 4, 8 }, new byte[] { 1, 0 }));
+        AssertEquals(45L, int4DibitDotProductFunc(new byte[] { 1, 1, 1, 1 }, new byte[] { 1, 1 }));
+        AssertEquals(90L, int4DibitDotProductFunc(new byte[] { 3, 3, 3, 3 }, new byte[] { 3, 3 }));
+        AssertEquals(1L, int4DibitDotProductFunc(new byte[] { 1, 2, 4, 8 }, new byte[] { 1, 0 }));
         // Multi-stripe deterministic cases (stripe sizes 2 and 3)
-        AssertEquals(90L, int4DibitDotProductFunc.Apply(new byte[] { 1, 2, 1, 2, 1, 2, 1, 2 }, new byte[] { 1, 2, 1, 2 }));
-        AssertEquals(180L, int4DibitDotProductFunc.Apply(new byte[] { 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3 }, new byte[] { 1, 2, 3, 1, 2, 3 }));
+        AssertEquals(90L, int4DibitDotProductFunc(new byte[] { 1, 2, 1, 2, 1, 2, 1, 2 }, new byte[] { 1, 2, 1, 2 }));
+        AssertEquals(180L, int4DibitDotProductFunc(new byte[] { 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3 }, new byte[] { 1, 2, 3, 1, 2, 3 }));
     }
 
     public virtual void TestInt4DibitDotProduct()
     {
-        TestInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct());
-        TestInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct());
-        TestInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct());
+        TestInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct);
+        TestInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct);
+        TestInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct);
     }
 
     internal virtual void TestInt4DibitDotProductImpl(Int4DibitDotProduct int4DibitDotProductFunc)
@@ -1002,13 +996,13 @@ public class TestVectorUtil : LuceneTestCase
             var q = new byte[size * 2];
             Random().NextBytes(d);
             Random().NextBytes(q);
-            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc.Apply(q, d));
+            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc(q, d));
             DummyArrays.Fill(d, byte.MaxValue);
             DummyArrays.Fill(q, byte.MaxValue);
-            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc.Apply(q, d));
+            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc(q, d));
             DummyArrays.Fill(d, byte.MinValue);
             DummyArrays.Fill(q, byte.MinValue);
-            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc.Apply(q, d));
+            AssertEquals(ScalarInt4DibitDotProduct(q, d), int4DibitDotProductFunc(q, d));
         }
     }
 

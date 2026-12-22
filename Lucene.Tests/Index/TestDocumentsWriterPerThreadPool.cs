@@ -44,7 +44,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
             pool.Dispose();
             AssertEquals(1, pool.Count());
             pool.MarksAsFreeAndUnlock(second);
-            AssertEquals(1, pool.Count);
+            AssertEquals(1, pool.Count());
             foreach (DocumentsWriterPerThread lastPerThead in pool.FilterAndLock(((_) => true)))
             {
                 pool.Checkout(lastPerThead);

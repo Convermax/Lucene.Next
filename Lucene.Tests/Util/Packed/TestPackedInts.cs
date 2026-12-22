@@ -957,7 +957,7 @@ public class TestPackedInts : LuceneTestCase
 
         )
         {
-            foreach (DataType dataType in DataType.Values())
+            foreach (DataType dataType in Enum.GetValues<DataType>())
             {
                 int pageSize = 1 << TestUtil.NextInt(Random(), 6, 20);
                 float acceptableOverheadRatio = ratioOptions[TestUtil.NextInt(Random(), 0, ratioOptions.Length - 1)];
@@ -1050,20 +1050,20 @@ public class TestPackedInts : LuceneTestCase
 
     public virtual void TestPackedLongValuesAddRepeat()
     {
-        foreach (DataType dataType in DataType.Values())
+        foreach (DataType dataType in Enum.GetValues<DataType>())
         {
             int pageSize = 1 << TestUtil.NextInt(Random(), 6, 12);
             float acceptableOverheadRatio = Random().NextFloat();
             PackedLongValues.Builder buf;
             switch (dataType)
             {
-                case PACKED:
+                case DataType.PACKED:
                     buf = PackedLongValues.PackedBuilder(pageSize, acceptableOverheadRatio);
                     break;
-                case DELTA_PACKED:
+                case DataType.DELTA_PACKED:
                     buf = PackedLongValues.DeltaPackedBuilder(pageSize, acceptableOverheadRatio);
                     break;
-                case MONOTONIC:
+                case DataType.MONOTONIC:
                     buf = PackedLongValues.MonotonicBuilder(pageSize, acceptableOverheadRatio);
                     break;
                 default:
@@ -1071,7 +1071,7 @@ public class TestPackedInts : LuceneTestCase
                     break;
             }
 
-            IList<long> expected = new List();
+            IList<long> expected = new List<long>();
             int numOps = AtLeast(20);
             for (int op = 0; op < numOps; ++op)
             {
@@ -1098,11 +1098,11 @@ public class TestPackedInts : LuceneTestCase
                         break;
                 }
 
-                AssertEquals(expected.Count, buf.Count);
+                AssertEquals(expected.Count, buf.Size());
             }
 
             PackedLongValues values = buf.Build();
-            AssertEquals(expected.Count, values.Count);
+            AssertEquals(expected.Count, values.Size());
             for (int i = 0; i < expected.Count; ++i)
             {
                 AssertEquals((long)(expected[i]), values[i]);

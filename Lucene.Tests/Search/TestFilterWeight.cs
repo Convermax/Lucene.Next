@@ -32,21 +32,20 @@ public class TestFilterWeight : LuceneTestCase
 
     private void ImplTestDeclaredMethodsOverridden(Type superClass, Type subClass)
     {
-        foreach (MethodInfo superClassMethod in superClass.GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
+        foreach (MethodInfo superClassMethod in superClass.GetMethods(BindingFlags.DeclaredOnly | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
-            if (superClassMethod.IsFinal)
+            if (!superClassMethod.IsVirtual || superClassMethod.IsFinal)
                 continue;
             if (superClassMethod.IsStatic)
                 continue;
-            try
-            {
-                Method subClassMethod = subClass.GetDeclaredMethod(superClassMethod.GetName(), superClassMethod.GetParameterTypes());
-                AssertEquals("getReturnType() difference", superClassMethod.GetReturnType(), subClassMethod.GetReturnType());
-            }
-            catch (NoSuchMethodException _)
+            MethodInfo subClassMethod = subClass.GetMethod(superClassMethod.Name, BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, superClassMethod.GetParameters().Select(p => p.ParameterType).ToArray(), null);
+            if (subClassMethod == null)
             {
                 Fail(subClass + " needs to override '" + superClassMethod + "'");
+                continue;
             }
+
+            AssertEquals("getReturnType() difference", superClassMethod.ReturnType, subClassMethod.ReturnType);
         }
     }
 }

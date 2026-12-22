@@ -234,7 +234,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         internal bool doMerge = false;
         internal int start;
         internal int length;
-        private RangeMergePolicy()
+        internal RangeMergePolicy()
         {
         }
 

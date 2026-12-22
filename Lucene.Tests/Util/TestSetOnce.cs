@@ -44,7 +44,7 @@ public class TestSetOnce : LuceneTestCase
                 set.Set(int.Parse(GetName().Substring(2)));
                 success = true;
             }
-            catch (InterruptedException _)
+            catch (System.Threading.ThreadInterruptedException _)
             {
             }
             catch (Exception _)
@@ -64,8 +64,8 @@ public class TestSetOnce : LuceneTestCase
 
     public virtual void TestSettingCtor()
     {
-        SetOnce<int> set = new SetOnce(5);
-        AssertEquals(5, set.Get().IntValue());
+        SetOnce<int> set = new SetOnce<int>(5);
+        AssertEquals(5, set.TryGet(out int? dummy));
         ExpectThrows(typeof(AlreadySetException), (() => set.Set(7)));
     }
 
@@ -73,7 +73,7 @@ public class TestSetOnce : LuceneTestCase
     {
         SetOnce<int> set = new SetOnce<int>();
         set.Set(5);
-        AssertEquals(5, set.Get().IntValue());
+        AssertEquals(5, set.TryGet(out int? dummy));
         ExpectThrows(typeof(AlreadySetException), (() => set.Set(7)));
     }
 

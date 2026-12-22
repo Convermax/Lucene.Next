@@ -25,6 +25,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Search;
 public class TestScorerUtil : LuceneTestCase
 {
@@ -40,10 +41,10 @@ public class TestScorerUtil : LuceneTestCase
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "1", Store.NO));
+            doc.Add(new StringField("id", "1", Field.Store.NO));
             w.AddDocument(doc);
             doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "2", Store.NO));
+            doc.Add(new StringField("id", "2", Field.Store.NO));
             w.AddDocument(doc);
             w.DeleteDocuments(new Term("id", "1"));
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
@@ -95,14 +96,14 @@ public class TestScorerUtil : LuceneTestCase
             {
                 // The value before minRequiredScore must not be able to produce a score >=
                 // minCompetitiveScore.
-                AssertThat((float)(MathUtil.SumUpperBound(Math.NextDown(minRequiredScore) + maxRemainingScore, numScorers)), LessThan(minCompetitiveScore));
+                AssertThat((float)(MathUtil.SumUpperBound(MathUtils.NextDown(minRequiredScore) + maxRemainingScore, numScorers)), LessThan(minCompetitiveScore));
             }
 
             // NOTE: we need to assert the internal while loop ends within an acceptable iterations. But
             // it seems there is no easy way to do this assertion, so the assertion below relies on the
             // internal implementation detail of ScorerUtil.minRequiredScore
             double initialMinRequiredScore = minCompetitiveScore - maxRemainingScore;
-            double subtraction = Math.Ulp(minCompetitiveScore);
+            double subtraction = MathUtils.Ulp(minCompetitiveScore);
             int expectConverge = 10;
             for (int i = 0; i < expectConverge; i++)
             {

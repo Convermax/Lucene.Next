@@ -337,7 +337,7 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         {
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(sparseDir, iwc);
-            IList<int> expectedDocs = new List();
+            IList<int> expectedDocs = new List<int>();
             for (int i = 0; i < numDocs; i++)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -398,7 +398,7 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
     private void DoTestIterationCorrectness(Lucene.Index.DirectoryReader r)
     {
         LeafReaderContext ctx = r.Leaves()[0];
-        IList<int> expected = new List();
+        IList<int> expected = new List<int>();
         NumericDocValues refValues = ctx.Reader().GetNumericDocValues("age");
         for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
         {
@@ -414,7 +414,7 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
         AssertNotNull(skipper);
         DocIdSetIterator iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
-        IList<int> actual = new List();
+        IList<int> actual = new List<int>();
         for (int d = iter.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = iter.NextDoc())
         {
             actual.Add(d);
@@ -432,8 +432,8 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         while (idx < expected.Count)
         {
             int target = expected[idx];
-            int doc = iter.Advance(target);
-            AssertEquals("advance(" + target + ") must return the target", target, doc);
+            int advancedDoc = iter.Advance(target);
+            AssertEquals("advance(" + target + ") must return the target", target, advancedDoc);
             // Skip forward by a random amount (1-5 matching docs)
             idx += rng.NextInt(5) + 1;
         }
@@ -452,9 +452,9 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             {
                 // Target a gap between previous position and this match
                 int target = prevDoc + 1 + rng.NextInt(matchDoc - prevDoc - 1);
-                int doc = iter.Advance(target);
-                AssertEquals("advance(" + target + ") must skip to next match at " + matchDoc, matchDoc, doc);
-                prevDoc = doc;
+                int advancedDoc = iter.Advance(target);
+                AssertEquals("advance(" + target + ") must skip to next match at " + matchDoc, matchDoc, advancedDoc);
+                prevDoc = advancedDoc;
             }
             else
             {
@@ -499,7 +499,7 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         long queryMin = 10;
         long queryMax = 20;
         // Collect expected matching docs by brute-force scan (up to 2048, the skipper's range)
-        IList<int> expected = new List();
+        IList<int> expected = new List<int>();
         NumericDocValues refValues = DocValues(queryMin, queryMax);
         for (int d = refValues.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS && d < 2048; d = refValues.NextDoc())
         {
@@ -515,7 +515,7 @@ public class TestSkipBlockRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         NumericDocValues values = DocValues(queryMin, queryMax);
         DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
         DocIdSetIterator iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax));
-        IList<int> actual = new List();
+        IList<int> actual = new List<int>();
         for (int d = iter.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = iter.NextDoc())
         {
             actual.Add(d);

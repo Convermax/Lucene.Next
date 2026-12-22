@@ -64,7 +64,7 @@ public class TestIndexSearcher : LuceneTestCase
     // should not throw exception
     public virtual void TestHugeN()
     {
-        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue(), new NamedThreadFactory("TestIndexSearcher"));
+        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("TestIndexSearcher"));
         IndexSearcher[] searchers = new IndexSearcher[]
         {
             new IndexSearcher(reader),
@@ -170,7 +170,7 @@ public class TestIndexSearcher : LuceneTestCase
             IndexReader reader = w.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             // Test multiple queries, some of them are optimized by IndexSearcher.count()
-            foreach (Query query in DummyArrays.AsList(MatchAllDocsQuery.INSTANCE, MatchNoDocsQuery.INSTANCE, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
+            foreach (Query query in DummyArrays.AsList<Query>(MatchAllDocsQuery.INSTANCE, MatchNoDocsQuery.INSTANCE, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
             {
                 AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.value);
             }
@@ -317,7 +317,7 @@ public class TestIndexSearcher : LuceneTestCase
                 slices.Add(new LeafSlice(Collections.SingletonList(LeafReaderContextPartition.CreateForEntireSegment(ctx))));
             }
 
-            return slices.ToArray<LeafSlice[]>();
+            return slices.ToArray();
         }
     }
 
@@ -349,7 +349,7 @@ public class TestIndexSearcher : LuceneTestCase
                 slices.Add(new LeafSlice(new List<LeafReaderContextPartition>(ListUtils.Of(LeafReaderContextPartition.CreateFromAndTo(ctx, 0, 1), LeafReaderContextPartition.CreateFromAndTo(ctx, 1, ctx.Reader().MaxDoc())))));
             }
 
-            return slices.ToArray<LeafSlice[]>();
+            return slices.ToArray();
         }
     }
 }

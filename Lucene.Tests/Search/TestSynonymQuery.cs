@@ -213,20 +213,20 @@ public class TestSynonymQuery : LuceneTestCase
     public virtual void TestMergeImpacts()
     {
         DummyImpactsEnum impacts1 = new DummyImpactsEnum();
-        impacts1.Reset(42, new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(8, 13), new Lucene.Index.Impact(12, 14) } }, new int[] { 110, 945 });
+        impacts1.Reset(42, new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 });
         DummyImpactsEnum impacts2 = new DummyImpactsEnum();
-        impacts2.Reset(45, new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(6, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 90, 1000 });
+        impacts2.Reset(45, new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(6, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(7, 13) } }, new int[] { 90, 1000 });
         ImpactsSource mergedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 1F, 1F });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(5, 10), new Lucene.Index.Impact(7, 12), new Lucene.Index.Impact(14, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedImpacts.GetImpacts());
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(5, 10), new Lucene.Codecs.Impact(7, 12), new Lucene.Codecs.Impact(14, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedImpacts.GetImpacts());
         ImpactsSource mergedBoostedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 0.3F, 0.9F });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(4, 12), new Lucene.Index.Impact(9, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedBoostedImpacts.GetImpacts());
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(4, 12), new Lucene.Codecs.Impact(9, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedBoostedImpacts.GetImpacts());
         // docID is > the first doIdUpTo of impacts1
-        impacts2.Reset(112, new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(2, 10), new Lucene.Index.Impact(6, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(5, 11), new Lucene.Index.Impact(7, 13) } }, new int[] { 150, 1000 });
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 10), new Lucene.Index.Impact(5, 12), new Lucene.Index.Impact(8, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(10, 11), new Lucene.Index.Impact(15, 13), new Lucene.Index.Impact(19, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
-        AssertEquals(new Lucene.Index.Impact[][] { new Lucene.Index.Impact[] { new Lucene.Index.Impact(1, 10), new Lucene.Index.Impact(2, 12), new Lucene.Index.Impact(3, 13) }, new Lucene.Index.Impact[] { new Lucene.Index.Impact(3, 9), new Lucene.Index.Impact(7, 11), new Lucene.Index.Impact(10, 13), new Lucene.Index.Impact(11, 14) } }, new int[] { 110, 945 }, mergedBoostedImpacts.GetImpacts());
+        impacts2.Reset(112, new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(6, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(7, 13) } }, new int[] { 150, 1000 });
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(10, 11), new Lucene.Codecs.Impact(15, 13), new Lucene.Codecs.Impact(19, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(1, 10), new Lucene.Codecs.Impact(2, 12), new Lucene.Codecs.Impact(3, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(7, 11), new Lucene.Codecs.Impact(10, 13), new Lucene.Codecs.Impact(11, 14) } }, new int[] { 110, 945 }, mergedBoostedImpacts.GetImpacts());
     }
 
-    private static void AssertEquals(Lucene.Index.Impact[][] impacts, int[] docIdUpTo, Impacts actual)
+    private static void AssertEquals(Lucene.Codecs.Impact[][] impacts, int[] docIdUpTo, Impacts actual)
     {
         AssertEquals(impacts.Length, actual.NumLevels());
         for (int i = 0; i < impacts.Length; ++i)
@@ -236,12 +236,12 @@ public class TestSynonymQuery : LuceneTestCase
         }
     }
 
-    private static IList<Lucene.Index.Impact> CopyOf(FreqAndNormBuffer buffer)
+    private static IList<Lucene.Codecs.Impact> CopyOf(FreqAndNormBuffer buffer)
     {
-        IList<Lucene.Index.Impact> copy = new List();
+        IList<Lucene.Codecs.Impact> copy = new List<Lucene.Codecs.Impact>();
         for (int i = 0; i < buffer.size; ++i)
         {
-            copy.Add(new Lucene.Index.Impact(buffer.freqs[i], buffer.norms[i]));
+            copy.Add(new Lucene.Codecs.Impact(buffer.freqs[i], buffer.norms[i]));
         }
 
         return copy;
@@ -250,9 +250,9 @@ public class TestSynonymQuery : LuceneTestCase
     private class DummyImpactsEnum : ImpactsEnum
     {
         private int docID;
-        private Lucene.Index.Impact[][] impacts;
+        private Lucene.Codecs.Impact[][] impacts;
         private int[] docIdUpTo;
-        internal virtual void Reset(int docID, Lucene.Index.Impact[][] impacts, int[] docIdUpTo)
+        internal virtual void Reset(int docID, Lucene.Codecs.Impact[][] impacts, int[] docIdUpTo)
         {
             this.docID = docID;
             this.impacts = impacts;

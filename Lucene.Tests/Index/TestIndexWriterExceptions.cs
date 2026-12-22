@@ -64,24 +64,22 @@ public class TestIndexWriterExceptions : LuceneTestCase
             return new AnonymousIEnumerator(this);
         }
 
-        private sealed class AnonymousIEnumerator : IEnumerator
+        private sealed class AnonymousIEnumerator : IEnumerator<Lucene.Document.Document>
         {
             internal int upto;
-            public bool HasNext()
+            public Lucene.Document.Document Current => this.pclass.doc;
+            object System.Collections.IEnumerator.Current => Current;
+            public bool MoveNext()
             {
-                return upto < this.pclass.count;
+                if (upto < this.pclass.count)
+                {
+                    upto++;
+                    return true;
+                }
+                return false;
             }
-
-            public Lucene.Document.Document Next()
-            {
-                upto++;
-                return this.pclass.doc;
-            }
-
-            public void Remove()
-            {
-                throw new NotSupportedException();
-            }
+            public void Reset() => upto = 0;
+            public void Dispose() { }
 
             private readonly DocCopyIterator pclass;
             public AnonymousIEnumerator(DocCopyIterator pclass)
@@ -638,11 +636,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             doc.Add(NewField("other", "this will not get indexed", DocCopyIterator.custom5));
             Lucene.Index.IndexWriter finalWriter = writer;
             Lucene.Document.Document finalDoc = doc;
-            System.IO.IOException ioe = ExpectThrows(typeof(System.IO.IOException), (() => finalWriter.AddDocument(finalDoc)));
+            System.IO.IOException ioe = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => finalWriter.AddDocument(finalDoc)));
             if (VERBOSE)
             {
-                System.@out.Println("TEST: hit expected exception");
-                ioe.PrintStackTrace(System.@out);
+                DummySystem.@out.Println("TEST: hit expected exception");
+                ioe.PrintStackTrace(DummySystem.@out);
             }
 
             if (0 == i)
@@ -1354,7 +1352,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         foreach (SegmentCommitInfo si in sis)
         {
             AssertTrue(si.info.GetUseCompoundFile());
-            IList<string> victims = new List(si.info.Files());
+            IList<string> victims = new List<string>(si.info.Files());
             Collections.Shuffle(victims, Random());
             dir.DeleteFile(victims[0]);
             corrupted = true;
@@ -2286,7 +2284,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 Exception e = ExpectThrows(typeof(Exception), (() => writer.Rollback()));
                 AssertEquals("boom", e.GetMessage());
-                AssertEquals("has suppressed exceptions: " + DummyArrays.ToString(e.GetSuppressed()), 0, e.GetSuppressed().length);
+                AssertEquals("has suppressed exceptions: " + DummyArrays.ToString(e.GetSuppressed()), 0, e.GetSuppressed().Length);
                 AssertNull(e.GetCause());
             }
         }

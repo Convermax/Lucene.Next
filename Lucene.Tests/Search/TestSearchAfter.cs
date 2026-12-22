@@ -224,15 +224,15 @@ public class TestSearchAfter : LuceneTestCase
         }
         else if (sort == Sort.RELEVANCE)
         {
-            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
+            var allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
             doScores = true;
-            all = searcher.Search(query, manager);
+            all = searcher.Search(query, allManager);
         }
         else
         {
-            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
+            var allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
             doScores = Random().NextBoolean();
-            all = searcher.Search(query, manager);
+            all = searcher.Search(query, allManager);
         }
 
         if (doScores)
@@ -263,7 +263,8 @@ public class TestSearchAfter : LuceneTestCase
                     DummySystem.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
-                pagedManager = new TopScoreDocCollectorManager(pageSize, lastBottom, int.MaxValue);
+                var pagedManager = new TopScoreDocCollectorManager(pageSize, lastBottom, int.MaxValue);
+                paged = searcher.Search(query, pagedManager);
             }
             else
             {
@@ -272,10 +273,9 @@ public class TestSearchAfter : LuceneTestCase
                     DummySystem.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
-                pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
+                var pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
+                paged = searcher.Search(query, pagedManager);
             }
-
-            ;
             if (doScores)
             {
                 TopFieldCollector.PopulateScores(paged.scoreDocs, searcher, query);

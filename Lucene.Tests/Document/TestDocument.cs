@@ -27,6 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
+using static System.MatcherAssert.Matchers;
 namespace Lucene.Document;
 public class TestDocument : LuceneTestCase
 {
@@ -44,8 +45,8 @@ public class TestDocument : LuceneTestCase
         doc.Add(binaryFld);
         AssertThat(doc.GetFields(), HasSize(2));
         AssertThat(binaryFld.BinaryValue(), NotNullValue());
-        AssertTrue(binaryFld.FieldType().Stored());
-        AssertEquals(IndexOptions.NONE, binaryFld.FieldType().IndexOptions());
+        AssertTrue(binaryFld.FieldType().IsStored);
+        AssertEquals(IndexOptions.NONE, binaryFld.FieldType().IndexOptions);
         string binaryTest = doc.GetBinaryValue("binary").Utf8ToString();
         AssertThat(binaryTest, EqualTo(binaryVal));
         string stringTest = doc["string"];
@@ -287,7 +288,7 @@ public class TestDocument : LuceneTestCase
         // ensure that queries return expected results without DateFilter first
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
         AssertThat(hits, ArrayWithSize(3));
-        HashSet<string> seen = new HashSet();
+        HashSet<string> seen = new HashSet<string>();
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < 3; i++)
         {
@@ -299,6 +300,7 @@ public class TestDocument : LuceneTestCase
                 case "id2":
                 case "id3":
                     seen.Add(f.StringValue());
+                    break;
                 default:
                     Fail("unexpected id field");
                     break;

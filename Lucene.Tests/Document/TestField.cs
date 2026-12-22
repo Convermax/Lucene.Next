@@ -731,16 +731,16 @@ public class TestField : LuceneTestCase
     public virtual void TestKnnFieldZeroVectors()
     {
         float[] v = new float[5];
-        ArgumentException zeroError = ExpectThrows(typeof(ArgumentException), (() => new KnnFloatVectorField("knnFloats", v, VectorSimilarityFunction.COSINE)));
+        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("knnFloats", v, VectorSimilarityFunction.COSINE)));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         FieldType fieldType = KnnFloatVectorField.CreateFieldType(5, VectorSimilarityFunction.COSINE);
-        zeroError = ExpectThrows(typeof(ArgumentException), (() => new KnnFloatVectorField("knnFloats", v, fieldType)));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("knnFloats", v, fieldType)));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         byte[] bv = new byte[5];
-        zeroError = ExpectThrows(typeof(ArgumentException), (() => new KnnByteVectorField("knnBytes", bv, VectorSimilarityFunction.COSINE)));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnByteVectorField("knnBytes", bv, VectorSimilarityFunction.COSINE)));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         FieldType byteFieldType = KnnByteVectorField.CreateFieldType(5, VectorSimilarityFunction.COSINE);
-        zeroError = ExpectThrows(typeof(ArgumentException), (() => new KnnByteVectorField("knnBytes", bv, byteFieldType)));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnByteVectorField("knnBytes", bv, byteFieldType)));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
     }
 
@@ -748,13 +748,13 @@ public class TestField : LuceneTestCase
     {
         // Float vector field: setVectorValue with zero vector on COSINE field should fail
         KnnFloatVectorField floatField = new KnnFloatVectorField("knnFloats", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.COSINE);
-        ArgumentException zeroError = ExpectThrows(typeof(ArgumentException), (() => floatField.SetVectorValue(new float[5])));
+        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => floatField.SetVectorValue(new float[5])));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         // Non-zero setVectorValue should succeed
         floatField.SetVectorValue(new float[] { 5, 4, 3, 2, 1 });
         // Byte vector field: setVectorValue with zero vector on COSINE field should fail
         KnnByteVectorField byteField = new KnnByteVectorField("knnBytes", new byte[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.COSINE);
-        zeroError = ExpectThrows(typeof(ArgumentException), (() => byteField.SetVectorValue(new byte[5])));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => byteField.SetVectorValue(new byte[5])));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         // Non-zero setVectorValue should succeed
         byteField.SetVectorValue(new byte[] { 5, 4, 3, 2, 1 });
@@ -765,7 +765,7 @@ public class TestField : LuceneTestCase
         euclideanByteField.SetVectorValue(new byte[5]);
         // Float vector field: setVectorValue with NaN should fail
         KnnFloatVectorField nanField = new KnnFloatVectorField("knnFloatsNaN", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.EUCLIDEAN);
-        ArgumentException nanError = ExpectThrows(typeof(ArgumentException), (() => nanField.SetVectorValue(new float[] { 1, 2, Float.NaN, 4, 5 })));
+        ArgumentException nanError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => nanField.SetVectorValue(new float[] { 1, 2, Float.NaN, 4, 5 })));
         AssertTrue(nanError.GetMessage().Contains("non-finite"));
     }
 

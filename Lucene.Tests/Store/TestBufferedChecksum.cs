@@ -170,9 +170,11 @@ public class TestBufferedChecksum : LuceneTestCase
     {
         int ix = Random().NextInt(input.Length / 4);
         int remaining = sizeof(long)  - ix & 7;
-        LongBuffer b = ByteBuffer.Wrap(input).Position(ix).Order(ByteOrder.LittleEndian).AsLongBuffer();
+        Special.ByteBuffer bb = Special.ByteBuffer.Wrap(input);
+        bb.Position = ix;
+        Special.LongBuffer b = bb.Order(ByteOrder.LittleEndian).AsLongBuffer();
         long[] longInput = new long[(input.Length - ix) / sizeof(long) ];
-        b[longInput];
+        b.Get(longInput, 0, longInput.Length);
         checksum.Update(input, 0, ix);
         for (int i = 0; i < longInput.Length; i++)
         {

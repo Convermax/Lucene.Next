@@ -28,9 +28,9 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
     public virtual void TestCloseSingle()
     {
         Lucene.Store.Directory directory = NewDirectory();
-        HashSet<Lucene.Store.Directory> directoriesToBeClosed = new HashSet();
+        HashSet<Lucene.Store.Directory> directoriesToBeClosed = new HashSet<Lucene.Store.Directory>();
         directoriesToBeClosed.Add(directory);
-        MultiIndexMergeScheduler scheduler = new MultiIndexMergeScheduler(directory, new AnonymousCombinedMergeScheduler());
+        MultiIndexMergeScheduler scheduler = new MultiIndexMergeScheduler(directory, new AnonymousCombinedMergeScheduler(directoriesToBeClosed));
         scheduler.GetCombinedMergeScheduler().SetDefaultMaxMergesAndThreads(false);
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
         iwc.SetMergeScheduler(scheduler);
@@ -53,6 +53,13 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousCombinedMergeScheduler : MultiIndexMergeScheduler.CombinedMergeScheduler
     {
+        private readonly HashSet<Lucene.Store.Directory> directoriesToBeClosed;
+
+        public AnonymousCombinedMergeScheduler(HashSet<Lucene.Store.Directory> directoriesToBeClosed)
+        {
+            this.directoriesToBeClosed = directoriesToBeClosed;
+        }
+
         public override void Sync(Lucene.Store.Directory directory)
         {
             base.Sync(directory);
@@ -60,7 +67,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         }
     }
 
-    [Timeout(millis: 1000 * 60 * 2)]
+    //[Timeout(millis: 1000 * 60 * 2)]
     public virtual void TestCloseMultiple()
     {
         // Write to many indexes and do merges on them.
@@ -68,8 +75,8 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         int DIRECTORY_COUNT = 10;
         int DOCUMENT_COUNT = 50;
         // Create a new Directory for each index.
-        var directories = ConcurrentHashMap.NewKeySet();
-        List<Lucene.Store.Directory> directoriesToBeClosed = new List();
+        ISet<Lucene.Store.Directory> directories = Collections.NewSetFromMap(new ConcurrentDictionary<Lucene.Store.Directory, object>());
+        List<Lucene.Store.Directory> directoriesToBeClosed = new List<Lucene.Store.Directory>();
         for (int i = 0; i < DIRECTORY_COUNT; i++)
         {
             Lucene.Store.Directory directory = NewDirectory();
@@ -81,8 +88,8 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         // Normally, the MultiIndexMergeScheduler would handle this setup automatically and silently.
         var combinedScheduler = new AnonymousCombinedMergeScheduler1(directories);
         // Create a MultiIndexMergeScheduler and an IndexWriter for each Directory.
-        List<MultiIndexMergeScheduler> schedulers = new List();
-        List<Lucene.Index.IndexWriter> writers = new List();
+        List<MultiIndexMergeScheduler> schedulers = new List<MultiIndexMergeScheduler>();
+        List<Lucene.Index.IndexWriter> writers = new List<Lucene.Index.IndexWriter>();
         int[] documentCounts = new int[DIRECTORY_COUNT];
         int directoryIndex = 0;
         foreach (Lucene.Store.Directory directory in directoriesToBeClosed)
@@ -105,11 +112,11 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         // Randomly spread the documents across the indexes.
         // The merge ordering is calculated beforehand to make this unit test be reproducible.
         // TODO: why is this a concurrent linked queue if all accesses are under synchronized(lock)?!
-        ConcurrentQueue<int> nextDirectoryToWrite = new ConcurrentQueue();
+        ConcurrentQueue<int> nextDirectoryToWrite = new ConcurrentQueue<int>();
         for (int i = 0; i < DOCUMENT_COUNT; ++i)
         {
             int r = Random().NextInt(DIRECTORY_COUNT);
-            nextDirectoryToWrite.Add(r);
+            nextDirectoryToWrite.Enqueue(r);
             ++documentCounts[r];
         }
 
@@ -121,7 +128,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
 
         // Write documents to each index and force some merges.
         AtomicBoolean stop = new AtomicBoolean();
-        List<ThreadWrapper> threads = new List();
+        List<ThreadWrapper> threads = new List<ThreadWrapper>();
         object @lock = new object ();
         for (int schedulerIndex = 0; schedulerIndex < schedulers.Count; schedulerIndex++)
         {
@@ -161,10 +168,8 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
             AssertTrue(directories.Remove(directory));
         }
 
-        private readonly // Create a new Directory for each index.
-        var directories;
-        public AnonymousCombinedMergeScheduler1(// Create a new Directory for each index.
-        var directories)
+        private readonly ISet<Lucene.Store.Directory> directories;
+        public AnonymousCombinedMergeScheduler1(ISet<Lucene.Store.Directory> directories)
         {
             this.directories = directories;
         }
@@ -181,16 +186,16 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
                 {
                     lock (@lock)
                     {
-                        if (!nextDirectoryToWrite.IsEmpty() && nextDirectoryToWrite.Peek() != threadID)
+                        if (nextDirectoryToWrite.TryPeek(out int next) && next != threadID)
                         {
                             // sleep
-                            while (!nextDirectoryToWrite.IsEmpty() && nextDirectoryToWrite.Peek() != threadID)
+                            while (nextDirectoryToWrite.TryPeek(out next) && next != threadID)
                             {
                                 try
                                 {
                                     @lock.Wait();
                                 }
-                                catch (InterruptedException e)
+                                catch (System.Threading.ThreadInterruptedException e)
                                 {
                                     stop.Set(true);
                                     throw new Exception("subthread interrupted?", e);
@@ -229,7 +234,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(e.Message, e);
             }
         }
 

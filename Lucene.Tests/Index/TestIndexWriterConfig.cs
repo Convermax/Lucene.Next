@@ -157,8 +157,8 @@ public class TestIndexWriterConfig : LuceneTestCase
         {
             if (m.Name.StartsWith("Get") && !m.IsStatic)
             {
-                AssertEquals("method " + m.GetName() + " not overridden by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetDeclaringClass());
-                AssertTrue("method " + m.GetName() + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.GetName()));
+                AssertEquals("method " + m.Name + " not overridden by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.DeclaringType);
+                AssertTrue("method " + m.Name + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.Name));
             }
         }
     }
