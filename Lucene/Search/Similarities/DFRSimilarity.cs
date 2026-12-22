@@ -72,7 +72,7 @@ public class DFRSimilarity : SimilarityBase
         this.normalization = normalization;
     }
 
-    protected override double Score(BasicStats stats, double freq, double docLen)
+    protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
         double tfn = normalization.Tfn(stats, freq, docLen);
         double aeTimes1pTfn = afterEffect.ScoreTimes1pTfn(stats);
@@ -94,7 +94,7 @@ public class DFRSimilarity : SimilarityBase
         subs.Add(afterEffect.Explain(stats, tfn));
     }
 
-    protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
+    protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);

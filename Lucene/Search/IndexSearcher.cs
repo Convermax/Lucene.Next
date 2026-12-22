@@ -53,7 +53,7 @@ public class IndexSearcher
     // NOTE: these members might change in incompatible ways
     // in the next release
     protected readonly IndexReaderContext readerContext;
-    protected readonly IList<LeafReaderContext> leafContexts;
+    protected internal readonly IList<LeafReaderContext> leafContexts;
     private volatile LeafSlice[] leafSlices;
     // Used internally for load balancing threads executing for the query
     private readonly TaskExecutor taskExecutor;

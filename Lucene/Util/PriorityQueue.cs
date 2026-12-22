@@ -440,7 +440,7 @@ public class PriorityQueue<T>: IEnumerable<T>
     /// This method returns the internal heap array as Object[].
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    protected T?[] GetHeapArray()
+    protected internal T?[] GetHeapArray()
     {
         return heap;
     }

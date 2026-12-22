@@ -98,7 +98,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
     /// threshold queries pin the strategy to the query's own value at construction time so that {@link
     /// #equals} / {@link #getSearchStrategy()} remain a faithful description of search behavior.
     /// </summary>
-    protected virtual KnnCollectorManager GetKnnCollectorManager()
+    protected internal virtual KnnCollectorManager GetKnnCollectorManager()
     {
         return KnnCollectorManager.Create((visitLimit, _, _) => new VectorSimilarityCollector(resultSimilarity, decay, visitLimit, searchStrategy));
     }

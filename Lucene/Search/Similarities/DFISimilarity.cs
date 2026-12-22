@@ -43,7 +43,7 @@ public class DFISimilarity : SimilarityBase
         this.independence = independenceMeasure;
     }
 
-    protected override double Score(BasicStats stats, double freq, double docLen)
+    protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
         double expected = (stats.GetTotalTermFreq() + 1) * docLen / (stats.GetNumberOfFieldTokens() + 1);
         // if the observed frequency is less than or equal to the expected value, then return zero.
@@ -61,7 +61,7 @@ public class DFISimilarity : SimilarityBase
         return independence;
     }
 
-    protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
+    protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         double expected = (stats.GetTotalTermFreq() + 1) * docLen / (stats.GetNumberOfFieldTokens() + 1);
         if (freq.GetValue().DoubleValue() <= expected)

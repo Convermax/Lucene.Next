@@ -44,7 +44,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Any segments whose size is smaller than this value will be candidates for full-flush merges and
     /// merged more aggressively.
     /// </summary>
-    protected long minMergeSize;
+    protected internal long minMergeSize;
     /// <summary>
     /// If the size of a segment exceeds this value then it will never be merged.
     /// </summary>

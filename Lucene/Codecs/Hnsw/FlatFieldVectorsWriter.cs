@@ -29,7 +29,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
     /// <summary>
     /// </summary>
     /// <returns>a list of vectors to be written</returns>
-    public abstract List<T> GetVectors();
+    public abstract IList<T> GetVectors();
     /// <summary>
     /// Returns a {@link KnnVectorValues} view over the vectors to be written.
     /// 
@@ -64,7 +64,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
 
     IReadOnlyList<object> FlatFieldVectorsWriter.GetVectors()
     {
-        return GetVectors();
+        return GetVectors() is IReadOnlyList<object> ro ? ro : new List<object>(GetVectors());
     }
 }
 public interface FlatFieldVectorsWriter : KnnFieldVectorsWriter, Accountable

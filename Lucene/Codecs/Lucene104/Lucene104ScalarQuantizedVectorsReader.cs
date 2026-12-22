@@ -441,7 +441,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     /// <summary>
     /// Vector values holding row and quantized vector values
     /// </summary>
-    protected sealed class ScalarQuantizedVectorValues : FloatVectorValues
+    protected internal sealed class ScalarQuantizedVectorValues : FloatVectorValues
     {
         private readonly FloatVectorValues rawVectorValues;
         private readonly QuantizedByteVectorValues quantizedVectorValues;

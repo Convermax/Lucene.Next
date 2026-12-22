@@ -508,7 +508,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.dimensionSums = new float[fieldInfo.GetVectorDimension()];
         }
 
-        public override List<float[]> GetVectors()
+        public override IList<float[]> GetVectors()
         {
             return flatFieldVectorsWriter.GetVectors();
         }

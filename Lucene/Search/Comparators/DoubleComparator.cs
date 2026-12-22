@@ -27,7 +27,7 @@ public class DoubleComparator : NumericComparator<double>
 {
     private readonly double[] values;
     protected double topValue;
-    protected double bottom;
+    protected internal double bottom;
     public DoubleComparator(int numHits, string field, double? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0.0, reverse, pruning, sizeof(double))
     {
         values = new double[numHits];

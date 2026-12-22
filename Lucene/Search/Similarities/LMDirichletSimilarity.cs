@@ -74,7 +74,7 @@ public class LMDirichletSimilarity : LMSimilarity
     {
     }
 
-    protected override double Score(BasicStats stats, double freq, double docLen)
+    protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
         double score = stats.GetBoost() * (Math.Log(1 + freq / (mu * ((LMStats)(stats)).GetCollectionProbability())) + Math.Log(mu / (docLen + mu)));
         return score > 0.0D ? score : 0.0D;
@@ -98,7 +98,7 @@ public class LMDirichletSimilarity : LMSimilarity
         base.Explain(subs, stats, freq, docLen);
     }
 
-    protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
+    protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);

@@ -98,7 +98,7 @@ public abstract class SimilarityBase : Similarity
     /// <param name = "freq">the term frequency.</param>
     /// <param name = "docLen">the document length.</param>
     /// <returns>the score.</returns>
-    protected abstract double Score(BasicStats stats, double freq, double docLen);
+    protected internal abstract double Score(BasicStats stats, double freq, double docLen);
     internal double TestScore(BasicStats stats, double freq, double docLen)
     {
         return Score(stats, freq, docLen);
@@ -129,7 +129,7 @@ public abstract class SimilarityBase : Similarity
     /// <param name = "freq">the term frequency and its explanation.</param>
     /// <param name = "docLen">the document length.</param>
     /// <returns>the explanation.</returns>
-    protected virtual Explanation Explain(BasicStats stats, Explanation freq, double docLen)
+    protected internal virtual Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().FloatValue(), docLen);

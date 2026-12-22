@@ -31,7 +31,7 @@ public class PendingDeletes
     // Writable live docs, null if this instance is not ready to accept writes, in which
     // case getMutableBits needs to be called
     private FixedBitSet writableLiveDocs;
-    protected int pendingDeleteCount;
+    protected internal int pendingDeleteCount;
     internal bool liveDocsInitialized;
     internal PendingDeletes(SegmentReader reader, SegmentCommitInfo info) : this(info, reader.GetLiveDocs(), true)
     {

@@ -27,7 +27,7 @@ public class IntComparator : NumericComparator<int>
 {
     private readonly int[] values;
     protected int topValue;
-    protected int bottom;
+    protected internal int bottom;
     public IntComparator(int numHits, string field, int? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0, reverse, pruning, sizeof(int))
     {
         values = new int[numHits];

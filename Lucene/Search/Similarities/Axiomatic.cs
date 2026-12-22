@@ -98,7 +98,7 @@ public abstract class Axiomatic : SimilarityBase
     {
     }
 
-    protected override double Score(BasicStats stats, double freq, double docLen)
+    protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
         double score = Tf(stats, freq, docLen) * Ln(stats, freq, docLen) * Tfln(stats, freq, docLen) * Idf(stats, freq, docLen) - Gamma(stats, freq, docLen);
         score *= stats.boost;
@@ -106,7 +106,7 @@ public abstract class Axiomatic : SimilarityBase
         return Math.Max(0, score);
     }
 
-    protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
+    protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
         double f = freq.GetValue().DoubleValue();

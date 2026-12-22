@@ -65,7 +65,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     {
     }
 
-    protected override double Score(BasicStats stats, double freq, double docLen)
+    protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
         double collectionProbability = ((LMStats)(stats)).GetCollectionProbability();
         double score = (freq + (mu * collectionProbability)) / (docLen + mu);

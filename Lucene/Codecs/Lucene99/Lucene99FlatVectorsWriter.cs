@@ -399,7 +399,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             return size + docsWithField.RamBytesUsed() + (long)(vectors.Count) * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(vectors.Count) * fieldInfo.GetVectorDimension() * (int)fieldInfo.GetVectorEncoding();
         }
 
-        public override List<T> GetVectors()
+        public override IList<T> GetVectors()
         {
             return vectors;
         }

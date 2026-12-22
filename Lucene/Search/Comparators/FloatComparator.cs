@@ -27,7 +27,7 @@ public class FloatComparator : NumericComparator<float>
 {
     private readonly float[] values;
     protected float topValue;
-    protected float bottom;
+    protected internal float bottom;
     public FloatComparator(int numHits, string field, float? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0.0F, reverse, pruning, sizeof(float))
     {
         values = new float[numHits];

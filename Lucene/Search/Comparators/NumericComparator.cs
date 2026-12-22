@@ -38,8 +38,8 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     protected bool topValueSet;
     // singleSort is true, if sort is based on a single sort field.
     protected bool singleSort;
-    protected bool hitsThresholdReached;
-    protected bool queueFull;
+    protected internal bool hitsThresholdReached;
+    protected internal bool queueFull;
     protected Pruning pruning;
     protected NumericComparator(string field, T missingValue, bool reverse, Pruning pruning, int bytesCount)
     {

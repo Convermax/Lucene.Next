@@ -27,7 +27,7 @@ public class LongComparator : NumericComparator<long>
 {
     private readonly long[] values;
     protected long topValue;
-    protected long bottom;
+    protected internal long bottom;
     public LongComparator(int numHits, string field, long? missingValue, bool reverse, Pruning pruning) : base(field, missingValue != null ? missingValue.Value : 0L, reverse, pruning, sizeof(long))
     {
         values = new long[numHits];

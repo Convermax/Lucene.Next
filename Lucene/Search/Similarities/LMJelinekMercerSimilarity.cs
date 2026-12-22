@@ -60,7 +60,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
         this.lambda = lambda;
     }
 
-    protected override double Score(BasicStats stats, double freq, double docLen)
+    protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
         return stats.GetBoost() * Math.Log(1 + ((1 - lambda) * freq / docLen) / (lambda * ((LMStats)(stats)).GetCollectionProbability()));
     }
@@ -82,7 +82,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
         base.Explain(subs, stats, freq, docLen);
     }
 
-    protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
+    protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);

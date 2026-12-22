@@ -66,7 +66,7 @@ public class IBSimilarity : SimilarityBase
         this.normalization = normalization;
     }
 
-    protected override double Score(BasicStats stats, double freq, double docLen)
+    protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
         return stats.GetBoost() * distribution.Score(stats, normalization.Tfn(stats, freq, docLen), lambda.DoLambda(stats));
     }
@@ -85,7 +85,7 @@ public class IBSimilarity : SimilarityBase
         subs.Add(distribution.Explain(stats, normExpl.GetValue().FloatValue(), lambdaExpl.GetValue().FloatValue()));
     }
 
-    protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
+    protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);

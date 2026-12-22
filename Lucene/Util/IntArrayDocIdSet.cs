@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-internal sealed class IntArrayDocIdSet : DocIdSet
+public sealed class IntArrayDocIdSet : DocIdSet
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntArrayDocIdSet));
     private readonly int[] docs;

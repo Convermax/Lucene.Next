@@ -63,7 +63,7 @@ public class HnswGraphBuilder : HnswBuilder
     private readonly GraphBuilderKnnCollector entryCandidates;
     protected readonly GraphBuilderKnnCollector beamCandidates; // for levels of graph where we add the node
     private readonly GraphBuilderKnnCollector beamCandidates0;
-    protected readonly OnHeapHnswGraph hnsw;
+    protected internal readonly OnHeapHnswGraph hnsw;
     protected readonly HnswLock hnswLock;
     protected InfoStream infoStream = InfoStream.GetDefault();
     protected bool frozen;

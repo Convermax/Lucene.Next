@@ -525,7 +525,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// Default cache implementation: uses {@link RoaringDocIdSet} for sets that have a density &lt; 1%
     /// and a {@link BitDocIdSet} over a {@link FixedBitSet} otherwise.
     /// </summary>
-    protected virtual CacheAndCount CacheImpl(BulkScorer scorer, int maxDoc)
+    protected internal virtual CacheAndCount CacheImpl(BulkScorer scorer, int maxDoc)
     {
         if (scorer.Cost() * 100 >= maxDoc)
         {
@@ -1021,14 +1021,14 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             Interlocked.Add(ref cacheSize, 1);
             Interlocked.Add(ref cacheCount, 1);
             Interlocked.Add(ref this.ramBytesUsed, ramBytesUsed);
-            this.OnDocIdSetCache(readerCoreKey, ramBytesUsed);
+            this.pclass.OnDocIdSetCache(readerCoreKey, ramBytesUsed);
         }
 
         protected virtual void OnDocIdSetEviction(object readerCoreKey, int numEntries, long sumRamBytesUsed)
         {
             Interlocked.Add(ref this.ramBytesUsed, -sumRamBytesUsed);
             Interlocked.Add(ref cacheSize,- numEntries);
-            this.OnDocIdSetEviction(readerCoreKey, numEntries, sumRamBytesUsed);
+            this.pclass.OnDocIdSetEviction(readerCoreKey, numEntries, sumRamBytesUsed);
         }
 
         internal virtual LRUQueryCache.CacheAndCount Get(QueryCacheKey queryCacheKey, Query key, IndexReader.CacheHelper cacheHelper)
