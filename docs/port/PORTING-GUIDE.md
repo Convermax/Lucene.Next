@@ -42,6 +42,7 @@ Each of these compiled and gave wrong results or crashes. Check every new file f
 | `a >>> n`, `(int) longValue`, `char` arithmetic | Usually right | Check the width and the sign on both sides |
 | `IntervalIterator::end` | `this.pclass.IntervalIterator.End()` | A lambda, `it => it.End()` |
 | `list.toArray(new T[0])` | `.ToArray<T[]>()` | `.ToArray()` |
+| A class overrides an interface's default method that its base class leaves alone | A new `public` method: calls through the interface still reach the default | The interface named again on the class: `class FixedBitSet : BitSet, Bits`. `find-dead-overrides` lists them |
 | Raw generic (`new ArrayList<>()`) | `new List()` | The type arguments written out |
 
 ## Deliberate differences
