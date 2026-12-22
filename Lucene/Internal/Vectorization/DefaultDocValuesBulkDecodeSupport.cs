@@ -94,7 +94,7 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSup
     {
         for (int vi = valuesOffset, bi = bytesOffset, end = valuesOffset + count; vi < end; vi++, bi += sizeof(int))
         {
-            values[vi] = unchecked((long)(ulong)((int)(BitUtil.VH_LE_INT.Get(bytes, bi))));
+            values[vi] = (uint)(int)BitUtil.VH_LE_INT.Get(bytes, bi);
         }
     }
 

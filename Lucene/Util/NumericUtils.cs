@@ -123,7 +123,7 @@ public sealed class NumericUtils
         {
             int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
             int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
-            long diff = unchecked((long)(ulong)aInt) - unchecked((long)(ulong)bInt) - borrow;
+            long diff = (long)(uint)aInt - (uint)bInt - borrow;
             if (diff < 0)
             {
                 borrow = 1;
@@ -172,7 +172,7 @@ public sealed class NumericUtils
         {
             int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
             int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
-            long digitSum = (long)(unchecked((ulong)aInt) + unchecked((ulong)bInt)) + (long)carry;
+            long digitSum = (long)(uint)aInt + (uint)bInt + carry;
             if (digitSum >= 0x100000000L)
             {
                 carry = 1;

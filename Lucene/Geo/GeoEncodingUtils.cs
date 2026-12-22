@@ -334,7 +334,7 @@ public sealed class GeoEncodingUtils
                 lon2 += 1 << (32 - lonShift);
             }
 
-            if (!((long)unchecked((ulong)lon2) >= lonBase))
+            if (!((uint)lon2 >= lonBase))
                 throw new InvalidOperationException("Integer.ToUnsignedLong(lon2)>=lonBase");
             if (!(lon2 - lonBase >= 0))
                 throw new InvalidOperationException("lon2-lonBase>=0");
@@ -385,7 +385,7 @@ public sealed class GeoEncodingUtils
                 lon2 += 1 << (32 - lonShift);
             }
 
-            if (!((long)unchecked((ulong)lon2) >= lonBase))
+            if (!((uint)lon2 >= lonBase))
                 throw new InvalidOperationException("Integer.ToUnsignedLong(lon2)>=lonBase");
             if (!(lon2 - lonBase >= 0))
                 throw new InvalidOperationException("lon2-lonBase>=0");
