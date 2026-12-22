@@ -1,0 +1,99 @@
+using System.Reflection.PortableExecutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+// Lists code that compiles, throws nothing and still differs from Java:
+// a decimal cast straight to a small integer type, Math.Round, and JDK stand-ins that ignore what they are asked.
+// usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout>
+string root = Path.GetFullPath(args[0]);
+string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
+CSharpParseOptions parse = new(LanguageVersion.Preview);
+string framework = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+string aspNet = framework.Replace("Microsoft.NETCore.App", "Microsoft.AspNetCore.App");
+Dictionary<string, string> references = new(StringComparer.OrdinalIgnoreCase);
+foreach (string dll in Directory.GetDirectories(root).Select(p => Path.Combine(p, "bin", "Release", "net11.0")).Prepend(aspNet).Prepend(framework)
+    .Where(Directory.Exists).SelectMany(p => Directory.GetFiles(p, "*.dll")).Where(IsManaged))
+    references.TryAdd(Path.GetFileNameWithoutExtension(dll), dll);
+
+int found = 0;
+Dictionary<string, List<string>> calls = [];
+foreach (string library in libraries.Append("Lucene.TestFramework"))
+{
+    SyntaxTree[] trees = Parse(library);
+    var others = references.Where(x => !x.Key.Equals(library, StringComparison.OrdinalIgnoreCase)).Select(x => MetadataReference.CreateFromFile(x.Value));
+    CSharpCompilation compilation = CSharpCompilation.Create(library, trees, others, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true, metadataImportOptions: MetadataImportOptions.All));
+    foreach (SyntaxTree tree in trees)
+    {
+        SemanticModel model = compilation.GetSemanticModel(tree);
+        foreach (SyntaxNode node in tree.GetRoot().DescendantNodes())
+        {
+            if (node is CastExpressionSyntax cast && IsSmallInteger(model.GetTypeInfo(cast.Type).Type) && !model.GetConstantValue(cast.Expression).HasValue)
+            {
+                ITypeSymbol? from = Unwrap(model.GetTypeInfo(cast.Expression).Type);
+                if (from is null or IErrorTypeSymbol) Report("cast of an unknown type", cast);
+                else if (from.SpecialType is SpecialType.System_Single or SpecialType.System_Double) Report("clamps, Java wraps: cast to int first", cast);
+            }
+            else if (node is InvocationExpressionSyntax call && CalledName(call) is { } name)
+            {
+                if (name == "Round" && model.GetSymbolInfo(call).Symbol?.ContainingType.ToString() is "System.Math" or "System.MathF") Report("rounds halves to even: MathUtils.Round", call);
+                Called(library, name, call);
+            }
+            else if (node is ObjectCreationExpressionSyntax { Type: SimpleNameSyntax type }) Called(library, "new " + type.Identifier.Text, node);
+        }
+    }
+}
+
+foreach (BaseMethodDeclarationSyntax method in Parse("Dummy").SelectMany(t => t.GetRoot().DescendantNodes()).OfType<BaseMethodDeclarationSyntax>())
+{
+    if (((SyntaxNode?)method.Body ?? method.ExpressionBody) is not { } body) continue;
+    string type = (method.Parent as BaseTypeDeclarationSyntax)?.Identifier.Text ?? "";
+    string name = method is MethodDeclarationSyntax m ? m.Identifier.Text : "new " + type;
+    bool throwsOnly = body.DescendantNodes().Any(n => n is ThrowStatementSyntax or ThrowExpressionSyntax) && (method.Body?.Statements.Count ?? 1) == 1;
+    if (throwsOnly || !calls.TryGetValue(name, out List<string>? callers) || callers.All(c => c.StartsWith("Lucene.TestFramework"))) continue;
+    HashSet<string> used = [.. Names(body), .. method is ConstructorDeclarationSyntax { Initializer: { } initializer } ? Names(initializer) : []];
+    string ignored = string.Join(", ", method.ParameterList.Parameters.Select(p => p.Identifier.Text).Where(p => !used.Contains(p)));
+    ExpressionSyntax? answer = method.ExpressionBody?.Expression ?? (method.Body is { Statements: [ReturnStatementSyntax only] } ? only.Expression : null);
+    if (ignored != "") Report($"stand-in ignores {ignored}, called at {callers[0]}", method, $"{type}.{name}");
+    else if (method.Body is { Statements.Count: 0 } && method is MethodDeclarationSyntax) Report($"stand-in does nothing, called at {callers[0]}", method, $"{type}.{name}");
+    else if (answer is LiteralExpressionSyntax) Report($"stand-in always answers {answer}, called at {callers[0]}", method, $"{type}.{name}");
+}
+Console.WriteLine($"{found} places to read");
+
+SyntaxTree[] Parse(string project) => [.. Directory.GetFiles(Path.Combine(root, project), "*.cs", SearchOption.AllDirectories)
+    .Where(f => !f.Contains(@"\bin\") && (!f.Contains(@"\obj\") || f.EndsWith(@"Release\net11.0\" + project + ".GlobalUsings.g.cs")))
+    .Order(StringComparer.Ordinal).AsParallel().AsOrdered().Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), parse, f))];
+
+void Called(string library, string name, SyntaxNode node)
+{
+    if (!calls.TryGetValue(name, out List<string>? list)) calls[name] = list = [];
+    list.Add(At(node));
+}
+
+void Report(string what, SyntaxNode node, string? text = null)
+{
+    found++;
+    Console.WriteLine($"{At(node)}: {what}: {text ?? node.ToString()}");
+}
+
+string At(SyntaxNode node) => $"{Path.GetRelativePath(root, node.SyntaxTree.FilePath)}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}";
+
+static IEnumerable<string> Names(SyntaxNode node) => node.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.Text);
+
+static string? CalledName(InvocationExpressionSyntax call) => call.Expression switch
+{
+    MemberAccessExpressionSyntax member => member.Name.Identifier.Text,
+    MemberBindingExpressionSyntax binding => binding.Name.Identifier.Text,
+    SimpleNameSyntax simple => simple.Identifier.Text,
+    _ => null,
+};
+
+static ITypeSymbol? Unwrap(ITypeSymbol? type) => type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable ? nullable.TypeArguments[0] : type;
+
+static bool IsSmallInteger(ITypeSymbol? type) => Unwrap(type)?.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte or SpecialType.System_Int16 or SpecialType.System_UInt16 or SpecialType.System_Char;
+
+static bool IsManaged(string dll)
+{
+    using PEReader reader = new(File.OpenRead(dll));
+    try { return reader.HasMetadata; } catch (BadImageFormatException) { return false; }
+}
