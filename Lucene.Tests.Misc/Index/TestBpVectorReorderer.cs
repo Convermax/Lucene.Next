@@ -58,7 +58,7 @@ public class TestBpVectorReorderer : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        IList<float[]> points = new List();
+        IList<float[]> points = new List<float[]>();
         // This test may fail for small N; 100 seems big enough for the law of large numbers to make it
         // work w/very high probability
         for (int i = 0; i < 100; i++)
@@ -70,7 +70,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         // run one iter so we can see what it did
         reorderer.SetMaxIters(1);
         Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(points, 3), VectorSimilarityFunction.EUCLIDEAN, null);
-        IList<float[]> reordered = new List();
+        IList<float[]> reordered = new List<float[]>();
         for (int i = 0; i < points.Count; i++)
         {
             reordered.Add(points[map.NewToOld(i)]);
@@ -191,12 +191,20 @@ public class TestBpVectorReorderer : LuceneTestCase
                 }
             }
 
-            VerifyEuclideanLinear(new AnonymousDocMap(), vectors, shuffled);
+            VerifyEuclideanLinear(new AnonymousDocMap(oldToNew, newToOld), vectors, shuffled);
         }
     }
 
     private sealed class AnonymousDocMap : Lucene.Index.Sorter.DocMap
     {
+        private readonly int[] oldToNew;
+        private readonly int[] newToOld;
+        public AnonymousDocMap(int[] oldToNew, int[] newToOld)
+        {
+            this.oldToNew = oldToNew;
+            this.newToOld = newToOld;
+        }
+
         public override int OldToNew(int docID)
         {
             return oldToNew[docID];
@@ -209,13 +217,13 @@ public class TestBpVectorReorderer : LuceneTestCase
 
         public override int Size()
         {
-            return newToOld.length;
+            return newToOld.Length;
         }
     }
 
     private static IList<float[]> ShuffleVectors(IList<float[]> vectors)
     {
-        IList<float[]> shuffled = new List(vectors);
+        IList<float[]> shuffled = new List<float[]>(vectors);
         Collections.Shuffle(shuffled, Random());
         return shuffled;
     }
@@ -223,7 +231,7 @@ public class TestBpVectorReorderer : LuceneTestCase
     private static IList<float[]> RandomLinearVectors()
     {
         int n = Random().NextInt(100) + 10;
-        IList<float[]> vectors = new List();
+        IList<float[]> vectors = new List<float[]>();
         float b = Random().NextFloat();
         float m = Random().NextFloat();
         float x = Random().NextFloat();
@@ -239,7 +247,7 @@ public class TestBpVectorReorderer : LuceneTestCase
     private static void VerifyEuclideanLinear(Lucene.Index.Sorter.DocMap map, IList<float[]> vectors, IList<float[]> shuffled)
     {
         int count = shuffled.Count;
-        AssertEquals(count, map.Count);
+        AssertEquals(count, map.Size());
         float[] midPoint = vectors[count / 2];
         float[] first = shuffled[map.NewToOld(0)];
         bool lowFirst = first[0] < midPoint[0];
@@ -288,7 +296,7 @@ public class TestBpVectorReorderer : LuceneTestCase
     {
         // a set of 2d points on a line
         int n = Random().NextInt(100) + 10;
-        IList<float[]> vectors = new List();
+        IList<float[]> vectors = new List<float[]>();
         double t = Random().NextDouble();
         for (int i = 0; i < n; i++)
         {
@@ -297,7 +305,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         }
 
         Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.DOT_PRODUCT, executor);
-        AssertEquals(n, map.Count);
+        AssertEquals(n, map.Size());
         double t0min = 2 * Math.PI, t0max = 0;
         double t1min = 2 * Math.PI, t1max = 0;
         // find the range of the lower half and the range of the upper half
@@ -327,7 +335,7 @@ public class TestBpVectorReorderer : LuceneTestCase
     public virtual void TestIndexReorderDense()
     {
         IList<float[]> vectors = ShuffleVectors(RandomLinearVectors());
-        System.IO.DirectoryInfo tmpdir = CreateTempDir();
+        System.IO.FileSystemInfo tmpdir = CreateTempDir();
         using (Lucene.Store.Directory dir = NewFSDirectory(tmpdir))
         {
             // create an index with a single leaf
@@ -358,7 +366,7 @@ public class TestBpVectorReorderer : LuceneTestCase
                 while (it.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
                 {
                     int storedId = int.Parse(storedFields.Document(it.DocID())["id"]);
-                    vectors.Add(values.VectorValue(it.Index()).Clone());
+                    vectors.Add((float[])values.VectorValue(it.Index()).Clone());
                     storedIdToDocId[storedId] = it.DocID();
                 }
             }
@@ -395,7 +403,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         IList<float[]> vectors = ShuffleVectors(RandomLinearVectors());
         // compute the expected ordering
         Lucene.Index.Sorter.DocMap expected = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.EUCLIDEAN, null);
-        System.IO.DirectoryInfo tmpdir = CreateTempDir();
+        System.IO.FileSystemInfo tmpdir = CreateTempDir();
         int maxDoc = 0;
         using (Lucene.Store.Directory dir = NewFSDirectory(tmpdir))
         {

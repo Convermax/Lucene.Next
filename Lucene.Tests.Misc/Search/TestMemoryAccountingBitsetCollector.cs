@@ -73,13 +73,13 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
         IndexSearcher searcher = NewSearcher(reader);
         MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(MatchAllDocsQuery.INSTANCE, bitsetCollectorManager);
-        AssertEquals(1000, result.BitSet().Cardinality());
+        AssertEquals(1000, result.bitSet.Cardinality());
         for (int i = 0; i < 1000; i++)
         {
-            AssertTrue(result.BitSet()[i]);
+            AssertTrue(result.bitSet[i]);
         }
 
         // For collector with collecting only 1 doc, 80 bytes are required.
-        AssertTrue(result.TotalBytesUsed() >= 80);
+        AssertTrue(result.totalBytesUsed >= 80);
     }
 }

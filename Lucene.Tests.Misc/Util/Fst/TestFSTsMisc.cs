@@ -69,7 +69,7 @@ public class TestFSTsMisc : LuceneTestCase
                     termsSet.Add(FSTTester<object>.ToIntsRef(term, inputMode));
                 }
 
-                DoTest(inputMode, termsSet.ToArray<IntsRef[]>());
+                DoTest(inputMode, termsSet.ToArray());
             }
         }
     }
@@ -168,17 +168,21 @@ public class TestFSTsMisc : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousFSTTester : FSTTester
+    private sealed class AnonymousFSTTester : FSTTester<object>
     {
-        protected bool OutputsEqual(object output1, object output2)
+        public AnonymousFSTTester(Random random, Lucene.Store.Directory dir, int inputMode, IList<InputOutput<object>> pairs, Outputs<object> outputs) : base(random, dir, inputMode, pairs, outputs)
         {
-            if (output1 is TwoLongs && output2 is IList<J2N.Numerics.Int64>)
+        }
+
+        protected override bool OutputsEqual(object output1, object output2)
+        {
+            if (output1 is TwoLongs t1 && output2 is IList<long>)
             {
-                return DummyArrays.AsList(first, second).Equals(output2);
+                return DummyArrays.AsList(t1.first, t1.second).Equals(output2);
             }
-            else if (output2 is TwoLongs && output1 is IList<J2N.Numerics.Int64>)
+            else if (output2 is TwoLongs t2 && output1 is IList<long>)
             {
-                return DummyArrays.AsList(first, second).Equals(output1);
+                return DummyArrays.AsList(t2.first, t2.second).Equals(output1);
             }
 
             return output1.Equals(output2);

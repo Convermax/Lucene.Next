@@ -72,14 +72,14 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         // Create an empty collector to exercise topDocs() argument validation
         DiversifiedTopDocsCollector tdc = new HashedDocValuesDiversifiedCollector(numResults, 15, "artist");
         // start < 0 throws
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => tdc.TopDocs(-1)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => tdc.TopDocs(-1)));
         AssertEquals("Expected value of starting position is between 0 and 0, got -1", expected.GetMessage());
         // start > pq.size() (pq is empty; any positive start is out of range)
         AssertEquals(0, tdc.TopDocs(numResults + 1).scoreDocs.Length);
         // start == pq.size() == 0
         AssertEquals(0, tdc.TopDocs(0).scoreDocs.Length);
         // howMany < 0
-        expected = ExpectThrows(typeof(ArgumentException), (() => tdc.TopDocs(0, -1)));
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => tdc.TopDocs(0, -1)));
         AssertEquals("Number of hits requested must be greater than 0 but value was -1", expected.GetMessage());
         // howMany == 0
         AssertEquals(0, tdc.TopDocs(0, 0).scoreDocs.Length);
@@ -358,6 +358,14 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
 
     private sealed class AnonymousDiversifiedTopDocsCollectorManager : DiversifiedTopDocsCollectorManager<HashedDocValuesDiversifiedCollector>
     {
+        private readonly int numResults;
+        private readonly int maxResultsPerArtist;
+        public AnonymousDiversifiedTopDocsCollectorManager(int numResults, int maxResultsPerArtist) : base(numResults, maxResultsPerArtist)
+        {
+            this.numResults = numResults;
+            this.maxResultsPerArtist = maxResultsPerArtist;
+        }
+
         public override HashedDocValuesDiversifiedCollector NewCollector()
         {
             return new HashedDocValuesDiversifiedCollector(numResults, maxResultsPerArtist, "artist");
@@ -371,6 +379,14 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
 
     private sealed class AnonymousDiversifiedTopDocsCollectorManager1 : DiversifiedTopDocsCollectorManager<DocValuesDiversifiedCollector>
     {
+        private readonly int numResults;
+        private readonly int maxResultsPerArtist;
+        public AnonymousDiversifiedTopDocsCollectorManager1(int numResults, int maxResultsPerArtist) : base(numResults, maxResultsPerArtist)
+        {
+            this.numResults = numResults;
+            this.maxResultsPerArtist = maxResultsPerArtist;
+        }
+
         public override DocValuesDiversifiedCollector NewCollector()
         {
             return new DocValuesDiversifiedCollector(numResults, maxResultsPerArtist);
@@ -467,6 +483,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
 
     private sealed class DocValueScoreQuery : Query
     {
+        private readonly TestDiversifiedTopDocsCollector pclass;
         private readonly Query query;
         private readonly string scoreField;
         internal DocValueScoreQuery(TestDiversifiedTopDocsCollector pclass, Query query, string scoreField)

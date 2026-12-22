@@ -99,7 +99,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
 
     public virtual void TestRenameWithHardLink()
     {
-        System.IO.DirectoryInfo path = CreateTempDir();
+        System.IO.FileSystemInfo path = CreateTempDir();
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         Lucene.Store.Directory dir1 = new NIOFSDirectory(provider.WrapPath(path));
         Lucene.Store.Directory dir2 = new NIOFSDirectory(provider.WrapPath(path.Resolve("link")));

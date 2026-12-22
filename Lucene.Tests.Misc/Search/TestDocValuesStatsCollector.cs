@@ -28,6 +28,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Misc.Search;
+using LongDocValuesStats = Lucene.Misc.Search.IDocValuesStats.LongDocValuesStats;
+using DoubleDocValuesStats = Lucene.Misc.Search.IDocValuesStats.DoubleDocValuesStats;
+using SortedLongDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedLongDocValuesStats;
+using SortedDoubleDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedDoubleDocValuesStats;
+using SortedDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedDocValuesStats;
+using SortedSetDocValuesStats = Lucene.Misc.Search.IDocValuesStats.SortedSetDocValuesStats;
 public class TestDocValuesStatsCollector : LuceneTestCase
 {
     public virtual void TestNoDocsWithField()
@@ -44,7 +50,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new LongDocValuesStats("foo"))));
+                LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, LongDocValuesStats>((() => new LongDocValuesStats("foo"))));
                 AssertEquals(0, stats.Count());
                 AssertEquals(numDocs, stats.Missing());
             }
@@ -64,7 +70,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new LongDocValuesStats(field))));
+                LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, LongDocValuesStats>((() => new LongDocValuesStats(field))));
                 AssertEquals(1, stats.Count());
                 AssertEquals(0, stats.Missing());
                 AssertEquals(1, stats.Max());
@@ -93,7 +99,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     if (Random().NextBoolean())
                     {
                         doc.Add(new NumericDocValuesField(field, nextVal));
-                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                        doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
                         docValues[i] = nextVal;
                         ++nextVal;
                     }
@@ -117,18 +123,18 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
-                    LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new LongDocValuesStats(field))));
-                    int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
+                    LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, LongDocValuesStats>((() => new LongDocValuesStats(field))));
+                    int expCount = (int)(DummyArrays.Stream(docValues).Filter(((v) => v > 0)).Count());
                     AssertEquals(expCount, stats.Count());
                     int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        LongSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
-                        AssertEquals(sumStats.GetMax(), stats.Max().LongValue());
-                        AssertEquals(sumStats.GetMin(), stats.Min().LongValue());
-                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                        AssertEquals(sumStats.GetSum(), stats.Sum().LongValue());
+                        J2N.LongSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
+                        AssertEquals(sumStats.Max, stats.Max());
+                        AssertEquals(sumStats.Min, stats.Min());
+                        AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.Sum, stats.Sum());
                         double variance = ComputeVariance(docValues, stats.mean, stats.Count());
                         AssertEquals(variance, stats.Variance(), 0.00001);
                         AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
@@ -154,7 +160,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     if (Random().NextBoolean())
                     {
                         doc.Add(new DoubleDocValuesField(field, nextVal));
-                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                        doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
                         docValues[i] = nextVal;
                         ++nextVal;
                     }
@@ -178,18 +184,18 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
-                    DoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new DoubleDocValuesStats(field))));
-                    int expCount = (int)(Arrays.Stream(docValues).Filter(((v) => v > 0)).Count());
+                    DoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<double, DoubleDocValuesStats>((() => new DoubleDocValuesStats(field))));
+                    int expCount = (int)(DummyArrays.Stream(docValues).Filter(((v) => v > 0)).Count());
                     AssertEquals(expCount, stats.Count());
                     int numDocsWithoutField = (int)(GetZeroValues(docValues).Count());
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        DoubleSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
-                        AssertEquals(sumStats.GetMax(), stats.Max().DoubleValue(), 0.00001);
-                        AssertEquals(sumStats.GetMin(), stats.Min().DoubleValue(), 0.00001);
-                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                        AssertEquals(sumStats.GetSum(), stats.Sum(), 0.00001);
+                        J2N.DoubleSummaryStatistics sumStats = GetPositiveValues(docValues).SummaryStatistics();
+                        AssertEquals(sumStats.Max, stats.Max(), 0.00001);
+                        AssertEquals(sumStats.Min, stats.Min(), 0.00001);
+                        AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.Sum, stats.Sum(), 0.00001);
                         double variance = ComputeVariance(docValues, stats.mean, stats.Count());
                         AssertEquals(variance, stats.Variance(), 0.00001);
                         AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
@@ -223,7 +229,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                             ++nextVal;
                         }
 
-                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                        doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
                     }
 
                     indexWriter.AddDocument(doc);
@@ -245,18 +251,18 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
-                    SortedLongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedLongDocValuesStats(field))));
+                    SortedLongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, SortedLongDocValuesStats>((() => new SortedLongDocValuesStats(field))));
                     AssertEquals(NonNull(docValues).Count(), stats.Count());
                     int numDocsWithoutField = (int)(IsNull(docValues).Count());
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        LongSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
-                        AssertEquals(sumStats.GetMax(), stats.Max().LongValue());
-                        AssertEquals(sumStats.GetMin(), stats.Min().LongValue());
-                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                        AssertEquals(sumStats.GetSum(), stats.Sum().LongValue());
-                        AssertEquals(sumStats.GetCount(), stats.ValuesCount());
+                        J2N.LongSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
+                        AssertEquals(sumStats.Max, stats.Max());
+                        AssertEquals(sumStats.Min, stats.Min());
+                        AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.Sum, stats.Sum());
+                        AssertEquals(sumStats.Count, stats.ValuesCount());
                         double variance = ComputeVariance(FilterAndFlatValues(docValues, ((v) => v != null)), stats.mean, stats.Count());
                         AssertEquals(variance, stats.Variance(), 0.00001);
                         AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
@@ -290,7 +296,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                             ++nextVal;
                         }
 
-                        doc.Add(new StringField("id", "doc" + i, Store.NO));
+                        doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
                     }
 
                     indexWriter.AddDocument(doc);
@@ -312,18 +318,18 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
-                    SortedDoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedDoubleDocValuesStats(field))));
+                    SortedDoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<double, SortedDoubleDocValuesStats>((() => new SortedDoubleDocValuesStats(field))));
                     AssertEquals(NonNull(docValues).Count(), stats.Count());
                     int numDocsWithoutField = (int)(IsNull(docValues).Count());
                     AssertEquals(ComputeExpMissing(numDocsWithoutField, numDocs, reader), stats.Missing());
                     if (stats.Count() > 0)
                     {
-                        DoubleSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
-                        AssertEquals(sumStats.GetMax(), stats.Max(), 0.00001);
-                        AssertEquals(sumStats.GetMin(), stats.Min(), 0.00001);
-                        AssertEquals(sumStats.GetAverage(), stats.Mean(), 0.00001);
-                        AssertEquals(sumStats.GetSum(), stats.Sum().DoubleValue(), 0.00001);
-                        AssertEquals(sumStats.GetCount(), stats.ValuesCount());
+                        J2N.DoubleSummaryStatistics sumStats = FilterAndFlatValues(docValues, ((v) => v != null)).SummaryStatistics();
+                        AssertEquals(sumStats.Max, stats.Max(), 0.00001);
+                        AssertEquals(sumStats.Min, stats.Min(), 0.00001);
+                        AssertEquals(sumStats.Average, stats.Mean(), 0.00001);
+                        AssertEquals(sumStats.Sum, stats.Sum(), 0.00001);
+                        AssertEquals(sumStats.Count, stats.ValuesCount());
                         double variance = ComputeVariance(FilterAndFlatValues(docValues, ((v) => v != null)), stats.mean, stats.Count());
                         AssertEquals(variance, stats.Variance(), 0.00001);
                         AssertEquals(Math.Sqrt(variance), stats.Stdev(), 0.00001);
@@ -372,7 +378,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                SortedDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedDocValuesStats(field))));
+                SortedDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<BytesRef, SortedDocValuesStats>((() => new SortedDocValuesStats(field))));
                 int expCount = (int)(NonNull(docValues).Count());
                 AssertEquals(expCount, stats.Count());
                 int numDocsWithoutField = (int)(IsNull(docValues).Count());
@@ -431,7 +437,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                SortedSetDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager((() => new SortedSetDocValuesStats(field))));
+                SortedSetDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<BytesRef, SortedSetDocValuesStats>((() => new SortedSetDocValuesStats(field))));
                 int expCount = (int)(NonNull(docValues).Count());
                 AssertEquals(expCount, stats.Count());
                 int numDocsWithoutField = (int)(IsNull(docValues).Count());
