@@ -197,8 +197,8 @@ public class TestWindowsFS : MockFileSystemTestCase
 
     public virtual void TestFileName()
     {
-        Character[] reservedCharacters = WindowsPath.RESERVED_CHARACTERS.Stream().Filter(Predicate.Not(Character.ValueOf('\\').Equals())).Sorted().ToArray<Character[]>();
-        string[] reservedNames = WindowsPath.RESERVED_NAMES.Stream().Sorted().ToArray<String[]>();
+        char[] reservedCharacters = WindowsPath.RESERVED_CHARACTERS.Where(c => c != '\\').OrderBy(c => c).ToArray();
+        string[] reservedNames = WindowsPath.RESERVED_NAMES.OrderBy(s => s).ToArray();
         string fileName;
         Random r = Random();
         System.IO.FileSystemInfo dir = Wrap(CreateTempDir());

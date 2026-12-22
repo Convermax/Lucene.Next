@@ -15,6 +15,7 @@
     <Compile Remove="Util\TestFailIfDirectoryNotClosed.cs" />
     <Compile Remove="Util\TestFailIfUnreferencedFiles.cs" />
     <Compile Remove="Util\TestJUnitRuleOrder.cs" />
+    <Compile Remove="Util\TestLuceneTestCaseJupiter.cs" />
     <Compile Remove="Util\TestMaxFailuresRule.cs" />
     <Compile Remove="Util\TestReproduceMessage.cs" />
     <Compile Remove="Util\TestReproduceMessageWithRepeated.cs" />
@@ -22,6 +23,7 @@
     <Compile Remove="Util\TestSeedFromUncaught.cs" />
     <Compile Remove="Util\TestSetupTeardownChaining.cs" />
     <Compile Remove="Util\TestSysoutsLimits.cs" />
+    <Compile Remove="Util\TestTestObjectInputFilterFactory.cs" />
     <Compile Remove="Util\TestWorstCaseTestBehavior.cs" />
   </ItemGroup>
 
@@ -36,6 +38,7 @@
     <None Include="Util\TestSeedFromUncaught.cs" />
     <None Include="Util\TestSetupTeardownChaining.cs" />
     <None Include="Util\TestSysoutsLimits.cs" />
+    <None Include="Util\TestTestObjectInputFilterFactory.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,6 +50,7 @@
     <None Include="Util\TestFailIfDirectoryNotClosed.cs" />
     <None Include="Util\TestFailIfUnreferencedFiles.cs" />
     <None Include="Util\TestJUnitRuleOrder.cs" />
+    <None Include="Util\TestLuceneTestCaseJupiter.cs" />
     <None Include="Util\TestMaxFailuresRule.cs" />
     <None Include="Util\TestReproduceMessage.cs" />
     <None Include="Util\TestReproduceMessageWithRepeated.cs" />

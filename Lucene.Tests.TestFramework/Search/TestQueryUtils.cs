@@ -207,7 +207,7 @@ public class TestQueryUtils : LuceneTestCase
             @delegate.Visit(visitor);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(Query obj)
         {
             return SameClassAs(obj) && @delegate.Equals(((BrokenQuery)(obj)).@delegate);
         }

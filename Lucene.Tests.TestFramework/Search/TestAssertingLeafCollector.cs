@@ -115,7 +115,7 @@ public class TestAssertingLeafCollector : LuceneTestCase
             if (consumed == false && doc < upTo)
             {
                 consumed = true;
-                consumer.Accept(doc);
+                consumer(doc);
             }
         }
 
