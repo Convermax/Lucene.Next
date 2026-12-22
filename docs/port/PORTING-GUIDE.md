@@ -33,6 +33,8 @@ Each of these compiled and gave wrong results or crashes. Check every new file f
 | `map.get(key)` that may miss | `map[key]`, which throws | `TryGetValue`, null when absent |
 | `ByteBuffer.allocate(n)` | A pooled array: longer than `n` and not zeroed | `buffer.Capacity` for the length, never `buffer.Array.Length`; `ByteBuffer.Wrap(new byte[n])` when the array itself is kept |
 | `Collection` sorted by natural `String` order | Culture-aware order | `StringComparer.Ordinal` |
+| Static fields computed from other static fields | The same text in another order | Textual order in C# decides: define arrays before the constants read from them |
+| `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}` patterns or interpolation |
 | `e instanceof Error` | `e is Exception`, always true | `e.IsBad()` |
 | `Float.MIN_VALUE`, `Double.MIN_VALUE` (smallest positive) | `float.MinValue`, `double.MinValue` (most negative) | `float.Epsilon`, `double.Epsilon` |
 | `Byte.MIN_VALUE`, `Byte.MAX_VALUE` (-128, 127) | `byte.MinValue`, `byte.MaxValue` (0, 255) | Right only where the port keeps the value unsigned throughout, as for norms; else `sbyte` |
