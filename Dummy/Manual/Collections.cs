@@ -75,10 +75,9 @@ public class Collections
         }
     }
 
-    public static Dictionary<TK, TV> SynchronizedMap<TK,TV>(Dictionary<TK, TV> dictionary)
+    public static IDictionary<TK, TV> SynchronizedMap<TK,TV>(Dictionary<TK, TV> dictionary)
     {
-        //TODO: make syncronized
-        return dictionary;
+        return new SynchronizedDictionary<TK, TV>(dictionary);
     }
 
     public static List<T> SingletonList<T>(T val)
@@ -109,14 +108,7 @@ public class Collections
 
     public static ISet<T> SynchronizedSet<T>(HashSet<T> value)
     {
-        //TODO: make syncronized
-        return value;
-    }
-
-    public static ISet<T> SynchronizedSet<T>(LinkedHashSet<T> value)
-    {
-        //TODO: make syncronized
-        return value;
+        return new SynchronizedSet<T>(value);
     }
 
 
@@ -160,8 +152,7 @@ public class Collections
 
     public static IList<T> SynchronizedList<T>(List<T> subDocs)
     {
-        //TODO: make syncronized
-        return subDocs;
+        return new SynchronizedList<T>(subDocs);
     }
 
     public static void Reverse<T>(IList<T> cleanupQueue)

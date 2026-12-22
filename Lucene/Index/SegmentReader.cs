@@ -336,7 +336,7 @@ public sealed class SegmentReader : CodecReader
         return si.info.dir;
     }
 
-    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
+    private readonly CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
     protected override void NotifyReaderClosedListeners()
     {
         lock (readerClosedListeners)

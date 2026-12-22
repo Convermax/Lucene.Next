@@ -26,7 +26,7 @@ namespace Lucene.Tests.Index;
 public sealed class OwnCacheKeyMultiReader : MultiReader
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
-    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<ClosedListener>();
+    private readonly CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<ClosedListener>();
     private readonly CacheHelper cacheHelper;
     private sealed class AnonymousCacheHelper : CacheHelper
     {

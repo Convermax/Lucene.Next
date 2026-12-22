@@ -70,9 +70,9 @@ public class RandomCodec : AssertingCodec
      // note: we have to sync this map even though it's just for debugging/toString,
     // otherwise DWPT's .toString() calls that iterate over the map can
     // cause concurrentmodificationexception if indexwriter's infostream is on
-    private Dictionary<string, PostingsFormat> previousMappings = Collections.SynchronizedMap(new Dictionary<string, PostingsFormat>());
-    private Dictionary<string, DocValuesFormat> previousDVMappings = Collections.SynchronizedMap(new Dictionary<string, DocValuesFormat>());
-    private Dictionary<string, KnnVectorsFormat> previousKnnMappings = Collections.SynchronizedMap(new Dictionary<string, KnnVectorsFormat>());
+    private IDictionary<string, PostingsFormat> previousMappings = Collections.SynchronizedMap(new Dictionary<string, PostingsFormat>());
+    private IDictionary<string, DocValuesFormat> previousDVMappings = Collections.SynchronizedMap(new Dictionary<string, DocValuesFormat>());
+    private IDictionary<string, KnnVectorsFormat> previousKnnMappings = Collections.SynchronizedMap(new Dictionary<string, KnnVectorsFormat>());
     private readonly int perFieldSeed;
     // a little messy: randomize the default codec's parameters here.
     // with the default values, we have e,g, 512 points in leaf nodes,
@@ -170,8 +170,7 @@ public class RandomCodec : AssertingCodec
 
     public override PostingsFormat GetPostingsFormatForField(string name)
     {
-        PostingsFormat? codec = previousMappings.GetValueOrDefault(name);
-        if (codec == null)
+        if (!previousMappings.TryGetValue(name, out PostingsFormat? codec))
         {
             codec = formats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % formats.Count];
             previousMappings.Put(name, codec);
@@ -185,8 +184,7 @@ public class RandomCodec : AssertingCodec
 
     public override DocValuesFormat GetDocValuesFormatForField(string name)
     {
-        DocValuesFormat? codec = previousDVMappings.GetValueOrDefault(name);
-        if (codec == null)
+        if (!previousDVMappings.TryGetValue(name, out DocValuesFormat? codec))
         {
             codec = dvFormats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % dvFormats.Count];
             previousDVMappings.Put(name, codec);

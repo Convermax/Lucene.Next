@@ -24,7 +24,7 @@ public class IdentityHashMap<T1, T2> : Dictionary<T1, T2>
     public IdentityHashMap(int count):base(count, new IdentityHashMapComparer())
     {
     }
-    public IdentityHashMap(Dictionary<T1, T2> openFileHandles):base(openFileHandles, new IdentityHashMapComparer())
+    public IdentityHashMap(IDictionary<T1, T2> openFileHandles):base(openFileHandles, new IdentityHashMapComparer())
     {
     }
 }

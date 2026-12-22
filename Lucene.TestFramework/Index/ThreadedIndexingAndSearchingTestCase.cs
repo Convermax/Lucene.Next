@@ -529,7 +529,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
     }
 
     protected bool assertMergedSegmentsWarmed = true;
-    private readonly Dictionary<object, bool> warmed = Collections.SynchronizedMap(new WeakHashMap<object, bool>());
+    private readonly IDictionary<object, bool> warmed = Collections.SynchronizedMap(new WeakHashMap<object, bool>());
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void RunTest(string testName)
     {

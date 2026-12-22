@@ -49,7 +49,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     internal readonly AtomicInt32 inputCloneCount = new AtomicInt32();
     // use this for tracking files for crash.
     // additionally: provides debugging information in case you leave one open
-    private Dictionary<IDisposable, Exception> openFileHandles = Collections.SynchronizedMap(new IdentityHashMap<IDisposable, Exception>());
+    private IDictionary<IDisposable, Exception> openFileHandles = Collections.SynchronizedMap(new IdentityHashMap<IDisposable, Exception>());
     // NOTE: we cannot initialize the Map here due to the
     // order in which our constructor actually does this
     // member initialization vs when it calls super.  It seems

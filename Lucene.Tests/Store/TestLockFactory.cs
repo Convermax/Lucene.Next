@@ -75,7 +75,7 @@ public class TestLockFactory : LuceneTestCase
 
     internal class MockLockFactory : LockFactory
     {
-        public Dictionary<string, Lucene.Store.Lock> locksCreated = Collections.SynchronizedMap(new Dictionary<string, Lucene.Store.Lock>());
+        public IDictionary<string, Lucene.Store.Lock> locksCreated = Collections.SynchronizedMap(new Dictionary<string, Lucene.Store.Lock>());
         public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
         {
             lock (this)

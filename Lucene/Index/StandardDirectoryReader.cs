@@ -653,7 +653,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
+    private readonly CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
     private readonly CacheHelper cacheHelper;
     private sealed class AnonymousCacheHelper : CacheHelper
     {
