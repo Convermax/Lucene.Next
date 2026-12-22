@@ -55,7 +55,7 @@ public class TestSpellChecking : LuceneTestCase
     {
         DoTest("rep");
         //noinspection DataFlowIssue
-        System.IO.DirectoryInfo aff = new DirectoryInfo(GetType().GetResource("rep.aff").ToString());
+        System.IO.DirectoryInfo aff = new DirectoryInfo(GetType().GetResource("rep.aff").LocalPath);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
         Suggester suggester = new Suggester(dictionary);
         AssertEquals(new List<string> { "auto's" }, suggester.SuggestNoTimeout("autos", (() =>
@@ -304,7 +304,7 @@ public class TestSpellChecking : LuceneTestCase
     protected virtual void DoTest(string name)
     {
         //noinspection ConstantConditions
-        CheckSpellCheckerExpectations(new DirectoryInfo(GetType().GetResource(name + ".aff").ToString()).GetParent().Resolve(name));
+        CheckSpellCheckerExpectations(new DirectoryInfo(GetType().GetResource(name + ".aff").LocalPath).GetParent().Resolve(name));
     }
 
     internal static void CheckSpellCheckerExpectations(System.IO.FileSystemInfo basePath)

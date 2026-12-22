@@ -17,9 +17,9 @@ public class ClassLoader
         throw new NotImplementedException();
     }
 
-    public Stream GetResourceAsStream(string resource)
+    public Stream? GetResourceAsStream(string resource)
     {
-        throw new NotImplementedException();
+        return TypeUtils.FindResourceStream(null, assembly, resource, searchLoadedLuceneAssemblies: true);
     }
 
     internal Type Load(string name, bool v2)

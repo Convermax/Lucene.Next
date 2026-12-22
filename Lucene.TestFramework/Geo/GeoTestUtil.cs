@@ -937,7 +937,7 @@ public class GeoTestUtil
         internal static readonly Loader LOADER = new Loader();
         internal virtual string ReadShape(string name)
         {
-            System.IO.Stream @is = GetType().GetResourceAsStream($"Lucene.Net.TestFramework.Util.{name}");
+            System.IO.Stream @is = GetType().GetResourceAsStream($"Lucene.TestFramework.Util.{name}");
             if (@is == null)
             {
                 throw new FileNotFoundException("classpath resource not found: " + name);

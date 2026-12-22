@@ -20,10 +20,14 @@
 	</ItemGroup>
 
   <ItemGroup>
+    <None Remove="Index\wordliststopwords.txt" />
+    <None Remove="Index\wordliststopwords_nocomment.txt" />
     <None Remove="xunit.runner.json" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Index\wordliststopwords.txt" />
+    <EmbeddedResource Include="Index\wordliststopwords_nocomment.txt" />
     <Content Include="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

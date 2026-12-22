@@ -7,12 +7,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Index\LICENSE.txt" />
+    <None Remove="Index\NOTICE.txt" />
     <None Remove="Util\europarl.lines.txt.gz" />
     <None Remove="Util\europarl.lines.txt.seek" />
     <None Remove="Util\github-11986-1.geojson.gz" />
     <None Remove="Util\github-11986-2.geojson.gz" />
     <None Remove="Util\github-12352-1.geojson.gz" />
     <None Remove="Util\github-12352-2.geojson.gz" />
+    <None Remove="Util\github-13841-1.geojson.gz" />
+    <None Remove="Util\github-13841-2.wkt.gz" />
+    <None Remove="Util\github-13841-3.wkt.gz" />
+    <None Remove="Util\github-15205.geojson.gz" />
+    <None Remove="Util\github-15657.geojson.gz" />
+    <None Remove="Util\github-15695.geojson.gz" />
+    <None Remove="Util\github-15731.geojson.gz" />
     <None Remove="Util\lucene-10470-2.geojson.gz" />
     <None Remove="Util\lucene-10470-3.geojson.gz" />
     <None Remove="Util\lucene-10470.geojson.gz" />
@@ -26,12 +35,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Index\LICENSE.txt" />
+    <EmbeddedResource Include="Index\NOTICE.txt" />
     <EmbeddedResource Include="Util\europarl.lines.txt.gz" />
     <EmbeddedResource Include="Util\europarl.lines.txt.seek" />
     <EmbeddedResource Include="Util\github-11986-1.geojson.gz" />
     <EmbeddedResource Include="Util\github-11986-2.geojson.gz" />
     <EmbeddedResource Include="Util\github-12352-1.geojson.gz" />
     <EmbeddedResource Include="Util\github-12352-2.geojson.gz" />
+    <EmbeddedResource Include="Util\github-13841-1.geojson.gz" />
+    <EmbeddedResource Include="Util\github-13841-2.wkt.gz" />
+    <EmbeddedResource Include="Util\github-13841-3.wkt.gz" />
+    <EmbeddedResource Include="Util\github-15205.geojson.gz" />
+    <EmbeddedResource Include="Util\github-15657.geojson.gz" />
+    <EmbeddedResource Include="Util\github-15695.geojson.gz" />
+    <EmbeddedResource Include="Util\github-15731.geojson.gz" />
     <EmbeddedResource Include="Util\lucene-10470-2.geojson.gz" />
     <EmbeddedResource Include="Util\lucene-10470-3.geojson.gz" />
     <EmbeddedResource Include="Util\lucene-10470.geojson.gz" />
