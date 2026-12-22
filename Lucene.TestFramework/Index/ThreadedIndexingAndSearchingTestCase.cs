@@ -110,7 +110,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
         [SuppressForbidden(reason: "Thread sleep")]
-        public void Run()
+        public override void Run()
         {
             // TODO: would be better if this were cross thread, so that we make sure one thread
             // deleting another added docs works:
