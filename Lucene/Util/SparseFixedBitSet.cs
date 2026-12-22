@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public class SparseFixedBitSet : Lucene.Util.BitSet
+public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
     private static readonly long SINGLE_ELEMENT_ARRAY_BYTES_USED = RamUsageEstimator.SizeOf(new long[1]);

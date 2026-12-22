@@ -29,7 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
-public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
+public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Accountable
 {
     internal static readonly string VECTORS_EXTENSION = "tvd";
     internal static readonly string VECTORS_INDEX_EXTENSION = "tvx";
