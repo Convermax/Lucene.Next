@@ -321,7 +321,7 @@ internal abstract class WordStorage
             {
                 if (currentEntry != null)
                 {
-                    if (entry.CompareTo(currentEntry) < 0)
+                    if (string.CompareOrdinal(entry, currentEntry) < 0)
                     {
                         throw new ArgumentException("out of order: " + entry + " < " + currentEntry);
                     }

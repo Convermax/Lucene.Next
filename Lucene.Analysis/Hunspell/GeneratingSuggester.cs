@@ -478,7 +478,7 @@ internal class GeneratingSuggester
         public virtual int CompareTo(Weighted<T> o)
         {
             int cmp = score.CompareTo(o.score);
-            return cmp != 0 ? -cmp : word.CompareTo(o.word);
+            return cmp != 0 ? -cmp : Comparator.NaturalOrder<T>().Compare(word, o.word);
         }
     }
 }

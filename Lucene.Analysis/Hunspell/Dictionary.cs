@@ -304,7 +304,7 @@ public class Dictionary
         while ((line = reader.ReadLine()) != null)
         {
             // ignore any BOM marker on first line
-            if (reader.GetLineNumber() == 1 && line.StartsWith("﻿"))
+            if (reader.GetLineNumber() == 1 && line.StartsWith("﻿", StringComparison.Ordinal))
             {
                 line = line.Substring(1);
             }
@@ -367,7 +367,7 @@ public class Dictionary
             {
                 int num = ParseNum(reader, line);
                 ConvTable res = ParseConversions(reader, num);
-                if (line.StartsWith("I"))
+                if (line.StartsWith("I", StringComparison.Ordinal))
                 {
                     iconv = res;
                 }
@@ -712,7 +712,7 @@ public class Dictionary
     private string[] SplitBySpace(LineNumberReader reader, string line, int minParts, int maxParts)
     {
         string[] parts = line.SplitRegex("\\s+");
-        if (parts.Length < minParts || parts.Length > maxParts && !parts[maxParts].StartsWith("#"))
+        if (parts.Length < minParts || parts.Length > maxParts && !parts[maxParts].StartsWith("#", StringComparison.Ordinal))
         {
             throw new ParseException("Invalid syntax: " + line, reader.GetLineNumber());
         }
@@ -740,11 +740,11 @@ public class Dictionary
         for (int i = 0; i < num; i++)
         {
             string breakStr = SingleArgument(reader, reader.ReadLine());
-            if (breakStr.StartsWith("^"))
+            if (breakStr.StartsWith("^", StringComparison.Ordinal))
             {
                 starting.Add(breakStr.Substring(1));
             }
-            else if (breakStr.EndsWith("$"))
+            else if (breakStr.EndsWith("$", StringComparison.Ordinal))
             {
                 ending.Add(breakStr.Substring(0, breakStr.Length - 1));
             }
@@ -1214,7 +1214,7 @@ public class Dictionary
                     if (morphStart >= 0)
                     {
                         string data = line.Substring(morphStart + 1);
-                        hasCustomMorphData = SplitMorphData(data).Stream().AnyMatch(((s) => !s.StartsWith("ph:")));
+                        hasCustomMorphData = SplitMorphData(data).Stream().AnyMatch(((s) => !s.StartsWith("ph:", StringComparison.Ordinal)));
                     }
                 }
 
@@ -1432,7 +1432,7 @@ public class Dictionary
         IList<string> morphFields = null;
         foreach (string datum in SplitMorphData(unparsed))
         {
-            if (datum.StartsWith("ph:"))
+            if (datum.StartsWith("ph:", StringComparison.Ordinal))
             {
                 AddPhoneticRepEntries(word, datum.Substring(3));
             }
@@ -1463,7 +1463,7 @@ public class Dictionary
     private void AddPhoneticRepEntries(string word, string ph)
     {
         // e.g. "pretty ph:prity ph:priti->pretti" to suggest both prity->pretty and pritier->prettiest
-        int arrow = ph.IndexOf("->");
+        int arrow = ph.IndexOf("->", StringComparison.Ordinal);
         string pattern;
         string replacement;
         if (arrow > 0)
@@ -1480,7 +1480,7 @@ public class Dictionary
         // when the ph: field ends with *, strip last character of pattern and replacement
         // e.g., "pretty ph:prity*" results in "prit->prett" replacement instead of "prity->pretty",
         // to get both prity->pretty and pritiest->prettiest suggestions.
-        if (pattern.EndsWith("*") && pattern.Length > 2 && replacement.Length > 1)
+        if (pattern.EndsWith("*", StringComparison.Ordinal) && pattern.Length > 2 && replacement.Length > 1)
         {
             pattern = pattern.Substring(0, pattern.Length - 2);
             replacement = replacement.Substring(0, replacement.Length - 1);

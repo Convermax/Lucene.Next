@@ -30,6 +30,6 @@ record Root<T>(T word, int entryId) : IComparable<Root<T>>
 
     public virtual int CompareTo(Root<T> o)
     {
-        return word.CompareTo(o.word);
+        return Comparator.NaturalOrder<T>().Compare(word, o.word);
     }
 }

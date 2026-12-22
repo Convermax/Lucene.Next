@@ -71,7 +71,7 @@ public interface AffixCondition
     ///     that need no check, {@link #ALWAYS_TRUE_KEY} is returned.</returns>
     static string UniqueKey(AffixKind kind, string strip, string condition)
     {
-        if (".".Equals(condition) || kind == PREFIX && strip.StartsWith(condition) || kind == SUFFIX && strip.EndsWith(condition) && !IsRegexp(condition))
+        if (".".Equals(condition) || kind == PREFIX && strip.StartsWith(condition, StringComparison.Ordinal) || kind == SUFFIX && strip.EndsWith(condition, StringComparison.Ordinal) && !IsRegexp(condition))
         {
             return ALWAYS_TRUE_KEY;
         }
@@ -87,12 +87,12 @@ public interface AffixCondition
     {
         if (!IsRegexp(condition))
         {
-            if (kind == SUFFIX && condition.EndsWith(strip))
+            if (kind == SUFFIX && condition.EndsWith(strip, StringComparison.Ordinal))
             {
                 return SubstringCondition(kind, condition.Substring(0, condition.Length - strip.Length));
             }
 
-            if (kind == PREFIX && condition.StartsWith(strip))
+            if (kind == PREFIX && condition.StartsWith(strip, StringComparison.Ordinal))
             {
                 return SubstringCondition(kind, condition.Substring(strip.Length));
             }

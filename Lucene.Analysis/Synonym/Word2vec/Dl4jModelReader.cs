@@ -36,7 +36,7 @@ public class Dl4jModelReader : IDisposable
         while ((entry = word2VecModelZipFile.GetNextEntry()) != null)
         {
             string fileName = entry.GetName();
-            if (fileName.StartsWith(MODEL_FILE_NAME_PREFIX))
+            if (fileName.StartsWith(MODEL_FILE_NAME_PREFIX, StringComparison.Ordinal))
             {
                 System.IO.StreamReader reader = new System.IO.StreamReader(word2VecModelZipFile, Encoding.UTF8);
                 string header = reader.ReadLine();
@@ -49,7 +49,7 @@ public class Dl4jModelReader : IDisposable
                 if (line != null)
                 {
                     string[] tokens = line.Split(" ");
-                    isTermB64Encoded = tokens[0].Substring(0, 3).ToLowerCase(Locale.ROOT).CompareTo("b64") == 0;
+                    isTermB64Encoded = string.CompareOrdinal(tokens[0].Substring(0, 3).ToLowerCase(Locale.ROOT), "b64") == 0;
                     model.AddTermAndVector(ExtractTermAndVector(tokens, vectorDimension, isTermB64Encoded));
                 }
 

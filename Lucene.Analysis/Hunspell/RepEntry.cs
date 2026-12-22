@@ -29,8 +29,8 @@ internal class RepEntry
     private readonly int patternLen;
     internal RepEntry(string rawPattern, string rawReplacement)
     {
-        mustStart = rawPattern.StartsWith("^");
-        mustEnd = rawPattern.EndsWith("$");
+        mustStart = rawPattern.StartsWith("^", StringComparison.Ordinal);
+        mustEnd = rawPattern.EndsWith("$", StringComparison.Ordinal);
         pattern = rawPattern.Substring(mustStart ? 1 : 0, rawPattern.Length - (mustEnd ? 1 : 0));
         replacement = rawReplacement.Replace('_', ' ');
         patternLen = pattern.Length;
@@ -45,23 +45,23 @@ internal class RepEntry
     {
         if (mustStart)
         {
-            bool matches = mustEnd ? word.Equals(pattern) : word.StartsWith(pattern);
+            bool matches = mustEnd ? word.Equals(pattern) : word.StartsWith(pattern, StringComparison.Ordinal);
             return matches ? Collections.SingletonList(replacement + word.Substring(patternLen)) : Collections.EmptyList<string>();
         }
 
         if (mustEnd)
         {
-            return word.EndsWith(pattern) ? Collections.SingletonList(word.Substring(0, word.Length - patternLen) + replacement) : Collections.EmptyList<string>();
+            return word.EndsWith(pattern, StringComparison.Ordinal) ? Collections.SingletonList(word.Substring(0, word.Length - patternLen) + replacement) : Collections.EmptyList<string>();
         }
 
-        int pos = word.IndexOf(pattern);
+        int pos = word.IndexOf(pattern, StringComparison.Ordinal);
         if (pos < 0)
             return Collections.EmptyList<string>();
         IList<string> result = new List<string>();
         while (pos >= 0)
         {
             result.Add(word.Substring(0, pos) + replacement + word.Substring(pos + patternLen));
-            pos = word.IndexOf(pattern, pos + 1);
+            pos = word.IndexOf(pattern, pos + 1, StringComparison.Ordinal);
         }
 
         return result;

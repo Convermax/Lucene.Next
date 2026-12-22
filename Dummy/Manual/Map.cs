@@ -40,7 +40,8 @@ public class Map
         public static IComparer<KeyValuePair<TK, TV>> ComparingByKey<TK,TV>()
             where TK: IComparable<TK>
         {
-            return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => l.Key.CompareTo(r.Key));
+            var order = Comparator.NaturalOrder<TK>();
+            return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => order.Compare(l.Key, r.Key));
         }
         public static IComparer<KeyValuePair<TK, TV>> ComparingByKey<TK, TV>(IComparer<TK> comparer)
         {
@@ -49,7 +50,8 @@ public class Map
         public static IComparer<KeyValuePair<TK, TV>> ComparingByValue<TK, TV>()
             where TV : IComparable<TV>
         {
-            return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => l.Value.CompareTo(r.Value));
+            var order = Comparator.NaturalOrder<TV>();
+            return WrapperUtils.Create((KeyValuePair<TK, TV> l, KeyValuePair<TK, TV> r) => order.Compare(l.Value, r.Value));
         }
     }
 }

@@ -379,7 +379,7 @@ public class WordFormGenerator
         {
             string word = stem.GetWord();
             bool isPrefix = kind == AffixKind.PREFIX;
-            if (!(isPrefix ? word.StartsWith(strip) : word.EndsWith(strip)))
+            if (!(isPrefix ? word.StartsWith(strip, StringComparison.Ordinal) : word.EndsWith(strip, StringComparison.Ordinal)))
                 return null;
             string stripped = isPrefix ? word.Substring(strip.Length) : word.Substring(0, word.Length - strip.Length);
             if (!condition.AcceptsStem(stripped))

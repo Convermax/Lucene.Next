@@ -63,7 +63,7 @@ public class Hunspell
             word = dictionary.CleanInput(CharBuffer.Wrap(word), new StringBuilder()).ToString();
         }
 
-        if (word.EndsWith("."))
+        if (word.EndsWith(".", StringComparison.Ordinal))
         {
             return SpellWithTrailingDots(word);
         }
@@ -566,7 +566,7 @@ public class Hunspell
     {
         foreach (string br in dictionary.breaks.starting)
         {
-            if (word.Length > br.Length && word.StartsWith(br))
+            if (word.Length > br.Length && word.StartsWith(br, StringComparison.Ordinal))
             {
                 if (Spell(word.Substring(br.Length)))
                 {
@@ -577,7 +577,7 @@ public class Hunspell
 
         foreach (string br in dictionary.breaks.ending)
         {
-            if (word.Length > br.Length && word.EndsWith(br))
+            if (word.Length > br.Length && word.EndsWith(br, StringComparison.Ordinal))
             {
                 if (Spell(word.Substring(0, word.Length - br.Length)))
                 {
@@ -588,7 +588,7 @@ public class Hunspell
 
         foreach (string br in dictionary.breaks.middle)
         {
-            int pos = word.IndexOf(br);
+            int pos = word.IndexOf(br, StringComparison.Ordinal);
             if (CanBeBrokenAt(word, br, pos))
             {
                 return true;
@@ -596,7 +596,7 @@ public class Hunspell
 
             // try to break at the second occurrence
             // to recognize dictionary words with a word break
-            if (pos > 0 && CanBeBrokenAt(word, br, word.IndexOf(br, pos + 1)))
+            if (pos > 0 && CanBeBrokenAt(word, br, word.IndexOf(br, pos + 1, StringComparison.Ordinal)))
             {
                 return true;
             }
@@ -611,7 +611,7 @@ public class Hunspell
         foreach (string br in dictionary.breaks.middle)
         {
             int pos = 0;
-            while ((pos = word.IndexOf(br, pos)) >= 0)
+            while ((pos = word.IndexOf(br, pos, StringComparison.Ordinal)) >= 0)
             {
                 if (++occurrences >= 10)
                     return true;

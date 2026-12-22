@@ -82,7 +82,7 @@ public static class TypeUtils
     }
     public static bool IsAnonymousClass(this Type type)
     {
-        return type.Name.StartsWith("Anonymous");
+        return type.Name.StartsWith("Anonymous", StringComparison.Ordinal);
     }
     public static bool IsAnnotationPresent(this Type type, Type another)
     {

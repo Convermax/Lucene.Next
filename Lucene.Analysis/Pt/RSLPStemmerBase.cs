@@ -78,7 +78,7 @@ public abstract class RSLPStemmerBase
         {
             for (int i = 0; i < exceptions.Length; i++)
             {
-                if (!exceptions[i].EndsWith(suffix))
+                if (!exceptions[i].EndsWith(suffix, StringComparison.Ordinal))
                     throw new Exception("useless exception '" + exceptions[i] + "' does not end with '" + suffix + "'");
             }
 
@@ -102,7 +102,7 @@ public abstract class RSLPStemmerBase
         {
             for (int i = 0; i < exceptions.Length; i++)
             {
-                if (!exceptions[i].EndsWith(suffix))
+                if (!exceptions[i].EndsWith(suffix, StringComparison.Ordinal))
                     throw new Exception("warning: useless exception '" + exceptions[i] + "' does not end with '" + suffix + "'");
             }
 
@@ -282,7 +282,7 @@ public abstract class RSLPStemmerBase
                 }
             }
 
-            if (line.EndsWith(";"))
+            if (line.EndsWith(";", StringComparison.Ordinal))
                 return rules.ToArray();
         }
 

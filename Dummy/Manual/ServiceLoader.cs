@@ -15,7 +15,7 @@ public class ServiceLoader
             if (Path.GetDirectoryName(assembly.Location) != Path.GetDirectoryName(clazz.Assembly.Location))
                 continue;
 
-            if (assembly.FullName.StartsWith("Microsoft."))
+            if (assembly.FullName.StartsWith("Microsoft.", StringComparison.Ordinal))
                 continue;
             foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
             {
@@ -31,7 +31,7 @@ public class ServiceLoader
         {
             if (Path.GetDirectoryName(assembly.Location) != Path.GetDirectoryName(clazz.Assembly.Location))
                 continue;
-            if (assembly.FullName.StartsWith("Microsoft."))
+            if (assembly.FullName.StartsWith("Microsoft.", StringComparison.Ordinal))
                 continue;
             foreach (var type in assembly.GetTypes().Where(t => t.IsSubclassOf(clazz)))
             {

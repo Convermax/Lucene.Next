@@ -318,7 +318,7 @@ internal class BrazilianStemmer
             return false;
         }
 
-        return value.EndsWith(suffix);
+        return value.EndsWith(suffix, StringComparison.Ordinal);
     }
 
     /// <summary>

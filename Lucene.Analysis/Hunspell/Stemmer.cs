@@ -401,7 +401,7 @@ internal sealed class Stemmer
         if (morphDataId > 0)
         {
             string data = dictionary.morphData[morphDataId];
-            int start = data.StartsWith("st:") ? 0 : data.IndexOf(" st:");
+            int start = data.StartsWith("st:", StringComparison.Ordinal) ? 0 : data.IndexOf(" st:", StringComparison.Ordinal);
             if (start >= 0)
             {
                 int nextSpace = data.IndexOf(' ', start + 3);
