@@ -27,9 +27,9 @@ namespace Lucene.Queryparser.Classic;
 public class TestMultiAnalyzer : BaseTokenStreamTestCase
 {
     private int multiToken = 0;
-    public virtual void TestMultiAnalyzer()
+    public virtual void DoTestMultiAnalyzer()
     {
-        QueryParser qp = new QueryParser("", new MultiAnalyzer());
+        QueryParser qp = new QueryParser("", new MultiAnalyzer(this));
         // trivial, no multiple tokens:
         AssertEquals("foo", qp.Parse("foo").ToString());
         AssertEquals("foo", qp.Parse("\"foo\"").ToString());
@@ -68,7 +68,7 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestMultiAnalyzerWithSubclassOfQueryParser()
     {
-        DumbQueryParser qp = new DumbQueryParser("", new MultiAnalyzer());
+        DumbQueryParser qp = new DumbQueryParser("", new MultiAnalyzer(this));
         // modified default slop
         qp.SetPhraseSlop(99);
         // direct call to (super's) getFieldQuery to demonstrate difference
@@ -92,10 +92,16 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     private class MultiAnalyzer : Analyzer
     {
+        private readonly TestMultiAnalyzer pclass;
+        public MultiAnalyzer(TestMultiAnalyzer pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer result = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-            return new TokenStreamComponents(result, new TestFilter(result));
+            return new TokenStreamComponents(result, new TestFilter(pclass, result));
         }
     }
 
@@ -108,8 +114,10 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
         private readonly PositionIncrementAttribute posIncrAtt;
         private readonly OffsetAttribute offsetAtt;
         private readonly TypeAttribute typeAtt;
-        public TestFilter(TokenStream @in) : base(@in)
+        private readonly TestMultiAnalyzer pclass;
+        public TestFilter(TestMultiAnalyzer pclass, TokenStream @in) : base(@in)
         {
+            this.pclass = pclass;
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
             offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));

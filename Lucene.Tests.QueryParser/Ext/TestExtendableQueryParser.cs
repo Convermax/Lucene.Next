@@ -69,7 +69,7 @@ public class TestExtendableQueryParser : TestQueryParser
             Query query = parser.Parse(String.Format(Locale.ROOT, "%s:foo bar", field));
             AssertTrue("expected instance of BooleanQuery but was " + query.GetType(), query is BooleanQuery);
             BooleanQuery bquery = (BooleanQuery)(query);
-            BooleanClause[] clauses = bquery.Clauses().ToArray<BooleanClause[]>();
+            BooleanClause[] clauses = bquery.Clauses().ToArray();
             AssertEquals(2, clauses.Length);
             BooleanClause booleanClause = clauses[0];
             query = booleanClause.query;
