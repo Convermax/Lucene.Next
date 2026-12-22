@@ -39,7 +39,7 @@ public class Collections
 
     public static IComparer<T> ReverseOrder<T>(IComparer<T> order)
     {
-        return WrapperUtils.Create((T l, T r) => - order.Compare(r, l));
+        return WrapperUtils.Create((T l, T r) => order.Compare(r, l));
     }
 
     public static void Shuffle<T>(IList<T> list, Random rng)
