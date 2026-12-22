@@ -9,9 +9,11 @@ namespace J2N;
 
 public static class ExceptionUtils
 {
-    public static Exception GetCause(this Exception ex)
+    private const string CauseKey = "lucene.cause";
+
+    public static Exception? GetCause(this Exception ex)
     {
-        return ex.InnerException;
+        return ex.InnerException ?? ex.Data[CauseKey] as Exception;
     }
     public static string GetMessage(this Exception ex)
     {
@@ -51,8 +53,12 @@ public static class ExceptionUtils
     {
         DummySystem.@err.Print(ex.ToString());
     }
-    public static void InitCause(this Exception ex, Exception suppressed)
+    public static void InitCause(this Exception ex, Exception cause)
     {
-        throw new NotImplementedException();
+        if (ReferenceEquals(cause, ex))
+            throw new ArgumentException("Self-causation not permitted", nameof(cause));
+        if (ex.InnerException is not null || ex.Data.Contains(CauseKey))
+            throw new InvalidOperationException("Can't overwrite cause");
+        ex.Data[CauseKey] = cause;
     }
 }

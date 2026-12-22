@@ -12,9 +12,18 @@ namespace J2N;
 
 public static class Files
 {
-    public static void Copy(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2)
+    public static void Copy(FileSystemInfo source, FileSystemInfo target)
     {
-        throw new NotImplementedException();
+        if (source is DummyFileSystemInfo || target is DummyFileSystemInfo)
+        {
+            using var input = NewInputStream(source);
+            using var output = NewOutputStream(target, OpenOption.WRITE, OpenOption.CREATE_NEW);
+            input.CopyTo(output);
+            return;
+        }
+        if (Exists(target))
+            throw new FileAlreadyExistsException($"File already exists {target.FullName}");
+        File.Copy(source.FullName, target.FullName, overwrite: false);
     }
 
     public static void CreateDirectories(FileSystemInfo path)
@@ -263,10 +272,17 @@ public static class Files
             visitor.PostVisitDirectory(postDir, null);
     }
 
-    public static bool IsWritable(FileSystemInfo tmpPath)
+    public static bool IsWritable(FileSystemInfo path)
     {
-        throw new NotImplementedException();
+        if (!Exists(path))
+            return false;
+        if (OperatingSystem.IsWindows())
+            return Directory.Exists(path.FullName) || !File.GetAttributes(path.FullName).HasFlag(FileAttributes.ReadOnly);
+        return UnixAccess(path.FullName, 2) == 0;
     }
+
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "access")]
+    private static extern int UnixAccess([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPUTF8Str)] string path, int mode);
 
     public static Stream<DirectoryInfo> Walk(DirectoryInfo dicPath)
     {

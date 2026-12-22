@@ -11,9 +11,15 @@ public class IntStream:IEnumerable<int>
         this.enumerable = enumerable;
     }
 
-    public static IntStream Range(int v, int sampleSize)
+    public static IntStream Range(int startInclusive, int endExclusive)
     {
-        return new IntStream(Enumerable.Range(v, sampleSize - v));
+        return new IntStream(RangeSequence(startInclusive, endExclusive));
+    }
+
+    private static IEnumerable<int> RangeSequence(int startInclusive, int endExclusive)
+    {
+        for (long i = startInclusive; i < endExclusive; i++)
+            yield return (int)i;
     }
     public IntStream Limit(int v)
     {

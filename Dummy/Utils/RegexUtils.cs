@@ -16,11 +16,11 @@ public static class RegexUtils
     }
     public static Matcher Matcher(this Regex regex, StringBuilder val)
     {
-        return new Matcher(regex, val.ToString());
+        return new Matcher(regex, val);
     }
     public static Matcher Matcher(this Regex regex, ICharSequence val)
     {
-        return new Matcher(regex, val.ToString());
+        return new Matcher(regex, val);
     }
     public static bool Matches(this string val, string regex)
     {

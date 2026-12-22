@@ -8,9 +8,14 @@ namespace J2N;
 
 public class Channels
 {
-    public static T NewChannel<T>(Stream dictIS)
+    public static T NewChannel<T>(Stream stream)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(stream);
+        if (typeof(T) == typeof(ReadableByteChannel))
+            return (T)(object)new ReadableByteChannel(stream);
+        if (typeof(T) == typeof(WritableByteChannel))
+            return (T)(object)new WritableByteChannel(stream);
+        throw new NotSupportedException($"Unsupported channel type: {typeof(T)}");
     }
 
     public static Stream? NewInputStream(SeekableByteChannel channel)

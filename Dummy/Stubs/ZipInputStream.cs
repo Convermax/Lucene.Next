@@ -1,58 +1,67 @@
-
 namespace J2N;
 public class ZipInputStream : Stream, IDisposable
 {
+    private readonly ICSharpCode.SharpZipLib.Zip.ZipInputStream inner;
+
     public ZipInputStream(Stream @in)
     {
+        inner = new ICSharpCode.SharpZipLib.Zip.ZipInputStream(@in);
     }
 
-    public override bool CanRead => throw new NotImplementedException();
+    public override bool CanRead => true;
 
-    public override bool CanSeek => throw new NotImplementedException();
+    public override bool CanSeek => false;
 
-    public override bool CanWrite => throw new NotImplementedException();
+    public override bool CanWrite => false;
 
-    public override long Length => throw new NotImplementedException();
+    public override long Length => throw new NotSupportedException();
 
-    public override long Position { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
 
     public void CloseEntry()
     {
-        throw new NotImplementedException();
+        inner.CloseEntry();
     }
 
     public override void Flush()
     {
-        throw new NotImplementedException();
     }
 
-    public ZipEntry GetNextEntry()
+    public ZipEntry? GetNextEntry()
     {
-        throw new NotImplementedException();
+        var entry = inner.GetNextEntry();
+        return entry is null ? null : new ZipEntry(entry);
     }
 
     public int Read(byte[] buffer)
     {
-        throw new NotImplementedException();
+        return inner.Read(buffer, 0, buffer.Length);
     }
 
     public override int Read(byte[] buffer, int offset, int count)
     {
-        throw new NotImplementedException();
+        return inner.Read(buffer, offset, count);
     }
 
     public override long Seek(long offset, SeekOrigin origin)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public override void SetLength(long value)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public override void Write(byte[] buffer, int offset, int count)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            inner.Dispose();
+        base.Dispose(disposing);
     }
 }

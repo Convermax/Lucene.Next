@@ -40,6 +40,22 @@ public class VarHandle
         {
             return BinaryPrimitives.ReadInt16LittleEndian(buffer.AsSpan(limit));
         }
+        if (type == typeof(float[]) && order == ByteOrder.LittleEndian)
+        {
+            return BinaryPrimitives.ReadSingleLittleEndian(buffer.AsSpan(limit));
+        }
+        if (type == typeof(float[]) && order == ByteOrder.BigEndian)
+        {
+            return BinaryPrimitives.ReadSingleBigEndian(buffer.AsSpan(limit));
+        }
+        if (type == typeof(double[]) && order == ByteOrder.LittleEndian)
+        {
+            return BinaryPrimitives.ReadDoubleLittleEndian(buffer.AsSpan(limit));
+        }
+        if (type == typeof(double[]) && order == ByteOrder.BigEndian)
+        {
+            return BinaryPrimitives.ReadDoubleBigEndian(buffer.AsSpan(limit));
+        }
         throw new NotImplementedException();
     }
 
@@ -64,6 +80,31 @@ public class VarHandle
     }
     public void Set(byte[] buffer, int limit, float i)
     {
+        if (type == typeof(float[]) && order == ByteOrder.LittleEndian)
+        {
+            BinaryPrimitives.WriteSingleLittleEndian(buffer.AsSpan(limit), i);
+            return;
+        }
+        if (type == typeof(float[]) && order == ByteOrder.BigEndian)
+        {
+            BinaryPrimitives.WriteSingleBigEndian(buffer.AsSpan(limit), i);
+            return;
+        }
+        throw new NotImplementedException();
+    }
+
+    public void Set(byte[] buffer, int limit, double i)
+    {
+        if (type == typeof(double[]) && order == ByteOrder.LittleEndian)
+        {
+            BinaryPrimitives.WriteDoubleLittleEndian(buffer.AsSpan(limit), i);
+            return;
+        }
+        if (type == typeof(double[]) && order == ByteOrder.BigEndian)
+        {
+            BinaryPrimitives.WriteDoubleBigEndian(buffer.AsSpan(limit), i);
+            return;
+        }
         throw new NotImplementedException();
     }
 

@@ -165,7 +165,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
         {
             int location = length - remaining;
             int count = input.Read(buffer, offset + location, remaining);
-            if (-1 == count)
+            if (count <= 0)
             {
                 // EOF
                 break;

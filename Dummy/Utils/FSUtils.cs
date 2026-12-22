@@ -127,9 +127,17 @@ public static class FSUtils
     {
         throw new NotImplementedException();
     }
-    public static FileSystemInfo GetParent(this FileSystemInfo di)
+    public static FileSystemInfo? GetParent(this FileSystemInfo di)
     {
-        throw new NotImplementedException();
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.GetParent();
+        var path = di.FullName;
+        var root = Path.GetPathRoot(path);
+        var trimmed = Path.TrimEndingDirectorySeparator(path);
+        if (string.IsNullOrEmpty(trimmed) || (root is not null && string.Equals(trimmed, Path.TrimEndingDirectorySeparator(root), StringComparison.Ordinal)))
+            return null;
+        var parent = Path.GetDirectoryName(trimmed);
+        return parent is null ? null : new DirectoryInfo(parent);
     }
     public static FileSystemInfo GetRoot(this FileSystemInfo di)
     {

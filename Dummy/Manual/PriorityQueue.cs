@@ -59,7 +59,7 @@ public class PriorityQueue<T>
 
     public bool IsEmpty()
     {
-        throw new NotImplementedException();
+        return holder.Count == 0;
     }
 
     public T[] ToArray()

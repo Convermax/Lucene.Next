@@ -68,7 +68,13 @@ public static class CollectionUtils
 
     public static TK LastKey<TK, TV>(this SortedDictionary<TK, TV> dic)
     {
-        throw new NotImplementedException();
+        if (dic.Count == 0)
+            throw new NoSuchElementException();
+        using var e = dic.Keys.GetEnumerator();
+        TK last = default!;
+        while (e.MoveNext())
+            last = e.Current;
+        return last;
     }
 
     public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK,TV,TV> remap)

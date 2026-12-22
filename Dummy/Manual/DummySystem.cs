@@ -28,7 +28,7 @@ public class DummySystem
 
     public static void Exit(int exitCode)
     {
-        throw new NotImplementedException();
+        Environment.Exit(exitCode);
     }
 
     public static bool GetBoolean(string name)

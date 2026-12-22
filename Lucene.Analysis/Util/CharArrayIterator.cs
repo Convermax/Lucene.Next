@@ -57,24 +57,24 @@ public abstract class CharArrayIterator : CharacterIterator
         this.limit = start + length;
     }
 
-    public virtual char Current()
+    public override char Current()
     {
         return (index == limit) ? DONE : JreBugWorkaround(array[index]);
     }
 
     protected abstract char JreBugWorkaround(char ch);
-    public virtual char First()
+    public override char First()
     {
         index = start;
         return Current();
     }
 
-    public virtual int GetBeginIndex()
+    public override int GetBeginIndex()
     {
         return 0;
     }
 
-    public virtual int GetEndIndex()
+    public override int GetEndIndex()
     {
         return length;
     }
@@ -90,7 +90,7 @@ public abstract class CharArrayIterator : CharacterIterator
         return Current();
     }
 
-    public virtual char Next()
+    public override char Next()
     {
         if (++index >= limit)
         {

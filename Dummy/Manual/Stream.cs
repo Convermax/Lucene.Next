@@ -204,12 +204,14 @@ public class Stream<T>:IDisposable
 
     public bool NoneMatch(Func<T, bool> value)
     {
-        throw new NotImplementedException();
+        return !enumerable.Any(value);
     }
 
-    public Stream<T> Limit(int mAX_WORDS)
+    public Stream<T> Limit(int maxSize)
     {
-        throw new NotImplementedException();
+        if (maxSize < 0)
+            throw new ArgumentException($"maxSize < 0: {maxSize}", nameof(maxSize));
+        return new Stream<T>(enumerable.Take(maxSize));
     }
 
     public void Dispose()
