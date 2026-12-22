@@ -50,7 +50,126 @@ public class LuceneXunitFramework : XunitTestFramework
         return new LuceneXunitMethodProvider(new XunitTestAssembly(Guard.ArgumentNotNull(assembly), configFileName, assembly.GetName().Version));
     }
 
-   
+    protected override ITestFrameworkExecutor CreateExecutor(Assembly assembly)
+    {
+        return new LuceneXunitTestFrameworkExecutor(new XunitTestAssembly(Guard.ArgumentNotNull(assembly), configFileName, assembly.GetName().Version));
+    }
+}
+
+internal sealed class LuceneXunitTestFrameworkExecutor : XunitTestFrameworkExecutor
+{
+    public LuceneXunitTestFrameworkExecutor(IXunitTestAssembly testAssembly) : base(testAssembly)
+    {
+    }
+
+    protected override ITestFrameworkDiscoverer CreateDiscoverer()
+    {
+        return new LuceneXunitMethodProvider((XunitTestAssembly)TestAssembly);
+    }
+
+    public override async ValueTask RunTestCases(IReadOnlyCollection<IXunitTestCase> testCases, IMessageSink executionMessageSink, ITestFrameworkExecutionOptions executionOptions)
+    {
+        await LuceneXunitTestAssemblyRunner.Instance.Run(TestAssembly, testCases, executionMessageSink, executionOptions);
+    }
+}
+
+internal sealed class LuceneXunitTestAssemblyRunner : XunitTestAssemblyRunner
+{
+    public static new LuceneXunitTestAssemblyRunner Instance { get; } = new();
+
+    protected override ValueTask<RunSummary> RunTestCollection(XunitTestAssemblyRunnerContext ctxt, IXunitTestCollection testCollection, IReadOnlyCollection<IXunitTestCase> testCases)
+    {
+        return LuceneXunitTestCollectionRunner.Instance.Run(
+            testCollection,
+            testCases,
+            ctxt.ExplicitOption,
+            ctxt.MessageBus,
+            ctxt.AssemblyTestCaseOrderer ?? DefaultTestCaseOrderer.Instance,
+            ctxt.Aggregator.Clone(),
+            ctxt.CancellationTokenSource,
+            ctxt.AssemblyFixtureMappings);
+    }
+}
+
+internal sealed class LuceneXunitTestCollectionRunner : XunitTestCollectionRunner
+{
+    public static new LuceneXunitTestCollectionRunner Instance { get; } = new();
+
+    protected override ValueTask<RunSummary> RunTestClass(XunitTestCollectionRunnerContext ctxt, IXunitTestClass testClass, IReadOnlyCollection<IXunitTestCase> testCases)
+    {
+        var messageBus = new LuceneMessageBus(ctxt.MessageBus);
+        return LuceneXunitTestClassRunner.Instance.Run(
+            testClass,
+            testCases,
+            ctxt.ExplicitOption,
+            messageBus,
+            ctxt.TestCaseOrderer ?? DefaultTestCaseOrderer.Instance,
+            ctxt.Aggregator.Clone(),
+            ctxt.CancellationTokenSource,
+            ctxt.CollectionFixtureMappings);
+    }
+}
+
+internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
+{
+    public static new LuceneXunitTestClassRunner Instance { get; } = new();
+
+    protected override ValueTask<bool> OnTestClassStarting(XunitTestClassRunnerContext ctxt)
+    {
+        RandomizedContext.Current().BeginSuite(ctxt.TestClass.Class);
+        return base.OnTestClassStarting(ctxt);
+    }
+
+    protected override ValueTask<RunSummary> RunTestMethod(XunitTestClassRunnerContext ctxt, IXunitTestMethod testMethod, IReadOnlyCollection<IXunitTestCase> testCases, object?[] constructorArguments)
+    {
+        RandomizedContext.Current().BeginTest(testMethod.MethodName);
+        return base.RunTestMethod(ctxt, testMethod, testCases, constructorArguments);
+    }
+
+    protected override async ValueTask<bool> OnTestClassFinished(XunitTestClassRunnerContext ctxt, RunSummary summary)
+    {
+        try
+        {
+            return await base.OnTestClassFinished(ctxt, summary);
+        }
+        finally
+        {
+            RandomizedContext.Current().EndSuite();
+        }
+    }
+}
+
+internal sealed class LuceneMessageBus : IMessageBus
+{
+    private readonly IMessageBus inner;
+
+    public LuceneMessageBus(IMessageBus inner)
+    {
+        this.inner = inner;
+    }
+
+    public bool QueueMessage(IMessageSinkMessage message)
+    {
+        if (message is TestFailed failed)
+        {
+            string repro = $"Reproduce with: TESTS_SEED={RandomizedContext.Current().GetRunnerSeedAsString()}";
+            string[] msgs = failed.Messages;
+            if (msgs is { Length: > 0 })
+            {
+                var updated = (string[])msgs.Clone();
+                updated[0] = $"{updated[0]}{Environment.NewLine}{repro}";
+                failed.Messages = updated;
+            }
+            else
+            {
+                failed.Messages = [repro];
+            }
+            Console.Error.WriteLine(repro);
+        }
+        return inner.QueueMessage(message);
+    }
+
+    public void Dispose() { }
 }
 
 internal class XunitFailListener : TraceListener
