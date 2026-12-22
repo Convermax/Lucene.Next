@@ -943,7 +943,7 @@ public class GeoTestUtil
                 throw new FileNotFoundException("classpath resource not found: " + name);
             }
 
-            if (name.EndsWith(".gz"))
+            if (name.EndsWith(".gz", StringComparison.Ordinal))
             {
                 @is = new GZIPInputStream(@is);
             }

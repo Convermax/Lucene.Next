@@ -2360,7 +2360,7 @@ public sealed class TestUtil
         Lucene.Store.Directory ram = new ByteBuffersDirectory();
         foreach (string file in dir.ListAll())
         {
-            if (file.StartsWith(IndexFileNames.SEGMENTS) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
+            if (file.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
             {
                 ram.CopyFrom(dir, file, file, IOContext.DEFAULT);
             }

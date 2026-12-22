@@ -45,7 +45,7 @@ public class VerifyTestClassNamingConvention : AbstractBeforeAfterRule
     {
         string suiteName = clazz.GetName();
         Matcher matcher = namingConvention.Matcher(suiteName);
-        if (suiteName.StartsWith(packagePrefix) && !matcher.Matches())
+        if (suiteName.StartsWith(packagePrefix, StringComparison.Ordinal) && !matcher.Matches())
         {
             throw new InvalidOperationException(packagePrefix + " suite must follow " + namingConvention + " naming convention: " + suiteName);
         }

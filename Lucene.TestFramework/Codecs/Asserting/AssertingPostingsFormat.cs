@@ -114,7 +114,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                 FieldInfo fieldInfo = writeState.fieldInfos.FieldInfo(field);
                 if (!(fieldInfo != null))
                     throw new InvalidOperationException("fieldInfo!=null");
-                if (!(lastField == null || lastField.CompareTo(field) < 0))
+                if (!(lastField == null || string.CompareOrdinal(lastField, field) < 0))
                     throw new InvalidOperationException("lastField==null||lastField.CompareTo(field)<0");
                 lastField = field;
                 Terms terms = fields.Terms(field);

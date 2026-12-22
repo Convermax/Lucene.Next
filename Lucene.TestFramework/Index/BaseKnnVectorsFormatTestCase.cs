@@ -2423,17 +2423,18 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     if (HasHNSW(knnVectorsReader, fieldInfo))
                     {
                         AssertTrue(offHeap["vex"] > 0L);
-                        var quant = offHeap.GetOrDefault("veq", offHeap["veb"]);
+                        long? quant = offHeap.TryGetValue("veq", out long veq) ? veq : offHeap.TryGetValue("veb", out long veb) ? veb : null;
                         AssertTrue(quant == null || quant > 0L);
                     }
                     else
                     {
-                        AssertTrue(offHeap["vex"] == null || offHeap["vex"] == 0);
+                        AssertTrue(!offHeap.TryGetValue("vex", out long vex) || vex == 0);
                     }
 
                     if (HasQuantized(knnVectorsReader, fieldInfo))
                     {
-                        AssertTrue(offHeap.GetOrDefault("veq", offHeap["veb"]) > 0L);
+                        long? quant = offHeap.TryGetValue("veq", out long veq) ? veq : offHeap.TryGetValue("veb", out long veb) ? veb : null;
+                        AssertTrue(quant > 0L);
                     }
                 }
             }

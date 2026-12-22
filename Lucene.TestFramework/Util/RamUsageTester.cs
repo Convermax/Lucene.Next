@@ -149,7 +149,7 @@ public sealed class RamUsageTester
         //try
         //{
             long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
-            Predicate<Type> isSystemModule = ((clazz) => clazz.GetName().StartsWith("System."));
+            Predicate<Type> isSystemModule = ((clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal));
             // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
             // classes:
             if (SIMPLE_TYPES.TryGetValue(obClazz, out ToLongFunction<object>? func))

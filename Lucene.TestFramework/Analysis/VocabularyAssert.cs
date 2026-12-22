@@ -49,7 +49,7 @@ public class VocabularyAssert
         string inputLine = null;
         while ((inputLine = vocReader.ReadLine()) != null)
         {
-            if (inputLine.StartsWith("#") || inputLine.Trim().Length == 0)
+            if (inputLine.StartsWith("#", StringComparison.Ordinal) || inputLine.Trim().Length == 0)
                 continue;
             /* comment */
             string[] words = inputLine.Split("\t");

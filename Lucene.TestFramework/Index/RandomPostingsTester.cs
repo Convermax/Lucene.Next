@@ -186,17 +186,17 @@ public class RandomPostingsTester : DummyAssert
     public static SeedPostings GetSeedPostings(string term, int seed, IndexOptions options, bool allowPayloads)
     {
         int minDocFreq, maxDocFreq;
-        if (term.StartsWith("big_"))
+        if (term.StartsWith("big_", StringComparison.Ordinal))
         {
             minDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 50000;
             maxDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 70000;
         }
-        else if (term.StartsWith("medium_"))
+        else if (term.StartsWith("medium_", StringComparison.Ordinal))
         {
             minDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 3000;
             maxDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 6000;
         }
-        else if (term.StartsWith("low_"))
+        else if (term.StartsWith("low_", StringComparison.Ordinal))
         {
             minDocFreq = LuceneTestCase.RANDOM_MULTIPLIER;
             maxDocFreq = LuceneTestCase.RANDOM_MULTIPLIER * 40;

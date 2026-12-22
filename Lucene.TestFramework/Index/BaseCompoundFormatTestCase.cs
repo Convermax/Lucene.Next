@@ -362,7 +362,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         IList<string> files = new List<string>();
         foreach (string file in dir.ListAll())
         {
-            if (file.StartsWith(segment))
+            if (file.StartsWith(segment, StringComparison.Ordinal))
             {
                 files.Add(file);
             }

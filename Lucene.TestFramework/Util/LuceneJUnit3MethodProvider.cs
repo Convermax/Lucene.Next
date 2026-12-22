@@ -149,6 +149,6 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
 
     private static bool IsTestMethod(XunitTestMethod testMethod)
     {
-        return (testMethod.Method.Name.StartsWith("Test") || testMethod.Method.Name.StartsWith("DoTest")) && !testMethod.Method.IsStatic && testMethod.Method.IsPublic && testMethod.Method.GetParameters().Count() == 0;
+        return (testMethod.Method.Name.StartsWith("Test", StringComparison.Ordinal) || testMethod.Method.Name.StartsWith("DoTest", StringComparison.Ordinal)) && !testMethod.Method.IsStatic && testMethod.Method.IsPublic && testMethod.Method.GetParameters().Count() == 0;
     }
 }

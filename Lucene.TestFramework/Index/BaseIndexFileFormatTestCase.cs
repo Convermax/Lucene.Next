@@ -718,7 +718,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Exception ex = e;
         while (ex != null)
         {
-            if (ex.GetMessage() != null && ex.GetMessage().StartsWith("a random IOException"))
+            if (ex.GetMessage() != null && ex.GetMessage().StartsWith("a random IOException", StringComparison.Ordinal))
             {
                 exceptionStream.Println("\nTEST: got expected fake exc:" + ex.GetMessage());
                 ex.PrintStackTrace(exceptionStream);

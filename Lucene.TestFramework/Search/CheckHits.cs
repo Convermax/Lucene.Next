@@ -382,14 +382,14 @@ public class CheckHits:DummyAssert
             return;
         Explanation[] detail = expl.GetDetails();
         // TODO: can we improve this entire method? it's really geared to work only with TF/IDF
-        if (expl.GetDescription().EndsWith("computed from:"))
+        if (expl.GetDescription().EndsWith("computed from:", StringComparison.Ordinal))
         {
             // something more complicated.
             return;
         }
 
         string descr = expl.GetDescription().ToLowerCase(Locale.ROOT);
-        if (descr.StartsWith("score based on ") && descr.Contains("child docs in range"))
+        if (descr.StartsWith("score based on ", StringComparison.Ordinal) && descr.Contains("child docs in range"))
         {
             AssertTrue("Child doc explanations are missing", detail.Length > 0);
         }
@@ -401,7 +401,7 @@ public class CheckHits:DummyAssert
                 // simple containment, unless it's a freq of: (which lets a query explain how the freq is
                 // calculated),
                 // just verify contained expl has same score
-                if (expl.GetDescription().EndsWith("with freq of:") == false && (score >= 0 || expl.GetDescription().EndsWith("times others of:") == false))
+                if (expl.GetDescription().EndsWith("with freq of:", StringComparison.Ordinal) == false && (score >= 0 || expl.GetDescription().EndsWith("times others of:", StringComparison.Ordinal) == false))
                 {
                     VerifyExplanation(q, doc, score, deep, detail[0]);
                 }
@@ -412,15 +412,15 @@ public class CheckHits:DummyAssert
                 // - end with one of: "product of:", "sum of:", "max of:", or
                 // - have "max plus <x> times others" (where <x> is float).
                 float x = 0;
-                bool productOf = descr.EndsWith("product of:");
-                bool sumOf = descr.EndsWith("sum of:");
-                bool maxOf = descr.EndsWith("max of:");
-                bool computedOf = descr.IndexOf("computed as") > 0 && COMPUTED_FROM_PATTERN.Matcher(descr).Matches();
+                bool productOf = descr.EndsWith("product of:", StringComparison.Ordinal);
+                bool sumOf = descr.EndsWith("sum of:", StringComparison.Ordinal);
+                bool maxOf = descr.EndsWith("max of:", StringComparison.Ordinal);
+                bool computedOf = descr.IndexOf("computed as", StringComparison.Ordinal) > 0 && COMPUTED_FROM_PATTERN.Matcher(descr).Matches();
                 bool maxTimesOthers = false;
                 if (!(productOf || sumOf || maxOf || computedOf))
                 {
                     // maybe 'max plus x times others'
-                    int k1 = descr.IndexOf("max plus ");
+                    int k1 = descr.IndexOf("max plus ", StringComparison.Ordinal);
                     if (k1 >= 0)
                     {
                         k1 += "max plus ".Length;

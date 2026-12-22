@@ -70,7 +70,7 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
 
     private void ImplTestURI(string fileName)
     {
-        AssumeFalse("broken on J9: see https://issues.apache.org/jira/browse/LUCENE-6517", Constants.JAVA_VENDOR.StartsWith("IBM"));
+        AssumeFalse("broken on J9: see https://issues.apache.org/jira/browse/LUCENE-6517", Constants.JAVA_VENDOR.StartsWith("IBM", StringComparison.Ordinal));
         System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
         System.IO.FileSystemInfo f1 = null;
         try
@@ -103,7 +103,7 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
             foreach (System.IO.FileSystemInfo path in stream)
             {
                 AssertTrue(path is FilterPath);
-                if (!path.GetFileName().ToString().StartsWith("extra"))
+                if (!path.GetFileName().ToString().StartsWith("extra", StringComparison.Ordinal))
                 {
                     count++;
                 }

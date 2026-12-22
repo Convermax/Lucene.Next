@@ -550,7 +550,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     {
         var testMethodsWithoutAnnotations = ReflectionSupport.FindMethods(testInfo.GetTestClass().OrElseThrow(), ((m) =>
         {
-            return m.Name.StartsWith("Test") && !ModifierSupport.IsStatic(m) && !AnnotationSupport.IsAnnotated(m, typeof(Test));
+            return m.Name.StartsWith("Test", StringComparison.Ordinal) && !ModifierSupport.IsStatic(m) && !AnnotationSupport.IsAnnotated(m, typeof(Test));
         }), HierarchyTraversalMode.BOTTOM_UP);
         if (testMethodsWithoutAnnotations.Count > 0)
         {

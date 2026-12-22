@@ -68,13 +68,12 @@ public class WindowsFS : HandleTrackingFS
             // we have to read the key under the lock; otherwise concurrent move might change the inode
             // of the path and therefore the key, meaning won't be able to find it in openFiles
             object key = GetKey(path);
-            Dictionary<System.IO.FileSystemInfo, int> pathMap = openFiles[key];
+            openFiles.TryGetValue(key, out Dictionary<System.IO.FileSystemInfo, int>? pathMap);
             if (!(pathMap != null))
                 throw new InvalidOperationException("no open file for key " + key + " on path " + path);
             if (!(pathMap.ContainsKey(path)))
                 throw new InvalidOperationException("pathMap.ContainsKey(path)");
-            int v = pathMap[path];
-            if (v != null)
+            if (pathMap.TryGetValue(path, out int v))
             {
                 if (v == 1)
                 {
@@ -152,11 +151,9 @@ public class WindowsFS : HandleTrackingFS
                     // return a different i-node next time we call it with the target path and our onClose
                     // method will
                     // trip an assert
-                    Dictionary<System.IO.FileSystemInfo, int> map = openFiles[key];
-                    if (map != null)
+                    if (openFiles.TryGetValue(key, out Dictionary<System.IO.FileSystemInfo, int>? map) && map != null)
                     {
-                        int v = map.RemoveAt(target);
-                        if (v != null)
+                        if (map.Remove(target, out int v))
                         {
                             Dictionary<System.IO.FileSystemInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary<System.IO.FileSystemInfo, int>()));
                             int existingValue = pathIntegerMap.GetOrDefault(target, 0);

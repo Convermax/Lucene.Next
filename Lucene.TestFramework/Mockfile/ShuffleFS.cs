@@ -43,7 +43,7 @@ public class ShuffleFS : FilterFileSystemProvider
             }
 
             // sort first based only on filename
-            Collections.Sort(contents,WrapperUtils.Create<FileSystemInfo>((path1, path2) => path1.GetFileName().ToString().CompareTo(path2.GetFileName().ToString())));
+            Collections.Sort(contents,WrapperUtils.Create<FileSystemInfo>((path1, path2) => string.CompareOrdinal(path1.GetFileName().ToString(), path2.GetFileName().ToString())));
             // sort based on current class seed
             Collections.Shuffle(contents, new Random(seed));
             return new AnonymousDirectoryStream(contents);

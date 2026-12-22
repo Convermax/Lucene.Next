@@ -195,7 +195,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     /// </summary>
     protected static SegmentCommitInfo MakeSegmentCommitInfo(string name, int maxDoc, int numDeletedDocs, double sizeMB, string source)
     {
-        if (name.StartsWith("_") == false)
+        if (name.StartsWith("_", StringComparison.Ordinal) == false)
         {
             throw new ArgumentException("name must start with an _, got " + name);
         }
@@ -225,17 +225,17 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         public override long FileLength(string name)
         {
-            if (name.EndsWith(".liv"))
+            if (name.EndsWith(".liv", StringComparison.Ordinal))
             {
                 return 0L;
             }
 
-            if (name.EndsWith(".fake") == false)
+            if (name.EndsWith(".fake", StringComparison.Ordinal) == false)
             {
                 throw new ArgumentException(name);
             }
 
-            int startIndex = name.IndexOf("_size=") + "_size=".Length;
+            int startIndex = name.IndexOf("_size=", StringComparison.Ordinal) + "_size=".Length;
             int endIndex = name.Length - ".fake".Length;
             return long.Parse(name.SubstringFromTo(startIndex, endIndex));
         }

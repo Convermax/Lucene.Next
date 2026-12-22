@@ -2439,7 +2439,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
         Lucene.Store.Directory impl = NewDirectoryImpl(r, TEST_DIRECTORY);
         foreach (string file in d.ListAll())
         {
-            if (file.StartsWith(IndexFileNames.SEGMENTS) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
+            if (file.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
             {
                 impl.CopyFrom(d, file, file, NewIOContext(r));
             }

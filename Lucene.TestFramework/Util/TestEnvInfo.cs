@@ -47,7 +47,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
 
     internal virtual string GetAdditionalFailureInfo(string seed, Action<StringBuilder> extraArguments)
     {
-        if (TEST_LINE_DOCS_FILE.EndsWith(JENKINS_LARGE_LINE_DOCS_FILE))
+        if (TEST_LINE_DOCS_FILE.EndsWith(JENKINS_LARGE_LINE_DOCS_FILE, StringComparison.Ordinal))
         {
             DummySystem.err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
         }

@@ -429,7 +429,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             }
             else
             {
-                if (current.CompareTo(ramField.termToDocs.LastKey()) > 0)
+                if (string.CompareOrdinal(current, ramField.termToDocs.LastKey()) > 0)
                 {
                     return SeekStatus.END;
                 }

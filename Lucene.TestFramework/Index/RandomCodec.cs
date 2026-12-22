@@ -198,8 +198,7 @@ public class RandomCodec : AssertingCodec
 
     public override KnnVectorsFormat GetKnnVectorsFormatForField(string name)
     {
-        KnnVectorsFormat format = previousKnnMappings[name];
-        if (format == null)
+        if (!previousKnnMappings.TryGetValue(name, out KnnVectorsFormat? format))
         {
             format = knnFormats[Math.Abs(perFieldSeed ^ name.GetHashCode()) % knnFormats.Count];
             previousKnnMappings.Put(name, format);

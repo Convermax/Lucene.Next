@@ -252,7 +252,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             {
                 // hack 2: see TODO in ExtrasFS (ideally it would always return 0 byte
                 // size for extras it creates, even though the size of non-regular files is not defined)
-                if (!file.StartsWith("extra"))
+                if (!file.StartsWith("extra", StringComparison.Ordinal))
                 {
                     size += @in.FileLength(file);
                 }
@@ -274,7 +274,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             HashSet<string> knownFiles = new HashSet<string>();
             foreach (string fileName in ListAll())
             {
-                if (fileName.StartsWith(IndexFileNames.SEGMENTS))
+                if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
@@ -305,7 +305,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             foreach (string fileName in ListAll())
             {
                 m.Reset(fileName);
-                if (knownFiles.Contains(fileName) == false && fileName.EndsWith("write.lock") == false && (m.Matches() || fileName.StartsWith(IndexFileNames.PENDING_SEGMENTS)))
+                if (knownFiles.Contains(fileName) == false && fileName.EndsWith("write.lock", StringComparison.Ordinal) == false && (m.Matches() || fileName.StartsWith(IndexFileNames.PENDING_SEGMENTS, StringComparison.Ordinal)))
                 {
                     toCorrupt.Add(fileName);
                 }
@@ -837,7 +837,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             Init();
             Lucene.Store.IndexOutput delegateOutput = @in.CreateTempOutput(prefix, suffix, LuceneTestCase.NewIOContext(randomState, context));
             string name = delegateOutput.GetName();
-            if (name.ToLowerCase(Locale.ROOT).EndsWith(".tmp") == false)
+            if (name.ToLowerCase(Locale.ROOT).EndsWith(".tmp", StringComparison.Ordinal) == false)
             {
                 throw new InvalidOperationException("wrapped directory failed to use .tmp extension: got: " + name);
             }
@@ -908,7 +908,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             context = LuceneTestCase.NewIOContext(randomState, context);
             bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
-            if (name.StartsWith(IndexFileNames.SEGMENTS) && confined == false)
+            if (name.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) && confined == false)
             {
                 throw new Exception("MockDirectoryWrapper: opening segments file [" + name + "] with a non-READONCE context[" + context + "]");
             }

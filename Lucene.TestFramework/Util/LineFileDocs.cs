@@ -101,7 +101,7 @@ public class LineFileDocs : IDisposable
                 // if it's not in classpath, we load it as absolute filesystem path (e.g. Jenkins' home dir)
                 System.IO.FileSystemInfo file = new DirectoryInfo(path);
                 size = Files.Size(file);
-                if (path.EndsWith(".gz"))
+                if (path.EndsWith(".gz", StringComparison.Ordinal))
                 {
                     // if it is a gzip file, we need to use InputStream and seek to one of the pre-computed skip
                     // points:
