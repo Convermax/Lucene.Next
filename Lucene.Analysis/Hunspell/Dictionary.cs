@@ -1449,8 +1449,7 @@ public class Dictionary
 
     private int AddMorphFields(Dictionary<string, int> indices, string morphFields)
     {
-        int alreadyCached = indices[morphFields];
-        if (alreadyCached != null)
+        if (indices.TryGetValue(morphFields, out int alreadyCached))
         {
             return alreadyCached;
         }
