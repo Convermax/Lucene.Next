@@ -1,7 +1,5 @@
 using Lucene.Document;
 using Lucene.Util;
-using Org.Jspecify.Annotations;
-using Org.Opentest4j;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -28,15 +26,19 @@ namespace Lucene.Tests.Util;
 [DetectThreadLeaks(scope: DetectThreadLeaks.Scope.SUITE)]
 [DetectThreadLeaks.LingerTime(millis: 20000)]
 [DetectThreadLeaks.ExcludeThreads(typeof(SystemThreadFilter), typeof(IsSystemThread))]
-[Timeout(value: 2, unit: TimeUnit.HOURS)]
+//[Timeout(value: 2, unit: TimeUnit.HOURS)]
 [Execution(value: ExecutionMode.SAME_THREAD, reason: "single-threaded for backward compatibility.")]
 [ExtendWith(typeof(EnsureSequentialExecution))]
 [TestMethodOrder(typeof(CustomMethodOrderer))]
 public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 {
+    protected LuceneTestCaseJupiter(ITestOutputHelper? helper = default) : base(helper)
+    {
+    }
+
     internal sealed class PerThreadRandom : BeforeAfterCallback
     {
-        private readonly ConcurrentDictionary<ThreadWrapper, Random> perThreadRandoms = new ConcurrentDictionary();
+        private readonly ConcurrentDictionary<ThreadWrapper, Random> perThreadRandoms = new ConcurrentDictionary<ThreadWrapper, Random>();
         private readonly Func<Random> supplier;
         internal PerThreadRandom(Func<Random> randomSupplier)
         {
@@ -50,14 +52,14 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 
         internal Random Get()
         {
-            return perThreadRandoms.ComputeIfAbsent(Thread.CurrentThread(), ((_) => supplier.Get()));
+            return perThreadRandoms.ComputeIfAbsent(Thread.CurrentThread, ((_) => supplier.Get()));
         }
     }
 
     internal sealed class OrderedBeforeAfterCallbacks : BeforeAfterCallback
     {
         internal readonly IList<BeforeAfterCallback> callbacks;
-        internal readonly ArrayDeque<BeforeAfterCallback> executed = new ArrayDeque();
+        internal readonly ArrayDeque<BeforeAfterCallback> executed = new ArrayDeque<BeforeAfterCallback>();
         internal OrderedBeforeAfterCallbacks(IList<BeforeAfterCallback> callbacks)
         {
             this.callbacks = callbacks;
@@ -110,7 +112,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                 else
                 /* only theoretically possible? */
                 {
-                    throw new Exception(t);
+                    throw new Exception("Failed", t);
                 }
             }
         }
@@ -132,7 +134,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             // Register a Closeable invoked after all the other callbacks have been called:
             // @BeforeAll/@AfterAll lifecycle methods and peer extension afterAll callbacks
             // (e.g. DetectThreadLeaks).
-            context.GetStore(NAMESPACE).Put("failureCheck", (IDisposable)((() => CheckContextException(context))));
+            context.GetStore(NAMESPACE).Put("failureCheck", new ActionDisposable(() => CheckContextException(context)));
         }
 
         public void AfterAll(ExtensionContext context)
@@ -170,7 +172,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
 
         // required to detect failures in dynamic tests.
-        public void InterceptDynamicTest(Invocation<@Nullable Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
+        public void InterceptDynamicTest(Invocation<DummyVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
         {
             try
             {
@@ -220,8 +222,8 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             var activeTestClass = context.GetRequiredTestClass();
             // these hooks need to run in the right order of before-after calls,
             // with the expected nesting.
-            var classEnvRule = new SetupAndRestoreStaticEnv(LuceneTestCaseJupiter.Random(), (() => activeTestClass));
-            var tempFileSupplier = new TemporaryFilesSupplier(suiteFailureTracker, LuceneTestCaseJupiter.Random(), (() => activeTestClass));
+            var classEnvRule = new SetupAndRestoreStaticEnv(() => LuceneTestCaseJupiter.Random(), (() => activeTestClass));
+            var tempFileSupplier = new TemporaryFilesSupplier(suiteFailureTracker, () => LuceneTestCaseJupiter.Random(), (() => activeTestClass));
             var perThreadRandom = new PerThreadRandom(GetRandomSupplier(context.GetExecutableInvoker()));
             fieldToType = new FieldToType();
             this.jupiterFrameworkInfra = new AnonymousTestFrameworkInfra(this, perThreadRandom, classEnvRule, tempFileSupplier);
@@ -230,7 +232,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             // This is the chain of before-after callbacks that must be called in the right order for
             // compatibility
             // with junit4 implementation.
-            this.beforeAfters = new OrderedBeforeAfterCallbacks(List.Of(perThreadRandom, installFrameworkInfraSupport, classEnvRule, fieldToType, installEnvInfo, tempFileSupplier));
+            this.beforeAfters = new OrderedBeforeAfterCallbacks(new List<BeforeAfterCallback> { perThreadRandom, installFrameworkInfraSupport, classEnvRule, fieldToType, installEnvInfo, tempFileSupplier });
             beforeAfters.Before();
         }
 
@@ -262,14 +264,14 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             }
 
             private readonly ClassLevelCallbackChain pclass;
-            private readonly var perThreadRandom;
+            private readonly PerThreadRandom perThreadRandom;
             private readonly // these hooks need to run in the right order of before-after calls,
             // with the expected nesting.
-            var classEnvRule;
-            private readonly var tempFileSupplier;
-            public AnonymousTestFrameworkInfra(ClassLevelCallbackChain pclass, var perThreadRandom, // these hooks need to run in the right order of before-after calls,
+            SetupAndRestoreStaticEnv classEnvRule;
+            private readonly TemporaryFilesSupplier tempFileSupplier;
+            public AnonymousTestFrameworkInfra(ClassLevelCallbackChain pclass, PerThreadRandom perThreadRandom, // these hooks need to run in the right order of before-after calls,
             // with the expected nesting.
-            var classEnvRule, var tempFileSupplier)
+            SetupAndRestoreStaticEnv classEnvRule, TemporaryFilesSupplier tempFileSupplier)
             {
                 this.pclass = pclass;
                 this.perThreadRandom = perThreadRandom;
@@ -307,10 +309,10 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             private readonly ClassLevelCallbackChain pclass;
             private readonly // these hooks need to run in the right order of before-after calls,
             // with the expected nesting.
-            var classEnvRule;
+            SetupAndRestoreStaticEnv classEnvRule;
             public AnonymousBeforeAfterCallback1(ClassLevelCallbackChain pclass, // these hooks need to run in the right order of before-after calls,
             // with the expected nesting.
-            var classEnvRule)
+            SetupAndRestoreStaticEnv classEnvRule)
             {
                 this.pclass = pclass;
                 this.classEnvRule = classEnvRule;
@@ -332,7 +334,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         private Func<Random> GetRandomSupplier(ExecutableInvoker executableInvoker)
         {
             var hack = new Anonymousobject();
-            Func<Random> rnd = (Func<Random>)(Objects.RequireNonNull(executableInvoker.Invoke(hack.GetType().GetMethod("captureParameter", typeof(Func)), hack)));
+            Func<Random> rnd = (Func<Random>)(Objects.RequireNonNull(executableInvoker.Invoke(hack.GetType().GetMethod("CaptureParameter", new[] { typeof(Func<Random>) }), hack)));
             return rnd;
         }
 
@@ -347,8 +349,8 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 
     internal class PrintReproduceInfoExtension : BeforeAllCallback, TestWatcher, InvocationInterceptor
     {
-        public static readonly CharSequence TEST_REPRO_LEAD = TestEnvInfo.TEST_REPRO_LEAD;
-        public static readonly CharSequence TEST_ENV_LEAD = TestEnvInfo.TEST_ENV_LEAD;
+        public static readonly string TEST_REPRO_LEAD = TestEnvInfo.TEST_REPRO_LEAD;
+        public static readonly string TEST_ENV_LEAD = TestEnvInfo.TEST_ENV_LEAD;
         // Used for tests only to replace syserrs.
         public static System.IO.Stream debugStream;
         internal TestEnvInfo testEnvInfo;
@@ -360,7 +362,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             // Register a Closeable invoked after all the other callbacks have been called:
             // @BeforeAll/@AfterAll lifecycle methods and peer extension afterAll callbacks
             // (e.g. DetectThreadLeaks).
-            context.GetStore(ExtensionContext.Namespace.Create(typeof(PrintReproduceInfoExtension))).Put("failureCheck", (IDisposable)((() =>
+            context.GetStore(ExtensionContext.Namespace.Create(typeof(PrintReproduceInfoExtension))).Put("failureCheck", new ActionDisposable(() =>
             {
                 if (context.GetExecutionException().IsPresent())
                 {
@@ -375,7 +377,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                 {
                     Println(testEnvInfo.GetDebuggingInformation());
                 }
-            })));
+            }));
         }
 
         public virtual void TestFailed(ExtensionContext context, Exception cause)
@@ -385,7 +387,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
 
         // Required to detect failures in dynamic tests.
-        public virtual void InterceptDynamicTest(Invocation<@Nullable Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
+        public virtual void InterceptDynamicTest(Invocation<DummyVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
         {
             try
             {
@@ -419,7 +421,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                         b.Append(context.GetRequiredTestClass().GetName());
                         if (context.GetTestMethod().IsPresent())
                         {
-                            b.Append(".").Append(context.GetRequiredTestMethod().GetName());
+                            b.Append(".").Append(context.GetRequiredTestMethod().Name);
                         }
                     }
                 })));
@@ -434,7 +436,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             }
             else
             {
-                System.err.Println(msg);
+                DummySystem.err.Println(msg);
             }
         }
 
@@ -460,7 +462,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         private OrderedBeforeAfterCallbacks callbacks;
         public virtual void BeforeEach(ExtensionContext context)
         {
-            this.callbacks = new OrderedBeforeAfterCallbacks(List.Of(new TestRuleSetupAndRestoreInstanceEnv()));
+            this.callbacks = new OrderedBeforeAfterCallbacks(new List<BeforeAfterCallback> { new TestRuleSetupAndRestoreInstanceEnv() });
             callbacks.Before();
         }
 
@@ -490,8 +492,9 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     /// <summary>
     /// /// a [BeforeEach] callback. In subclasses, if you override, you must call `super.setUp` too.
     /// </summary>
-    public virtual void SetUp()
+    public override void SetUp()
     {
+        base.SetUp();
     }
 
     /// <summary>
@@ -506,7 +509,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     /// <summary>
     /// /// a [AfterEach] callback. In subclasses, if you override, you must call `super.setUp` too.
     /// </summary>
-    public virtual void TearDown()
+    public override void TearDown()
     {
     }
 
@@ -532,7 +535,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     [Test]
     internal virtual void EnforceClassNamingConvention(TestInfo testInfo)
     {
-        new VerifyTestClassNamingConvention("org.apache.lucene", Pattern.Compile("(.+\\.)(Test)([^.]+)")).Check(testInfo.GetTestClass().OrElseThrow());
+        new VerifyTestClassNamingConvention("org.apache.lucene", new Regex("(.+\\.)(Test)([^.]+)", RegexOptions.Compiled)).Check(testInfo.GetTestClass().OrElseThrow());
     }
 
     /// <summary>
@@ -547,11 +550,11 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     {
         var testMethodsWithoutAnnotations = ReflectionSupport.FindMethods(testInfo.GetTestClass().OrElseThrow(), ((m) =>
         {
-            return m.GetName().StartsWith("test") && !ModifierSupport.IsStatic(m) && !AnnotationSupport.IsAnnotated(m, typeof(Test));
+            return m.Name.StartsWith("Test") && !ModifierSupport.IsStatic(m) && !AnnotationSupport.IsAnnotated(m, typeof(Test));
         }), HierarchyTraversalMode.BOTTOM_UP);
-        if (!testMethodsWithoutAnnotations.IsEmpty())
+        if (testMethodsWithoutAnnotations.Count > 0)
         {
-            throw new InvalidOperationException("test* methods must be annotated with @Test in junit5/jupiter, the following are not: " + testMethodsWithoutAnnotations.Stream().Map(((m) => "\n  - " + m.GetDeclaringClass().GetName() + "#" + m.GetName())).Collect(Collectors.Joining()));
+            throw new InvalidOperationException("test* methods must be annotated with @Test in junit5/jupiter, the following are not: " + string.Concat(testMethodsWithoutAnnotations.Select(m => "\n  - " + m.DeclaringType?.FullName + "#" + m.Name)));
         }
     }
 }

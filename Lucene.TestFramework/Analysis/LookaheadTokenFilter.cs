@@ -114,8 +114,8 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     }
 
     protected abstract T NewPosition();
-    protected readonly RollingBuffer<T> positions = new AnonymousRollingBuffer(this);
-    private sealed class AnonymousRollingBuffer : RollingBuffer
+    protected readonly RollingBuffer<T> positions;
+    private sealed class AnonymousRollingBuffer : RollingBuffer<T>
     {
         protected T NewInstance()
         {

@@ -91,7 +91,7 @@ public class AssertingScorer : Scorer
             throw new InvalidOperationException("canScore");
         if (!(canSetMinCompetitiveScore))
             throw new InvalidOperationException("canSetMinCompetitiveScore");
-        if (!(Float.IsNaN(score) == false))
+        if (!(!float.IsNaN(score)))
             throw new InvalidOperationException("Float.IsNaN(score)==false");
         if (!(score >= minCompetitiveScore))
             throw new InvalidOperationException("score>=minCompetitiveScore");
@@ -273,8 +273,8 @@ public class AssertingScorer : Scorer
         DocIdSetIterator inApproximation = @in.Approximation();
         if (!(inApproximation.DocID() == doc))
             throw new InvalidOperationException("inApproximation.DocID()==doc");
-        DocIdSetIterator assertingApproximation = new AnonymousFilterDocIdSetIterator1(inApproximation, this, inApproximation);
-        return new AnonymousTwoPhaseIterator(assertingApproximation, this, inApproximation);
+        DocIdSetIterator assertingApproximation = new AnonymousFilterDocIdSetIterator1(inApproximation, this);
+        return new AnonymousTwoPhaseIterator(assertingApproximation, this, inApproximation, @in);
     }
 
     private sealed class AnonymousFilterDocIdSetIterator1 : FilterDocIdSetIterator
@@ -329,12 +329,10 @@ public class AssertingScorer : Scorer
 
         private readonly Lucene.Search.DocIdSetIterator inApproximation;
         private readonly AssertingScorer pclass;
-        private readonly DocIdSetIterator inApproximation;
-        public AnonymousFilterDocIdSetIterator1(Lucene.Search.DocIdSetIterator inApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation) : base(inApproximation)
+        public AnonymousFilterDocIdSetIterator1(Lucene.Search.DocIdSetIterator inApproximation, AssertingScorer pclass) : base(inApproximation)
         {
             this.inApproximation = inApproximation;
             this.pclass = pclass;
-            this.inApproximation = inApproximation;
         }
     }
 

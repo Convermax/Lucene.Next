@@ -204,7 +204,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return new FilterDirectoryStream(@delegate.NewDirectoryStream(ToDelegate(dir), wrappedFilter), fileSystem);
     }
 
-    private sealed class AnonymousFilter : Filter
+    private sealed class AnonymousFilter : Filter<System.IO.FileSystemInfo>
     {
         public override bool Accept(System.IO.FileSystemInfo entry)
         {

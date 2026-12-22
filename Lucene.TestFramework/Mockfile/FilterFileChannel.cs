@@ -114,7 +114,7 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.Map(mode, offset, size, arena);
     }
 
-    public virtual FileLock Lock(long position, long size, bool shared)
+    public override FileLock Lock(long position, long size, bool shared)
     {
         return @delegate.Lock(position, size, shared);
     }

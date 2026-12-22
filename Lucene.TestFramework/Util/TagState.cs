@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-[ExtendWith(typeof(TagState.Condition))]
+[ExtendWith(typeof(TagStateAttribute.Condition))]
 public class TagStateAttribute : System.Attribute
 {
     public bool enabled { get; private init; }
@@ -38,20 +38,20 @@ public class TagStateAttribute : System.Attribute
             if (opt.IsPresent())
             {
                 var element = opt.Get();
-                var stateAnn_ = AnnotationSupport.FindAnnotation(element, typeof(TagState));
-                if (stateAnn_.IsPresent())
-                {
-                    var stateAnn = stateAnn_.Get();
-                    var tagAnns = AnnotationSupport.FindRepeatableAnnotations(element, typeof(Tag));
-                    if (tagAnns.Count() != 1)
+                    var stateAnn_ = AnnotationSupport.FindAnnotation<TagStateAttribute>(element, typeof(TagStateAttribute));
+                    if (stateAnn_.IsPresent())
                     {
-                        throw new Exception("Expected exactly one @Tag meta-annotation on: " + element);
-                    }
+                        var stateAnn = stateAnn_.Get();
+                        var tagAnns = AnnotationSupport.FindRepeatableAnnotations(element, typeof(Tag));
+                        if (tagAnns.Count != 1)
+                        {
+                            throw new Exception("Expected exactly one @Tag meta-annotation on: " + element);
+                        }
 
-                    string tag = tagAnns.GetFirst().Value();
-                    var enabled = context.GetConfigurationParameter(stateAnn.SysProperty(), bool.ParseBoolean()).OrElse(stateAnn.Enabled());
-                    return enabled ? ConditionEvaluationResult.Enabled("@" + tag + " enabled") : ConditionEvaluationResult.Disabled("@" + tag + " disabled; use -D" + stateAnn.SysProperty() + "=true to enable.");
-                }
+                        string tag = tagAnns[0].Value();
+                        var enabled = context.GetConfigurationParameter(stateAnn.sysProperty, bool.Parse).OrElse(stateAnn.enabled);
+                        return enabled ? ConditionEvaluationResult.Enabled("@" + tag + " enabled") : ConditionEvaluationResult.Disabled("@" + tag + " disabled; use -D" + stateAnn.sysProperty + "=true to enable.");
+                    }
             }
 
             return ConditionEvaluationResult.Enabled("no @TestGroupTag found");

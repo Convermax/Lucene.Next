@@ -109,7 +109,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         private readonly FieldInfos fis;
         private readonly AtomicInt32 mergeInstanceCount = new AtomicInt32();
         private readonly AtomicInt32 finishMergeCount = new AtomicInt32();
-        private AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
+        internal AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
         {
             if (!(@delegate != null))
                 throw new InvalidOperationException("@delegate!=null");

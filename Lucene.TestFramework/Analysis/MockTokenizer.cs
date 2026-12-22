@@ -91,7 +91,9 @@ public class MockTokenizer : Tokenizer
         this.lowerCase = lowerCase;
         this.state = 0;
         this.maxTokenLength = maxTokenLength;
-        this.random = new Random(LuceneTestCase.Random().NextLong());
+        this.random = new Random((int)LuceneTestCase.Random().NextLong());
+        this.termAtt = AddAttribute<CharTermAttribute>();
+        this.offsetAtt = AddAttribute<OffsetAttribute>();
     }
 
     public MockTokenizer(CharacterRunAutomaton runAutomaton, bool lowerCase, int maxTokenLength) : this(BaseTokenStreamTestCase.NewAttributeFactory(), runAutomaton, lowerCase, maxTokenLength)

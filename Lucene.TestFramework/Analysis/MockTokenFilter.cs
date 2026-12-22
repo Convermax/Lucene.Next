@@ -35,10 +35,10 @@ public sealed class MockTokenFilter : TokenFilter
     /// </summary>
     public static readonly CharacterRunAutomaton ENGLISH_STOPSET = new CharacterRunAutomaton(Operations.Determinize(Operations.Union(DummyArrays.AsList(MakeString("a"), MakeString("an"), MakeString("and"), MakeString("are"), MakeString("as"), MakeString("at"), MakeString("be"), MakeString("but"), MakeString("by"), MakeString("for"), MakeString("if"), MakeString("in"), MakeString("into"), MakeString("is"), MakeString("it"), MakeString("no"), MakeString("not"), MakeString("of"), MakeString("on"), MakeString("or"), MakeString("such"), MakeString("that"), MakeString("the"), MakeString("their"), MakeString("then"), MakeString("there"), MakeString("these"), MakeString("they"), MakeString("this"), MakeString("to"), MakeString("was"), MakeString("will"), MakeString("with"))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
     private readonly CharacterRunAutomaton filter;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     private readonly PositionIncrementAttribute posIncrAtt;
     private readonly TermFrequencyAttribute termFreqAtt;
-    private readonly Func<CharSequence, int> customTermFreq;
+    private readonly Func<ICharSequence, int> customTermFreq;
     private int skippedPositions;
     /// <summary>
     /// Create a new MockTokenFilter.
@@ -50,7 +50,8 @@ public sealed class MockTokenFilter : TokenFilter
         this.filter = filter;
         termFreqAtt = null;
         customTermFreq = null;
-        posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>();
+        termAtt = AddAttribute<CharTermAttribute>();
     }
 
     /// <summary>
@@ -59,18 +60,19 @@ public sealed class MockTokenFilter : TokenFilter
     /// <param name = "input">TokenStream to filter</param>
     /// <param name = "filter">DFA representing the terms that should be removed.</param>
     /// <param name = "customTermFreq">optional method mapping term to score</param>
-    public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter, Func<CharSequence, int> customTermFreq) : base(input)
+    public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(input)
     {
         this.filter = filter;
         this.customTermFreq = customTermFreq;
+        termAtt = AddAttribute<CharTermAttribute>();
         if (customTermFreq != null)
         {
             posIncrAtt = null;
-            termFreqAtt = AddAttribute(typeof(TermFrequencyAttribute));
+            termFreqAtt = AddAttribute<TermFrequencyAttribute>();
         }
         else
         {
-            posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>();
             termFreqAtt = null;
         }
     }

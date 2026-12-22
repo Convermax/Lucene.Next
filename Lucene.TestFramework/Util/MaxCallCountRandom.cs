@@ -40,9 +40,22 @@ internal sealed class MaxCallCountRandom : Random
         }
     }
 
-    protected override int Next(int bits)
+    public override int Next()
     {
-        throw new Exception("Shouldn't be reachable.");
+        IncrementUseCount();
+        return @delegate.Next();
+    }
+
+    public override int Next(int maxValue)
+    {
+        IncrementUseCount();
+        return @delegate.Next(maxValue);
+    }
+
+    public override int Next(int minValue, int maxValue)
+    {
+        IncrementUseCount();
+        return @delegate.Next(minValue, maxValue);
     }
 
     public bool NextBoolean()

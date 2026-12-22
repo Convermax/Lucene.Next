@@ -159,55 +159,26 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        public override bool CanRead
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override long Position
-        {
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
-        {
-            throw new NotImplementedException();
-        }
-
         public override int Read(byte[] buffer, int offset, int count)
         {
             throw new NotImplementedException();
-        }
-
-        public override bool CanWrite
-        {
-            get
-            {
-                return false;
-            }
         }
 
         public override bool CanSeek
         {
             get
             {
-                throw new NotImplementedException();
+                return true;
             }
         }
 
-        public override long Length
-        {
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
+        public override bool CanRead => throw new NotImplementedException();
+
+        public override long Length => throw new NotImplementedException();
+
+        public override long Position { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
+        public override bool CanWrite => true;
 
         public override long Seek(long offset, System.IO.SeekOrigin origin)
         {
@@ -391,9 +362,9 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         return stream;
     }
 
-    private sealed class AnonymousFilter : Filter
+    private sealed class AnonymousFilter : Filter<System.IO.FileSystemInfo>
     {
-        public bool Accept(System.IO.FileSystemInfo entry)
+        public override bool Accept(System.IO.FileSystemInfo entry)
         {
             return filter.Accept(this.pclass.WrapPath(entry));
         }
@@ -402,6 +373,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         private readonly HandleTrackingFS pclass;
         public AnonymousFilter(Filter<System.IO.FileSystemInfo> filter, HandleTrackingFS pclass) : base(filter)
         {
+            this.filter = filter;
             this.pclass = pclass;
         }
     }

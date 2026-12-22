@@ -38,28 +38,125 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
-public abstract class LuceneTestCaseParent : DummyAssert
+public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 {
-    public static readonly string SYSPROP_NIGHTLY = "tests.nightly";
-    public static readonly string SYSPROP_WEEKLY = "tests.weekly";
-    public static readonly string SYSPROP_MONSTER = "tests.monster";
-    public static readonly string SYSPROP_AWAITSFIX = "tests.awaitsfix";
+    private static readonly TestRuleMarkFailure defaultSuiteFailureMarker = new TestRuleMarkFailure();
+    private static readonly FieldToType defaultFieldToType = new FieldToType();
+    private static TestFrameworkInfra? defaultTestFrameworkInfra;
+    private static readonly object defaultInfraLock = new object();
+
+    private static TestFrameworkInfra GetDefaultTestFrameworkInfra()
+    {
+        if (defaultTestFrameworkInfra is null)
+        {
+            lock (defaultInfraLock)
+            {
+                if (defaultTestFrameworkInfra is null)
+                {
+                    var classEnv = new SetupAndRestoreStaticEnv(
+                        () => RandomizedContext.Current().GetRandom(),
+                        () => RandomizedContext.Current().GetTargetClass());
+                    var tempFiles = new TemporaryFilesSupplier(
+                        defaultSuiteFailureMarker,
+                        () => RandomizedContext.Current().GetRandom(),
+                        () => RandomizedContext.Current().GetTargetClass());
+                    classEnv.Before();
+                    tempFiles.Before();
+                    defaultTestFrameworkInfra = new DefaultTestFrameworkInfra(classEnv, tempFiles);
+                }
+            }
+        }
+        return defaultTestFrameworkInfra;
+    }
+
+    private sealed class DefaultTestFrameworkInfra : TestFrameworkInfra
+    {
+        private readonly SetupAndRestoreStaticEnv classEnv;
+        private readonly TemporaryFilesSupplier tempFiles;
+
+        public DefaultTestFrameworkInfra(SetupAndRestoreStaticEnv classEnv, TemporaryFilesSupplier tempFiles)
+        {
+            this.classEnv = classEnv;
+            this.tempFiles = tempFiles;
+        }
+
+        public Random ThreadRandom() => RandomizedContext.Current().GetRandom();
+        public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
+        public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
+        public SuiteFailureState GetSuiteFailureState() => defaultSuiteFailureMarker;
+        public Lucene.Document.Field NewField(Random random, string name, object value, FieldType type) =>
+            defaultFieldToType.NewField(random, name, value, type);
+    }
+
+    public static int RandomIntBetween(int min, int max) => RandomNumbers.RandomIntBetween(Random(), min, max);
+    public static int RandomIntBetween(Random r, int min, int max) => RandomNumbers.RandomIntBetween(r, min, max);
+    public static long RandomLongBetween(long min, long max) => RandomNumbers.RandomLongBetween(Random(), min, max);
+    public static long RandomLongBetween(Random r, long min, long max) => RandomNumbers.RandomLongBetween(r, min, max);
+
+    public static float RandomFloat() => Random().NextFloat();
+
+    protected LuceneTestCaseParent(ITestOutputHelper? helper = default)
+    {
+        if (helper is not null)
+        {
+            TestRuleLimitSysouts.AttachTestCapture(helper);
+        }
+        SetUp();
+    }
+
+    public virtual void SetUp()
+    {
+        OverrideTestDefaultQueryCache();
+        OverrideDefaultQueryCache();
+        SetupCPUCoreCount();
+        SetUpExecutorService();
+    }
+
+    private bool tearDownCalled;
+
+    public virtual void TearDown()
+    {
+    }
+
+    public virtual void Dispose()
+    {
+        try
+        {
+            if (!tearDownCalled)
+            {
+                tearDownCalled = true;
+                TearDown();
+            }
+        }
+        finally
+        {
+            defaultFieldToType.Reset();
+            RestoreIndexWriterMaxDocs();
+            TestRuleLimitSysouts.DetachTestCapture();
+            RandomizedContext.Current().TriggerClose();
+        }
+    }
+
+    public const string SYSPROP_NIGHTLY = "tests.nightly";
+    public const string SYSPROP_WEEKLY = "tests.weekly";
+    public const string SYSPROP_MONSTER = "tests.monster";
+    public const string SYSPROP_AWAITSFIX = "tests.awaitsfix";
     public static readonly string SYSPROP_MAXFAILURES = "tests.maxfailures";
     public static readonly string SYSPROP_FAILFAST = "tests.failfast";
     /// <summary>
     /// True if and only if tests are run in verbose mode. If this flag is false tests are not expected
     /// to print any messages. Enforced with {@link TestRuleLimitSysouts}.
     /// </summary>
-    public static readonly bool VERBOSE = SystemPropertyAsBoolean("tests.verbose", false);
+    public static readonly bool VERBOSE = DummySystem.SystemPropertyAsBoolean("tests.verbose", false);
     /// <summary>
     /// Enables or disables dumping of {@link InfoStream} messages.
     /// </summary>
-    public static readonly bool INFOSTREAM = SystemPropertyAsBoolean("tests.infostream", VERBOSE);
+    public static readonly bool INFOSTREAM = DummySystem.SystemPropertyAsBoolean("tests.infostream", VERBOSE);
     /// <summary>
     /// True if {@code tests.asserts} is enabled (either explicitly via the build option or, if not
     /// present, by the default assertion status on this class).
     /// </summary>
-    public static readonly bool TEST_ASSERTS_ENABLED = SystemPropertyAsBoolean("tests.asserts", typeof(LuceneTestCase).DesiredAssertionStatus());
+    public static readonly bool TEST_ASSERTS_ENABLED = DummySystem.SystemPropertyAsBoolean("tests.asserts", typeof(LuceneTestCase).DesiredAssertionStatus());
     /// <summary>
     /// The default (embedded resource) lines file.
     /// </summary>
@@ -73,39 +170,39 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// <summary>
     /// Gets the codec to run tests with.
     /// </summary>
-    public static readonly string TEST_CODEC = System.GetProperty("tests.codec", "random");
+    public static readonly string TEST_CODEC = DummySystem.GetProperty("tests.codec", "random");
     /// <summary>
     /// Gets the postingsFormat to run tests with.
     /// </summary>
-    public static readonly string TEST_POSTINGSFORMAT = System.GetProperty("tests.postingsformat", "random");
+    public static readonly string TEST_POSTINGSFORMAT = DummySystem.GetProperty("tests.postingsformat", "random");
     /// <summary>
     /// Gets the docValuesFormat to run tests with
     /// </summary>
-    public static readonly string TEST_DOCVALUESFORMAT = System.GetProperty("tests.docvaluesformat", "random");
+    public static readonly string TEST_DOCVALUESFORMAT = DummySystem.GetProperty("tests.docvaluesformat", "random");
     /// <summary>
     /// Gets the directory to run tests with
     /// </summary>
-    public static readonly string TEST_DIRECTORY = System.GetProperty("tests.directory", "random");
+    public static readonly string TEST_DIRECTORY = DummySystem.GetProperty("tests.directory", "random");
     /// <summary>
     /// The line file used in tests (by {@link LineFileDocs}).
     /// </summary>
-    public static readonly string TEST_LINE_DOCS_FILE = System.GetProperty("tests.linedocsfile", DEFAULT_LINE_DOCS_FILE);
+    public static readonly string TEST_LINE_DOCS_FILE = DummySystem.GetProperty("tests.linedocsfile", DEFAULT_LINE_DOCS_FILE);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.Nightly} tests should run.
     /// </summary>
-    public static readonly bool TEST_NIGHTLY = SystemPropertyAsBoolean(SYSPROP_NIGHTLY, typeof(LuceneTestCase.Nightly).GetAnnotation(typeof(TestGroup)).Enabled());
+    public static readonly bool TEST_NIGHTLY = DummySystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, typeof(LuceneTestCase.NightlyAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.Weekly} tests should run.
     /// </summary>
-    public static readonly bool TEST_WEEKLY = SystemPropertyAsBoolean(SYSPROP_WEEKLY, typeof(LuceneTestCase.Weekly).GetAnnotation(typeof(TestGroup)).Enabled());
+    public static readonly bool TEST_WEEKLY = DummySystem.SystemPropertyAsBoolean(SYSPROP_WEEKLY, typeof(LuceneTestCase.WeeklyAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.Monster} tests should run.
     /// </summary>
-    public static readonly bool TEST_MONSTER = SystemPropertyAsBoolean(SYSPROP_MONSTER, typeof(LuceneTestCase.Monster).GetAnnotation(typeof(TestGroup)).Enabled());
+    public static readonly bool TEST_MONSTER = DummySystem.SystemPropertyAsBoolean(SYSPROP_MONSTER, typeof(LuceneTestCase.MonsterAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Whether or not {@link LuceneTestCase.AwaitsFix} tests should run.
     /// </summary>
-    public static readonly bool TEST_AWAITSFIX = SystemPropertyAsBoolean(SYSPROP_AWAITSFIX, typeof(LuceneTestCase.AwaitsFix).GetAnnotation(typeof(TestGroup)).Enabled());
+    public static readonly bool TEST_AWAITSFIX = DummySystem.SystemPropertyAsBoolean(SYSPROP_AWAITSFIX, typeof(LuceneTestCase.AwaitsFixAttribute).GetAnnotation<TestGroup>(typeof(TestGroup))?.Enabled ?? false);
     /// <summary>
     /// Throttling, see {@link MockDirectoryWrapper#setThrottling(MockDirectoryWrapper.Throttling)}.
     /// </summary>
@@ -114,7 +211,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// A random multiplier which you should use when writing random tests: multiply it by the number
     /// of iterations to scale your tests (for nightly builds).
     /// </summary>
-    public static readonly int RANDOM_MULTIPLIER = SystemPropertyAsInt("tests.multiplier", DefaultRandomMultiplier());
+    public static readonly int RANDOM_MULTIPLIER = DummySystem.SystemPropertyAsInt("tests.multiplier", DefaultRandomMultiplier());
     /// <summary>
     /// Compute the default value of the random multiplier (based on {@link #TEST_NIGHTLY}).
     /// </summary>
@@ -132,10 +229,12 @@ public abstract class LuceneTestCaseParent : DummyAssert
         bool defaultValue = false;
         foreach (string property in DummyArrays.AsList("tests.leaveTemporary", "tests.leavetemporary", "tests.leavetmpdir"))
         {
-            defaultValue |= SystemPropertyAsBoolean(property, false);
+            defaultValue |= DummySystem.SystemPropertyAsBoolean(property, false);
         }
 
         LEAVE_TEMPORARY = defaultValue;
+        CORE_DIRECTORIES = new List<string>(FS_DIRECTORIES);
+        CORE_DIRECTORIES.Add(typeof(ByteBuffersDirectory).GetSimpleName());
     }
 
     /// <summary>
@@ -146,11 +245,6 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// All {@link Directory} implementations.
     /// </summary>
     protected static readonly IList<string> CORE_DIRECTORIES;
-    static LuceneTestCaseParent()
-    {
-        CORE_DIRECTORIES = new List(FS_DIRECTORIES);
-        CORE_DIRECTORIES.Add(typeof(ByteBuffersDirectory).GetSimpleName());
-    }
 
     /// <summary>
     /// If specified, limits the number of method calls to each individual instance returned by {@link
@@ -192,11 +286,11 @@ public abstract class LuceneTestCaseParent : DummyAssert
         Lucene.Document.Field NewField(Random random, string name, object value, FieldType type);
     }
 
-    private static readonly AtomicReference<TestFrameworkInfra> testFrameworkInfra = new AtomicReference();
+    private static TestFrameworkInfra? testFrameworkInfra;
     protected static void SetTestFrameworkInfra(TestFrameworkInfra expected, TestFrameworkInfra newInfra)
     {
         TestFrameworkInfra prev;
-        if ((prev = testFrameworkInfra.CompareAndExchange(expected, newInfra)) != expected)
+        if ((prev = Interlocked.CompareExchange(ref testFrameworkInfra, newInfra, expected)) != expected)
         {
             throw new Exception("Test framework infrastructure is not set to the expected value: " + prev + ", expected: " + expected);
         }
@@ -204,7 +298,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
 
     protected static TestFrameworkInfra GetTestFrameworkInfra()
     {
-        return Objects.RequireNonNull(testFrameworkInfra.Get(), "Expected test framework not to be null.");
+        return Volatile.Read(ref testFrameworkInfra) ?? GetDefaultTestFrameworkInfra();
     }
 
     // -----------------------------------------------------------------
@@ -229,7 +323,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
 
     public static Random Random()
     {
-        return Objects.RequireNonNull(testFrameworkInfra.Get(), "Test framework not initialized?").ThreadRandom();
+        return (Volatile.Read(ref testFrameworkInfra) ?? GetDefaultTestFrameworkInfra()).ThreadRandom();
     }
 
     /// <summary>
@@ -241,12 +335,12 @@ public abstract class LuceneTestCaseParent : DummyAssert
     }
 
     // these hide the deprecated DummyAssert.assertThat method
-    public static void AssertThat<T>(T actual, Matcher<T> matcher)
+    public static void AssertThat<T, U>(T actual, Matcher<U> matcher) where T : U
     {
         MatcherAssert.AssertThat(actual, matcher);
     }
 
-    public static void AssertThat<T>(string reason, T actual, Matcher<T> matcher)
+    public static void AssertThat<T, U>(string reason, T actual, Matcher<U> matcher) where T : U
     {
         MatcherAssert.AssertThat(reason, actual, matcher);
     }
@@ -281,8 +375,8 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// </summary>
     public virtual void AssertTermsEquals(string info, IndexReader leftReader, IndexReader rightReader, bool deep)
     {
-        HashSet<string> leftFields = new HashSet(FieldInfos.GetIndexedFields(leftReader));
-        HashSet<string> rightFields = new HashSet(FieldInfos.GetIndexedFields(rightReader));
+        HashSet<string> leftFields = new HashSet<string>(FieldInfos.GetIndexedFields(leftReader));
+        HashSet<string> rightFields = new HashSet<string>(FieldInfos.GetIndexedFields(rightReader));
         AssertEquals(info, leftFields, rightFields);
         foreach (string field in leftFields)
         {
@@ -338,9 +432,9 @@ public abstract class LuceneTestCaseParent : DummyAssert
         AssertEquals(info, leftTerms.GetDocCount(), rightTerms.GetDocCount());
         AssertEquals(info, leftTerms.GetSumDocFreq(), rightTerms.GetSumDocFreq());
         AssertEquals(info, leftTerms.GetSumTotalTermFreq(), rightTerms.GetSumTotalTermFreq());
-        if (leftTerms.Count()() != -1 && rightTerms.Count()() != -1)
+        if (leftTerms.Size() != -1 && rightTerms.Size() != -1)
         {
-            AssertEquals(info, leftTerms.Count, rightTerms.Count);
+            AssertEquals(info, leftTerms.Size(), rightTerms.Size());
         }
     }
 
@@ -455,7 +549,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
             else
             {
                 // advance()
-                int skip = docid + (int)(Math.Ceil(Math.Abs(skipInterval + Random().NextGaussian() * averageGap)));
+                int skip = docid + (int)(Math.Ceiling(Math.Abs(skipInterval + Random().NextGaussian() * averageGap)));
                 docid = leftDocs.Advance(skip);
                 AssertEquals(info, docid, rightDocs.Advance(skip));
             }
@@ -498,7 +592,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
             else
             {
                 // advance()
-                int skip = docid + (int)(Math.Ceil(Math.Abs(skipInterval + Random().NextGaussian() * averageGap)));
+                int skip = docid + (int)(Math.Ceiling(Math.Abs(skipInterval + Random().NextGaussian() * averageGap)));
                 docid = leftDocs.Advance(skip);
                 AssertEquals(info, docid, rightDocs.Advance(skip));
             }
@@ -525,7 +619,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         Random random = Random();
         Lucene.Index.TermsEnum leftEnum = null;
         // collect this number of terms from the left side
-        HashSet<BytesRef> tests = new HashSet();
+        HashSet<BytesRef> tests = new HashSet<BytesRef>();
         int numPasses = 0;
         while (numPasses < 10 && tests.Count < numTests)
         {
@@ -583,7 +677,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         }
 
         Lucene.Index.TermsEnum rightEnum = rightTerms.GetEnumerator();
-        List<BytesRef> shuffledTests = new List(tests);
+        List<BytesRef> shuffledTests = new List<BytesRef>(tests);
         Collections.Shuffle(shuffledTests, random);
         foreach (BytesRef b in shuffledTests)
         {
@@ -627,8 +721,8 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// </summary>
     public virtual void AssertNormsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
-        HashSet<string> leftFields = new HashSet(FieldInfos.GetIndexedFields(leftReader));
-        HashSet<string> rightFields = new HashSet(FieldInfos.GetIndexedFields(rightReader));
+        HashSet<string> leftFields = new HashSet<string>(FieldInfos.GetIndexedFields(leftReader));
+        HashSet<string> rightFields = new HashSet<string>(FieldInfos.GetIndexedFields(rightReader));
         AssertEquals(info, leftFields, rightFields);
         foreach (string field in leftFields)
         {
@@ -664,20 +758,20 @@ public abstract class LuceneTestCaseParent : DummyAssert
             // in whatever way it wants (e.g. maybe it packs related fields together or something)
             // To fix this, we sort the fields in both documents by name, but
             // we still assume that all instances with same name are in order:
-            IComparer<IndexableField> comp = Comparator.Comparing(IndexableField.Name());
-            IList<IndexableField> leftFields = new List(leftDoc.GetFields());
-            IList<IndexableField> rightFields = new List(rightDoc.GetFields());
+            IComparer<IndexableField> comp = Comparator.Comparing<IndexableField, string>(f => f.Name());
+            IList<IndexableField> leftFields = new List<IndexableField>(leftDoc.GetFields());
+            IList<IndexableField> rightFields = new List<IndexableField>(rightDoc.GetFields());
             leftFields.Sort(comp);
             rightFields.Sort(comp);
-            IEnumerator<IndexableField> leftIterator = leftFields.GetEnumerator();
-            IEnumerator<IndexableField> rightIterator = rightFields.GetEnumerator();
-            while (leftIterator.HasNext())
+            using IEnumerator<IndexableField> leftIterator = leftFields.GetEnumerator();
+            using IEnumerator<IndexableField> rightIterator = rightFields.GetEnumerator();
+            while (leftIterator.MoveNext())
             {
-                AssertTrue(info, rightIterator.HasNext());
-                AssertStoredFieldEquals(info, leftIterator.Next(), rightIterator.Next());
+                AssertTrue(info, rightIterator.MoveNext());
+                AssertStoredFieldEquals(info, leftIterator.Current, rightIterator.Current);
             }
 
-            AssertFalse(info, rightIterator.HasNext());
+            AssertFalse(info, rightIterator.MoveNext());
         }
     }
 
@@ -714,27 +808,28 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 return;
             }
 
-            if (leftFields.Count()() != -1 && rightFields.Count()() != -1)
+            if (leftFields.Size() != -1 && rightFields.Size() != -1)
             {
-                AssertEquals(info, leftFields.Count, rightFields.Count);
+                AssertEquals(info, leftFields.Size(), rightFields.Size());
             }
 
-            IEnumerator<string> leftEnum = leftFields.GetEnumerator();
-            IEnumerator<string> rightEnum = rightFields.GetEnumerator();
-            while (leftEnum.HasNext())
+            using IEnumerator<string> leftEnum = leftFields.GetEnumerator();
+            using IEnumerator<string> rightEnum = rightFields.GetEnumerator();
+            while (leftEnum.MoveNext())
             {
-                string field = leftEnum.Next();
-                AssertEquals(info, field, rightEnum.Next());
+                string field = leftEnum.Current;
+                AssertTrue(info, rightEnum.MoveNext());
+                AssertEquals(info, field, rightEnum.Current);
                 AssertTermsEquals(info, leftReader, leftFields.Terms(field), rightFields.Terms(field), Rarely());
             }
 
-            AssertFalse(rightEnum.HasNext());
+            AssertFalse(rightEnum.MoveNext());
         }
     }
 
     private static HashSet<string> GetDVFields(IndexReader reader)
     {
-        HashSet<string> fields = new HashSet();
+        HashSet<string> fields = new HashSet<string>();
         foreach (FieldInfo fi in FieldInfos.GetMergedFieldInfos(reader))
         {
             if (fi.GetDocValuesType() != DocValuesType.NONE)
@@ -947,8 +1042,8 @@ public abstract class LuceneTestCaseParent : DummyAssert
         FieldInfos leftInfos = FieldInfos.GetMergedFieldInfos(leftReader);
         FieldInfos rightInfos = FieldInfos.GetMergedFieldInfos(rightReader);
         // TODO: would be great to verify more than just the names of the fields!
-        TreeSet<string> left = new TreeSet();
-        TreeSet<string> right = new TreeSet();
+        TreeSet<string> left = new TreeSet<string>();
+        TreeSet<string> right = new TreeSet<string>();
         foreach (FieldInfo fi in leftInfos)
         {
             left.Add(fi.name);
@@ -966,7 +1061,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     // can be multi-valued)
     private Dictionary<int, HashSet<BytesRef>> Uninvert(string fieldName, IndexReader reader)
     {
-        Dictionary<int, HashSet<BytesRef>> docValues = new Dictionary();
+        Dictionary<int, HashSet<BytesRef>> docValues = new Dictionary<int, HashSet<BytesRef>>();
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             PointValues points = ctx.Reader().GetPointValues(fieldName);
@@ -975,7 +1070,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 continue;
             }
 
-            points.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+            points.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor(ctx, docValues));
         }
 
         return docValues;
@@ -983,23 +1078,32 @@ public abstract class LuceneTestCaseParent : DummyAssert
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
-        public void Visit(int docID)
+        private readonly LeafReaderContext ctx;
+        private readonly Dictionary<int, HashSet<BytesRef>> docValues;
+
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(LeafReaderContext ctx, Dictionary<int, HashSet<BytesRef>> docValues)
+        {
+            this.ctx = ctx;
+            this.docValues = docValues;
+        }
+
+        public override void Visit(int docID)
         {
             throw new NotSupportedException();
         }
 
-        public void Visit(int docID, byte[] packedValue)
+        public override void Visit(int docID, byte[] packedValue)
         {
             int topDocID = ctx.docBase + docID;
             if (docValues.ContainsKey(topDocID) == false)
             {
-                docValues.Put(topDocID, new HashSet());
+                docValues.Put(topDocID, new HashSet<BytesRef>());
             }
 
-            docValues[topDocID].Add(new BytesRef(packedValue.Clone()));
+            docValues[topDocID].Add(new BytesRef((byte[])packedValue.Clone()));
         }
 
-        public PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             // We pretend our query shape is so hairy that it crosses every single cell:
             return PointValues.Relation.CELL_CROSSES_QUERY;
@@ -1062,11 +1166,11 @@ public abstract class LuceneTestCaseParent : DummyAssert
     {
         try
         {
-            return Paths[IOUtils.RequireResourceNonNull(this.GetType().GetResource(name), name).ToURI()];
+            return new System.IO.DirectoryInfo(IOUtils.RequireResourceNonNull(this.GetType().GetResource(name), name).LocalPath);
         }
         catch (URISyntaxException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException("Invalid resource URI", e);
         }
     }
 
@@ -1077,7 +1181,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// </summary>
     public static BytesRef NewBytesRef(string s)
     {
-        return NewBytesRef(s.GetBytes(StandardCharsets.UTF_8));
+        return NewBytesRef(s.GetBytes(Encoding.UTF8));
     }
 
     /// <summary>
@@ -1175,9 +1279,9 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// </summary>
     public static IList<string> GetJvmForkArguments()
     {
-        string forkArgsFile = System.GetProperty("tests.jvmForkArgsFile");
+        string forkArgsFile = DummySystem.GetProperty("tests.jvmForkArgsFile");
         System.IO.DirectoryInfo forkArgsPath;
-        if (forkArgsFile == null || !Files.IsRegularFile(forkArgsPath = Paths[forkArgsFile]))
+        if (forkArgsFile == null || !Files.IsRegularFile(forkArgsPath = new System.IO.DirectoryInfo(forkArgsFile)))
         {
             throw new InvalidOperationException("JVM fork arguments are not present.");
         }
@@ -1226,7 +1330,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public static bool Rarely(Random random)
     {
         int p = TEST_NIGHTLY ? 5 : 1;
-        p += (p * Math.Log(RANDOM_MULTIPLIER));
+        p += (int)(p * Math.Log(RANDOM_MULTIPLIER));
         // never more than 20
         int min = 100 - Math.Min(p, 20);
         return random.NextInt(100) >= min;
@@ -1279,7 +1383,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     [SafeVarargs]
     public static HashSet<T> AsSet<T>(params T[] args)
     {
-        return new HashSet(DummyArrays.AsList(args));
+        return new HashSet<T>(DummyArrays.AsList(args));
     }
 
     /// <summary>
@@ -1298,9 +1402,9 @@ public abstract class LuceneTestCaseParent : DummyAssert
         }
         else
         {
-            while (iter.HasNext())
+            while (iter.MoveNext())
             {
-                stream.Println(iter.Next().ToString());
+                stream.Println(iter.Current.ToString());
             }
         }
 
@@ -1332,26 +1436,40 @@ public abstract class LuceneTestCaseParent : DummyAssert
         {
             return false;
         }
-        catch (FileNotFoundException _)
-        {
-            return false;
-        }
     }
 
     /// <summary>
     /// A runnable that can throw any checked exception.
     /// </summary>
-    public interface ThrowingRunnable
-    {
-        void Run();
-    }
+    public delegate void ThrowingRunnable();
 
     /// <summary>
     /// A {@link java.util.function.Consumer} that can throw any checked exception.
     /// </summary>
-    public interface ThrowingConsumer<T>
+    public delegate void ThrowingConsumer<T>(T t);
+
+    /// <summary>
+    /// Checks a specific exception class is thrown by the given runnable, and returns it.
+    /// </summary>
+    public static Exception ExpectThrows(Type expectedType, ThrowingRunnable runnable)
     {
-        void Accept(T t);
+        return ExpectThrows<Exception>(expectedType, runnable);
+    }
+
+    /// <summary>
+    /// Checks a specific exception class is thrown by the given runnable, and returns it.
+    /// </summary>
+    public static Exception ExpectThrows(Type expectedType, string noExceptionMessage, ThrowingRunnable runnable)
+    {
+        return ExpectThrows<Exception>(expectedType, noExceptionMessage, runnable);
+    }
+
+    /// <summary>
+    /// Checks a specific exception class is thrown by the given runnable, and returns it.
+    /// </summary>
+    public static Exception ExpectThrowsAnyOf(IList<Type> expectedTypes, ThrowingRunnable runnable)
+    {
+        return ExpectThrowsAnyOf<Exception>(expectedTypes, runnable);
     }
 
     /// <summary>
@@ -1360,7 +1478,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public static T ExpectThrows<T>(Type expectedType, ThrowingRunnable runnable)
         where T : Exception
     {
-        return ExpectThrows(expectedType, "Expected exception " + expectedType.GetSimpleName() + " but no exception was thrown", runnable);
+        return ExpectThrows<T>(expectedType, "Expected exception " + expectedType.GetSimpleName() + " but no exception was thrown", runnable);
     }
 
     /// <summary>
@@ -1372,7 +1490,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         Exception thrown = _expectThrows(Collections.SingletonList(expectedType), runnable);
         if (expectedType.IsInstance(thrown))
         {
-            return expectedType.Cast(thrown);
+            return expectedType.Cast<T>(thrown);
         }
 
         if (null == thrown)
@@ -1403,12 +1521,12 @@ public abstract class LuceneTestCaseParent : DummyAssert
             {
                 if (expectedType.IsInstance(thrown))
                 {
-                    return expectedType.Cast(thrown);
+                    return expectedType.Cast<T>(thrown);
                 }
             }
         }
 
-        IList<string> exceptionTypes = expectedTypes.Stream().Map(Type.GetSimpleName()).ToList();
+        IList<string> exceptionTypes = expectedTypes.Stream().Map(t => t.GetSimpleName()).ToList();
         if (thrown != null)
         {
             AssertionFailedError assertion = new AssertionFailedError("Unexpected exception type, expected any of " + exceptionTypes + " but got: " + thrown);
@@ -1439,19 +1557,19 @@ public abstract class LuceneTestCaseParent : DummyAssert
             Exception cause = thrown.GetCause();
             if (expectedWrappedType.IsInstance(cause))
             {
-                return expectedWrappedType.Cast(cause);
+                return expectedWrappedType.Cast<TW>(cause);
             }
             else
             {
-                AssertionFailedError assertion = new AssertionFailedError("Unexpected wrapped exception type, expected " + expectedWrappedType.GetSimpleName() + " but got: " + cause);
-                assertion.InitCause(thrown);
-                throw assertion;
+                AssertionFailedError wrappedAssertion = new AssertionFailedError("Unexpected wrapped exception type, expected " + expectedWrappedType.GetSimpleName() + " but got: " + cause);
+                wrappedAssertion.InitCause(thrown);
+                throw wrappedAssertion;
             }
         }
 
-        AssertionFailedError assertion = new AssertionFailedError("Unexpected outer exception type, expected " + expectedOuterType.GetSimpleName() + " but got: " + thrown);
-        assertion.InitCause(thrown);
-        throw assertion;
+        AssertionFailedError outerAssertion = new AssertionFailedError("Unexpected outer exception type, expected " + expectedOuterType.GetSimpleName() + " but got: " + thrown);
+        outerAssertion.InitCause(thrown);
+        throw outerAssertion;
     }
 
     /// <summary>
@@ -1464,12 +1582,12 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public static TO ExpectThrowsAnyOf<TO, TW>(LinkedHashMap<Type, IList<Type>> expectedOuterToWrappedTypes, ThrowingRunnable runnable)
         where TO : Exception where TW : Exception
     {
-        IList<Type> outerClasses = new List(expectedOuterToWrappedTypes.KeySet());
+        IList<Type> outerClasses = new List<Type>(expectedOuterToWrappedTypes.KeySet());
         Exception thrown = _expectThrows(outerClasses, runnable);
         if (null == thrown)
         {
-            IList<string> outerTypes = outerClasses.Stream().Map(Type.GetSimpleName()).ToList();
-            throw new AssertionFailedError("Expected any of the following outer exception types: " + outerTypes + " but no exception was thrown.");
+            IList<string> missingOuterTypes = outerClasses.Stream().Map(t => t.GetSimpleName()).ToList();
+            throw new AssertionFailedError("Expected any of the following outer exception types: " + missingOuterTypes + " but no exception was thrown.");
         }
 
         foreach (KeyValuePair<Type, IList<Type>> entry in expectedOuterToWrappedTypes.EntrySet())
@@ -1490,22 +1608,22 @@ public abstract class LuceneTestCaseParent : DummyAssert
                     {
                         if (expectedWrappedType.IsInstance(cause))
                         {
-                            return expectedOuterType.Cast(thrown);
+                            return expectedOuterType.Cast<TO>(thrown);
                         }
                     }
 
-                    IList<string> wrappedTypes = expectedWrappedTypes.Stream().Map(Type.GetSimpleName()).ToList();
-                    AssertionFailedError assertion = new AssertionFailedError("Unexpected wrapped exception type, expected one of " + wrappedTypes + " but got: " + cause);
-                    assertion.InitCause(thrown);
-                    throw assertion;
+                    IList<string> wrappedTypes = expectedWrappedTypes.Stream().Map(t => t.GetSimpleName()).ToList();
+                    AssertionFailedError wrappedAssertion = new AssertionFailedError("Unexpected wrapped exception type, expected one of " + wrappedTypes + " but got: " + cause);
+                    wrappedAssertion.InitCause(thrown);
+                    throw wrappedAssertion;
                 }
             }
         }
 
-        IList<string> outerTypes = outerClasses.Stream().Map(Type.GetSimpleName()).ToList();
-        AssertionFailedError assertion = new AssertionFailedError("Unexpected outer exception type, expected one of " + outerTypes + " but got: " + thrown);
-        assertion.InitCause(thrown);
-        throw assertion;
+        IList<string> outerTypes = outerClasses.Stream().Map(t => t.GetSimpleName()).ToList();
+        AssertionFailedError outerAssertion = new AssertionFailedError("Unexpected outer exception type, expected one of " + outerTypes + " but got: " + thrown);
+        outerAssertion.InitCause(thrown);
+        throw outerAssertion;
     }
 
     /// <summary>
@@ -1519,7 +1637,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     {
         try
         {
-            runnable.Run();
+            runnable();
         }
         catch (InvalidOperationException ae)
         {
@@ -1555,7 +1673,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         return null;
     }
 
-    private static readonly StackWalker SW_NO_METHODS = StackWalker.GetInstance(StackWalker.Option.DROP_METHOD_INFO), SW_WITH_METHODS = StackWalker.GetInstance();
+    private static readonly StackWalker SW_NO_METHODS = StackWalker.GetInstance(StackWalker.Option.SHOW_REFLECT_FRAMES), SW_WITH_METHODS = StackWalker.GetInstance();
     /// <summary>
     /// Inspects stack trace to figure out if a method of a specific class called us.
     /// </summary>
@@ -1571,7 +1689,8 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// </summary>
     public static bool CallStackContainsAnyOf(params string[] methodNames)
     {
-        return SW_WITH_METHODS.Walk(((s) => s.Skip(1).Map(StackWalker.StackFrame.GetMethodName()).AnyMatch(Set.Of(methodNames).Contains())));
+        var names = new HashSet<string>(methodNames);
+        return SW_WITH_METHODS.Walk(((s) => s.Skip(1).Map(f => f.GetMethodName()).AnyMatch(m => names.Contains(m))));
     }
 
     /// <summary>
@@ -1579,7 +1698,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// </summary>
     public static bool CallStackContains(Type clazz)
     {
-        return SW_NO_METHODS.Walk(((s) => s.Skip(1).Map(StackWalker.StackFrame.GetClassName()).AnyMatch(clazz.GetName().Equals())));
+        return SW_NO_METHODS.Walk(((s) => s.Skip(1).Map(f => f.GetClassName()).AnyMatch(c => clazz.GetName().Equals(c))));
     }
 
     /// <summary>
@@ -1670,7 +1789,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
             // that when there are separate instances of
             // IndexWriter created we see "IW 0", "IW 1", "IW 2",
             // ... instead of just always "IW 0":
-            c.SetInfoStream(new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(System.@out));
+            c.SetInfoStream(new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(DummySystem.@out));
         }
 
         if (Rarely(r))
@@ -1730,7 +1849,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         c.SetMergePolicy(NewMergePolicy(r));
         if (Rarely(r))
         {
-            c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()));
+            c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()).Warm);
         }
 
         c.SetUseCompoundFile(r.NextBoolean());
@@ -1819,9 +1938,9 @@ public abstract class LuceneTestCaseParent : DummyAssert
         return NewAlcoholicMergePolicy(Random(), GetTestFrameworkInfra().GetClassEnv().timeZone);
     }
 
-    public static AlcoholicMergePolicy NewAlcoholicMergePolicy(Random r, TimeZone tz)
+    public static AlcoholicMergePolicy NewAlcoholicMergePolicy(Random r, TimeZoneInfo tz)
     {
-        return new AlcoholicMergePolicy(tz, new Random(r.NextLong()));
+        return new AlcoholicMergePolicy(tz, new Random((int)r.NextLong()));
     }
 
     public static LogMergePolicy NewLogMergePolicy(Random r)
@@ -1906,18 +2025,17 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 bool flushByRAM;
                 switch (GetTestFrameworkInfra().GetClassEnv().GetLiveIWCFlushMode())
                 {
-                    case BY_RAM:
+                    case LiveIWCFlushMode.BY_RAM:
                         flushByRAM = true;
                         break;
-                    case BY_DOCS:
+                    case LiveIWCFlushMode.BY_DOCS:
                         flushByRAM = false;
                         break;
-                    case EITHER:
+                    case LiveIWCFlushMode.EITHER:
                         flushByRAM = r.NextBoolean();
                         break;
                     default:
                         throw new InvalidOperationException();
-                        break;
                 }
 
                 if (flushByRAM)
@@ -1953,7 +2071,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 // change warmer parameters
                 if (r.NextBoolean())
                 {
-                    c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()));
+                    c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()).Warm);
                 }
                 else
                 {
@@ -2064,42 +2182,42 @@ public abstract class LuceneTestCaseParent : DummyAssert
             }
 
             // its possible to be empty, if we "change" a value to what it had before.
-            if (diff.Length() > 0)
+            if (diff.Length > 0)
             {
-                System.@out.Println("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
-                System.@out.Println(diff);
+                DummySystem.@out.Println("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
+                DummySystem.@out.Println(diff);
             }
         }
     }
 
-    public static Lucene.Document.Field NewStringField(string name, string value, Field.Store stored)
+    public static Lucene.Document.Field NewStringField(string name, string value, Lucene.Document.Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewStringField(string name, BytesRef value, Field.Store stored)
+    public static Lucene.Document.Field NewStringField(string name, BytesRef value, Lucene.Document.Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewTextField(string name, string value, Field.Store stored)
+    public static Lucene.Document.Field NewTextField(string name, string value, Lucene.Document.Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Lucene.Document.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewStringField(Random random, string name, string value, Field.Store stored)
+    public static Lucene.Document.Field NewStringField(Random random, string name, string value, Lucene.Document.Field.Store stored)
     {
-        return NewField(random, name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewStringField(Random random, string name, BytesRef value, Field.Store stored)
+    public static Lucene.Document.Field NewStringField(Random random, string name, BytesRef value, Lucene.Document.Field.Store stored)
     {
-        return NewField(random, name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewTextField(Random random, string name, string value, Field.Store stored)
+    public static Lucene.Document.Field NewTextField(Random random, string name, string value, Lucene.Document.Field.Store stored)
     {
-        return NewField(random, name, value, stored == Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Lucene.Document.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
     public static Lucene.Document.Field NewField(string name, string value, FieldType type)
@@ -2117,7 +2235,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         return GetTestFrameworkInfra().NewField(random, name, value, type);
     }
 
-    private static readonly string[] availableLanguageTags = DummyArrays.Stream(Locale.GetAvailableLocales()).Map(Locale.ToLanguageTag()).Sorted().Distinct().ToArray<String[]>();
+    private static readonly string[] availableLanguageTags = Locale.GetAvailableLocales().Select(l => l.ToLanguageTag()).OrderBy(x => x, StringComparer.Ordinal).Distinct().ToArray();
     /// <summary>
     /// Return a random Locale from the available locales on the system.
     /// </summary>
@@ -2135,17 +2253,10 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// Return a random TimeZone from the available timezones on the system
     /// </summary>
     /// <remarks>@see<a href="http://issues.apache.org/jira/browse/LUCENE-4020">LUCENE-4020</a></remarks>
-    public static TimeZone RandomTimeZone(Random random)
+    public static TimeZoneInfo RandomTimeZone(Random random)
     {
-        IList<string> tzIds = DummyArrays.AsList(TimeZone.GetAvailableIDs());
-        // Remove time zones that cause deprecation warnings as these can break
-        // certain tests that expect exact output.
-        if (Runtime.Version().Feature() >= 25)
-        {
-            tzIds = tzIds.Stream().Filter(((id) => !DEPRECATED_TIME_ZONE_IDS_JDK25.Contains(id))).ToList();
-        }
-
-        return TimeZone.GetTimeZone(RandomPicks.RandomFrom(random, tzIds));
+        var tzs = TimeZoneInfo.GetSystemTimeZones();
+        return tzs[random.NextInt(tzs.Count)];
     }
 
     /// <summary>
@@ -2176,7 +2287,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     {
         if (Random().NextInt(5) == 4)
         {
-            System.IO.DirectoryInfo path = AddVirusChecker(CreateTempDir());
+            System.IO.FileSystemInfo path = AddVirusChecker(CreateTempDir());
             return NewFSDirectory(path);
         }
         else
@@ -2218,17 +2329,17 @@ public abstract class LuceneTestCaseParent : DummyAssert
         return (MockDirectoryWrapper)(WrapDirectory(r, NewDirectoryImpl(r, TEST_DIRECTORY, lf), false, false));
     }
 
-    public static MockDirectoryWrapper NewMockFSDirectory(System.IO.DirectoryInfo f)
+    public static MockDirectoryWrapper NewMockFSDirectory(System.IO.FileSystemInfo f)
     {
         return (MockDirectoryWrapper)(NewFSDirectory(f, FSLockFactory.GetDefault(), false));
     }
 
-    public static MockDirectoryWrapper NewMockFSDirectory(System.IO.DirectoryInfo f, LockFactory lf)
+    public static MockDirectoryWrapper NewMockFSDirectory(System.IO.FileSystemInfo f, LockFactory lf)
     {
         return (MockDirectoryWrapper)(NewFSDirectory(f, lf, false));
     }
 
-    public static System.IO.DirectoryInfo AddVirusChecker(System.IO.DirectoryInfo path)
+    public static System.IO.FileSystemInfo AddVirusChecker(System.IO.FileSystemInfo path)
     {
         if (TestUtil.HasVirusChecker(path) == false)
         {
@@ -2251,7 +2362,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// <summary>
     /// Returns a new FSDirectory instance over the given file, which must be a folder.
     /// </summary>
-    public static BaseDirectoryWrapper NewFSDirectory(System.IO.DirectoryInfo f)
+    public static BaseDirectoryWrapper NewFSDirectory(System.IO.FileSystemInfo f)
     {
         return NewFSDirectory(f, FSLockFactory.GetDefault());
     }
@@ -2259,7 +2370,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// <summary>
     /// Like {@link #newFSDirectory(Path)}, but randomly insert {@link VirusCheckingFS}
     /// </summary>
-    public static BaseDirectoryWrapper NewMaybeVirusCheckingFSDirectory(System.IO.DirectoryInfo f)
+    public static BaseDirectoryWrapper NewMaybeVirusCheckingFSDirectory(System.IO.FileSystemInfo f)
     {
         if (Random().NextInt(5) == 4)
         {
@@ -2272,12 +2383,12 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// <summary>
     /// Returns a new FSDirectory instance over the given file, which must be a folder.
     /// </summary>
-    public static BaseDirectoryWrapper NewFSDirectory(System.IO.DirectoryInfo f, LockFactory lf)
+    public static BaseDirectoryWrapper NewFSDirectory(System.IO.FileSystemInfo f, LockFactory lf)
     {
         return NewFSDirectory(f, lf, Rarely());
     }
 
-    private static BaseDirectoryWrapper NewFSDirectory(System.IO.DirectoryInfo f, LockFactory lf, bool bare)
+    private static BaseDirectoryWrapper NewFSDirectory(System.IO.FileSystemInfo f, LockFactory lf, bool bare)
     {
         string fsdirClass = TEST_DIRECTORY;
         if (fsdirClass.Equals("random"))
@@ -2304,7 +2415,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         }
         catch (Exception e)
         {
-            Rethrow.Rethrow(e);
+            Rethrow.DoRethrow(e);
             // dummy to prevent compiler failure
             throw null;
         }
@@ -2315,7 +2426,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         IList<string> fileExtensions = DummyArrays.AsList("fdt", "fdx", "tim", "tip", "si", "fnm", "pos", "dii", "dim", "nvm", "nvd", "dvm", "dvd");
         Collections.Shuffle(fileExtensions, random);
         fileExtensions = fileExtensions.SubList(0, 1 + random.NextInt(fileExtensions.Count));
-        return new FileSwitchDirectory(new HashSet(fileExtensions), dir1, dir2, true);
+        return new FileSwitchDirectory(new HashSet<string>(fileExtensions), dir1, dir2, true);
     }
 
     /// <summary>
@@ -2361,7 +2472,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         return dir;
     }
 
-    private static Lucene.Store.Directory NewFSDirectoryImpl(Type clazz, System.IO.DirectoryInfo path, LockFactory lf)
+    private static Lucene.Store.Directory NewFSDirectoryImpl(Type clazz, System.IO.FileSystemInfo path, LockFactory lf)
     {
         FSDirectory d = null;
         try
@@ -2370,7 +2481,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         }
         catch (ReflectiveOperationException e)
         {
-            Rethrow.Rethrow(e);
+            Rethrow.DoRethrow(e);
         }
 
         return d;
@@ -2407,7 +2518,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
             // If it is a FSDirectory type, try its ctor(Path)
             if (typeof(FSDirectory).IsAssignableFrom(clazz))
             {
-                System.IO.DirectoryInfo dir = CreateTempDir("index-" + clazzName);
+                System.IO.FileSystemInfo dir = CreateTempDir("index-" + clazzName);
                 return NewFSDirectoryImpl(clazz.AsSubclass(typeof(FSDirectory)), dir, lf);
             }
 
@@ -2415,9 +2526,9 @@ public abstract class LuceneTestCaseParent : DummyAssert
             // FSDir subclass:
             try
             {
-                Constructor<Lucene.Store.Directory> pathCtor = clazz.GetConstructor(typeof(System.IO.DirectoryInfo), typeof(LockFactory));
-                System.IO.DirectoryInfo dir = CreateTempDir("index");
-                return pathCtor.NewInstance(dir, lf);
+                System.Reflection.ConstructorInfo pathCtor = clazz.GetConstructor(typeof(System.IO.FileSystemInfo), typeof(LockFactory));
+                System.IO.FileSystemInfo dir = CreateTempDir("index");
+                return pathCtor.NewInstance<Lucene.Store.Directory>(dir, lf);
             }
             catch (NoSuchMethodException _)
             {
@@ -2430,7 +2541,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 // try ctor with only LockFactory
                 try
                 {
-                    return clazz.GetConstructor(typeof(LockFactory)).NewInstance(lf);
+                    return clazz.GetConstructor(typeof(LockFactory)).NewInstance<Lucene.Store.Directory>(lf);
                 }
                 catch (NoSuchMethodException _)
                 {
@@ -2438,11 +2549,11 @@ public abstract class LuceneTestCaseParent : DummyAssert
             }
 
             // try empty ctor
-            return clazz.GetConstructor().NewInstance();
+            return clazz.GetConstructor().NewInstance<Lucene.Store.Directory>();
         }
         catch (Exception e)
         {
-            Rethrow.Rethrow(e);
+            Rethrow.DoRethrow(e);
             // dummy to prevent compiler failure
             throw null;
         }
@@ -2459,7 +2570,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                     // will create no FC insanity in atomic case, as ParallelLeafReader has own cache key:
                     if (VERBOSE)
                     {
-                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
+                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
                     }
 
                     r = (r is LeafReader) ? new ParallelLeafReader((LeafReader)(r)) : new ParallelCompositeReader((CompositeReader)(r));
@@ -2467,7 +2578,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 case 1:
                     if (r is LeafReader ar)
                     {
-                        IList<string> allFields = new List();
+                        IList<string> allFields = new List<string>();
                         foreach (FieldInfo fi in ar.GetFieldInfos())
                         {
                             allFields.Add(fi.name);
@@ -2475,11 +2586,11 @@ public abstract class LuceneTestCaseParent : DummyAssert
 
                         Collections.Shuffle(allFields, random);
                         int end = allFields.IsEmpty() ? 0 : random.NextInt(allFields.Count);
-                        HashSet<string> fields = new HashSet(allFields.SubList(0, end));
+                        HashSet<string> fields = new HashSet<string>(allFields.SubList(0, end));
                         // will create no FC insanity as ParallelLeafReader has own cache key:
                         if (VERBOSE)
                         {
-                            System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
+                            DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
                         }
 
                         r = new ParallelLeafReader(new FieldFilterLeafReader(ar, fields, false), new FieldFilterLeafReader(ar, fields, true));
@@ -2492,7 +2603,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                     // along our reader:
                     if (VERBOSE)
                     {
-                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
+                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
                     }
 
                     if (r is LeafReader)
@@ -2508,7 +2619,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 case 3:
                     if (VERBOSE)
                     {
-                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/Directory/CodecReader");
+                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/Directory/CodecReader");
                     }
 
                     if (r is LeafReader)
@@ -2528,7 +2639,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 case 4:
                     if (VERBOSE)
                     {
-                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
+                        DummySystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
                     }
 
                     if (r is CodecReader)
@@ -2562,7 +2673,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
 
         if (VERBOSE)
         {
-            System.@out.Println("wrapReader wrapped: " + r);
+            DummySystem.@out.Println("wrapReader wrapped: " + r);
         }
 
         return r;
@@ -2606,13 +2717,13 @@ public abstract class LuceneTestCaseParent : DummyAssert
         {
             // Always return at least the estimatedSegmentSize of
             // the incoming IOContext:
-            return IOContext.Flush(new FlushInfo(randomNumDocs, Math.Max(oldContext.FlushInfo().EstimatedSegmentSize(), size)));
+            return IOContext.Flush(new FlushInfo(randomNumDocs, Math.Max(oldContext.FlushInfo().estimatedSegmentSize, size)));
         }
         else if (oldContext.MergeInfo() != null)
         {
             // Always return at least the estimatedMergeBytes of
             // the incoming IOContext:
-            return IOContext.Merge(new MergeInfo(randomNumDocs, Math.Max(oldContext.MergeInfo().EstimatedMergeBytes(), size), random.NextBoolean(), TestUtil.NextInt(random, 1, 100)));
+            return IOContext.Merge(new MergeInfo(randomNumDocs, Math.Max(oldContext.MergeInfo().estimatedMergeBytes, size), random.NextBoolean(), TestUtil.NextInt(random, 1, 100)));
         }
         else
         {
@@ -2640,7 +2751,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
 
     private static readonly QueryCache DEFAULT_QUERY_CACHE = IndexSearcher.GetDefaultQueryCache();
     private static readonly QueryCachingPolicy DEFAULT_CACHING_POLICY = IndexSearcher.GetDefaultQueryCachingPolicy();
-    private static readonly IList<LRUQueryCache> queryCacheList = new List();
+    private static readonly IList<LRUQueryCache> queryCacheList = new List<LRUQueryCache>();
     [Before]
     public virtual void OverrideTestDefaultQueryCache()
     {
@@ -2653,7 +2764,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     {
         // we need to reset the query cache in an @BeforeClass so that tests that
         // instantiate an IndexSearcher in an @BeforeClass method use a fresh new cache
-        LRUQueryCache queryCacheTemp = new LRUQueryCache(10000, 1 << 25, ((_) => true), Float.POSITIVE_INFINITY);
+        LRUQueryCache queryCacheTemp = new LRUQueryCache(10000, 1 << 25, ((_) => true), float.PositiveInfinity);
         queryCacheList.Add(queryCacheTemp);
         IndexSearcher.SetDefaultQueryCache(queryCacheTemp);
         IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
@@ -2672,7 +2783,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception("Failed to dispose query cache", e);
             }
         }
     }
@@ -2683,13 +2794,13 @@ public abstract class LuceneTestCaseParent : DummyAssert
         // Randomize core count so CMS varies its dynamic defaults, and this also "fixes" core
         // count from the master seed so it will always be the same on reproduce:
         int numCores = TestUtil.NextInt(Random(), 1, 4);
-        System.SetProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY, Convert.ToString(numCores));
+        DummySystem.SetProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY, Convert.ToString(numCores));
     }
 
     [AfterClass]
     public static void RestoreCPUCoreCount()
     {
-        System.ClearProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY);
+        DummySystem.ClearProperty(ConcurrentMergeScheduler.DEFAULT_CPU_CORE_COUNT_PROPERTY);
     }
 
     private static ExecutorService executor;
@@ -2697,12 +2808,12 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public static void SetUpExecutorService()
     {
         int threads = TestUtil.NextInt(Random(), 1, 2);
-        executor = new ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue(), new NamedThreadFactory("LuceneTestCase"));
+        executor = new ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new NamedThreadFactory("LuceneTestCase"));
         // uncomment to intensify LUCENE-3840
         // executor.prestartAllCoreThreads();
         if (VERBOSE)
         {
-            System.@out.Println("NOTE: Created shared ExecutorService with " + threads + " threads");
+            DummySystem.@out.Println("NOTE: Created shared ExecutorService with " + threads + " threads");
         }
     }
 
@@ -2791,7 +2902,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 }
                 catch (System.IO.IOException e)
                 {
-                    Rethrow.Rethrow(e);
+                    Rethrow.DoRethrow(e);
                 }
             }
 
@@ -2808,7 +2919,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 }
                 catch (System.IO.IOException e)
                 {
-                    Rethrow.Rethrow(e);
+                    Rethrow.DoRethrow(e);
                 }
             }
 
@@ -2843,7 +2954,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 ex = executor;
                 if (VERBOSE)
                 {
-                    System.@out.Println("NOTE: newSearcher using shared ExecutorService");
+                    DummySystem.@out.Println("NOTE: newSearcher using shared ExecutorService");
                 }
             }
 
@@ -2889,13 +3000,13 @@ public abstract class LuceneTestCaseParent : DummyAssert
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private readonly object random;
-        private readonly object r;
-        private readonly object ex;
+        private readonly Random random;
+        private readonly IndexReader r;
+        private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
-        public AnonymousAssertingIndexSearcher(object random, object r, object ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, r, ex)
+        public AnonymousAssertingIndexSearcher(Random random, IndexReader r, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, r, ex)
         {
             this.random = random;
             this.r = r;
@@ -2913,15 +3024,16 @@ public abstract class LuceneTestCaseParent : DummyAssert
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private readonly object random;
-        private readonly object arg1;
-        private readonly object ex;
+        private readonly Random random;
+        private readonly IndexReaderContext arg1;
+        private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
-        public AnonymousAssertingIndexSearcher1(object random, object arg1, object ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, arg1, ex)
+        public AnonymousAssertingIndexSearcher1(Random random, IndexReaderContext arg1, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, arg1, ex)
         {
             this.random = random;
+            this.arg1 = arg1;
             this.ex = ex;
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
@@ -2936,12 +3048,12 @@ public abstract class LuceneTestCaseParent : DummyAssert
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private readonly object r;
-        private readonly object ex;
+        private readonly IndexReader r;
+        private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
-        public AnonymousIndexSearcher(object r, object ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(r, ex)
+        public AnonymousIndexSearcher(IndexReader r, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(r, ex)
         {
             this.r = r;
             this.ex = ex;
@@ -2955,7 +3067,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// Creates an empty, temporary folder (when the name of the folder is of no importance).
     /// </summary>
     /// <remarks>@see#createTempDir(String)</remarks>
-    public static System.IO.DirectoryInfo CreateTempDir()
+    public static System.IO.FileSystemInfo CreateTempDir()
     {
         return CreateTempDir("tempDir");
     }
@@ -2964,7 +3076,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// Creates an empty temporary file.
     /// </summary>
     /// <remarks>@see#createTempFile(String, String)</remarks>
-    public static System.IO.DirectoryInfo CreateTempFile()
+    public static System.IO.FileSystemInfo CreateTempFile()
     {
         return CreateTempFile("tempFile", ".tmp");
     }
@@ -2982,11 +3094,11 @@ public abstract class LuceneTestCaseParent : DummyAssert
             MergePolicy mp = conf.GetMergePolicy();
             if (mp is TieredMergePolicy)
             {
-                ((TieredMergePolicy)(mp)).SetMaxMergedSegmentMB(5000.);
+                ((TieredMergePolicy)(mp)).SetMaxMergedSegmentMB(5000.0);
             }
             else if (mp is LogByteSizeMergePolicy)
             {
-                ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1000.);
+                ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1000.0);
             }
             else if (mp is LogMergePolicy)
             {
@@ -3020,7 +3132,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
 
     protected static KnnVectorsFormat RandomVectorFormat(VectorEncoding vectorEncoding)
     {
-        IList<KnnVectorsFormat> availableFormats = KnnVectorsFormat.AvailableKnnVectorsFormats().Stream().Map(KnnVectorsFormat.ForName()).Filter(((format) => SupportsVectorEncoding(format, vectorEncoding))).Filter(((format) => SupportsVectorSearch(format))).ToList();
+        IList<KnnVectorsFormat> availableFormats = KnnVectorsFormat.AvailableKnnVectorsFormats().Select(n => KnnVectorsFormat.ForName(n)).Where(format => SupportsVectorEncoding(format, vectorEncoding) && SupportsVectorSearch(format)).ToList();
         return RandomPicks.RandomFrom(Random(), availableFormats);
     }
 
@@ -3045,7 +3157,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// <p>The folder will be automatically removed after the test class completes successfully. The
     /// test should close any file handles that would prevent the folder from being removed.
     /// </summary>
-    public static System.IO.DirectoryInfo CreateTempDir(string prefix)
+    public static System.IO.FileSystemInfo CreateTempDir(string prefix)
     {
         return GetTestFrameworkInfra().GetTempFilesSupplier().CreateTempDir(prefix);
     }
@@ -3056,7 +3168,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     /// <p>The file will be automatically removed after the test class completes successfully. The test
     /// should close any file handles that would prevent the folder from being removed.
     /// </summary>
-    public static System.IO.DirectoryInfo CreateTempFile(string prefix, string suffix)
+    public static System.IO.FileSystemInfo CreateTempFile(string prefix, string suffix)
     {
         return GetTestFrameworkInfra().GetTempFilesSupplier().CreateTempFile(prefix, suffix);
     }

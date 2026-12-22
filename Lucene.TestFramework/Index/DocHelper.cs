@@ -147,68 +147,30 @@ public class DocHelper
     };
     public static readonly string TEXT_FIELD_2_KEY = "textField2";
     public static readonly Lucene.Document.Field textField2;
-    static DocHelper()
-    {
-        TEXT_TYPE_STORED_WITH_TVS = new FieldType(TextField.TYPE_STORED);
-        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectors(true);
-        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorPositions(true);
-        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorOffsets(true);
-        TEXT_TYPE_STORED_WITH_TVS.Freeze();
-        textField2 = new Lucene.Document.Field(TEXT_FIELD_2_KEY, FIELD_2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
-    }
 
     public static readonly FieldType customType3;
     public static readonly string FIELD_3_TEXT = "aaaNoNorms aaaNoNorms bbbNoNorms";
     public static readonly string TEXT_FIELD_3_KEY = "textField3";
     public static readonly Lucene.Document.Field textField3;
-    static DocHelper()
-    {
-        customType3 = new FieldType(TextField.TYPE_STORED);
-        customType3.SetOmitNorms(true);
-        textField3 = new Lucene.Document.Field(TEXT_FIELD_3_KEY, FIELD_3_TEXT, customType3);
-    }
 
     public static readonly string KEYWORD_TEXT = "Keyword";
     public static readonly string KEYWORD_FIELD_KEY = "keyField";
     public static readonly Lucene.Document.Field keyField;
-    static DocHelper()
-    {
-        keyField = new StringField(KEYWORD_FIELD_KEY, KEYWORD_TEXT, Field.Store.YES);
-    }
 
     public static readonly FieldType customType5;
     public static readonly string NO_NORMS_TEXT = "omitNormsText";
     public static readonly string NO_NORMS_KEY = "omitNorms";
     public static readonly Lucene.Document.Field noNormsField;
-    static DocHelper()
-    {
-        customType5 = new FieldType(TextField.TYPE_STORED);
-        customType5.SetOmitNorms(true);
-        customType5.SetTokenized(false);
-        noNormsField = new Lucene.Document.Field(NO_NORMS_KEY, NO_NORMS_TEXT, customType5);
-    }
 
     public static readonly FieldType customType6;
     public static readonly string NO_TF_TEXT = "analyzed with no tf and positions";
     public static readonly string NO_TF_KEY = "omitTermFreqAndPositions";
     public static readonly Lucene.Document.Field noTFField;
-    static DocHelper()
-    {
-        customType6 = new FieldType(TextField.TYPE_STORED);
-        customType6.SetIndexOptions(IndexOptions.DOCS);
-        noTFField = new Lucene.Document.Field(NO_TF_KEY, NO_TF_TEXT, customType6);
-    }
 
     public static readonly FieldType customType7;
     public static readonly string UNINDEXED_FIELD_TEXT = "unindexed field text";
     public static readonly string UNINDEXED_FIELD_KEY = "unIndField";
     public static readonly Lucene.Document.Field unIndField;
-    static DocHelper()
-    {
-        customType7 = new FieldType();
-        customType7.SetStored(true);
-        unIndField = new Lucene.Document.Field(UNINDEXED_FIELD_KEY, UNINDEXED_FIELD_TEXT, customType7);
-    }
 
     public static readonly FieldType STRING_TYPE_STORED_WITH_TVS;
 
@@ -219,12 +181,6 @@ public class DocHelper
     public static readonly string UNSTORED_2_FIELD_TEXT = "unstored field text";
     public static readonly string UNSTORED_FIELD_2_KEY = "unStoredField2";
     public static readonly Lucene.Document.Field unStoredField2;
-    static DocHelper()
-    {
-        customType8 = new FieldType(TextField.TYPE_NOT_STORED);
-        customType8.SetStoreTermVectors(true);
-        unStoredField2 = new Lucene.Document.Field(UNSTORED_FIELD_2_KEY, UNSTORED_2_FIELD_TEXT, customType8);
-    }
 
     public static readonly string LAZY_FIELD_BINARY_KEY = "lazyFieldBinary";
     public static byte[] LAZY_FIELD_BINARY_BYTES;
@@ -248,70 +204,21 @@ public class DocHelper
         1
     };
     public static readonly string TEXT_FIELD_UTF2_KEY = "textField2Utf8";
-    public static readonly Lucene.Document.Field textUtfField2 = new Lucene.Document.Field(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT, TEXT_TYPE_STORED_WITH_TVS);
+    public static readonly Lucene.Document.Field textUtfField2;
     public static readonly Dictionary<string, object> nameValues;
     // ordered list of all the fields...
     // could use LinkedHashMap for this purpose if Java1.4 is OK
-    public static readonly Lucene.Document.Field[] fields = new Lucene.Document.Field[]
-    {
-        textField1,
-        textField2,
-        textField3,
-        keyField,
-        noNormsField,
-        noTFField,
-        unIndField,
-        unStoredField1,
-        unStoredField2,
-        textUtfField1,
-        textUtfField2,
-        lazyField,
-        lazyFieldBinary,
-        largeLazyField
-    };
-    public static readonly Dictionary<string, IndexableField> all = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> indexed = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> stored = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> unstored = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> unindexed = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> termvector = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> notermvector = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> lazy = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> noNorms = new Dictionary();
-    public static readonly Dictionary<string, IndexableField> noTf = new Dictionary();
-    static DocHelper()
-    {
-        // Initialize the large Lazy Field
-        string buffer = "Lazily loading lengths of language in lieu of laughing ".Repeat(10000);
-        LAZY_FIELD_BINARY_BYTES = "These are some binary field bytes".GetBytes(StandardCharsets.UTF_8);
-        lazyFieldBinary = new StoredField(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
-        fields[fields.Length - 2] = lazyFieldBinary;
-        LARGE_LAZY_FIELD_TEXT = buffer;
-        largeLazyField = new Lucene.Document.Field(LARGE_LAZY_FIELD_KEY, LARGE_LAZY_FIELD_TEXT, customType);
-        fields[fields.Length - 1] = largeLazyField;
-        foreach (IndexableField f in fields)
-        {
-            Add(all, f);
-            if (f.FieldType().IndexOptions() != IndexOptions.NONE)
-                Add(indexed, f);
-            else
-                Add(unindexed, f);
-            if (f.FieldType().StoreTermVectors())
-                Add(termvector, f);
-            if (f.FieldType().IndexOptions() != IndexOptions.NONE && !f.FieldType().StoreTermVectors())
-                Add(notermvector, f);
-            if (f.FieldType().Stored())
-                Add(stored, f);
-            else
-                Add(unstored, f);
-            if (f.FieldType().IndexOptions() == IndexOptions.DOCS)
-                Add(noTf, f);
-            if (f.FieldType().OmitNorms())
-                Add(noNorms, f);
-            if (f.FieldType().IndexOptions() == IndexOptions.DOCS)
-                Add(noTf, f);
-        }
-    }
+    public static readonly Lucene.Document.Field[] fields;
+    public static readonly Dictionary<string, IndexableField> all = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> indexed = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> stored = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> unstored = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> unindexed = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> termvector = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> notermvector = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> lazy = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> noNorms = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IndexableField> noTf = new Dictionary<string, IndexableField>();
 
     private static void Add(Dictionary<string, IndexableField> map, IndexableField field)
     {

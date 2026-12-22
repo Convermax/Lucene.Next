@@ -25,10 +25,10 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Index;
 public class MergingCodecReader : FilterCodecReader
 {
-    private readonly CloseableThreadLocal<StoredFieldsReader> fieldsReader = new AnonymousCloseableThreadLocal(this);
-    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal
+    private readonly CloseableThreadLocal<StoredFieldsReader> fieldsReader;
+    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<StoredFieldsReader>
     {
-        protected StoredFieldsReader InitialValue()
+        protected override StoredFieldsReader InitialValue()
         {
             return this.pclass.@in.GetFieldsReader().GetMergeInstance();
         }
@@ -40,10 +40,10 @@ public class MergingCodecReader : FilterCodecReader
         }
     }
 
-    private readonly CloseableThreadLocal<NormsProducer> normsReader = new AnonymousCloseableThreadLocal1(this);
-    private sealed class AnonymousCloseableThreadLocal1 : CloseableThreadLocal
+    private readonly CloseableThreadLocal<NormsProducer> normsReader;
+    private sealed class AnonymousCloseableThreadLocal1 : CloseableThreadLocal<NormsProducer>
     {
-        protected NormsProducer InitialValue()
+        protected override NormsProducer InitialValue()
         {
             NormsProducer norms = this.pclass.@in.GetNormsReader();
             if (norms == null)
@@ -63,10 +63,10 @@ public class MergingCodecReader : FilterCodecReader
         }
     }
 
-    private readonly CloseableThreadLocal<DocValuesProducer> docValuesReader = new AnonymousCloseableThreadLocal2(this);
-    private sealed class AnonymousCloseableThreadLocal2 : CloseableThreadLocal
+    private readonly CloseableThreadLocal<DocValuesProducer> docValuesReader;
+    private sealed class AnonymousCloseableThreadLocal2 : CloseableThreadLocal<DocValuesProducer>
     {
-        protected DocValuesProducer InitialValue()
+        protected override DocValuesProducer InitialValue()
         {
             DocValuesProducer docValues = this.pclass.@in.GetDocValuesReader();
             if (docValues == null)

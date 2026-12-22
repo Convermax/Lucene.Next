@@ -52,7 +52,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
         testFailed = false;
         scope = LifecycleScope.SUITE;
         envInfoJunit4 = null;
-        suppressReproduceLine = RandomizedContext.Current().GetTargetClass().IsAnnotationPresent(typeof(LuceneTestCase.SuppressReproduceLine));
+        suppressReproduceLine = RandomizedContext.Current().GetTargetClass().IsAnnotationPresent(typeof(LuceneTestCase.SuppressReproduceLineAttribute));
     }
 
     public void TestStarted(Description description)
@@ -79,9 +79,9 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     {
         if (testFailed && !suppressReproduceLine)
         {
-            System.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), ((b) =>
+            DummySystem.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), ((b) =>
             {
-                AppendSelectorArguments(b, Optional.Of(StripTestNameAugmentations(description.GetMethodName())));
+                AppendSelectorArguments(b, Optional<string>.Of(StripTestNameAugmentations(description.GetMethodName())));
             })));
         }
 
@@ -121,15 +121,15 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     {
         if (suiteFailed && !suppressReproduceLine)
         {
-            System.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), ((b) =>
+            DummySystem.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), ((b) =>
             {
-                AppendSelectorArguments(b, Optional.Empty());
+                AppendSelectorArguments(b, Optional<string>.Empty());
             })));
         }
 
         if (somethingFailed || LuceneTestCase.VERBOSE)
         {
-            System.err.Println(envInfoJunit4.GetDebuggingInformation());
+            DummySystem.err.Println(envInfoJunit4.GetDebuggingInformation());
         }
     }
 }

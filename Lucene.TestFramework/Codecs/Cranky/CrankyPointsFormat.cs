@@ -39,7 +39,7 @@ internal class CrankyPointsFormat : PointsFormat
 
     public override PointsReader FieldsReader(SegmentReadState state)
     {
-        return new CrankyPointsReader(@delegate.FieldsReader(state), random);
+        return new CrankyPointsReader(this, @delegate.FieldsReader(state), random);
     }
 
     internal class CrankyPointsWriter : PointsWriter
@@ -104,8 +104,9 @@ internal class CrankyPointsFormat : PointsFormat
     {
         internal readonly PointsReader @delegate;
         internal readonly Random random;
-        public CrankyPointsReader(PointsReader @delegate, Random random)
+        public CrankyPointsReader(CrankyPointsFormat pclass, PointsReader @delegate, Random random)
         {
+            this.pclass = pclass;
             this.@delegate = @delegate;
             this.random = random;
         }

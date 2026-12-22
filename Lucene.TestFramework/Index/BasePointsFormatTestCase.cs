@@ -355,7 +355,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        byte[][][] docValuesArray = docValues.ToArray<byte[][][]>();
+        byte[][][] docValuesArray = docValues.ToArray();
         int[] docIDsArray = new int[docIDs.Count];
         for (int i = 0; i < docIDsArray.Length; i++)
         {
@@ -1334,7 +1334,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         DummySystem.@out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
                     }
 
-                    saveW.AddIndexes(subs.ToArray<CodecReader[]>());
+                    saveW.AddIndexes(subs.ToArray());
                 }
                 else
                 {

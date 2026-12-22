@@ -29,7 +29,7 @@ public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFil
     public ObjectInputFilter Apply(ObjectInputFilter curr, ObjectInputFilter next)
     {
         // if Gradle's deserializer is on the stack, return next filter (which is obviously null):
-        if (StackWalker.GetInstance().Walk(((s) => s.AnyMatch(TestObjectInputFilterFactory.IsGradleSerializerStackFrame()))))
+        if (StackWalker.GetInstance().Walk(((s) => s.AnyMatch(f => TestObjectInputFilterFactory.IsGradleSerializerStackFrame(f)))))
         {
             return next;
         }
@@ -44,7 +44,7 @@ public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFil
         return next;
     }
 
-    private static bool IsGradleSerializerStackFrame(StackFrame f)
+    private static bool IsGradleSerializerStackFrame(J2N.StackFrame f)
     {
         string methodName = f.GetMethodName(), className = f.GetClassName();
         return ("deserializeWorker".Equals(methodName) && "org.gradle.process.internal.worker.messaging.WorkerConfigSerializer".Equals(className));

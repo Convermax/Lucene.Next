@@ -229,12 +229,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 }
             }
 
-            positionToTerms = HashMap.NewHashMap(len);
-            startOffsetToTerms = HashMap.NewHashMap(len);
+            positionToTerms = new Dictionary<int, HashSet<int>>(len);
+            startOffsetToTerms = new Dictionary<int, HashSet<int>>(len);
             for (int i = 0; i < len; ++i)
             {
-                positionToTerms.ComputeIfAbsent(positions[i], ((_) => new HashSet(1))).Add(i);
-                startOffsetToTerms.ComputeIfAbsent(startOffsets[i], ((_) => new HashSet(1))).Add(i);
+                positionToTerms.ComputeIfAbsent(positions[i], ((_) => new HashSet<int>(1))).Add(i);
+                startOffsetToTerms.ComputeIfAbsent(startOffsets[i], ((_) => new HashSet<int>(1))).Add(i);
             }
 
             freqs = new Dictionary<string, int>();
@@ -387,7 +387,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         private readonly string[] fieldNames;
         private readonly string[] terms;
         private readonly BytesRef[] termBytes;
-        protected RandomDocumentFactory(int distinctFieldNames, int distinctTerms)
+        protected internal RandomDocumentFactory(BaseTermVectorsFormatTestCase pclass, int distinctFieldNames, int distinctTerms)
         {
             this.pclass = pclass;
             HashSet<string> fieldNames = new HashSet<string>();
@@ -397,7 +397,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 fieldNames.Remove("id");
             }
 
-            this.fieldNames = fieldNames.ToArray<String[]>();
+            this.fieldNames = fieldNames.ToArray();
             terms = new string[distinctTerms];
             termBytes = new BytesRef[distinctTerms];
             for (int i = 0; i < distinctTerms; ++i)
@@ -465,7 +465,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             uniqueTerms.Add(new BytesRef(term));
         }
 
-        BytesRef[] sortedTerms = uniqueTerms.ToArray<BytesRef[]>();
+        BytesRef[] sortedTerms = uniqueTerms.ToArray();
         DummyArrays.Sort(sortedTerms);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         for (int i = 0; i < sortedTerms.Length; ++i)
@@ -553,7 +553,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 Type exClass = GetReadPastLastPositionExceptionClass();
                 if (typeof(InvalidOperationException).IsAssignableFrom(exClass) && TEST_ASSERTS_ENABLED)
                 {
-                    ExpectThrows(exClass, docsAndPositionsEnum.NextPosition());
+                    ExpectThrows(exClass, () => docsAndPositionsEnum.NextPosition());
                 }
 
                 AssertEquals(PostingsEnum.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());

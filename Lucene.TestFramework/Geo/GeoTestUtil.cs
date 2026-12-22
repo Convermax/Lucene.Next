@@ -795,9 +795,9 @@ public class GeoTestUtil
                 style = "fill:lightskyblue;stroke:black;stroke-width:0.2%;stroke-dasharray:0.5%,1%;";
                 opacity = "0.3";
             }
-            else if (o is double[] point)
+            else if (o is double[] pt)
             {
-                gon = BoxPolygon(new Rectangle(Math.Max(-90, point[0] - pointY), Math.Min(90, point[0] + pointY), Math.Max(-180, point[1] - pointX), Math.Min(180, point[1] + pointX)));
+                gon = BoxPolygon(new Rectangle(Math.Max(-90, pt[0] - pointY), Math.Min(90, pt[0] + pointY), Math.Max(-180, pt[1] - pointX), Math.Min(180, pt[1] + pointX)));
                 style = "fill:red;stroke:red;stroke-width:0.1%;";
                 opacity = "0.7";
             }

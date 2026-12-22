@@ -49,7 +49,7 @@ public class AutomatonTestUtil : DummyAssert
     {
         if (Operations.IsEmpty(a1) || a1 == a2)
         {
-            return org.apache.lucene.util.automaton.Automata.MakeEmpty();
+            return Lucene.Util.Automaton.Automata.MakeEmpty();
         }
 
         if (Operations.IsEmpty(a2))
@@ -217,10 +217,10 @@ public class AutomatonTestUtil : DummyAssert
             }
 
             this.transitions = a.GetSortedTransitions();
-            leadsToAccept = new Dictionary();
-            Dictionary<int, IList<ArrivingTransition>> allArriving = new Dictionary();
-            Queue<int> q = new ArrayDeque();
-            HashSet<int> seen = new HashSet();
+            leadsToAccept = new Dictionary<Transition, bool>();
+            Dictionary<int, IList<ArrivingTransition>> allArriving = new Dictionary<int, IList<ArrivingTransition>>();
+            ArrayDeque<int> q = new ArrayDeque<int>();
+            HashSet<int> seen = new HashSet<int>();
             // reverse map the transitions, so we can quickly look
             // up all arriving transitions to a given state
             int numStates = a.GetNumStates();
@@ -366,9 +366,9 @@ public class AutomatonTestUtil : DummyAssert
         switch (random.NextInt(4))
         {
             case 0:
-                return Operations.Concatenate(List.Of(a1, a2));
+                return Operations.Concatenate(new List<Lucene.Util.Automaton.Automaton> { a1, a2 });
             case 1:
-                return Operations.Union(List.Of(a1, a2));
+                return Operations.Union(new List<Lucene.Util.Automaton.Automaton> { a1, a2 });
             case 2:
                 return Operations.Intersection(a1, a2);
             default:
@@ -422,10 +422,10 @@ public class AutomatonTestUtil : DummyAssert
 
         int numStates = a.GetNumStates();
         // Build a new automaton with all edges reversed
-        Automaton.Builder builder = new Automaton.Builder();
+        Lucene.Util.Automaton.Automaton.Builder builder = new Lucene.Util.Automaton.Automaton.Builder();
         // Initial node; we'll add epsilon transitions in the end:
         builder.CreateState();
-        for (int s = 0; s < numStates; s++)
+        for (int st = 0; st < numStates; st++)
         {
             builder.CreateState();
         }
@@ -433,20 +433,20 @@ public class AutomatonTestUtil : DummyAssert
         // Old initial state becomes new accept state:
         builder.SetAccept(1, true);
         Transition t = new Transition();
-        for (int s = 0; s < numStates; s++)
+        for (int st = 0; st < numStates; st++)
         {
-            int numTransitions = a.GetNumTransitions(s);
-            a.InitTransition(s, t);
+            int numTransitions = a.GetNumTransitions(st);
+            a.InitTransition(st, t);
             for (int i = 0; i < numTransitions; i++)
             {
                 a.GetNextTransition(t);
-                builder.AddTransition(t.dest + 1, s + 1, t.min, t.max);
+                builder.AddTransition(t.dest + 1, st + 1, t.min, t.max);
             }
         }
 
         Lucene.Util.Automaton.Automaton result = builder.Finish();
         int s = 0;
-        Lucene.Util.BitSet acceptStates = a.GetAcceptStates();
+        System.BitSet acceptStates = a.GetAcceptStates();
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
         {
             result.AddEpsilon(0, s + 1);
@@ -467,7 +467,7 @@ public class AutomatonTestUtil : DummyAssert
     /// </summary>
     public static Lucene.Util.Automaton.Automaton MinimizeSimple(Lucene.Util.Automaton.Automaton a)
     {
-        HashSet<int> initialSet = new HashSet();
+        HashSet<int> initialSet = new HashSet<int>();
         a = DeterminizeSimple(ReverseOriginal(a, initialSet), initialSet);
         initialSet.Clear();
         a = DeterminizeSimple(ReverseOriginal(a, initialSet), initialSet);
@@ -526,9 +526,9 @@ public class AutomatonTestUtil : DummyAssert
 
         int[] points = a.GetStartPoints();
         // subset construction
-        Dictionary<HashSet<int>, HashSet<int>> sets = new Dictionary();
-        Queue<HashSet<int>> worklist = new ArrayDeque();
-        Dictionary<HashSet<int>, int> newstate = new Dictionary();
+        Dictionary<HashSet<int>, HashSet<int>> sets = new Dictionary<HashSet<int>, HashSet<int>>();
+        ArrayDeque<HashSet<int>> worklist = new ArrayDeque<HashSet<int>>();
+        Dictionary<HashSet<int>, int> newstate = new Dictionary<HashSet<int>, int>();
         sets.Put(initialset, initialset);
         worklist.Add(initialset);
         Lucene.Util.Automaton.Automaton.Builder result = new Lucene.Util.Automaton.Automaton.Builder();
@@ -602,8 +602,8 @@ public class AutomatonTestUtil : DummyAssert
     /// </summary>
     public static HashSet<IntsRef> GetFiniteStringsRecursive(Lucene.Util.Automaton.Automaton a, int limit)
     {
-        HashSet<IntsRef> strings = new HashSet();
-        if (!GetFiniteStrings(a, 0, new HashSet(), strings, new IntsRefBuilder(), limit))
+        HashSet<IntsRef> strings = new HashSet<IntsRef>();
+        if (!GetFiniteStrings(a, 0, new HashSet<int>(), strings, new IntsRefBuilder(), limit))
         {
             return strings;
         }

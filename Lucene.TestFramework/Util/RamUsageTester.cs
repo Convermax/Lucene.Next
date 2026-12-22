@@ -273,11 +273,11 @@ public sealed class RamUsageTester
             A<FileStream>(typeof(FileStream), ((v) => v.Length / (sizeof(byte) * 8)));
             A<FileSystemInfo>(typeof(System.IO.FileSystemInfo), ((v) => CharArraySize(v.ToString().Length)));
             // Ignorable JDK classes.
-            A(typeof(ByteOrder), ((_) => 0));
+            A<ByteOrder>(typeof(ByteOrder), ((_) => 0));
             // For LongAdder, assume it has the size of a single long, as we can't access its
             // internal fields and it
             // is designed to be space efficient when not contended.
-            A(typeof(LongAdder), ((_) => (sizeof(long) * 8)));
+            A<LongAdder>(typeof(LongAdder), ((_) => (sizeof(long) * 8)));
         }
 
         private void A<T>(Type clazz, ToLongFunction<T> func)
@@ -306,7 +306,7 @@ public sealed class RamUsageTester
     {
         ClassCache cachedInfo;
         long shallowInstanceSize = RamUsageEstimator.NUM_BYTES_OBJECT_HEADER;
-        List<Lucene.Document.Field> referenceFields = new List(32);
+        List<System.Reflection.FieldInfo> referenceFields = new List<System.Reflection.FieldInfo>(32);
         for (Type c = clazz; c != null; c = c.GetSuperclass())
         {
             if (c == typeof(Type))
@@ -340,7 +340,7 @@ public sealed class RamUsageTester
                 }
             }
 
-        cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray<Field[]>());
+        cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray());
         return cachedInfo;
     }
 

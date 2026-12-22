@@ -47,7 +47,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
-    private record TermAndShardVersion(int nodeID, long version, Term term)
+    internal record TermAndShardVersion(int nodeID, long version, Term term)
     {
         public virtual bool Equals(TermAndShardVersion other)
         {
@@ -141,7 +141,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     internal virtual Dictionary<Term, TermStats> GetNodeTermStats(HashSet<Term> terms, int nodeID, long version)
     {
         NodeState node = nodes[nodeID];
-        Dictionary<Term, TermStats> stats = new Dictionary();
+        Dictionary<Term, TermStats> stats = new Dictionary<Term, TermStats>();
         IndexSearcher s = node.searchers.Acquire(version);
         if (s == null)
         {
@@ -178,8 +178,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         public readonly SearcherManager mgr;
         public readonly int myNodeID;
         public readonly long[] currentNodeVersions;
-        private readonly Dictionary<FieldAndShardVersion, FieldStats> fieldStatsCache = new ConcurrentDictionary();
-        private readonly Dictionary<TermAndShardVersion, TermStats> termStatsCache = new ConcurrentDictionary();
+        internal readonly ConcurrentDictionary<FieldAndShardVersion, FieldStats> fieldStatsCache = new ConcurrentDictionary<FieldAndShardVersion, FieldStats>();
+        internal readonly ConcurrentDictionary<TermAndShardVersion, TermStats> termStatsCache = new ConcurrentDictionary<TermAndShardVersion, TermStats>();
         /// <summary>
         /// Matches docs in the local shard but scores based on aggregated stats ("mock distributed
         /// scoring") from all nodes.

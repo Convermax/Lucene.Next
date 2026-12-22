@@ -42,7 +42,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
         Scorable wrappedScorer = AssertingScorable.Wrap(scorer);
         if (wrappedScorer is Scorer wrappedScorerAsScorer)
         {
-            base.SetScorer(new AnonymousFilterScorer(wrappedScorerAsScorer));
+            base.SetScorer(new AnonymousFilterScorer(this, wrappedScorerAsScorer));
         }
         else
         {
@@ -54,6 +54,13 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     private sealed class AnonymousFilterScorer : FilterScorer
     {
+        private readonly AssertingLeafCollector pclass;
+
+        public AnonymousFilterScorer(AssertingLeafCollector pclass, Scorer @in) : base(@in)
+        {
+            this.pclass = pclass;
+        }
+
         public override float Score()
         {
             if (!(this.pclass.batchCollectionDepth == 0))
@@ -79,7 +86,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     public virtual void Collect(DocIdStream stream)
     {
-        if (Rarely())
+        if (Lucene.Tests.Util.LuceneTestCase.Rarely())
         {
             if (docBuffer == null)
             {
@@ -99,7 +106,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
             batchCollectionDepth++;
             try
             {
-                @in.Collect(new AssertingDocIdStream(stream));
+                @in.Collect(new AssertingDocIdStream(this, stream));
             }
             finally
             {
@@ -197,9 +204,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
         {
             this.pclass = pclass;
             this.@in = @in;
-            this.pclass = pclass;
         }
-        private readonly AssertingLeafCollector pclass;
     }
 
     public override void Finish()
@@ -212,12 +217,13 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     private class AssertingDocIdStream : DocIdStream
     {
+        private readonly AssertingLeafCollector pclass;
         private readonly DocIdStream stream;
         private int lastUpTo = -1;
-        internal AssertingDocIdStream(DocIdStream stream)
+        internal AssertingDocIdStream(AssertingLeafCollector pclass, DocIdStream stream)
         {
-            this.stream = stream;
             this.pclass = pclass;
+            this.stream = stream;
         }
 
         public override void ForEach(IOIntConsumer consumer)
@@ -226,14 +232,14 @@ internal class AssertingLeafCollector : FilterLeafCollector
                 throw new InvalidOperationException("exhausted");
             stream.ForEach(((doc) =>
             {
-                if (!(doc > lastCollected))
-                    throw new InvalidOperationException("Out of order : " + lastCollected + " " + doc);
-                if (!(doc >= min))
-                    throw new InvalidOperationException("Out of range: " + doc + " < " + min);
-                if (!(doc < max))
-                    throw new InvalidOperationException("Out of range: " + doc + " >= " + max);
-                consumer.Accept(doc);
-                lastCollected = doc;
+                if (!(doc > this.pclass.lastCollected))
+                    throw new InvalidOperationException("Out of order : " + this.pclass.lastCollected + " " + doc);
+                if (!(doc >= this.pclass.min))
+                    throw new InvalidOperationException("Out of range: " + doc + " < " + this.pclass.min);
+                if (!(doc < this.pclass.max))
+                    throw new InvalidOperationException("Out of range: " + doc + " >= " + this.pclass.max);
+                consumer(doc);
+                this.pclass.lastCollected = doc;
             }));
             lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
             if (!(stream.MayHaveRemaining() == false))

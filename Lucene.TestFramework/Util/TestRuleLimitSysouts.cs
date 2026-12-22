@@ -57,6 +57,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
     private static readonly AtomicInt64 bytesWritten = new AtomicInt64();
     private static readonly System.IO.TextWriter capturedSystemOut;
+    private static readonly DelegateStream delegateOutStream;
     private static readonly DelegateStream delegateErrStream;
     private static readonly System.IO.TextWriter capturedSystemErr;
     private static readonly AtomicInt64 hardLimit;
@@ -115,10 +116,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// Test failures from any tests or rules before.
     /// </summary>
     private readonly SuiteFailureState failureMarker;
-    public interface LimitPredicate
-    {
-        void Check(long before, long after);
-    }
+    public delegate void LimitPredicate(long before, long after);
 
     /// <summary>
     /// Tracks the number of bytes written to an underlying stream by incrementing an {@link
@@ -200,24 +198,12 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate(before, after);
         }
 
-        public override long Position
-        {
-            set
-            {
-                return @delegate.Position;
-            }
-        }
-
-        public override bool CanRead
+        public override long Length
         {
             get
             {
                 return @delegate.Length;
             }
-            set
-            {
-                throw new NotImplementedException();
-            }
         }
 
         public override int Read(byte[] buffer, int offset, int count)
@@ -234,24 +220,6 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             set
             {
                 throw new NotImplementedException();
-            }
-        }
-
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool CanWrite
-        {
-            get
-            {
-                return @delegate.CanSeek;
             }
         }
 
@@ -259,17 +227,13 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         {
             get
             {
-                throw new NotImplementedException();
+                return @delegate.CanSeek;
             }
         }
 
-        public override long Length
-        {
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
+        public override bool CanRead => throw new NotImplementedException();
+
+        public override bool CanWrite => @delegate.CanWrite;
 
         public override long Seek(long offset, System.IO.SeekOrigin origin)
         {

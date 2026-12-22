@@ -34,7 +34,7 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
         Reset();
     }
 
-    public Statement Apply(Statement s, Description d)
+    public override Statement Apply(Statement s, Description d)
     {
         return new AnonymousStatement(this, s);
     }
@@ -89,7 +89,7 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
     /// </summary>
     private static IList<Exception> ExpandFromMultiple(Exception t)
     {
-        return ExpandFromMultiple(t, new List());
+        return ExpandFromMultiple(t, new List<Exception>());
     }
 
     /// <summary>

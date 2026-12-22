@@ -46,7 +46,7 @@ public class WindowsFS : HandleTrackingFS
     {
         // the key may be null, e.g. on real Windows!
         // in that case we fallback to the file path as key.
-        return Optional.OfNullable(Files.ReadAttributes(existing, typeof(BasicFileAttributes)).FileKey()).OrElse(existing);
+        return Optional<object>.OfNullable(Files.ReadAttributes(existing, typeof(BasicFileAttributes)).FileKey()).OrElse(existing);
     }
 
     protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
@@ -56,8 +56,8 @@ public class WindowsFS : HandleTrackingFS
             object key = GetKey(path);
             // we have to read the key under the lock otherwise me might leak the openFile handle
             // if we concurrently delete or move this file.
-            Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((_) => new Dictionary()));
-            pathMap.Put(path, pathMap.ComputeIfAbsent(path, ((_) => 0)).IntValue() + 1);
+            Dictionary<System.IO.FileSystemInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((_) => new Dictionary<System.IO.FileSystemInfo, int>()));
+            pathMap.Put(path, pathMap.GetOrDefault(path, 0) + 1);
         }
     }
 
@@ -68,7 +68,7 @@ public class WindowsFS : HandleTrackingFS
             // we have to read the key under the lock; otherwise concurrent move might change the inode
             // of the path and therefore the key, meaning won't be able to find it in openFiles
             object key = GetKey(path);
-            Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles[key];
+            Dictionary<System.IO.FileSystemInfo, int> pathMap = openFiles[key];
             if (!(pathMap != null))
                 throw new InvalidOperationException("no open file for key " + key + " on path " + path);
             if (!(pathMap.ContainsKey(path)))
@@ -158,7 +158,7 @@ public class WindowsFS : HandleTrackingFS
                         int v = map.RemoveAt(target);
                         if (v != null)
                         {
-                            Dictionary<System.IO.DirectoryInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary()));
+                            Dictionary<System.IO.FileSystemInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary<System.IO.FileSystemInfo, int>()));
                             int existingValue = pathIntegerMap.GetOrDefault(target, 0);
                             pathIntegerMap.Put(target, existingValue + v);
                         }

@@ -2439,7 +2439,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             valueSet.Add(TestUtil.RandomSimpleString(Random(), length));
         }
 
-        string[] uniqueValues = valueSet.ToArray<String[]>();
+        string[] uniqueValues = valueSet.ToArray();
         // index some docs
         if (VERBOSE)
         {

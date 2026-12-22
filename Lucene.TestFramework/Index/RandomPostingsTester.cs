@@ -681,9 +681,9 @@ public class RandomPostingsTester : DummyAssert
             FieldInfo oldFieldInfo = fieldInfos.FieldInfo(fieldUpto);
             // Randomly picked the IndexOptions to index this
             // field with:
-            IndexOptions indexOptions = IndexOptions.Values()[alwaysTestMax ? maxIndexOption : TestUtil.NextInt(random, 1, maxIndexOption)];
+            IndexOptions indexOptions = Enum.GetValues<IndexOptions>()[alwaysTestMax ? maxIndexOption : TestUtil.NextInt(random, 1, maxIndexOption)];
             bool doPayloads = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) && allowPayloads;
-            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
         }
 
         FieldInfos newFieldInfos = new FieldInfos(newFieldInfoArray);
@@ -1177,7 +1177,7 @@ public class RandomPostingsTester : DummyAssert
 
             // First check impacts and block uptos
             int max = -1;
-            IList<Lucene.Index.Impact> impactsCopy = null;
+            IList<Lucene.Codecs.Impact> impactsCopy = null;
             int flags = PostingsEnum.FREQS;
             if (doCheckPositions)
             {
@@ -1231,13 +1231,13 @@ public class RandomPostingsTester : DummyAssert
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Lucene.Index.Impact(freq, norm), Comparator.Comparing<Impact>(((i) => i.freq)));
+                int idx = impactsCopy.BinarySearch(new Lucene.Codecs.Impact(freq, norm), Comparator.Comparing<Lucene.Codecs.Impact, int>(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Lucene.Index.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Lucene.Codecs.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
 
             // Now check advancing
@@ -1268,7 +1268,7 @@ public class RandomPostingsTester : DummyAssert
                     impactsEnum.AdvanceShallow(target);
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, target);
-                    impactsCopy = Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
+                    impactsCopy = Collections.SingletonList(new Lucene.Codecs.Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
@@ -1318,7 +1318,7 @@ public class RandomPostingsTester : DummyAssert
                     max = doc + delta;
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
-                    impactsCopy = Collections.SingletonList(new Lucene.Index.Impact(int.MaxValue, 1L));
+                    impactsCopy = Collections.SingletonList(new Lucene.Codecs.Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
@@ -1331,13 +1331,13 @@ public class RandomPostingsTester : DummyAssert
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Lucene.Index.Impact(freq, norm), Comparator.Comparing<Impact>(((i) => i.freq)));
+                int idx = impactsCopy.BinarySearch(new Lucene.Codecs.Impact(freq, norm), Comparator.Comparing<Lucene.Codecs.Impact, int>(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Lucene.Index.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Lucene.Codecs.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
         }
 
@@ -1461,12 +1461,12 @@ public class RandomPostingsTester : DummyAssert
         }
     }
 
-    private static IList<Lucene.Index.Impact> CopyOf(FreqAndNormBuffer buffer)
+    private static IList<Lucene.Codecs.Impact> CopyOf(FreqAndNormBuffer buffer)
     {
-        IList<Lucene.Index.Impact> impacts = new List();
+        IList<Lucene.Codecs.Impact> impacts = new List<Lucene.Codecs.Impact>();
         for (int i = 0; i < buffer.size; ++i)
         {
-            impacts.Add(new Lucene.Index.Impact(buffer.freqs[i], buffer.norms[i]));
+            impacts.Add(new Lucene.Codecs.Impact(buffer.freqs[i], buffer.norms[i]));
         }
 
         return impacts;
@@ -1763,10 +1763,6 @@ public class RandomPostingsTester : DummyAssert
             {
             }
         }
-        foreach(var field in toRemove)
-        {
-        }
-
         AssertFalse(iterator.MoveNext());
         LuceneTestCase.ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () => iterator.Next());
     }

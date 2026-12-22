@@ -33,28 +33,28 @@ public class PerThreadPKLookup
     protected readonly int numEnums;
     protected readonly bool hasDeletions;
     private readonly Dictionary<IndexReader.CacheKey, int> enumIndexes;
-    public PerThreadPKLookup(IndexReader reader, string idFieldName) : this(reader, idFieldName, Collections.EmptyMap(), null, null)
+    public PerThreadPKLookup(IndexReader reader, string idFieldName) : this(reader, idFieldName, Collections.EmptyMap<IndexReader.CacheKey, int>(), null, null)
     {
     }
 
-    private PerThreadPKLookup(IndexReader reader, string idFieldName, Dictionary<IndexReader.CacheKey, int> prevEnumIndexes, Lucene.Index.TermsEnum[] reusableTermsEnums, PostingsEnum[] reusablePostingsEnums)
+    private PerThreadPKLookup(IndexReader reader, string idFieldName, IDictionary<IndexReader.CacheKey, int> prevEnumIndexes, Lucene.Index.TermsEnum[] reusableTermsEnums, PostingsEnum[] reusablePostingsEnums)
     {
         this.idFieldName = idFieldName;
-        IList<LeafReaderContext> leaves = new List(reader.Leaves());
+        IList<LeafReaderContext> leaves = new List<LeafReaderContext>(reader.Leaves());
         // Larger segments are more likely to have the id, so we sort largest to smallest by numDocs:
         leaves.Sort(WrapperUtils.Create<LeafReaderContext>((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
         termsEnums = new Lucene.Index.TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
         liveDocs = new Bits[leaves.Count];
         docBases = new int[leaves.Count];
-        enumIndexes = new Dictionary();
+        enumIndexes = new Dictionary<IndexReader.CacheKey, int>();
         int numEnums = 0;
         bool hasDeletions = false;
         for (int i = 0; i < leaves.Count; i++)
         {
             LeafReaderContext context = leaves[i];
             LeafReader leafReader = context.Reader();
-            CacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
+            Lucene.Index.IndexReader.CacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
             IndexReader.CacheKey cacheKey = cacheHelper == null ? null : cacheHelper.GetKey();
             if (cacheKey != null && prevEnumIndexes.ContainsKey(cacheKey))
             {

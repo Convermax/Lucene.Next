@@ -52,7 +52,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
         IndexableField field = NewField("field", "value", fieldType);
         RandomIndexWriter writer;
-        if (field.FieldType().IndexOptions() == IndexOptions.DOCS_AND_CUSTOM_FREQS)
+        if (field.FieldType().IndexOptions == IndexOptions.DOCS_AND_CUSTOM_FREQS)
         {
             writer = new RandomIndexWriter(Random(), DIR, new MockAnalyzer(Random(), ((_) => Random().NextBoolean() ? 100 : int.MaxValue)));
         }
@@ -516,7 +516,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             // non-decreasing as terms get rarer]
             if (term.docFreq > 1 && freq < term.totalTermFreq)
             {
-                TermStats prevTerm = new TermStats(term.Term(), term.DocFreq() - 1, term.TotalTermFreq() - 1);
+                TermStats prevTerm = new TermStats(term.term, term.docFreq - 1, term.totalTermFreq - 1);
                 Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
                 float prevTermScore = prevTermScorer.Score(freq, norm);
                 // check that score isn't infinite or negative
@@ -577,7 +577,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         TermStats term = NewTerm(random, corpus);
         Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(Random().NextFloat(5F), corpus, term);
         BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
-        int freqUpperBound = Math.ToIntExact(Math.Min(term.TotalTermFreq() - term.DocFreq() + 1, int.MaxValue));
+        int freqUpperBound = MathUtils.ToIntExact(Math.Min(term.totalTermFreq - term.docFreq + 1, int.MaxValue));
         float[] freqs = new float[0];
         long[] norms = new long[0];
         float[] scores = new float[0];

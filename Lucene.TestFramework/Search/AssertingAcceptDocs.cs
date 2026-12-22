@@ -40,7 +40,7 @@ public sealed class AssertingAcceptDocs : AcceptDocs
     }
 
     private readonly AcceptDocs acceptDocs;
-    private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+    private readonly ThreadWrapper creationThread = Thread.CurrentThread;
     private AssertingAcceptDocs(AcceptDocs acceptDocs)
     {
         this.acceptDocs = acceptDocs;
@@ -48,14 +48,14 @@ public sealed class AssertingAcceptDocs : AcceptDocs
 
     public override Bits Bits()
     {
-        if (!(Thread.CurrentThread() == creationThread))
+        if (!(Thread.CurrentThread == creationThread))
             throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
         return acceptDocs.Bits();
     }
 
     public override DocIdSetIterator GetEnumerator()
     {
-        if (!(Thread.CurrentThread() == creationThread))
+        if (!(Thread.CurrentThread == creationThread))
             throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
         DocIdSetIterator iterator = acceptDocs.GetEnumerator();
         if (!(iterator.DocID() == -1))
@@ -65,7 +65,7 @@ public sealed class AssertingAcceptDocs : AcceptDocs
 
     public override int Cost()
     {
-        if (!(Thread.CurrentThread() == creationThread))
+        if (!(Thread.CurrentThread == creationThread))
             throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
         return acceptDocs.Cost();
     }

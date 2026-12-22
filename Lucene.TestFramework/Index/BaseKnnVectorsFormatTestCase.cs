@@ -384,7 +384,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[0]);
         Lucene.Store.Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
         KnnVectorsFormat format = codec.KnnVectorsFormat();
         using (KnnVectorsWriter writer = format.FieldsWriter(state))
@@ -396,7 +396,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int numDocs = AtLeast(100);
-            KnnFieldVectorsWriter<byte[]> fieldWriter = (KnnFieldVectorsWriter<byte[]>)(writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of(), 0, 0, 0, dim, VectorEncoding.BYTE, VectorSimilarityFunction.DOT_PRODUCT, false, false)));
+            KnnFieldVectorsWriter<byte[]> fieldWriter = (KnnFieldVectorsWriter<byte[]>)(writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.BYTE, VectorSimilarityFunction.DOT_PRODUCT, false, false)));
             for (int i = 0; i < numDocs; i++)
             {
                 fieldWriter.AddValue(i, RandomVector8(dim));
@@ -1622,18 +1622,18 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     int k = 5 + Random().NextInt(45);
                     int visitedLimit = k + Random().NextInt(5);
                     TopDocs results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
-                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, results.totalHits.Relation());
+                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, results.totalHits.relation);
                     int size = Lucene99HnswVectorsReader.EXHAUSTIVE_BULK_SCORE_ORDS;
                     // visit limit is a "best effort" limit given our bulk scoring logic; assert that we are
                     // within
                     // reasonable bounds
-                    AssertTrue(results.totalHits.Value() == visitedLimit || results.totalHits.Value() <= ((visitedLimit + size - 1) / size) * ((long)(size)));
+                    AssertTrue(results.totalHits.value == visitedLimit || results.totalHits.value <= ((visitedLimit + size - 1) / size) * ((long)(size)));
                     // check the limit is not hit when it clearly exceeds the number of vectors
                     k = vectorValues.Size();
                     visitedLimit = k + 30;
                     results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
-                    AssertEquals(TotalHits.Relation.EQUAL_TO, results.totalHits.Relation());
-                    AssertTrue(results.totalHits.Value() <= visitedLimit);
+                    AssertEquals(TotalHits.Relation.EQUAL_TO, results.totalHits.relation);
+                    AssertTrue(results.totalHits.value <= visitedLimit);
                     AssertOffHeapByteSize(ctx.Reader(), fieldName);
                 }
             }
@@ -2078,7 +2078,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private IList<float[]> GetRandomFloatVector(int numVectors, int dim, bool normalize)
     {
-        IList<float[]> vectors = new List(numVectors);
+        IList<float[]> vectors = new List<float[]>(numVectors);
         for (int i = 0; i < numVectors; i++)
         {
             float[] vec = RandomVector(dim);
@@ -2134,7 +2134,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
                     knnVectorsReader = knnVectorsReader.UnwrapReaderForField(vectorFieldName);
                     FloatVectorValues floatVectorValues = knnVectorsReader.GetFloatVectorValues(vectorFieldName);
-                    if (floatVectorValues.Count() > 0)
+                    if (floatVectorValues.Size() > 0)
                     {
                         KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
                         for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
@@ -2275,13 +2275,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 // Expect some results without timeout
                 AssertEquals(efSearch, searcher.Count(query));
                 TopDocs results = searcher.Search(query, topK);
-                HashSet<int> resultDocs = new HashSet();
+                HashSet<int> resultDocs = new HashSet<int>();
                 int i = 0;
                 foreach (ScoreDoc scoreDoc in results.scoreDocs)
                 {
                     if (VERBOSE)
                     {
-                        System.@out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                        DummySystem.@out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
 
                     resultDocs.Add(scoreDoc.doc);
@@ -2293,7 +2293,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        System.@out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                        DummySystem.@out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
 
                     if (resultDocs.Contains(scoreDoc.doc))
@@ -2317,11 +2317,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         Lucene.Store.Directory indexStore = NewDirectory(Random());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(indexStore, NewIndexWriterConfig());
         float[] scratch = new float[dimension];
-        HashSet<string> seen = new HashSet(578);
-        foreach (string file in List.Of("LICENSE.txt", "NOTICE.txt"))
+        HashSet<string> seen = new HashSet<string>(578);
+        foreach (string file in new[] { "LICENSE.txt", "NOTICE.txt" })
         {
             using (System.IO.Stream @in = typeof(BaseKnnVectorsFormatTestCase).GetResourceAsStream(file))
-            using (System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(@in, UTF_8)))
+            using (System.IO.StreamReader reader = new System.IO.StreamReader(@in, Encoding.UTF8))
             {
                 string line;
                 int lineNo = -1;
@@ -2347,7 +2347,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     if (Random().NextBoolean())
                     {
                         // Add some documents without a vector
-                        AddDocuments(writer, "id" + lineNo + ".", RandomIntBetween(1, 5));
+                        AddDocuments(writer, "id" + lineNo + ".", RandomNumbers.RandomIntBetween(Random(), 1, 5));
                     }
                 } // System.out.println("indexed " + (lineNo + 1) + " lines from " + file);
             }
@@ -2363,7 +2363,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         DummyArrays.Fill(vector, 0);
         int i = 0;
-        for (; i < line.Length(); i++)
+        for (; i < line.Length; i++)
         {
             char c = line.CharAt(i);
             vector[i % vector.Length] += c / ((float)((i + 1)) / vector.Length);
@@ -2372,7 +2372,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         // keep encoding the line to repeatably fill the vector if the line is very short
         for (; i < vector.Length; i++)
         {
-            char c = line.CharAt(i % line.Length());
+            char c = line.CharAt(i % line.Length);
             vector[i % vector.Length] += c / ((float)((i + 1)) / vector.Length);
         }
 
@@ -2403,7 +2403,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
             knnVectorsReader = knnVectorsReader.UnwrapReaderForField(fieldName);
             var offHeap = knnVectorsReader.GetOffHeapByteSize(fieldInfo);
-            long totalByteSize = offHeap.Values().Stream().MapToLong(@long.LongValue()).Sum();
+            long totalByteSize = offHeap.Values().Sum();
             if (knnVectorsReader is SimpleTextKnnVectorsReader)
             {
                 // all vectors are in memory
@@ -2448,8 +2448,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         return fieldInfo.GetVectorEncoding() switch
         {
-            BYTE => reader.GetByteVectorValues(fieldInfo.GetName()).Count,
-            FLOAT32 => reader.GetFloatVectorValues(fieldInfo.GetName()).Count
+            BYTE => reader.GetByteVectorValues(fieldInfo.GetName()).Size(),
+            FLOAT32 => reader.GetFloatVectorValues(fieldInfo.GetName()).Size()
         };
     }
 
@@ -2484,7 +2484,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
         if (knnVectorsReader is HnswGraphProvider graphProvider)
         {
-            return graphProvider.GetGraph(fieldInfo.name) != null && graphProvider.GetGraph(fieldInfo.name).Count() > 0;
+            return graphProvider.GetGraph(fieldInfo.name) != null && graphProvider.GetGraph(fieldInfo.name).Size() > 0;
         }
 
         string name = knnVectorsReader.GetType().GetSimpleName().ToLowerCase(Locale.ROOT);
@@ -2506,12 +2506,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private static Query BuildExactKnnQuery(string fieldName, float[] queryVector, int totalDocs)
     {
-        return new AnonymousKnnFloatVectorQuery(fieldName, queryVector, totalDocs, totalDocs);
+        return new AnonymousKnnFloatVectorQuery(fieldName, queryVector, totalDocs);
     }
 
     private sealed class AnonymousKnnFloatVectorQuery : KnnFloatVectorQuery
     {
-        protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
         {
             return ExactSearch(context, DocIdSetIterator.All(totalDocs), null);
         }
@@ -2519,12 +2519,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         private readonly string fieldName;
         private readonly float[] queryVector;
         private readonly int totalDocs;
-        private readonly int totalDocs;
-        public AnonymousKnnFloatVectorQuery(string fieldName, float[] queryVector, int totalDocs, int totalDocs) : base(fieldName, queryVector, totalDocs)
+        public AnonymousKnnFloatVectorQuery(string fieldName, float[] queryVector, int totalDocs) : base(fieldName, queryVector, totalDocs)
         {
             this.fieldName = fieldName;
             this.queryVector = queryVector;
-            this.totalDocs = totalDocs;
             this.totalDocs = totalDocs;
         }
     }

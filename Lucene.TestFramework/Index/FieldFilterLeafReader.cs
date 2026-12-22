@@ -40,7 +40,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
             }
         }
 
-        fieldInfos = new FieldInfos(filteredInfos.ToArray<FieldInfo[]>());
+        fieldInfos = new FieldInfos(filteredInfos.ToArray());
     }
 
     internal bool HasField(string field)
@@ -56,7 +56,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
     public override TermVectors TermVectors()
     {
         TermVectors orig = base.TermVectors();
-        return new AnonymousTermVectors(orig);
+        return new AnonymousTermVectors(this, orig);
     }
 
     private sealed class AnonymousTermVectors : TermVectors
@@ -69,15 +69,17 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 return null;
             }
 
-            f = new FieldFilterFields(f);
+            f = new FieldFilterFields(this.pclass, f);
             // we need to check for emptiness, so we can return
             // null:
             return f.Any() ? f : null;
         }
 
+        private readonly FieldFilterLeafReader pclass;
         private readonly TermVectors orig;
-        public AnonymousTermVectors(TermVectors orig)
+        public AnonymousTermVectors(FieldFilterLeafReader pclass, TermVectors orig)
         {
+            this.pclass = pclass;
             this.orig = orig;
         }
     }
@@ -193,8 +195,9 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
 
     private class FieldFilterFields : Lucene.Index.FilterLeafReader.FilterFields
     {
-        public FieldFilterFields(Fields @in) : base(@in)
+        public FieldFilterFields(FieldFilterLeafReader pclass, Fields @in) : base(@in)
         {
+            this.pclass = pclass;
         }
 
         public override int Size()
@@ -213,21 +216,6 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
             protected override bool PredicateFunction(string field)
             {
                 return this.pclass.pclass.HasField(field);
-            }
-
-            public override bool MoveNext()
-            {
-                throw new NotImplementedException();
-            }
-
-            public override void Reset()
-            {
-                throw new NotImplementedException();
-            }
-
-            public override void Dispose()
-            {
-                throw new NotImplementedException();
             }
 
             private readonly System.Collections.Generic.IEnumerator<string> baseIterator;

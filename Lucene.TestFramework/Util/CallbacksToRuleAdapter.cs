@@ -20,21 +20,30 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
-record CallbacksToRuleAdapter(BeforeAfterCallback callback) : TestRule
+internal sealed class CallbacksToRuleAdapter : TestRule
 {
-    public virtual Statement Apply(Statement @base, Description description)
+    private readonly BeforeAfterCallback callback;
+
+    public CallbacksToRuleAdapter(BeforeAfterCallback callback)
     {
-        return new AnonymousStatement(@base);
+        this.callback = callback;
+    }
+
+    public BeforeAfterCallback Callback() => callback;
+
+    public override Statement Apply(Statement @base, Description description)
+    {
+        return new AnonymousStatement(this, @base);
     }
 
     private sealed class AnonymousStatement : Statement
     {
-        public void Evaluate()
+        public override void Evaluate()
         {
-            List<Exception> errors = new List();
+            List<Exception> errors = new List<Exception>();
             try
             {
-                Callback().Before();
+                pclass.Callback().Before();
                 @base.Evaluate();
             }
             catch (Exception t)
@@ -44,7 +53,7 @@ record CallbacksToRuleAdapter(BeforeAfterCallback callback) : TestRule
 
             try
             {
-                Callback().After();
+                pclass.Callback().After();
             }
             catch (Exception t)
             {
@@ -54,9 +63,11 @@ record CallbacksToRuleAdapter(BeforeAfterCallback callback) : TestRule
             MultipleFailureException.AssertEmpty(errors);
         }
 
+        private readonly CallbacksToRuleAdapter pclass;
         private readonly Statement @base;
-        public AnonymousStatement(Statement @base)
+        public AnonymousStatement(CallbacksToRuleAdapter pclass, Statement @base)
         {
+            this.pclass = pclass;
             this.@base = @base;
         }
     }

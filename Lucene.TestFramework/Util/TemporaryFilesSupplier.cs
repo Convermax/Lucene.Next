@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
-internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
+public sealed class TemporaryFilesSupplier : BeforeAfterCallback
 {
     private readonly Func<Random> randomSupplier;
     private readonly Func<Type> targetClassSupplier;
@@ -51,12 +51,12 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// A queue of paths to be removed after the suite completes.
     /// </summary>
     /// <remarks>@see#registerToCloseAfterSuite(Path)</remarks>
-    private static readonly List<System.IO.DirectoryInfo> pathQueue = new List();
+    private static readonly ArrayDeque<System.IO.FileSystemInfo> pathQueue = new ArrayDeque<System.IO.FileSystemInfo>();
     /// <summary>
     /// A queue of closeables to be closed after the suite completes.
     /// </summary>
     /// <remarks>@see#registerToCloseAfterSuite(Closeable)</remarks>
-    private static readonly List<IDisposable> closeableQueue = new List();
+    private static readonly ArrayDeque<IDisposable> closeableQueue = new ArrayDeque<IDisposable>();
     public TemporaryFilesSupplier(SuiteFailureState failureMarker, Func<Random> randomSupplier, Func<Type> targetClassSupplier)
     {
         this.failureMarker = failureMarker;
@@ -78,7 +78,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// Register temporary folder for removal after the suite completes.
     /// </summary>
-    internal void RegisterToCloseAfterSuite(System.IO.DirectoryInfo f)
+    internal void RegisterToCloseAfterSuite(System.IO.FileSystemInfo f)
     {
         if (!(f != null))
             throw new InvalidOperationException("f!=null");
@@ -134,7 +134,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         FileSystem fs = FileSystems.GetDefault();
         if (LuceneTestCase.INFOSTREAM && Allowed(avoid, typeof(VerboseFS)))
         {
-            fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(System.@out)).GetFileSystem(null);
+            fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(DummySystem.@out)).GetFileSystem(null);
         }
 
         Random random = randomSupplier.Get();
@@ -210,10 +210,10 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         string tempDirBasePath = (tempDirBase != null ? tempDirBase.ToAbsolutePath().ToString() : null);
         tempDirBase = null;
         // Drain cleanup queue and clear it.
-        System.IO.DirectoryInfo[] paths;
+        System.IO.FileSystemInfo[] paths;
         lock (pathQueue)
         {
-            paths = pathQueue.Reversed().ToArray<Path[]>();
+            paths = pathQueue.Reverse().ToArray();
             pathQueue.Clear();
         }
 
@@ -222,7 +222,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         // and leave them there.
         if (failureMarker.WasSuccessful())
         {
-            RegisterToCloseAfterSuite((() =>
+            RegisterToCloseAfterSuite(new ActionDisposable(() =>
             {
                 try
                 {
@@ -230,10 +230,10 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 }
                 catch (System.IO.IOException e)
                 {
-                    Type<object> suiteClass = targetClassSupplier.Get();
-                    if (suiteClass.IsAnnotationPresent(typeof(SuppressTempFileChecks)))
+                    Type suiteClass = targetClassSupplier.Get();
+                    if (suiteClass.IsAnnotationPresent(typeof(SuppressTempFileChecksAttribute)))
                     {
-                        System.err.Println("WARNING: Leftover undeleted temporary files (bugUrl: " + suiteClass.GetAnnotation(typeof(SuppressTempFileChecks)).BugUrl() + "): " + e.GetMessage());
+                        DummySystem.err.Println("WARNING: Leftover undeleted temporary files (bugUrl: " + suiteClass.GetAnnotation<SuppressTempFileChecksAttribute>(typeof(SuppressTempFileChecksAttribute)).bugUrl + "): " + e.GetMessage());
                         return;
                     }
 
@@ -252,7 +252,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         IDisposable[] toClose;
         lock (closeableQueue)
         {
-            toClose = closeableQueue.Reversed().ToArray<Closeable[]>();
+            toClose = closeableQueue.Reverse().ToArray();
             closeableQueue.Clear();
         }
 

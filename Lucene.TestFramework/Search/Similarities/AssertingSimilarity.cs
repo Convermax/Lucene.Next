@@ -150,7 +150,7 @@ public class AssertingSimilarity : Similarity
                 for (int i = 0; i < size; ++i)
                 {
                     float score = scores[i];
-                    if (!(Float.IsFinite(score)))
+                    if (!(float.IsFinite(score)))
                         throw new InvalidOperationException("Float.IsFinite(score)");
                     if (!(score >= 0))
                         throw new InvalidOperationException("score>=0");

@@ -1,3 +1,5 @@
+using static System.MatcherAssert;
+using static System.MatcherAssert.Matchers;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Mockfile;
@@ -666,7 +668,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         {
                             do
                             {
-                                string file = RandomFrom(rnd, files);
+                                string file = RandomPicks.RandomFrom(rnd, files);
                                 try
                                 {
                                     using (IndexInput input = dir.OpenInput(file, NewIOContext(Random())))
@@ -1393,8 +1395,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 @in.Dispose();
             }
 
-            HashSet<string> files = DummyArrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet());
-            AssertThat(files, ContainsInAnyOrder(names.ToArray()));
+            HashSet<string> files = DummyArrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet<string>());
+            AssertThat(files.ToList(), ContainsInAnyOrder(names.ToArray()));
         }
     }
 
@@ -1803,7 +1805,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     var wrappers = WrapperClasses(dir);
                     // NRTCachingDirectory may return index inputs from cache and this
                     // depends on segment size.
-                    if (wrappers.Stream().AnyMatch(typeof(NRTCachingDirectory).IsAssignableFrom()))
+                    if (wrappers.Stream().AnyMatch(w => typeof(NRTCachingDirectory).IsAssignableFrom(w)))
                     {
                     }
                     else if (wrappers.Stream().AnyMatch(((clz) => clz.GetName().Contains("DirectIO"))))
@@ -1821,7 +1823,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
     private HashSet<Type> WrapperClasses(Lucene.Store.Directory dir)
     {
-        LinkedHashSet<Type> wrappers = new LinkedHashSet();
+        LinkedHashSet<Type> wrappers = new LinkedHashSet<Type>();
         while (dir is FilterDirectory fd)
         {
             wrappers.Add(fd.GetType());

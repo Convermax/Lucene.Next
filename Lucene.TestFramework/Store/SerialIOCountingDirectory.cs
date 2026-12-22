@@ -30,10 +30,10 @@ public class SerialIOCountingDirectory : FilterDirectory
     // Assumed number of pages that are read ahead
     private static readonly int PAGE_READAHEAD = 4;
     private readonly LongAdder counter = new LongAdder();
-    private readonly CloseableThreadLocal<bool> pendingFetch = new AnonymousCloseableThreadLocal();
-    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal
+    private readonly CloseableThreadLocal<Lazy<bool>> pendingFetch = new AnonymousCloseableThreadLocal();
+    private sealed class AnonymousCloseableThreadLocal : CloseableThreadLocal<Lazy<bool>>
     {
-        protected bool InitialValue()
+        protected override Lazy<bool> InitialValue()
         {
             return new Lazy<bool>(false);
         }

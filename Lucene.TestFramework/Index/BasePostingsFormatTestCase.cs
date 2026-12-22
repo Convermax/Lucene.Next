@@ -489,11 +489,11 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         public override void Write(Fields fields, NormsProducer norms)
         {
             fieldsConsumer.Write(fields, norms);
-            bool isMerge = state.context.context == IOContext.Context.MERGE;
+            bool isMerge = state.context.DoContext() == IOContext.Context.MERGE;
             // We only use one thread for flushing
             // in this test:
             if (!(isMerge || Thread.CurrentThread == mainThread))
-                throw new InvalidOperationException("isMerge||Thread.CurrentThread()==mainThread");
+                throw new InvalidOperationException("isMerge||Thread.CurrentThread==mainThread");
             // We iterate the provided TermsEnum
             // twice, so we exercise this new freedom
             // with the inverted API; if

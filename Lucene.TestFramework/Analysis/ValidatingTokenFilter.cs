@@ -35,7 +35,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
     private readonly OffsetAttribute offsetAtt;
     private readonly CharTermAttribute termAtt;
     // record the last MAX_DEBUG_TOKENS tokens seen so they can be dumped on failure
-    private readonly Queue<Token> tokens = new ArrayDeque();
+    private readonly ArrayDeque<Token> tokens = new ArrayDeque<Token>();
     private readonly string name;
     /// <summary>
     /// The name arg is used to identify this stage when throwing exceptions (useful if you have more

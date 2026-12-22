@@ -114,8 +114,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         {
             // TODO: would be better if this were cross thread, so that we make sure one thread
             // deleting another added docs works:
-            IList<string> toDeleteIDs = new List();
-            IList<SubDocs> toDeleteSubDocs = new List();
+            IList<string> toDeleteIDs = new List<string>();
+            IList<SubDocs> toDeleteSubDocs = new List<SubDocs>();
             int iterations = 0;
             while (++iterations < maxIterations && !this.pclass.failed.Get())
             {
@@ -169,10 +169,10 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         this.pclass.writer.AdvanceSegmentInfosCounter(newSegmentCounter);
                         if (VERBOSE)
                         {
-                            System.@out.Println(Thread.CurrentThread().GetName() + " advance segment counter to " + newSegmentCounter);
+                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + " advance segment counter to " + newSegmentCounter);
                         }
 
-                        this.pclass.maxAdvancedSegmentCounter.AccumulateAndGet(newSegmentCounter, Math.Max());
+                        this.pclass.maxAdvancedSegmentCounter.AccumulateAndGet(newSegmentCounter, Math.Max);
                     }
 
                     if (Random().NextBoolean())
@@ -605,7 +605,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         ThreadWrapper[] indexThreads = LaunchIndexingThreads(docs, NUM_INDEX_THREADS, MAX_ITERATIONS, delIDs, delPackIDs, allSubDocs);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: DONE start " + NUM_INDEX_THREADS + " indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]");
+            DummySystem.@out.Println("TEST: DONE start " + NUM_INDEX_THREADS + " indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]");
         }
 
         // Let index build up a bit
@@ -613,7 +613,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         DoSearching(es, MAX_ITERATIONS);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: all searching done [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]");
+            DummySystem.@out.Println("TEST: all searching done [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]");
         }
 
         foreach (ThreadWrapper thread in indexThreads)
@@ -624,7 +624,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         AssertTrue(writer.GetSegmentInfosCounter() >= maxAdvancedSegmentCounter.Get());
         if (VERBOSE)
         {
-            System.@out.Println("TEST: done join indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]; addCount=" + addCount + " delCount=" + delCount + " segmentCounter=" + writer.GetSegmentInfosCounter());
+            DummySystem.@out.Println("TEST: done join indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]; addCount=" + addCount + " delCount=" + delCount + " segmentCounter=" + writer.GetSegmentInfosCounter());
         }
 
         IndexSearcher s = GetFinalSearcher();
@@ -764,7 +764,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         dir.Dispose();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: done [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]");
+            DummySystem.@out.Println("TEST: done [" + TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms]");
         }
     }
 

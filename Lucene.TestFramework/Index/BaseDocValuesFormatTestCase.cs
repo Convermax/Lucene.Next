@@ -1061,8 +1061,8 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
                         int offset = start == 0 ? 0 : Random().NextInt(start);
                         FixedBitSet bitSet = new FixedBitSet(numDocs - offset);
                         FixedBitSet expectedBitSet = new FixedBitSet(numDocs - offset);
-                        DocIdSetIterator values = producer.Apply(leaf);
-                        DocIdSetIterator expected = producer.Apply(leaf);
+                        DocIdSetIterator values = producer(leaf);
+                        DocIdSetIterator expected = producer(leaf);
                         if (docsWithField == 0)
                         {
                             AssertNull(values);

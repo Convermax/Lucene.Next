@@ -249,7 +249,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
         )
         {
-            Lucene.Util.BitSet set = RandomSet(numBits, percentSet);
+            System.BitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
             T copy = CopyOf(set, numBits);
             int from = TestUtil.NextInt(Random(), 0, numBits - 1);
             int to = TestUtil.NextInt(Random(), from, numBits + 5);
@@ -286,7 +286,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
     public virtual void TestIntoBitSetBoundChecks()
     {
-        Lucene.Util.BitSet set = new Lucene.Util.BitSet();
+        System.BitSet set = new System.BitSet();
         set.Set(20);
         set.Set(42);
         T copy = CopyOf(set, 256);

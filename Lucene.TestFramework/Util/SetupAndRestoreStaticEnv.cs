@@ -36,7 +36,7 @@ using Lucene.TestFramework.Util;
 using System.Reflection;
 
 namespace Lucene.Tests.Util;
-internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
+public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
 {
     private readonly Func<Random> randomSupplier;
     private readonly Func<Type> targetClassSupplier;
@@ -190,7 +190,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         }
         else if ("Lucene104".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 5 && !ShouldAvoidCodec("Lucene104")))
         {
-            codec = new Lucene104Codec(RandomPicks.RandomFrom(random, Lucene104Codec.Mode.Values()));
+            codec = new Lucene104Codec(RandomPicks.RandomFrom(random, Enum.GetValues<Lucene104Codec.Mode>()));
         }
         else if (!"random".Equals(TEST_CODEC))
         {
@@ -240,7 +240,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             0 => LiveIWCFlushMode.BY_RAM,
             1 => LiveIWCFlushMode.BY_DOCS,
             2 => LiveIWCFlushMode.EITHER,
-            _ => new InvalidOperationException()};
+            _ => throw new InvalidOperationException()};
         initialized = true;
     }
 

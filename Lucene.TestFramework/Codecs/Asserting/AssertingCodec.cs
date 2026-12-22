@@ -104,7 +104,10 @@ public class AssertingCodec : FilterCodec
     private readonly KnnVectorsFormat defaultKnnVectorsFormat = new AssertingKnnVectorsFormat();
     public AssertingCodec() : base("Asserting", TestUtil.GetDefaultCodec())
     {
-        var suppressedFormats = EnumSet.NoneOf(typeof(AssertingCodec.Format));
+        postings = new AnonymousPerFieldPostingsFormat(this);
+        docValues = new AnonymousPerFieldDocValuesFormat(this);
+        knnVectorsFormat = new AnonymousPerFieldKnnVectorsFormat(this);
+        var suppressedFormats = EnumSet<AssertingCodec.Format>.NoneOf(typeof(AssertingCodec.Format));
         Type targetClass;
         try
         {
@@ -116,9 +119,9 @@ public class AssertingCodec : FilterCodec
             targetClass = null;
         }
 
-        if (targetClass != null && targetClass.IsAnnotationPresent(typeof(LuceneTestCase.SuppressAssertingFormats)))
+        if (targetClass != null && targetClass.IsAnnotationPresent(typeof(LuceneTestCase.SuppressAssertingFormatsAttribute)))
         {
-            suppressedFormats.AddAll(DummyArrays.AsList(targetClass.GetAnnotation(typeof(LuceneTestCase.SuppressAssertingFormats)).Value()));
+            suppressedFormats.AddAll(DummyArrays.AsList(targetClass.GetAnnotation<LuceneTestCase.SuppressAssertingFormatsAttribute>(typeof(LuceneTestCase.SuppressAssertingFormatsAttribute)).value));
         }
 
         this.suppressedFormats = suppressedFormats;
@@ -166,7 +169,7 @@ public class AssertingCodec : FilterCodec
 
     public override string ToString()
     {
-        return "Asserting(" + @delegate + (suppressedFormats.IsEmpty() ? "" : ", suppressed: " + suppressedFormats.Stream().Map(Enum.ToString()).Collect(Collectors.Joining(", "))) + ")";
+        return "Asserting(" + @delegate + (suppressedFormats.IsEmpty() ? "" : ", suppressed: " + string.Join(", ", suppressedFormats.Select(f => f.ToString()))) + ")";
     }
 
     /// <summary>

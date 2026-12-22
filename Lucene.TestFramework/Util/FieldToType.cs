@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Util;
 internal class FieldToType : BeforeAfterCallback
 {
-    private readonly Dictionary<string, FieldType> fieldToType = new Dictionary();
+    private readonly Dictionary<string, FieldType> fieldToType = new Dictionary<string, FieldType>();
     public virtual void After()
     {
         Reset();
@@ -59,7 +59,7 @@ internal class FieldToType : BeforeAfterCallback
     {
         lock (this)
         {
-            FieldType prevType = fieldToType[name];
+            fieldToType.TryGetValue(name, out FieldType prevType);
             if (prevType != null)
             {
                 // always use the same fieldType for the same field name
@@ -67,21 +67,21 @@ internal class FieldToType : BeforeAfterCallback
             }
 
             FieldType newType = new FieldType(type);
-            if (!newType.Stored() && random.NextBoolean())
+            if (!newType.IsStored && random.NextBoolean())
             {
                 // randomly store it
                 newType.SetStored(true);
             }
 
-            if (newType.IndexOptions() != IndexOptions.NONE && newType.IndexOptions() != IndexOptions.DOCS_AND_CUSTOM_FREQS)
+            if (newType.IndexOptions != IndexOptions.NONE && newType.IndexOptions != IndexOptions.DOCS_AND_CUSTOM_FREQS)
             {
-                if (!newType.StoreTermVectors() && random.NextBoolean())
+                if (!newType.StoreTermVectors && random.NextBoolean())
                 {
                     newType.SetStoreTermVectors(true);
-                    if (!newType.StoreTermVectorPositions())
+                    if (!newType.StoreTermVectorPositions)
                     {
                         newType.SetStoreTermVectorPositions(random.NextBoolean());
-                        if (newType.StoreTermVectorPositions())
+                        if (newType.StoreTermVectorPositions)
                         {
                             if (!newType.StoreTermVectorPayloads())
                             {
@@ -98,7 +98,7 @@ internal class FieldToType : BeforeAfterCallback
 
                     if (LuceneTestCaseParent.VERBOSE)
                     {
-                        System.@out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
+                        DummySystem.@out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
                     }
                 }
             }

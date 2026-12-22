@@ -458,9 +458,9 @@ public class AssertingLeafReader : FilterLeafReader
             }
 
             state = State.TWO_PHASE_SEEKING;
-            return (() =>
+            return IOBooleanSupplier.ToSupplier(() =>
             {
-                bool exists = @in();
+                bool exists = @in.Get();
                 if (exists)
                 {
                     state = State.POSITIONED;

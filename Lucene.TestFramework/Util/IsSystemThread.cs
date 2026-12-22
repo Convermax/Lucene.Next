@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
-public class IsSystemThread : Predicate<ThreadWrapper>
+public class IsSystemThread
 {
     internal static readonly bool isJ9;
     static IsSystemThread()
@@ -40,7 +40,7 @@ public class IsSystemThread : Predicate<ThreadWrapper>
                 return true;
         }
 
-        if (isJ9 && Stream.Of(t.GetStackTrace()).AnyMatch(((frame) => frame.GetClassName().Equals("java.util.Timer$TimerImpl"))))
+        if (isJ9 && t.GetStackTrace().Any(frame => frame.GetClassName().Equals("java.util.Timer$TimerImpl")))
         {
             return true;
         }

@@ -48,7 +48,8 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     [TestGroup(enabled: false, sysProperty: SYSPROP_NIGHTLY)]
     [Tag("nightly")]
     [TagState(enabled: false, sysProperty: SYSPROP_NIGHTLY)]
-    public class NightlyAttribute : System.Attribute
+    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
+    public class NightlyAttribute : FactAttribute
     {
         public NightlyAttribute() : base()
         {
@@ -72,7 +73,8 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     [TestGroup(enabled: false, sysProperty: SYSPROP_MONSTER)]
     [Tag("monster")]
     [TagState(enabled: false, sysProperty: SYSPROP_MONSTER)]
-    public class MonsterAttribute : System.Attribute
+    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
+    public class MonsterAttribute : FactAttribute
     {
         public string value { get; private init; }
 
@@ -89,7 +91,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     [TestGroup(enabled: false, sysProperty: SYSPROP_AWAITSFIX)]
     [Tag("awaitsfix")]
     [TagState(enabled: false, sysProperty: SYSPROP_AWAITSFIX)]
-    public class AwaitsFixAttribute : System.Attribute
+    public class AwaitsFixAttribute : FactAttribute
     {
         public string bugUrl { get; private init; }
 
@@ -227,17 +229,37 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     private static readonly AtomicReference<TestRuleIgnoreAfterMaxFailures> ignoreAfterMaxFailuresDelegate;
     private static readonly TestRule ignoreAfterMaxFailures;
 
-        ignoreAfterMaxFailuresDelegate = new AtomicReference(new TestRuleIgnoreAfterMaxFailures(maxFailures));
-        ignoreAfterMaxFailures = TestRuleDelegate.Of(ignoreAfterMaxFailuresDelegate);
+    protected LuceneTestCase(ITestOutputHelper? helper = default) : base(helper)
+    {
+        ruleChain = RuleChain.OuterRule(testFailureMarker).Around(ignoreAfterMaxFailures).Around(threadAndTestNameRule).Around(new CallbacksToRuleAdapter(new TestRuleSetupAndRestoreInstanceEnv()))/*.Around(parentChainCallRule)*/;
     }
 
-    /*
-     * Try to capture streams early so that other classes don't have a chance to steal references to
-     * them (as is the case with ju.logging handlers).
-     */
+    private static readonly SetupAndRestoreStaticEnv setupAndRestoreClassEnv;
+    private static readonly TemporaryFilesSupplier tempFilesSupplier;
+
     static LuceneTestCase()
     {
+        int maxFailures = DummySystem.SystemPropertyAsInt(SYSPROP_MAXFAILURES, int.MaxValue);
+        bool failFast = DummySystem.SystemPropertyAsBoolean(SYSPROP_FAILFAST, false);
+        if (failFast)
+        {
+            if (maxFailures == int.MaxValue)
+            {
+                maxFailures = 1;
+            }
+            else
+            {
+                DummySystem.err.Println("Property '" + SYSPROP_MAXFAILURES + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
+            }
+        }
+
+        ignoreAfterMaxFailuresDelegate = new AtomicReference<TestRuleIgnoreAfterMaxFailures>(new TestRuleIgnoreAfterMaxFailures(maxFailures));
+        ignoreAfterMaxFailures = TestRuleDelegate<TestRule>.Of(ignoreAfterMaxFailuresDelegate);
         TestRuleLimitSysouts.CheckCaptureStreams();
+        setupAndRestoreClassEnv = new SetupAndRestoreStaticEnv((() => RandomizedContext.Current().GetRandom()), (() => RandomizedContext.Current().GetTargetClass()));
+        suiteFailureMarker = new TestRuleMarkFailure();
+        tempFilesSupplier = new TemporaryFilesSupplier(suiteFailureMarker, () => LuceneTestCase.Random(), (() => RandomizedContext.Current().GetTargetClass()));
+        classRules = RuleChain.OuterRule(new TestRuleIgnoreTestSuites()).Around(new AnonymousTestRuleAdapter()).Around(ignoreAfterMaxFailures).Around(suiteFailureMarker).Around(new VerifyTestClassNamingConvention("org.apache.lucene", new Regex("(.+\\.)(Test)([^.]+)", RegexOptions.Compiled))).Around(new TestRuleAssertionsRequired()).Around(new TestRuleLimitSysouts(suiteFailureMarker)).Around(new CallbacksToRuleAdapter(tempFilesSupplier)).Around(new NoClassHooksShadowingRule()).Around(new AnonymousNoInstanceHooksOverridesRule()).Around(classNameRule = new TestRuleStoreClassName()).Around(new TestRuleRestoreSystemProperties("user.language", "user.timezone")).Around(new CallbacksToRuleAdapter(setupAndRestoreClassEnv)).Around(new CallbacksToRuleAdapter(fieldToType = new FieldToType())).Around(new CallbacksToRuleAdapter(new AnonymousBeforeAfterCallback()));
     }
 
     /// <summary>
@@ -256,13 +278,6 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     public static readonly TestRule classRules;
     private static TestRuleMarkFailure suiteFailureMarker;
     private static readonly FieldToType fieldToType;
-    static LuceneTestCase()
-    {
-        var setupAndRestoreClassEnv = new SetupAndRestoreStaticEnv((() => RandomizedContext.Current().GetRandom()), (() => RandomizedContext.Current().GetTargetClass()));
-        suiteFailureMarker = new TestRuleMarkFailure();
-        var tempFilesSupplier = new TemporaryFilesSupplier(suiteFailureMarker, LuceneTestCase.Random(), (() => RandomizedContext.Current().GetTargetClass()));
-        classRules = RuleChain.OuterRule(new TestRuleIgnoreTestSuites()).Around(new AnonymousTestRuleAdapter()).Around(ignoreAfterMaxFailures).Around(suiteFailureMarker).Around(new VerifyTestClassNamingConvention("org.apache.lucene", Pattern.Compile("(.+\\.)(Test)([^.]+)"))).Around(new TestRuleAssertionsRequired()).Around(new TestRuleLimitSysouts(suiteFailureMarker)).Around(new CallbacksToRuleAdapter(tempFilesSupplier)).Around(new NoClassHooksShadowingRule()).Around(new AnonymousNoInstanceHooksOverridesRule()).Around(classNameRule = new TestRuleStoreClassName()).Around(new TestRuleRestoreSystemProperties("user.language", "user.timezone")).Around(new CallbacksToRuleAdapter(setupAndRestoreClassEnv)).Around(new CallbacksToRuleAdapter(fieldToType = new FieldToType())).Around(new CallbacksToRuleAdapter(new AnonymousBeforeAfterCallback()));
-    }
 
     private sealed class AnonymousTestFrameworkInfra : TestFrameworkInfra
     {
@@ -291,8 +306,8 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             return fieldToType.NewField(random, name, value, type);
         }
 
-        private readonly var finalizedSupplier;
-        public AnonymousTestFrameworkInfra(var finalizedSupplier)
+        private readonly Func<Random> finalizedSupplier;
+        public AnonymousTestFrameworkInfra(Func<Random> finalizedSupplier)
         {
             this.finalizedSupplier = finalizedSupplier;
         }
@@ -303,18 +318,18 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         private static TestFrameworkInfra testFrameworkInfra;
         protected void Before()
         {
-            int maxCalls = int.Parse(System.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
+            int maxCalls = int.Parse(DummySystem.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
             Func<Random> supplier = (() => RandomizedContext.Current().GetRandom());
             if (maxCalls > 0)
             {
-                var finalizedSupplier = supplier;
-                supplier = (() => new MaxCallCountRandom(finalizedSupplier.Get(), maxCalls));
+                var prevSupplier = supplier;
+                supplier = (() => new MaxCallCountRandom(prevSupplier(), maxCalls));
             }
 
-            int maxAcquires = int.Parse(System.GetProperty(SYSPROP_RANDOM_MAXACQUIRES, "0"));
+            int maxAcquires = int.Parse(DummySystem.GetProperty(SYSPROP_RANDOM_MAXACQUIRES, "0"));
             if (maxAcquires > 0)
             {
-                var finalizedSupplier = supplier;
+                var prevSupplier = supplier;
                 supplier = (() =>
                 {
                     if (randomCalls.IncrementAndGet() > maxAcquires)
@@ -322,7 +337,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
                         throw new Exception("Too many random() calls. Consider using LuceneTestCase.nonAssertingRandom for" + " large loops or data generation.");
                     }
 
-                    return finalizedSupplier.Get();
+                    return prevSupplier();
                 });
             }
 
@@ -375,7 +390,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// This controls how individual test rules are nested. It is important that _all_ rules declared
     /// in {@link LuceneTestCase} are executed in proper order if they depend on each other.
     /// </summary>
-    public readonly TestRule ruleChain = RuleChain.OuterRule(testFailureMarker).Around(ignoreAfterMaxFailures).Around(threadAndTestNameRule).Around(new CallbacksToRuleAdapter(new TestRuleSetupAndRestoreInstanceEnv())).Around(parentChainCallRule);
+    public readonly TestRule ruleChain;
     /// <summary>
     /// A counter of calls to {@link #random()} if {@link #SYSPROP_RANDOM_MAXACQUIRES} is defined.
     /// </summary>
@@ -387,8 +402,9 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// For subclasses to override. Overrides must call {@code super.setUp()}.
     /// </summary>
     [Before]
-    public virtual void SetUp()
+    public override void SetUp()
     {
+        base.SetUp();
         randomCalls.Set(0);
         parentChainCallRule.setupCalled = true;
     }
@@ -397,7 +413,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// For subclasses to override. Overrides must call {@code super.tearDown()}.
     /// </summary>
     [After]
-    public virtual void TearDown()
+    public override void TearDown()
     {
         parentChainCallRule.teardownCalled = true;
         // Test is supposed to call this itself, but we do this defensively in case it forgot:

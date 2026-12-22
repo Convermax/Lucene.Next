@@ -1,3 +1,5 @@
+using static System.MatcherAssert;
+using static System.MatcherAssert.Matchers;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using Lucene.Codecs;
 using Lucene.Codecs.Blocktreeords;
@@ -1760,7 +1762,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("TestUtil: forcing knn vectors format to:" + format);
+            DummySystem.@out.Println("TestUtil: forcing knn vectors format to:" + format);
         }
 
         return new AnonymousAssertingCodec2(format);
@@ -1928,7 +1930,7 @@ public sealed class TestUtil
             }
         }
 
-        writer.AddIndexes(leaves.ToArray<CodecReader[]>());
+        writer.AddIndexes(leaves.ToArray());
     }
 
     /// <summary>
@@ -1988,19 +1990,19 @@ public sealed class TestUtil
         {
             if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
             {
-                AssertThat("wrong total hits", actual.totalHits.Value(), EqualTo(expected.totalHits.Value()));
+                AssertThat("wrong total hits", actual.totalHits.value, EqualTo(expected.totalHits.value));
             }
             else
             {
-                AssertThat("wrong total hits", actual.totalHits.Value(), LessThanOrEqualTo(expected.totalHits.Value()));
+                AssertThat("wrong total hits", actual.totalHits.value, LessThanOrEqualTo(expected.totalHits.value));
             }
         }
         else if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
         {
-            AssertThat("wrong total hits", actual.totalHits.Value(), GreaterThanOrEqualTo(expected.totalHits.Value()));
+            AssertThat("wrong total hits", actual.totalHits.value, GreaterThanOrEqualTo(expected.totalHits.value));
         }
 
-        AssertThat("wrong hit count", actual.scoreDocs, ArrayWithSize(expected.scoreDocs.Length));
+        AssertThat("wrong hit count", actual.scoreDocs, ArrayWithSize<ScoreDoc>(expected.scoreDocs.Length));
         for (int hitIDX = 0; hitIDX < expected.scoreDocs.Length; hitIDX++)
         {
             ScoreDoc expectedSD = expected.scoreDocs[hitIDX];

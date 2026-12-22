@@ -28,7 +28,7 @@ public sealed class MockAnalyzer : Analyzer
     private readonly CharacterRunAutomaton runAutomaton;
     private readonly bool lowerCase;
     private readonly CharacterRunAutomaton filter;
-    private readonly Func<CharSequence, int> customTermFreq;
+    private readonly Func<ICharSequence, int> customTermFreq;
     private int positionIncrementGap;
     private int? offsetGap;
     private readonly Random random;
@@ -42,7 +42,7 @@ public sealed class MockAnalyzer : Analyzer
     /// <param name = "runAutomaton">DFA describing how tokenization should happen (e.g. [a-zA-Z]+)</param>
     /// <param name = "lowerCase">true if the tokenizer should lowercase terms</param>
     /// <param name = "filter">DFA describing how terms should be filtered (set of stopwords, etc)</param>
-    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<CharSequence, int> customTermFreq) : base(PER_FIELD_REUSE_STRATEGY)
+    public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(PER_FIELD_REUSE_STRATEGY)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
         this.random = new Random((int)random.NextLong());
@@ -75,7 +75,7 @@ public sealed class MockAnalyzer : Analyzer
     /// Function) MockAnalyzer(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET,
     /// customTermFreq}).
     /// </summary>
-    public MockAnalyzer(Random random, Func<CharSequence, int> customTermFreq) : this(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET, customTermFreq)
+    public MockAnalyzer(Random random, Func<ICharSequence, int> customTermFreq) : this(random, MockTokenizer.WHITESPACE, true, MockTokenFilter.EMPTY_STOPSET, customTermFreq)
     {
     }
 

@@ -212,7 +212,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         if (VERBOSE)
         {
-            cfg.SetInfoStream(System.@out);
+            cfg.SetInfoStream(DummySystem.@out);
         }
 
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
@@ -361,10 +361,10 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 case StoredValue.Type.BINARY:
                     consumer.WriteField(field, value.GetBinaryValue());
                     break;
-                case DATA_INPUT:
+                case StoredValue.Type.DATA_INPUT:
                     consumer.WriteField(field, value.GetDataInputValue());
                     break;
-                case STRING:
+                case StoredValue.Type.STRING:
                     consumer.WriteField(field, value.GetStringValue());
                     break;
                 default:
@@ -852,7 +852,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
         {
             IndexInput @in = base.OpenInput(name, context);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length()))));
             if (set.Length() != @in.Length())
             {
                 throw new InvalidOperationException();
@@ -864,7 +864,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
         {
             Lucene.Store.ChecksumIndexInput @in = base.OpenChecksumInput(name);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(Math.ToIntExact(@in.Length()))));
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length()))));
             if (set.Length() != @in.Length())
             {
                 throw new InvalidOperationException();

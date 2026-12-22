@@ -204,10 +204,10 @@ public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unw
     public override IEnumerator<System.IO.FileSystemInfo> GetEnumerator()
     {
         IEnumerator<System.IO.FileSystemInfo> iterator = @delegate.GetEnumerator();
-        return new AnonymousIEnumerator(iterator);
+        return new AnonymousIEnumerator(this, iterator);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<System.IO.FileSystemInfo>, IEnumerator<System.IO.FileSystemInfo>
     {
         public override bool HasNext()
         {
@@ -224,10 +224,11 @@ public class FilterPath : DummyFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unw
         //    iterator.Remove();
         //}
 
-        private readonly IEnumerator<System.IO.DirectoryInfo> iterator;
+        private readonly IPeekableEnumerator<System.IO.FileSystemInfo> iterator;
         private readonly FilterPath pclass;
-        public AnonymousIEnumerator(IEnumerator<System.IO.FileSystemInfo> iterator)
+        public AnonymousIEnumerator(FilterPath pclass, IEnumerator<System.IO.FileSystemInfo> iterator)
         {
+            this.pclass = pclass;
             this.iterator = iterator.AsPeekable();
         }
     }

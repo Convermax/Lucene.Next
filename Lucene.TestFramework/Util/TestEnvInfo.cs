@@ -28,7 +28,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
 {
     internal static readonly string TEST_ENV_LEAD = "NOTE: test environment is:";
     internal static readonly string TEST_REPRO_LEAD = "NOTE: reproduce with:";
-    internal TestEnvInfo(Codec codec, Similarity similarity, Locale locale, TimeZone timeZone) : this(Objects.ToString(codec), Objects.ToString(similarity), Optional.OfNullable(locale).Map(Locale.ToLanguageTag()).OrElse(null), Optional.OfNullable(timeZone).Map(TimeZone.GetID()).OrElse(null))
+    internal TestEnvInfo(Codec codec, Similarity similarity, Locale locale, TimeZoneInfo timeZone) : this(Objects.ToString(codec), Objects.ToString(similarity), Optional<Locale>.OfNullable(locale).Map(l => l.ToLanguageTag()).OrElse(null), Optional<TimeZoneInfo>.OfNullable(timeZone).Map(tz => tz.Id).OrElse(null))
     {
     }
 
@@ -40,7 +40,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
         System.IO.StringWriter sw = new System.IO.StringWriter();
         PrintWriter pw = new PrintWriter(sw);
         pw.Println((TEST_ENV_LEAD + " codec=" + codec) + (", sim=" + similarity) + (", locale=" + locale) + (", timezone=" + timeZone));
-        pw.Println("NOTE: " + (System.GetProperty("os.name") + " ") + (System.GetProperty("os.version") + " ") + (System.GetProperty("os.arch") + "/" + System.GetProperty("java.vendor")) + (" " + System.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Thread.ActiveCount() + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
+        pw.Println("NOTE: " + (DummySystem.GetProperty("os.name") + " ") + (DummySystem.GetProperty("os.version") + " ") + (DummySystem.GetProperty("os.arch") + "/" + DummySystem.GetProperty("java.vendor")) + (" " + DummySystem.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Process.GetCurrentProcess().Threads.Count + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
         pw.Flush();
         return sw.ToString();
     }
@@ -49,7 +49,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
     {
         if (TEST_LINE_DOCS_FILE.EndsWith(JENKINS_LARGE_LINE_DOCS_FILE))
         {
-            System.err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
+            DummySystem.err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
         }
 
         StringBuilder b = new StringBuilder();
@@ -57,7 +57,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
         extraArguments.Accept(b);
         // Pass the master seed.
         AddVmOpt(b, "tests.seed", seed);
-        AddVmOpt(b, "tests.jvmargs", System.GetProperty("tests.jvmargs"));
+        AddVmOpt(b, "tests.jvmargs", DummySystem.GetProperty("tests.jvmargs"));
         // Test groups and multipliers.
         if (RANDOM_MULTIPLIER != DefaultRandomMultiplier())
             AddVmOpt(b, "tests.multiplier", RANDOM_MULTIPLIER);
@@ -81,14 +81,14 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
         // Environment.
         if (!TEST_LINE_DOCS_FILE.Equals(DEFAULT_LINE_DOCS_FILE))
             AddVmOpt(b, "tests.linedocsfile", TEST_LINE_DOCS_FILE);
-        if (Locale() != null)
+        if (locale != null)
         {
-            AddVmOpt(b, "tests.locale", Locale());
+            AddVmOpt(b, "tests.locale", locale);
         }
 
-        if (TimeZone() != null)
+        if (timeZone != null)
         {
-            AddVmOpt(b, "tests.timezone", TimeZone());
+            AddVmOpt(b, "tests.timezone", timeZone);
         }
 
         if (TEST_ASSERTS_ENABLED)
@@ -100,7 +100,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
             AddVmOpt(b, "tests.asserts", "false");
         }
 
-        AddVmOpt(b, "tests.file.encoding", System.GetProperty("file.encoding"));
+        AddVmOpt(b, "tests.file.encoding", DummySystem.GetProperty("file.encoding"));
         return b.ToString();
     }
 
@@ -116,7 +116,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
         string v = value.ToString();
         // Add simplistic quoting. This varies a lot from system to system and between
         // shells... ANT should have some code for doing it properly.
-        if (Pattern.Compile("[\\s=']").Matcher(v).Find())
+        if (Regex.IsMatch(v, "[\\s=']"))
         {
             v = '"' + v + '"';
         }

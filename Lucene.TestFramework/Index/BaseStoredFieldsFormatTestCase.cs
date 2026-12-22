@@ -117,7 +117,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         if (docs.Count > 0)
         {
-            string[] idsList = docs.KeySet().ToArray<String[]>();
+            string[] idsList = docs.KeySet().ToArray();
             for (int x = 0; x < 2; x++)
             {
                 Lucene.Index.DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());

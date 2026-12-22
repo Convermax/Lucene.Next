@@ -74,6 +74,10 @@ public class ScorerIndexSearcher : IndexSearcher
 
     private sealed class AnonymousFilterWeight : FilterWeight
     {
+        public AnonymousFilterWeight(Weight @in) : base(@in)
+        {
+        }
+
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             ScorerSupplier @in = base.ScorerSupplier(context);

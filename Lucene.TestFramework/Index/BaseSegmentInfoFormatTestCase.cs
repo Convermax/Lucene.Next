@@ -225,11 +225,11 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
             7 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.DOUBLE, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextDouble() : null),
             8 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.STRING, reversed, Random().NextBoolean() ? SortField.STRING_LAST : null),
             9 => new SortedSetSortField(TestUtil.RandomSimpleString(Random()), reversed, SortedSetSelector.Type.MIN, Random().NextBoolean() ? SortField.STRING_LAST : null),
-            _ => (Func<object>)(() =>
+            _ => ((Func<SortField>)(() =>
             {
                 Fail();
                 return null;
-            })()};
+            }))()};
     }
 
     /// <summary>

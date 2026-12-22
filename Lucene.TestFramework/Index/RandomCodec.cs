@@ -50,7 +50,7 @@ public class RandomCodec : AssertingCodec
     /// <summary>
     /// Shuffled list of knn formats to use for new mappings
     /// </summary>
-    private IList<KnnVectorsFormat> knnFormats = new List();
+    private IList<KnnVectorsFormat> knnFormats = new List<KnnVectorsFormat>();
     /// <summary>
     /// unique set of format names this codec knows about
     /// </summary>
@@ -58,11 +58,11 @@ public class RandomCodec : AssertingCodec
     /// <summary>
     /// unique set of docvalues format names this codec knows about
     /// </summary>
-    public HashSet<string> dvFormatNames = new HashSet();
+    public HashSet<string> dvFormatNames = new HashSet<string>();
     /// <summary>
     /// unique set of knn format names this codec knows about
     /// </summary>
-    public HashSet<string> knnFormatNames = new HashSet();
+    public HashSet<string> knnFormatNames = new HashSet<string>();
     public readonly HashSet<string> avoidCodecs;
     /// <summary>
     /// memorized field to postingsformat mappings
@@ -249,7 +249,7 @@ public class RandomCodec : AssertingCodec
         }
     }
 
-    public RandomCodec(Random random) : this(random, Collections.EmptySet<string>())
+    public RandomCodec(Random random) : this(random, new HashSet<string>())
     {
     }
 

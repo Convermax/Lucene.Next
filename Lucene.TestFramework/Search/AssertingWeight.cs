@@ -73,7 +73,7 @@ internal class AssertingWeight : FilterWeight
                 throw new InvalidOperationException("getCalled==false");
             getCalled = true;
             if (!(leadCost >= 0))
-                throw new InvalidOperationException(leadCost);
+                throw new InvalidOperationException(leadCost.ToString());
             bool canScore = this.pclass.scoreMode.NeedsScores();
             bool canSetMinCompetitiveScore = this.pclass.scoreMode == ScoreMode.TOP_SCORES && topLevelScoringClause;
             return AssertingScorer.Wrap(inScorerSupplier[leadCost], canScore, canSetMinCompetitiveScore);
@@ -86,7 +86,7 @@ internal class AssertingWeight : FilterWeight
             BulkScorer inScorer;
             // We explicitly test both the delegate's bulk scorer, and also the normal scorer.
             // This ensures that normal scorers are sometimes tested with an asserting wrapper.
-            if (Usually(this.pclass.random))
+            if (Lucene.Tests.Util.LuceneTestCase.Usually(this.pclass.random))
             {
                 getCalled = true;
                 inScorer = inScorerSupplier.BulkScorer();
@@ -99,7 +99,7 @@ internal class AssertingWeight : FilterWeight
                     throw new InvalidOperationException("getCalled");
             }
 
-            return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc());
+            return AssertingBulkScorer.Wrap(new Random((int)this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc());
         }
 
         public override long Cost()

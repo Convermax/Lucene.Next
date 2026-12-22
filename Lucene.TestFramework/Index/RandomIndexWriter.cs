@@ -214,7 +214,7 @@ public class RandomIndexWriter : IDisposable
         return seqNo;
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator<T> : Java2CSAdapterIterator<IEnumerable<T>>
     {
         internal bool done;
         private IEnumerable<T> doc;
@@ -246,8 +246,16 @@ public class RandomIndexWriter : IDisposable
         }
     }
 
-    private sealed class AnonymousIEnumerable : IEnumerable<IEnumerable<T>>
+    private sealed class AnonymousIEnumerable<T> : IEnumerable<IEnumerable<T>>
+        where T : IndexableField
     {
+        private IEnumerable<T> doc;
+
+        public AnonymousIEnumerable(IEnumerable<T> doc)
+        {
+            this.doc = doc;
+        }
+
         public IEnumerator<IEnumerable<T>> GetEnumerator()
         {
             return new AnonymousIEnumerator<T>(doc);

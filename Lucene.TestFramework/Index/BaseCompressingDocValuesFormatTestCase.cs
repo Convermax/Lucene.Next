@@ -1,3 +1,5 @@
+using static System.MatcherAssert;
+using static System.MatcherAssert.Matchers;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Store;

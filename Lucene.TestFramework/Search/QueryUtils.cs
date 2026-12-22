@@ -513,7 +513,7 @@ public class QueryUtils: DummyAssert
         };
         IList<LeafReaderContext> context = s.GetTopReaderContext().Leaves();
         Query rewritten = s.Rewrite(q);
-        s.Search(q, new AnonymousSimpleCollector1(lastDoc, context, lastReader, maxDiff, rewritten, s));
+        s.Search(q, new AnonymousSimpleCollector1(q, lastDoc, context, lastReader, maxDiff, rewritten, s));
         if (lastReader[0] != null)
         {
             AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
@@ -526,6 +526,7 @@ public class QueryUtils: DummyAssert
         private Scorable scorer;
         private int leafPtr;
         private long intervalTimes32 = 1 * 32;
+        private readonly Query q;
         private int[] lastDoc;
         private IList<LeafReaderContext> context;
         private LeafReader[] lastReader;
@@ -533,8 +534,9 @@ public class QueryUtils: DummyAssert
         private Query rewritten;
         private readonly IndexSearcher s;
 
-        public AnonymousSimpleCollector1(int[] lastDoc, IList<LeafReaderContext> context, LeafReader[] lastReader, float maxDiff, Query rewritten, IndexSearcher s)
+        public AnonymousSimpleCollector1(Query q, int[] lastDoc, IList<LeafReaderContext> context, LeafReader[] lastReader, float maxDiff, Query rewritten, IndexSearcher s)
         {
+            this.q = q;
             this.lastDoc = lastDoc;
             this.context = context;
             this.lastReader = lastReader;
