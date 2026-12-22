@@ -124,24 +124,10 @@ public sealed class TestUtil
             T v = iterator.Current;
             if (!(allowNull || v != null))
                 throw new InvalidOperationException("allowNull||v!=null");
-            // for the first element, check that remove is not supported
-            if (i == 0)
-            {
-                throw new NotImplementedException("Do something with remove check");
-                try
-                {
-                    //iterator.Remove();
-                    throw new InvalidOperationException("broken iterator (supports remove): " + iterator);
-                }
-                catch (NotSupportedException _)
-                {
-                }
-            }
         }
 
-        throw new NotImplementedException("Do something with has next check");
-        //if (!(!iterator.HasNext()))
-        //    throw new InvalidOperationException("!iterator.HasNext()");
+        if (iterator.MoveNext())
+            throw new InvalidOperationException("!iterator.MoveNext()");
         try
         {
             iterator.Next();
@@ -169,15 +155,6 @@ public sealed class TestUtil
             T v = iterator.Current;
             if (!(v != null))
                 throw new InvalidOperationException("v!=null");
-            try
-            {
-                throw new NotImplementedException("Do something with remove check");
-                //iterator.Remove();
-                throw new InvalidOperationException("broken iterator (supports remove): " + iterator);
-            }
-            catch (NotSupportedException _)
-            {
-            }
         }
 
         try

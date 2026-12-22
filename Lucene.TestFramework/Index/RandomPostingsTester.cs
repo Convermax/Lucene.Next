@@ -1753,15 +1753,6 @@ public class RandomPostingsTester : DummyAssert
         while (iterator.MoveNext())
         {
             string? dummy = iterator.Current;
-            try
-            {
-                throw new NotImplementedException("Do something with remove check");
-                //iterator.Remove();
-                throw new InvalidOperationException("Fields.iterator() allows for removal");
-            }
-            catch (NotSupportedException _)
-            {
-            }
         }
         AssertFalse(iterator.MoveNext());
         LuceneTestCase.ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () => iterator.Next());
