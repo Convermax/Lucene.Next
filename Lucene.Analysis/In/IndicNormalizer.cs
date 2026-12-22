@@ -54,7 +54,8 @@ internal class IndicNormalizer
         scripts.Put(Tamil, new ScriptData(32, 0x0B80));
         scripts.Put(Telugu, new ScriptData(64, 0x0C00));
         scripts.Put(Kannada, new ScriptData(128, 0x0C80));
-        scripts.Put(Malayalam, new ScriptData(256, 0x0D00)); 
+        scripts.Put(Malayalam, new ScriptData(256, 0x0D00));
+        decompositions = BuildDecompositions();
         foreach (ScriptData sd in scripts.Values())
         {
             sd.decompMask = new System.BitSet(0x7F);
@@ -79,7 +80,8 @@ internal class IndicNormalizer
     /// <p>the columns are: ch1, ch2, ch3, res, flags ch1, ch2, and ch3 are the decomposition res is
     /// the composition, and flags are the scripts to which it applies.
     /// </summary>
-    private static readonly int[][] decompositions = new[]
+    private static readonly int[][] decompositions;
+    private static int[][] BuildDecompositions() => new[]
     {
         new[]
         {
@@ -672,7 +674,7 @@ internal class IndicNormalizer
         for (int i = 0; i < len; i++)
         {
             UnicodeRange block = UnicodeBlock.Of(text[i]);
-            ScriptData sd = scripts[block];
+            ScriptData sd = block == null ? null : scripts.GetValueOrDefault(block);
             if (sd != null)
             {
                 int ch = text[i] - sd.@base;

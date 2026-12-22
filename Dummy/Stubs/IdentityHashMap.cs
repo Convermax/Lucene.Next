@@ -10,7 +10,7 @@ public class IdentityHashMap<T1, T2> : Dictionary<T1, T2>
     {
         public bool Equals(T1? x, T1? y)
         {
-            return Object.Equals(x, y);
+            return Object.ReferenceEquals(x, y);
         }
 
         public int GetHashCode([DisallowNull] T1 obj)
