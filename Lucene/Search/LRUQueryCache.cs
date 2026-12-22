@@ -967,7 +967,8 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         internal readonly ReentrantReadWriteLock.ReadLock readLock;
         internal readonly ReentrantReadWriteLock.WriteLock writeLock;
         public readonly ISet<QueryCacheKey> mostRecentlyUsedCacheKeys;
-        private readonly Dictionary<QueryCacheKey, QueryMetadata> uniqueCacheKeys;
+        // Ordered from least to most recently used. Reads reorder it, so they lock it besides holding the read lock.
+        private readonly J2N.Collections.Generic.LinkedDictionary<QueryCacheKey, QueryMetadata> uniqueCacheKeys;
         internal int maxSize;
         internal readonly long maxRamBytesUsed;
         internal /*volatile*/ long ramBytesUsed;
@@ -980,7 +981,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             ReentrantReadWriteLock @lock = new ReentrantReadWriteLock();
             writeLock = @lock.GetWriteLock();
             readLock = @lock.GetReadLock();
-            uniqueCacheKeys = Collections.SynchronizedMap<QueryCacheKey, QueryMetadata>(new LinkedHashMap<QueryCacheKey, QueryMetadata>(16, 0.75F, true));
+            uniqueCacheKeys = new J2N.Collections.Generic.LinkedDictionary<QueryCacheKey, QueryMetadata>();
             mostRecentlyUsedCacheKeys = uniqueCacheKeys.KeySet();
             this.maxSize = maxSize;
             this.maxRamBytesUsed = maxRamBytesUsed;
@@ -999,7 +1000,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             return cache.KeySet();
         }
 
-        internal virtual Dictionary<QueryCacheKey, QueryMetadata> GetUniqueCacheKeys()
+        internal virtual IDictionary<QueryCacheKey, QueryMetadata> GetUniqueCacheKeys()
         {
             return uniqueCacheKeys;
         }
@@ -1042,8 +1043,16 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             {
                 IndexReader.CacheKey readerKey = cacheHelper.GetKey();
                 LRUQueryCache.CacheAndCount cached = cache.GetValueOrDefault(queryCacheKey);
-                // this get call moves the query to the most-recently-used position
-                QueryMetadata record = uniqueCacheKeys.GetValueOrDefault(queryCacheKey);
+                QueryMetadata record;
+                lock (uniqueCacheKeys)
+                {
+                    if (uniqueCacheKeys.TryGetValue(queryCacheKey, out record))
+                    {
+                        uniqueCacheKeys.Remove(queryCacheKey);
+                        uniqueCacheKeys.Add(queryCacheKey, record);
+                    }
+                }
+
                 if (record == null || record.query == null)
                 {
                     this.pclass.OnMiss(readerKey, key);
@@ -1101,7 +1110,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 writeLock.Unlock();
             }
 
-            if (this.pclass.registeredClosedListeners.PutIfAbsent(cacheKey, true) == null)
+            if (this.pclass.registeredClosedListeners.TryAdd(cacheKey, true))
             {
                 // we just created a new leaf cache, need to register a close listener
                 cacheHelper.AddClosedListener(this.pclass.ClearCoreCacheKey);
@@ -1216,25 +1225,19 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             // under a lock to make sure that mostRecentlyUsedCacheKeys and cache keep sync'ed
             if (RequiresEviction())
             {
-                IEnumerator<KeyValuePair<QueryCacheKey, QueryMetadata>> iterator = uniqueCacheKeys.EntrySet().GetEnumerator();
-                iterator.MoveNext();
                 do
                 {
-                    KeyValuePair<QueryCacheKey, QueryMetadata> entry = iterator.Next();
-                    int size = uniqueCacheKeys.Count;
-                    //iterator.Remove();
-                    if (size == uniqueCacheKeys.Count)
+                    KeyValuePair<QueryCacheKey, QueryMetadata> entry = uniqueCacheKeys.First();
+                    if (!uniqueCacheKeys.Remove(entry.Key))
                     {
-                        // size did not decrease, because the hash of the query changed since it has been
-                        // put into the cache
-                        throw new ConcurrentModificationException("Removal from the cache failed! This " + "is probably due to a query which has been modified after having been put into " + " the cache or a badly implemented clone(). Query class: [" + entry.GetKey().GetType() + "], query: [" + entry.GetKey() + "]");
+                        // the hash of the query changed since it has been put into the cache
+                        throw new ConcurrentModificationException("Removal from the cache failed! This " + "is probably due to a query which has been modified after having been put into " + " the cache or a badly implemented clone(). Query class: [" + entry.Key.GetType() + "], query: [" + entry.Key + "]");
                     }
 
-                    OnQueryEviction(entry.GetKey(), entry.GetValue().queryRamBytesUsed);
-                    Remove(entry.GetKey(), entry.GetValue().queryRamBytesUsed);
+                    OnQueryEviction(entry.Key, entry.Value.queryRamBytesUsed);
+                    Remove(entry.Key, entry.Value.queryRamBytesUsed);
                 }
-                while (iterator.MoveNext() && RequiresEviction());
-                uniqueCacheKeys.Clear();
+                while (RequiresEviction());
             }
         }
 
@@ -1243,7 +1246,10 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             writeLock.Lock();
             try
             {
-                this.pclass.queriesToClean.Add(query);
+                lock (this.pclass.queriesToClean)
+                {
+                    this.pclass.queriesToClean.Add(query);
+                }
             }
             finally
             {
@@ -1256,7 +1262,10 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             readLock.Lock();
             try
             {
-                return new List<QueryCacheKey>(mostRecentlyUsedCacheKeys);
+                lock (uniqueCacheKeys)
+                {
+                    return new List<QueryCacheKey>(mostRecentlyUsedCacheKeys);
+                }
             }
             finally
             {
@@ -1387,16 +1396,26 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     {
         lock (this)
         {
-            ISet<IndexReader.CacheKey> keysToCleanCopy = Set.CopyOf(keysToClean);
-            ISet<Query> queriesToCleanCopy = Set.CopyOf(queriesToClean);
+            ISet<IndexReader.CacheKey> keysToCleanCopy;
+            lock (keysToClean)
+            {
+                keysToCleanCopy = Set.CopyOf(keysToClean);
+                keysToClean.Clear();
+            }
+
+            ISet<Query> queriesToCleanCopy;
+            lock (queriesToClean)
+            {
+                queriesToCleanCopy = Set.CopyOf(queriesToClean);
+                queriesToClean.Clear();
+            }
+
             // Break early if there are no stale keys to be cleaned up.
             if (keysToCleanCopy.IsEmpty() && queriesToCleanCopy.IsEmpty())
             {
                 return;
             }
 
-            keysToClean.RemoveAll(keysToCleanCopy);
-            queriesToClean.RemoveAll(queriesToCleanCopy);
             foreach (QueryCacheKey queryCacheKey in Keys())
             {
                 bool shouldEvict = (queryCacheKey.cacheKey != null && keysToCleanCopy.Contains(queryCacheKey.cacheKey)) || (queryCacheKey.query != null && queriesToCleanCopy.Contains(queryCacheKey.query));
