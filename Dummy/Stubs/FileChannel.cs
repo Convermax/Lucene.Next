@@ -2,8 +2,10 @@
 using J2N;
 using J2N.IO;
 using J2N.IO.MemoryMappedFiles;
+using Microsoft.Win32.SafeHandles;
 using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Runtime.InteropServices;
 
 namespace System;
 public abstract class FileChannel: IDisposable
@@ -14,6 +16,11 @@ public abstract class FileChannel: IDisposable
 
     public static FileChannel Open(FileSystemInfo path, params OpenOption[]  options)
     {
+        if (!OperatingSystem.IsWindows() && Directory.Exists(path.FullName))
+        {
+            return new FileChannelImpl(new FileStream(OpenDirectory(path.FullName), FileAccess.Read, 0));
+        }
+
         if (options.Contains(OpenOption.READ) && !options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.CREATE))
         {
             return new FileChannelImpl(Files.NewInputStream(path, options));
@@ -27,6 +34,18 @@ public abstract class FileChannel: IDisposable
             return new FileChannelImpl(Files.NewInputStream(path));
         }
     }
+
+    // .NET refuses to open a directory as a file, so the handle to sync it with comes from libc.
+    private static SafeFileHandle OpenDirectory(string path)
+    {
+        int descriptor = OpenReadOnly(path, 0);
+        if (descriptor < 0)
+            throw new IOException($"Can't open directory {path}: {Marshal.GetLastPInvokeErrorMessage()}");
+        return new SafeFileHandle(descriptor, ownsHandle: true);
+    }
+
+    [DllImport("libc", EntryPoint = "open", SetLastError = true)]
+    private static extern int OpenReadOnly(string path, int flags);
 
     public abstract long Count();
 
@@ -85,7 +104,7 @@ internal class FileChannelImpl : FileChannel
 
     public override void Force(bool v)
     {
-        stream.Flush();
+        RandomAccess.FlushToDisk(stream.SafeFileHandle);
     }
 
     public override FileLock Lock(long position, long size, bool shared)
