@@ -101,7 +101,9 @@ public class MemorySegmentImpl : MemorySegment
     {
         if (this.segSize - curPosition < curAvail)
             throw new IndexOutOfRangeException();
-        this.vStream.ReadArray(curPosition + this.startOffset, b, offset, curAvail);
+        // The accessor rejects the position at its end, even to read nothing.
+        if (curAvail > 0)
+            this.vStream.ReadArray(curPosition + this.startOffset, b, offset, curAvail);
     }
     public void Copy<T>(ByteOrder order, long curPosition, T[] b, int offset, int curAvail) where T : unmanaged
     {
@@ -110,7 +112,8 @@ public class MemorySegmentImpl : MemorySegment
 
         if (order == ByteOrder.NativeOrder)
         {
-            this.vStream.ReadArray(curPosition + this.startOffset, b, offset, curAvail);
+            if (curAvail > 0)
+                this.vStream.ReadArray(curPosition + this.startOffset, b, offset, curAvail);
             return;
         }
         throw new NotImplementedException();
