@@ -112,7 +112,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet, Bits
         int zeroLongs = totalLongs - nonZeroLongCount;
         // No need to guard against division by zero, it will return +Infinity and things will work as
         // expected
-        long estimate = (long)Math.Round(totalLongs * Math.Log((double)(totalLongs) / zeroLongs));
+        long estimate = (long)MathUtils.Round(totalLongs * Math.Log((double)(totalLongs) / zeroLongs));
         return (int)(Math.Min(length, estimate));
     }
 

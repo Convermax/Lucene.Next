@@ -181,7 +181,7 @@ internal sealed class MultiNormsLeafSimScorer
                 }
             }
 
-            current = SmallFloat.IntToByte4((int)Math.Round(normValue));
+            current = SmallFloat.IntToByte4((int)MathUtils.Round(normValue));
             return found;
         }
 
@@ -236,7 +236,7 @@ internal sealed class MultiNormsLeafSimScorer
                 }
                 else
                 {
-                    values[i] = SmallFloat.IntToByte4((int)Math.Round(accBuf[i]));
+                    values[i] = SmallFloat.IntToByte4((int)MathUtils.Round(accBuf[i]));
                 }
             }
         }

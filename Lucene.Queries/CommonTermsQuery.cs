@@ -125,7 +125,7 @@ public class CommonTermsQuery : Query
             return (int)(minNrShouldMatch);
         }
 
-        return (int)Math.Round(minNrShouldMatch * numOptional);
+        return (int)MathUtils.Round(minNrShouldMatch * numOptional);
     }
 
     protected virtual Query BuildQuery(int maxDoc, TermStates[] contextArray, Term[] queryTerms)

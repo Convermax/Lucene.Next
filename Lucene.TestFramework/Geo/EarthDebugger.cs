@@ -81,7 +81,7 @@ public class EarthDebugger
     private int GetStepCount(double minLat, double maxLat, double minLon, double maxLon)
     {
         double distanceMeters = SloppyMath.HaversinMeters(minLat, minLon, maxLat, maxLon);
-        return Math.Max(1, (int)(Math.Round((distanceMeters / 1000.0) / MAX_KM_PER_STEP)));
+        return Math.Max(1, (int)(MathUtils.Round((distanceMeters / 1000.0) / MAX_KM_PER_STEP)));
     }
 
     // first point is inclusive, last point is exclusive!

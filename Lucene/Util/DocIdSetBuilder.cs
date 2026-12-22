@@ -334,7 +334,7 @@ public sealed class DocIdSetBuilder
             {
                 if (!(counter >= 0))
                     throw new InvalidOperationException("counter>=0");
-                long cost = (long)Math.Round(counter / numValuesPerDoc);
+                long cost = (long)MathUtils.Round(counter / numValuesPerDoc);
                 return new BitDocIdSet(bitSet, cost);
             }
             else

@@ -179,7 +179,7 @@ public class OptimizedScalarQuantizer
             for (int h = 0; h < vector.Length; h++)
             {
                 float xi = (float)(Clamp(vector[h], a, b));
-                int assignment = (int)Math.Round((xi - a) / step);
+                int assignment = (int)MathUtils.Round((xi - a) / step);
                 sumQuery += assignment;
                 destinations[i][h] = (byte)(assignment);
             }
@@ -248,7 +248,7 @@ public class OptimizedScalarQuantizer
         for (int h = 0; h < vector.Length; h++)
         {
             float xi = (float)(Clamp(vector[h], a, b));
-            int assignment = (int)Math.Round((xi - a) / step);
+            int assignment = (int)MathUtils.Round((xi - a) / step);
             sumQuery += assignment;
             destination[h] = (byte)(assignment);
         }
@@ -302,7 +302,7 @@ public class OptimizedScalarQuantizer
         foreach (double xi in vector)
         {
             // this is quantizing and then dequantizing the vector
-            double xiq = (a + step * Math.Round((Clamp(xi, a, b) - a) * stepInv));
+            double xiq = (a + step * MathUtils.Round((Clamp(xi, a, b) - a) * stepInv));
             // how much does the de-quantized value differ from the original value
             xe += xi * (xi - xiq);
             e += (xi - xiq) * (xi - xiq);
@@ -342,7 +342,7 @@ public class OptimizedScalarQuantizer
             double dbx = 0;
             foreach (float xi in vector)
             {
-                float k = (float)Math.Round((Clamp(xi, a, b) - a) * stepInv);
+                float k = (float)MathUtils.Round((Clamp(xi, a, b) - a) * stepInv);
                 float s = k / (points - 1);
                 daa += (1.0 - s) * (1.0 - s);
                 dab += (1.0 - s) * s;

@@ -38,9 +38,9 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
         if (!(graph.MaxConn() > 0))
             throw new InvalidOperationException("graph must have known max connections");
         float filterRatio = filterSize / (float)(graph.Size());
-        this.maxExplorationMultiplier = (int)(Math.Round(Math.Min(1 / filterRatio, graph.MaxConn() / 2.0)));
+        this.maxExplorationMultiplier = (int)(MathUtils.Round(Math.Min(1 / filterRatio, graph.MaxConn() / 2.0)));
         // As the filter gets exceptionally restrictive, we must spread out the exploration
-        this.minToScore = (int)(Math.Round(Math.Min(Math.Max(0, 1.0 / filterRatio - (2.0 * graph.MaxConn())), graph.MaxConn())));
+        this.minToScore = (int)(MathUtils.Round(Math.Min(Math.Max(0, 1.0 / filterRatio - (2.0 * graph.MaxConn())), graph.MaxConn())));
     }
 
     /// <summary>

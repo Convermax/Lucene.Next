@@ -432,7 +432,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
             float dxc = Math.Max(minQuantile, Math.Min(maxQuantile, v)) - minQuantile;
             // Scale the value to the range [0, 127], this is our quantized value
             // scale = 127/(maxQuantile - minQuantile)
-            int roundedDxs =(int) Math.Round(scale * dxc);
+            int roundedDxs =(int) MathUtils.Round(scale * dxc);
             // We multiply by `alpha` here to get the quantized value back into the original range
             // to aid in calculating the corrective offset
             float dxq = roundedDxs * alpha;

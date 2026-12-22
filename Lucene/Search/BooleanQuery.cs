@@ -886,7 +886,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             // Only apply similarity-based query term weighting when all occurrences have the
             // default boost of 1.0 (the common case from query parsers). When explicit boosts
             // are present (e.g. programmatic BoostQuery), preserve the original linear sum.
-            float boost = boostedClauses.Contains(query) ? (float)(boostSum) : similarity.ComputeQueryTermWeight(checked((int)Math.Round(boostSum)));
+            float boost = boostedClauses.Contains(query) ? (float)(boostSum) : similarity.ComputeQueryTermWeight(checked((int)MathUtils.Round(boostSum)));
             if (boost != 1F)
             {
                 query = new BoostQuery(query, boost);

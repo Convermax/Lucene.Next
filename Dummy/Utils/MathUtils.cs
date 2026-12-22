@@ -28,6 +28,19 @@ public class MathUtils
         return checked((int)value);
     }
 
+    // Java rounds a half up, Math.Round of .NET rounds it to the even neighbour.
+    public static long Round(double value)
+    {
+        double floor = Math.Floor(value);
+        return (long)(value - floor >= 0.5 ? floor + 1 : floor);
+    }
+
+    public static int Round(float value)
+    {
+        float floor = MathF.Floor(value);
+        return (int)(value - floor >= 0.5f ? floor + 1 : floor);
+    }
+
     public static int CeilDiv(int x, int y)
     {
         int q = x / y;
