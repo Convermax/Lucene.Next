@@ -291,8 +291,9 @@ internal class AssertingSpans : Spans
 
     internal class AssertingDISI : FilterDocIdSetIterator
     {
-        internal AssertingDISI(DocIdSetIterator @in) : base(@in)
+        internal AssertingDISI(AssertingSpans pclass, DocIdSetIterator @in) : base(@in)
         {
+            this.pclass = pclass;
         }
 
         public override int DocID()

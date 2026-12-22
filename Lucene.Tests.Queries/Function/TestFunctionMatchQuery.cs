@@ -53,7 +53,7 @@ public class TestFunctionMatchQuery : FunctionTestSetup
 
     public virtual void TestTwoPhaseIteratorMatchCost()
     {
-        DoublePredicate predicate = ((_) => true);
+        Func<double, bool> predicate = ((_) => true);
         // should use default match cost
         FunctionMatchQuery fmq = new FunctionMatchQuery(@in, predicate);
         AssertEquals(DEFAULT_MATCH_COST, GetMatchCost(fmq), 0.1);

@@ -191,7 +191,7 @@ public class TestIntervals : LuceneTestCase
         public override void ConsumeTerms(Query query, params Term[] terms)
         {
             visitedSources[0]++;
-            actualTerms.AddAll(Arrays.Stream(terms).Map(this.pclass.Term.Text()).ToList());
+            actualTerms.AddAll(terms.Select(t => t.Text()).ToList());
         }
 
         public override void VisitLeaf(Query query)
@@ -837,7 +837,7 @@ public class TestIntervals : LuceneTestCase
     {
         {
             IntervalsSource source = Intervals.Range(new BytesRef("porridge"), null, false, false);
-            CheckIntervals(source, "field1", 5, new int[][] { new[] { 3, 3 }, new[] { 9, 9, 10, 10, 14, 14, 18, 18, 22, 22, 26, 26, 27, 27 }, new[] { 9, 9, 10, 10, 11, 11, 14, 14, 18, 18, 22, 22, 26, 26 }, new[] { 8, 8 }, new[] { 9, 9, 10, 10, 12, 12, 14, 14, 18, 18, 21, 21 }, new[] { } });
+            CheckIntervals(source, "field1", 5, new int[][] { new int[] { 3, 3 }, new int[] { 9, 9, 10, 10, 14, 14, 18, 18, 22, 22, 26, 26, 27, 27 }, new int[] { 9, 9, 10, 10, 11, 11, 14, 14, 18, 18, 22, 22, 26, 26 }, new int[] { 8, 8 }, new int[] { 9, 9, 10, 10, 12, 12, 14, 14, 18, 18, 21, 21 }, new int[] { } });
             MatchesIterator mi = GetMatches(source, 3, "field1");
             AssertNotNull(mi);
             AssertMatch(mi, 8, 8, 37, 41);
@@ -845,7 +845,7 @@ public class TestIntervals : LuceneTestCase
 
         {
             IntervalsSource source = Intervals.Range(null, new BytesRef("anyone"), false, true);
-            CheckIntervals(source, "field1", 1, new int[][] { new[] { 4, 4 }, new[] { }, new[] { }, new[] { }, new[] { }, new[] { } });
+            CheckIntervals(source, "field1", 1, new int[][] { new int[] { 4, 4 }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { } });
             MatchesIterator mi = GetMatches(source, 0, "field1");
             AssertNotNull(mi);
             AssertMatch(mi, 4, 4, 23, 29);

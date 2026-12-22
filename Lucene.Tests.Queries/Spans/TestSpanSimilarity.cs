@@ -33,7 +33,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The DFR basic models to test.
     /// </summary>
-    private static readonly BasicModel[] BASIC_MODELS = new[]
+    private static readonly BasicModel[] BASIC_MODELS = new BasicModel[]
     {
         new BasicModelG(),
         new BasicModelIF(),
@@ -43,12 +43,12 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The DFR aftereffects to test.
     /// </summary>
-    private static readonly AfterEffect[] AFTER_EFFECTS = new[]
+    private static readonly AfterEffect[] AFTER_EFFECTS = new AfterEffect[]
     {
         new AfterEffectB(),
         new AfterEffectL()
     };
-    private static readonly Normalization[] NORMALIZATIONS = new[]
+    private static readonly Normalization[] NORMALIZATIONS = new Normalization[]
     {
         new NormalizationH1(),
         new NormalizationH2(),
@@ -59,7 +59,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// The distributions for IB.
     /// </summary>
-    private static readonly Distribution[] DISTRIBUTIONS = new[]
+    private static readonly Distribution[] DISTRIBUTIONS = new Distribution[]
     {
         new DistributionLL(),
         new DistributionSPL()
@@ -67,7 +67,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// Lambdas for IB.
     /// </summary>
-    private static readonly Lambda[] LAMBDAS = new[]
+    private static readonly Lambda[] LAMBDAS = new Lambda[]
     {
         new LambdaDF(),
         new LambdaTTF()
@@ -75,7 +75,7 @@ public class TestSpanSimilarity : LuceneTestCase
     /// <summary>
     /// Independence measures for DFI
     /// </summary>
-    private static readonly Independence[] INDEPENDENCE_MEASURES = new[]
+    private static readonly Independence[] INDEPENDENCE_MEASURES = new Independence[]
     {
         new IndependenceStandardized(),
         new IndependenceSaturated(),

@@ -144,7 +144,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
     {
         var v1 = new ConstKnnFloatValueSource(new float[] { 2.0F, 1.0F, 1.0F });
         var v2 = new FloatKnnVectorFieldSource("knnFloatField3");
-        AssertHits(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.F });
+        AssertHits(new FloatVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.0F });
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
     {
         var v1 = new ConstKnnByteVectorValueSource(new byte[] { 2, 1, 1 });
         var v2 = new ByteKnnVectorFieldSource("knnByteField3");
-        AssertHits(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.F });
+        AssertHits(new ByteVectorSimilarityFunction(VectorSimilarityFunction.EUCLIDEAN, v1, v2), new float[] { 0.5F, 0.0F });
     }
 
     [Fact]

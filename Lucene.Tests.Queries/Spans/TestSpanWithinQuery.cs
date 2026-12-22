@@ -96,7 +96,7 @@ public class TestSpanWithinQuery : LuceneTestCase
         SpanQuery big = SpanQuery("field", "one", "five");
         SpanQuery little = SpanQuery("field", "two", "three");
         SpanWithinQuery query = new SpanWithinQuery(big, little);
-        int[] expectedDocs = new[]
+        int[] expectedDocs = new int[]
         {
             0,
             1,
@@ -110,7 +110,7 @@ public class TestSpanWithinQuery : LuceneTestCase
         SpanQuery big = SpanQuery("field", "ten", "one");
         SpanQuery little = SpanQuery("field", "two", "three");
         SpanWithinQuery query = new SpanWithinQuery(big, little);
-        int[] expectedDocs = new[]
+        int[] expectedDocs = new int[]
         {
         };
         Check(query, expectedDocs);
@@ -144,7 +144,7 @@ public class TestSpanWithinQuery : LuceneTestCase
         SpanQuery big = SpanNearQuery("field", new string[] { "one", "two", "three", "four" });
         SpanQuery little = SpanNearQuery("field", new string[] { "two", "three" });
         SpanWithinQuery query = new SpanWithinQuery(big, little);
-        int[] expectedDocs = new[]
+        int[] expectedDocs = new int[]
         {
             0,
             1,
@@ -159,7 +159,7 @@ public class TestSpanWithinQuery : LuceneTestCase
         SpanQuery big = SpanNearQuery("field", new string[] { "ten", "nine", "eight" });
         SpanQuery little = SpanNearQuery("field", new string[] { "nine", "eight" });
         SpanWithinQuery query = new SpanWithinQuery(big, little);
-        int[] expectedDocs = new[]
+        int[] expectedDocs = new int[]
         {
             13
         };

@@ -376,7 +376,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         LeafReader wrapper = GetOnlyLeafReader(reader);
         string field = "body";
         Terms terms = wrapper.Terms(field);
-        IComparer<TermAndFreq> compareFreq = Comparator.ComparingInt(((tf) => tf.freq));
+        IComparer<TermAndFreq> compareFreq = Comparator.ComparingInt<TermAndFreq>(((tf) => tf.freq));
         PriorityQueue<TermAndFreq> lowFreqQueue = PriorityQueue.UsingComparator(5, compareFreq.Reversed());
         PriorityQueue<TermAndFreq> highFreqQueue = PriorityQueue.UsingComparator(5, compareFreq);
         try
