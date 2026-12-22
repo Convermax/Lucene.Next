@@ -52,36 +52,36 @@ public sealed class NoOutputs : Outputs<object>
     public override object Common(object output1, object output2)
     {
         if (!(output1 == NO_OUTPUT))
-            Trace.Fail("output1==NO_OUTPUT");
+            throw new InvalidOperationException("output1==NO_OUTPUT");
         if (!(output2 == NO_OUTPUT))
-            Trace.Fail("output2==NO_OUTPUT");
+            throw new InvalidOperationException("output2==NO_OUTPUT");
         return NO_OUTPUT;
     }
 
     public override object Subtract(object output, object inc)
     {
         if (!(output == NO_OUTPUT))
-            Trace.Fail("output==NO_OUTPUT");
+            throw new InvalidOperationException("output==NO_OUTPUT");
         if (!(inc == NO_OUTPUT))
-            Trace.Fail("inc==NO_OUTPUT");
+            throw new InvalidOperationException("inc==NO_OUTPUT");
         return NO_OUTPUT;
     }
 
     public override object Add(object prefix, object output)
     {
         if (!(prefix == NO_OUTPUT))
-            Trace.Fail("got " + prefix);
+            throw new InvalidOperationException("got " + prefix);
         if (!(output == NO_OUTPUT))
-            Trace.Fail("output==NO_OUTPUT");
+            throw new InvalidOperationException("output==NO_OUTPUT");
         return NO_OUTPUT;
     }
 
     public override object Merge(object first, object second)
     {
         if (!(first == NO_OUTPUT))
-            Trace.Fail("first==NO_OUTPUT");
+            throw new InvalidOperationException("first==NO_OUTPUT");
         if (!(second == NO_OUTPUT))
-            Trace.Fail("second==NO_OUTPUT");
+            throw new InvalidOperationException("second==NO_OUTPUT");
         return NO_OUTPUT;
     }
 

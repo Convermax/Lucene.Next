@@ -187,7 +187,7 @@ public class TestFactories : BaseTokenStreamTestCase
         internal FactoryAnalyzer(TokenizerFactory tokenizer, TokenFilterFactory tokenfilter, CharFilterFactory charFilter)
         {
             if (!(tokenizer != null))
-                Debug.Fail("tokenizer!=null");
+                throw new InvalidOperationException("tokenizer!=null");
             this.tokenizer = tokenizer;
             this.charFilter = charFilter;
             this.tokenfilter = tokenfilter;

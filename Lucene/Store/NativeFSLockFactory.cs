@@ -185,9 +185,9 @@ public sealed class NativeFSLockFactory : FSLockFactory
                     using (FileLock @lock = this.@lock)
                     {
                         if (!(@lock != null))
-                            Trace.Fail("@lock!=null");
+                            throw new InvalidOperationException("@lock!=null");
                         if (!(channel != null))
-                            Trace.Fail("channel!=null");
+                            throw new InvalidOperationException("channel!=null");
                     }
                 }
                 finally

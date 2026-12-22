@@ -87,7 +87,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         long maxSizeInBytesPerSegment = (maxRamBytesUsed / this.numberOfPartitions);
         for (int i = 0; i < numberOfPartitions; i++)
         {
-            lruQueryCachePartition[i] = new LRUQueryCachePartition(maxSizePerSegment, maxSizeInBytesPerSegment);
+            lruQueryCachePartition[i] = new LRUQueryCachePartition(maxSizePerSegment, maxSizeInBytesPerSegment, this);
         }
 
         if (cacheCleanUpParameters != null && cacheCleanUpParameters.GetScheduledThreadPoolExecutor().IsPresent())
@@ -221,7 +221,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     protected virtual void OnMiss(object readerCoreKey, Query query)
     {
         if (!(query != null))
-            Trace.Fail("query!=null");
+            throw new InvalidOperationException("query!=null");
         missCount.Add(1);
     }
 
@@ -347,9 +347,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     public virtual CacheAndCount Get(Query key, IndexReader.CacheHelper cacheHelper)
     {
         if (!(key is BoostQuery == false))
-            Trace.Fail("keyisBoostQuery==false");
+            throw new InvalidOperationException("keyisBoostQuery==false");
         if (!(key is ConstantScoreQuery == false))
-            Trace.Fail("keyisConstantScoreQuery==false");
+            throw new InvalidOperationException("keyisConstantScoreQuery==false");
         IndexReader.CacheKey readerKey = cacheHelper.GetKey();
         QueryCacheKey queryCacheKey = new QueryCacheKey(readerKey, key);
         int partitionNumber = GetPartitionNumber(queryCacheKey);
@@ -359,9 +359,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     public virtual void PutIfAbsent(Query query, CacheAndCount cached, IndexReader.CacheHelper cacheHelper)
     {
         if (!(query is BoostQuery == false))
-            Trace.Fail("queryisBoostQuery==false");
+            throw new InvalidOperationException("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
-            Debug.Fail("queryisConstantScoreQuery==false");
+            throw new InvalidOperationException("queryisConstantScoreQuery==false");
         IndexReader.CacheKey key = cacheHelper.GetKey();
         QueryCacheKey queryCacheKey = new QueryCacheKey(key, query);
         int partitionNumber = GetPartitionNumber(queryCacheKey);
@@ -838,7 +838,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
 
             if (!(cached != null))
-                Trace.Fail("cached!=null");
+                throw new InvalidOperationException("cached!=null");
             if (cached == CacheAndCount.EMPTY)
             {
                 return null;
@@ -974,8 +974,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         internal /*volatile*/ long cacheCount;
         internal /*volatile*/ long cacheSize;
         internal readonly Dictionary<QueryCacheKey, LRUQueryCache.CacheAndCount> cache;
-        internal LRUQueryCachePartition(int maxSize, long maxRamBytesUsed)
+        internal LRUQueryCachePartition(int maxSize, long maxRamBytesUsed, LRUQueryCache pclass)
         {
+            this.pclass = pclass;
             ReentrantReadWriteLock @lock = new ReentrantReadWriteLock();
             writeLock = @lock.GetWriteLock();
             readLock = @lock.GetReadLock();
@@ -1033,16 +1034,16 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         internal virtual LRUQueryCache.CacheAndCount Get(QueryCacheKey queryCacheKey, Query key, IndexReader.CacheHelper cacheHelper)
         {
             if (!(key is BoostQuery == false))
-                Debug.Fail("keyisBoostQuery==false");
+                throw new InvalidOperationException("keyisBoostQuery==false");
             if (!(key is ConstantScoreQuery == false))
-                Debug.Fail("keyisConstantScoreQuery==false");
+                throw new InvalidOperationException("keyisConstantScoreQuery==false");
             readLock.Lock();
             try
             {
                 IndexReader.CacheKey readerKey = cacheHelper.GetKey();
-                LRUQueryCache.CacheAndCount cached = cache[queryCacheKey];
+                LRUQueryCache.CacheAndCount cached = cache.GetValueOrDefault(queryCacheKey);
                 // this get call moves the query to the most-recently-used position
-                QueryMetadata record = uniqueCacheKeys[queryCacheKey];
+                QueryMetadata record = uniqueCacheKeys.GetValueOrDefault(queryCacheKey);
                 if (record == null || record.query == null)
                 {
                     this.pclass.OnMiss(readerKey, key);
@@ -1069,9 +1070,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         internal virtual void PutIfAbsent(QueryCacheKey queryCacheKey, Query query, IndexReader.CacheHelper cacheHelper, LRUQueryCache.CacheAndCount cached)
         {
             if (!(query is BoostQuery == false))
-                Debug.Fail("queryisBoostQuery==false");
+                throw new InvalidOperationException("queryisBoostQuery==false");
             if (!(query is ConstantScoreQuery == false))
-                Debug.Fail("queryisConstantScoreQuery==false");
+                throw new InvalidOperationException("queryisConstantScoreQuery==false");
             // Pre-calculate values outside lock
             long ramBytes = queryCacheKey.RamBytesUsed();
             IndexReader.CacheKey cacheKey = cacheHelper.GetKey();
@@ -1110,7 +1111,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         protected virtual void OnClear()
         {
             if (!(writeLock.IsHeldByCurrentThread()))
-                Debug.Fail("writeLock.IsHeldByCurrentThread()");
+                throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             Interlocked.Exchange(ref this.ramBytesUsed, 0);
             Interlocked.Exchange(ref this.cacheSize, 0);
         }
@@ -1211,7 +1212,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         private void EvictIfNecessary()
         {
             if (!(writeLock.IsHeldByCurrentThread()))
-                Debug.Fail("writeLock.IsHeldByCurrentThread()");
+                throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             // under a lock to make sure that mostRecentlyUsedCacheKeys and cache keep sync'ed
             if (RequiresEviction())
             {

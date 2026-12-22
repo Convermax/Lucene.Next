@@ -691,7 +691,7 @@ internal class BrazilianStemmer
         if (RV == null)
             return false;
         // suffix length = 7
-        if (RV.Length() >= 7)
+        if (RV.Length >= 7)
         {
             if (Suffix(RV, "issemos"))
             {

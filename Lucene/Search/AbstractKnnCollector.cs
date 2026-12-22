@@ -46,7 +46,7 @@ public abstract class AbstractKnnCollector : KnnCollector
     public void IncVisitedCount(int count)
     {
         if (!(count >= 0))
-            Debug.Fail("count>=0");
+            throw new InvalidOperationException("count>=0");
         this.visitedCount += count;
     }
 

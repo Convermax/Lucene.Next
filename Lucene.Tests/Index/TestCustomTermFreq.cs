@@ -47,7 +47,7 @@ public class TestCustomTermFreq : LuceneTestCase
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
             if (!(terms.Length == termFreqs.Length))
-                Trace.Fail("terms.length==termFreqs.length");
+                throw new InvalidOperationException("terms.length==termFreqs.length");
         }
 
         public override bool IncrementToken()

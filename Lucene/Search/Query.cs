@@ -116,7 +116,7 @@ public abstract class Query: IEquatable<Query>
     /// </summary>
     protected bool SameClassAs(Query other)
     {
-        return type.Equals(other.type);
+        return other != null && type.Equals(other.type);
     }
 
     private readonly int CLASS_NAME_HASH;

@@ -714,7 +714,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
                 else
                 {
                     if (!(Character.IsDigit(lastCH)))
-                        Debug.Fail("Character.IsDigit(lastCH)");
+                        throw new InvalidOperationException("Character.IsDigit(lastCH)");
                     if (Character.IsLetter(ch) && Has(flags, SPLIT_ON_NUMERICS))
                     {
                         // start new token on number -> letter change
@@ -851,7 +851,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             else
             {
                 if (!(wordParts[upto].type == LETTER))
-                    Debug.Fail("wordParts[upto].type==LETTER");
+                    throw new InvalidOperationException("wordParts[upto].type==LETTER");
                 // always output single word, optionally surrounded by delims:
                 if (Has(flags, GENERATE_WORD_PARTS) || wordParts.Count == 1)
                 {

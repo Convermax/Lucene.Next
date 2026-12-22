@@ -57,7 +57,7 @@ internal sealed class WANDScorer : Scorer
             // exponent, the cast produces a normal value.
             // normal double
             if (!(d == 0 || Math.Floor(Math.Log2(d)) >= DOUBLE_MIN_EXPONENT))
-                Trace.Fail("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
+                throw new InvalidOperationException("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
             return FLOAT_MANTISSA_BITS - 1 - (int)Math.Floor(Math.Log2(d));//Math.GetExponent(d);
         }
     }
@@ -71,9 +71,9 @@ internal sealed class WANDScorer : Scorer
     internal static long ScaleMaxScore(float maxScore, int scalingFactor)
     {
         if (!(float.IsNaN(maxScore) == false))
-            Trace.Fail("Float.IsNaN(maxScore)==false");
+            throw new InvalidOperationException("Float.IsNaN(maxScore)==false");
         if (!(maxScore >= 0))
-            Trace.Fail("maxScore>=0");
+            throw new InvalidOperationException("maxScore>=0");
         // NOTE: because doubles have more amplitude than floats for the
         // exponent, the scalb call produces an accurate value.
         double scaled = Math.ScaleB((double)(maxScore), scalingFactor);
@@ -95,9 +95,9 @@ internal sealed class WANDScorer : Scorer
     private static long ScaleMinScore(float minScore, int scalingFactor)
     {
         if (!(float.IsFinite(minScore)))
-            Trace.Fail("Float.IsFinite(minScore)");
+            throw new InvalidOperationException("Float.IsFinite(minScore)");
         if (!(minScore >= 0))
-            Trace.Fail("minScore>=0");
+            throw new InvalidOperationException("minScore>=0");
         // like for scaleMaxScore, this scalb call is accurate
         double scaled = Math.ScaleB((double)(minScore), scalingFactor);
         // round down, cast might lower the value again if scaled > long.MaxValue
@@ -143,7 +143,7 @@ internal sealed class WANDScorer : Scorer
         allScorers = scorers.ToArray();
         this.minCompetitiveScore = 0;
         if (!(minShouldMatch >= 0))
-            Trace.Fail("minShouldMatch should not be negative, but got " + minShouldMatch);
+            throw new InvalidOperationException("minShouldMatch should not be negative, but got " + minShouldMatch);
         this.minShouldMatch = minShouldMatch;
         this.doc = -1;
         // will be computed on the first call to nextDoc/advance
@@ -202,17 +202,17 @@ internal sealed class WANDScorer : Scorer
             for (int i = 0; i < tailSize; ++i)
             {
                 if (!(tail[i].doc < doc))
-                    Trace.Fail("tail[i].doc<doc");
+                    throw new InvalidOperationException("tail[i].doc<doc");
                 maxScoreSum = checked(maxScoreSum + tail[i].scaledMaxScore);
             }
 
             if (!(maxScoreSum == tailMaxScore))
-                Debug.Fail(maxScoreSum + " " + tailMaxScore);
+                throw new InvalidOperationException(maxScoreSum + " " + tailMaxScore);
             IList<float> leadScores = new List<float>();
             for (DisiWrapper w = lead; w != null; w = w.next)
             {
                 if (!(w.doc == doc))
-                    Debug.Fail("w.doc==doc");
+                    throw new InvalidOperationException("w.doc==doc");
                 leadScores.Add(w.scorable.Score());
             }
 
@@ -226,11 +226,11 @@ internal sealed class WANDScorer : Scorer
             }
 
             if (!(recomputedLeadScore == leadScore))
-                Debug.Fail("recomputedLeadScore==leadScore");
+                throw new InvalidOperationException("recomputedLeadScore==leadScore");
             if (!(minCompetitiveScore == 0 || tailMaxScore < minCompetitiveScore || tailSize < minShouldMatch))
-                Trace.Fail("minCompetitiveScore==0||tailMaxScore<minCompetitiveScore||tailSize<minShouldMatch");
+                throw new InvalidOperationException("minCompetitiveScore==0||tailMaxScore<minCompetitiveScore||tailSize<minShouldMatch");
             if (!(doc <= upTo))
-                Trace.Fail("doc<=upTo");
+                throw new InvalidOperationException("doc<=upTo");
         }
 
         foreach (DisiWrapper w in head)
@@ -239,12 +239,12 @@ internal sealed class WANDScorer : Scorer
             {
                 // After calling advance() but before matches()
                 if (!(w.doc >= doc))
-                    Debug.Fail("w.doc>=doc");
+                    throw new InvalidOperationException("w.doc>=doc");
             }
             else
             {
                 if (!(w.doc > doc))
-                    Debug.Fail("w.doc>doc");
+                    throw new InvalidOperationException("w.doc>doc");
             }
         }
 
@@ -256,12 +256,12 @@ internal sealed class WANDScorer : Scorer
         // Let this disjunction know about the new min score so that it can skip
         // over clauses that produce low scores.
         if (!(scoreMode == ScoreMode.TOP_SCORES))
-            Trace.Fail("minCompetitiveScore can only be set for ScoreMode.TOP_SCORES, but got: " + scoreMode);
+            throw new InvalidOperationException("minCompetitiveScore can only be set for ScoreMode.TOP_SCORES, but got: " + scoreMode);
         if (!(minScore >= 0))
-            Trace.Fail("minScore>=0");
+            throw new InvalidOperationException("minScore>=0");
         long scaledMinScore = ScaleMinScore(minScore, scalingFactor);
         if (!(scaledMinScore >= minCompetitiveScore))
-            Trace.Fail("scaledMinScore>=minCompetitiveScore");
+            throw new InvalidOperationException("scaledMinScore>=minCompetitiveScore");
         minCompetitiveScore = scaledMinScore;
     }
 
@@ -311,7 +311,7 @@ internal sealed class WANDScorer : Scorer
                 this.pclass.// Update score bounds if necessary
                 MoveToNextBlock(target);
                 if (!(this.pclass.upTo >= target))
-                    Debug.Fail("upTo>=target");
+                    throw new InvalidOperationException("upTo>=target");
                 headTop = this.pclass.head.Top();
             }
 
@@ -342,7 +342,7 @@ internal sealed class WANDScorer : Scorer
         public override bool Matches()
         {
             if (!(this.pclass.lead == null))
-                Debug.Fail("lead==null");
+                throw new InvalidOperationException("lead==null");
             this.pclass.MoveToNextCandidate();
             long scaledLeadScore = 0;
             if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
@@ -353,7 +353,7 @@ internal sealed class WANDScorer : Scorer
             while (scaledLeadScore < this.pclass.minCompetitiveScore || this.pclass.freq < this.pclass.minShouldMatch)
             {
                 if (!(this.pclass.EnsureConsistent()))
-                    Debug.Fail("EnsureConsistent()");
+                    throw new InvalidOperationException("EnsureConsistent()");
                 if (scaledLeadScore + this.pclass.tailMaxScore < this.pclass.minCompetitiveScore || this.pclass.freq + this.pclass.tailSize < this.pclass.minShouldMatch)
                 {
                     return false;
@@ -367,14 +367,14 @@ internal sealed class WANDScorer : Scorer
                     if (this.pclass.scoreMode == ScoreMode.TOP_SCORES && this.pclass.lead != prevLead)
                     {
                         if (!(prevLead == this.pclass.lead.next))
-                            Debug.Fail("prevLead==lead.next");
+                            throw new InvalidOperationException("prevLead==lead.next");
                         scaledLeadScore = ScaleMaxScore((float)(MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS)), this.pclass.scalingFactor);
                     }
                 }
             }
 
             if (!(this.pclass.EnsureConsistent()))
-                Debug.Fail("EnsureConsistent()");
+                throw new InvalidOperationException("EnsureConsistent()");
             return true;
         }
 
@@ -413,7 +413,7 @@ internal sealed class WANDScorer : Scorer
     private void AddUnpositionedLead(DisiWrapper lead)
     {
         if (!(lead.doc == -1))
-            Debug.Fail("lead.doc==-1");
+            throw new InvalidOperationException("lead.doc==-1");
         lead.next = this.lead;
         this.lead = lead;
         freq += 1;
@@ -554,7 +554,7 @@ internal sealed class WANDScorer : Scorer
     private void MoveToNextBlock(int target)
     {
         if (!(lead == null))
-            Trace.Fail("lead==null");
+            throw new InvalidOperationException("lead==null");
         while (upTo < DocIdSetIterator.NO_MORE_DOCS)
         {
             if (head.Count() == 0)
@@ -571,7 +571,7 @@ internal sealed class WANDScorer : Scorer
                 // move to the next block in order to not miss any potential hits between
                 // `target` and `head.top().doc`.
                 if (!(head.Top().doc >= target))
-                    Trace.Fail("head.Top().doc>=target");
+                    throw new InvalidOperationException("head.Top().doc>=target");
                 UpdateMaxScores(target);
                 break;
             }
@@ -582,9 +582,9 @@ internal sealed class WANDScorer : Scorer
         }
 
         if (!(head.Count() == 0 || head.Top().doc <= upTo))
-            Debug.Fail("head.Count==0||head.Top().doc<=upTo");
+            throw new InvalidOperationException("head.Count==0||head.Top().doc<=upTo");
         if (!(upTo >= target))
-            Trace.Fail("upTo>=target");
+            throw new InvalidOperationException("upTo>=target");
     }
 
     /// <summary>
@@ -597,7 +597,7 @@ internal sealed class WANDScorer : Scorer
         // pop all documents which are on this doc
         lead = head.Pop();
         if (!(doc == lead.doc))
-            Debug.Fail("doc==lead.doc");
+            throw new InvalidOperationException("doc==lead.doc");
         lead.next = null;
         freq = 1;
         if (scoreMode == ScoreMode.TOP_SCORES)
@@ -629,7 +629,7 @@ internal sealed class WANDScorer : Scorer
         tailSize = 0;
         tailMaxScore = 0;
         if (!(EnsureConsistent()))
-            Trace.Fail("EnsureConsistent()");
+            throw new InvalidOperationException("EnsureConsistent()");
     }
 
     public override float Score()
@@ -736,7 +736,7 @@ internal sealed class WANDScorer : Scorer
     private DisiWrapper PopTail()
     {
         if (!(tailSize > 0))
-            Trace.Fail("tailSize>0");
+            throw new InvalidOperationException("tailSize>0");
         DisiWrapper result = tail[0];
         tail[0] = tail[--tailSize];
         DownHeapMaxScore(tail, tailSize);

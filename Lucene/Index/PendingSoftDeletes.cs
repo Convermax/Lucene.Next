@@ -52,14 +52,14 @@ public sealed class PendingSoftDeletes : PendingDeletes
             {
                 // delete it here too!
                 if (!(hardDeletes.Delete(docID) == false))
-                    Trace.Fail("hardDeletes.Delete(docID)==false");
+                    throw new InvalidOperationException("hardDeletes.Delete(docID)==false");
             }
             else
             {
                 // if it was deleted subtract the delCount
                 pendingDeleteCount--;
                 if (!(AssertPendingDeletes()))
-                    Trace.Fail("AssertPendingDeletes()");
+                    throw new InvalidOperationException("AssertPendingDeletes()");
             }
 
             return true;
@@ -87,7 +87,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
                 iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
                 newDelCount = ApplySoftDeletes(iterator, GetMutableBits());
                 if (!(newDelCount >= 0))
-                    Trace.Fail(" illegal pending delete count: " + newDelCount);
+                    throw new InvalidOperationException(" illegal pending delete count: " + newDelCount);
             }
             else
             {
@@ -96,12 +96,12 @@ public sealed class PendingSoftDeletes : PendingDeletes
             }
 
             if (!(info.GetSoftDelCount() == newDelCount))
-                Trace.Fail("softDeleteCount doesn't match " + info.GetSoftDelCount() + " != " + newDelCount);
+                throw new InvalidOperationException("softDeleteCount doesn't match " + info.GetSoftDelCount() + " != " + newDelCount);
             dvGeneration = info.GetDocValuesGen();
         }
 
         if (!(GetDelCount() <= info.info.MaxDoc()))
-            Trace.Fail(GetDelCount() + " > " + info.info.MaxDoc());
+            throw new InvalidOperationException(GetDelCount() + " > " + info.info.MaxDoc());
     }
 
     internal override bool WriteLiveDocs(Lucene.Store.Directory dir)
@@ -138,7 +138,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
     internal static int ApplySoftDeletes(DocIdSetIterator iterator, FixedBitSet bits)
     {
         if (!(iterator != null))
-            Trace.Fail("iterator!=null");
+            throw new InvalidOperationException("iterator!=null");
         int newDeletes = 0;
         int docID;
         DocValuesFieldUpdates.Iterator hasValue = iterator is DocValuesFieldUpdates.Iterator ? (DocValuesFieldUpdates.Iterator)(iterator) : null;
@@ -172,24 +172,24 @@ public sealed class PendingSoftDeletes : PendingDeletes
         {
             pendingDeleteCount += ApplySoftDeletes(iterator, GetMutableBits());
             if (!(AssertPendingDeletes()))
-                Trace.Fail("AssertPendingDeletes()");
+                throw new InvalidOperationException("AssertPendingDeletes()");
             this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
             base.DropChanges();
         }
 
         if (!(dvGeneration < info.GetDocValuesGen()))
-            Trace.Fail("we have seen this generation update already: " + dvGeneration + " vs. " + info.GetDocValuesGen());
+            throw new InvalidOperationException("we have seen this generation update already: " + dvGeneration + " vs. " + info.GetDocValuesGen());
         if (!(dvGeneration != -2))
-            Trace.Fail("docValues generation is still uninitialized");
+            throw new InvalidOperationException("docValues generation is still uninitialized");
         dvGeneration = info.GetDocValuesGen();
     }
 
     private bool AssertPendingDeletes()
     {
         if (!(pendingDeleteCount + info.GetSoftDelCount() >= 0))
-            Trace.Fail("illegal pending delete count: " + (pendingDeleteCount + info.GetSoftDelCount()));
+            throw new InvalidOperationException("illegal pending delete count: " + (pendingDeleteCount + info.GetSoftDelCount()));
         if (!(info.info.MaxDoc() >= GetDelCount()))
-            Trace.Fail("info.info.MaxDoc()>=GetDelCount()");
+            throw new InvalidOperationException("info.info.MaxDoc()>=GetDelCount()");
         return true;
     }
 
@@ -273,7 +273,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         else
         {
             FieldInfosFormat fisFormat = segInfo.GetCodec().FieldInfosFormat();
-            string segmentSuffix = Convert.ToString(info.GetFieldInfosGen(), Character.MaxRadix);
+            string segmentSuffix = LongUtils.ToString(info.GetFieldInfosGen(), Character.MaxRadix);
             return fisFormat.Read(dir, segInfo, segmentSuffix, IOContext.READONCE);
         }
     }

@@ -24,8 +24,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis.Miscellaneous;
 public sealed class TruncateTokenFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-    private readonly KeywordAttribute keywordAttr = AddAttribute(typeof(KeywordAttribute));
+    private readonly CharTermAttribute termAttribute;
+    private readonly KeywordAttribute keywordAttr;
     private readonly int truncateAfter;
     private readonly bool useCodePoints;
     /// <summary>
@@ -60,6 +60,8 @@ public sealed class TruncateTokenFilter : TokenFilter
 
     private TruncateTokenFilter(TokenStream input, int truncateAfter, bool useCodePoints) : base(input)
     {
+        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         if (truncateAfter < 1)
         {
             throw new ArgumentException("truncateAfter parameter must be a positive number: " + truncateAfter);
@@ -81,7 +83,7 @@ public sealed class TruncateTokenFilter : TokenFilter
             return true;
         }
 
-        int len = termAttribute.length();
+        int len = termAttribute.Length;
         if (len <= truncateAfter)
         {
             // the term is short enough, so we do not need to modify it
@@ -92,11 +94,11 @@ public sealed class TruncateTokenFilter : TokenFilter
         if (useCodePoints)
         {
             // code based on ICU4J's com.ibm.icu.text.UTF16#findOffsetFromCodePoint(...) implementation:
-            char[] arr = termAttribute.Buffer();
+            char[] arr = termAttribute.Buffer;
             int ofs = 0, remaining = truncateAfter;
             while (ofs < len && remaining > 0)
             {
-                if (IsHighSurrogate(arr[ofs++]) && ofs < len && IsLowSurrogate(arr[ofs]))
+                if (char.IsHighSurrogate(arr[ofs++]) && ofs < len && char.IsLowSurrogate(arr[ofs]))
                 {
                     ofs++;
                 }

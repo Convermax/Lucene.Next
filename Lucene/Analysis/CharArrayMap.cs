@@ -306,7 +306,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     private void Rehash()
     {
         if (!(keys.Length == values.Length))
-            Trace.Fail("keys.length==values.length");
+            throw new InvalidOperationException("keys.length==values.length");
         int newSize = 2 * keys.Length;
         char[][] oldkeys = keys;
         V[] oldvalues = values;

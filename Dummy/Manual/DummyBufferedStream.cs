@@ -14,13 +14,13 @@ public class DummyBufferedStream:Stream
     protected volatile byte[] buf;
     protected int count = 0;
 
-    public override bool CanRead => throw new NotImplementedException();
+    public override bool CanRead => false;
 
-    public override bool CanSeek => throw new NotImplementedException();
+    public override bool CanSeek => false;
 
-    public override bool CanWrite => throw new NotImplementedException();
+    public override bool CanWrite => true;
 
-    public override long Length => throw new NotImplementedException();
+    public override long Length => throw new NotSupportedException();
 
     public override long Position { get; set; }
 
@@ -49,7 +49,7 @@ public class DummyBufferedStream:Stream
 
     public override int Read(byte[] buffer, int offset, int count)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
         //if(this.count == 0)
         //{
         //    this.count = @out.Read(this.buf, 0, this.buf.Length);
@@ -75,12 +75,12 @@ public class DummyBufferedStream:Stream
 
     public override long Seek(long offset, SeekOrigin origin)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public override void SetLength(long value)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public override void Write(byte[] buffer, int offset, int count)

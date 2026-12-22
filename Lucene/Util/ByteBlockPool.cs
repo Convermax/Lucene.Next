@@ -284,7 +284,7 @@ public sealed class ByteBlockPool : Accountable
     private void AppendBytesSingleBuffer(ByteBlockPool srcPool, long srcOffset, int length)
     {
         if (!(length <= BYTE_BLOCK_SIZE - byteUpto))
-            Trace.Fail("length<=BYTE_BLOCK_SIZE-byteUpto");
+            throw new InvalidOperationException("length<=BYTE_BLOCK_SIZE-byteUpto");
         // doing a loop as the bytes to copy might span across multiple byte[] in srcPool
         while (length > 0)
         {
@@ -356,7 +356,7 @@ public sealed class ByteBlockPool : Accountable
         {
             byte[] buffer = buffers[bufferIndex++];
             if (!(buffer != null))
-                Trace.Fail("buffer!=null");
+                throw new InvalidOperationException("buffer!=null");
             int chunk = Math.Min(bytesLeft, BYTE_BLOCK_SIZE - pos);
             Array.Copy(buffer, pos, bytes, bytesOffset, chunk);
             bytesOffset += chunk;

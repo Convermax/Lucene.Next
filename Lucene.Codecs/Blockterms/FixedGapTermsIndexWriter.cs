@@ -63,7 +63,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, @out);
-            throw t;
+            throw;
         }
     }
 
@@ -164,7 +164,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             termAddresses.Add(termsFilePointer - termsStart);
             // save term length (in bytes)
             if (!(indexedTermLength <= short.MaxValue))
-                Trace.Fail("indexedTermLength<=short.MaxValue");
+                throw new InvalidOperationException("indexedTermLength<=short.MaxValue");
             currentOffset += indexedTermLength;
             termOffsets.Add(currentOffset);
             lastTerm.CopyBytes(text);

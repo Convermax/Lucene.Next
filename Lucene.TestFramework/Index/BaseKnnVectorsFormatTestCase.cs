@@ -1795,7 +1795,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public static float[] RandomVector(int dim)
     {
         if (!(dim > 0))
-            Trace.Fail("dim>0");
+            throw new InvalidOperationException("dim>0");
         float[] v = new float[dim];
         double squareSum = 0.0;
         // keep generating until we don't get a zero-length vector
@@ -1822,7 +1822,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public static byte[] RandomVector8(int dim)
     {
         if (!(dim > 0))
-            Trace.Fail("dim>0");
+            throw new InvalidOperationException("dim>0");
         float[] v = RandomNormalizedVector(dim);
         byte[] b = new byte[dim];
         for (int i = 0; i < dim; i++)

@@ -99,7 +99,7 @@ public sealed class FloatPoint : Lucene.Document.Field
 
         BytesRef bytes = (BytesRef)(fieldsData);
         if (!(bytes.length == sizeof(float)))
-            Trace.Fail("bytes.length==sizeof(float)");
+            throw new InvalidOperationException("bytes.length==sizeof(float)");
         return DecodeDimension(bytes.bytes, bytes.offset);
     }
 
@@ -282,7 +282,7 @@ public sealed class FloatPoint : Lucene.Document.Field
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(float)))
-                Trace.Fail("value.length==sizeof(float)");
+                throw new InvalidOperationException("value.length==sizeof(float)");
             return Convert.ToString(DecodeDimension(value, 0));
         }
     }

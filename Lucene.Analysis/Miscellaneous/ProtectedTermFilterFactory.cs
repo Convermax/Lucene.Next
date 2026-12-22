@@ -85,7 +85,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
                 if (wrappedFilterArgs.ContainsKey(filterName))
                 {
                     // Skip if not in "wrappedFilter" arg
-                    Dictionary<string, string> filterArgs = wrappedFilterArgs.ComputeIfAbsent(filterName, ((_) => new Dictionary()));
+                    Dictionary<string, string> filterArgs = wrappedFilterArgs.ComputeIfAbsent(filterName, ((_) => new Dictionary<string, string>()));
                     string argKey = splitKey[1];
                     filterArgs.Put(argKey, argValue); // argKey is guaranteed unique, don't need to check for duplicates
                     toRemove.Add(entry.Key);

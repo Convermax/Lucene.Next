@@ -74,3 +74,22 @@ public enum IndexOptions
 // }
 // --------------------
 }
+
+public static class IndexOptionsExtensions
+{
+    public static bool Subsumes(this IndexOptions options, IndexOptions other)
+    {
+        // treat DOCS_AND_CUSTOM_FREQS and DOCS_AND_FREQS for the purpose of subsumes
+        if (options == IndexOptions.DOCS_AND_CUSTOM_FREQS)
+        {
+            return IndexOptions.DOCS_AND_FREQS.Subsumes(other);
+        }
+
+        if (other == IndexOptions.DOCS_AND_CUSTOM_FREQS)
+        {
+            return options.Subsumes(IndexOptions.DOCS_AND_FREQS);
+        }
+
+        return options >= other;
+    }
+}

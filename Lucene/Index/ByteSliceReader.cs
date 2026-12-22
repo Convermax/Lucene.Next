@@ -35,11 +35,11 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
     public void Init(ByteBlockPool pool, int startIndex, int endIndex)
     {
         if (!(endIndex - startIndex >= 0))
-            Trace.Fail("endIndex-startIndex>=0");
+            throw new InvalidOperationException("endIndex-startIndex>=0");
         if (!(startIndex >= 0))
-            Trace.Fail("startIndex>=0");
+            throw new InvalidOperationException("startIndex>=0");
         if (!(endIndex >= 0))
-            Trace.Fail("endIndex>=0");
+            throw new InvalidOperationException("endIndex>=0");
         this.pool = pool;
         this.endIndex = endIndex;
         level = 0;
@@ -60,16 +60,16 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
     public bool Eof()
     {
         if (!(upto + bufferOffset <= endIndex))
-            Trace.Fail("upto+bufferOffset<=endIndex");
+            throw new InvalidOperationException("upto+bufferOffset<=endIndex");
         return upto + bufferOffset == endIndex;
     }
 
     public override byte ReadByte()
     {
         if (!(!Eof()))
-            Trace.Fail("!Eof()");
+            throw new InvalidOperationException("!Eof()");
         if (!(upto <= limit))
-            Trace.Fail("upto<=limit");
+            throw new InvalidOperationException("upto<=limit");
         if (upto == limit)
             NextSlice();
         return buffer[upto++];
@@ -83,7 +83,7 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
             if (limit + bufferOffset == endIndex)
             {
                 if (!(endIndex - bufferOffset >= upto))
-                    Trace.Fail("endIndex-bufferOffset>=upto");
+                    throw new InvalidOperationException("endIndex-bufferOffset>=upto");
                 @out.WriteBytes(buffer, upto, limit - upto);
                 size += limit - upto;
                 break;
@@ -113,7 +113,7 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
         {
             // We are advancing to the final slice
             if (!(endIndex - nextIndex > 0))
-                Trace.Fail("endIndex-nextIndex>0");
+                throw new InvalidOperationException("endIndex-nextIndex>0");
             limit = endIndex - bufferOffset;
         }
         else

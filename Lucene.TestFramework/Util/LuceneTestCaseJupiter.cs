@@ -66,7 +66,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         public void Before()
         {
             if (!(executed.IsEmpty()))
-                Debug.Fail("executed.IsEmpty()");
+                throw new InvalidOperationException("executed.IsEmpty()");
             foreach (var c in callbacks)
             {
                 c.Before();
@@ -183,7 +183,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                     hadFailures = true;
                 }
 
-                throw t;
+                throw;
             }
         }
 
@@ -399,7 +399,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                     PrintReproduceInfo(extensionContext);
                 }
 
-                throw t;
+                throw;
             }
         }
 

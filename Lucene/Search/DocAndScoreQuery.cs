@@ -60,7 +60,7 @@ internal class DocAndScoreQuery : Query
     {
         int len = topK.scoreDocs.Length;
         if (!(len > 0))
-            Debug.Fail("len>0");
+            throw new InvalidOperationException("len>0");
         float maxScore = topK.scoreDocs[0].score;
         DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));
         int[] docs = new int[len];

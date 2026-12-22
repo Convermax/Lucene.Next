@@ -233,7 +233,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
                 int id = sort[i];
                 BytesRef bytesRef = hash.Get(id, spare);
                 intsSpare.CopyUTF8Bytes(bytesRef);
-                fstCompiler.Add(intsSpare.Get(), new BytesRef(outputValues[id]));
+                fstCompiler.Add(intsSpare.Get(), new BytesRef(outputValues[id].ToString()));
             }
 
             return new StemmerOverrideMap(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()), ignoreCase);

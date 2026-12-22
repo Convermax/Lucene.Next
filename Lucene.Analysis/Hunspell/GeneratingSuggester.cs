@@ -49,7 +49,7 @@ internal class GeneratingSuggester
 
     private IList<Weighted<Root<string>>> FindSimilarDictionaryEntries(string word, WordCase originalCase)
     {
-        PriorityQueue<Weighted<Root<string>>> roots = new PriorityQueue(Comparator.ReverseOrder());
+        Special.PriorityQueue<Weighted<Root<string>>> roots = new Special.PriorityQueue<Weighted<Root<string>>>(Comparator.ReverseOrder<Weighted<Root<string>>>());
         bool ignoreTitleCaseRoots = originalCase == WordCase.LOWER && !dictionary.HasLanguage("de");
         TrigramAutomaton automaton = new TrigramAutomaton(word);
         ProcessSuggestibleWords(Math.Max(1, word.Length - MAX_ROOT_LENGTH_DIFF), word.Length + MAX_ROOT_LENGTH_DIFF, ((entry) =>
@@ -79,14 +79,14 @@ internal class GeneratingSuggester
             for (int i = 0; i < forms.length; i += dictionary.FormStep())
             {
                 int form = forms.ints[forms.offset + i];
-                roots.Add(new Weighted(new Root(root, form), sc));
+                roots.Offer(new Weighted<Root<string>>(new Root<string>(root, form), sc));
                 if (roots.Count() > MAX_ROOTS)
                 {
                     roots.Poll();
                 }
             }
         }));
-        return roots.Stream().Sorted().ToList();
+        return roots.ToArray().Order().ToList();
     }
 
     private static bool IsWorseThan(int score, CharsRef candidate, Weighted<Root<string>> root)

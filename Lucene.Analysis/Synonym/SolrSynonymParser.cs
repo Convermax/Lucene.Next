@@ -168,7 +168,7 @@ public class SolrSynonymParser : SynonymMap.Parser
             list.Add(sb.ToString());
         }
 
-        return list.ToArray<String[]>();
+        return list.ToArray();
     }
 
     private string Unescape(string s)

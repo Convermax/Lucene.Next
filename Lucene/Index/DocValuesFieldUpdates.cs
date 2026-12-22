@@ -211,7 +211,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 if (newDoc != doc)
                 {
                     if (!(newDoc > doc))
-                        Trace.Fail("doc=" + doc + " newDoc=" + newDoc);
+                        throw new InvalidOperationException("doc=" + doc + " newDoc=" + newDoc);
                     doc = newDoc;
                     break;
                 }
@@ -453,7 +453,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             }
 
             if (!(doc < maxDoc))
-                Trace.Fail("doc<maxDoc");
+                throw new InvalidOperationException("doc<maxDoc");
             // TODO: if the Sorter interface changes to take long indexes, we can remove that limitation
             if (size == int.MaxValue)
             {

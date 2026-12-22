@@ -220,7 +220,7 @@ public class BlockReader : BaseTermsEnum, Accountable
             TermBytes lineTermBytes = blockLine.GetTermBytes();
             BytesRef lineTerm = lineTermBytes.GetTerm();
             if (!(lineTerm.offset == 0))
-                Trace.Fail("lineTerm.offset==0");
+                throw new InvalidOperationException("lineTerm.offset==0");
             // Equivalent to comparing with BytesRef.compareTo(),
             // but faster since we start comparing from min(comparisonOffset, suffixOffset).
             int suffixOffset = lineTermBytes.GetSuffixOffset();
@@ -345,7 +345,7 @@ public class BlockReader : BaseTermsEnum, Accountable
             }
 
             if (!(blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())))
-                Trace.Fail("blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())");
+                throw new InvalidOperationException("blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())");
         }
 
         ClearTermState();

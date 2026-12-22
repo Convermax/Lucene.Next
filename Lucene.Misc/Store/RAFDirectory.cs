@@ -160,7 +160,7 @@ public class RAFDirectory : FSDirectory
                         }
 
                         if (!(i > 0))
-                            Debug.Fail("RandomAccessFile.read with non zero-length toRead must always read at least one byte");
+                            throw new InvalidOperationException("RandomAccessFile.read with non zero-length toRead must always read at least one byte");
                         b.Position(b.Position() + i);
                     }
                 }

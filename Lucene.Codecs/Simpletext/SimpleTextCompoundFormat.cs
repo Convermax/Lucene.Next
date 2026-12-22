@@ -44,7 +44,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         @in.Seek(pos);
         SimpleTextUtil.ReadLine(@in, scratch);
         if (!(StringHelper.StartsWith(scratch.Get(), TABLEPOS)))
-            Trace.Fail("StringHelper.StartsWith(scratch.Get(),TABLEPOS)");
+            throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLEPOS)");
         long tablePos = -1;
         try
         {
@@ -59,7 +59,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         @in.Seek(tablePos);
         SimpleTextUtil.ReadLine(@in, scratch);
         if (!(StringHelper.StartsWith(scratch.Get(), TABLE)))
-            Trace.Fail("StringHelper.StartsWith(scratch.Get(),TABLE)");
+            throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLE)");
         int numEntries = int.Parse(StripPrefix(scratch, TABLE));
         string[] fileNames = new string[numEntries];
         long[] startOffsets = new long[numEntries];
@@ -68,22 +68,22 @@ public class SimpleTextCompoundFormat : CompoundFormat
         {
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLENAME)))
-                Trace.Fail("StringHelper.StartsWith(scratch.Get(),TABLENAME)");
+                throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLENAME)");
             fileNames[i] = si.name + IndexFileNames.StripSegmentName(StripPrefix(scratch, TABLENAME));
             if (i > 0)
             {
                 // files must be unique and in sorted order
                 if (!(fileNames[i].CompareTo(fileNames[i - 1]) > 0))
-                    Trace.Fail("fileNames[i].CompareTo(fileNames[i-1])>0");
+                    throw new InvalidOperationException("fileNames[i].CompareTo(fileNames[i-1])>0");
             }
 
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLESTART)))
-                Trace.Fail("StringHelper.StartsWith(scratch.Get(),TABLESTART)");
+                throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLESTART)");
             startOffsets[i] = long.Parse(StripPrefix(scratch, TABLESTART));
             SimpleTextUtil.ReadLine(@in, scratch);
             if (!(StringHelper.StartsWith(scratch.Get(), TABLEEND)))
-                Trace.Fail("StringHelper.StartsWith(scratch.Get(),TABLEEND)");
+                throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLEEND)");
             endOffsets[i] = long.Parse(StripPrefix(scratch, TABLEEND));
         }
 
@@ -154,7 +154,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         int numFiles = si.Files().Count;
-        string[] names = si.Files().ToArray<String[]>();
+        string[] names = si.Files().ToArray();
         DummyArrays.Sort(names);
         long[] startOffsets = new long[numFiles];
         long[] endOffsets = new long[numFiles];

@@ -36,14 +36,14 @@ public class DefFunction : MultiFunction
 
     public override FunctionValues GetValues(IDictionary<object, object> fcontext, LeafReaderContext readerContext)
     {
-        return new AnonymousValues(ValsArr(sources, fcontext, readerContext));
+        return new AnonymousValues(ValsArr(sources, fcontext, readerContext), this);
     }
 
     private sealed class AnonymousValues : Values
     {
         internal readonly int upto;
 
-        public AnonymousValues(FunctionValues[] valsArr) : base(valsArr)
+        public AnonymousValues(FunctionValues[] valsArr, DefFunction pclass) : base(valsArr, pclass)
         {
             upto = valsArr.Length - 1;
         }

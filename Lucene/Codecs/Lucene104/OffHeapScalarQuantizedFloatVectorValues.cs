@@ -62,7 +62,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         this.encoding = encoding;
         int docPackedLength = encoding.GetDocPackedLength(dimension);
         this.byteSize = docPackedLength + (sizeof(float) * 3) + sizeof(int);
-        this.byteBuffer = ByteBuffer.Allocate(docPackedLength);
+        this.byteBuffer = ByteBuffer.Wrap(new byte[docPackedLength]);
         this.vectorValue = new float[dimension];
         this.byteValue = byteBuffer.Array;
         this.unpackedByteVectorValue = new byte[dimension];
@@ -148,7 +148,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         }
 
         if (!(centroid != null))
-            Debug.Fail("centroid!=null");
+            throw new InvalidOperationException("centroid!=null");
         IndexInput bytesSlice = vectorData.Slice("scalar-quantized-float-vector-data", quantizedVectorDataOffset, quantizedVectorDataLength);
         if (configuration.IsDense())
         {
@@ -266,7 +266,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
 
             public int Length()
             {
-                return this.pclass.pclass.size;
+                return this.pclass.size;
             }
 
             private readonly SparseOffHeapVectorValues pclass;
@@ -317,7 +317,6 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             }
         }
 
-        private readonly OffHeapScalarQuantizedFloatVectorValues pclass;
     }
 
     /// <summary>

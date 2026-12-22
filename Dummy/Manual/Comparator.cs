@@ -24,7 +24,8 @@ public class Comparator
     public static IComparer<T> Comparing<T, K>(Func<T, K> value)
         where K: IComparable<K>
     {
-        return WrapperUtils.Create<T>((l, r) => value(l).CompareTo(value(r)));
+        var order = Natural<K>();
+        return WrapperUtils.Create<T>((l, r) => order.Compare(value(l), value(r)));
     }
 
 
@@ -35,12 +36,19 @@ public class Comparator
     public static IComparer<T> NaturalOrder<T>()
         where T: IComparable<T>
     {
-        return WrapperUtils.Create<T>((l, r) => l.CompareTo(r));
+        return Natural<T>();
     }
 
     public static IComparer<T> ReverseOrder<T>()
         where T : IComparable<T>
     {
-        return WrapperUtils.Create<T>((l, r) => - l.CompareTo(r));
+        var order = Natural<T>();
+        return WrapperUtils.Create<T>((l, r) => order.Compare(r, l));
+    }
+
+    // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
+    private static IComparer<T> Natural<T>()
+    {
+        return typeof(T) == typeof(string) ? (IComparer<T>)StringComparer.Ordinal : Comparer<T>.Default;
     }
 }

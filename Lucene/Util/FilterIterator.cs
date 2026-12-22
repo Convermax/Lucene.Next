@@ -51,7 +51,7 @@ public abstract class FilterIterator<T, InnerT> : Java2CSAdapterIterator<T>, IPe
         }
 
         if (!(nextIsSet))
-            Trace.Fail("nextIsSet");
+            throw new InvalidOperationException("nextIsSet");
         try
         {
             return next;

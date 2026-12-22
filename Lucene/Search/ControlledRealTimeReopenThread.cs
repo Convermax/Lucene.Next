@@ -35,7 +35,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// <summary>
     /// /// Releasing a permit to this semaphore is a signal to the background thread to check again.
     /// </summary>
-    private readonly Semaphore reloadRequests = new Semaphore(0, 0);
+    private readonly Special.Semaphore reloadRequests = new Special.Semaphore(0);
     private readonly object waitingRoom = new object ();
     /// <summary>
     /// Create a new thread instance.
@@ -60,7 +60,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
             throw new ArgumentException("targetMaxScaleSec (= " + targetMaxStale + ") < targetMinStaleSec (=" + targetMinStale + ")");
         }
 
-        manager.AddListener(new HandleRefresh());
+        manager.AddListener(new HandleRefresh(this));
     }
 
     private class HandleRefresh : ReferenceManager<T>.RefreshListener
@@ -84,6 +84,10 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         }
 
         private readonly ControlledRealTimeReopenThread<T> pclass;
+        public HandleRefresh(ControlledRealTimeReopenThread<T> pclass)
+        {
+            this.pclass = pclass;
+        }
     }
 
     /// <summary>

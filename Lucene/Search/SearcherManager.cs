@@ -156,7 +156,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     {
         IndexReader r = referenceToRefresh.GetIndexReader();
         if (!(r is Lucene.Index.DirectoryReader))
-            Debug.Fail("searcher's IndexReader should be a DirectoryReader, but got " + r);
+            throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
         Lucene.Index.DirectoryReader dr = (Lucene.Index.DirectoryReader)(r);
         IndexCommit refreshCommit = refreshCommitSupplier.GetSearcherRefreshCommit(dr);
         IndexReader newReader = DirectoryReader.OpenIfChanged(dr, refreshCommit);
@@ -203,7 +203,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         {
             IndexReader r = searcher.GetIndexReader();
             if (!(r is Lucene.Index.DirectoryReader))
-                Trace.Fail("searcher's IndexReader should be a DirectoryReader, but got " + r);
+                throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
             return ((Lucene.Index.DirectoryReader)(r)).IsCurrent();
         }
         finally
@@ -230,7 +230,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         catch (Exception t)
         {
             reader.DecRef();
-            throw t;
+            throw;
         }
 
         return searcher;

@@ -43,7 +43,7 @@ public class MemoryAccountingBitsetCollectorManager : CollectorManager<MemoryAcc
         return new MemoryAccountingBitsetCollector(tracker);
     }
 
-    public virtual Result Reduce(Collection<MemoryAccountingBitsetCollector> collectors)
+    public virtual Result Reduce(ICollection<MemoryAccountingBitsetCollector> collectors)
     {
         int globalMaxDocEnd = 0;
         foreach (MemoryAccountingBitsetCollector collector in collectors)

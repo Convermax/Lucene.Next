@@ -145,7 +145,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         lock (stateRegistryLock)
         {
             if (!(dStates[state] != null))
-                Debug.Fail("dStates[state]!=null");
+                throw new InvalidOperationException("dStates[state]!=null");
             return dStates[state];
         }
     }
@@ -172,7 +172,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             ord = dStateToOrd.Count;
             dStateToOrd.Put(dState, ord);
             if (!(ord >= dStates.Length || dStates[ord] == null))
-                Debug.Fail("ord>=dStates.length||dStates[ord]==null");
+                throw new InvalidOperationException("ord>=dStates.length||dStates[ord]==null");
             if (ord >= dStates.Length)
             {
                 dStates = ArrayUtil.Grow(dStates, ord + 1);
@@ -189,7 +189,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     internal int GetCharClass(int c)
     {
         if (!(c < alphabetSize))
-            Trace.Fail("c<alphabetSize");
+            throw new InvalidOperationException("c<alphabetSize");
         if (c < classmap.Length)
         {
             return classmap[c];
@@ -228,13 +228,13 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         {
             dState.Determinize();
             if (!(t.transitionUpto < points.Length - 1 && t.transitionUpto >= -1))
-                Debug.Fail("t.transitionUpto<points.length-1&&t.transitionUpto>=-1");
+                throw new InvalidOperationException("t.transitionUpto<points.length-1&&t.transitionUpto>=-1");
             while (dState.transitions[++t.transitionUpto] == MISSING)
             {
             }
 
             if (!(dState.transitions[t.transitionUpto] != NOT_COMPUTED))
-                Debug.Fail("dState.transitions[t.transitionUpto]!=NOT_COMPUTED");
+                throw new InvalidOperationException("dState.transitions[t.transitionUpto]!=NOT_COMPUTED");
             SetTransitionAccordingly(t, dState);
         }
     }
@@ -278,7 +278,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             }
 
             if (!(outgoingTransitions == index))
-                Debug.Fail("outgoingTransitions==index");
+                throw new InvalidOperationException("outgoingTransitions==index");
             SetTransitionAccordingly(t, dState);
         }
     }
@@ -318,7 +318,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         {
             this.pclass = pclass;
             if (!(nfaStates != null && nfaStates.Length > 0))
-                Trace.Fail("nfaStates!=null&&nfaStates.length>0");
+                throw new InvalidOperationException("nfaStates!=null&&nfaStates.length>0");
             this.nfaStates = nfaStates;
             int hashCode = nfaStates.Length;
             bool isAccept = false;
@@ -341,7 +341,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             {
                 InitTransitions();
                 if (!(charClass < transitions.Length))
-                    Debug.Fail("charClass<transitions.length");
+                    throw new InvalidOperationException("charClass<transitions.length");
                 if (transitions[charClass] == NOT_COMPUTED)
                 {
                     AssignTransition(charClass, this.pclass.FindDState(Step(this.pclass.points[charClass])));
@@ -353,7 +353,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                         while (cls > 0 && this.pclass.points[--cls] >= minimalTransition.min)
                         {
                             if (!(transitions[cls] == NOT_COMPUTED || transitions[cls] == transitions[charClass]))
-                                Debug.Fail("transitions[cls]==NOT_COMPUTED||transitions[cls]==transitions[charClass]");
+                                throw new InvalidOperationException("transitions[cls]==NOT_COMPUTED||transitions[cls]==transitions[charClass]");
                             AssignTransition(cls, transitions[charClass]);
                         }
 
@@ -362,7 +362,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                         while (cls < this.pclass.points.Length - 1 && this.pclass.points[++cls] <= minimalTransition.max)
                         {
                             if (!(transitions[cls] == NOT_COMPUTED || transitions[cls] == transitions[charClass]))
-                                Debug.Fail("transitions[cls]==NOT_COMPUTED||transitions[cls]==transitions[charClass]");
+                                throw new InvalidOperationException("transitions[cls]==NOT_COMPUTED||transitions[cls]==transitions[charClass]");
                             AssignTransition(cls, transitions[charClass]);
                         }
 
@@ -480,7 +480,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                     if (statesSet.Size() > 0)
                     {
                         if (!(lastPoint != -1))
-                            Debug.Fail("lastPoint!=-1");
+                            throw new InvalidOperationException("lastPoint!=-1");
                         int ord = this.pclass.FindDState(new DState(statesSet.GetArray(), this.pclass));
                         while (charClass < this.pclass.points.Length && this.pclass.points[charClass] < lastPoint)
                         {
@@ -488,16 +488,16 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                         }
 
                         if (!(charClass == this.pclass.points.Length || this.pclass.points[charClass] == lastPoint))
-                            Debug.Fail("charClass==points.length||points[charClass]==lastPoint");
+                            throw new InvalidOperationException("charClass==points.length||points[charClass]==lastPoint");
                         while (charClass < this.pclass.points.Length && this.pclass.points[charClass] < point)
                         {
                             if (!(transitions[charClass] == NOT_COMPUTED || transitions[charClass] == ord))
-                                Debug.Fail("transitions[charClass]==NOT_COMPUTED||transitions[charClass]==ord");
+                                throw new InvalidOperationException("transitions[charClass]==NOT_COMPUTED||transitions[charClass]==ord");
                             AssignTransition(charClass++, ord);
                         }
 
                         if (!(charClass == this.pclass.points.Length || this.pclass.points[charClass] == point))
-                            Debug.Fail("charClass==points.length||points[charClass]==point");
+                            throw new InvalidOperationException("charClass==points.length||points[charClass]==point");
                     }
                     { 
                     // process transitions that end on this point
@@ -527,13 +527,13 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 }
 
                 if (!(statesSet.Size() == 0))
-                    Debug.Fail("statesSet.Count==0");
+                    throw new InvalidOperationException("statesSet.Count==0");
                 if (!(computedTransitions >= charClass))
-                    Debug.Fail("computedTransitions>=charClass"); // it's also possible that some transitions after the charClass has already
+                    throw new InvalidOperationException("computedTransitions>=charClass"); // it's also possible that some transitions after the charClass has already
                 // been explored
                 // no more outgoing transitions, set rest of transition to MISSING
                 if (!(charClass == transitions.Length || transitions[charClass] == MISSING || transitions[charClass] == NOT_COMPUTED))
-                    Debug.Fail("charClass==transitions.length||transitions[charClass]==MISSING||transitions[charClass]==NOT_COMPUTED");
+                    throw new InvalidOperationException("charClass==transitions.length||transitions[charClass]==MISSING||transitions[charClass]==NOT_COMPUTED");
                 DummyArrays.Fill(transitions, charClass, transitions.Length, MISSING);
                 computedTransitions = transitions.Length;
             }

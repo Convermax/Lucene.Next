@@ -63,11 +63,11 @@ public class AssertingIndexSearcher : IndexSearcher
     protected override void Search(LeafReaderContextPartition[] leaves, Weight weight, Collector collector)
     {
         if (!(weight is AssertingWeight))
-            Trace.Fail("weightisAssertingWeight");
+            throw new InvalidOperationException("weightisAssertingWeight");
         AssertingCollector assertingCollector = AssertingCollector.Wrap(collector);
         base.Search(leaves, weight, assertingCollector);
         if (!(assertingCollector.hasFinishedCollectingPreviousLeaf))
-            Trace.Fail("assertingCollector.hasFinishedCollectingPreviousLeaf");
+            throw new InvalidOperationException("assertingCollector.hasFinishedCollectingPreviousLeaf");
     }
 
     public override string ToString()

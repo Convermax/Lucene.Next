@@ -730,7 +730,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 else
                 {
                     if (!(x == 2))
-                        Trace.Fail("x==2");
+                        throw new InvalidOperationException("x==2");
                     // Fully identical point:
                     lats[id] = lats[oldID];
                     lons[id] = lons[oldID];
@@ -781,7 +781,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     internal static bool RectContainsPoint(Rectangle rect, double pointLat, double pointLon)
     {
         if (!(double.IsNaN(pointLat) == false))
-            Trace.Fail("Double.IsNaN(pointLat)==false");
+            throw new InvalidOperationException("Double.IsNaN(pointLat)==false");
         if (pointLat < rect.minLat || pointLat > rect.maxLat)
         {
             return false;
@@ -1448,7 +1448,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     DummySystem.@out.Println("" + doc + ": (" + docLatitude + "," + docLongitude + "), distance=" + distance);
                 }
 
-                throw e;
+                throw;
             }
         }
 

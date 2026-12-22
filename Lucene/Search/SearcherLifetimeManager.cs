@@ -86,7 +86,7 @@ public class SearcherLifetimeManager : IDisposable
         // could be risky (if it's buggy); we could get better
         // bug isolation if we assign our own private ID:
         long version = ((Lucene.Index.DirectoryReader)(searcher.GetIndexReader())).GetVersion();
-        SearcherTracker tracker = searchers[version];
+        SearcherTracker tracker = searchers.GetValueOrDefault(version);
         if (tracker == null)
         {
             // System.out.println("RECORD version=" + version + " ms=" + System.currentTimeMillis());
@@ -119,7 +119,7 @@ public class SearcherLifetimeManager : IDisposable
     public virtual IndexSearcher Acquire(long version)
     {
         EnsureOpen();
-        SearcherTracker tracker = searchers[version];
+        SearcherTracker tracker = searchers.GetValueOrDefault(version);
         if (tracker != null && tracker.searcher.GetIndexReader().TryIncRef())
         {
             return tracker.searcher;

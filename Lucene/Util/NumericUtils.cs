@@ -271,7 +271,7 @@ public sealed class NumericUtils
         fullBigIntBytes[0] ^= unchecked((byte)0x80);
         Array.Copy(fullBigIntBytes, 0, result, offset, bigIntSize);
         if (!(SortableBytesToBigInt(result, offset, bigIntSize).Equals(bigInt)))
-            Trace.Fail("bigInt=" + bigInt + " converted=" + SortableBytesToBigInt(result, offset, bigIntSize));
+            throw new InvalidOperationException("bigInt=" + bigInt + " converted=" + SortableBytesToBigInt(result, offset, bigIntSize));
     }
 
     /// <summary>

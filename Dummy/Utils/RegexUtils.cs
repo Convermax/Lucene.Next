@@ -32,6 +32,6 @@ public static class RegexUtils
     }
     public static string Pattern(this Regex regex)
     {
-        throw new NotImplementedException();
+        return regex.ToString();
     }
 }

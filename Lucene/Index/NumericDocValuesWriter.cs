@@ -66,7 +66,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         }
 
         if (!(firstDocID > lastDocID))
-            Debug.Fail("firstDocID>lastDocID");
+            throw new InvalidOperationException("firstDocID>lastDocID");
         pending.Add(value, count);
         docsWithField.AddRange(firstDocID, firstDocID + count);
         UpdateBytesUsed();
@@ -82,7 +82,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         }
 
         if (!(firstDocID > lastDocID))
-            Debug.Fail("firstDocID>lastDocID");
+            throw new InvalidOperationException("firstDocID>lastDocID");
         pending.Add(cursor);
         docsWithField.AddRange(firstDocID, firstDocID + numValues);
         UpdateBytesUsed();

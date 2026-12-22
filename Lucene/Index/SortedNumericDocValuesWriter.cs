@@ -56,7 +56,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     public virtual void AddValue(int docID, long value)
     {
         if (!(docID >= currentDoc))
-            Trace.Fail("docID>=currentDoc");
+            throw new InvalidOperationException("docID>=currentDoc");
         if (docID != currentDoc)
         {
             FinishCurrentDoc();
@@ -76,7 +76,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         }
 
         if (!(firstDocID > currentDoc))
-            Debug.Fail("firstDocID>currentDoc");
+            throw new InvalidOperationException("firstDocID>currentDoc");
         FinishCurrentDoc();
         // Write values directly to pending — each value is one doc, single-valued.
         // No currentValues[] buffering, no sorting needed.
@@ -167,7 +167,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         if (finalValues == null)
         {
             if (!(finalValuesCount == null))
-                Trace.Fail("finalValuesCount==null");
+                throw new InvalidOperationException("finalValuesCount==null");
             FinishCurrentDoc();
             finalValues = pending.Build();
             finalValuesCount = pendingCounts == null ? null : pendingCounts.Build();

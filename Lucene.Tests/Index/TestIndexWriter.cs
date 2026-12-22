@@ -1582,14 +1582,14 @@ public class TestIndexWriter : LuceneTestCase
         long version2 = r.GetVersion();
         r.Dispose();
         if (!((version2 > version)))
-            Trace.Fail("(version2>version)");
+            throw new InvalidOperationException("(version2>version)");
         w.DeleteDocuments(new Term("id", "0"));
         r = DirectoryReader.Open(w);
         w.Dispose();
         long version3 = r.GetVersion();
         r.Dispose();
         if (!((version3 > version2)))
-            Trace.Fail("(version3>version2)");
+            throw new InvalidOperationException("(version3>version2)");
         d.Dispose();
     }
 
@@ -2261,7 +2261,7 @@ public class TestIndexWriter : LuceneTestCase
         public void Remove()
         {
             if (!(false))
-                Trace.Fail("false");
+                throw new InvalidOperationException("false");
         }
     }
 
@@ -2933,7 +2933,7 @@ public class TestIndexWriter : LuceneTestCase
         using (IDisposable closeable = WrapperUtils.Create(() => IOUtils.Dispose(toClose)))
         {
             if (!(closeable != null))
-                Trace.Fail("closeable!=null");
+                throw new InvalidOperationException("closeable!=null");
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(-1);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
             Lucene.Document.Document d = new Lucene.Document.Document();
@@ -4259,7 +4259,7 @@ public class TestIndexWriter : LuceneTestCase
                         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetIndexCreatedVersionMajor(previousMajor)))
                         {
                             if (!(w != null))
-                                Trace.Fail("w!=null");
+                                throw new InvalidOperationException("w!=null");
                         }
 
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
@@ -4267,7 +4267,7 @@ public class TestIndexWriter : LuceneTestCase
                         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(openMode).SetIndexCreatedVersionMajor(newMajor)))
                         {
                             if (!(w != null))
-                                Trace.Fail("w!=null");
+                                throw new InvalidOperationException("w!=null");
                         }
 
                         infos = SegmentInfos.ReadLatestCommit(dir);

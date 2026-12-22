@@ -39,7 +39,7 @@ public class LongUtils
 
     public static long RotateLeft(long k1, int v)
     {
-        throw new NotImplementedException();
+        return (long)BitOperations.RotateLeft((ulong)k1, v);
     }
 
     public static string ToHexString(long expectedChecksum)
@@ -59,6 +59,6 @@ public class LongUtils
 
     public static string ToUnsignedString(long norm)
     {
-        throw new NotImplementedException();
+        return ((ulong)norm).ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 }

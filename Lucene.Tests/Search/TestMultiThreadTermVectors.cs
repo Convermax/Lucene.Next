@@ -93,7 +93,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         {
             Terms terms = vectors.Terms(field);
             if (!(terms != null))
-                Trace.Fail("terms!=null");
+                throw new InvalidOperationException("terms!=null");
             VerifyVector(terms.GetEnumerator(), num);
         }
     }

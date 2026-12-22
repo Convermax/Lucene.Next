@@ -56,7 +56,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
             {
                 LeafReader wrap = Wrap(reader);
                 if (!(wrap != null))
-                    Trace.Fail("wrap!=null");
+                    throw new InvalidOperationException("wrap!=null");
                 wrapped[i++] = wrap;
             }
 

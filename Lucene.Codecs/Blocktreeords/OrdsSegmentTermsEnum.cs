@@ -75,7 +75,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             arc = fr.index.GetFirstArc(arcs[0]);
             // Empty string prefix must have an output in the index!
             if (!(arc.IsFinal()))
-                Trace.Fail("arc.IsFinal()");
+                throw new InvalidOperationException("arc.IsFinal()");
         }
         else
         {
@@ -116,7 +116,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         }
 
         if (!(stack[ord].ord == ord))
-            Trace.Fail("stack[ord].ord==ord");
+            throw new InvalidOperationException("stack[ord].ord==ord");
         return stack[ord];
     }
 
@@ -183,9 +183,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             }
 
             if (!(length == f.prefixLength))
-                Debug.Fail("length==f.prefixLength");
+                throw new InvalidOperationException("length==f.prefixLength");
             if (!(termOrd == f.termOrdOrig))
-                Trace.Fail("termOrd==f.termOrdOrig");
+                throw new InvalidOperationException("termOrd==f.termOrdOrig");
         }
         else
         {
@@ -231,7 +231,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
         term.Grow(1 + target.length);
         if (!(ClearEOF()))
-            Trace.Fail("ClearEOF()");
+            throw new InvalidOperationException("ClearEOF()");
         FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
         int targetUpto;
         Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output;
@@ -240,12 +240,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         {
             arc = arcs[0];
             if (!(arc.IsFinal()))
-                Trace.Fail("arc.IsFinal()");
+                throw new InvalidOperationException("arc.IsFinal()");
             output = arc.Output();
             targetUpto = 0;
             OrdsSegmentTermsEnumFrame lastFrame = stack[0];
             if (!(validIndexPrefix <= term.Length()))
-                Trace.Fail("validIndexPrefix<=term.Length()");
+                throw new InvalidOperationException("validIndexPrefix<=term.Length()");
             int targetLimit = Math.Min(target.length, validIndexPrefix);
             int cmp = 0;
             // TODO: reverse vLong byte order for better FST
@@ -267,7 +267,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
                 arc = arcs[1 + targetUpto];
                 if (!(arc.Label() == (target.bytes[target.offset + targetUpto] & 0xFF)))
-                    Trace.Fail("arc.label=" + (char)(arc.Label()) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
+                    throw new InvalidOperationException("arc.label=" + (char)(arc.Label()) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
                 if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
                 {
                     output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
@@ -319,7 +319,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             {
                 // Target is exactly the same as current term
                 if (!(term.Length() == target.length))
-                    Trace.Fail("term.Length()==target.length");
+                    throw new InvalidOperationException("term.Length()==target.length");
                 if (termExists)
                 {
                     // if (DEBUG) {
@@ -340,9 +340,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             arc = fr.index.GetFirstArc(arcs[0]);
             // Empty string prefix must have an output (block) in the index!
             if (!(arc.IsFinal()))
-                Trace.Fail("arc.IsFinal()");
+                throw new InvalidOperationException("arc.IsFinal()");
             if (!(arc.Output() != null))
-                Trace.Fail("arc.Output()!=null");
+                throw new InvalidOperationException("arc.Output()!=null");
             output = arc.Output();
             currentFrame = staticFrame;
             // term.length = 0;
@@ -402,7 +402,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 term.SetByteAt(targetUpto, (byte)(targetLabel));
                 // Aggregate output as we go:
                 if (!(arc.Output() != null))
-                    Trace.Fail("arc.Output()!=null");
+                    throw new InvalidOperationException("arc.Output()!=null");
                 if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
                 {
                     output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
@@ -460,7 +460,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
         term.Grow(1 + target.length);
         if (!(ClearEOF()))
-            Trace.Fail("ClearEOF()");
+            throw new InvalidOperationException("ClearEOF()");
         FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
         int targetUpto;
         Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output;
@@ -469,12 +469,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         {
             arc = arcs[0];
             if (!(arc.IsFinal()))
-                Trace.Fail("arc.IsFinal()");
+                throw new InvalidOperationException("arc.IsFinal()");
             output = arc.Output();
             targetUpto = 0;
             OrdsSegmentTermsEnumFrame lastFrame = stack[0];
             if (!(validIndexPrefix <= term.Length()))
-                Trace.Fail("validIndexPrefix<=term.Length()");
+                throw new InvalidOperationException("validIndexPrefix<=term.Length()");
             int targetLimit = Math.Min(target.length, validIndexPrefix);
             int cmp = 0;
             // TODO: we should write our vLong backwards (MSB
@@ -496,7 +496,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
                 arc = arcs[1 + targetUpto];
                 if (!(arc.Label() == (target.bytes[target.offset + targetUpto] & 0xFF)))
-                    Trace.Fail("arc.label=" + (char)(arc.Label()) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
+                    throw new InvalidOperationException("arc.label=" + (char)(arc.Label()) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
                 // TODO: we could save the outputs in local
                 // byte[][] instead of making new objs ever
                 // seek; but, often the FST doesn't have any
@@ -551,7 +551,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             {
                 // Target is exactly the same as current term
                 if (!(term.Length() == target.length))
-                    Trace.Fail("term.Length()==target.length");
+                    throw new InvalidOperationException("term.Length()==target.length");
                 if (termExists)
                 {
                     // if (DEBUG) {
@@ -570,9 +570,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             arc = fr.index.GetFirstArc(arcs[0]);
             // Empty string prefix must have an output (block) in the index!
             if (!(arc.IsFinal()))
-                Trace.Fail("arc.IsFinal()");
+                throw new InvalidOperationException("arc.IsFinal()");
             if (!(arc.Output() != null))
-                Trace.Fail("arc.Output()!=null");
+                throw new InvalidOperationException("arc.Output()!=null");
             output = arc.Output();
             currentFrame = staticFrame;
             // term.length = 0;
@@ -634,7 +634,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 arc = nextArc;
                 // Aggregate output as we go:
                 if (!(arc.Output() != null))
-                    Trace.Fail("arc.Output()!=null");
+                    throw new InvalidOperationException("arc.Output()!=null");
                 if (arc.Output() != OrdsBlockTreeTermsWriter.NO_OUTPUT)
                 {
                     output = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
@@ -699,7 +699,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             {
                 OrdsSegmentTermsEnumFrame f = GetFrame(ord);
                 if (!(f != null))
-                    Debug.Fail("f!=null");
+                    throw new InvalidOperationException("f!=null");
                 BytesRef prefix = new BytesRef(term.Bytes(), 0, f.prefixLength);
                 if (f.nextEnt == -1)
                 {
@@ -713,7 +713,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 if (fr.index != null)
                 {
                     if (!(!isSeekFrame || f.arc != null))
-                        Debug.Fail("isSeekFrame=" + isSeekFrame + " f.arc=" + f.arc);
+                        throw new InvalidOperationException("isSeekFrame=" + isSeekFrame + " f.arc=" + f.arc);
                     if (f.prefixLength > 0 && isSeekFrame && f.arc.Label() != (term.ByteAt(f.prefixLength - 1) & 0xFF))
                     {
                         @out.Println("      broken seek state: arc.label=" + (char)(f.arc.Label()) + " vs term byte=" + (char)((term.ByteAt(f.prefixLength - 1) & 0xFF)));
@@ -768,7 +768,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 arc = fr.index.GetFirstArc(arcs[0]);
                 // Empty string prefix must have an output in the index!
                 if (!(arc.IsFinal()))
-                    Trace.Fail("arc.IsFinal()");
+                    throw new InvalidOperationException("arc.IsFinal()");
             }
             else
             {
@@ -782,7 +782,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
         targetBeforeCurrentLength = currentFrame.ord;
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         if (currentFrame == staticFrame || positioned == false)
         {
             // If seek was previously called and the term was
@@ -795,7 +795,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             // term);
             bool result = SeekExact(term.Get());
             if (!(result))
-                Trace.Fail("result");
+                throw new InvalidOperationException("result");
         }
 
         // Pop finished blocks
@@ -812,7 +812,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 {
                     // if (DEBUG) System.out.println("  return null");
                     if (!(SetEOF()))
-                        Trace.Fail("SetEOF()");
+                        throw new InvalidOperationException("SetEOF()");
                     term.SetLength(0);
                     validIndexPrefix = 0;
                     currentFrame.Rewind();
@@ -868,23 +868,23 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     public override BytesRef Term()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         return term.Get();
     }
 
     public override long Ord()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         if (!(currentFrame.termOrd > 0))
-            Trace.Fail("currentFrame.termOrd>0");
+            throw new InvalidOperationException("currentFrame.termOrd>0");
         return currentFrame.termOrd - 1;
     }
 
     public override int DocFreq()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         // if (DEBUG) System.out.println("BTR.docFreq");
         currentFrame.DecodeMetaData();
         // if (DEBUG) System.out.println("  return " + currentFrame.state.docFreq);
@@ -894,7 +894,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     public override long TotalTermFreq()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         currentFrame.DecodeMetaData();
         return currentFrame.state.totalTermFreq;
     }
@@ -902,7 +902,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     public override PostingsEnum Postings(PostingsEnum reuse, int flags)
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         // if (DEBUG) {
         // System.out.println("BTTR.docs seg=" + segment);
         // }
@@ -916,7 +916,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     public override ImpactsEnum Impacts(int flags)
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         // if (DEBUG) {
         // System.out.println("BTTR.docs seg=" + segment);
         // }
@@ -934,11 +934,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         // target.utf8ToString() + " " + target + " state=" + otherState);
         // }
         if (!(ClearEOF()))
-            Trace.Fail("ClearEOF()");
+            throw new InvalidOperationException("ClearEOF()");
         if (target.CompareTo(term.Get()) != 0 || !termExists)
         {
             if (!(otherState != null && otherState is BlockTermState))
-                Trace.Fail("otherState!=null&&otherStateisBlockTermState");
+                throw new InvalidOperationException("otherState!=null&&otherStateisBlockTermState");
             BlockTermState blockState = (BlockTermState)(otherState);
             currentFrame = staticFrame;
             currentFrame.state.CopyFrom(otherState);
@@ -946,7 +946,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             currentFrame.metaDataUpto = currentFrame.GetTermBlockOrd();
             currentFrame.termOrd = blockState.ord + 1;
             if (!(currentFrame.metaDataUpto > 0))
-                Trace.Fail("currentFrame.metaDataUpto>0");
+                throw new InvalidOperationException("currentFrame.metaDataUpto>0");
             validIndexPrefix = 0;
         }
         else
@@ -959,11 +959,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     public override TermState TermState()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         currentFrame.DecodeMetaData();
         BlockTermState ts = (BlockTermState)(currentFrame.state.Clone());
         if (!(currentFrame.termOrd > 0))
-            Trace.Fail("currentFrame.termOrd>0");
+            throw new InvalidOperationException("currentFrame.termOrd>0");
         ts.ord = currentFrame.termOrd - 1;
         // if (DEBUG) System.out.println("BTTR.termState seg=" + segment + " state=" + ts);
         return ts;
@@ -978,7 +978,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         }
 
         if (!(ClearEOF()))
-            Trace.Fail("ClearEOF()");
+            throw new InvalidOperationException("ClearEOF()");
         // First do reverse lookup in the index to find the block that holds this term:
         InputOutput io = GetByOutput(targetOrd);
         term.Grow(io.input.length);
@@ -1010,9 +1010,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         }
 
         if (!(currentFrame.termOrd == targetOrd + 1))
-            Trace.Fail("currentFrame.termOrd=" + currentFrame.termOrd + " vs ord=" + targetOrd);
+            throw new InvalidOperationException("currentFrame.termOrd=" + currentFrame.termOrd + " vs ord=" + targetOrd);
         if (!(termExists))
-            Trace.Fail("termExists");
+            throw new InvalidOperationException("termExists");
         // Leave enum fully unpositioned, because we didn't set frames for each byte leading up to
         // current term:
         validIndexPrefix = 0;
@@ -1156,7 +1156,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                             InputOutput io = new InputOutput();
                             io.input = result.Get();
                             if (!(bestOutput != null))
-                                Trace.Fail("bestOutput!=null");
+                                throw new InvalidOperationException("bestOutput!=null");
                             io.output = bestOutput;
                             // System.out.println("  ret2=" + io);
                             return io;

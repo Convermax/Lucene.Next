@@ -127,7 +127,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
 
             if (!(cost >= 0))
-                Trace.Fail("cost>=0");
+                throw new InvalidOperationException("cost>=0");
             return cost;
         }
 

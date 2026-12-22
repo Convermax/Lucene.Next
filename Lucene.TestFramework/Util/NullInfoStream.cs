@@ -26,15 +26,15 @@ public class NullInfoStream : InfoStream
     public override void Message(string component, string message)
     {
         if (!(component != null))
-            Trace.Fail("component!=null");
+            throw new InvalidOperationException("component!=null");
         if (!(message != null))
-            Trace.Fail("message!=null");
+            throw new InvalidOperationException("message!=null");
     }
 
     public override bool IsEnabled(string component)
     {
         if (!(component != null))
-            Trace.Fail("component!=null");
+            throw new InvalidOperationException("component!=null");
         // to actually enable logging, we just ignore on message()
         return true;
     }

@@ -57,7 +57,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -110,7 +110,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     public override void AddPosition(int position, int startOffset, int endOffset, BytesRef payload)
     {
         if (!(positions || offsets))
-            Trace.Fail("positions||offsets");
+            throw new InvalidOperationException("positions||offsets");
         if (positions)
         {
             Write(POSITION);
@@ -122,7 +122,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
                 if (payload != null)
                 {
                     if (!(payload.length > 0))
-                        Trace.Fail("payload.length>0");
+                        throw new InvalidOperationException("payload.length>0");
                     Write(payload);
                 }
 

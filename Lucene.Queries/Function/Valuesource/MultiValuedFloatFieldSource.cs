@@ -26,12 +26,12 @@ namespace Lucene.Queries.Function.Valuesource;
 public class MultiValuedFloatFieldSource : FloatFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;
-    private readonly float missingValue;
+    private readonly float? missingValue;
     public MultiValuedFloatFieldSource(string field, SortedNumericSelector.Type selector) : this(field, selector, null)
     {
     }
 
-    public MultiValuedFloatFieldSource(string field, Type selector, float missingValue) : base(field)
+    public MultiValuedFloatFieldSource(string field, SortedNumericSelector.Type selector, float? missingValue) : base(field)
     {
         this.selector = selector;
         this.missingValue = missingValue;

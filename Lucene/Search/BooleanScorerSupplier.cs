@@ -145,7 +145,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         else
         {
             if (!(scoreMode.NeedsScores()))
-                Trace.Fail("scoreMode.NeedsScores()");
+                throw new InvalidOperationException("scoreMode.NeedsScores()");
             return new ReqOptSumScorer(Excl(Req(subs[Occur.FILTER], subs[Occur.MUST], leadCost, false), subs[Occur.MUST_NOT], leadCost), Opt(subs[Occur.SHOULD], minShouldMatch, scoreMode, leadCost, false), scoreMode);
         }
     }
@@ -373,7 +373,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             // In the beginning of this method, we exited early if the score mode is not either TOP_SCORES
             // or a score mode that doesn't need scores.
             if (!(scoreMode.NeedsScores() == false))
-                Debug.Fail("scoreMode.NeedsScores()==false");
+                throw new InvalidOperationException("scoreMode.NeedsScores()==false");
             filters.Add(new DisjunctionSumScorer(optionalScorers, scoreMode, cost));
             if (maxDoc >= DenseConjunctionBulkScorer.WINDOW_SIZE && cost >= maxDoc / DenseConjunctionBulkScorer.DENSITY_THRESHOLD_INVERSE)
             {

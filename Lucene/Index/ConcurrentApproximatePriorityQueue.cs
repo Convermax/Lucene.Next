@@ -154,7 +154,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
         bool assertionsAreEnabled = false;
         // Intentional side-effect!!!
         if (!((assertionsAreEnabled = true) == true))
-            Debug.Fail("(assertionsAreEnabled=true)==true");
+            throw new InvalidOperationException("(assertionsAreEnabled=true)==true");
         if (assertionsAreEnabled == false)
         {
             throw new InvalidOperationException("contains should only be used for assertions");

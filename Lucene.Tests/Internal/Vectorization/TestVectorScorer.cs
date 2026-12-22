@@ -41,22 +41,22 @@ public class TestVectorScorer : LuceneTestCase
 
     public virtual void TestSimpleScorer()
     {
-        TestSimpleScorer(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE);
+        TestSimpleScorerImpl(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE);
     }
 
     public virtual void TestSimpleScorerSmallChunkSize()
     {
         long maxChunkSize = Random().NextLong(4, 16);
-        TestSimpleScorer(maxChunkSize);
+        TestSimpleScorerImpl(maxChunkSize);
     }
 
     public virtual void TestSimpleScorerMedChunkSize()
     {
         // a chunk size where in some vectors will be copied on-heap, while others remain off-heap
-        TestSimpleScorer(64);
+        TestSimpleScorerImpl(64);
     }
 
-    internal virtual void TestSimpleScorer(long maxChunkSize)
+    internal virtual void TestSimpleScorerImpl(long maxChunkSize)
     {
         using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testSimpleScorer"), maxChunkSize))
         {
@@ -111,26 +111,26 @@ public class TestVectorScorer : LuceneTestCase
 
     public virtual void TestRandomScorer()
     {
-        TestRandomScorer(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE, BYTE_ARRAY_RANDOM_FUNC);
+        TestRandomScorerImpl(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE, BYTE_ARRAY_RANDOM_FUNC);
     }
 
     public virtual void TestRandomScorerMax()
     {
-        TestRandomScorer(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE, BYTE_ARRAY_MAX_FUNC);
+        TestRandomScorerImpl(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE, BYTE_ARRAY_MAX_FUNC);
     }
 
     public virtual void TestRandomScorerMin()
     {
-        TestRandomScorer(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE, BYTE_ARRAY_MIN_FUNC);
+        TestRandomScorerImpl(MMapDirectory.DEFAULT_MAX_CHUNK_SIZE, BYTE_ARRAY_MIN_FUNC);
     }
 
     public virtual void TestRandomSmallChunkSize()
     {
         long maxChunkSize = RandomLongBetween(32, 128);
-        TestRandomScorer(maxChunkSize, BYTE_ARRAY_RANDOM_FUNC);
+        TestRandomScorerImpl(maxChunkSize, BYTE_ARRAY_RANDOM_FUNC);
     }
 
-    internal virtual void TestRandomScorer(long maxChunkSize, Func<int, byte[]> byteArraySupplier)
+    internal virtual void TestRandomScorerImpl(long maxChunkSize, Func<int, byte[]> byteArraySupplier)
     {
         using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testRandomScorer"), maxChunkSize))
         {
@@ -331,7 +331,7 @@ public class TestVectorScorer : LuceneTestCase
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
                 if (!(@in.Length() > int.MaxValue))
-                    Trace.Fail("@in.Length()>int.MaxValue");
+                    throw new InvalidOperationException("@in.Length()>int.MaxValue");
                 for (int times = 0; times < TIMES; times++)
                 {
                     foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
@@ -386,7 +386,7 @@ public class TestVectorScorer : LuceneTestCase
                     {
                         var vectorValues = FloatVectorValues(1, 1, @in, sim);
                         if (!(((int)vectorValues.GetEncoding()) == 4))
-                            Trace.Fail("vectorValues.GetEncoding().byteSize==4");
+                            throw new InvalidOperationException("vectorValues.GetEncoding().byteSize==4");
                         var supplier1 = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         var supplier2 = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                         // these assertion assumes that the supplier and scorer's toString will have float

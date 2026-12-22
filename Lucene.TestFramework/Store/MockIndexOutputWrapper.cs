@@ -112,7 +112,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
             using (IDisposable @out = this.@out)
             {
                 if (!(@out != null))
-                    Trace.Fail("@out!=null");
+                    throw new InvalidOperationException("@out!=null");
                 dir.MaybeThrowDeterministicException();
             }
         }

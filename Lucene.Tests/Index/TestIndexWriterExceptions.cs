@@ -1377,7 +1377,6 @@ public class TestIndexWriterExceptions : LuceneTestCase
             new FailOnTermVectors(FailOnTermVectors.INIT_STAGE)
         };
         int num = AtLeast(1);
-        iters:
             for (int j = 0; j < num; j++)
             {
                 foreach (FailOnTermVectors failure in failures)
@@ -1404,7 +1403,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                             AssertTrue(w.IsDeleterClosed());
                             AssertTrue(w.IsClosed());
                             dir.Dispose();
-                            continue;
+                            goto continueIters;
                         }
 
                         if (Random().NextInt(20) == 0)
@@ -1455,6 +1454,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     reader.Dispose();
                     dir.Dispose();
                 }
+
+                continueIters:;
             }
     }
 

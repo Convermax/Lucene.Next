@@ -31,7 +31,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     {
         private readonly bool ordered;
         private readonly string field;
-        private readonly Collection<SpanQuery> clauses = new List();
+        private readonly IList<SpanQuery> clauses = new List<SpanQuery>();
         private int slop;
         /// <summary>
         /// Construct a new builder
@@ -80,7 +80,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// </summary>
         public virtual SpanNearQuery Build()
         {
-            return new SpanNearQuery(clauses.ToArray<SpanQuery[]>(), slop, ordered);
+            return new SpanNearQuery(clauses.ToArray(), slop, ordered);
         }
     }
 
@@ -142,7 +142,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
     /// </summary>
     public virtual SpanQuery[] GetClauses()
     {
-        return clauses.ToArray<SpanQuery[]>();
+        return clauses.ToArray();
     }
 
     /// <summary>

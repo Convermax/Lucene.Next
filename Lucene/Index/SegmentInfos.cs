@@ -521,7 +521,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             // Try not to leave a truncated segments_N file in
             // the index:
             IOUtils.DeleteFilesSuppressingExceptions(t, directory, segmentFileName);
-            throw t;
+            throw;
         }
     }
 
@@ -600,7 +600,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 @out.WriteByte((byte)(1));
                 if (!(sciId.Length == StringHelper.ID_LENGTH))
-                    Trace.Fail("invalid SegmentCommitInfo#id: " + DummyArrays.ToString(sciId));
+                    throw new InvalidOperationException("invalid SegmentCommitInfo#id: " + DummyArrays.ToString(sciId));
                 @out.WriteBytes(sciId, 0, sciId.Length);
             }
             else
@@ -635,7 +635,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             foreach (SegmentCommitInfo info in this)
             {
                 if (!(info.info.GetCodec() != null))
-                    Trace.Fail("info.info.GetCodec()!=null");
+                    throw new InvalidOperationException("info.info.GetCodec()!=null");
                 // dont directly access segments, use add method!!!
                 sis.Add(info.Clone());
             }
@@ -920,14 +920,14 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 // at this point we already created the file but missed to sync directory let's also
                 // remove the renamed file
                 IOUtils.DeleteFilesSuppressingExceptions(t, dir, dest);
-                throw t;
+                throw;
             }
         }
         catch (Exception t)
         {
             // deletes pending_segments_N:
             RollbackCommit(dir);
-            throw t;
+            throw;
         }
 
         pendingCommit = false;
@@ -1038,7 +1038,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
         // we should never hit this, checks should happen elsewhere...
         if (!(count <= IndexWriter.GetActualMaxDocs()))
-            Trace.Fail("count<=IndexWriter.GetActualMaxDocs()");
+            throw new InvalidOperationException("count<=IndexWriter.GetActualMaxDocs()");
         return checked((int)count);
     }
 
@@ -1079,7 +1079,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         for (int segIdx = 0, cnt = segments.Count; segIdx < cnt; segIdx++)
         {
             if (!(segIdx >= newSegIdx))
-                Trace.Fail("segIdx>=newSegIdx");
+                throw new InvalidOperationException("segIdx>=newSegIdx");
             SegmentCommitInfo info = segments[segIdx];
             if (mergedAway.Contains(info))
             {
@@ -1116,7 +1116,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         foreach (SegmentCommitInfo info in this)
         {
             if (!(info.info.GetCodec() != null))
-                Trace.Fail("info.info.GetCodec()!=null");
+                throw new InvalidOperationException("info.info.GetCodec()!=null");
             list.Add(info.Clone());
         }
 

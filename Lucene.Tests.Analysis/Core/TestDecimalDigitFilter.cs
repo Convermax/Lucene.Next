@@ -42,7 +42,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         }
 
         if (!(0 < DECIMAL_DIGIT_CODEPOINTS.Cardinality()))
-            Debug.Fail("0<DECIMAL_DIGIT_CODEPOINTS.Cardinality()");
+            throw new InvalidOperationException("0<DECIMAL_DIGIT_CODEPOINTS.Cardinality()");
     }
 
     public void Destroy_DECIMAL_DIGIT_CODEPOINTS()
@@ -124,7 +124,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
                 int codepoint = GetRandomDecimalDigit(Random());
                 int value = Character.GetNumericValue(codepoint);
                 if (!(value >= 0 && value <= 9))
-                    Debug.Fail("value>=0&&value<=9");
+                    throw new InvalidOperationException("value>=0&&value<=9");
                 expected.Append(Convert.ToString(value));
                 actual.AppendCodePoint(codepoint);
             }
@@ -147,7 +147,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         for (int codepoint = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(0); codepoint != DocIdSetIterator.NO_MORE_DOCS; codepoint = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(codepoint + 1))
         {
             if (!(Character.IsDigit(codepoint)))
-                Debug.Fail("Character.IsDigit(codepoint)");
+                throw new InvalidOperationException("Character.IsDigit(codepoint)");
             // add some a-z before/after the string
             string prefix = TestUtil.RandomSimpleString(Random());
             string suffix = TestUtil.RandomSimpleString(Random());
@@ -155,7 +155,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
             expected.Append(prefix);
             int value = Character.GetNumericValue(codepoint);
             if (!(value >= 0 && value <= 9))
-                Debug.Fail("value>=0&&value<=9");
+                throw new InvalidOperationException("value>=0&&value<=9");
             expected.Append(Convert.ToString(value));
             expected.Append(suffix);
             StringBuilder actual = new StringBuilder();
@@ -167,7 +167,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         }
 
         if (!(DECIMAL_DIGIT_CODEPOINTS.Cardinality() == numCodePointsChecked))
-            Debug.Fail("DECIMAL_DIGIT_CODEPOINTS.Cardinality()==numCodePointsChecked");
+            throw new InvalidOperationException("DECIMAL_DIGIT_CODEPOINTS.Cardinality()==numCodePointsChecked");
     }
 
     /// <summary>
@@ -196,7 +196,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         {
             // lucky guess
             if (!(Character.IsDigit(approx)))
-                Debug.Fail("Character.IsDigit(approx)");
+                throw new InvalidOperationException("Character.IsDigit(approx)");
             return approx;
         }
 
@@ -207,18 +207,18 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         if (lower < 0)
         {
             if (!(higher != DocIdSetIterator.NO_MORE_DOCS))
-                Debug.Fail("higher!=DocIdSetIterator.NO_MORE_DOCS");
+                throw new InvalidOperationException("higher!=DocIdSetIterator.NO_MORE_DOCS");
             if (!(Character.IsDigit(higher)))
-                Debug.Fail("Character.IsDigit(higher)");
+                throw new InvalidOperationException("Character.IsDigit(higher)");
             return higher;
         }
 
         if (higher == DocIdSetIterator.NO_MORE_DOCS)
         {
             if (!(0 <= lower))
-                Debug.Fail("0<=lower");
+                throw new InvalidOperationException("0<=lower");
             if (!(Character.IsDigit(lower)))
-                Debug.Fail("Character.IsDigit(lower)");
+                throw new InvalidOperationException("Character.IsDigit(lower)");
             return lower;
         }
 
@@ -229,13 +229,13 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
             // dead even, flip a coin
             int subresult = Random().NextBoolean() ? lower : higher;
             if (!(Character.IsDigit(subresult)))
-                Debug.Fail("Character.IsDigit(subresult)");
+                throw new InvalidOperationException("Character.IsDigit(subresult)");
             return subresult;
         }
 
         int result = (cmp < 0) ? lower : higher;
         if (!(Character.IsDigit(result)))
-            Debug.Fail("Character.IsDigit(result)");
+            throw new InvalidOperationException("Character.IsDigit(result)");
         return result;
     }
 }

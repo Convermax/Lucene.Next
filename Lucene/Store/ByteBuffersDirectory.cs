@@ -132,7 +132,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public override void Rename(string source, string dest)
     {
         EnsureOpen();
-        FileEntry file = files[source];
+        FileEntry file = files.GetValueOrDefault(source);
         if (file == null)
         {
             throw new System.IO.FileNotFoundException(source);

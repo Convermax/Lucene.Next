@@ -326,7 +326,7 @@ public class HnswGraphBuilder : HnswBuilder
 
             lowestUnsetLevel += scratchPerLevel.Length;
             if (!(lowestUnsetLevel == Math.Min(nodeLevel, curMaxLevel) + 1))
-                Debug.Fail("lowestUnsetLevel==Math.Min(nodeLevel,curMaxLevel)+1");
+                throw new InvalidOperationException("lowestUnsetLevel==Math.Min(nodeLevel,curMaxLevel)+1");
             if (lowestUnsetLevel == nodeLevel + 1)
             {
                 // we have already set all the levels we need for this node
@@ -334,7 +334,7 @@ public class HnswGraphBuilder : HnswBuilder
             }
 
             if (!(lowestUnsetLevel == curMaxLevel + 1 && nodeLevel > curMaxLevel))
-                Debug.Fail("lowestUnsetLevel==curMaxLevel+1&&nodeLevel>curMaxLevel");
+                throw new InvalidOperationException("lowestUnsetLevel==curMaxLevel+1&&nodeLevel>curMaxLevel");
             // The node's level is higher than the graph's max level, so we need to
             // try to promote this node as the graph's entry node
             if (hnsw.TryPromoteNewEntryNode(node, nodeLevel, curMaxLevel))
@@ -449,7 +449,7 @@ public class HnswGraphBuilder : HnswBuilder
 
             float cScore = candidates.GetScores(i);
             if (!(cNode <= hnsw.MaxNodeId()))
-                Debug.Fail("cNode<=hnsw.MaxNodeId()");
+                throw new InvalidOperationException("cNode<=hnsw.MaxNodeId()");
             scorer.SetScoringOrdinal(cNode);
             if (DiversityCheck(cScore, neighbors, scorer))
             {
@@ -608,7 +608,7 @@ public class HnswGraphBuilder : HnswBuilder
 
                         float score = beam.MinimumScore();
                         if (!(notFullyConnected[c0node]))
-                            Trace.Fail("notFullyConnected[c0node]");
+                            throw new InvalidOperationException("notFullyConnected[c0node]");
                         // link the nodes
                         // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
                         Link(level, c0node, c.start, score, notFullyConnected);
@@ -646,9 +646,9 @@ public class HnswGraphBuilder : HnswBuilder
         // We should have taken care of this check by searching for not-full nodes
         int maxConn = nbr0.MaxSize() - 1;
         if (!(notFullyConnected[n0]))
-            Trace.Fail("notFullyConnected[n0]");
+            throw new InvalidOperationException("notFullyConnected[n0]");
         if (!(nbr0.Size() < maxConn))
-            Trace.Fail("node " + n0 + " is full, has " + nbr0.Size() + " friends");
+            throw new InvalidOperationException("node " + n0 + " is full, has " + nbr0.Size() + " friends");
         nbr0.AddOutOfOrder(n1, score);
         if (nbr0.Size() == maxConn)
         {

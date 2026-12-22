@@ -167,7 +167,7 @@ public sealed class ReaderUtil
 
             int count = to - from;
             if (!(count > 0))
-                Debug.Fail("count>0");
+                throw new InvalidOperationException("count>0");
             result[leafIdx] = new int[count];
             Array.Copy(sortedDocIds, from, result[leafIdx], 0, count);
             from = to;

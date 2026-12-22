@@ -25,7 +25,7 @@ public class NamedThreadFactory : ThreadFactory
     private static readonly AtomicInt32 threadPoolNumber = new AtomicInt32(1);
     private readonly ThreadGroup group;
     private readonly AtomicInt32 threadNumber = new AtomicInt32(1);
-    private static readonly string NAME_PATTERN = "%s-%d-thread";
+    private static readonly string NAME_PATTERN = "{0}-{1}-thread";
     private readonly string threadNamePrefix;
     /// <summary>
     /// Creates a new {@link NamedThreadFactory} instance

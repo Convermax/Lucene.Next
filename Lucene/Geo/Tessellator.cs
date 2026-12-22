@@ -471,7 +471,7 @@ public sealed class Tessellator
     internal static Node GetSharedInsideVertex(Node holeVertex, Node candidateA, Node candidateB)
     {
         if (!(IsVertexEquals(holeVertex, candidateA) && IsVertexEquals(holeVertex, candidateB)))
-            Debug.Fail("IsVertexEquals(holeVertex,candidateA)&&IsVertexEquals(holeVertex,candidateB)");
+            throw new InvalidOperationException("IsVertexEquals(holeVertex,candidateA)&&IsVertexEquals(holeVertex,candidateB)");
         // we are joining candidate.prevNode -> holeVertex.node -> holeVertex.nextNode.
         // A negative area means a convex angle. if both are convex/reflex choose the point of
         // minimum angle
@@ -610,7 +610,6 @@ public sealed class Tessellator
     /// </summary>
     private static IList<Triangle> EarcutLinkedList(object polygon, Node currEar, IList<Triangle> tessellation, State state, bool mortonOptimized, Monitor monitor, int depth)
     {
-        earcut:
             do
             {
                 if (currEar == null || currEar.previous == currEar.next)
@@ -655,12 +654,12 @@ public sealed class Tessellator
                                 // try filtering points and slicing again
                                 currEar = FilterPoints(currEar, null);
                                 state = State.CURE;
-                                continue;
+                                goto continueEarcut;
                             case State.CURE:
                                 // if this didn't work, try curing all small self-intersections locally
                                 currEar = CureLocalIntersections(currEar, tessellation, mortonOptimized);
                                 state = State.SPLIT;
-                                continue;
+                                goto continueEarcut;
                             case State.SPLIT:
                                 // as a last resort, try splitting the remaining polygon into two
                                 if (SplitEarcut(polygon, currEar, tessellation, mortonOptimized, monitor, depth + 1) == false)
@@ -678,6 +677,7 @@ public sealed class Tessellator
                 }
                 while (currEar.previous != currEar.next);
                 break;
+        continueEarcut:;
             }
             while (true);
         // Return the calculated tessellation
@@ -935,7 +935,7 @@ public sealed class Tessellator
             double c2 = a2 * (b.GetX()) + b2 * (b.GetY());
             double determinant = a1 * b2 - a2 * b1;
             if (!(determinant != 0))
-                Trace.Fail("determinant!=0");
+                throw new InvalidOperationException("determinant!=0");
             double x = (b2 * c1 - b1 * c2) / determinant;
             double y = (a1 * c2 - a2 * c1) / determinant;
             throw new ArgumentException("Polygon self-intersection at lat=" + y + " lon=" + x);

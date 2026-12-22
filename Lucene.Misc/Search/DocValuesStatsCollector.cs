@@ -91,7 +91,7 @@ public class DocValuesStatsCollector : Collector
     /// <summary>
     /// Returns the statistics computed by this collector.
     /// </summary>
-    internal virtual DocValuesStats<object> GetStats()
+    internal virtual IDocValuesStats GetStats()
     {
         return stats;
     }

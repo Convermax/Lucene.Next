@@ -42,7 +42,7 @@ public sealed class DirectWriter
         // For every value we need 64 bits for the value and bitsPerValue for the encoded value
         int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
         if (!(bufferSize > 0))
-            Trace.Fail("bufferSize>0");
+            throw new InvalidOperationException("bufferSize>0");
         // Round to the next multiple of 64
         bufferSize = checked((int)(bufferSize + 63)) & unchecked((int)0xFFFFFFC0);
         nextValues = new long[bufferSize];
@@ -56,9 +56,9 @@ public sealed class DirectWriter
     public void Add(long l)
     {
         if (!(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
-            Trace.Fail(Convert.ToString(bitsPerValue));
+            throw new InvalidOperationException(Convert.ToString(bitsPerValue));
         if (!(!finished))
-            Trace.Fail("!finished");
+            throw new InvalidOperationException("!finished");
         if (count >= numValues)
         {
             throw new System.IO.EndOfStreamException("Writing past end of stream");
@@ -163,7 +163,7 @@ public sealed class DirectWriter
         }
 
         if (!(!finished))
-            Trace.Fail("!finished");
+            throw new InvalidOperationException("!finished");
         Flush();
         // add padding bytes for fast io
         int paddingBytesNeeded = PaddingBytesNeeded(bitsPerValue);
@@ -199,10 +199,10 @@ public sealed class DirectWriter
         }
 
         if (!(paddingBitsNeeded >= 0))
-            Trace.Fail("paddingBitsNeeded>=0");
+            throw new InvalidOperationException("paddingBitsNeeded>=0");
         int paddingBytesNeeded = (paddingBitsNeeded + (sizeof(byte) * 8) - 1) / (sizeof(byte) * 8);
         if (!(paddingBytesNeeded <= 3))
-            Debug.Fail("paddingBytesNeeded<=3");
+            throw new InvalidOperationException("paddingBytesNeeded<=3");
         return paddingBytesNeeded;
     }
 

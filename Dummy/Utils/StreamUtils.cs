@@ -27,11 +27,13 @@ public static class StreamUtils
     }
     public static void Println(this Stream stream, string val)
     {
-        throw new NotImplementedException();
+        stream.Write(Encoding.UTF8.GetBytes((val ?? "null") + Environment.NewLine));
+        stream.Flush();
     }
     public static void Println(this Stream stream)
     {
-        throw new NotImplementedException();
+        stream.Write(Encoding.UTF8.GetBytes(Environment.NewLine));
+        stream.Flush();
     }
     public static void Println(this TextWriter stream)
     {
@@ -134,7 +136,8 @@ public static class StreamUtils
     }
     public static long ReadLong(this DataInputStream stream)
     {
-        throw new NotImplementedException();
+        // DataInputStream.ReadInt64 is big-endian, as in Java, and throws at end of stream.
+        return stream.ReadInt64();
     }
     public static void TransferTo(this TextReader src, TextWriter dst)
     {

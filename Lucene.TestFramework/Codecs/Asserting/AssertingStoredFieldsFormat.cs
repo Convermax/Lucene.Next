@@ -52,7 +52,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
             if (!(ToString() != null))
-                Trace.Fail("ToString()!=null");
+                throw new InvalidOperationException("ToString()!=null");
         }
 
         public override void Dispose()
@@ -66,14 +66,14 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         {
             AssertingCodec.AssertThread("StoredFieldsReader", creationThread);
             if (!(n >= 0 && n < maxDoc))
-                Trace.Fail("n>=0&&n<maxDoc");
+                throw new InvalidOperationException("n>=0&&n<maxDoc");
             @in.Document(n, visitor);
         }
 
         public override StoredFieldsReader Clone()
         {
             if (!(merging == false))
-                Trace.Fail("Merge instances do not support cloning");
+                throw new InvalidOperationException("Merge instances do not support cloning");
             return new AssertingStoredFieldsReader(@in.Clone(), maxDoc, false);
         }
 
@@ -114,7 +114,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         public override void StartDocument()
         {
             if (!(docStatus != Status.STARTED))
-                Trace.Fail("docStatus!=Status.STARTED");
+                throw new InvalidOperationException("docStatus!=Status.STARTED");
             @in.StartDocument();
             numWritten++;
             docStatus = Status.STARTED;
@@ -123,7 +123,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         public override void FinishDocument()
         {
             if (!(docStatus == Status.STARTED))
-                Trace.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.FinishDocument();
             docStatus = Status.FINISHED;
         }
@@ -131,59 +131,59 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         public override void WriteField(FieldInfo info, int value)
         {
             if (!(docStatus == Status.STARTED))
-                Trace.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, long value)
         {
             if (!(docStatus == Status.STARTED))
-                Trace.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, float value)
         {
             if (!(docStatus == Status.STARTED))
-                Trace.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, double value)
         {
             if (!(docStatus == Status.STARTED))
-                Trace.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, BytesRef value)
         {
             if (!(docStatus == Status.STARTED))
-                Trace.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, StoredFieldDataInput value)
         {
             if (!(docStatus == Status.STARTED))
-                Debug.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void WriteField(FieldInfo info, string value)
         {
             if (!(docStatus == Status.STARTED))
-                Trace.Fail("docStatus==Status.STARTED");
+                throw new InvalidOperationException("docStatus==Status.STARTED");
             @in.WriteField(info, value);
         }
 
         public override void Finish(int numDocs)
         {
             if (!(docStatus == (numDocs > 0 ? Status.FINISHED : Status.UNDEFINED)))
-                Trace.Fail("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
+                throw new InvalidOperationException("docStatus==(numDocs>0?Status.FINISHED:Status.UNDEFINED)");
             @in.Finish(numDocs);
             if (!(numDocs == numWritten))
-                Trace.Fail("numDocs==numWritten");
+                throw new InvalidOperationException("numDocs==numWritten");
         }
 
         public override void Dispose()

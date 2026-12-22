@@ -68,9 +68,9 @@ public sealed class PagedBytes : Accountable
         public void FillSlice(BytesRef b, long start, int length)
         {
             if (!(length >= 0))
-                Trace.Fail("length=" + length);
+                throw new InvalidOperationException("length=" + length);
             if (!(length <= blockSize + 1))
-                Trace.Fail("length=" + length);
+                throw new InvalidOperationException("length=" + length);
             b.length = length;
             if (length == 0)
             {
@@ -128,7 +128,7 @@ public sealed class PagedBytes : Accountable
                 b.length = ((short)(BitUtil.VH_BE_SHORT.Get(block, offset))) & 0x7FFF;
                 b.offset = offset + 2;
                 if (!(b.length > 0))
-                    Trace.Fail("b.length>0");
+                    throw new InvalidOperationException("b.length>0");
             }
         }
 
@@ -156,7 +156,7 @@ public sealed class PagedBytes : Accountable
     public PagedBytes(int blockBits)
     {
         if (!(blockBits > 0 && blockBits <= 31))
-            Trace.Fail(Convert.ToString(blockBits));
+            throw new InvalidOperationException(Convert.ToString(blockBits));
         this.blockSize = 1 << blockBits;
         this.blockBits = blockBits;
         blockMask = blockSize - 1;
@@ -225,7 +225,7 @@ public sealed class PagedBytes : Accountable
             upto = 0;
             left = blockSize;
             if (!(bytes.length <= blockSize))
-                Trace.Fail("bytes.length<=blockSize"); // TODO: we could also support variable block sizes
+                throw new InvalidOperationException("bytes.length<=blockSize"); // TODO: we could also support variable block sizes
         }
 
         @out.bytes = currentBlock;
@@ -391,7 +391,7 @@ public sealed class PagedBytes : Accountable
         public override void ReadBytes(byte[] b, int offset, int len)
         {
             if (!(b.Length >= offset + len))
-                Trace.Fail("b.length>=offset+len");
+                throw new InvalidOperationException("b.length>=offset+len");
             int offsetEnd = offset + len;
             while (true)
             {
@@ -459,7 +459,7 @@ public sealed class PagedBytes : Accountable
         public override void WriteBytes(byte[] b, int offset, int length)
         {
             if (!(b.Length >= offset + length))
-                Trace.Fail("b.length=" + b.Length + " offset=" + offset + " length=" + length);
+                throw new InvalidOperationException("b.length=" + b.Length + " offset=" + offset + " length=" + length);
             if (length == 0)
             {
                 return;

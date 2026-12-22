@@ -228,7 +228,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     internal Lucene90CompressingTermVectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, string segmentSuffix, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
     {
         if (!(directory != null))
-            Trace.Fail("directory!=null");
+            throw new InvalidOperationException("directory!=null");
         this.segment = si.name;
         this.compressionMode = compressionMode;
         this.compressor = compressionMode.NewCompressor();
@@ -244,11 +244,11 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             metaStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_META_EXTENSION), context);
             CodecUtil.WriteIndexHeader(metaStream, VECTORS_INDEX_CODEC_NAME + "Meta", VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(VECTORS_INDEX_CODEC_NAME + "Meta", segmentSuffix) == metaStream.GetFilePointer()))
-                Trace.Fail("CodecUtil.IndexHeaderLength(VECTORS_INDEX_CODEC_NAME+\"Meta\",segmentSuffix)==metaStream.GetFilePointer()");
+                throw new InvalidOperationException("CodecUtil.IndexHeaderLength(VECTORS_INDEX_CODEC_NAME+\"Meta\",segmentSuffix)==metaStream.GetFilePointer()");
             vectorsStream = directory.CreateOutput(IndexFileNames.SegmentFileName(segment, segmentSuffix, VECTORS_EXTENSION), context);
             CodecUtil.WriteIndexHeader(vectorsStream, formatName, VERSION_CURRENT, si.GetId(), segmentSuffix);
             if (!(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
-                Trace.Fail("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");
+                throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");
             indexWriter = new FieldsIndexWriter(directory, segment, segmentSuffix, VECTORS_INDEX_EXTENSION, VECTORS_INDEX_CODEC_NAME, si.GetId(), blockShift, context);
             metaStream.WriteVInt(PackedInts.VERSION_CURRENT);
             metaStream.WriteVInt(chunkSize);
@@ -261,7 +261,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, metaStream, vectorsStream, indexWriter, indexWriter);
-            throw t;
+            throw;
         }
     }
 
@@ -312,7 +312,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     public override void StartTerm(BytesRef term, int freq)
     {
         if (!(freq >= 1))
-            Trace.Fail("freq>=1");
+            throw new InvalidOperationException("freq>=1");
         int prefix;
         if (lastTerm.length == 0)
         {
@@ -340,7 +340,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     public override void AddPosition(int position, int startOffset, int endOffset, BytesRef payload)
     {
         if (!(curField.flags != 0))
-            Trace.Fail("curField.flags!=0");
+            throw new InvalidOperationException("curField.flags!=0");
         curField.AddPosition(position, startOffset, endOffset - startOffset, payload == null ? 0 : payload.length);
         if (curField.hasPayloads && payload != null)
         {
@@ -356,10 +356,10 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     private void Flush(bool force)
     {
         if (!(force != TriggerFlush()))
-            Trace.Fail("force!=TriggerFlush()");
+            throw new InvalidOperationException("force!=TriggerFlush()");
         int chunkDocs = pendingDocs.Count();
         if (!(chunkDocs > 0))
-            Trace.Fail(Convert.ToString(chunkDocs));
+            throw new InvalidOperationException(Convert.ToString(chunkDocs));
         numChunks++;
         if (force)
         {
@@ -450,7 +450,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         DummyArrays.Sort(fieldNums);
         int numDistinctFields = fieldNums.Length;
         if (!(numDistinctFields > 0))
-            Trace.Fail("numDistinctFields>0");
+            throw new InvalidOperationException("numDistinctFields>0");
         int bitsRequired = PackedInts.BitsRequired(fieldNums[numDistinctFields - 1]);
         int token = (Math.Min(numDistinctFields - 1, 0x07) << 5) | bitsRequired;
         vectorsStream.WriteByte((byte)(token));
@@ -479,7 +479,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             {
                 int fieldNumIndex = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
                 if (!(fieldNumIndex >= 0))
-                    Trace.Fail("fieldNumIndex>=0");
+                    throw new InvalidOperationException("fieldNumIndex>=0");
                 writer.Add(fieldNumIndex);
             }
         }
@@ -501,7 +501,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                 {
                     int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
                     if (!(fieldNumOff >= 0))
-                        Trace.Fail("fieldNumOff>=0");
+                        throw new InvalidOperationException("fieldNumOff>=0");
                     if (fieldFlags[fieldNumOff] == -1)
                     {
                         fieldFlags[fieldNumOff] = fd.flags;
@@ -524,7 +524,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             foreach (int flags in fieldFlags)
             {
                 if (!(flags >= 0))
-                    Trace.Fail("flags>=0");
+                    throw new InvalidOperationException("flags>=0");
                 writer.Add(flags);
             }
 
@@ -649,7 +649,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                     }
 
                     if (!(pos == fd.totalPositions))
-                        Trace.Fail("pos==fd.totalPositions");
+                        throw new InvalidOperationException("pos==fd.totalPositions");
                 }
             }
         }
@@ -679,7 +679,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                     }
 
                     if (!(pos == fd.totalPositions))
-                        Trace.Fail("pos==fd.totalPositions");
+                        throw new InvalidOperationException("pos==fd.totalPositions");
                 }
             }
         }
@@ -749,7 +749,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                     }
 
                     if (!(pos == fd.totalPositions))
-                        Trace.Fail("pos==fd.totalPositions");
+                        throw new InvalidOperationException("pos==fd.totalPositions");
                 }
             }
         }
@@ -800,9 +800,9 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     public override void AddProx(int numProx, Lucene.Store.DataInput positions, Lucene.Store.DataInput offsets)
     {
         if (!((curField.hasPositions) == (positions != null)))
-            Trace.Fail("(curField.hasPositions)==(positions!=null)");
+            throw new InvalidOperationException("(curField.hasPositions)==(positions!=null)");
         if (!((curField.hasOffsets) == (offsets != null)))
-            Trace.Fail("(curField.hasOffsets)==(offsets!=null)");
+            throw new InvalidOperationException("(curField.hasOffsets)==(offsets!=null)");
         if (curField.hasPositions)
         {
             int posStart = curField.posStart + curField.totalPositions;
@@ -896,15 +896,15 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     {
         Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)(mergeState.termVectorsReaders[sub.readerIndex]);
         if (!(reader.GetVersion() == VERSION_CURRENT))
-            Trace.Fail("reader.GetVersion()==VERSION_CURRENT");
+            throw new InvalidOperationException("reader.GetVersion()==VERSION_CURRENT");
         if (!(reader.GetChunkSize() == chunkSize))
-            Trace.Fail("reader.GetChunkSize()==chunkSize");
+            throw new InvalidOperationException("reader.GetChunkSize()==chunkSize");
         if (!(reader.GetCompressionMode() == compressionMode))
-            Trace.Fail("reader.GetCompressionMode()==compressionMode");
+            throw new InvalidOperationException("reader.GetCompressionMode()==compressionMode");
         if (!(!TooDirty(reader)))
-            Trace.Fail("!TooDirty(reader)");
+            throw new InvalidOperationException("!TooDirty(reader)");
         if (!(mergeState.liveDocs[sub.readerIndex] == null))
-            Trace.Fail("mergeState.liveDocs[sub.readerIndex]==null");
+            throw new InvalidOperationException("mergeState.liveDocs[sub.readerIndex]==null");
         int docID = fromDocID;
         FieldsIndex index = reader.GetIndexReader();
         // copy docs that belong to the previous chunk
@@ -987,7 +987,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
 
         // copy leftover docs that don't form a complete chunk
         if (!(reader.IsLoaded(docID) == false))
-            Trace.Fail("reader.IsLoaded(docID)==false");
+            throw new InvalidOperationException("reader.IsLoaded(docID)==false");
         while (docID < toDocID)
         {
             AddAllDocVectors(reader[docID++], mergeState);
@@ -1017,7 +1017,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         while (sub != null)
         {
             if (!(sub.mappedDocID == docCount))
-                Trace.Fail(sub.mappedDocID + " != " + docCount);
+                throw new InvalidOperationException(sub.mappedDocID + " != " + docCount);
             if (sub.canPerformBulkMerge)
             {
                 int fromDocID = sub.docID;
@@ -1027,7 +1027,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                 {
                     ++toDocID;
                     if (!(sub.docID == toDocID))
-                        Trace.Fail("sub.docID==toDocID");
+                        throw new InvalidOperationException("sub.docID==toDocID");
                 }
 
                 // exclusive bound

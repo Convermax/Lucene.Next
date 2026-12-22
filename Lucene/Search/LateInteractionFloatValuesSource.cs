@@ -181,12 +181,12 @@ public static class ScoreFunctionUtils
             case ScoreFunction.SUM_MAX_SIM:
                 if (docVector.Length == 0)
                 {
-                    return float.MinValue;
+                    return float.Epsilon;
                 }
                 float result = 0f;
                 foreach (float[] q in queryVector)
                 {
-                    float maxSim = float.MinValue;
+                    float maxSim = float.Epsilon;
                     foreach (float[] d in docVector)
                     {
                         if (q.Length != d.Length)

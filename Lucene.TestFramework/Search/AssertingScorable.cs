@@ -32,7 +32,7 @@ public class AssertingScorable : FilterScorable
         float score = @in.Score();
         // Note: score >= 0 returns false for NaN
         if (!(score >= 0))
-            Debug.Fail("score=" + score + " for in=" + @in);
+            throw new InvalidOperationException("score=" + score + " for in=" + @in);
         return score;
     }
 

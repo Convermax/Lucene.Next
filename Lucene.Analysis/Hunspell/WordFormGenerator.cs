@@ -428,9 +428,9 @@ public class WordFormGenerator
             wordSet = new HashSet<string>(words);
             foreach (string word in words)
             {
-                checkCanceled.Run();
-                stemToPossibleFlags.ComputeIfAbsent(word, ((_) => new LinkedHashSet()));
-                var processor = new AnonymousStemCandidateProcessor1(WordContext.SIMPLE_WORD, this);
+                checkCanceled();
+                stemToPossibleFlags.ComputeIfAbsent(word, ((_) => new LinkedHashSet<FlagSet>()));
+                var processor = new AnonymousStemCandidateProcessor1(WordContext.SIMPLE_WORD, this, word);
                 processor.RegisterStem(word);
                 this.pclass.stemmer.RemoveAffixes(word.ToCharArray(), 0, word.Length, true, -1, -1, -1, processor);
             }
@@ -457,7 +457,7 @@ public class WordFormGenerator
                 if (this.pclass.forbidden.IsEmpty() || this.pclass.AllGenerated(swf).Stream().NoneMatch(this.pclass.forbidden.Contains))
                 {
                     RegisterStem(candidate);
-                    this.pclass.stemToPossibleFlags.ComputeIfAbsent(candidate, ((_) => new LinkedHashSet())).Add(flagSet);
+                    this.pclass.stemToPossibleFlags.ComputeIfAbsent(candidate, ((_) => new LinkedHashSet<FlagSet>())).Add(flagSet);
                 }
 
                 return true;
@@ -465,7 +465,7 @@ public class WordFormGenerator
 
             internal void RegisterStem(string stem)
             {
-                this.pclass.stemsToForms.ComputeIfAbsent(stem, ((_) => new LinkedHashSet())).Add(word);
+                this.pclass.stemsToForms.ComputeIfAbsent(stem, ((_) => new LinkedHashSet<string>())).Add(word);
             }
 
             private readonly WordCompressor pclass;

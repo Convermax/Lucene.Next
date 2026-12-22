@@ -55,7 +55,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     internal OffHeapScalarQuantizedVectorValues(bool isQuerySide, int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice)
     {
         if (!(isQuerySide == false || encoding.IsAsymmetric()))
-            Debug.Fail("isQuerySide==false||encoding.IsAsymmetric()");
+            throw new InvalidOperationException("isQuerySide==false||encoding.IsAsymmetric()");
         this.isQuerySide = isQuerySide;
         this.dimension = dimension;
         this.size = size;
@@ -68,7 +68,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         this.encoding = encoding;
         int docPackedLength = isQuerySide ? encoding.GetQueryPackedLength(dimension) : encoding.GetDocPackedLength(dimension);
         this.byteSize = docPackedLength + (sizeof(float) * 3) + sizeof(int);
-        this.byteBuffer = ByteBuffer.Allocate(docPackedLength);
+        this.byteBuffer = ByteBuffer.Wrap(new byte[docPackedLength]);
         this.vectorValue = byteBuffer.Array;
         this.quantizer = quantizer;
     }
@@ -144,7 +144,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     internal static void PackNibbles(byte[] unpacked, byte[] packed)
     {
         if (!(unpacked.Length == packed.Length * 2))
-            Debug.Fail("unpacked.length==packed.length*2");
+            throw new InvalidOperationException("unpacked.length==packed.length*2");
         for (int i = 0; i < packed.Length; i++)
         {
             int x = unpacked[i] << 4 | unpacked[packed.Length + i];
@@ -155,7 +155,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
     internal static void UnpackNibbles(byte[] packed, byte[] unpacked)
     {
         if (!(unpacked.Length == packed.Length * 2))
-            Debug.Fail("unpacked.length==packed.length*2");
+            throw new InvalidOperationException("unpacked.length==packed.length*2");
         for (int i = 0; i < packed.Length; i++)
         {
             unpacked[i] = (byte)(((packed[i] >> 4) & 0x0F));
@@ -171,7 +171,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         }
 
         if (!(centroid != null))
-            Debug.Fail("centroid!=null");
+            throw new InvalidOperationException("centroid!=null");
         IndexInput bytesSlice = vectorData.Slice("quantized-vector-data", quantizedVectorDataOffset, quantizedVectorDataLength);
         if (configuration.IsDense())
         {
@@ -209,7 +209,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         public override VectorScorer Scorer(float[] target)
         {
             if (!(isQuerySide == false))
-                Debug.Fail("isQuerySide==false");
+                throw new InvalidOperationException("isQuerySide==false");
             OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues copy = Copy();
             DocIndexIterator iterator = copy.GetEnumerator();
             RandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
@@ -261,7 +261,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         internal SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, float[] centroid, float centroidDp, OptimizedScalarQuantizer quantizer, ScalarEncoding encoding, IndexInput dataIn, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, centroid, centroidDp, quantizer, encoding, similarityFunction, vectorsScorer, slice)
         {
             if (!(isQuerySide == false))
-                Debug.Fail("isQuerySide==false");
+                throw new InvalidOperationException("isQuerySide==false");
             this.configuration = configuration;
             this.dataIn = dataIn;
             this.ordToDoc = configuration.GetDirectMonotonicReader(dataIn);
@@ -271,7 +271,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         public override SparseOffHeapVectorValues Copy()
         {
             if (!(isQuerySide == false))
-                Debug.Fail("isQuerySide==false");
+                throw new InvalidOperationException("isQuerySide==false");
             return new SparseOffHeapVectorValues(configuration, dimension, size, centroid, centroidDp, quantizer, encoding, dataIn, similarityFunction, vectorsScorer, slice.Clone());
         }
 
@@ -299,7 +299,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
 
             public int Length()
             {
-                return this.pclass.pclass.size;
+                return this.pclass.size;
             }
 
             private readonly SparseOffHeapVectorValues pclass;
@@ -319,7 +319,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         public override VectorScorer Scorer(float[] target)
         {
             if (!(isQuerySide == false))
-                Debug.Fail("isQuerySide==false");
+                throw new InvalidOperationException("isQuerySide==false");
             SparseOffHeapVectorValues copy = Copy();
             DocIndexIterator iterator = copy.GetEnumerator();
             RandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
@@ -352,7 +352,6 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
             }
         }
 
-        private readonly OffHeapScalarQuantizedVectorValues pclass;
     }
 
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedVectorValues
@@ -360,7 +359,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer) : base(dimension, 0, null, float.NaN, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
         {
             if (!(isQuerySide == false))
-                Debug.Fail("isQuerySide==false");
+                throw new InvalidOperationException("isQuerySide==false");
         }
 
         public override DocIndexIterator GetEnumerator()

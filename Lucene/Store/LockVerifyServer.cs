@@ -133,11 +133,11 @@ public class LockVerifyServer
             }
             catch (Exception e)
             {
-                throw e;
+                throw;
             }
             catch (Exception e)
             {
-                throw e;
+                throw;
             }
             catch (Exception ioe)
             {

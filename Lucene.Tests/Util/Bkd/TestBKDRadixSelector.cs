@@ -257,8 +257,8 @@ public class TestBKDRadixSelector : LuceneTestCase
             }
 
             AssertTrue(DummyArrays.Equals(partitionPoint, min));
-            slices[0].Writer().Destroy();
-            slices[1].Writer().Destroy();
+            slices[0].writer.Destroy();
+            slices[1].writer.Destroy();
         }
 
         points.Destroy();

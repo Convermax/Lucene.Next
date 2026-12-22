@@ -15,33 +15,36 @@ namespace System.Collections.Generic
             this.last = last;
         }
 
-        public TK this[int index] { get => list[start + index]; set => throw new NotImplementedException(); }
+        public TK this[int index] { get => list[start + Check(index)]; set => list[start + Check(index)] = value; }
 
         public int Count => last - start;
 
-        public bool IsReadOnly => throw new NotImplementedException();
+        public bool IsReadOnly => list.IsReadOnly;
 
         public void Add(TK item)
         {
-            throw new NotImplementedException();
+            list.Insert(last, item);
+            last++;
         }
 
         public void Clear()
         {
-            for (var i = start;i < last; i++)
+            for (; last > start; last--)
             {
-                list.RemoveAt(start);
+                list.RemoveAt(last - 1);
             }
         }
 
         public bool Contains(TK item)
         {
-            throw new NotImplementedException();
+            return IndexOf(item) >= 0;
         }
 
         public void CopyTo(TK[] array, int arrayIndex)
         {
-            var len = Math.Min(array.Length - arrayIndex,last - start);
+            if (array.Length - arrayIndex < last - start)
+                throw new ArgumentException("destination array is too small");
+            var len = last - start;
             for (var i = 0; i < len; i++)
             {
                 array[arrayIndex+i] = list[i+start];
@@ -55,27 +58,48 @@ namespace System.Collections.Generic
 
         public int IndexOf(TK item)
         {
-            throw new NotImplementedException();
+            var comparer = EqualityComparer<TK>.Default;
+            for (var i = start; i < last; i++)
+            {
+                if (comparer.Equals(list[i], item))
+                    return i - start;
+            }
+            return -1;
         }
 
         public void Insert(int index, TK item)
         {
-            throw new NotImplementedException();
+            if (index < 0 || index > Count)
+                throw new ArgumentOutOfRangeException(nameof(index));
+            list.Insert(start + index, item);
+            last++;
         }
 
         public bool Remove(TK item)
         {
-            throw new NotImplementedException();
+            var index = IndexOf(item);
+            if (index < 0)
+                return false;
+            RemoveAt(index);
+            return true;
         }
 
         public void RemoveAt(int index)
         {
-            throw new NotImplementedException();
+            list.RemoveAt(start + Check(index));
+            last--;
+        }
+
+        private int Check(int index)
+        {
+            if (index < 0 || index >= Count)
+                throw new ArgumentOutOfRangeException(nameof(index));
+            return index;
         }
 
         IEnumerator IEnumerable.GetEnumerator()
         {
-            throw new NotImplementedException();
+            return GetEnumerator();
         }
     }
 }

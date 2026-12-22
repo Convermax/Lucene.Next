@@ -115,7 +115,7 @@ public class TokenMgrError : Exception
     /// </summary>
     protected static string LexicalErr(bool EOFSeen, int lexState, int errorLine, int errorColumn, string errorAfter, int curChar)
     {
-        return ("Lexical error at line " + errorLine + ", column " + errorColumn + ".  Encountered: " + (EOFSeen ? "<EOF>" : ("'" + AddEscapes(String.ValueOf((char)(curChar))) + "' (" + curChar + "),")) + (errorAfter == null || errorAfter.Length() == 0 ? "" : " after prefix \"" + AddEscapes(errorAfter) + "\"")) + (lexState == 0 ? "" : " (in lexical state " + lexState + ")");
+        return ("Lexical error at line " + errorLine + ", column " + errorColumn + ".  Encountered: " + (EOFSeen ? "<EOF>" : ("'" + AddEscapes(Convert.ToString((char)(curChar))) + "' (" + curChar + "),")) + (errorAfter == null || errorAfter.Length == 0 ? "" : " after prefix \"" + AddEscapes(errorAfter) + "\"")) + (lexState == 0 ? "" : " (in lexical state " + lexState + ")");
     }
 
     /// <summary>

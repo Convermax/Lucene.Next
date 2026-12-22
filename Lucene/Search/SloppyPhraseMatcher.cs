@@ -189,7 +189,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         PhrasePositions pp = pq.Pop();
         // if the pq is not full, then positioned == false
         if (!(pp != null))
-            Trace.Fail("pp!=null");
+            throw new InvalidOperationException("pp!=null");
         CaptureLead(pp);
         matchLength = end - pp.position;
         int next = pq.Top().position;
@@ -214,7 +214,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                 next = pq.Top().position;
                 // if the pq is not full, then positioned == false
                 if (!(pp != null))
-                    Trace.Fail("pp!=null");
+                    throw new InvalidOperationException("pp!=null");
                 matchLength = end - pp.position;
             }
             else
@@ -715,7 +715,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                         int g = tg[t];
                         tmp[g].Add(pp);
                         if (!(pp.rptGroup == -1 || pp.rptGroup == g))
-                            Trace.Fail("pp.rptGroup==-1||pp.rptGroup==g");
+                            throw new InvalidOperationException("pp.rptGroup==-1||pp.rptGroup==g");
                         pp.rptGroup = g;
                     }
                 }

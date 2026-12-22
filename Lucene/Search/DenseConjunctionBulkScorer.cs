@@ -285,11 +285,11 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     private void ScoreWindowUsingBitSet(LeafCollector collector, Bits acceptDocs, IList<DisiWrapper> iterators, int windowBase, int windowMax)
     {
         if (!(windowMax > windowBase))
-            Debug.Fail("windowMax>windowBase");
+            throw new InvalidOperationException("windowMax>windowBase");
         if (!(windowMatches.ScanIsEmpty()))
-            Debug.Fail("windowMatches.ScanIsEmpty()");
+            throw new InvalidOperationException("windowMatches.ScanIsEmpty()");
         if (!(clauseWindowMatches.ScanIsEmpty()))
-            Debug.Fail("clauseWindowMatches.ScanIsEmpty()");
+            throw new InvalidOperationException("clauseWindowMatches.ScanIsEmpty()");
         if (iterators.IsEmpty())
         {
             // This happens if all clauses fully matched the window and there are deleted docs.
@@ -386,7 +386,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                         if (doc != otherDoc)
                         {
                             windowMatch = Advance(windowMatches, otherDoc - windowBase);
-                            continue;
+                            goto continueAdvanceHead;
                         }
                     }
 
@@ -397,12 +397,13 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                         if (twoPhase != null && twoPhase.Matches() == false)
                         {
                             windowMatch = Advance(windowMatches, windowMatch + 1);
-                            continue;
+                            goto continueAdvanceHead;
                         }
                     }
 
                     collector.Collect(doc);
                     windowMatch = Advance(windowMatches, windowMatch + 1);
+                    continueAdvanceHead:;
                 }
         }
         else
@@ -419,15 +420,15 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     private static void ScoreWindowUsingLeapFrog(LeafCollector collector, Bits acceptDocs, IList<DocIdSetIterator> approximations, IList<TwoPhaseIterator> twoPhases, int min, int max)
     {
         if (!(twoPhases.Count > 0))
-            Debug.Fail("twoPhases.Count>0");
+            throw new InvalidOperationException("twoPhases.Count>0");
         if (!(approximations.Count >= twoPhases.Count))
-            Debug.Fail("approximations.Count>=twoPhases.Count");
+            throw new InvalidOperationException("approximations.Count>=twoPhases.Count");
         if (approximations.Count == 1)
         {
             // scoreWindowUsingLeapFrog is only used if there is at least one two-phase iterator, so our
             // single clause is a two-phase iterator
             if (!(twoPhases.Count == 1))
-                Debug.Fail("twoPhases.Count==1");
+                throw new InvalidOperationException("twoPhases.Count==1");
             DocIdSetIterator approximation = approximations[0];
             TwoPhaseIterator twoPhase = twoPhases[0];
             if (approximation.DocID() < min)
@@ -485,7 +486,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                         if (doc != docN)
                         {
                             doc = lead1.Advance(Math.Min(docN, max));
-                            continue;
+                            goto continueAdvanceHead;
                         }
                     }
 
@@ -494,12 +495,13 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                         if (twoPhase.Matches() == false)
                         {
                             doc = lead1.NextDoc();
-                            continue;
+                            goto continueAdvanceHead;
                         }
                     }
 
                     collector.Collect(doc);
                     doc = lead1.NextDoc();
+                    continueAdvanceHead:;
                 }
         }
     }

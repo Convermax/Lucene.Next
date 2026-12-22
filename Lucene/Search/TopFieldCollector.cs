@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.Entry>
+public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.Entry>, IDocCollectorBase
 {
     private abstract class TopFieldLeafCollector : LeafCollector
     {
@@ -402,7 +402,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     protected virtual void UpdateGlobalMinCompetitiveScore(Scorable scorer)
     {
         if (!(minScoreAcc != null))
-            Debug.Fail("minScoreAcc!=null");
+            throw new InvalidOperationException("minScoreAcc!=null");
         if (canSetMinScore)
         {
             // we can start checking the global maximum score even if the local queue is not full or if
@@ -424,7 +424,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         if (canSetMinScore && queueFull && totalHits > totalHitsThreshold)
         {
             if (!(bottom != null))
-                Trace.Fail("bottom!=null");
+                throw new InvalidOperationException("bottom!=null");
             float minScore = (float)(firstComparator.ObjValue(bottom.slot));
             if (minScore > minCompetitiveScore)
             {
@@ -476,7 +476,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
 
             int leafDoc = scoreDoc.doc - currentContext.docBase;
             if (!(leafDoc >= 0))
-                Trace.Fail("leafDoc>=0");
+                throw new InvalidOperationException("leafDoc>=0");
             int advanced = currentScorer.GetEnumerator().Advance(leafDoc);
             if (leafDoc != advanced)
             {
@@ -494,7 +494,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         // slot = totalHits - 1, or when hitsCollected == numHits (in PagingFieldCollector this is hits
         // on the current page) and slot = hitsCollected - 1.
         if (!(slot < numHits))
-            Trace.Fail("slot<numHits");
+            throw new InvalidOperationException("slot<numHits");
         queueFull = slot == numHits - 1;
     }
 

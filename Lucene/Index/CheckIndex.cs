@@ -788,7 +788,7 @@ public sealed class CheckIndex : IDisposable
         // loop.  if it failed to load, we threw the exception (fastFail == true) or we returned the
         // failure (fastFail == false).  so if we get here, we should // always have a valid lastCommit:
         if (!(lastCommit != null))
-            Trace.Fail("lastCommit!=null");
+            throw new InvalidOperationException("lastCommit!=null");
         if (lastCommit == null)
         {
             Msg(infoStream, "ERROR: could not read any segments file in directory");
@@ -979,7 +979,7 @@ public sealed class CheckIndex : IDisposable
                 {
                     Msg(infoStream, output.ToString(Encoding.UTF8));
                     if (!(failFast))
-                        Trace.Fail("failFast");
+                        throw new InvalidOperationException("failFast");
                     throw new CheckIndexException("Segment " + info.info.name + " check failed.", e.GetCause());
                 }
 
@@ -1629,7 +1629,7 @@ public sealed class CheckIndex : IDisposable
                 if (bb != null)
                 {
                     if (!(bb.IsValid()))
-                        Trace.Fail("bb.IsValid()");
+                        throw new InvalidOperationException("bb.IsValid()");
                     minTerm = BytesRef.DeepCopyOf(bb);
                 }
                 else
@@ -1641,7 +1641,7 @@ public sealed class CheckIndex : IDisposable
                 if (bb != null)
                 {
                     if (!(bb.IsValid()))
-                        Trace.Fail("bb.IsValid()");
+                        throw new InvalidOperationException("bb.IsValid()");
                     maxTerm = BytesRef.DeepCopyOf(bb);
                     if (minTerm == null)
                     {
@@ -1702,7 +1702,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 if (!(term.IsValid()))
-                    Trace.Fail("term.IsValid()");
+                    throw new InvalidOperationException("term.IsValid()");
                 // make sure terms arrive in order according to
                 // the comp
                 if (lastTerm == null)
@@ -1726,7 +1726,7 @@ public sealed class CheckIndex : IDisposable
                     {
                         // We checked this above:
                         if (!(maxTerm == null))
-                            Trace.Fail("maxTerm==null");
+                            throw new InvalidOperationException("maxTerm==null");
                         throw new CheckIndexException("field=\"" + field + "\": invalid term: term=" + term + ", minTerm=" + minTerm);
                     }
 
@@ -1885,7 +1885,7 @@ public sealed class CheckIndex : IDisposable
                             if (payload != null)
                             {
                                 if (!(payload.IsValid()))
-                                    Trace.Fail("payload.IsValid()");
+                                    throw new InvalidOperationException("payload.IsValid()");
                             }
 
                             if (payload != null && payload.length < 1)
@@ -2264,7 +2264,7 @@ public sealed class CheckIndex : IDisposable
                 long fieldTermCount = (status.delTermCount + status.termCount) - termCountStart;
                 object stats = fieldTerms.GetStats();
                 if (!(stats != null))
-                    Trace.Fail("stats!=null");
+                    throw new InvalidOperationException("stats!=null");
                 if (status.blockTreeStats == null)
                 {
                     status.blockTreeStats = new Dictionary<string, object>();
@@ -3775,7 +3775,7 @@ public sealed class CheckIndex : IDisposable
         {
             BytesRef term = dv.LookupOrd(i);
             if (!(term.IsValid()))
-                Trace.Fail("term.IsValid()");
+                throw new InvalidOperationException("term.IsValid()");
             if (lastValue != null)
             {
                 if (term.CompareTo(lastValue) <= 0)
@@ -4049,7 +4049,7 @@ public sealed class CheckIndex : IDisposable
                                     // This is the term vectors:
                                     postings = termsEnum.Postings(postings, PostingsEnum.ALL);
                                     if (!(postings != null))
-                                        Trace.Fail("postings!=null");
+                                        throw new InvalidOperationException("postings!=null");
                                     bool termExists;
                                     if ((seekExactCounter++ & 0x01) == 0)
                                     {
@@ -4069,7 +4069,7 @@ public sealed class CheckIndex : IDisposable
                                     // This is the inverted index ("real" postings):
                                     postingsDocs = postingsTermsEnum.Postings(postingsDocs, PostingsEnum.ALL);
                                     if (!(postingsDocs != null))
-                                        Trace.Fail("postingsDocs!=null");
+                                        throw new InvalidOperationException("postingsDocs!=null");
                                     int advanceDoc = postingsDocs.Advance(j);
                                     if (advanceDoc != j)
                                     {
@@ -4128,7 +4128,7 @@ public sealed class CheckIndex : IDisposable
                                                 if (payload != null)
                                                 {
                                                     if (!(vectorsHasPayload))
-                                                        Trace.Fail("vectorsHasPayload");
+                                                        throw new InvalidOperationException("vectorsHasPayload");
                                                 }
 
                                                 if (postingsHasPayload && vectorsHasPayload)
@@ -4224,7 +4224,7 @@ public sealed class CheckIndex : IDisposable
     public static bool AssertsOn()
     {
         if (!(TestAsserts()))
-            Trace.Fail("TestAsserts()");
+            throw new InvalidOperationException("TestAsserts()");
         return assertsOn;
     }
 

@@ -88,7 +88,7 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
     }
 
     // "source" => "target"
-    private static readonly Regex p = Pattern.Compile("\"(.*)\"\\s*=>\\s*\"(.*)\"\\s*$");
+    private static readonly Regex p = new Regex("\"(.*)\"\\s*=>\\s*\"(.*)\"\\s*$", RegexOptions.Compiled);
     protected virtual void ParseRules(IList<string> rules, NormalizeCharMap.Builder builder)
     {
         foreach (string rule in rules)

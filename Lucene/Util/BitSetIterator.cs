@@ -30,7 +30,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
         {
             Lucene.Util.BitSet bits = bsi.bits;
             if (!(bits != null))
-                Trace.Fail("bits!=null");
+                throw new InvalidOperationException("bits!=null");
             if (clazz.IsInstance(bits))
             {
                 return clazz.Cast<T>(bits);
@@ -113,7 +113,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     public override int DocIDRunEnd()
     {
         if (!(doc != NO_MORE_DOCS))
-            Debug.Fail("doc!=NO_MORE_DOCS");
+            throw new InvalidOperationException("doc!=NO_MORE_DOCS");
         int next = doc + 1;
         if (next >= length)
         {

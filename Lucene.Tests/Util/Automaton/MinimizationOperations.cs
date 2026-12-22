@@ -294,7 +294,7 @@ public sealed class MinimizationOperations
         internal StateListNode Add(int q)
         {
             if (!(this != EMPTY))
-                Trace.Fail("this!=EMPTY");
+                throw new InvalidOperationException("this!=EMPTY");
             return new StateListNode(q, this);
         }
     }

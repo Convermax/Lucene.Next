@@ -31,6 +31,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Lucene.Tests\Util\Automaton\MinimizationOperations.cs" Link="MinimizationOperations.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="Internal\Vectorization\MemorySegmentBulkVectorOps.cs" />
     <None Include="Internal\Vectorization\MemorySegmentPostingDecodingUtil.cs" />
     <None Include="Internal\Vectorization\NativeVectorizationProvider.cs" />

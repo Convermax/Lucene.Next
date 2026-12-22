@@ -94,7 +94,7 @@ public class Lucene90PointsReader : PointsReader
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 

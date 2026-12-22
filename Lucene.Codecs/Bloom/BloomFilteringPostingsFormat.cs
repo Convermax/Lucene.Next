@@ -119,7 +119,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, delegateFieldsProducer);
-                throw t;
+                throw;
             }
         }
 
@@ -163,6 +163,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             private FuzzySet filter;
             public BloomFilteredTerms(BloomFilteredFieldsProducer pclass, Terms terms, FuzzySet filter)
             {
+                this.pclass = pclass;
                 this.delegateTerms = terms;
                 this.filter = filter;
             }
@@ -344,6 +345,8 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             {
                 return GetType().GetSimpleName() + "(filter=" + filter.ToString() + ")";
             }
+
+            private readonly BloomFilteredFieldsProducer pclass;
         }
 
         public override void CheckIntegrity()
@@ -408,7 +411,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                         }
 
                         if (!(bloomFilters.ContainsKey(fieldInfo) == false))
-                            Trace.Fail("bloomFilters.ContainsKey(fieldInfo)==false");
+                            throw new InvalidOperationException("bloomFilters.ContainsKey(fieldInfo)==false");
                         bloomFilters.Put(fieldInfo, bloomFilter);
                     }
 

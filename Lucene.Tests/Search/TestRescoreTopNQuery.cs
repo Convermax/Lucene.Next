@@ -93,7 +93,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 int id = retrievedDoc.GetField("id").NumericValue().IntValue();
                 float[] docVector = vectors[id];
                 if (!(docVector != null))
-                    Debug.Fail("Vector for id " + id + " not found");
+                    throw new InvalidOperationException("Vector for id " + id + " not found");
                 float expectedScore = VECTOR_SIMILARITY_FUNCTION.Compare(targetVector, docVector);
                 DummyAssert.AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1E-5);
             }

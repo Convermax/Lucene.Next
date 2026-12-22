@@ -393,9 +393,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
             foreach (BooleanClause clause in bq.Clauses())
             {
                 if (!(!clause.IsProhibited()))
-                    Trace.Fail("!clause.IsProhibited()");
+                    throw new InvalidOperationException("!clause.IsProhibited()");
                 if (!(!clause.IsRequired()))
-                    Trace.Fail("!clause.IsRequired()");
+                    throw new InvalidOperationException("!clause.IsRequired()");
                 Term term = ((TermQuery)(clause.query)).GetTerm();
                 long ord = dv.LookupTerm(term.Bytes());
                 if (ord >= 0)
@@ -403,7 +403,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     bool success = ords.Add(ord);
                     // no dups
                     if (!(success))
-                        Trace.Fail("success");
+                        throw new InvalidOperationException("success");
                     TermStates ts = TermStates.Build(searcher, term, true);
                     sims[(int)(ord)] = weight.similarity.Scorer(1F, searcher.FieldStats("field"), searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
                 }
@@ -415,7 +415,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         public override float Score()
         {
             if (!(score != 0))
-                Trace.Fail(Convert.ToString(currentMatched));
+                throw new InvalidOperationException(Convert.ToString(currentMatched));
             return (float)(score);
         }
 
@@ -439,7 +439,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
             public override int NextDoc()
             {
                 if (!(this.pclass.currentDoc != NO_MORE_DOCS))
-                    Trace.Fail("currentDoc!=NO_MORE_DOCS");
+                    throw new InvalidOperationException("currentDoc!=NO_MORE_DOCS");
                 for (this.pclass.currentDoc = this.pclass.currentDoc + 1; this.pclass.currentDoc < this.pclass.maxDoc; this.pclass.currentDoc++)
                 {
                     this.pclass.currentMatched = 0;

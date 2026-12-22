@@ -234,7 +234,7 @@ public abstract class RSLPStemmerBase
         }
 
         if (!(matcher.GroupCount() == 4))
-            Debug.Fail("matcher.GroupCount()==4");
+            throw new InvalidOperationException("matcher.GroupCount()==4");
         string name = matcher.Group(1);
         int min = int.Parse(matcher.Group(2));
         int type = int.Parse(matcher.Group(3));
@@ -283,7 +283,7 @@ public abstract class RSLPStemmerBase
             }
 
             if (line.EndsWith(";"))
-                return rules.ToArray<Rule[]>();
+                return rules.ToArray();
         }
 
         return null;

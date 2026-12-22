@@ -10,7 +10,7 @@ public class ShortUtils
 {
     public static int ReverseBytes(short v)
     {
-        throw new NotImplementedException();
+        return System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v);
     }
 
     public static int ToUnsignedInt(short v)

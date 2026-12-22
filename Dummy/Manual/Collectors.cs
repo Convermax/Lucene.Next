@@ -12,7 +12,7 @@ public class Collectors
 {
     public static Collector<Dictionary<Type, IList<T>>, T, Dictionary<Type, IList<T>>> GroupingBy<T>(Func<T, object> value)
     {
-        throw new NotImplementedException();
+        return new GroupingCollector<Type, T>(el => (Type)value(el));
     }
 
     public static Collector<string, string,string> Joining(string vals)

@@ -98,7 +98,7 @@ public class Suggester
             {
                 if (e.GetPartialResult() != null)
                 {
-                    throw e;
+                    throw;
                 }
 
                 throw new SuggestionTimeoutException(e.GetMessage(), Postprocess(suggestions));
@@ -185,7 +185,7 @@ public class Suggester
         {
             if (context == COMPOUND_BEGIN && originalCase == null)
             {
-                return compoundCache.ComputeIfAbsent(new string (chars, offset, length), ((_) => Optional.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
+                return compoundCache.ComputeIfAbsent(new string (chars, offset, length), ((_) => Optional<Root<CharsRef>>.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
             }
 
             return base.FindStem(chars, offset, length, originalCase, context);

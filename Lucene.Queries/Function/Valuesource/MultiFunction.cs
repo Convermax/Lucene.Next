@@ -138,8 +138,9 @@ public abstract class MultiFunction : ValueSource
     public class Values : FunctionValues
     {
         internal readonly FunctionValues[] valsArr;
-        public Values(FunctionValues[] valsArr)
+        public Values(FunctionValues[] valsArr, MultiFunction pclass)
         {
+            this.pclass = pclass;
             this.valsArr = valsArr;
         }
 

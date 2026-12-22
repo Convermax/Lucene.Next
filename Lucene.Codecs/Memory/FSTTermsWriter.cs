@@ -51,7 +51,7 @@ public class FSTTermsWriter : FieldsConsumer
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, @out);
-            throw t;
+            throw;
         }
     }
 

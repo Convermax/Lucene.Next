@@ -90,7 +90,7 @@ public abstract class QueryRescorer : Rescorer
                 {
                     // Query did not match this doc:
                     if (!(actualDoc > targetDoc))
-                        Trace.Fail("actualDoc>targetDoc");
+                        throw new InvalidOperationException("actualDoc>targetDoc");
                     hit.score = Combine(hit.score, false, 0.0F);
                 }
             }

@@ -35,7 +35,7 @@ public class TestTernaryLongHeap : LuceneTestCase
             for (int c = firstChild; c <= lastChild; c++)
             {
                 if (!(heapArray[parent] <= heapArray[c]))
-                    Debug.Fail("heapArray[parent]<=heapArray[c]");
+                    throw new InvalidOperationException("heapArray[parent]<=heapArray[c]");
             }
         }
     }

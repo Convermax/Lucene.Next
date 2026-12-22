@@ -64,7 +64,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
             Exception priorE = null;
             try
             {
-                CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MaxRadix));
+                CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
                 return ReadLiveDocs(input, maxDoc, deletionRate, delCount);
             }
             catch (Exception exception)

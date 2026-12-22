@@ -61,7 +61,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         internal AssertingKnnVectorsWriter(KnnVectorsWriter @delegate)
         {
             if (!(@delegate != null))
-                Trace.Fail("@delegate!=null");
+                throw new InvalidOperationException("@delegate!=null");
             this.@delegate = @delegate;
         }
 
@@ -78,9 +78,9 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
         {
             if (!(fieldInfo != null))
-                Trace.Fail("fieldInfo!=null");
+                throw new InvalidOperationException("fieldInfo!=null");
             if (!(mergeState != null))
-                Debug.Fail("mergeState!=null");
+                throw new InvalidOperationException("mergeState!=null");
             return @delegate.MergeOneField(fieldInfo, mergeState);
         }
 
@@ -112,7 +112,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         private AssertingKnnVectorsReader(KnnVectorsReader @delegate, FieldInfos fis)
         {
             if (!(@delegate != null))
-                Trace.Fail("@delegate!=null");
+                throw new InvalidOperationException("@delegate!=null");
             this.@delegate = @delegate;
             this.fis = fis;
         }
@@ -126,16 +126,16 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
-                Trace.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
+                throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
             FloatVectorValues floatValues = @delegate.GetFloatVectorValues(field);
             if (!(floatValues != null))
-                Trace.Fail("floatValues!=null");
+                throw new InvalidOperationException("floatValues!=null");
             if (!(floatValues.GetEnumerator().DocID() == -1))
-                Trace.Fail("floatValues.GetEnumerator().DocID()==-1");
+                throw new InvalidOperationException("floatValues.GetEnumerator().DocID()==-1");
             if (!(floatValues.Size() >= 0))
-                Trace.Fail("floatValues.Count>=0");
+                throw new InvalidOperationException("floatValues.Count>=0");
             if (!(floatValues.Dimension() > 0))
-                Trace.Fail("floatValues.Dimension()>0");
+                throw new InvalidOperationException("floatValues.Dimension()>0");
             return floatValues;
         }
 
@@ -143,16 +143,16 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
-                Trace.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
+                throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
             ByteVectorValues values = @delegate.GetByteVectorValues(field);
             if (!(values != null))
-                Trace.Fail("values!=null");
+                throw new InvalidOperationException("values!=null");
             if (!(values.GetEnumerator().DocID() == -1))
-                Trace.Fail("values.GetEnumerator().DocID()==-1");
+                throw new InvalidOperationException("values.GetEnumerator().DocID()==-1");
             if (!(values.Size() >= 0))
-                Trace.Fail("values.Count>=0");
+                throw new InvalidOperationException("values.Count>=0");
             if (!(values.Dimension() > 0))
-                Trace.Fail("values.Dimension()>0");
+                throw new InvalidOperationException("values.Dimension()>0");
             return values;
         }
 
@@ -160,7 +160,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
-                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
+                throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
             acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
@@ -169,7 +169,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (!(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
-                Debug.Fail("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
+                throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
             acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
@@ -178,7 +178,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             var mergeVectorsReader = @delegate.GetMergeInstance();
             if (!(mergeVectorsReader != null))
-                Debug.Fail("mergeVectorsReader!=null");
+                throw new InvalidOperationException("mergeVectorsReader!=null");
             mergeInstanceCount.IncrementAndGet();
             AtomicInt32 parentMergeFinishCount = this.finishMergeCount;
             return new AnonymousAssertingKnnVectorsReader(mergeVectorsReader, this.fis, parentMergeFinishCount);
@@ -190,27 +190,27 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
             {
                 if (!(false))
-                    Debug.Fail("This instance should only be used for merging");
+                    throw new InvalidOperationException("This instance should only be used for merging");
             }
 
             public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
             {
                 if (!(false))
-                    Debug.Fail("This instance should only be used for merging");
+                    throw new InvalidOperationException("This instance should only be used for merging");
             }
 
             public override KnnVectorsReader GetMergeInstance()
             {
                 // merging from a merge instance it not allowed
                 if (!(false))
-                    Debug.Fail("false");
+                    throw new InvalidOperationException("false");
                 return null;
             }
 
             public override void FinishMerge()
             {
                 if (!(!finished))
-                    Debug.Fail("Merging already finished");
+                    throw new InvalidOperationException("Merging already finished");
                 finished = true;
                 @delegate.FinishMerge();
                 parentMergeFinishCount.IncrementAndGet();
@@ -220,7 +220,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             {
                 // closing the merge instance it not allowed
                 if (!(false))
-                    Debug.Fail("false");
+                    throw new InvalidOperationException("false");
             }
 
             private readonly Lucene.Codecs.KnnVectorsReader mergeVectorsReader;
@@ -237,7 +237,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             // can only finish merge on the merge instance
             if (!(false))
-                Debug.Fail("false");
+                throw new InvalidOperationException("false");
         }
 
         public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
@@ -251,7 +251,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             // impls should be able to handle multiple closes
             @delegate.Dispose();
             if (!(mergeInstanceCount.Get() == finishMergeCount.Get()))
-                Debug.Fail("mergeInstanceCount.Get()==finishMergeCount.Get()");
+                throw new InvalidOperationException("mergeInstanceCount.Get()==finishMergeCount.Get()");
         }
 
         public virtual HnswGraph GetGraph(string field)

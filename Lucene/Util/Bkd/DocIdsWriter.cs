@@ -92,7 +92,7 @@ internal sealed class DocIdsWriter
             else if (min2max <= (count << 4))
             {
                 if (!(min2max > count))
-                    Trace.Fail("min2max: " + min2max + ", count: " + count);
+                    throw new InvalidOperationException("min2max: " + min2max + ", count: " + count);
                 // Only trigger bitset optimization when max - min + 1 <= 16 * count in order to avoid
                 // expanding too much storage.
                 // A field with lower cardinality will have higher probability to trigger this optimization.
@@ -256,7 +256,7 @@ internal sealed class DocIdsWriter
             int index = docIds[start + i] - offsetBits;
             int nextWordIndex = index >> 6;
             if (!(currentWordIndex <= nextWordIndex))
-                Trace.Fail("currentWordIndex<=nextWordIndex");
+                throw new InvalidOperationException("currentWordIndex<=nextWordIndex");
             if (currentWordIndex < nextWordIndex)
             {
                 @out.WriteLong(currentWord);
@@ -274,7 +274,7 @@ internal sealed class DocIdsWriter
 
         @out.WriteLong(currentWord);
         if (!(currentWordIndex + 1 == totalWordCount))
-            Trace.Fail("currentWordIndex+1==totalWordCount");
+            throw new InvalidOperationException("currentWordIndex+1==totalWordCount");
     }
 
     /// <summary>
@@ -366,7 +366,7 @@ internal sealed class DocIdsWriter
         }
 
         if (!(pos == count))
-            Trace.Fail("pos: " + pos + ", count: " + count);
+            throw new InvalidOperationException("pos: " + pos + ", count: " + count);
     }
 
     private static void ReadDelta16(IndexInput @in, int count, int[] docIds)
@@ -405,7 +405,7 @@ internal sealed class DocIdsWriter
     private static int FloorToMultipleOf16(int n)
     {
         if (!(n >= 0))
-            Debug.Fail("n>=0");
+            throw new InvalidOperationException("n>=0");
         return unchecked((int)(n & 0xFFFFFFF0));
     }
 
@@ -463,7 +463,7 @@ internal sealed class DocIdsWriter
             // Same format, but enabling the JVM to specialize the decoding logic for the default number
             // of points per node proved to help on benchmarks
             if (!(FloorToMultipleOf16(quarter) == quarter))
-                Debug.Fail("We are relying on the fact that quarter of BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE" + " is a multiple of 16 to vectorize the decoding loop," + " please check performance issue if you want to break this assumption.");
+                throw new InvalidOperationException("We are relying on the fact that quarter of BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE" + " is a multiple of 16 to vectorize the decoding loop," + " please check performance issue if you want to break this assumption.");
             Decode24(docIDs, scratch, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE / 4 * 3);
         }
         else

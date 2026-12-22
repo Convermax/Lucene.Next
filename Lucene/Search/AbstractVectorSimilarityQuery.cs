@@ -349,7 +349,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             float[] cachedScore = new float[1];
             DocIdSetIterator vectorIterator = scorer.GetEnumerator();
             DocIdSetIterator conjunction = ConjunctionDISI.CreateConjunction(new List<DocIdSetIterator> { vectorIterator, acceptDocs }, new List<TwoPhaseIterator>());
-            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator(conjunction, vectorIterator, scorer, boost, threshold);
+            DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator(conjunction, vectorIterator, scorer, boost, threshold, cachedScore);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
         }
 
@@ -359,7 +359,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             {
                 // Advance the scorer
                 if (!(doc == vectorIterator.DocID()))
-                    Trace.Fail("doc==vectorIterator.DocID()");
+                    throw new InvalidOperationException("doc==vectorIterator.DocID()");
                 // Compute the dot product
                 float score = scorer.Score();
                 cachedScore[0] = score * boost;
@@ -372,7 +372,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             private readonly VectorScorer scorer;
             private readonly float boost;
             private readonly float threshold;
-            public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator conjunction, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
+            public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator conjunction, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold, float[] cachedScore) : base(conjunction)
             {
                 this.conjunction = conjunction;
                 this.cachedScore = cachedScore;

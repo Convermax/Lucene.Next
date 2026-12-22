@@ -74,7 +74,7 @@ public sealed class FilesystemResourceLoader : ResourceLoader
         {
             return @delegate.OpenResource(resource);
         }
-        catch (System.IO.FileNotFoundException _)
+        catch (DirectoryNotFoundException _)
         {
             return @delegate.OpenResource(resource);
         }

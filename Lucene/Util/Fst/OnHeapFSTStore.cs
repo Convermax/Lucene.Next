@@ -93,7 +93,7 @@ public sealed class OnHeapFSTStore : FSTReader
         else
         {
             if (!(bytesArray != null))
-                Trace.Fail("bytesArray!=null");
+                throw new InvalidOperationException("bytesArray!=null");
             @out.WriteBytes(bytesArray, 0, bytesArray.Length);
         }
     }

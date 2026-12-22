@@ -122,7 +122,7 @@ public class PKIndexSplitter
             {
                 Bits oldLiveDocs = @in.GetLiveDocs();
                 if (!(oldLiveDocs != null))
-                    Debug.Fail("oldLiveDocs!=null");
+                    throw new InvalidOperationException("oldLiveDocs!=null");
                 // the cost is not useful here
                 DocIdSetIterator it = new BitSetIterator(bits, 0L);
                 for (int i = it.NextDoc(); i != DocIdSetIterator.NO_MORE_DOCS; i = it.NextDoc())

@@ -160,10 +160,10 @@ public class TestPostingsOffsets : LuceneTestCase
                     dp.NextPosition();
                     int start = dp.StartOffset();
                     if (!(start >= 0))
-                        Trace.Fail("start>=0");
+                        throw new InvalidOperationException("start>=0");
                     int end = dp.EndOffset();
                     if (!(end >= 0 && end >= start))
-                        Trace.Fail("end>=0&&end>=start");
+                        throw new InvalidOperationException("end>=0&&end>=start");
                     // check that the offsets correspond to the term in the src text
                     AssertTrue(storedNumbers.Substring(start, end).Equals(term));
                     if (withPayloads)
@@ -193,10 +193,10 @@ public class TestPostingsOffsets : LuceneTestCase
                 dp.NextPosition();
                 int start = dp.StartOffset();
                 if (!(start >= 0))
-                    Trace.Fail("start>=0");
+                    throw new InvalidOperationException("start>=0");
                 int end = dp.EndOffset();
                 if (!(end >= 0 && end >= start))
-                    Trace.Fail("end>=0&&end>=start");
+                    throw new InvalidOperationException("end>=0&&end>=start");
                 // check that the offsets correspond to the term in the src text
                 AssertTrue(storedNumbers.Substring(start, end).Equals("hundred"));
                 if (withPayloads)

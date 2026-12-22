@@ -343,7 +343,19 @@ public static class CollectionUtils
     }
     public static bool RemoveIf<TK>(this IList<TK> list, Func<TK, bool> cb)
     {
-        throw new NotImplementedException();
+        var kept = 0;
+        for (var i = 0; i < list.Count; i++)
+        {
+            var item = list[i];
+            if (!cb(item))
+                list[kept++] = item;
+        }
+        var removed = list.Count > kept;
+        while (list.Count > kept)
+        {
+            list.RemoveAt(list.Count - 1);
+        }
+        return removed;
     }
     public static bool ContainsAll<TK>(this ICollection<TK> list, IEnumerable<TK> other)
     {
@@ -560,7 +572,7 @@ public static class CollectionUtils
     }
     public static IComparer<TK> Reversed<TK>(this IComparer<TK> first)
     {
-        throw new NotImplementedException();
+        return Comparer<TK>.Create((l, r) => first.Compare(r, l));
     }
     public static bool Equals<TKey, TValue>(this Dictionary<TKey, TValue> dict1, Dictionary<TKey, TValue> dict2, Func<TValue, TValue, bool> comparer)
     {

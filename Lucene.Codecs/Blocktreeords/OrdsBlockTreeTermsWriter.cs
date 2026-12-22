@@ -76,9 +76,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         protected override void Validate()
         {
             if (!(numTerms > 0))
-                Trace.Fail("numTerms>0");
+                throw new InvalidOperationException("numTerms>0");
             if (!(rootCode != null))
-                Trace.Fail("field=" + fieldInfo.name + " numTerms=" + numTerms);
+                throw new InvalidOperationException("field=" + fieldInfo.name + " numTerms=" + numTerms);
         }
     }
 
@@ -114,7 +114,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, @out, indexOut);
-            throw t;
+            throw;
         }
 
         this.indexOut = indexOut;
@@ -126,7 +126,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         foreach (string field in fields)
         {
             if (!(lastField == null || lastField.CompareTo(field) < 0))
-                Trace.Fail("lastField==null||lastField.CompareTo(field)<0");
+                throw new InvalidOperationException("lastField==null||lastField.CompareTo(field)<0");
             lastField = field;
             Terms terms = fields.Terms(field);
             if (terms == null)
@@ -154,7 +154,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     internal static long EncodeOutput(long fp, bool hasTerms, bool isFloor)
     {
         if (!(fp < (1L << 62)))
-            Trace.Fail("fp<(1L<<62)");
+            throw new InvalidOperationException("fp<(1L<<62)");
         return (fp << 2) | (hasTerms ? OUTPUT_FLAG_HAS_TERMS : 0L) | (isFloor ? OUTPUT_FLAG_IS_FLOOR : 0L);
     }
 
@@ -206,7 +206,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             this.hasTerms = hasTerms;
             this.totalTermCount = totalTermCount;
             if (!(totalTermCount > 0))
-                Trace.Fail("totalTermCount>0");
+                throw new InvalidOperationException("totalTermCount>0");
             this.isFloor = isFloor;
             this.floorLeadByte = floorLeadByte;
             this.subIndices = subIndices;
@@ -220,11 +220,11 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         public void CompileIndex(IList<PendingBlock> blocks, ByteBuffersDataOutput scratchBytes, IntsRefBuilder scratchIntsRef)
         {
             if (!((isFloor && blocks.Count > 1) || (isFloor == false && blocks.Count == 1)))
-                Trace.Fail("isFloor=" + isFloor + " blocks=" + blocks);
+                throw new InvalidOperationException("isFloor=" + isFloor + " blocks=" + blocks);
             if (!(this == blocks[0]))
-                Trace.Fail("this==blocks[0]");
+                throw new InvalidOperationException("this==blocks[0]");
             if (!(scratchBytes.Size() == 0))
-                Trace.Fail("scratchBytes.Count==0");
+                throw new InvalidOperationException("scratchBytes.Count==0");
             // TODO: try writing the leading vLong in MSB order
             // (opposite of what Lucene does today), for better
             // outputs sharing in the FST
@@ -238,7 +238,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 {
                     PendingBlock sub = blocks[i];
                     if (!(sub.floorLeadByte != -1))
-                        Trace.Fail("sub.floorLeadByte!=-1");
+                        throw new InvalidOperationException("sub.floorLeadByte!=-1");
                     // if (DEBUG) {
                     //  System.out.println("    write floorLeadByte=" +
                     // Integer.toHexString(sub.floorLeadByte&0xff));
@@ -250,7 +250,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     lastSumTotalTermCount = sumTotalTermCount;
                     sumTotalTermCount += sub.totalTermCount;
                     if (!(sub.fp > fp))
-                        Trace.Fail("sub.fp>fp");
+                        throw new InvalidOperationException("sub.fp>fp");
                     scratchBytes.WriteVLong((sub.fp - fp) << 1 | (sub.hasTerms ? 1 : 0));
                 }
             }
@@ -262,7 +262,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             // indexBuilder.DEBUG = false;
             byte[] bytes = scratchBytes.ToArrayCopy();
             if (!(bytes.Length > 0))
-                Trace.Fail("bytes.length>0");
+                throw new InvalidOperationException("bytes.length>0");
             fstCompiler.Add(Util.Fst.Util.ToIntsRef(prefix, scratchIntsRef), FST_OUTPUTS.NewOutput(new BytesRef(bytes, 0, bytes.Length), 0, long.MaxValue - (sumTotalTermCount - 1)));
             scratchBytes.Reset();
             long termOrdOffset = 0;
@@ -283,10 +283,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
 
             totFloorTermCount = termOrdOffset;
             if (!(sumTotalTermCount == totFloorTermCount))
-                Trace.Fail("sumTotalTermCount==totFloorTermCount");
+                throw new InvalidOperationException("sumTotalTermCount==totFloorTermCount");
             index = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (!(subIndices == null))
-                Trace.Fail("subIndices==null"); /*
+                throw new InvalidOperationException("subIndices==null"); /*
       Writer w = new OutputStreamWriter(new FileOutputStream("out.dot"));
       Util.toDot(index, w, false, false);
       System.out.println("SAVED to out.dot");
@@ -350,7 +350,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         internal virtual void WriteBlocks(int prefixLength, int count)
         {
             if (!(count > 0))
-                Trace.Fail("count>0");
+                throw new InvalidOperationException("count>0");
             /*
              if (DEBUG) {
              BytesRef br = new BytesRef(lastTerm.bytes);
@@ -361,7 +361,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
              */
             // Root block better write all remaining pending entries:
             if (!(prefixLength > 0 || count == pending.Count))
-                Trace.Fail("prefixLength>0||count==pending.Count");
+                throw new InvalidOperationException("prefixLength>0||count==pending.Count");
             int lastSuffixLeadLabel = -1;
             // True if we saw at least one term in this block (we record if a block
             // only points to sub-blocks in the terms index so we can avoid seeking
@@ -385,7 +385,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                         // 'foo' so the term has empty string suffix
                         // in this block
                         if (!(lastSuffixLeadLabel == -1))
-                            Trace.Fail("lastSuffixLeadLabel==-1");
+                            throw new InvalidOperationException("lastSuffixLeadLabel==-1");
                         suffixLeadLabel = -1;
                     }
                     else
@@ -397,7 +397,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 {
                     PendingBlock block = (PendingBlock)(ent);
                     if (!(block.prefix.length > prefixLength))
-                        Trace.Fail("block.prefix.length>prefixLength");
+                        throw new InvalidOperationException("block.prefix.length>prefixLength");
                     suffixLeadLabel = block.prefix.bytes[block.prefix.offset + prefixLength] & 0xff;
                 }
 
@@ -445,10 +445,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             }
 
             if (!(newBlocks.IsEmpty() == false))
-                Trace.Fail("newBlocks.IsEmpty()==false");
+                throw new InvalidOperationException("newBlocks.IsEmpty()==false");
             PendingBlock firstBlock = newBlocks[0];
             if (!(firstBlock.isFloor || newBlocks.Count == 1))
-                Trace.Fail("firstBlock.isFloor||newBlocks.Count==1");
+                throw new InvalidOperationException("firstBlock.isFloor||newBlocks.Count==1");
             firstBlock.CompileIndex(newBlocks, this.pclass.scratchBytes, this.pclass.scratchIntsRef);
             // Remove slice from the top of the pending stack, that we just wrote:
             pending.SubList(pending.Count - count, pending.Count).Clear();
@@ -466,7 +466,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         private PendingBlock WriteBlock(int prefixLength, bool isFloor, int floorLeadLabel, int start, int end, bool hasTerms, bool hasSubBlocks)
         {
             if (!(end > start))
-                Trace.Fail("end>start");
+                throw new InvalidOperationException("end>start");
             long startFP = this.pclass.@out.GetFilePointer();
             bool hasFloorLeadLabel = isFloor && floorLeadLabel != -1;
             BytesRef prefix = new BytesRef(prefixLength + (hasFloorLeadLabel ? 1 : 0));
@@ -497,10 +497,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 {
                     PendingEntry ent = pending[i];
                     if (!(ent.isTerm))
-                        Trace.Fail("i=" + i);
+                        throw new InvalidOperationException("i=" + i);
                     PendingTerm term = (PendingTerm)(ent);
                     if (!(StringHelper.StartsWith(term.termBytes, prefix)))
-                        Trace.Fail(term + " prefix=" + prefix);
+                        throw new InvalidOperationException(term + " prefix=" + prefix);
                     BlockTermState state = term.state;
                     int suffix = term.termBytes.Length - prefixLength;
                     /*
@@ -515,13 +515,13 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     suffixWriter.WriteVInt(suffix);
                     suffixWriter.WriteBytes(term.termBytes, prefixLength, suffix);
                     if (!(floorLeadLabel == -1 || (term.termBytes[prefixLength] & 0xff) >= floorLeadLabel))
-                        Trace.Fail("floorLeadLabel==-1||(term.termBytes[prefixLength]&0xff)>=floorLeadLabel");
+                        throw new InvalidOperationException("floorLeadLabel==-1||(term.termBytes[prefixLength]&0xff)>=floorLeadLabel");
                     // Write term stats, to separate byte[] blob:
                     statsWriter.WriteVInt(state.docFreq);
                     if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
                     {
                         if (!(state.totalTermFreq >= state.docFreq))
-                            Trace.Fail(state.totalTermFreq + " vs " + state.docFreq);
+                            throw new InvalidOperationException(state.totalTermFreq + " vs " + state.docFreq);
                         statsWriter.WriteVLong(state.totalTermFreq - state.docFreq);
                     }
 
@@ -544,7 +544,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     {
                         PendingTerm term = (PendingTerm)(ent);
                         if (!(StringHelper.StartsWith(term.termBytes, prefix)))
-                            Trace.Fail(term + " prefix=" + prefix);
+                            throw new InvalidOperationException(term + " prefix=" + prefix);
                         BlockTermState state = term.state;
                         int suffix = term.termBytes.Length - prefixLength;
                         /*
@@ -560,13 +560,13 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                         suffixWriter.WriteVInt(suffix << 1);
                         suffixWriter.WriteBytes(term.termBytes, prefixLength, suffix);
                         if (!(floorLeadLabel == -1 || (term.termBytes[prefixLength] & 0xff) >= floorLeadLabel))
-                            Trace.Fail("floorLeadLabel==-1||(term.termBytes[prefixLength]&0xff)>=floorLeadLabel");
+                            throw new InvalidOperationException("floorLeadLabel==-1||(term.termBytes[prefixLength]&0xff)>=floorLeadLabel");
                         // Write term stats, to separate byte[] blob:
                         statsWriter.WriteVInt(state.docFreq);
                         if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
                         {
                             if (!(state.totalTermFreq >= state.docFreq))
-                                Trace.Fail("state.totalTermFreq>=state.docFreq");
+                                throw new InvalidOperationException("state.totalTermFreq>=state.docFreq");
                             statsWriter.WriteVLong(state.totalTermFreq - state.docFreq);
                         }
 
@@ -586,18 +586,18 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     {
                         PendingBlock block = (PendingBlock)(ent);
                         if (!(StringHelper.StartsWith(block.prefix, prefix)))
-                            Trace.Fail("StringHelper.StartsWith(block.prefix,prefix)");
+                            throw new InvalidOperationException("StringHelper.StartsWith(block.prefix,prefix)");
                         int suffix = block.prefix.length - prefixLength;
                         if (!(suffix > 0))
-                            Trace.Fail("suffix>0");
+                            throw new InvalidOperationException("suffix>0");
                         // For non-leaf block we borrow 1 bit to record
                         // if entry is term or sub-block
                         suffixWriter.WriteVInt((suffix << 1) | 1);
                         suffixWriter.WriteBytes(block.prefix.bytes, prefixLength, suffix);
                         if (!(floorLeadLabel == -1 || (block.prefix.bytes[prefixLength] & 0xff) >= floorLeadLabel))
-                            Trace.Fail("floorLeadLabel==-1||(block.prefix.bytes[prefixLength]&0xff)>=floorLeadLabel");
+                            throw new InvalidOperationException("floorLeadLabel==-1||(block.prefix.bytes[prefixLength]&0xff)>=floorLeadLabel");
                         if (!(block.fp < startFP))
-                            Trace.Fail("block.fp<startFP");
+                            throw new InvalidOperationException("block.fp<startFP");
                         suffixWriter.WriteVLong(startFP - block.fp);
                         suffixWriter.WriteVLong(block.totFloorTermCount);
                         subIndices.Add(new SubIndex(block.index, totalTermCount));
@@ -606,7 +606,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 }
 
                 if (!(subIndices.Count != 0))
-                    Trace.Fail("subIndices.Count!=0");
+                    throw new InvalidOperationException("subIndices.Count!=0");
             }
 
             this.pclass.// TODO: we could block-write the term suffix pointers;
@@ -650,9 +650,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             if (state != null)
             {
                 if (!(state.docFreq != 0))
-                    Trace.Fail("state.docFreq!=0");
+                    throw new InvalidOperationException("state.docFreq!=0");
                 if (!(fieldInfo.GetIndexOptions() == IndexOptions.DOCS || state.totalTermFreq >= state.docFreq))
-                    Trace.Fail("postingsWriter=" + this.pclass.postingsWriter);
+                    throw new InvalidOperationException("postingsWriter=" + this.pclass.postingsWriter);
                 sumDocFreq += state.docFreq;
                 sumTotalTermFreq += state.totalTermFreq;
                 PushTerm(text);
@@ -723,27 +723,27 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 WriteBlocks(0, pending.Count);
                 // We better have one final "root" block:
                 if (!(pending.Count == 1 && !pending[0].isTerm))
-                    Trace.Fail("pending.size()=" + pending.Count + " pending=" + pending);
+                    throw new InvalidOperationException("pending.size()=" + pending.Count + " pending=" + pending);
                 PendingBlock root = (PendingBlock)(pending[0]);
                 if (!(root.prefix.length == 0))
-                    Trace.Fail("root.prefix.length==0");
+                    throw new InvalidOperationException("root.prefix.length==0");
                 if (!(root.index.GetEmptyOutput() != null))
-                    Trace.Fail("root.index.GetEmptyOutput()!=null");
+                    throw new InvalidOperationException("root.index.GetEmptyOutput()!=null");
                 // Write FST to index
                 indexStartFP = this.pclass.indexOut.GetFilePointer();
                 root.index.Save(this.pclass.indexOut, this.pclass.indexOut);
                 if (!(firstPendingTerm != null))
-                    Trace.Fail("firstPendingTerm!=null");
+                    throw new InvalidOperationException("firstPendingTerm!=null");
                 BytesRef minTerm = new BytesRef(firstPendingTerm.termBytes);
                 if (!(lastPendingTerm != null))
-                    Trace.Fail("lastPendingTerm!=null");
+                    throw new InvalidOperationException("lastPendingTerm!=null");
                 BytesRef maxTerm = new BytesRef(lastPendingTerm.termBytes);
                 this.pclass.fields.Add(new FieldMetaData(fieldInfo, ((PendingBlock)(pending[0])).index.GetEmptyOutput(), numTerms, indexStartFP, sumTotalTermFreq, sumDocFreq, docsSeen.Cardinality(), minTerm, maxTerm));
             }
             else
             {
                 if (!(docsSeen.Cardinality() == 0))
-                    Trace.Fail("docsSeen.Cardinality()==0");
+                    throw new InvalidOperationException("docsSeen.Cardinality()==0");
             }
         }
 
@@ -762,7 +762,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         }
 
         closed = true;
-        using ( out )
+        using (@out)
         using (indexOut)
         using (postingsWriter)
         {
@@ -775,7 +775,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 // longsSize=" + field.longsSize);
                 @out.WriteVInt(field.fieldInfo.number);
                 if (!(field.numTerms > 0))
-                    Trace.Fail("field.numTerms>0");
+                    throw new InvalidOperationException("field.numTerms>0");
                 @out.WriteVLong(field.numTerms);
                 @out.WriteVInt(field.rootCode.bytes.length);
                 @out.WriteBytes(field.rootCode.bytes.bytes, field.rootCode.bytes.offset, field.rootCode.bytes.length);

@@ -8,17 +8,23 @@ public class FileLock : IDisposable
         this.value = value;
     }
 
+    private bool released;
+
     public void Dispose()
     {
+        Release();
     }
 
     public bool IsValid()
     {
-        return true;
+        return !released;
     }
 
     public void Release()
     {
+        if (released)
+            return;
         value();
+        released = true;
     }
 }

@@ -163,9 +163,9 @@ public class Hunspell
 
     internal virtual Root<CharsRef> FindStem(char[] wordChars, int offset, int length, WordCase? originalCase, WordContext context)
     {
-        checkCanceled.Run();
-        WordCase toCheck = context != COMPOUND_MIDDLE && context != COMPOUND_END ? originalCase : null;
-        Root<CharsRef>[] result = new Root[1];
+        checkCanceled();
+        WordCase? toCheck = context != COMPOUND_MIDDLE && context != COMPOUND_END ? originalCase : null;
+        Root<CharsRef>[] result = new Root<CharsRef>[1];
         stemmer.DoStem(wordChars, offset, length, context, ((stem, formID, _, _, _, _, _) =>
         {
             if (!AcceptCase(toCheck, formID, stem))
@@ -242,7 +242,7 @@ public class Hunspell
 
                 if (stem != null && !dictionary.HasFlag(stem.entryId, dictionary.forbiddenword) && (prev == null || prev.MayCompound(stem, breakPos, originalCase)))
                 {
-                    CompoundPart part = new CompoundPart(prev, word, breakPos, stem, null);
+                    CompoundPart part = new CompoundPart(prev, word, breakPos, stem, null, this);
                     if (CheckCompoundsAfter(originalCase, part))
                     {
                         return true;
@@ -271,7 +271,7 @@ public class Hunspell
                 Root<CharsRef> stem = FindStem(expanded.chars, expanded.offset, breakPos, originalCase, context);
                 if (stem != null)
                 {
-                    CompoundPart part = new CompoundPart(prev, expanded, breakPos, stem, pattern);
+                    CompoundPart part = new CompoundPart(prev, expanded, breakPos, stem, pattern, this);
                     if (CheckCompoundsAfter(originalCase, part))
                     {
                         return true;
@@ -379,8 +379,9 @@ public class Hunspell
         internal readonly CharsRef tail;
         internal readonly Root<CharsRef> root;
         internal readonly CheckCompoundPattern enablingPattern;
-        internal CompoundPart(CompoundPart prev, CharsRef tail, int length, Root<CharsRef> root, CheckCompoundPattern enabler)
+        internal CompoundPart(CompoundPart prev, CharsRef tail, int length, Root<CharsRef> root, CheckCompoundPattern enabler, Hunspell pclass)
         {
+            this.pclass = pclass;
             this.prev = prev;
             this.tail = tail;
             this.length = length;
@@ -661,7 +662,7 @@ public class Hunspell
                 return e.GetPartialResult();
             }
 
-            throw e;
+            throw;
         }
     }
 }

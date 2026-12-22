@@ -1,50 +1,130 @@
-
 namespace J2N;
 public class RunnableFuture<T1>: Future<T1>
 {
+    private readonly object sync = new object();
     private Func<T1> callback;
-    private bool isRun;
+    private Thread? runner;
+    private bool done;
+    private bool cancelled;
     private T1? val;
+    private Exception? exception;
 
     public RunnableFuture(Func<T1> arg1): base() 
     {
         this.callback = arg1;
     }
 
-    public virtual bool Cancel(bool v)
+    public virtual bool Cancel(bool mayInterruptIfRunning)
     {
-        throw new NotImplementedException();
+        lock (sync)
+        {
+            if (done)
+                return false;
+            done = true;
+            cancelled = true;
+            if (mayInterruptIfRunning)
+                runner?.Interrupt();
+            Monitor.PulseAll(sync);
+            return true;
+        }
     }
 
     public T1 Get()
     {
-        if (!isRun)
+        lock (sync)
         {
-            throw new NotImplementedException();
+            while (!done)
+                Monitor.Wait(sync);
+            return Report();
         }
-        return val;
     }
 
     public T1 Get(int v, TimeUnit sECONDS)
     {
-        if (!isRun)
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        var timeout = sECONDS.ToNanos(v);
+        lock (sync)
         {
-            throw new NotImplementedException();
+            while (!done)
+            {
+                var left = timeout - System.Diagnostics.Stopwatch.GetElapsedTime(start).Ticks * 100;
+                if (left <= 0)
+                    throw new TimeoutException();
+                Monitor.Wait(sync, (int)Math.Min((left - 1) / 1_000_000 + 1, int.MaxValue));
+            }
+            return Report();
         }
-        return val;
+    }
+
+    private T1 Report()
+    {
+        if (cancelled)
+            throw new OperationCanceledException();
+        if (exception is not null)
+            throw new ExecutionException(exception);
+        return val!;
     }
 
     public bool IsDone()
     {
-        return isRun;
+        lock (sync)
+        {
+            return done;
+        }
     }
 
     public virtual void Run()
     {
-        if(!isRun)
+        lock (sync)
         {
-            val = this.callback();
+            if (done || runner is not null)
+                return;
+            runner = Thread.CurrentThread;
         }
-        isRun = true;
+        try
+        {
+            T1 result;
+            try
+            {
+                result = this.callback();
+            }
+            catch (Exception e)
+            {
+                SetException(e);
+                return;
+            }
+            Set(result);
+        }
+        finally
+        {
+            lock (sync)
+            {
+                runner = null;
+            }
+        }
+    }
+
+    public void Set(T1 value)
+    {
+        lock (sync)
+        {
+            if (done)
+                return;
+            val = value;
+            done = true;
+            Monitor.PulseAll(sync);
+        }
+    }
+
+    protected virtual void SetException(Exception t)
+    {
+        lock (sync)
+        {
+            if (done)
+                return;
+            exception = t;
+            done = true;
+            Monitor.PulseAll(sync);
+        }
     }
 }

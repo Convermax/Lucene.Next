@@ -107,7 +107,7 @@ internal sealed class FieldUpdatesBuffer
     internal long GetMaxNumeric()
     {
         if (!(isNumeric))
-            Trace.Fail("isNumeric");
+            throw new InvalidOperationException("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
             // we don't have any value;
@@ -120,7 +120,7 @@ internal sealed class FieldUpdatesBuffer
     internal long GetMinNumeric()
     {
         if (!(isNumeric))
-            Trace.Fail("isNumeric");
+            throw new InvalidOperationException("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
             // we don't have any value
@@ -133,7 +133,7 @@ internal sealed class FieldUpdatesBuffer
     internal void Add(string field, int docUpTo, int ord, bool hasValue)
     {
         if (!(finished == false))
-            Trace.Fail("buffer was finished already");
+            throw new InvalidOperationException("buffer was finished already");
         if (fields[0].Equals(field) == false || fields.Length != 1)
         {
             if (fields.Length <= ord)
@@ -199,7 +199,7 @@ internal sealed class FieldUpdatesBuffer
     internal void AddUpdate(Term term, long value, int docUpTo)
     {
         if (!(isNumeric))
-            Trace.Fail("isNumeric");
+            throw new InvalidOperationException("isNumeric");
         int ord = Append(term);
         string field = term.field;
         Add(field, docUpTo, ord, true);
@@ -232,7 +232,7 @@ internal sealed class FieldUpdatesBuffer
     internal void AddUpdate(Term term, BytesRef value, int docUpTo)
     {
         if (!(isNumeric == false))
-            Trace.Fail("isNumeric==false");
+            throw new InvalidOperationException("isNumeric==false");
         int ord = Append(term);
         byteValues.Append(value);
         Add(term.field, docUpTo, ord, true);
@@ -257,7 +257,7 @@ internal sealed class FieldUpdatesBuffer
         {
             termSortState = termValues.Sort(BytesRefComparator.NATURAL, true);
             if (!(AssertTermAndDocInOrder()))
-                Trace.Fail("AssertTermAndDocInOrder()");
+                throw new InvalidOperationException("AssertTermAndDocInOrder()");
             bytesUsed.AddAndGet(termSortState.RamBytesUsed());
         }
     }
@@ -276,9 +276,9 @@ internal sealed class FieldUpdatesBuffer
                 {
                     int cmp = current.CompareTo(last);
                     if (!(cmp >= 0))
-                        Trace.Fail("term in reverse order");
+                        throw new InvalidOperationException("term in reverse order");
                     if (!(cmp != 0 || docsUpTo[GetArrayIndex(docsUpTo.Length, lastOrd)] <= docsUpTo[GetArrayIndex(docsUpTo.Length, iterator.Ord())]))
-                        Trace.Fail("doc id in reverse order");
+                        throw new InvalidOperationException("doc id in reverse order");
                 }
 
                 last = BytesRef.DeepCopyOf(current);
@@ -288,7 +288,7 @@ internal sealed class FieldUpdatesBuffer
         catch (System.IO.IOException e)
         {
             if (!(false))
-                Trace.Fail(e.GetMessage());
+                throw new InvalidOperationException(e.GetMessage());
         }
 
         return true;
@@ -307,7 +307,7 @@ internal sealed class FieldUpdatesBuffer
     internal bool IsNumeric()
     {
         if (!(isNumeric || byteValues != null))
-            Trace.Fail("isNumeric||byteValues!=null");
+            throw new InvalidOperationException("isNumeric||byteValues!=null");
         return isNumeric;
     }
 
@@ -470,7 +470,7 @@ internal sealed class FieldUpdatesBuffer
     private static int GetArrayIndex(int arrayLength, int index)
     {
         if (!(arrayLength == 1 || arrayLength > index))
-            Trace.Fail("illegal array index length: " + arrayLength + " index: " + index);
+            throw new InvalidOperationException("illegal array index length: " + arrayLength + " index: " + index);
         return Math.Min(arrayLength - 1, index);
     }
 }

@@ -88,12 +88,12 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
         return @delegate.MarkSupported();
     }
 
-    public override void Flush()
+    public override void Write(byte[] buffer, int offset, int count)
     {
         throw new NotImplementedException();
     }
 
-    public override bool CanRead
+    public override bool CanWrite
     {
         get
         {
@@ -103,15 +103,11 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
 
     public override long Length => throw new NotImplementedException();
 
-    public override bool CanWrite
-    {
-        throw new NotImplementedException();
-    }
+    public override long Position { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
-    public override void Write(byte[] buffer, int offset, int count)
-    {
-        throw new NotImplementedException();
-    }
+    public override bool CanSeek => throw new NotImplementedException();
+
+    public override bool CanRead => throw new NotImplementedException();
 
     public override void SetLength(long value)
     {
@@ -123,36 +119,7 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
         throw new NotImplementedException();
     }
 
-    public override bool CanSeek
-    {
-        get
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    public override long Length
-    {
-        get
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    public override long Position
-    {
-        get
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    public override void SetLength(long value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override void Write(byte[] buffer, int offset, int count)
+    public override long Seek(long offset, SeekOrigin origin)
     {
         throw new NotImplementedException();
     }

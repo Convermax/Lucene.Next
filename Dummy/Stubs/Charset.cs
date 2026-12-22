@@ -18,6 +18,7 @@ public class Charset
 
     public string Name()
     {
-        throw new NotImplementedException();
+        var name = uTF8.WebName;
+        return name.StartsWith("windows-", StringComparison.Ordinal) ? name : name.ToUpperInvariant();
     }
 }

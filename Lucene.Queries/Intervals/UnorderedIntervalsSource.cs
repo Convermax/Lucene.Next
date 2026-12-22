@@ -115,7 +115,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         internal int start = -1, end = -1, slop, queueEnd;
         internal UnorderedIntervalIterator(IReadOnlyList<IntervalIterator> subIterators, MatchCallback onMatch) : base(subIterators)
         {
-            this.queue = PriorityQueue.UsingComparator(subIterators.Count, Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.End()).Reversed()));
+            this.queue = PriorityQueue.UsingComparator(subIterators.Count, Comparator.ComparingInt<IntervalIterator>(it => it.Start()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.End()).Reversed()));
             this.subIterators = new IntervalIterator[subIterators.Count];
             this.onMatch = onMatch;
             for (int i = 0; i < subIterators.Count; i++)

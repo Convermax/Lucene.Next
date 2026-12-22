@@ -89,7 +89,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         }
 
         if (!(postingsArray == freqProxPostingsArray))
-            Trace.Fail("postingsArray==freqProxPostingsArray");
+            throw new InvalidOperationException("postingsArray==freqProxPostingsArray");
         freqProxPostingsArray.lastPositions[termID] = fieldState.position;
     }
 
@@ -98,7 +98,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         int startOffset = offsetAccum + offsetAttribute.StartOffset();
         int endOffset = offsetAccum + offsetAttribute.EndOffset();
         if (!(startOffset - freqProxPostingsArray.lastOffsets[termID] >= 0))
-            Trace.Fail("startOffset-freqProxPostingsArray.lastOffsets[termID]>=0");
+            throw new InvalidOperationException("startOffset-freqProxPostingsArray.lastOffsets[termID]>=0");
         WriteVInt(1, startOffset - freqProxPostingsArray.lastOffsets[termID]);
         WriteVInt(1, endOffset - startOffset);
         freqProxPostingsArray.lastOffsets[termID] = startOffset;
@@ -113,7 +113,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         if (!hasFreq)
         {
             if (!(postings.termFreqs == null))
-                Trace.Fail("postings.termFreqs==null");
+                throw new InvalidOperationException("postings.termFreqs==null");
             postings.lastDocCodes[termID] = docID;
             fieldState.maxTermFrequency = Math.Max(1, fieldState.maxTermFrequency);
         }
@@ -132,7 +132,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             else
             {
                 if (!(!hasOffsets))
-                    Trace.Fail("!hasOffsets");
+                    throw new InvalidOperationException("!hasOffsets");
             }
 
             fieldState.maxTermFrequency = Math.Max(postings.termFreqs[termID], fieldState.maxTermFrequency);
@@ -145,11 +145,11 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     {
         Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
         if (!(!hasFreq || postings.termFreqs[termID] > 0))
-            Trace.Fail("!hasFreq||postings.termFreqs[termID]>0");
+            throw new InvalidOperationException("!hasFreq||postings.termFreqs[termID]>0");
         if (!hasFreq)
         {
             if (!(postings.termFreqs == null))
-                Trace.Fail("postings.termFreqs==null");
+                throw new InvalidOperationException("postings.termFreqs==null");
             if (termFreqAtt != null && termFreqAtt.GetTermFrequency() != 1)
             {
                 throw new InvalidOperationException("field \"" + GetFieldName() + "\": must index term freq while using custom TermFrequencyAttribute");
@@ -159,7 +159,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             {
                 // New document; now encode docCode for previous doc:
                 if (!(docID > postings.lastDocIDs[termID]))
-                    Trace.Fail("docID>postings.lastDocIDs[termID]");
+                    throw new InvalidOperationException("docID>postings.lastDocIDs[termID]");
                 WriteVInt(0, postings.lastDocCodes[termID]);
                 postings.lastDocCodes[termID] = docID - postings.lastDocIDs[termID];
                 postings.lastDocIDs[termID] = docID;
@@ -169,7 +169,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         else if (docID != postings.lastDocIDs[termID])
         {
             if (!(docID > postings.lastDocIDs[termID]))
-                Trace.Fail("id: " + docID + " postings ID: " + postings.lastDocIDs[termID] + " termID: " + termID);
+                throw new InvalidOperationException("id: " + docID + " postings ID: " + postings.lastDocIDs[termID] + " termID: " + termID);
             // Term not yet seen in the current doc but previously
             // seen in other doc(s) since the last flush
             // Now that we know doc freq for previous doc,
@@ -201,7 +201,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             else
             {
                 if (!(!hasOffsets))
-                    Trace.Fail("!hasOffsets");
+                    throw new InvalidOperationException("!hasOffsets");
             }
 
             fieldState.uniqueTermCount++;
@@ -275,7 +275,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             else
             {
                 if (!(!writeOffsets))
-                    Trace.Fail("!writeOffsets");
+                    throw new InvalidOperationException("!writeOffsets");
             } // System.out.println("PA init freqs=" + writeFreqs + " pos=" + writeProx + " offs=" +
         // writeOffsets);
         }
@@ -298,7 +298,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         internal override void CopyTo(ParallelPostingsArray toArray, int numToCopy)
         {
             if (!(toArray is Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray))
-                Trace.Fail("toArrayisLucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray");
+                throw new InvalidOperationException("toArrayisLucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray");
             Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray to = (Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(toArray);
             base.CopyTo(toArray, numToCopy);
             Array.Copy(lastDocIDs, 0, to.lastDocIDs, 0, numToCopy);
@@ -306,21 +306,21 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             if (lastPositions != null)
             {
                 if (!(to.lastPositions != null))
-                    Trace.Fail("to.lastPositions!=null");
+                    throw new InvalidOperationException("to.lastPositions!=null");
                 Array.Copy(lastPositions, 0, to.lastPositions, 0, numToCopy);
             }
 
             if (lastOffsets != null)
             {
                 if (!(to.lastOffsets != null))
-                    Trace.Fail("to.lastOffsets!=null");
+                    throw new InvalidOperationException("to.lastOffsets!=null");
                 Array.Copy(lastOffsets, 0, to.lastOffsets, 0, numToCopy);
             }
 
             if (termFreqs != null)
             {
                 if (!(to.termFreqs != null))
-                    Trace.Fail("to.termFreqs!=null");
+                    throw new InvalidOperationException("to.termFreqs!=null");
                 Array.Copy(termFreqs, 0, to.termFreqs, 0, numToCopy);
             }
         }

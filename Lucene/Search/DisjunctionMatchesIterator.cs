@@ -148,7 +148,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
             }
 
             if (!(it != null))
-                Trace.Fail("it!=null");
+                throw new InvalidOperationException("it!=null");
             return it.Next();
         }
 

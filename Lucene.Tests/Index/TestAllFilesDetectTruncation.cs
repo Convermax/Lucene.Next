@@ -115,7 +115,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             long victimLength = dir.FileLength(victim);
             int lostBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
             if (!(victimLength > 0))
-                Trace.Fail("victimLength>0");
+                throw new InvalidOperationException("victimLength>0");
             if (VERBOSE)
             {
                 DummySystem.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");

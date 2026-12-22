@@ -151,7 +151,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -201,7 +201,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
+            fstCompiler = new FSTCompiler.Builder<Int64>(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
             /// <summary>
             /// //// System.out.println("VGW: field=" + fieldInfo.name);
             /// </summary>
@@ -235,7 +235,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             {
                 // We already added empty string in ctor
                 if (!(termsFilePointer == startTermsFilePointer))
-                    Trace.Fail("termsFilePointer==startTermsFilePointer");
+                    throw new InvalidOperationException("termsFilePointer==startTermsFilePointer");
                 return;
             }
 

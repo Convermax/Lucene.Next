@@ -47,28 +47,28 @@ public sealed class OfflinePointWriter : PointWriter
     public void Append(byte[] packedValue, int docID)
     {
         if (!(closed == false))
-            Trace.Fail("Point writer is already closed");
+            throw new InvalidOperationException("Point writer is already closed");
         if (!(packedValue.Length == config.PackedBytesLength()))
-            Trace.Fail("[packedValue] must have length [" + config.PackedBytesLength() + "] but was [" + packedValue.Length + "]");
+            throw new InvalidOperationException("[packedValue] must have length [" + config.PackedBytesLength() + "] but was [" + packedValue.Length + "]");
         @out.WriteBytes(packedValue, 0, packedValue.Length);
         // write bytes in big-endian order for comparing in lexicographically order
         @out.WriteInt(Integer.ReverseBytes(docID));
         count++;
         if (!(expectedCount == 0 || count <= expectedCount))
-            Trace.Fail("expectedCount=" + expectedCount + " vs count=" + count);
+            throw new InvalidOperationException("expectedCount=" + expectedCount + " vs count=" + count);
     }
 
     public void Append(PointValue pointValue)
     {
         if (!(closed == false))
-            Trace.Fail("Point writer is already closed");
+            throw new InvalidOperationException("Point writer is already closed");
         BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
         if (!(packedValueDocID.length == config.BytesPerDoc()))
-            Trace.Fail("[packedValue and docID] must have length [" + (config.BytesPerDoc()) + "] but was [" + packedValueDocID.length + "]");
+            throw new InvalidOperationException("[packedValue and docID] must have length [" + (config.BytesPerDoc()) + "] but was [" + packedValueDocID.length + "]");
         @out.WriteBytes(packedValueDocID.bytes, packedValueDocID.offset, packedValueDocID.length);
         count++;
         if (!(expectedCount == 0 || count <= expectedCount))
-            Trace.Fail("expectedCount=" + expectedCount + " vs count=" + count);
+            throw new InvalidOperationException("expectedCount=" + expectedCount + " vs count=" + count);
     }
 
     public PointReader GetReader(long start, long length)
@@ -80,11 +80,11 @@ public sealed class OfflinePointWriter : PointWriter
     internal OfflinePointReader GetReader(long start, long length, byte[] reusableBuffer)
     {
         if (!(closed))
-            Trace.Fail("point writer is still open and trying to get a reader");
+            throw new InvalidOperationException("point writer is still open and trying to get a reader");
         if (!(start + length <= count))
-            Trace.Fail("start=" + start + " length=" + length + " count=" + count);
+            throw new InvalidOperationException("start=" + start + " length=" + length + " count=" + count);
         if (!(expectedCount == 0 || count == expectedCount))
-            Trace.Fail("expectedCount==0||count==expectedCount");
+            throw new InvalidOperationException("expectedCount==0||count==expectedCount");
         return new OfflinePointReader(config, tempDir, name, start, length, reusableBuffer);
     }
 

@@ -29,7 +29,8 @@ public class LongBuffer(ByteBuffer buffer)
     }
     public void Put(int bOffset, long[] src, int offset, int length)
     {
-        throw new NotImplementedException();
+        var target = buffer.Array.AsSpan(buffer.ArrayOffset, buffer.Limit / sizeof(long) * sizeof(long));
+        System.Runtime.InteropServices.MemoryMarshal.AsBytes(src.AsSpan(offset, length)).CopyTo(target.Slice(bOffset * sizeof(long), length * sizeof(long)));
     }
     //this used only in unit tests so we dont care about about perf/gc
     public static LongBuffer Wrap(long[] src)

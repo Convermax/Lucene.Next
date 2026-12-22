@@ -41,7 +41,7 @@ public sealed class FieldReader : Terms
     internal FieldReader(Lucene103BlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, long sumTotalTermFreq, long sumDocFreq, int docCount, IndexInput metaIn, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
     {
         if (!(numTerms > 0))
-            Trace.Fail("numTerms>0");
+            throw new InvalidOperationException("numTerms>0");
         this.fieldInfo = fieldInfo;
         // DEBUG = BlockTreeTermsReader.DEBUG && fieldInfo.name.equals("id");
         this.parent = parent;

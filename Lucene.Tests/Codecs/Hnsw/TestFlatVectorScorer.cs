@@ -34,15 +34,7 @@ namespace Lucene.Codecs.Hnsw;
 public class TestFlatVectorScorer : BaseVectorizationTestCase
 {
     private static readonly AtomicInt32 count = new AtomicInt32();
-    private readonly FlatVectorsScorer flatVectorsScorer;
-    private readonly IOSupplier<Lucene.Store.Directory> newDirectory;
-    public TestFlatVectorScorer(FlatVectorsScorer flatVectorsScorer, IOSupplier<Lucene.Store.Directory> newDirectory)
-    {
-        this.flatVectorsScorer = flatVectorsScorer;
-        this.newDirectory = newDirectory;
-    }
 
-    //[ParametersFactory]
     public static IEnumerable<object[]> ParametersFactory()
     {
         var scorers = List.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
@@ -66,7 +58,9 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // Tests that the creation of another scorer does not disturb previous scorers
-    public virtual void TestMultipleByteScorers()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestMultipleByteScorers(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
         byte[] vec0 = new byte[]
         {
@@ -90,7 +84,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             15
         };
         string fileName = "testMultipleByteScorers";
-        using (Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory())
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
@@ -99,7 +93,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                var vectorValues = ByteVectorValues(4, 3, @in, EUCLIDEAN);
+                var vectorValues = ByteVectorValues(4, 3, @in, EUCLIDEAN, flatVectorsScorer);
                 var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(EUCLIDEAN, vectorValues);
                 var scorerAgainstOrd0 = ss.Scorer();
                 scorerAgainstOrd0.SetScoringOrdinal(0);
@@ -113,7 +107,9 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // Tests that the creation of another scorer does not perturb previous scorers
-    public virtual void TestMultipleFloatScorers()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestMultipleFloatScorers(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
         float[] vec0 = new float[]
         {
@@ -137,7 +133,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             15
         };
         string fileName = "testMultipleFloatScorers";
-        using (Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory())
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
@@ -146,7 +142,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                var vectorValues = FloatVectorValues(4, 3, @in, EUCLIDEAN);
+                var vectorValues = FloatVectorValues(4, 3, @in, EUCLIDEAN, flatVectorsScorer);
                 var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(EUCLIDEAN, vectorValues);
                 var scorerAgainstOrd0 = ss.Scorer();
                 scorerAgainstOrd0.SetScoringOrdinal(0);
@@ -159,11 +155,13 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         }
     }
 
-    public virtual void TestCheckByteDimensions()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestCheckByteDimensions(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
         byte[] vec0 = new byte[4];
         string fileName = "testCheckByteDimensions";
-        using (Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory())
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
@@ -174,18 +172,20 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             {
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
-                    var vectorValues = ByteVectorValues(4, 1, @in, sim);
+                    var vectorValues = ByteVectorValues(4, 1, @in, sim, flatVectorsScorer);
                     ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new byte[5])));
                 }
             }
         }
     }
 
-    public virtual void TestCheckFloatDimensions()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestCheckFloatDimensions(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
         float[] vec0 = new float[4];
         string fileName = "testCheckFloatDimensions";
-        using (Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory())
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
@@ -196,19 +196,21 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             {
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
-                    var vectorValues = FloatVectorValues(4, 1, @in, sim);
+                    var vectorValues = FloatVectorValues(4, 1, @in, sim, flatVectorsScorer);
                     ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new float[5])));
                 }
             }
         }
     }
 
-    public virtual void TestBulkScorerBytes()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestBulkScorerBytes(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
         string fileName = "testBulkScorerBytes";
-        using (Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory())
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
@@ -222,13 +224,13 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
                 if (!(@in.Length() == (long)(dims) * size * sizeof(byte)))
-                    Debug.Fail("@in.Length()==(long)(dims)*size*sizeof(byte)");
+                    throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(byte)");
                 foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
-                    var values = ByteVectorValues(dims, size, @in, sim);
-                    AssertBulkEqualsNonBulk(values, sim);
-                    AssertBulkEqualsNonBulkSupplier(values, sim);
-                    AssertScoresAgainstDefaultFlatScorer(values, sim);
+                    var values = ByteVectorValues(dims, size, @in, sim, flatVectorsScorer);
+                    AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
+                    AssertBulkEqualsNonBulkSupplier(values, sim, flatVectorsScorer);
+                    AssertScoresAgainstDefaultFlatScorer(values, sim, flatVectorsScorer);
                 }
             }
         }
@@ -236,12 +238,14 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     // TODO: incredibly slow
     [Nightly]
-    public virtual void TestBulkScorerFloats()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
         string fileName = "testBulkScorerFloats";
-        using (Lucene.Store.Directory dir = newDirectory.Get())
+        using (Lucene.Store.Directory dir = newDirectory())
         {
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
@@ -255,19 +259,21 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
                 if (!(@in.Length() == (long)(dims) * size * sizeof(float)))
-                    Debug.Fail("@in.Length()==(long)(dims)*size*sizeof(float)");
+                    throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(float)");
                 foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
-                    var values = FloatVectorValues(dims, size, @in, sim);
-                    AssertBulkEqualsNonBulk(values, sim);
-                    AssertBulkEqualsNonBulkSupplier(values, sim);
-                    AssertScoresAgainstDefaultFlatScorer(values, sim);
+                    var values = FloatVectorValues(dims, size, @in, sim, flatVectorsScorer);
+                    AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
+                    AssertBulkEqualsNonBulkSupplier(values, sim, flatVectorsScorer);
+                    AssertScoresAgainstDefaultFlatScorer(values, sim, flatVectorsScorer);
                 }
             }
         }
     }
 
-    public virtual void TestOnHeapBulkScorerFloats()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestOnHeapBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
@@ -280,13 +286,13 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         var values = FloatVectorValues.FromFloats(vectors, dims);
         foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
         {
-            AssertBulkEqualsNonBulk(values, sim);
-            AssertBulkEqualsNonBulkSupplier(values, sim);
-            AssertScoresAgainstDefaultFlatScorer(values, sim);
+            AssertBulkEqualsNonBulk(values, sim, flatVectorsScorer);
+            AssertBulkEqualsNonBulkSupplier(values, sim, flatVectorsScorer);
+            AssertScoresAgainstDefaultFlatScorer(values, sim, flatVectorsScorer);
         }
     }
 
-    internal virtual void AssertBulkEqualsNonBulk(KnnVectorValues values, VectorSimilarityFunction sim)
+    internal virtual void AssertBulkEqualsNonBulk(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
         int dims = values.Dimension();
         int size = values.Count();
@@ -308,7 +314,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // score through the supplier/updatableScorer interface
-    internal virtual void AssertBulkEqualsNonBulkSupplier(KnnVectorValues values, VectorSimilarityFunction sim)
+    internal virtual void AssertBulkEqualsNonBulkSupplier(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
         int size = values.Count();
         float delta = 1E-3F * size;
@@ -333,7 +339,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // asserts scores against the default scorer.
-    internal virtual void AssertScoresAgainstDefaultFlatScorer(KnnVectorValues values, VectorSimilarityFunction sim)
+    internal virtual void AssertScoresAgainstDefaultFlatScorer(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
         int size = values.Count();
         float delta = 1E-3F * size;
@@ -388,12 +394,12 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         return fa;
     }
 
-    internal virtual ByteVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
+    internal virtual ByteVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
         return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length()), dims, flatVectorsScorer, sim);
     }
 
-    internal virtual FloatVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
+    internal virtual FloatVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
     {
         return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length()), dims * sizeof(float), flatVectorsScorer, sim);
     }

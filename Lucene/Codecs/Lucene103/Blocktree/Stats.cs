@@ -168,7 +168,7 @@ public class Stats
         endBlockCount++;
         long otherBytes = frame.fpEnd - frame.fp - frame.totalSuffixBytes - frame.statsReader.Length();
         if (!(otherBytes > 0))
-            Trace.Fail("otherBytes=" + otherBytes + " frame.fp=" + frame.fp + " frame.fpEnd=" + frame.fpEnd);
+            throw new InvalidOperationException("otherBytes=" + otherBytes + " frame.fp=" + frame.fp + " frame.fpEnd=" + frame.fpEnd);
         totalBlockOtherBytes += otherBytes;
     }
 
@@ -180,11 +180,11 @@ public class Stats
     internal virtual void Finish()
     {
         if (!(startBlockCount == endBlockCount))
-            Trace.Fail("startBlockCount=" + startBlockCount + " endBlockCount=" + endBlockCount);
+            throw new InvalidOperationException("startBlockCount=" + startBlockCount + " endBlockCount=" + endBlockCount);
         if (!(totalBlockCount == floorSubBlockCount + nonFloorBlockCount))
-            Trace.Fail("floorSubBlockCount=" + floorSubBlockCount + " nonFloorBlockCount=" + nonFloorBlockCount + " totalBlockCount=" + totalBlockCount);
+            throw new InvalidOperationException("floorSubBlockCount=" + floorSubBlockCount + " nonFloorBlockCount=" + nonFloorBlockCount + " totalBlockCount=" + totalBlockCount);
         if (!(totalBlockCount == mixedBlockCount + termsOnlyBlockCount + subBlocksOnlyBlockCount))
-            Trace.Fail("totalBlockCount=" + totalBlockCount + " mixedBlockCount=" + mixedBlockCount + " subBlocksOnlyBlockCount=" + subBlocksOnlyBlockCount + " termsOnlyBlockCount=" + termsOnlyBlockCount);
+            throw new InvalidOperationException("totalBlockCount=" + totalBlockCount + " mixedBlockCount=" + mixedBlockCount + " subBlocksOnlyBlockCount=" + subBlocksOnlyBlockCount + " termsOnlyBlockCount=" + termsOnlyBlockCount);
     }
 
     public override string ToString()
@@ -242,7 +242,7 @@ public class Stats
             }
 
             if (!(totalBlockCount == total))
-                Trace.Fail("totalBlockCount==total");
+                throw new InvalidOperationException("totalBlockCount==total");
         }
 
         return Encoding.UTF8.GetString(bos.ToArray());

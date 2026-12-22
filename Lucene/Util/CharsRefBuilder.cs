@@ -175,7 +175,7 @@ public class CharsRefBuilder : IAppendable
     public virtual CharsRef Get()
     {
         if (!(@ref.offset == 0))
-            Trace.Fail("Modifying the offset of the returned ref is illegal");
+            throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
 
@@ -187,17 +187,17 @@ public class CharsRefBuilder : IAppendable
         return new CharsRef(ArrayUtil.CopyOfSubArray(@ref.chars, 0, @ref.length), 0, @ref.length);
     }
 
-    public virtual string ToString()
+    public override string ToString()
     {
         return Get().ToString();
     }
 
-    public virtual bool Equals(object obj)
+    public override bool Equals(object obj)
     {
         throw new NotSupportedException();
     }
 
-    public virtual int GetHashCode()
+    public override int GetHashCode()
     {
         throw new NotSupportedException();
     }

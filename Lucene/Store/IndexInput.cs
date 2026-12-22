@@ -154,7 +154,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
         else
         {
             // return default impl
-            return new AnonymousRandomAccessInput(length, slice);
+            return new AnonymousRandomAccessInput(length, slice, this);
         }
     }
 
@@ -163,7 +163,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
         public long Length()
         {
             if (!(length == slice.Length()))
-                Trace.Fail("length==slice.Length()");
+                throw new InvalidOperationException("length==slice.Length()");
             return slice.Length();
         }
 
@@ -209,8 +209,9 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
 
         private readonly long length;
         private readonly IndexInput slice;
-        public AnonymousRandomAccessInput(long length, IndexInput slice)
+        public AnonymousRandomAccessInput(long length, IndexInput slice, IndexInput pclass)
         {
+            this.pclass = pclass;
             this.length = length;
             this.slice = slice;
         }

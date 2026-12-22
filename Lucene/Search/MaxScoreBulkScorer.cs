@@ -108,7 +108,6 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         int outerWindowMin = min;
             while (outerWindowMin < max)
             {
-            outer:
                 int outerWindowMax = ComputeOuterWindowMax(outerWindowMin);
                 outerWindowMax = Math.Min(outerWindowMax, max);
                 while (true)
@@ -118,7 +117,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                     {
                         // No matches in this window
                         outerWindowMin = outerWindowMax;
-                        goto outer;
+                        goto continueOuter;
                     }
 
                     int newOuterWindowMax = ComputeOuterWindowMax(outerWindowMin);
@@ -151,6 +150,8 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
                 outerWindowMin = Math.Min(top.doc, outerWindowMax);
                 ++numOuterWindows;
+            // Java's `continue outer` re-tests the loop condition, so the label ends the body.
+            continueOuter:;
             }
 
         return NextCandidate(max);
@@ -187,7 +188,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     {
         DisiWrapper top = essentialQueue.Top();
         if (!(top.doc < max))
-            Debug.Fail("top.doc<max");
+            throw new InvalidOperationException("top.doc<max");
         while (top.doc < filter.doc)
         {
             // Must use the iterator as `top` might be a two-phase iterator
@@ -252,7 +253,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         {
             // invariant
             if (!(filter.doc <= top.doc))
-                Debug.Fail("filter.doc<=top.doc");
+                throw new InvalidOperationException("filter.doc<=top.doc");
             if (filter.doc < top.doc)
             {
                 filter.doc = filter.approximation.Advance(top.doc);
@@ -442,7 +443,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         {
             DisiWrapper scorer = allScorers[i];
             if (!(scorable.minCompetitiveScore > 0))
-                Debug.Fail("All clauses are essential if minCompetitiveScore is equal to zero");
+                throw new InvalidOperationException("All clauses are essential if minCompetitiveScore is equal to zero");
             ScorerUtil.FilterCompetitiveHits(buffer, maxScoreSums[i], scorable.minCompetitiveScore, allScorers.Length);
             if (i >= firstRequiredScorer)
             {

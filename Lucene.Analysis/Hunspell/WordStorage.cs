@@ -156,7 +156,7 @@ internal abstract class WordStorage
         maxLength = Math.Min(maxEntryLength, maxLength);
         CharsRef chars = new CharsRef(maxLength);
         ByteArrayDataInput @in = new ByteArrayDataInput(wordData);
-        var entry = new MyFlyweightEntry(chars, @in);
+        var entry = new MyFlyweightEntry(chars, @in, this);
         foreach (int entryCode in hashTable)
         {
             int pos = entryCode & OFFSET_MASK;
@@ -463,8 +463,9 @@ internal abstract class WordStorage
         internal int dataPos;
         private readonly IntsRef forms = new IntsRef();
         private readonly ICharSequence lower;
-        internal MyFlyweightEntry(CharsRef chars, ByteArrayDataInput @in)
+        internal MyFlyweightEntry(CharsRef chars, ByteArrayDataInput @in, WordStorage pclass)
         {
+            this.pclass = pclass;
             this.chars = chars;
             this.@in = @in;
             lower = new AnonymousCharSequence(this);

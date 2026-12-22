@@ -70,10 +70,10 @@ internal class AssertingWeight : FilterWeight
         public override Scorer Get(long leadCost)
         {
             if (!(getCalled == false))
-                Trace.Fail("getCalled==false");
+                throw new InvalidOperationException("getCalled==false");
             getCalled = true;
             if (!(leadCost >= 0))
-                Debug.Fail(leadCost);
+                throw new InvalidOperationException(leadCost);
             bool canScore = this.pclass.scoreMode.NeedsScores();
             bool canSetMinCompetitiveScore = this.pclass.scoreMode == ScoreMode.TOP_SCORES && topLevelScoringClause;
             return AssertingScorer.Wrap(inScorerSupplier[leadCost], canScore, canSetMinCompetitiveScore);
@@ -82,7 +82,7 @@ internal class AssertingWeight : FilterWeight
         public override BulkScorer BulkScorer()
         {
             if (!(getCalled == false))
-                Trace.Fail("getCalled==false");
+                throw new InvalidOperationException("getCalled==false");
             BulkScorer inScorer;
             // We explicitly test both the delegate's bulk scorer, and also the normal scorer.
             // This ensures that normal scorers are sometimes tested with an asserting wrapper.
@@ -96,7 +96,7 @@ internal class AssertingWeight : FilterWeight
                 // Don't set getCalled = true, since this calls #get under the hood
                 inScorer = base.BulkScorer();
                 if (!(getCalled))
-                    Trace.Fail("getCalled");
+                    throw new InvalidOperationException("getCalled");
             }
 
             return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc());
@@ -106,14 +106,14 @@ internal class AssertingWeight : FilterWeight
         {
             long cost = inScorerSupplier.Cost();
             if (!(cost >= 0))
-                Trace.Fail("cost>=0");
+                throw new InvalidOperationException("cost>=0");
             return cost;
         }
 
         public override void SetTopLevelScoringClause()
         {
             if (!(getCalled == false))
-                Trace.Fail("getCalled==false");
+                throw new InvalidOperationException("getCalled==false");
             topLevelScoringClause = true;
             inScorerSupplier.SetTopLevelScoringClause();
         }

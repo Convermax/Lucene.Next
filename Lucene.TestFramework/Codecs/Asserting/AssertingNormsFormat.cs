@@ -32,17 +32,17 @@ public class AssertingNormsFormat : NormsFormat
     {
         NormsConsumer consumer = @in.NormsConsumer(state);
         if (!(consumer != null))
-            Trace.Fail("consumer!=null");
+            throw new InvalidOperationException("consumer!=null");
         return new AssertingNormsConsumer(consumer, state.segmentInfo.MaxDoc());
     }
 
     public override NormsProducer NormsProducer(SegmentReadState state)
     {
         if (!(state.fieldInfos.HasNorms()))
-            Trace.Fail("state.fieldInfos.HasNorms()");
+            throw new InvalidOperationException("state.fieldInfos.HasNorms()");
         NormsProducer producer = @in.NormsProducer(state);
         if (!(producer != null))
-            Trace.Fail("producer!=null");
+            throw new InvalidOperationException("producer!=null");
         return new AssertingNormsProducer(producer, state.segmentInfo.MaxDoc(), false);
     }
 
@@ -64,9 +64,9 @@ public class AssertingNormsFormat : NormsFormat
             while ((docID = values.NextDoc()) != NO_MORE_DOCS)
             {
                 if (!(docID >= 0 && docID < maxDoc))
-                    Trace.Fail("docID>=0&&docID<maxDoc");
+                    throw new InvalidOperationException("docID>=0&&docID<maxDoc");
                 if (!(docID > lastDocID))
-                    Trace.Fail("docID>lastDocID");
+                    throw new InvalidOperationException("docID>lastDocID");
                 lastDocID = docID;
                 values.LongValue();
             }
@@ -96,7 +96,7 @@ public class AssertingNormsFormat : NormsFormat
             this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
             if (!(ToString() != null))
-                Trace.Fail("ToString()!=null");
+                throw new InvalidOperationException("ToString()!=null");
         }
 
         public override NumericDocValues GetNorms(FieldInfo field)
@@ -107,10 +107,10 @@ public class AssertingNormsFormat : NormsFormat
             }
 
             if (!(field.HasNorms()))
-                Trace.Fail("field.HasNorms()");
+                throw new InvalidOperationException("field.HasNorms()");
             NumericDocValues values = @in.GetNorms(field);
             if (!(values != null))
-                Trace.Fail("values!=null");
+                throw new InvalidOperationException("values!=null");
             return new AssertingLeafReader.AssertingNumericDocValues(values, maxDoc);
         }
 

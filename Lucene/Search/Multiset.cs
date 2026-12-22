@@ -57,7 +57,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
             }
 
             if (!(remaining > 0))
-                Trace.Fail("remaining>0");
+                throw new InvalidOperationException("remaining>0");
             remaining -= 1;
             return current;
         }
@@ -89,7 +89,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public override bool Remove(object o)
     {
-        int? count = map[(T)o];
+        int? count = map.GetValueOrDefaultNullable((T)o);
         if (count == null)
         {
             return false;
@@ -124,6 +124,12 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public override int GetHashCode()
     {
-        return 31 * GetType().GetHashCode() + Objects.Hash(map);
+        int mapHash = 0;
+        foreach (KeyValuePair<T, int> entry in map)
+        {
+            mapHash += entry.Key.GetHashCode() ^ entry.Value;
+        }
+
+        return 31 * GetType().GetHashCode() + mapHash;
     }
 }

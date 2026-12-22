@@ -95,7 +95,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
     public virtual T? Get(string id)
     {
         // First try to get the "live" value:
-        T value = current[id];
+        T value = current.GetOrDefault(id, default);
         if (EqualityComparer<T>.Default.Equals(value, missingValue))
         {
             // Deleted but the deletion is not yet reflected in
@@ -108,7 +108,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
         }
         else
         {
-            value = old[id];
+            value = old.GetOrDefault(id, default);
             if (EqualityComparer<T>.Default.Equals(value, missingValue))
             {
                 // Deleted but the deletion is not yet reflected in

@@ -183,7 +183,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     public override void WriteBytes(byte[] src, int offset, int length)
     {
         if (!(length >= 0))
-            Trace.Fail("length>=0");
+            throw new InvalidOperationException("length>=0");
         while (length > 0)
         {
             if (!currentBlock.HasRemaining)
@@ -328,7 +328,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     public override void CopyBytes(Lucene.Store.DataInput input, long numBytes)
     {
         if (!(numBytes >= 0))
-            Trace.Fail("numBytes=" + numBytes);
+            throw new InvalidOperationException("numBytes=" + numBytes);
         int length = (int)(numBytes);
         while (length > 0)
         {
@@ -510,7 +510,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for direct memory buffers.
         if (!(ramBytesUsed == blocks.Stream().MapToLong(v=>v.Capacity).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
-            Trace.Fail("ramBytesUsed==blocks.Stream().MapToLong(Special.ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
+            throw new InvalidOperationException("ramBytesUsed==blocks.Stream().MapToLong(Special.ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
         return ramBytesUsed;
     }
 
@@ -563,7 +563,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         int requiredBlockSize = 1 << blockBits;
         currentBlock = blockAllocate(requiredBlockSize).Order(ByteOrder.LittleEndian);
         if (!(currentBlock.Capacity == requiredBlockSize))
-            Trace.Fail("currentBlock.Capacity()==requiredBlockSize");
+            throw new InvalidOperationException("currentBlock.Capacity()==requiredBlockSize");
         blocks.Add(currentBlock);
         ramBytesUsed += RamUsageEstimator.NUM_BYTES_OBJECT_REF + currentBlock.Capacity;
     }
@@ -571,7 +571,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     private void RewriteToBlockSize(int targetBlockBits)
     {
         if (!(targetBlockBits <= maxBitsPerBlock))
-            Trace.Fail("targetBlockBits<=maxBitsPerBlock");
+            throw new InvalidOperationException("targetBlockBits<=maxBitsPerBlock");
         // We copy over data blocks to an output with one-larger block bit size.
         // We also discard references to blocks as we're copying to allow GC to
         // clean up partial results in case of memory pressure.
@@ -588,7 +588,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
 
         if (!(blocks.IsEmpty()))
-            Trace.Fail("blocks.IsEmpty()");
+            throw new InvalidOperationException("blocks.IsEmpty()");
         this.blockBits = targetBlockBits;
         blocks.AddAll(cloned.blocks);
         ramBytesUsed = cloned.ramBytesUsed;

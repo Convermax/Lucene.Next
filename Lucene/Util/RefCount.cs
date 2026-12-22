@@ -54,7 +54,7 @@ public class RefCount<T>
             {
                 // Put reference back on failure
                 refCount.IncrementAndGet();
-                throw t;
+                throw;
             }
         }
         else if (rc < 0)

@@ -98,7 +98,7 @@ public sealed class SynonymFilter : TokenFilter
         public virtual CharsRef PullNext()
         {
             if (!(upto < count))
-                Debug.Fail("upto<count");
+                throw new InvalidOperationException("upto<count");
             lastEndOffset = endOffsets[upto];
             lastPosLength = posLengths[upto];
             CharsRefBuilder result = outputs[upto++];
@@ -221,7 +221,7 @@ public sealed class SynonymFilter : TokenFilter
         nextWrite = RollIncr(nextWrite);
         // Buffer head should never catch up to tail:
         if (!(nextWrite != nextRead))
-            Debug.Fail("nextWrite!=nextRead");
+            throw new InvalidOperationException("nextWrite!=nextRead");
     }
 
     /*
@@ -238,7 +238,7 @@ public sealed class SynonymFilter : TokenFilter
     private void Parse()
     {
         if (!(inputSkipCount == 0))
-            Debug.Fail("inputSkipCount==0");
+            throw new InvalidOperationException("inputSkipCount==0");
         int curNextRead = nextRead;
         // Holds the longest match we've seen so far:
         BytesRef matchOutput = null;
@@ -247,9 +247,8 @@ public sealed class SynonymFilter : TokenFilter
         BytesRef pendingOutput = fst.outputs.GetNoOutput();
         fst.GetFirstArc(scratchArc);
         if (!(scratchArc.Output() == fst.outputs.GetNoOutput()))
-            Debug.Fail("scratchArc.Output()==fst.outputs.GetNoOutput()");
+            throw new InvalidOperationException("scratchArc.Output()==fst.outputs.GetNoOutput()");
         int tokenCount = 0;
-        byToken:
             while (true)
             {
                 // Pull next token's chars:
@@ -266,7 +265,7 @@ public sealed class SynonymFilter : TokenFilter
                     {
                         // System.out.println("  input.incrToken");
                         if (!(futureInputs[nextWrite].consumed))
-                            Debug.Fail("futureInputs[nextWrite].consumed");
+                            throw new InvalidOperationException("futureInputs[nextWrite].consumed");
                         // Not correct: a syn match whose output is longer
                         // than its input can set future inputs keepOrig
                         // to true:
@@ -315,7 +314,7 @@ public sealed class SynonymFilter : TokenFilter
                     if (fst.FindTargetArc(ignoreCase ? Character.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
                     {
                         // System.out.println("    stop");
-                        break;
+                        goto breakByToken;
                     }
 
                     // Accum the output
@@ -356,6 +355,7 @@ public sealed class SynonymFilter : TokenFilter
 
                 curNextRead = RollIncr(curNextRead);
             }
+        breakByToken:;
 
         if (nextRead == nextWrite && !finished)
         {
@@ -379,7 +379,7 @@ public sealed class SynonymFilter : TokenFilter
         else
         {
             if (!(finished))
-                Debug.Fail("finished");
+                throw new InvalidOperationException("finished");
         } // System.out.println("  parse done inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead
     // + " nextWrite=" + nextWrite);
     }
@@ -408,7 +408,7 @@ public sealed class SynonymFilter : TokenFilter
                     // Caller is not allowed to have empty string in
                     // the output:
                     if (!(outputLen > 0))
-                        Debug.Fail("output contains empty string: " + scratchChars);
+                        throw new InvalidOperationException("output contains empty string: " + scratchChars);
                     int endOffset;
                     int posLen;
                     if (chIDX == chEnd && lastStart == 0)
@@ -437,7 +437,7 @@ public sealed class SynonymFilter : TokenFilter
                     // System.out.println("  slot=" + outputUpto + " keepOrig=" + keepOrig);
                     outputUpto = RollIncr(outputUpto);
                     if (!(futureOutputs[outputUpto].posIncr == 1))
-                        Debug.Fail("outputUpto=" + outputUpto + " vs nextWrite=" + nextWrite);
+                        throw new InvalidOperationException("outputUpto=" + outputUpto + " vs nextWrite=" + nextWrite);
                 }
             }
         }
@@ -498,7 +498,7 @@ public sealed class SynonymFilter : TokenFilter
                         // Pass-through case: return token we just pulled
                         // but didn't capture:
                         if (!(inputSkipCount == 1))
-                            Debug.Fail("inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead);
+                            throw new InvalidOperationException("inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead);
                     }
 
                     input.Reset();

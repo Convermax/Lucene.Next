@@ -73,7 +73,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     {
         if (Constants.HAS_FAST_SCALAR_FMA)
         {
-            throw new NotImplementedException();
+            return MathF.FusedMultiplyAdd(a, b, c);
             //return Math.Fma(a, b, c);
         }
         else
@@ -315,14 +315,14 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         public virtual ByteVector Load(VectorSpecies<byte> species, int index)
         {
             if (!(index + species.Length <= Length()))
-                Debug.Fail("index+species.Length()<=Length()");
+                throw new InvalidOperationException("index+species.Length()<=Length()");
             return ByteVector.FromArray(species, arr, index);
         }
 
         public virtual byte Tail(int index)
         {
             if (!(index <= Length()))
-                Debug.Fail("index<=Length()");
+                throw new InvalidOperationException("index<=Length()");
             return arr[index];
         }
     }
@@ -337,14 +337,14 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         public virtual ByteVector Load(VectorSpecies<byte> species, int index)
         {
             if (!(index + species.Length <= Length()))
-                Debug.Fail("index+species.Length()<=Length()");
+                throw new InvalidOperationException("index+species.Length()<=Length()");
             return ByteVector.FromMemorySegment(species, segment, index, LITTLE_ENDIAN);
         }
 
         public virtual byte Tail(int index)
         {
             if (!(index <= Length()))
-                Debug.Fail("index<=Length()");
+                throw new InvalidOperationException("index<=Length()");
             return segment.Get(JAVA_BYTE, index);
         }
     }
@@ -382,7 +382,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     private static int DotProductBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
     {
         if (!(a.Length() == b.Length()))
-            Debug.Fail("a.Length()==b.Length()");
+            throw new InvalidOperationException("a.Length()==b.Length()");
         int i = 0;
         int res = 0;
         // only vectorize if we'll at least enter the loop a single time
@@ -909,7 +909,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     private static int SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
     {
         if (!(a.Length() == b.Length()))
-            Debug.Fail("a.Length()==b.Length()");
+            throw new InvalidOperationException("a.Length()==b.Length()");
         int i = 0;
         int res = 0;
         // only vectorize if we'll at least enter the loop a single time
@@ -1235,7 +1235,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     public long Int4BitDotProduct(byte[] q, byte[] d)
     {
         if (!(q.Length == d.Length * 4))
-            Debug.Fail("q.length==d.length*4");
+            throw new InvalidOperationException("q.length==d.length*4");
         // 128 / 8 == 16
         if (d.Length >= 16)
         {
@@ -1265,7 +1265,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     public long Int4DibitDotProduct(byte[] q, byte[] d)
     {
         if (!(q.Length == d.Length * 2))
-            Debug.Fail("q.length==d.length*2");
+            throw new InvalidOperationException("q.length==d.length*2");
         int stripeSize = d.Length / 2;
         if (stripeSize >= 16)
         {
@@ -1414,7 +1414,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     public float MinMaxScalarQuantize(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile)
     {
         if (!(vector.Length == dest.Length))
-            Debug.Fail("vector.length==dest.length");
+            throw new InvalidOperationException("vector.length==dest.length");
         float correction = 0;
         int i = 0;
         // only vectorize if we have a viable BYTE_SPECIES we can use for output

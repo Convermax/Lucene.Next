@@ -235,8 +235,12 @@ public class MathUtils
         return DoubleUtils.LongBitsToDouble((long)(n + D_EXP_BIAS) << 24 - 1);
     }
 
-    public static float Log1p(double v)
+    public static double Log1p(double v)
     {
-        throw new NotImplementedException();
+        if (double.IsPositiveInfinity(v))
+            return v;
+        var u = 1.0 + v;
+        // Kahan's correction for the rounding of 1 + v
+        return u == 1.0 ? v : v * Math.Log(u) / (u - 1.0);
     }
 }

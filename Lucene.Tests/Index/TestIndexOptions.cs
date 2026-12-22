@@ -283,7 +283,7 @@ public class TestIndexOptions : LuceneTestCase
         ftB.Freeze();
         // different instances
         if (!(ftA != ftB))
-            Debug.Fail("ftA!=ftB");
+            throw new InvalidOperationException("ftA!=ftB");
         // First batch with ftA
         for (int i = 0; i < 10; i++)
         {

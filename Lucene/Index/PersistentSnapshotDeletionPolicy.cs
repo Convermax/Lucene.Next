@@ -99,7 +99,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                     t.AddSuppressed(e);
                 }
 
-                throw t;
+                throw;
             }
 
             return ic;
@@ -131,7 +131,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                     t.AddSuppressed(e);
                 }
 
-                throw t;
+                throw;
             }
         }
     }
@@ -174,7 +174,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
             catch (Exception t)
             {
                 IOUtils.DeleteFilesSuppressingExceptions(t, dir, fileName);
-                throw t;
+                throw;
             }
 
             dir.Sync(Collections.SingletonList(fileName));

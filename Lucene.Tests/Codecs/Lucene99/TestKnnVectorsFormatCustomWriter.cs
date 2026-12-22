@@ -133,7 +133,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             }
 
             if (!(docID > lastDocID))
-                Debug.Fail("docID>lastDocID");
+                throw new InvalidOperationException("docID>lastDocID");
             lastDocID = docID;
             if (size % VECTORS_PER_PAGE == 0)
             {

@@ -122,7 +122,7 @@ internal sealed class FSTSuffixNodeCache<T>
                 if (nodeAddress != 0)
                 {
                     if (!(lastFallbackHashSlot != -1 && lastFallbackNodeLength != -1))
-                        Trace.Fail("lastFallbackHashSlot!=-1&&lastFallbackNodeLength!=-1");
+                        throw new InvalidOperationException("lastFallbackHashSlot!=-1&&lastFallbackNodeLength!=-1");
                     // it was already in fallback -- promote to primary
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
                     primaryTable.CopyFallbackNodeBytes(hashSlot, fallbackTable, lastFallbackHashSlot, lastFallbackNodeLength);
@@ -135,12 +135,12 @@ internal sealed class FSTSuffixNodeCache<T>
                     // we use 0 as empty marker in hash table, so it better be impossible to get a frozen node
                     // at 0:
                     if (!(nodeAddress != FST.FINAL_END_NODE && nodeAddress != FST.NON_FINAL_END_NODE))
-                        Trace.Fail("nodeAddress!=FST.FINAL_END_NODE&&nodeAddress!=FST.NON_FINAL_END_NODE");
+                        throw new InvalidOperationException("nodeAddress!=FST.FINAL_END_NODE&&nodeAddress!=FST.NON_FINAL_END_NODE");
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
                     primaryTable.CopyNodeBytes(hashSlot, fstCompiler.scratchBytes.GetBytes(), fstCompiler.scratchBytes.GetPosition());
                     // confirm frozen hash and unfrozen hash are the same
                     if (!(primaryTable.Hash(nodeAddress, hashSlot) == hash))
-                        Trace.Fail("mismatch frozenHash=" + primaryTable.Hash(nodeAddress, hashSlot) + " vs hash=" + hash);
+                        throw new InvalidOperationException("mismatch frozenHash=" + primaryTable.Hash(nodeAddress, hashSlot) + " vs hash=" + hash);
                 }
 
                 // how many bytes would be used if we had "perfect" hashing:
@@ -256,7 +256,7 @@ internal sealed class FSTSuffixNodeCache<T>
             copiedNodeAddress = new PagedGrowableWriter(size, BLOCK_SIZE_BYTES, 8, PackedInts.COMPACT);
             mask = size - 1;
             if (!((mask & size) == 0))
-                Trace.Fail("size must be a power-of-2; got size=" + size + " mask=" + mask);
+                throw new InvalidOperationException("size must be a power-of-2; got size=" + size + " mask=" + mask);
             copiedNodes = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
             bytesReader = new ByteBlockPoolReverseBytesReader(copiedNodes);
         }
@@ -277,7 +277,7 @@ internal sealed class FSTSuffixNodeCache<T>
         {
             long address = copiedNodeAddress[hashSlot];
             if (!(address - length + 1 >= 0))
-                Trace.Fail("address-length+1>=0");
+                throw new InvalidOperationException("address-length+1>=0");
             byte[] buf = new byte[length];
             copiedNodes.ReadBytes(address - length + 1, buf, 0, length);
             return buf;
@@ -301,7 +301,7 @@ internal sealed class FSTSuffixNodeCache<T>
         public virtual void SetNodeAddress(long hashSlot, long nodeAddress)
         {
             if (!(fstNodeAddress[hashSlot] == 0))
-                Trace.Fail("fstNodeAddress[hashSlot]==0");
+                throw new InvalidOperationException("fstNodeAddress[hashSlot]==0");
             fstNodeAddress[hashSlot] = nodeAddress;
             count++;
         }
@@ -312,7 +312,7 @@ internal sealed class FSTSuffixNodeCache<T>
         internal virtual void CopyNodeBytes(long hashSlot, byte[] bytes, int length)
         {
             if (!(copiedNodeAddress[hashSlot] == 0))
-                Trace.Fail("copiedNodeAddress[hashSlot]==0");
+                throw new InvalidOperationException("copiedNodeAddress[hashSlot]==0");
             copiedNodes.Append(bytes, 0, length);
             // write the offset, which points to the last byte of the node we copied since we later read
             // this node in reverse
@@ -325,13 +325,13 @@ internal sealed class FSTSuffixNodeCache<T>
         internal virtual void CopyFallbackNodeBytes(long hashSlot, PagedGrowableHash fallbackTable, long fallbackHashSlot, int nodeLength)
         {
             if (!(copiedNodeAddress[hashSlot] == 0))
-                Trace.Fail("copiedNodeAddress[hashSlot]==0");
+                throw new InvalidOperationException("copiedNodeAddress[hashSlot]==0");
             long fallbackAddress = fallbackTable.copiedNodeAddress[fallbackHashSlot];
             // fallbackAddress is the last offset of the node, but we need to copy the bytes from the
             // start address
             long fallbackStartAddress = fallbackAddress - nodeLength + 1;
             if (!(fallbackStartAddress >= 0))
-                Trace.Fail("fallbackStartAddress>=0");
+                throw new InvalidOperationException("fallbackStartAddress>=0");
             copiedNodes.Append(fallbackTable.copiedNodes, fallbackStartAddress, nodeLength);
             // write the offset, which points to the last byte of the node we copied since we later read
             // this node in reverse
@@ -420,7 +420,7 @@ internal sealed class FSTSuffixNodeCache<T>
             if (this.pclass.scratchArc.BytesPerArc() != 0)
             {
                 if (!(node.numArcs > 0))
-                    Trace.Fail("node.numArcs>0");
+                    throw new InvalidOperationException("node.numArcs>0");
                 // the frozen node uses fixed-with arc encoding (same number of bytes per arc), but may be
                 // sparse or dense
                 switch (this.pclass.scratchArc.NodeFlags())
@@ -487,7 +487,7 @@ internal sealed class FSTSuffixNodeCache<T>
         {
             // make sure the nodeAddress and hashSlot is consistent
             if (!(fstNodeAddress[hashSlot] == nodeAddress))
-                Trace.Fail("fstNodeAddress[hashSlot]==nodeAddress");
+                throw new InvalidOperationException("fstNodeAddress[hashSlot]==nodeAddress");
             long localAddress = copiedNodeAddress[hashSlot];
             bytesReader.SetPosDelta(nodeAddress - localAddress);
             return bytesReader;

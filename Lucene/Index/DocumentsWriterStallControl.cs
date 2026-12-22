@@ -93,18 +93,18 @@ public sealed class DocumentsWriterStallControl
     {
         numWaiting++;
         if (!(waiting.Put(Thread.CurrentThread, true) == null))
-            Trace.Fail("waiting.Put(Thread.CurrentThread(),true)==null");
+            throw new InvalidOperationException("waiting.Put(Thread.CurrentThread(),true)==null");
         if (!(numWaiting > 0))
-            Trace.Fail("numWaiting>0");
+            throw new InvalidOperationException("numWaiting>0");
     }
 
     private void DecrWaiters()
     {
         numWaiting--;
         if (!(waiting.Remove(Thread.CurrentThread) != null))
-            Trace.Fail("waiting.Remove(Thread.CurrentThread())!=null");
+            throw new InvalidOperationException("waiting.Remove(Thread.CurrentThread())!=null");
         if (!(numWaiting >= 0))
-            Trace.Fail("numWaiting>=0");
+            throw new InvalidOperationException("numWaiting>=0");
     }
 
     internal bool HasBlocked()

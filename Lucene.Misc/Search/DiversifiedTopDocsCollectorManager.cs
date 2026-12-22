@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Misc.Search;
 public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C, TopDocs>
+    where C : DiversifiedTopDocsCollector
 {
     private readonly int numHits;
     private readonly int maxHitsPerKey;
@@ -43,14 +44,14 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C
     /// the same key can appear in multiple slices; {@code reduce} enforces {@code maxHitsPerKey}
     /// across all slices.
     /// </summary>
-    public virtual TopDocs Reduce(Collection<C> collectors)
+    public virtual TopDocs Reduce(ICollection<C> collectors)
     {
         long totalHits = 0;
-        IList<ScoreDocKey> allDocs = new List();
+        List<ScoreDocKey> allDocs = new List<ScoreDocKey>();
         foreach (C collector in collectors)
         {
             TopDocs topDocs = collector.TopDocs();
-            totalHits += topDocs.totalHits.Value();
+            totalHits += topDocs.totalHits.value;
             foreach (ScoreDoc sd in topDocs.scoreDocs)
             {
                 allDocs.Add((ScoreDocKey)(sd));
@@ -60,16 +61,16 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C
         // Sort descending by score; break ties ascending by doc for determinism
         allDocs.Sort(((a, b) =>
         {
-            int cmp = Float.Compare(b.score, a.score);
-            return cmp != 0 ? cmp : Integer.Compare(a.doc, b.doc);
+            int cmp = J2N.Numerics.Single.Compare(b.score, a.score);
+            return cmp != 0 ? cmp : a.doc.CompareTo(b.doc);
         }));
         // Greedy pick: take up to numHits while honouring maxHitsPerKey per key
         LongIntHashMap keyCounts = new LongIntHashMap();
-        IList<ScoreDoc> result = new List();
+        IList<ScoreDoc> result = new List<ScoreDoc>();
         foreach (ScoreDocKey sdk in allDocs)
         {
             if (!(sdk.key != null))
-                Debug.Fail("sdk.key!=null");
+                throw new InvalidOperationException("sdk.key!=null");
             int count = keyCounts.GetOrDefault(sdk.key, 0);
             if (count < maxHitsPerKey)
             {
@@ -82,7 +83,7 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C
             }
         }
 
-        return new TopDocs(new TotalHits(totalHits, TotalHits.Relation.EQUAL_TO), result.ToArray<ScoreDoc[]>());
+        return new TopDocs(new TotalHits(totalHits, TotalHits.Relation.EQUAL_TO), result.ToArray());
     }
 
     public abstract C NewCollector();

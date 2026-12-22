@@ -195,9 +195,9 @@ public sealed class BlendedTermQuery : Query
     private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, RewriteMethod rewriteMethod)
     {
         if (!(terms.Length == boosts.Length))
-            Trace.Fail("terms.length==boosts.length");
+            throw new InvalidOperationException("terms.length==boosts.length");
         if (!(terms.Length == contexts.Length))
-            Trace.Fail("terms.length==contexts.length");
+            throw new InvalidOperationException("terms.length==contexts.length");
         this.terms = terms;
         this.boosts = boosts;
         this.contexts = contexts;

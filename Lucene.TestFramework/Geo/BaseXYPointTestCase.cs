@@ -691,7 +691,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 else
                 {
                     if (!(x == 2))
-                        Trace.Fail("x==2");
+                        throw new InvalidOperationException("x==2");
                     // Fully identical point:
                     xs[id] = xs[oldID];
                     ys[id] = ys[oldID];
@@ -1351,7 +1351,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     DummySystem.@out.Println(doc + ": (" + x + "," + y + "), distance=" + distance);
                 }
 
-                throw e;
+                throw;
             }
         }
 

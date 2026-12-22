@@ -71,7 +71,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         for (int i = 0; i < query.Length; i++)
         {
             if (!(query[i] <= byte.MaxValue && query[i] >= byte.MinValue && (query[i] % 1) == 0))
-                Trace.Fail("float value cannot be converted to byte; provided: " + query[i]);
+                throw new InvalidOperationException("float value cannot be converted to byte; provided: " + query[i]);
             bytes[i] = (byte)(query[i]);
         }
 

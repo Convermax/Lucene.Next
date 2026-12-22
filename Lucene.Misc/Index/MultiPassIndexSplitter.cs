@@ -96,7 +96,7 @@ public class MultiPassIndexSplitter
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
             IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
             // TODO: maybe take List<IR> here?
-            w.AddIndexes(sr.ToArray<CodecReader[]>());
+            w.AddIndexes(sr.ToArray());
             w.Dispose();
         }
 
@@ -107,12 +107,12 @@ public class MultiPassIndexSplitter
     {
         if (args.Length < 5)
         {
-            System.err.Println("Usage: MultiPassIndexSplitter -out <outputDir> -num <numParts> [-seq] <inputIndex1> [<inputIndex2 ...]");
-            System.err.Println("\tinputIndex\tpath to input index, multiple values are ok");
-            System.err.Println("\t-out outputDir\tpath to output directory to contain partial indexes");
-            System.err.Println("\t-num numParts\tnumber of parts to produce");
-            System.err.Println("\t-seq\tsequential docid-range split (default is round-robin)");
-            System.Exit(-1);
+            DummySystem.err.Println("Usage: MultiPassIndexSplitter -out <outputDir> -num <numParts> [-seq] <inputIndex1> [<inputIndex2 ...]");
+            DummySystem.err.Println("\tinputIndex\tpath to input index, multiple values are ok");
+            DummySystem.err.Println("\t-out outputDir\tpath to output directory to contain partial indexes");
+            DummySystem.err.Println("\t-num numParts\tnumber of parts to produce");
+            DummySystem.err.Println("\t-seq\tsequential docid-range split (default is round-robin)");
+            DummySystem.Exit(-1);
         }
 
         List<IndexReader> indexes = new List<IndexReader>();
@@ -192,7 +192,7 @@ public class MultiPassIndexSplitter
         }
         else
         {
-            input = new MultiReader(indexes.ToArray<IndexReader[]>());
+            input = new MultiReader(indexes.ToArray());
         }
 
         splitter.Split(input, dirs, seq);
@@ -272,7 +272,7 @@ public class MultiPassIndexSplitter
             {
                 Bits oldLiveDocs = @in.GetLiveDocs();
                 if (!(oldLiveDocs != null))
-                    Debug.Fail("oldLiveDocs!=null");
+                    throw new InvalidOperationException("oldLiveDocs!=null");
                 // this loop is a little bit ineffective, as Bits has no nextSetBit():
                 for (int i = 0; i < maxDoc; i++)
                 {

@@ -72,6 +72,7 @@ public abstract class VectorizationProvider
     /// runtime.
     /// </summary>
     /// <exception cref = "IllegalCallerException">if the singleton getter is not called from known Lucene classes.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     public static VectorizationProvider GetInstance()
     {
         EnsureCaller();
@@ -115,10 +116,11 @@ public abstract class VectorizationProvider
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
     {
-        return new DefaultVectorizationProvider();/*
+        return Vector.IsHardwareAccelerated ? new SimdVectorizationProvider() : new DefaultVectorizationProvider();
+/*
         int runtimeVersion = System.Environment.Version.Major;
         if (!(runtimeVersion >= 21))
-            Debug.Fail("runtimeVersion>=21");
+            throw new InvalidOperationException("runtimeVersion>=21");
         if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)
         {
             // only use vector module with Hotspot VM
@@ -231,7 +233,8 @@ public abstract class VectorizationProvider
     }
 
     // add all possible callers here as FQCN:
-    private static readonly HashSet<string> VALID_CALLERS = Set.Of("Org.Apache.Lucene.Benchmark.Jmh.VectorUtilBenchmark", "Org.Apache.Lucene.Codecs.Hnsw.FlatVectorScorerUtil", "Org.Apache.Lucene.Util.VectorUtil", "Org.Apache.Lucene.Codecs.Lucene104.Lucene104PostingsReader", "Org.Apache.Lucene.Codecs.lucene104.PostingIndexInput", "Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer", "Org.Apache.Lucene.Tests.Util.TestSysoutsLimits");
+    private static readonly HashSet<string> VALID_CALLERS = Set.Of("Lucene.Codecs.Hnsw.FlatVectorScorerUtil", "Lucene.Util.VectorUtil", "Lucene.Codecs.Lucene104.Lucene104PostingsReader", "Lucene.Codecs.Lucene104.PostingIndexInput", "Lucene.Codecs.Lucene90.Lucene90DocValuesProducer", "Lucene.Tests.Util.TestSysoutsLimits");
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static void EnsureCaller()
     {
         var trace = new System.Diagnostics.StackTrace();

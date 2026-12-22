@@ -45,7 +45,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -72,7 +72,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, data, meta);
-                throw t;
+                throw;
             }
 
             IOUtils.Dispose(data, meta);
@@ -98,7 +98,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         }
 
         if (!(numDocsWithValue <= maxDoc))
-            Trace.Fail("numDocsWithValue<=maxDoc");
+            throw new InvalidOperationException("numDocsWithValue<=maxDoc");
         meta.WriteInt(field.number);
         if (numDocsWithValue == 0)
         {

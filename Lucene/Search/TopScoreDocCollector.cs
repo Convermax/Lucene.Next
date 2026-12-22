@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
+public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBase
 {
     private readonly ScoreDoc after;
     private readonly TernaryLongHeap heap;
@@ -138,7 +138,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
         private void UpdateGlobalMinCompetitiveScore(Scorable scorer)
         {
             if (!(this.pclass.minScoreAcc != null))
-                Debug.Fail("minScoreAcc!=null");
+                throw new InvalidOperationException("minScoreAcc!=null");
             long maxMinScore = this.pclass.minScoreAcc.GetRaw();
             if (maxMinScore != long.MinValue)
             {

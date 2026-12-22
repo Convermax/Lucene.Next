@@ -148,7 +148,7 @@ public class LevenshteinAutomata
     public virtual Lucene.Util.Automaton.Automaton ToAutomaton(int n, string prefix)
     {
         if (!(prefix != null))
-            Trace.Fail("prefix!=null");
+            throw new InvalidOperationException("prefix!=null");
         if (n == 0)
         {
             return Automata.MakeString(prefix + UnicodeUtil.NewString(word, 0, word.Length));
@@ -228,7 +228,7 @@ public class LevenshteinAutomata
         a.FinishState();
         Lucene.Util.Automaton.Automaton automaton = Operations.RemoveDeadStates(a);
         if (!(automaton.IsDeterministic()))
-            Trace.Fail("automaton.IsDeterministic()");
+            throw new InvalidOperationException("automaton.IsDeterministic()");
         return automaton;
     }
 
@@ -291,7 +291,7 @@ public class LevenshteinAutomata
             int state = absState / (w + 1);
             int offset = absState % (w + 1);
             if (!(offset >= 0))
-                Trace.Fail("offset>=0");
+                throw new InvalidOperationException("offset>=0");
             return w - offset + minErrors[state] <= n;
         }
 

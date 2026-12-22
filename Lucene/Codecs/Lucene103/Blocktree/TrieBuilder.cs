@@ -103,7 +103,7 @@ public class TrieBuilder
     internal virtual void Append(TrieBuilder other)
     {
         if (!(this.lastKey.Get().CompareTo(other.minKey) < 0))
-            Debug.Fail("this.lastKey.Get().CompareTo(other.minKey)<0");
+            throw new InvalidOperationException("this.lastKey.Get().CompareTo(other.minKey)<0");
         if (other.emptyOutput != null && this.emptyOutput == null)
         {
             this.emptyOutput = other.emptyOutput;
@@ -214,7 +214,7 @@ public class TrieBuilder
         internal virtual void ReadHeader()
         {
             if (!(headerRead == false))
-                Debug.Fail("headerRead==false");
+                throw new InvalidOperationException("headerRead==false");
             headerRead = true;
             if (!minKeyConsumed)
             {
@@ -236,7 +236,7 @@ public class TrieBuilder
         internal virtual void ReadBody()
         {
             if (!(headerRead == true))
-                Debug.Fail("headerRead==true");
+                throw new InvalidOperationException("headerRead==true");
             headerRead = false;
             if (!minKeyConsumed)
             {
@@ -365,7 +365,7 @@ public class TrieBuilder
         if (childrenNum == 0)
         {
             if (!(node.output != null))
-                Debug.Fail("leaf nodes should have output.");
+                throw new InvalidOperationException("leaf nodes should have output.");
             long bottomFpOne = index.GetFilePointer() - startFP;
             Output output = node.output;
             int outputFpBytes = BytesRequiredVLong(output.fp);
@@ -385,7 +385,7 @@ public class TrieBuilder
             long bottomFpAnother = index.GetFilePointer() - startFP;
             long childDeltaFp = bottomFpAnother - node.childFps[0];
             if (!(childDeltaFp > 0))
-                Debug.Fail("parent node is always written after children: " + childDeltaFp);
+                throw new InvalidOperationException("parent node is always written after children: " + childDeltaFp);
             int childFpBytes = BytesRequiredVLong(childDeltaFp);
             int encodedOutputFpBytesAnother = node.output == null ? 0 : BytesRequiredVLong(node.output.fp << 2);
             int sign = node.output != null ? SIGN_SINGLE_CHILD_WITH_OUTPUT : SIGN_SINGLE_CHILD_WITHOUT_OUTPUT;
@@ -412,14 +412,14 @@ public class TrieBuilder
         int minLabel = node.childLabels[0];
         int maxLabel = node.childLabels[childrenNum - 1];
         if (!(maxLabel > minLabel))
-            Debug.Fail("maxLabel>minLabel");
+            throw new InvalidOperationException("maxLabel>minLabel");
         ChildSaveStrategy childSaveStrategy = ChildSaveStrategyUtils.Choose(minLabel, maxLabel, childrenNum).Value;
         int strategyBytes = childSaveStrategy.NeedBytes(minLabel, maxLabel, childrenNum);
         if (!(strategyBytes > 0 && strategyBytes <= 32))
-            Debug.Fail("strategyBytes>0&&strategyBytes<=32");
+            throw new InvalidOperationException("strategyBytes>0&&strategyBytes<=32");
         long maxChildDeltaFp = bottomFp - node.childFps[0];
         if (!(maxChildDeltaFp > 0))
-            Debug.Fail("parent always written after all children");
+            throw new InvalidOperationException("parent always written after all children");
         int childrenFpBytes = BytesRequiredVLong(maxChildDeltaFp);
         int encodedOutputFpBytes = node.output == null ? 1 : BytesRequiredVLong(node.output.fp << 2);
         int header = SIGN_MULTI_CHILDREN | ((childrenFpBytes - 1) << 2) | ((node.output != null ? 1 : 0) << 5) | ((encodedOutputFpBytes - 1) << 6) | (((int)childSaveStrategy) << 9) | ((strategyBytes - 1) << 11) | (minLabel << 16);
@@ -438,11 +438,11 @@ public class TrieBuilder
         long strategyStartFp = index.GetFilePointer();
         childSaveStrategy.Save(node.childLabels, childrenNum, strategyBytes, index);
         if (!(index.GetFilePointer() == strategyStartFp + strategyBytes))
-            Debug.Fail(childSaveStrategy.Name() + " strategy bytes compute error, computed: " + strategyBytes + " actual: " + (index.GetFilePointer() - strategyStartFp));
+            throw new InvalidOperationException(childSaveStrategy.Name() + " strategy bytes compute error, computed: " + strategyBytes + " actual: " + (index.GetFilePointer() - strategyStartFp));
         for (int i = 0; i < childrenNum; i++)
         {
             if (!(bottomFp > node.childFps[i]))
-                Debug.Fail("parent always written after all children");
+                throw new InvalidOperationException("parent always written after all children");
             WriteLongNBytes(bottomFp - node.childFps[i], childrenFpBytes, index);
         }
 
@@ -458,7 +458,7 @@ public class TrieBuilder
     private long EncodeFP(Output output)
     {
         if (!(output.fp < 1L << 62))
-            Debug.Fail("output.fp<1L<<62");
+            throw new InvalidOperationException("output.fp<1L<<62");
         return (output.floorData != null ? NON_LEAF_NODE_HAS_FLOOR : 0) | (output.hasTerms ? NON_LEAF_NODE_HAS_TERMS : 0) | (output.fp << 2);
     }
 
@@ -482,7 +482,7 @@ public class TrieBuilder
         }
 
         if (!(v == 0))
-            Debug.Fail("v==0");
+            throw new InvalidOperationException("v==0");
     }
 
     public enum ChildSaveStrategy
@@ -571,14 +571,14 @@ public static class ChildSaveStrategyUtils
 {
 
     private static ChildSaveStrategy[] STRATEGIES_IN_PRIORITY_ORDER = new ChildSaveStrategy[] { ChildSaveStrategy.BITS, ChildSaveStrategy.ARRAY, ChildSaveStrategy.REVERSE_ARRAY };
-    private static ChildSaveStrategy[] STRATEGIES_BY_CODE;
+    private static ChildSaveStrategy?[] STRATEGIES_BY_CODE;
     static ChildSaveStrategyUtils()
     {
         ChildSaveStrategy[] vals = Enum.GetValues<ChildSaveStrategy>();
-        STRATEGIES_BY_CODE = new ChildSaveStrategy[vals.Length];
+        STRATEGIES_BY_CODE = new ChildSaveStrategy?[vals.Length];
         foreach (ChildSaveStrategy strategy in vals) {
             if (!(STRATEGIES_BY_CODE[(int)strategy] == null))
-                Debug.Fail("STRATEGIES_BY_CODE[strategy.code] == null");
+                throw new InvalidOperationException("STRATEGIES_BY_CODE[strategy.code] == null");
             STRATEGIES_BY_CODE[(int)strategy] = strategy;
         }
     }
@@ -615,7 +615,7 @@ public static class ChildSaveStrategyUtils
                     {
                         int label = childLabels[i];
                         if (!(label > previousLabel))
-                            Debug.Fail("label > previousLabel");
+                            throw new InvalidOperationException("label > previousLabel");
                         presenceIndex += label - previousLabel;
                         while (presenceIndex >= (sizeof(byte) * 8))
                         {
@@ -741,7 +741,7 @@ public static class ChildSaveStrategyUtils
 
     public static ChildSaveStrategy ByCode(int code)
     {
-        return STRATEGIES_BY_CODE[code];
+        return STRATEGIES_BY_CODE[code].Value;
     }
     public static ChildSaveStrategy? Choose(int minLabel, int maxLabel, int labelCnt)
     {
@@ -757,9 +757,9 @@ public static class ChildSaveStrategyUtils
             }
         }
         if (!(childSaveStrategy != null))
-            Debug.Fail("childSaveStrategy != null");
+            throw new InvalidOperationException("childSaveStrategy != null");
         if (!(strategyBytes > 0 && strategyBytes <= 32))
-            Debug.Fail("strategyBytes > 0 && strategyBytes <= 32");
+            throw new InvalidOperationException("strategyBytes > 0 && strategyBytes <= 32");
 
         return childSaveStrategy;
     }

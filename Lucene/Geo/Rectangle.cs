@@ -55,7 +55,7 @@ public class Rectangle : LatLonGeometry
         this.minLat = minLat;
         this.maxLat = maxLat;
         if (!(maxLat >= minLat))
-            Trace.Fail("maxLat>=minLat"); // NOTE: cannot assert maxLon >= minLon since this rect could cross the dateline
+            throw new InvalidOperationException("maxLat>=minLat"); // NOTE: cannot assert maxLon >= minLon since this rect could cross the dateline
     }
 
     public override Component2D ToComponent2D()
@@ -184,7 +184,7 @@ public class Rectangle : LatLonGeometry
         l1 = centerLat >= 0 ? PIO2 - l1 : l1 + PIO2;
         double l2 = Math.Acos(Math.Cos(l1) / Math.Cos(r));
         if (!(!double.IsNaN(l2)))
-            Trace.Fail("!Double.IsNaN(l2)");
+            throw new InvalidOperationException("!Double.IsNaN(l2)");
         // now adjust back to range [-pi/2, pi/2], ie latitude in radians
         l2 = centerLat >= 0 ? PIO2 - l2 : l2 - PIO2;
         return MathUtils.ToDegrees(l2);

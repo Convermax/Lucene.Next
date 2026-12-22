@@ -54,7 +54,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         catch (ParseException tme)
         {
             tme.SetQuery(query);
-            throw tme;
+            throw;
         }
         catch (Exception tme)
         {
@@ -93,7 +93,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     {
         List<QueryNode> clauses = new List();
         QueryNode node;
-        label_1:
             while (true)
             {
                 node = DisjQuery(field);
@@ -117,9 +116,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[0] = jj_gen;
-                        break;
+                        goto breakLabel1;
                 }
             }
+
+        breakLabel1:;
 
         // Handle the case of a "pure" negation query which
         // needs to be wrapped as a boolean query, otherwise
@@ -147,7 +148,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         QueryNode node;
         node = ConjQuery(field);
         clauses.Add(node);
-        label_2:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -159,13 +159,15 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[1] = jj_gen;
-                        break;
+                        goto breakLabel2;
                 }
 
                 Jj_consume_token(OR);
                 node = ConjQuery(field);
                 clauses.Add(node);
             }
+
+        breakLabel2:;
 
         {
             if ("" != null)
@@ -181,7 +183,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         QueryNode node;
         node = ModClause(field);
         clauses.Add(node);
-        label_3:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -193,13 +194,15 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[2] = jj_gen;
-                        break;
+                        goto breakLabel3;
                 }
 
                 Jj_consume_token(AND);
                 node = ModClause(field);
                 clauses.Add(node);
             }
+
+        breakLabel3:;
 
         {
             if ("" != null)
@@ -655,7 +658,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(ATLEAST);
         Jj_consume_token(LPAREN);
         minShouldMatch = Jj_consume_token(NUMBER);
-        label_4:
             while (true)
             {
                 source = IntervalFun();
@@ -672,9 +674,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[11] = jj_gen;
-                        break;
+                        goto breakLabel4;
                 }
             }
+
+        breakLabel4:;
 
         Jj_consume_token(RPAREN);
         {
@@ -728,7 +732,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(UNORDERED);
         Jj_consume_token(LPAREN);
-        label_5:
             while (true)
             {
                 source = IntervalFun();
@@ -745,9 +748,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[12] = jj_gen;
-                        break;
+                        goto breakLabel5;
                 }
             }
+
+        breakLabel5:;
 
         Jj_consume_token(RPAREN);
         {
@@ -782,7 +787,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(ORDERED);
         Jj_consume_token(LPAREN);
-        label_6:
             while (true)
             {
                 source = IntervalFun();
@@ -799,9 +803,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[13] = jj_gen;
-                        break;
+                        goto breakLabel6;
                 }
             }
+
+        breakLabel6:;
 
         Jj_consume_token(RPAREN);
         {
@@ -819,7 +825,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(FN_OR);
         Jj_consume_token(LPAREN);
-        label_7:
             while (true)
             {
                 source = IntervalFun();
@@ -836,9 +841,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[14] = jj_gen;
-                        break;
+                        goto breakLabel7;
                 }
             }
+
+        breakLabel7:;
 
         Jj_consume_token(RPAREN);
         {
@@ -856,7 +863,6 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         Jj_consume_token(FN_PREFIX);
         Jj_consume_token(PHRASE);
         Jj_consume_token(LPAREN);
-        label_8:
             while (true)
             {
                 source = IntervalFun();
@@ -873,9 +879,11 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 
                     default:
                         jj_la1[15] = jj_gen;
-                        break;
+                        goto breakLabel8;
                 }
             }
+
+        breakLabel8:;
 
         Jj_consume_token(RPAREN);
         {

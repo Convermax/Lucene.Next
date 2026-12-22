@@ -495,7 +495,7 @@ public class SortField: IEquatable<object>
                 break;
             case SortField.Type.CUSTOM:
                 if (!(comparatorSource != null))
-                    Trace.Fail("comparatorSource!=null");
+                    throw new InvalidOperationException("comparatorSource!=null");
                 fieldComparator = comparatorSource.NewComparator(field, numHits, pruning, reverse);
                 break;
             case SortField.Type.STRING:

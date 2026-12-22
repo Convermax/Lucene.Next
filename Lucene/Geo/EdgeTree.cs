@@ -144,7 +144,7 @@ internal sealed class EdgeTree
         }
 
         if (!(res >= FALSE && res <= ON_EDGE))
-            Trace.Fail("res>=FALSE&&res<=ON_EDGE");
+            throw new InvalidOperationException("res>=FALSE&&res<=ON_EDGE");
         return res;
     }
 

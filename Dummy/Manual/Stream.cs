@@ -32,7 +32,7 @@ public class Stream<T>:IDisposable
     }
     public Stream<T> Distinct()
     {
-        throw new NotImplementedException();
+        return new Stream<T>(enumerable.Distinct());
     }
 
     public Stream<TOut> FlatMap<TOut>(Func<T, Stream<TOut>> map)

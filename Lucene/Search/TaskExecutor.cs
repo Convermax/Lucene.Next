@@ -59,10 +59,10 @@ public sealed class TaskExecutor
     /// <param name = "<T>">the return type of the task execution</param>
     public IList<T> InvokeAll<T>(ICollection<Callable<T>> callables)
     {
-        IList<RunnableFuture<T>> futures = new List<RunnableFuture<T>>(callables.Count);
+        List<RunnableFuture<T>> futures = new List<RunnableFuture<T>>(callables.Count);
         foreach (Callable<T> callable in callables)
         {
-            futures.Add(new FutureTask<T>(callable, futures));
+            futures.Add(new Task<T>(callable, futures));
         }
 
         int count = futures.Count;
@@ -125,7 +125,7 @@ public sealed class TaskExecutor
         }
 
         if (!(AssertAllFuturesCompleted< RunnableFuture<T>,T>(futures)))
-            Debug.Fail("Some tasks are still running?");
+            throw new InvalidOperationException("Some tasks are still running?");
         if (exc != null)
         {
             throw IOUtils.RethrowAlways(exc);
@@ -153,9 +153,9 @@ public sealed class TaskExecutor
         return true;
     }
 
-    private static void CancelAll<T>(ICollection<Future<T>> futures)
+    private static void CancelAll<T>(IEnumerable<Future<T>> futures)
     {
-        foreach (Future<object> future in futures)
+        foreach (Future<T> future in futures)
         {
             future.Cancel(false);
         }
@@ -164,8 +164,8 @@ public sealed class TaskExecutor
     private class Task<T> : FutureTask<T>
     {
         private readonly AtomicBoolean startedOrCancelled = new AtomicBoolean(false);
-        private readonly ICollection<Future<T>> futures;
-        public Task(Callable<T> callable, ICollection<Future<T>> futures) : base(callable)
+        private readonly IReadOnlyCollection<Future<T>> futures;
+        public Task(Callable<T> callable, IReadOnlyCollection<Future<T>> futures) : base(callable)
         {
             this.futures = futures;
         }
@@ -187,7 +187,7 @@ public sealed class TaskExecutor
         public override bool Cancel(bool mayInterruptIfRunning)
         {
             if (!(mayInterruptIfRunning == false))
-                Debug.Fail("cancelling tasks that are running is not supported");
+                throw new InvalidOperationException("cancelling tasks that are running is not supported");
             /*
              Future#get (called in #collectResults) throws CancellationException when invoked against a running task that has been cancelled but
              leaves the task running. We rather want to make sure that invokeAll does not leave any running tasks behind when it returns.

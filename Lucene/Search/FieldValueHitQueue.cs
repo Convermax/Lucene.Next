@@ -52,7 +52,7 @@ public partial class FieldValueHitQueue
         public EntryLessThan(FieldComparator[] comparators, int[] reverseMul)
         {
             if (!(comparators.Length == reverseMul.Length))
-                Debug.Fail("comparators.length==reverseMul.length");
+                throw new InvalidOperationException("comparators.length==reverseMul.length");
             this.comparators = comparators;
             this.reverseMul = reverseMul;
         }
@@ -60,9 +60,9 @@ public partial class FieldValueHitQueue
         public virtual bool LessThan(Entry hitA, Entry hitB)
         {
             if (!(hitA != hitB))
-                Trace.Fail("hitA!=hitB");
+                throw new InvalidOperationException("hitA!=hitB");
             if (!(hitA.slot != hitB.slot))
-                Debug.Fail("hitA.slot!=hitB.slot");
+                throw new InvalidOperationException("hitA.slot!=hitB.slot");
             int numComparators = comparators.Length;
             for (int i = 0; i < numComparators; ++i)
             {
@@ -87,7 +87,7 @@ public partial class FieldValueHitQueue
         internal OneComparatorEntryLessThan(FieldComparator[] comparators, int[] reverseMul) : base(comparators, reverseMul)
         {
             if (!(comparators.Length == 1))
-                Debug.Fail("comparators.length==1");
+                throw new InvalidOperationException("comparators.length==1");
             oneComparator = comparators[0];
             oneReverseMul = reverseMul[0];
         }
@@ -95,9 +95,9 @@ public partial class FieldValueHitQueue
         public override bool LessThan(Entry hitA, Entry hitB)
         {
             if (!(hitA != hitB))
-                Trace.Fail("hitA!=hitB");
+                throw new InvalidOperationException("hitA!=hitB");
             if (!(hitA.slot != hitB.slot))
-                Debug.Fail("hitA.slot!=hitB.slot");
+                throw new InvalidOperationException("hitA.slot!=hitB.slot");
             int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);
             if (c != 0)
             {

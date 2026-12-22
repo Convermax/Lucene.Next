@@ -49,7 +49,7 @@ internal sealed class SegmentDocValues
         protected override void Release()
         {
             @object.Dispose();
-            lock (this)
+            lock (this.pclass)
             {
                 this.pclass.genDVProducers.Remove(gen);
             }
@@ -78,7 +78,7 @@ internal sealed class SegmentDocValues
             {
                 dvp = NewDocValuesProducer(si, dir, gen, infos);
                 if (!(dvp != null))
-                    Trace.Fail("dvp!=null");
+                    throw new InvalidOperationException("dvp!=null");
                 genDVProducers.Put(gen, dvp);
             }
             else
@@ -101,7 +101,7 @@ internal sealed class SegmentDocValues
             {
                 RefCount<DocValuesProducer> dvp = genDVProducers[gen];
                 if (!(dvp != null))
-                    Trace.Fail("gen=" + gen);
+                    throw new InvalidOperationException("gen=" + gen);
                 dvp.DecRef();
             }));
         }

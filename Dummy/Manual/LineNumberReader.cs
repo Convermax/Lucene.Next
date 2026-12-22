@@ -42,4 +42,69 @@ public class LineNumberReader: TextReader, IDisposable
         lineNumber++;
         return line;
     }
+
+    private int markedLineNumber;
+
+    public void Mark(int readAheadLimit)
+    {
+        if (streamReader is not MarkableReader)
+            streamReader = new MarkableReader(streamReader);
+
+        ((MarkableReader)streamReader).Mark();
+        markedLineNumber = lineNumber;
+    }
+
+    public void Reset()
+    {
+        if (streamReader is not MarkableReader markable || !markable.Reset())
+            throw new IOException("Stream not marked");
+
+        lineNumber = markedLineNumber;
+    }
+
+    private sealed class MarkableReader : TextReader
+    {
+        private readonly TextReader source;
+        private readonly List<int> buffer = new List<int>();
+        private int position;
+        private bool marked;
+
+        public MarkableReader(TextReader source)
+        {
+            this.source = source;
+        }
+
+        public void Mark()
+        {
+            buffer.RemoveRange(0, position);
+            position = 0;
+            marked = true;
+        }
+
+        public bool Reset()
+        {
+            position = 0;
+            return marked;
+        }
+
+        public override int Read()
+        {
+            if (position < buffer.Count)
+                return buffer[position++];
+
+            var ch = source.Read();
+            if (marked && ch >= 0)
+            {
+                buffer.Add(ch);
+                position++;
+            }
+
+            return ch;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            source.Dispose();
+        }
+    }
 }

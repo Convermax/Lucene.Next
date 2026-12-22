@@ -44,9 +44,9 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     {
         this.fr = fr;
         if (!(automaton != null))
-            Trace.Fail("automaton!=null");
+            throw new InvalidOperationException("automaton!=null");
         if (!(runAutomaton != null))
-            Trace.Fail("runAutomaton!=null");
+            throw new InvalidOperationException("runAutomaton!=null");
         this.runAutomaton = runAutomaton;
         this.automaton = automaton;
         this.commonSuffix = commonSuffix;
@@ -66,7 +66,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         TrieReader.Node node = nodes[0] = trieReader.root;
         // Empty string prefix must have an output in the index!
         if (!(node.HasOutput()))
-            Debug.Fail("node.HasOutput()");
+            throw new InvalidOperationException("node.HasOutput()");
         // Special pushFrame since it's the first one:
         IntersectTermsEnumFrame f = stack[0];
         f.fp = f.fpOrig = trieReader.root.outputFp;
@@ -76,7 +76,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         f.Load(node);
         // for assert:
         if (!(SetSavedStartTerm(startTerm)))
-            Trace.Fail("SetSavedStartTerm(startTerm)");
+            throw new InvalidOperationException("SetSavedStartTerm(startTerm)");
         currentFrame = f;
         if (startTerm != null)
         {
@@ -114,7 +114,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         }
 
         if (!(stack[ord].ord == ord))
-            Trace.Fail("stack[ord].ord==ord");
+            throw new InvalidOperationException("stack[ord].ord==ord");
         return stack[ord];
     }
 
@@ -138,7 +138,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     private IntersectTermsEnumFrame PushFrame(int state)
     {
         if (!(currentFrame != null))
-            Trace.Fail("currentFrame!=null");
+            throw new InvalidOperationException("currentFrame!=null");
         IntersectTermsEnumFrame f = GetFrame(currentFrame == null ? 0 : 1 + currentFrame.ord);
         f.fp = f.fpOrig = currentFrame.lastSubFP;
         f.prefix = currentFrame.prefix + currentFrame.suffix;
@@ -150,7 +150,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         TrieReader.Node node = currentFrame.node;
         int idx = currentFrame.prefix;
         if (!(currentFrame.suffix > 0))
-            Debug.Fail("currentFrame.suffix>0");
+            throw new InvalidOperationException("currentFrame.suffix>0");
         while (idx < f.prefix)
         {
             int target = term.bytes[idx] & 0xff;
@@ -160,13 +160,13 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
             TrieReader.Node parent = node;
             node = trieReader.LookupChild(target, parent, GetNode(1 + idx));
             if (!(node != null))
-                Debug.Fail("node!=null");
+                throw new InvalidOperationException("node!=null");
             idx++;
         }
 
         f.node = node;
         if (!(node.HasOutput()))
-            Debug.Fail("node.HasOutput()");
+            throw new InvalidOperationException("node.HasOutput()");
         f.Load(node);
         return f;
     }
@@ -207,7 +207,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         {
             state = runAutomaton.Step(state, currentFrame.suffixBytes[currentFrame.startBytePos + idx] & 0xff);
             if (!(state != -1))
-                Trace.Fail("state!=-1");
+                throw new InvalidOperationException("state!=-1");
         }
 
         return state;
@@ -220,7 +220,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     private void SeekToStartTerm(BytesRef target)
     {
         if (!(currentFrame.ord == 0))
-            Trace.Fail("currentFrame.ord==0");
+            throw new InvalidOperationException("currentFrame.ord==0");
         if (term.length < target.length)
         {
             term.bytes = ArrayUtil.Grow(term.bytes, target.length);
@@ -228,7 +228,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
 
         TrieReader.Node node = nodes[0];
         if (!(node == currentFrame.node))
-            Debug.Fail("node==currentFrame.node");
+            throw new InvalidOperationException("node==currentFrame.node");
         for (int idx = 0; idx <= target.length; idx++)
         {
             while (true)
@@ -305,7 +305,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         }
 
         if (!(false))
-            Trace.Fail("false");
+            throw new InvalidOperationException("false");
     }
 
     private bool PopPushNext()
@@ -330,7 +330,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                 currentFrame = stack[currentFrame.ord - 1];
                 currentTransition = currentFrame.transition;
                 if (!(currentFrame.lastSubFP == lastFP))
-                    Trace.Fail("currentFrame.lastSubFP==lastFP");
+                    throw new InvalidOperationException("currentFrame.lastSubFP==lastFP");
             }
         }
 
@@ -373,7 +373,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
             while (true)
             {
                 if (!(currentFrame.transition == currentTransition))
-                    Trace.Fail("currentFrame.transition==currentTransition");
+                    throw new InvalidOperationException("currentFrame.transition==currentTransition");
                 int state;
                 int lastState;
                 // NOTE: suffix == 0 can only happen on the first term in a block, when
@@ -456,7 +456,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                         byte[] commonSuffixBytes = commonSuffix.bytes;
                         int lenInPrefix = commonSuffix.length - currentFrame.suffix;
                         if (!(commonSuffix.offset == 0))
-                            Trace.Fail("commonSuffix.offset==0");
+                            throw new InvalidOperationException("commonSuffix.offset==0");
                         int suffixBytesPos;
                         int commonSuffixBytesPos = 0;
                         if (lenInPrefix > 0)
@@ -467,7 +467,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                             byte[] termBytes = term.bytes;
                             int termBytesPos = currentFrame.prefix - lenInPrefix;
                             if (!(termBytesPos >= 0))
-                                Trace.Fail("termBytesPos>=0");
+                                throw new InvalidOperationException("termBytesPos>=0");
                             int termBytesPosEnd = currentFrame.prefix;
                             while (termBytesPos < termBytesPosEnd)
                             {
@@ -539,7 +539,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                 {
                     CopyTerm();
                     if (!(savedStartTerm == null || term.CompareTo(savedStartTerm) > 0))
-                        Trace.Fail("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
+                        throw new InvalidOperationException("saveStartTerm=" + savedStartTerm.Utf8ToString() + " term=" + term.Utf8ToString());
                     return term;
                 }
                 else

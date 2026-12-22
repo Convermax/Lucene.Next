@@ -213,6 +213,8 @@ public class DummyArrays
     public static int GetHashCode<T>(T[] array)
         where T: notnull
     {
+        if (array is null)
+            return 0;
         int hc = array.Length;
         foreach (T val in array)
         {
@@ -316,32 +318,78 @@ public class DummyArrays
     }
     public static string? ToString(Array arr)
     {
-        throw new NotImplementedException();
+        return arr is null ? "null" : "[" + string.Join(", ", arr.Cast<object>().Select(JavaString)) + "]";
+    }
+
+    private static string JavaString(object value)
+    {
+        return value switch
+        {
+            null => "null",
+            bool b => b ? "true" : "false",
+            float f => J2N.Numerics.Single.ToString(f, System.Globalization.CultureInfo.InvariantCulture),
+            double d => J2N.Numerics.Double.ToString(d, System.Globalization.CultureInfo.InvariantCulture),
+            IFormattable formattable => formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
+            _ => value.ToString()!
+        };
     }
 
     public static void Sort<T>(T[] innerTerms, int v, int innerTermCount, IComparer<T> comparer)
     {
-        Array.Sort(innerTerms, v, innerTermCount, comparer);
+        MergeSort.Sort(innerTerms, v, innerTermCount - v, comparer);
     }
 
     public static bool DeepEquals(float[][] queryVector1, float[][] queryVector2)
     {
-        throw new NotImplementedException();
+        if (ReferenceEquals(queryVector1, queryVector2))
+            return true;
+        if (queryVector1 is null || queryVector2 is null || queryVector1.Length != queryVector2.Length)
+            return false;
+        for (var i = 0; i < queryVector1.Length; i++)
+        {
+            float[] a = queryVector1[i], b = queryVector2[i];
+            if (ReferenceEquals(a, b))
+                continue;
+            if (a is null || b is null || a.Length != b.Length)
+                return false;
+            for (var j = 0; j < a.Length; j++)
+            {
+                if (J2N.BitConversion.SingleToInt32Bits(a[j]) != J2N.BitConversion.SingleToInt32Bits(b[j]))
+                    return false;
+            }
+        }
+        return true;
     }
 
     public static string DeepToString(float[][] queryVector)
     {
-        throw new NotImplementedException();
+        return queryVector is null ? "null" : "[" + string.Join(", ", queryVector.Select(vector => ToString((Array)vector))) + "]";
     }
 
-    public static bool FormatHex(byte[] id)
+    public static string FormatHex(byte[] id)
     {
-        throw new NotImplementedException();
+        return Convert.ToHexString(id).ToLowerInvariant();
     }
 
-    public static object DeepHashCode(float[][] queryVector)
+    public static int DeepHashCode(float[][] queryVector)
     {
-        throw new NotImplementedException();
+        if (queryVector is null)
+            return 0;
+        var result = 1;
+        foreach (var vector in queryVector)
+        {
+            var hash = 0;
+            if (vector is not null)
+            {
+                hash = 1;
+                foreach (var value in vector)
+                {
+                    hash = unchecked(31 * hash + J2N.BitConversion.SingleToInt32Bits(value));
+                }
+            }
+            result = unchecked(31 * result + hash);
+        }
+        return result;
     }
 }
 

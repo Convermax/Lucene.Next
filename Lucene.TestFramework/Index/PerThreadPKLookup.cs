@@ -71,7 +71,7 @@ public class PerThreadPKLookup
                 {
                     termsEnums[numEnums] = terms.GetEnumerator();
                     if (!(termsEnums[numEnums] != null))
-                        Debug.Fail("termsEnums[numEnums]!=null");
+                        throw new InvalidOperationException("termsEnums[numEnums]!=null");
                 }
             }
 
@@ -113,7 +113,7 @@ public class PerThreadPKLookup
                 }
 
                 if (!(hasDeletions))
-                    Trace.Fail("hasDeletions");
+                    throw new InvalidOperationException("hasDeletions");
             }
         }
 

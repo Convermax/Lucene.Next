@@ -33,7 +33,7 @@ public class TestNeighborArray : LuceneTestCase
         {
             InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.9F)));
             if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
-                Debug.Fail(ex.GetMessage());
+                throw new InvalidOperationException(ex.GetMessage());
         }
 
         neighbors.InsertSorted(3, 0.9F);
@@ -77,7 +77,7 @@ public class TestNeighborArray : LuceneTestCase
         {
             InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => neighbors.AddInOrder(2, 0.15F)));
             if (!(ex.GetMessage().StartsWith("Nodes are added in an incorrect order!")))
-                Debug.Fail(ex.GetMessage());
+                throw new InvalidOperationException(ex.GetMessage());
         }
 
         neighbors.InsertSorted(3, 0.3F);

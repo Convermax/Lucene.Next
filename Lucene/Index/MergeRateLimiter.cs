@@ -55,11 +55,11 @@ public class MergeRateLimiter : RateLimiter
                 throw new ArgumentException("mbPerSec must be positive; got: " + mbPerSec);
             }
 
-            this.mbPerSec = mbPerSec;
+            Volatile.Write(ref this.mbPerSec, mbPerSec);
             // NOTE: double.PositiveInfinity casts to long.MaxValue
             Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024))));
-            if (!(minPauseCheckBytes >= 0))
-                Debug.Fail("minPauseCheckBytes>=0");
+            if (!(Volatile.Read(ref minPauseCheckBytes) >= 0))
+                throw new InvalidOperationException("minPauseCheckBytes>=0");
         }
 
         mergeProgress.Wakeup();

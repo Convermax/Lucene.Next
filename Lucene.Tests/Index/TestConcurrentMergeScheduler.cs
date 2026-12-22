@@ -86,7 +86,6 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         doc.Add(idField);
         // Add knn float vectors to test parallel merge
         doc.Add(knnField);
-        outer:
             for (int i = 0; i < 10; i++)
             {
                 if (VERBOSE)
@@ -133,11 +132,12 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                         // now wait for the close to actually happen if a merge thread did the
                         writer.Dispose();
                         // close.
-                        break;
+                        goto breakOuter;
                     }
                 }
             }
 
+        breakOuter:;
         AssertFalse(DirectoryReader.IndexExists(directory));
         directory.Dispose();
     }
@@ -153,7 +153,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                Trace.Fail("intraMergeExecutor is not initialized");
+                throw new InvalidOperationException("intraMergeExecutor is not initialized");
             return intraMergeExecutor;
         }
     }
@@ -299,7 +299,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
  override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                Trace.Fail("scaledExecutor is not initialized");
+                throw new InvalidOperationException("scaledExecutor is not initialized");
             return intraMergeExecutor;
         }
     }

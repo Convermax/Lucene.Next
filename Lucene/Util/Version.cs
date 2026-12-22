@@ -353,7 +353,7 @@ public sealed class Version
 
         encodedValue = major << 18 | minor << 10 | bugfix << 2 | prerelease;
         if (!(EncodedIsValid()))
-            Trace.Fail("EncodedIsValid()");
+            throw new InvalidOperationException("EncodedIsValid()");
     }
 
     /// <summary>
@@ -383,13 +383,13 @@ public sealed class Version
     private bool EncodedIsValid()
     {
         if (!(major == ((encodedValue >>> 18) & 0xFF)))
-            Trace.Fail("major==((encodedValue>>>18)&0xFF)");
+            throw new InvalidOperationException("major==((encodedValue>>>18)&0xFF)");
         if (!(minor == ((encodedValue >>> 10) & 0xFF)))
-            Trace.Fail("minor==((encodedValue>>>10)&0xFF)");
+            throw new InvalidOperationException("minor==((encodedValue>>>10)&0xFF)");
         if (!(bugfix == ((encodedValue >>> 2) & 0xFF)))
-            Trace.Fail("bugfix==((encodedValue>>>2)&0xFF)");
+            throw new InvalidOperationException("bugfix==((encodedValue>>>2)&0xFF)");
         if (!(prerelease == (encodedValue & 0x03)))
-            Trace.Fail("prerelease==(encodedValue&0x03)");
+            throw new InvalidOperationException("prerelease==(encodedValue&0x03)");
         return true;
     }
 

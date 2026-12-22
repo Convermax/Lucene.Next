@@ -65,7 +65,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -242,7 +242,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             meta.WriteVInt(encoding.GetWireNumber());
             ByteBuffer buffer = ByteBuffer.Allocate(field.GetVectorDimension() * sizeof(float)).Order(ByteOrder.LittleEndian);
             buffer.AsSingleBuffer().Put(clusterCenter);
-            meta.WriteBytes(buffer.Array, buffer.Array.Length);
+            meta.WriteBytes(buffer.Array, buffer.Capacity);
             meta.WriteInt(FloatUtils.FloatToIntBits(centroidDp));
         }
 
@@ -429,7 +429,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid)
     {
         if (!(fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32)))
-            Debug.Fail("fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32)");
+            throw new InvalidOperationException("fieldInfo.GetVectorEncoding().Equals(VectorEncoding.FLOAT32)");
         // clear out the centroid
         DummyArrays.Fill(centroid, 0);
         int count = 0;
@@ -539,7 +539,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             }
 
             if (!(flatFieldVectorsWriter.IsFinished()))
-                Debug.Fail("flatFieldVectorsWriter.IsFinished()");
+                throw new InvalidOperationException("flatFieldVectorsWriter.IsFinished()");
             finished = true;
         }
 

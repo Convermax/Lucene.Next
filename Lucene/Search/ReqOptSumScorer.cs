@@ -42,9 +42,9 @@ internal class ReqOptSumScorer : Scorer
     public ReqOptSumScorer(Scorer reqScorer, Scorer optScorer, ScoreMode scoreMode)
     {
         if (!(reqScorer != null))
-            Trace.Fail("reqScorer!=null");
+            throw new InvalidOperationException("reqScorer!=null");
         if (!(optScorer != null))
-            Trace.Fail("optScorer!=null");
+            throw new InvalidOperationException("optScorer!=null");
         this.reqScorer = reqScorer;
         this.optScorer = optScorer;
         TwoPhaseIterator reqTwoPhase = reqScorer.TwoPhaseIterator();
@@ -146,7 +146,6 @@ internal class ReqOptSumScorer : Scorer
             }
 
             int reqDoc = target;
-            advanceHead:
                 for (;;)
                 {
                     if (this.pclass.minScore != 0)
@@ -183,7 +182,7 @@ internal class ReqOptSumScorer : Scorer
                         if (optDoc > upperBound)
                         {
                             reqDoc = upperBound + 1;
-                            continue;
+                            goto continueAdvanceHead;
                         }
 
                         if (optDoc != reqDoc)
@@ -191,7 +190,7 @@ internal class ReqOptSumScorer : Scorer
                             reqDoc = this.pclass.reqApproximation.Advance(optDoc);
                             if (reqDoc > upperBound)
                             {
-                                continue;
+                                goto continueAdvanceHead;
                             }
                         }
 
@@ -200,6 +199,8 @@ internal class ReqOptSumScorer : Scorer
                             return reqDoc;
                         }
                     }
+
+                    continueAdvanceHead:;
                 }
         }
 

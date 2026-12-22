@@ -285,7 +285,7 @@ public class TestCodecs : LuceneTestCase
         {
             threads[i].Join();
             if (!(!threads[i].failed))
-                Trace.Fail("!threads[i].failed");
+                throw new InvalidOperationException("!threads[i].failed");
         }
 
         terms.Dispose();
@@ -507,7 +507,7 @@ public class TestCodecs : LuceneTestCase
                                     {
                                         // skipped past last doc
                                         if (!(upto2 == term.docs.Length - 1))
-                                            Trace.Fail("upto2==term.docs.length-1");
+                                            throw new InvalidOperationException("upto2==term.docs.length-1");
                                         ended = true;
                                         break;
                                     }
@@ -515,7 +515,7 @@ public class TestCodecs : LuceneTestCase
                                     {
                                         // skipped to next doc
                                         if (!(upto2 < term.docs.Length - 1))
-                                            Trace.Fail("upto2<term.docs.length-1");
+                                            throw new InvalidOperationException("upto2<term.docs.length-1");
                                         if (doc >= term.docs[1 + upto2])
                                         {
                                             upto2++;

@@ -409,7 +409,7 @@ public abstract class AbstractAnalysisFactory
     {
         if (null != originalArgs)
         {
-            string className = originalArgs[CLASS_NAME];
+            string className = originalArgs.GetOrDefault(CLASS_NAME, null);
             if (null != className)
             {
                 return className;

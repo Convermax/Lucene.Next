@@ -64,7 +64,7 @@ public abstract class AbstractBlockPackedWriter
     public virtual void Reset(Lucene.Store.DataOutput @out)
     {
         if (!(@out != null))
-            Trace.Fail("@out!=null");
+            throw new InvalidOperationException("@out!=null");
         this.@out = @out;
         off = 0;
         ord = 0L;

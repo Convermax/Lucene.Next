@@ -40,7 +40,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
     {
         if (lattice == null)
         {
-            lattice = new Lattice();
+            lattice = new Lattice<U>();
         }
 
         int endPos = endPosData.GetPos();
@@ -226,7 +226,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             base.Reset();
             // forwardCount naturally resets after it runs:
             if (!(forwardCount == 0))
-                Debug.Fail("pos=" + this.pclass.GetPos() + " forwardCount=" + forwardCount);
+                throw new InvalidOperationException("pos=" + GetPos() + " forwardCount=" + forwardCount);
         }
 
         public int GetForwardCount()
@@ -254,7 +254,6 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             return forwardPos[index];
         }
 
-        private readonly ViterbiNBest<T, U> pclass;
     }
 
     /// <summary>
@@ -321,7 +320,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         private void SetupRoot(int baseOffset, int lastOffset)
         {
             if (!(baseOffset <= lastOffset))
-                Debug.Fail("baseOffset<=lastOffset");
+                throw new InvalidOperationException("baseOffset<=lastOffset");
             int size = lastOffset - baseOffset + 1;
             if (rootCapacity < size)
             {
@@ -380,13 +379,13 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             }
 
             if (!(nodeCount < capacity))
-                Debug.Fail("nodeCount<capacity");
+                throw new InvalidOperationException("nodeCount<capacity");
             if (!(left == -1 || right == -1 || left < right))
-                Debug.Fail("left==-1||right==-1||left<right");
+                throw new InvalidOperationException("left==-1||right==-1||left<right");
             if (!(left == -1 || (0 <= left && left < rootSize)))
-                Debug.Fail("left==-1||(0<=left&&left<rootSize)");
+                throw new InvalidOperationException("left==-1||(0<=left&&left<rootSize)");
             if (!(right == -1 || (0 <= right && right < rootSize)))
-                Debug.Fail("right==-1||(0<=right&&right<rootSize)");
+                throw new InvalidOperationException("right==-1||(0<=right&&right<rootSize)");
             int node = nodeCount++;
             if (VERBOSE)
             {
@@ -459,7 +458,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         internal void Setup(char[] fragment, EnumMap<TokenType, Dictionary<U>> dictionaryMap, WrappedPositionArray<PositionNBest> positions, int prevOffset, int endOffset, bool useEOS)
         {
             if (!(positions[prevOffset].GetCount() == 1))
-                Debug.Fail("positions[prevOffset].GetCount()==1");
+                throw new InvalidOperationException("positions[prevOffset].GetCount()==1");
             if (VERBOSE)
             {
                 DummySystem.@out.Printf("DEBUG: setup: prevOffset=%d, endOffset=%d\n", prevOffset, endOffset);
@@ -477,14 +476,14 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             if (AddNode(first.GetBackType(0), first.GetBackID(0), -1, 0) != 0)
             {
                 if (!(false))
-                    Debug.Fail("false");
+                    throw new InvalidOperationException("false");
             }
 
             // EOS = 1
             if (AddNode(TokenType.KNOWN, -1, endOffset - rootBase, -1) != 1)
             {
                 if (!(false))
-                    Debug.Fail("false");
+                    throw new InvalidOperationException("false");
             }
 
             for (int offset = endOffset; prevOffset < offset; --offset)
@@ -552,7 +551,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                         }
 
                         if (!(0 <= leastNode))
-                            Debug.Fail("0<=leastNode");
+                            throw new InvalidOperationException("0<=leastNode");
                         nodeLeftNode[node] = leastNode;
                         nodeLeftCost[node] = leastCost;
                         if (VERBOSE)
@@ -588,7 +587,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                         }
 
                         if (!(0 <= leastNode))
-                            Debug.Fail("0<=leastNode");
+                            throw new InvalidOperationException("0<=leastNode");
                         nodeRightNode[node] = leastNode;
                         nodeRightCost[node] = leastCost;
                         if (VERBOSE)

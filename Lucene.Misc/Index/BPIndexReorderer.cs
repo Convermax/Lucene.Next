@@ -43,7 +43,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     public static readonly int DEFAULT_MIN_DOC_FREQ = 4096;
     private int minDocFreq;
     private float maxDocFreq;
-    private HashSet<string> fields;
+    private ISet<string> fields;
     /// <summary>
     /// Constructor.
     /// </summary>
@@ -136,7 +136,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         protected void InvokeAll(params BaseRecursiveAction[] actions)
         {
             if (!(executor != null))
-                Debug.Fail("Only call invokeAll if shouldFork returned true");
+                throw new InvalidOperationException("Only call invokeAll if shouldFork returned true");
             try
             {
                 executor.InvokeAll(DummyArrays.AsList(actions.Select(a=> (Callable<DummyVoid>)(() => { a.Call(); return default; })).ToArray()));
@@ -197,11 +197,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             else
             {
                 if (!(Sorted(docIDs)))
-                    Debug.Fail("Sorted(docIDs)");
+                    throw new InvalidOperationException("Sorted(docIDs)");
             }
 
             if (!(AssertParentStructure()))
-                Debug.Fail("AssertParentStructure()");
+                throw new InvalidOperationException("AssertParentStructure()");
             int halfLength = docIDs.length / 2;
             if (halfLength < this.pclass.minPartitionSize)
             {
@@ -252,7 +252,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
 
                 if (!(parents[docIDs.ints[split - 1]]))
-                    Debug.Fail("parents[docIDs.ints[split-1]]");
+                    throw new InvalidOperationException("parents[docIDs.ints[split-1]]");
                 left = new IntsRef(docIDs.ints, docIDs.offset, split - docIDs.offset);
                 right = new IntsRef(docIDs.ints, split, docIDs.offset + docIDs.length - split);
             }
@@ -290,18 +290,18 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 int parent = parents.NextSetBit(firstChild);
                 int numChildren = parent - firstChild;
                 if (!(i + numChildren < end))
-                    Debug.Fail("i+numChildren<end");
+                    throw new InvalidOperationException("i+numChildren<end");
                 for (int j = 1; j <= numChildren; ++j)
                 {
                     if (!(docIDs.ints[i + j] == firstChild + j))
-                        Debug.Fail("Parent structure has not been preserved");
+                        throw new InvalidOperationException("Parent structure has not been preserved");
                 }
 
                 i += numChildren + 1;
             }
 
             if (!(i == end))
-                Debug.Fail("Last doc ID must be a parent doc");
+                throw new InvalidOperationException("Last doc ID must be a parent doc");
             return true;
         }
 
@@ -322,7 +322,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     int firstChild = docIDs.ints[i];
                     int numChildren = parents.NextSetBit(firstChild) - firstChild;
                     if (!(parents[docIDs.ints[i + numChildren]]))
-                        Debug.Fail("parents[docIDs.ints[i+numChildren]]");
+                        throw new InvalidOperationException("parents[docIDs.ints[i+numChildren]]");
                     double cumulativeBias = 0;
                     for (int j = 0; j <= numChildren; ++j)
                     {
@@ -382,6 +382,17 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             private ForwardIndex forwardIndex;
             private int[] leftDocFreqs;
             private int[] rightDocFreqs;
+
+            private readonly IndexReorderingTask pclass;
+
+            public Selector(IndexReorderingTask pclass, int midPoint, ForwardIndex forwardIndex, int[] leftDocFreqs, int[] rightDocFreqs)
+            {
+                this.pclass = pclass;
+                this.midPoint = midPoint;
+                this.forwardIndex = forwardIndex;
+                this.leftDocFreqs = leftDocFreqs;
+                this.rightDocFreqs = rightDocFreqs;
+            }
 
             public override void SetPivot(int i)
             {
@@ -457,7 +468,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private static void SwapDocsAndFreqs(int[] docs, int left, int right, ForwardIndex forwardIndex, int[] leftDocFreqs, int[] rightDocFreqs)
         {
             if (!(left < right))
-                Debug.Fail("left<right");
+                throw new InvalidOperationException("left<right");
             int leftDoc = docs[left];
             int rightDoc = docs[right];
             // Now update the cache, this makes things much faster than invalidating it and having to
@@ -554,9 +565,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     int fromDocFreq = fromDocFreqs[termID];
                     int toDocFreq = toDocFreqs[termID];
                     if (!(fromDocFreq >= 0))
-                        Debug.Fail("fromDocFreq>=0");
+                        throw new InvalidOperationException("fromDocFreq>=0");
                     if (!(toDocFreq >= 0))
-                        Debug.Fail("toDocFreq>=0");
+                        throw new InvalidOperationException("toDocFreq>=0");
                     bias += (toDocFreq == 0 ? 0 : FastLog2(toDocFreq)) - (fromDocFreq == 0 ? 0 : FastLog2(fromDocFreq));
                 }
             }
@@ -606,7 +617,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             if (terms.GetFilePointer() >= endOffset)
             {
                 if (!(terms.GetFilePointer() == endOffset))
-                    Debug.Fail("terms.GetFilePointer()==endOffset");
+                    throw new InvalidOperationException("terms.GetFilePointer()==endOffset");
                 bufferRef.length = 0;
             }
             else
@@ -737,7 +748,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
 
                 if (!(doc > prevDoc))
-                    Debug.Fail("doc>prevDoc");
+                    throw new InvalidOperationException("doc>prevDoc");
                 for (int d = prevDoc + 1; d <= doc; ++d)
                 {
                     startOffsets.WriteLong(termIDs.GetFilePointer());
@@ -747,7 +758,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
 
             if (!(termID < maxTerm))
-                Debug.Fail(termID + " " + maxTerm);
+                throw new InvalidOperationException(termID + " " + maxTerm);
             if (bufferLen == buffer.Length)
             {
                 WriteMonotonicInts(buffer, bufferLen, termIDs);
@@ -887,18 +898,22 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             {
                 trackingDir.DeleteFile(postingsName);
                 int[] sortedDocs = new int[maxDoc];
-                DummyArrays.SetAll(sortedDocs, IntUnaryOperator.Identity());
+                for (int i = 0; i < maxDoc; ++i)
+                {
+                    sortedDocs[i] = i;
+                }
+
                 Lucene.Util.BitSet parents = null;
                 string parentField = reader.GetFieldInfos().GetParentField();
                 if (parentField != null)
                 {
-                    parents = BitSet.Of(DocValues.GetNumeric(reader, parentField), maxDoc);
+                    parents = Lucene.Util.BitSet.Of(DocValues.GetNumeric(reader, parentField), maxDoc);
                 }
 
-                using (CloseableThreadLocal<PerThreadState> threadLocal = new AnonymousCloseableThreadLocal(numTerms))
+                using (CloseableThreadLocal<PerThreadState> threadLocal = new AnonymousCloseableThreadLocal(numTerms, forwardIndex))
                 {
                     IntsRef docs = new IntsRef(sortedDocs, 0, sortedDocs.Length);
-                    new IndexReorderingTask(docs, new float[maxDoc], threadLocal, parents, executor, 0).Call();
+                    new IndexReorderingTask(this, docs, new float[maxDoc], threadLocal, parents, executor, 0).Call();
                 }
 
                 IOUtils.DeleteFiles(trackingDir, trackingDir.GetCreatedFiles());
@@ -908,7 +923,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         catch (Exception t)
         {
             IOUtils.DeleteFilesSuppressingExceptions(t, trackingDir, trackingDir.GetCreatedFiles());
-            throw t;
+            throw;
         }
     }
 
@@ -920,9 +935,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
 
         private readonly int numTerms;
-        public AnonymousCloseableThreadLocal(int numTerms)
+        private readonly ForwardIndex forwardIndex;
+        public AnonymousCloseableThreadLocal(int numTerms, ForwardIndex forwardIndex)
         {
             this.numTerms = numTerms;
+            this.forwardIndex = forwardIndex;
         }
     }
 
@@ -975,7 +992,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     internal static float FastLog2(int i)
     {
         if (!(i > 0))
-            Debug.Fail("Cannot compute log of i=" + i);
+            throw new InvalidOperationException("Cannot compute log of i=" + i);
         // floorLog2 would be the exponent in the float representation of i
         int floorLog2 = 31 - Integer.NumberOfLeadingZeros(i);
         // tableIndex would be the first 8 mantissa bits in the float representation of i, excluding
@@ -998,9 +1015,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     internal static void WriteMonotonicInts(int[] ints, int len, Lucene.Store.DataOutput @out)
     {
         if (!(len > 0))
-            Debug.Fail("len>0");
+            throw new InvalidOperationException("len>0");
         if (!(len <= TERM_IDS_BLOCK_SIZE))
-            Debug.Fail("len<=TERM_IDS_BLOCK_SIZE");
+            throw new InvalidOperationException("len<=TERM_IDS_BLOCK_SIZE");
         if (len >= 3 && ints[len - 1] - ints[0] <= 0xFFFF)
         {
             for (int i = 1; i < len; ++i)
@@ -1130,7 +1147,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private static long Encode(long fpDelta)
         {
             if (!((fpDelta & 0x07) == 0))
-                Debug.Fail("fpDelta should be multiple of 8");
+                throw new InvalidOperationException("fpDelta should be multiple of 8");
             if (fpDelta % BUFFER_BYTES == 0)
             {
                 return ((fpDelta / BUFFER_BYTES) << 1) | 1;
@@ -1164,7 +1181,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         private void Consume(string fileName, LongConsumer consumer)
         {
-            using (IndexInput @in = directory.OpenInput(fileName, this.pclass.IOContext.READONCE))
+            using (IndexInput @in = directory.OpenInput(fileName, IOContext.READONCE))
             {
                 long end = @in.Length() - CodecUtil.FooterLength();
                 while (@in.GetFilePointer() < end)
@@ -1178,8 +1195,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         private void Consume(string fileName, long indexFP, LongConsumer consumer)
         {
-            using (IndexInput index = directory.OpenInput(fileName, this.pclass.IOContext.READONCE))
-            using (IndexInput value = directory.OpenInput(fileName, this.pclass.IOContext.READONCE))
+            using (IndexInput index = directory.OpenInput(fileName, IOContext.READONCE))
+            using (IndexInput value = directory.OpenInput(fileName, IOContext.READONCE))
             {
                 index.Seek(indexFP);
                 for (int i = 0; i < buckets.Length; i++)
@@ -1247,7 +1264,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             long indexFP = -1;
             for (int shift = 0; shift < bitsRequired; shift += 8)
             {
-                using (Lucene.Store.IndexOutput output = directory.CreateTempOutput(fileName, "sort", this.pclass.IOContext.DEFAULT))
+                using (Lucene.Store.IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.DEFAULT))
                 {
                     DummyArrays.Stream(buckets).ForEach(((b) => b.Reset(output)));
                     if (shift == 0)

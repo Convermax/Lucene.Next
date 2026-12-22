@@ -38,7 +38,7 @@ public abstract class AbstractBPReorderer : IndexReorderer
     public AbstractBPReorderer()
     {
         // 10% of the available heap size by default
-        SetRAMBudgetMB(Runtime.GetRuntime().TotalMemory() / 1024D / 1024D / 10D);
+        SetRAMBudgetMB(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024D / 1024D / 10D);
     }
 
     /// <summary>
@@ -89,5 +89,5 @@ public abstract class AbstractBPReorderer : IndexReorderer
         }
     }
 
-    public abstract Lucene.Index.Sorter.DocMap ComputeDocMap(Lucene.Index.CodecReader reader, Lucene.Store.Directory tempDir, System.Executor executor);
+    public abstract Lucene.Index.Sorter.DocMap ComputeDocMap(Lucene.Index.CodecReader reader, Lucene.Store.Directory tempDir, Executor executor);
 }

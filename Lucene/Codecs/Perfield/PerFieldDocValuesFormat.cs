@@ -167,7 +167,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
             string formatName = format.GetName();
             int? suffix = null;
-            ConsumerAndSuffix consumer = formats[format];
+            ConsumerAndSuffix consumer = formats.GetValueOrDefault(format);
             if (consumer == null)
             {
                 if (field.GetDocValuesGen() != -1)
@@ -210,7 +210,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             {
                 // we've already seen this format, so just grab its suffix
                 if (!(suffixes.ContainsKey(formatName)))
-                    Trace.Fail("suffixes.ContainsKey(formatName)");
+                    throw new InvalidOperationException("suffixes.ContainsKey(formatName)");
                 suffix = consumer.suffix;
             }
 
@@ -265,7 +265,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             {
                 DocValuesProducer producer = oldToNew[ent.value];
                 if (!(producer != null))
-                    Debug.Fail("producer!=null");
+                    throw new InvalidOperationException("producer!=null");
                 fields.Put(ent.key, producer);
             }
         }
@@ -306,7 +306,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, formats.Values());
-                throw t;
+                throw;
             }
         }
 

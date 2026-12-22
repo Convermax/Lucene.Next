@@ -147,7 +147,7 @@ public class NIOFSDirectory : FSDirectory
                     int toRead = Math.Min(CHUNK_SIZE, readLength);
                     b.Limit = (b.Position + toRead);
                     if (!(b.Remaining == toRead))
-                        Trace.Fail("b.Remaining()==toRead");
+                        throw new InvalidOperationException("b.Remaining()==toRead");
                     int i = channel.Read(b, pos);
                     if (i < 0)
                     {
@@ -156,13 +156,13 @@ public class NIOFSDirectory : FSDirectory
                     }
 
                     if (!(i > 0))
-                        Trace.Fail("FileChannel.read with non zero-length bb.remaining() must always read at least " + "one byte (FileChannel is in blocking mode, see spec of ReadableByteChannel)");
+                        throw new InvalidOperationException("FileChannel.read with non zero-length bb.remaining() must always read at least " + "one byte (FileChannel is in blocking mode, see spec of ReadableByteChannel)");
                     pos += i;
                     readLength -= i;
                 }
 
                 if (!(readLength == 0))
-                    Trace.Fail("readLength==0");
+                    throw new InvalidOperationException("readLength==0");
             }
             catch (System.IO.IOException ioe)
             {

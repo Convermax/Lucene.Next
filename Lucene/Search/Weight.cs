@@ -316,7 +316,7 @@ public abstract class Weight /*: SegmentCacheable*/
             {
                 // invariant
                 if (!(competitiveIterator.DocID() <= doc))
-                    Debug.Fail("competitiveIterator.DocID()<=doc");
+                    throw new InvalidOperationException("competitiveIterator.DocID()<=doc");
                 if (competitiveIterator.DocID() < doc)
                 {
                     int competitiveNext = competitiveIterator.Advance(doc);
@@ -342,7 +342,7 @@ public abstract class Weight /*: SegmentCacheable*/
             {
                 // invariant
                 if (!(competitiveIterator.DocID() <= doc))
-                    Debug.Fail("competitiveIterator.DocID()<=doc");
+                    throw new InvalidOperationException("competitiveIterator.DocID()<=doc");
                 if (competitiveIterator.DocID() < doc)
                 {
                     int competitiveNext = competitiveIterator.Advance(doc);

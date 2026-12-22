@@ -335,7 +335,7 @@ public class DirectIODirectory : FilterDirectory
             // will result in negative value equal to bufferSize being returned,
             // due to the initialization method filePos = -bufferSize used in constructor.
             if (!(filePointer == -buffer.Capacity() - offset || filePointer >= 0))
-                Debug.Fail("filePointer should either be initial value equal to negative buffer capacity, or larger than or equal to 0");
+                throw new InvalidOperationException("filePointer should either be initial value equal to negative buffer capacity, or larger than or equal to 0");
             return Math.Max(filePointer, 0);
         }
 
@@ -357,7 +357,7 @@ public class DirectIODirectory : FilterDirectory
             }
 
             if (!(pos == GetFilePointer()))
-                Debug.Fail("pos==GetFilePointer()");
+                throw new InvalidOperationException("pos==GetFilePointer()");
         }
 
         private void SeekInternal(long pos)

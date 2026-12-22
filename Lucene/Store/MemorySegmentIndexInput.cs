@@ -44,7 +44,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice)
     {
         if (!(DummyArrays.Stream(segments).Map(v=>v.GetScope()).AllMatch(arena.Scope().Equals)))
-            Debug.Fail("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
+            throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         AtomicInt32 sharedPrefetchCounter = new AtomicInt32();
         if (segments.Length == 1)
         {
@@ -982,7 +982,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             }
 
             if (!(curSegment != null && curSegmentIndex >= 0))
-                Trace.Fail("curSegment!=null&&curSegmentIndex>=0");
+                throw new InvalidOperationException("curSegment!=null&&curSegmentIndex>=0");
         }
 
         internal override Exception HandlePositionalIOOBE(string action, long pos)
@@ -993,7 +993,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         public override void Seek(long pos)
         {
             if (!(pos >= 0L))
-                Trace.Fail("negative position");
+                throw new InvalidOperationException("negative position");
             base.Seek(pos + offset);
         }
 

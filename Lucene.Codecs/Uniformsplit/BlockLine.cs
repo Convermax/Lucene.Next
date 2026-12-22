@@ -59,7 +59,7 @@ public class BlockLine : Accountable
     protected virtual BlockLine Reset(TermBytes termBytes, int termStateRelativeOffset)
     {
         if (!(termState == null))
-            Trace.Fail("termState==null");
+            throw new InvalidOperationException("termState==null");
         this.termBytes = termBytes;
         this.termStateRelativeOffset = termStateRelativeOffset;
         return this;
@@ -135,7 +135,7 @@ public class BlockLine : Accountable
         public virtual void WriteLineTermState(Lucene.Store.DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
         {
             if (!(line.termState != null))
-                Trace.Fail("line.termState!=null");
+                throw new InvalidOperationException("line.termState!=null");
             encoder.WriteTermState(termStatesOutput, fieldInfo, line.termState);
         }
 
@@ -143,7 +143,7 @@ public class BlockLine : Accountable
         {
             BytesRef term = termBytes.GetTerm();
             if (!(term.offset == 0))
-                Trace.Fail("term.offset==0");
+                throw new InvalidOperationException("term.offset==0");
             if (isIncrementalEncodingSeed)
             {
                 // Mdp length is always 1 for an incremental encoding seed.
@@ -160,15 +160,15 @@ public class BlockLine : Accountable
             }
 
             if (!(previousTermBytes != null))
-                Trace.Fail("previousTermBytes!=null");
+                throw new InvalidOperationException("previousTermBytes!=null");
             if (!(termBytes.GetMdpLength() >= 1))
-                Trace.Fail("termBytes.GetMdpLength()>=1");
+                throw new InvalidOperationException("termBytes.GetMdpLength()>=1");
             int numMdpBits = NumBitsToEncode(previousTermBytes.GetTerm().length);
             if (!(NumBitsToEncode(termBytes.GetMdpLength() - 1) <= numMdpBits))
-                Trace.Fail("NumBitsToEncode(termBytes.GetMdpLength()-1)<=numMdpBits");
+                throw new InvalidOperationException("NumBitsToEncode(termBytes.GetMdpLength()-1)<=numMdpBits");
             long mdpAndSuffixLengths = (((long)(termBytes.GetSuffixLength())) << numMdpBits) | (termBytes.GetMdpLength() - 1L);
             if (!(mdpAndSuffixLengths != 0))
-                Trace.Fail("mdpAndSuffixLengths!=0");
+                throw new InvalidOperationException("mdpAndSuffixLengths!=0");
             blockOutput.WriteVLong(mdpAndSuffixLengths);
             blockOutput.WriteBytes(term.bytes, termBytes.GetSuffixOffset(), termBytes.GetSuffixLength());
         }
@@ -176,7 +176,7 @@ public class BlockLine : Accountable
         protected virtual TermBytes ReadIncrementallyEncodedTerm(Lucene.Store.DataInput blockInput, bool isIncrementalEncodingSeed, TermBytes reuse)
         {
             if (!(currentTerm.offset == 0))
-                Trace.Fail("currentTerm.offset==0");
+                throw new InvalidOperationException("currentTerm.offset==0");
             int mdpLength;
             if (isIncrementalEncodingSeed)
             {
@@ -200,9 +200,9 @@ public class BlockLine : Accountable
                     // Get remaining left bits.
                     int suffixLength = (int)((mdpAndSuffixLengths >>> numMdpBits));
                     if (!(mdpLength >= 1))
-                        Trace.Fail("mdpLength>=1");
+                        throw new InvalidOperationException("mdpLength>=1");
                     if (!(suffixLength >= 1))
-                        Trace.Fail("suffixLength>=1");
+                        throw new InvalidOperationException("suffixLength>=1");
                     ReadBytes(blockInput, currentTerm, mdpLength - 1, suffixLength);
                 }
             }
@@ -217,7 +217,7 @@ public class BlockLine : Accountable
         protected virtual void ReadBytes(Lucene.Store.DataInput input, BytesRef bytes, int offset, int length)
         {
             if (!(bytes.offset == 0))
-                Trace.Fail("bytes.offset==0");
+                throw new InvalidOperationException("bytes.offset==0");
             bytes.length = offset + length;
             bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length);
             input.ReadBytes(bytes.bytes, offset, length);

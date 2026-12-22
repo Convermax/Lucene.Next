@@ -427,7 +427,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                         }
 
                         if (!(inputOffsets.Count == output.Length))
-                            Debug.Fail("inputOffsets.size()=" + inputOffsets.Count + " vs output.length()=" + output.Length);
+                            throw new InvalidOperationException("inputOffsets.size()=" + inputOffsets.Count + " vs output.length()=" + output.Length);
                     }
                     else
                     {

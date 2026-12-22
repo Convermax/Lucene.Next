@@ -1,3 +1,10 @@
+using J2N;
+using J2N.Collections;
+using J2N.IO;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading;
+using J2N.Threading.Atomic;
 using Lucene.Analysis;
 using Lucene.Document;
 using Lucene.Index;
@@ -328,7 +335,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             resolution = this.dateResolution;
         }
 
-        return resolution.Value;
+        return resolution;
     }
 
     protected virtual void AddClause(IList<BooleanClause> clauses, int conj, int mods, Query q)
@@ -426,9 +433,9 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         else
         {
             BooleanClause.Occur occur = @operator == OR_OPERATOR ? BooleanClause.Occur.SHOULD : BooleanClause.Occur.MUST;
-            if (q is BooleanQuery bq)
+            if (q is BooleanQuery)
             {
-                foreach (BooleanClause clause in bq.Clauses())
+                foreach (BooleanClause clause in ((BooleanQuery)(q)).Clauses())
                 {
                     clauses.Add(NewBooleanClause(clause.query, occur));
                 }
@@ -502,7 +509,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
     protected virtual Query GetRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
-        string df = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
+        string df = locale.DateTimeFormat.ShortDatePattern;
         //df.SetLenient(true);
         DateTools.Resolution? resolution = GetDateResolution(field);
         try
@@ -845,7 +852,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     {
         try
         {
-            return float.Parse(fuzzyToken.image.Substring(1));
+            return float.Parse(fuzzyToken.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
         }
         catch (Exception ignored)
         {
@@ -878,7 +885,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             try
             {
-                s = (int)(float.Parse(fuzzySlop.image.Substring(1)));
+                s = (int)(float.Parse(fuzzySlop.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture));
             }
             catch (Exception ignored)
             {
@@ -896,7 +903,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             float f = (float)(1.0);
             try
             {
-                f = float.Parse(boost.image);
+                f = float.Parse(boost.image, System.Globalization.CultureInfo.InvariantCulture);
             }
             catch (Exception ignored)
             {

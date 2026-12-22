@@ -43,7 +43,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
 
         ReadIndex(si.MaxDoc());
@@ -77,7 +77,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
 
         SimpleTextUtil.CheckFooter(input);
         if (!(upto == offsets.Length))
-            Trace.Fail("upto==offsets.length");
+            throw new InvalidOperationException("upto==offsets.length");
     }
 
     public override void Document(int n, StoredFieldVisitor visitor)
@@ -95,10 +95,10 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             ReadLine();
             if (!(StringHelper.StartsWith(scratch.Get(), NAME)))
-                Trace.Fail("StringHelper.StartsWith(scratch.Get(),NAME)");
+                throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NAME)");
             ReadLine();
             if (!(StringHelper.StartsWith(scratch.Get(), TYPE)))
-                Trace.Fail("StringHelper.StartsWith(scratch.Get(),TYPE)");
+                throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TYPE)");
             BytesRef type;
             if (EqualsAt(TYPE_STRING, scratch.Get(), TYPE.length))
             {
@@ -137,7 +137,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
                 case StoredFieldVisitor.Status.NO:
                     ReadLine();
                     if (!(StringHelper.StartsWith(scratch.Get(), VALUE)))
-                        Trace.Fail("StringHelper.StartsWith(scratch.Get(),VALUE)");
+                        throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VALUE)");
                     break;
                 case StoredFieldVisitor.Status.STOP:
                     return;
@@ -149,7 +149,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     {
         ReadLine();
         if (!(StringHelper.StartsWith(scratch.Get(), VALUE)))
-            Trace.Fail("StringHelper.StartsWith(scratch.Get(),VALUE)");
+            throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VALUE)");
         if (type == TYPE_STRING)
         {
             byte[] bytes = new byte[scratch.Length() - VALUE.length];

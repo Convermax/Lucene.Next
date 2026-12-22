@@ -49,7 +49,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
     internal static int MinRun(int length)
     {
         if (!(length >= MINRUN))
-            Trace.Fail("length>=MINRUN");
+            throw new InvalidOperationException("length>=MINRUN");
         int n = length;
         int r = 0;
         while (n >= 64)
@@ -60,7 +60,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
 
         int minRun = n + r;
         if (!(minRun >= MINRUN && minRun <= THRESHOLD))
-            Trace.Fail("minRun>=MINRUN&&minRun<=THRESHOLD");
+            throw new InvalidOperationException("minRun>=MINRUN&&minRun<=THRESHOLD");
         return minRun;
     }
 
@@ -98,7 +98,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
     {
         int runBase = RunEnd(0);
         if (!(runBase < to))
-            Trace.Fail("runBase<to");
+            throw new InvalidOperationException("runBase<to");
         if (runBase == to - 1)
         {
             return 1;
@@ -185,7 +185,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
     internal virtual void MergeAt(int n)
     {
         if (!(stackSize >= 2))
-            Trace.Fail("stackSize>=2");
+            throw new InvalidOperationException("stackSize>=2");
         Merge(RunBase(n + 1), RunBase(n), RunEnd(n));
         for (int j = n + 1; j > 0; --j)
         {
@@ -235,7 +235,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
         while (RunEnd(0) < to);
         ExhaustStack();
         if (!(RunEnd(0) == to))
-            Trace.Fail("RunEnd(0)==to");
+            throw new InvalidOperationException("RunEnd(0)==to");
     }
 
     internal override void DoRotate(int lo, int mid, int hi)
@@ -286,7 +286,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
     internal virtual void MergeLo(int lo, int mid, int hi)
     {
         if (!(Compare(lo, mid) > 0))
-            Trace.Fail("Compare(lo,mid)>0");
+            throw new InvalidOperationException("Compare(lo,mid)>0");
         int len1 = mid - lo;
         Save(lo, len1);
         Copy(mid, lo);
@@ -328,13 +328,13 @@ public abstract class TimSorter : Lucene.Util.Sorter
         }
 
         if (!(j == dest))
-            Trace.Fail("j==dest");
+            throw new InvalidOperationException("j==dest");
     }
 
     internal virtual void MergeHi(int lo, int mid, int hi)
     {
         if (!(Compare(mid - 1, hi - 1) > 0))
-            Trace.Fail("Compare(mid-1,hi-1)>0");
+            throw new InvalidOperationException("Compare(mid-1,hi-1)>0");
         int len2 = hi - mid;
         Save(mid, len2);
         Copy(mid - 1, hi - 1);
@@ -376,7 +376,7 @@ public abstract class TimSorter : Lucene.Util.Sorter
         }
 
         if (!(i == dest))
-            Trace.Fail("i==dest");
+            throw new InvalidOperationException("i==dest");
     }
 
     internal virtual int LowerSaved(int from, int to, int val)

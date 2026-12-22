@@ -63,7 +63,7 @@ internal sealed class GrowableByteArrayDataOutput : Lucene.Store.DataOutput, Acc
     public void SetPosition(int newLen)
     {
         if (!(newLen >= 0))
-            Trace.Fail("newLen>=0");
+            throw new InvalidOperationException("newLen>=0");
         if (newLen > nextWrite)
         {
             EnsureCapacity(newLen - nextWrite);
@@ -79,7 +79,7 @@ internal sealed class GrowableByteArrayDataOutput : Lucene.Store.DataOutput, Acc
     private void EnsureCapacity(int capacityToWrite)
     {
         if (!(capacityToWrite > 0))
-            Trace.Fail("capacityToWrite>0");
+            throw new InvalidOperationException("capacityToWrite>0");
         bytes = ArrayUtil.Grow(bytes, nextWrite + capacityToWrite);
     }
 
@@ -97,7 +97,7 @@ internal sealed class GrowableByteArrayDataOutput : Lucene.Store.DataOutput, Acc
     public void WriteTo(int srcOffset, byte[] dest, int destOffset, int len)
     {
         if (!(srcOffset + len <= nextWrite))
-            Trace.Fail("srcOffset+len<=nextWrite");
+            throw new InvalidOperationException("srcOffset+len<=nextWrite");
         Array.Copy(bytes, srcOffset, dest, destOffset, len);
     }
 

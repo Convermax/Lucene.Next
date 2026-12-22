@@ -55,7 +55,7 @@ public class NeighborArray
     public virtual void AddInOrder(int newNode, float newScore)
     {
         if (!(size == sortedNodeSize))
-            Debug.Fail("cannot call addInOrder after addOutOfOrder");
+            throw new InvalidOperationException("cannot call addInOrder after addOutOfOrder");
         if (size == maxSize)
         {
             throw new InvalidOperationException("No growth is allowed");
@@ -65,7 +65,7 @@ public class NeighborArray
         {
             float previousScore = scores[size - 1];
             if (!(((scoresDescOrder && (previousScore >= newScore)) || (scoresDescOrder == false && (previousScore <= newScore)))))
-                Debug.Fail("Nodes are added in an incorrect order! Comparing " + newScore + " to " + IntStream.Range(0, size).MapToObj(((i) => "" + scores[i])).Collect(Collectors.Joining(", ", "[", "]")));
+                throw new InvalidOperationException("Nodes are added in an incorrect order! Comparing " + newScore + " to " + IntStream.Range(0, size).MapToObj(((i) => "" + scores[i])).Collect(Collectors.Joining(", ", "[", "]")));
         }
 
         GrowArrays();
@@ -139,7 +139,7 @@ public class NeighborArray
         scorer.SetScoringOrdinal(nodeId);
         RemoveIndex(FindWorstNonDiverse(scorer));
         if (!(size == maxSize - 1))
-            Debug.Fail("size==maxSize-1");
+            throw new InvalidOperationException("size==maxSize-1");
     }
 
     /// <summary>
@@ -157,7 +157,7 @@ public class NeighborArray
         }
 
         if (!(sortedNodeSize < size))
-            Trace.Fail("sortedNodeSize<size");
+            throw new InvalidOperationException("sortedNodeSize<size");
         int[] uncheckedIndexes = new int[size - sortedNodeSize];
         int count = 0;
         while (sortedNodeSize != size)
@@ -189,7 +189,7 @@ public class NeighborArray
     private int InsertSortedInternal(RandomVectorScorer scorer)
     {
         if (!(sortedNodeSize < size))
-            Trace.Fail("Call this method only when there's unsorted node");
+            throw new InvalidOperationException("Call this method only when there's unsorted node");
         int tmpNode = nodes[sortedNodeSize];
         float tmpScore = scores[sortedNodeSize];
         if (float.IsNaN(tmpScore))
@@ -250,7 +250,7 @@ public class NeighborArray
     internal virtual void RemoveLast()
     {
         if (!(size > 0))
-            Debug.Fail("size>0");
+            throw new InvalidOperationException("size>0");
         size--;
         sortedNodeSize = Math.Min(sortedNodeSize, size);
     }
@@ -323,7 +323,7 @@ public class NeighborArray
     {
         int[] uncheckedIndexes = Sort(scorer);
         if (!(uncheckedIndexes != null))
-            Trace.Fail("We will always have something unchecked");
+            throw new InvalidOperationException("We will always have something unchecked");
         int uncheckedCursor = uncheckedIndexes.Length - 1;
         for (int i = size - 1; i > 0; i--)
         {
@@ -369,7 +369,7 @@ public class NeighborArray
             // else we just need to make sure candidate does not violate diversity with the (newly
             // inserted) unchecked nodes
             if (!(candidateIndex > uncheckedIndexes[uncheckedCursor]))
-                Trace.Fail("candidateIndex>uncheckedIndexes[uncheckedCursor]");
+                throw new InvalidOperationException("candidateIndex>uncheckedIndexes[uncheckedCursor]");
             for (int i = uncheckedCursor; i >= 0; i--)
             {
                 float neighborSimilarity = scorer.Score(nodes[uncheckedIndexes[i]]);

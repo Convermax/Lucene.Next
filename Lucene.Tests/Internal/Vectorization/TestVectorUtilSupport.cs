@@ -47,23 +47,18 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         4096,
         4098
     };
-    private readonly int size;
-    private readonly double delta;
-    public TestVectorUtilSupport(int size)
-    {
-        this.size = size;
-        // scale the delta with the size
-        this.delta = 1E-5 * size;
-    }
 
-    //[ParametersFactory]
+    private double delta;
     public static IEnumerable<object[]> ParametersFactory()
     {
         return WrapperUtils.Create(() => IntStream.Of(VECTOR_SIZES).Boxed().Map(((i) => new object[] { i })).GetEnumerator());
     }
 
-    public virtual void TestFloatVectors()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestFloatVectors(int size)
     {
+        delta = 1E-5 * size;
         var a = new float[size];
         var b = new float[size];
         for (int i = 0; i < size; ++i)
@@ -77,8 +72,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
     }
 
-    public virtual void TestBinaryVectors()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestBinaryVectors(int size)
     {
+        delta = 1E-5 * size;
         var a = new byte[size];
         var b = new byte[size];
         Random().NextBytes(a);
@@ -88,8 +86,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
     }
 
-    public virtual void TestBinaryVectorsBoundaries()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestBinaryVectorsBoundaries(int size)
     {
+        delta = 1E-5 * size;
         var a = new byte[size];
         var b = new byte[size];
         DummyArrays.Fill(a, byte.MinValue);
@@ -114,8 +115,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
     }
 
-    public virtual void TestUint8Vectors()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestUint8Vectors(int size)
     {
+        delta = 1E-5 * size;
         var a = new byte[size];
         var b = new byte[size];
         Random().NextBytes(a);
@@ -124,8 +128,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
     }
 
-    public virtual void TestUint8VectorsBoundaries()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestUint8VectorsBoundaries(int size)
     {
+        delta = 1E-5 * size;
         var a = new byte[size];
         var b = new byte[size];
         DummyArrays.Fill(a, byte.MinValue);
@@ -146,8 +153,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
     }
 
-    public virtual void TestInt4DotProduct()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4DotProduct(int size)
     {
+        delta = 1E-5 * size;
         AssumeTrue("even sizes only", size % 2 == 0);
         var a = new byte[size];
         var b = new byte[size];
@@ -167,8 +177,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
     }
 
-    public virtual void TestInt4DotProductBoundaries()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4DotProductBoundaries(int size)
     {
+        delta = 1E-5 * size;
         AssumeTrue("even sizes only", size % 2 == 0);
         byte MAX_VALUE = 15;
         var a = new byte[size];
@@ -196,8 +209,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
     }
 
-    public virtual void TestInt4SquareDistance()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4SquareDistance(int size)
     {
+        delta = 1E-5 * size;
         AssumeTrue("even sizes only", size % 2 == 0);
         var a = new byte[size];
         var b = new byte[size];
@@ -217,8 +233,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
     }
 
-    public virtual void TestInt4SquareDistanceBoundaries()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4SquareDistanceBoundaries(int size)
     {
+        delta = 1E-5 * size;
         AssumeTrue("even sizes only", size % 2 == 0);
         byte MAX_VALUE = 15;
         var a = new byte[size];
@@ -236,8 +255,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport().Int4DotProductBothPacked(Pack(a), Pack(b)));
     }
 
-    public virtual void TestInt4BitDotProduct()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4BitDotProduct(int size)
     {
+        delta = 1E-5 * size;
         var binaryQuantized = new byte[size];
         var int4Quantized = new byte[size * 4];
         Random().NextBytes(binaryQuantized);
@@ -245,8 +267,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
     }
 
-    public virtual void TestInt4BitDotProductBoundaries()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4BitDotProductBoundaries(int size)
     {
+        delta = 1E-5 * size;
         var binaryQuantized = new byte[size];
         var int4Quantized = new byte[size * 4];
         DummyArrays.Fill(binaryQuantized, byte.MaxValue);
@@ -257,8 +282,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
     }
 
-    public virtual void TestInt4DibitDotProduct()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4DibitDotProduct(int size)
     {
+        delta = 1E-5 * size;
         var dibitQuantized = new byte[size];
         var int4Quantized = new byte[size * 2];
         Random().NextBytes(dibitQuantized);
@@ -266,8 +294,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
     }
 
-    public virtual void TestInt4DibitDotProductBoundaries()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestInt4DibitDotProductBoundaries(int size)
     {
+        delta = 1E-5 * size;
         var dibitQuantized = new byte[size];
         var int4Quantized = new byte[size * 2];
         DummyArrays.Fill(dibitQuantized, byte.MaxValue);
@@ -290,8 +321,11 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         return packed;
     }
 
-    public virtual void TestMinMaxScalarQuantize()
+    [Theory]
+    [MemberData(nameof(ParametersFactory))]
+    public virtual void TestMinMaxScalarQuantize(int size)
     {
+        delta = 1E-5 * size;
         Random r = Random();
         float min = r.NextFloat(-1, 1);
         float max = r.NextFloat(min, 1);

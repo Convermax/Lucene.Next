@@ -134,16 +134,18 @@ public sealed class RamUsageEstimator
         INTEGER_SIZE = (int)(ShallowSizeOfInstance(typeof(int)));
         LONG_SIZE = (int)(ShallowSizeOfInstance(typeof(long)));
         STRING_SIZE = (int)(ShallowSizeOfInstance(typeof(string)));
+        HASHTABLE_RAM_BYTES_PER_ENTRY = (2L * NUM_BYTES_OBJECT_REF) * 2;
+        LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2L * NUM_BYTES_OBJECT_REF; // previous & next references
     }
 
     /// <summary>
     /// Approximate memory usage that we assign to a Hashtable / HashMap entry.
     /// </summary>
-    public static readonly long HASHTABLE_RAM_BYTES_PER_ENTRY = (2L * NUM_BYTES_OBJECT_REF) * 2;
+    public static readonly long HASHTABLE_RAM_BYTES_PER_ENTRY;
     /// <summary>
     /// Approximate memory usage that we assign to a LinkedHashMap entry.
     /// </summary>
-    public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2L * NUM_BYTES_OBJECT_REF; // previous & next references
+    public static readonly long LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY;
     /// <summary>
     /// Aligns an object size to be the next multiple of {@link #NUM_BYTES_OBJECT_ALIGNMENT}.
     /// </summary>

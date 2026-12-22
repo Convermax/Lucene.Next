@@ -213,7 +213,7 @@ public class DoubleRange : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code double.MaxValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
     /// <returns>query for matching ranges that contain the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -227,7 +227,7 @@ public class DoubleRange : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code double.MaxValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -243,7 +243,7 @@ public class DoubleRange : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
-    /// <param name = "max">array of max values. (accepts {@code double.MaxValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>

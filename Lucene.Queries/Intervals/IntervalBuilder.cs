@@ -31,7 +31,7 @@ internal sealed class IntervalBuilder
     internal static IntervalsSource AnalyzeText(CachingTokenFilter stream, int maxGaps, bool ordered)
     {
         if (!(stream != null))
-            Debug.Fail("stream!=null");
+            throw new InvalidOperationException("stream!=null");
         TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
         PositionIncrementAttribute posIncAtt = stream.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         PositionLengthAttribute posLenAtt = stream.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
@@ -110,7 +110,7 @@ internal sealed class IntervalBuilder
             return sources[0];
         }
 
-        IntervalsSource[] sourcesArray = sources.ToArray<IntervalsSource[]>();
+        IntervalsSource[] sourcesArray = sources.ToArray();
         if (maxGaps == 0 && ordered)
         {
             return Intervals.Phrase(sourcesArray);
@@ -171,7 +171,7 @@ internal sealed class IntervalBuilder
                 }
                 else if (synonyms.Count > 1)
                 {
-                    terms.Add(Extend(Intervals.Or(synonyms.ToArray<IntervalsSource[]>()), spaces));
+                    terms.Add(Extend(Intervals.Or(synonyms.ToArray()), spaces));
                 }
 
                 synonyms.Clear();
@@ -187,7 +187,7 @@ internal sealed class IntervalBuilder
         }
         else
         {
-            terms.Add(Extend(Intervals.Or(synonyms.ToArray<IntervalsSource[]>()), spaces));
+            terms.Add(Extend(Intervals.Or(synonyms.ToArray()), spaces));
         }
 
         return CombineSources(terms, maxGaps, ordered);
@@ -229,7 +229,7 @@ internal sealed class IntervalBuilder
 
                 if (paths.Count > 0)
                 {
-                    clauses.Add(Intervals.Or(paths.ToArray<IntervalsSource[]>()));
+                    clauses.Add(Intervals.Or(paths.ToArray()));
                 }
             }
             else
@@ -238,7 +238,7 @@ internal sealed class IntervalBuilder
                 TokenStream ts = it.Next();
                 clauses.AddAll(AnalyzeTerms(ts));
                 if (!(it.HasNext() == false))
-                    Debug.Fail("it.HasNext()==false");
+                    throw new InvalidOperationException("it.HasNext()==false");
             }
         }
 

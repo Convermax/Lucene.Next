@@ -625,9 +625,9 @@ public interface IndexSorter
                 // of the same block map to the same parent docID); we only ever scan forward, never seek,
                 // so reads stay sequential even for block-compressed formats.
                 if (!(docID >= lastDoc[readerIndex]))
-                    Debug.Fail("out of order access: docID=" + docID + " < lastDoc=" + lastDoc[readerIndex]);
+                    throw new InvalidOperationException("out of order access: docID=" + docID + " < lastDoc=" + lastDoc[readerIndex]);
                 if (!((lastDoc[readerIndex] = docID) >= 0))
-                    Debug.Fail("(lastDoc[readerIndex]=docID)>=0");
+                    throw new InvalidOperationException("(lastDoc[readerIndex]=docID)>=0");
                 BinaryDocValues v = values[readerIndex];
                 int doc = v.DocID();
                 while (doc < docID)

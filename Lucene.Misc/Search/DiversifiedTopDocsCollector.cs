@@ -33,7 +33,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     /// </summary>
     private sealed class PriorityQueueWithSlowRemove : PriorityQueue<ScoreDocKey>
     {
-        public PriorityQueueWithSlowRemove(int maxSize, LessThan<ScoreDocKey> lessThan) : base(maxSize, lessThan)
+        public PriorityQueueWithSlowRemove(int maxSize, PriorityQueue.LessThan<ScoreDocKey> lessThan) : base(maxSize, lessThan)
         {
         }
 
@@ -73,11 +73,11 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     private readonly int numHits;
     private readonly LongObjectHashMap<PriorityQueue<ScoreDocKey>> perKeyQueues;
     protected int maxNumPerKey;
-    private readonly Deque<PriorityQueue<ScoreDocKey>> sparePerKeyQueues = new ArrayDeque();
+    private readonly Deque<PriorityQueue<ScoreDocKey>> sparePerKeyQueues = new Deque<PriorityQueue<ScoreDocKey>>();
     public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new PriorityQueueWithSlowRemove(numHits, ((a, b) => KEY_COMPARATOR.Compare(a, b) < 0)))
     {
         this.globalQueue = (PriorityQueueWithSlowRemove)(pq);
-        this.perKeyQueues = new LongObjectHashMap();
+        this.perKeyQueues = new LongObjectHashMap<PriorityQueue<ScoreDocKey>>();
         this.numHits = numHits;
         this.maxNumPerKey = maxHitsPerKey;
     }
@@ -184,7 +184,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         // The least globally-competitive item should also always be the least
         // key-local item
         if (!((globalOverflow == perKeyLowest)))
-            Debug.Fail("(globalOverflow==perKeyLowest)");
+            throw new InvalidOperationException("(globalOverflow==perKeyLowest)");
         if (q.Count() == 0)
         {
             perKeyQueues.Remove(globalOverflow.key);
@@ -212,7 +212,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
             float score = scorer.Score();
             // This collector cannot handle NaN
             if (!(!float.IsNaN(score)))
-                Debug.Fail("!Float.IsNaN(score)");
+                throw new InvalidOperationException("!Float.IsNaN(score)");
             this.pclass.totalHits++;
             doc += @base;
             if (this.pclass.spare == null)
@@ -239,7 +239,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         }
     }
 
-    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = FloatComparator.Comparing(((sd) => sd.score)).ThenComparing(Comparator.ComparingInt(((sd) => sd.doc)).Reversed());
+    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = FloatComparator.Comparing<ScoreDocKey>(((sd) => sd.score)).ThenComparing(Comparator.Comparing<ScoreDocKey, int>(((sd) => sd.doc), Comparator.ReverseOrder<int>()));
     //
     /// <summary>
     /// An extension to ScoreDoc that includes a key used for grouping purposes

@@ -341,7 +341,7 @@ public class RandomPostingsTester : DummyAssert
             }
 
             if (!(posUpto < freq))
-                Trace.Fail("posUpto<freq");
+                throw new InvalidOperationException("posUpto<freq");
             if (posUpto == 0 && random.NextBoolean())
             {
             }

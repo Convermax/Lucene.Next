@@ -34,7 +34,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
     {
         if (Constants.HAS_FAST_SCALAR_FMA)
         {
-            throw new NotImplementedException();
+            return MathF.FusedMultiplyAdd(a, b, c);
             //return Math.Fma(a, b, c);
         }
         else
@@ -162,7 +162,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         int total = 0;
         for (int i = 0; i < a.Length; i++)
         {
-            total += a[i] * b[i];
+            total += (sbyte)a[i] * (sbyte)b[i];
         }
 
         return total;
@@ -221,8 +221,8 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         int norm2 = 0;
         for (int i = 0; i < a.Length; i++)
         {
-            byte elem1 = a[i];
-            byte elem2 = b[i];
+            sbyte elem1 = (sbyte)a[i];
+            sbyte elem2 = (sbyte)b[i];
             sum += elem1 * elem2;
             norm1 += elem1 * elem1;
             norm2 += elem2 * elem2;
@@ -237,7 +237,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         int squareSum = 0;
         for (int i = 0; i < a.Length; i++)
         {
-            int diff = a[i] - b[i];
+            int diff = (sbyte)a[i] - (sbyte)b[i];
             squareSum += diff * diff;
         }
 
@@ -314,7 +314,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
     public static long Int4BitDotProductImpl(byte[] q, byte[] d)
     {
         if (!(q.Length == d.Length * 4))
-            Debug.Fail("q.length==d.length*4");
+            throw new InvalidOperationException("q.length==d.length*4");
         return Int4BitDotProductImpl(q, d, 0, d.Length);
     }
 
@@ -334,7 +334,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
     public static long Int4DibitDotProductImpl(byte[] q, byte[] d)
     {
         if (!(q.Length == d.Length * 2))
-            Debug.Fail("q.length==d.length*2");
+            throw new InvalidOperationException("q.length==d.length*2");
         int stripeSize = d.Length / 2;
         long ret0 = Int4BitDotProductImpl(q, d, 0, stripeSize);
         long ret1 = Int4BitDotProductImpl(q, d, stripeSize, stripeSize);
@@ -398,7 +398,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         internal virtual float Quantize(float[] vector, byte[] dest, int start)
         {
             if (!(vector.Length == dest.Length))
-                Debug.Fail("vector.length==dest.length");
+                throw new InvalidOperationException("vector.length==dest.length");
             float correction = 0;
             for (int i = start; i < vector.Length; i++)
             {
@@ -424,7 +424,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         private float QuantizeFloat(float v, byte[] dest, int destIndex)
         {
             if (!(dest == null || destIndex < dest.Length))
-                Debug.Fail("dest==null||destIndex<dest.length");
+                throw new InvalidOperationException("dest==null||destIndex<dest.length");
             // Make sure the value is within the quantile range, cutting off the tails
             // see first parenthesis in equation: byte = (float - minQuantile) * 127/(maxQuantile -
             // minQuantile)

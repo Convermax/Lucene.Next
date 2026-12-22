@@ -61,7 +61,7 @@ public sealed class SpanOrQuery : SpanQuery
     /// </summary>
     public SpanQuery[] GetClauses()
     {
-        return clauses.ToArray<SpanQuery[]>();
+        return clauses.ToArray();
     }
 
     public override string GetField()
@@ -202,7 +202,7 @@ public sealed class SpanOrQuery : SpanQuery
                 byDocQueue.Add(new SpanDisiWrapper(spans));
             }
 
-            PriorityQueue<Spans> byPositionQueue = PriorityQueue.UsingComparator(subSpans.Count, Comparator.ComparingInt(this.pclass.Spans.StartPosition()).ThenComparingInt(this.pclass.Spans.EndPosition()));
+            PriorityQueue<Spans> byPositionQueue = PriorityQueue.UsingComparator(subSpans.Count, Comparator.ComparingInt<Spans>(spans => spans.StartPosition()).ThenComparingInt(spans => spans.EndPosition()));
             return new AnonymousSpans(byDocQueue, byPositionQueue, subSpans);
         }
 
@@ -310,7 +310,7 @@ public sealed class SpanOrQuery : SpanQuery
                 // This may be called when asTwoPhaseIterator returned null,
                 // which happens when none of the sub spans supports approximations.
                 if (!(positionsCost > 0))
-                    Debug.Fail("positionsCost>0");
+                    throw new InvalidOperationException("positionsCost>0");
                 return positionsCost;
             }
 
@@ -347,7 +347,7 @@ public sealed class SpanOrQuery : SpanQuery
             {
                 // called at first nextStartPosition
                 if (!(byPositionQueue.Count() == 0))
-                    Debug.Fail("byPositionQueue.Count==0");
+                    throw new InvalidOperationException("byPositionQueue.Count==0");
                 // add all matching Spans at current doc to byPositionQueue
                 SpanDisiWrapper listAtCurrentDoc = byDocQueue.TopList();
                 while (listAtCurrentDoc != null)
@@ -380,12 +380,12 @@ public sealed class SpanOrQuery : SpanQuery
                     if (spansAtDoc != null)
                     {
                         if (!(spansAtDoc.DocID() == listAtCurrentDoc.doc))
-                            Debug.Fail("spansAtDoc.DocID()==listAtCurrentDoc.doc");
+                            throw new InvalidOperationException("spansAtDoc.DocID()==listAtCurrentDoc.doc");
                         if (!(spansAtDoc.StartPosition() == -1))
-                            Debug.Fail("spansAtDoc.StartPosition()==-1");
+                            throw new InvalidOperationException("spansAtDoc.StartPosition()==-1");
                         spansAtDoc.NextStartPosition();
                         if (!(spansAtDoc.StartPosition() != NO_MORE_POSITIONS))
-                            Debug.Fail("spansAtDoc.StartPosition()!=NO_MORE_POSITIONS");
+                            throw new InvalidOperationException("spansAtDoc.StartPosition()!=NO_MORE_POSITIONS");
                         byPositionQueue.Add(spansAtDoc);
                     }
 
@@ -393,7 +393,7 @@ public sealed class SpanOrQuery : SpanQuery
                 }
 
                 if (!(byPositionQueue.Count() > 0))
-                    Debug.Fail("byPositionQueue.Count>0");
+                    throw new InvalidOperationException("byPositionQueue.Count>0");
             }
 
             public override int NextStartPosition()

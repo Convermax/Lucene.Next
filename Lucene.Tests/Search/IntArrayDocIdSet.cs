@@ -34,7 +34,7 @@ internal class IntArrayDocIdSet : DocIdSet
 
         this.docs = docs;
         if (!(AssertArraySorted(docs, length)))
-            Debug.Fail("IntArrayDocIdSet need docs to be sorted" + DummyArrays.ToString(ArrayUtil.CopyOfSubArray(docs, 0, length)));
+            throw new InvalidOperationException("IntArrayDocIdSet need docs to be sorted" + DummyArrays.ToString(ArrayUtil.CopyOfSubArray(docs, 0, length)));
         this.length = length;
     }
 

@@ -49,24 +49,24 @@ public sealed class AssertingAcceptDocs : AcceptDocs
     public override Bits Bits()
     {
         if (!(Thread.CurrentThread() == creationThread))
-            Debug.Fail("Usage of AcceptDocs should be confined to a single thread");
+            throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
         return acceptDocs.Bits();
     }
 
     public override DocIdSetIterator GetEnumerator()
     {
         if (!(Thread.CurrentThread() == creationThread))
-            Debug.Fail("Usage of AcceptDocs should be confined to a single thread");
+            throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
         DocIdSetIterator iterator = acceptDocs.GetEnumerator();
         if (!(iterator.DocID() == -1))
-            Debug.Fail("Iterator must be unpositioned");
+            throw new InvalidOperationException("Iterator must be unpositioned");
         return iterator;
     }
 
     public override int Cost()
     {
         if (!(Thread.CurrentThread() == creationThread))
-            Debug.Fail("Usage of AcceptDocs should be confined to a single thread");
+            throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
         return acceptDocs.Cost();
     }
 }

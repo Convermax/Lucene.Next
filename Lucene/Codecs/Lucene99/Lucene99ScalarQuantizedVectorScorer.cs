@@ -147,7 +147,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             // For the current implementation of scalar quantization, all dotproducts should
             // be >= 0;
             if (!(dotProduct >= 0))
-                Trace.Fail("dotProduct>=0");
+                throw new InvalidOperationException("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction(adjustedDistance);
         }
@@ -193,7 +193,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             // For the current implementation of scalar quantization, all dotproducts should
             // be >= 0;
             if (!(dotProduct >= 0))
-                Trace.Fail("dotProduct>=0");
+                throw new InvalidOperationException("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction(adjustedDistance);
         }
@@ -229,7 +229,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             // For the current implementation of scalar quantization, all dotproducts should
             // be >= 0;
             if (!(dotProduct >= 0))
-                Trace.Fail("dotProduct>=0");
+                throw new InvalidOperationException("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
             return scoreAdjustmentFunction(adjustedDistance);
         }

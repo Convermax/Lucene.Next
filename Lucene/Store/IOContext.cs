@@ -55,14 +55,14 @@ public interface IOContext
     /// <p>It will use {@link ReadAdvice#RANDOM} by default, unless set by system property {@code
     /// lucene.store.defaultReadAdvice}.
     /// </summary>
-    internal static Lucene.Store.IOContext DEFAULT = new DefaultIOContext();
+    public static readonly Lucene.Store.IOContext DEFAULT = new DefaultIOContext();
     /// <summary>
     /// A default context for reads with {@link ReadAdvice#SEQUENTIAL}.
     /// 
     /// <p>This context should only be used when the read operations will be performed in the same
     /// thread as the thread that opens the underlying storage.
     /// </summary>
-    internal static  Lucene.Store.IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
+    public static readonly Lucene.Store.IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
     /// <summary>
     /// Returns an {@link IOContext} for merging with the specified {@link MergeInfo}
     /// </summary>

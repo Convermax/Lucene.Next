@@ -36,7 +36,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     private FilteredHnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited, int filterSize, HnswGraph graph) : base(candidates, visited)
     {
         if (!(graph.MaxConn() > 0))
-            Debug.Fail("graph must have known max connections");
+            throw new InvalidOperationException("graph must have known max connections");
         float filterRatio = filterSize / (float)(graph.Size());
         this.maxExplorationMultiplier = (int)(Math.Round(Math.Min(1 / filterRatio, graph.MaxConn() / 2.0)));
         // As the filter gets exceptionally restrictive, we must spread out the exploration
@@ -70,7 +70,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     {
         float percentFiltered = (float)(filterSize) / graphSize;
         if (!(percentFiltered > 0.0F && percentFiltered < 1.0F))
-            Debug.Fail("percentFiltered>0.0F&&percentFiltered<1.0F");
+            throw new InvalidOperationException("percentFiltered>0.0F&&percentFiltered<1.0F");
         double totalOps = Math.Log(graphSize) * topk;
         int approximateVisitation = (int)((totalOps / percentFiltered));
         return BitSet(approximateVisitation, graphSize);
@@ -91,7 +91,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     internal override void SearchLevel(KnnCollector results, RandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, Bits acceptOrds)
     {
         if (!(level == 0))
-            Debug.Fail("Filtered search only works on the base level");
+            throw new InvalidOperationException("Filtered search only works on the base level");
         int size = GetGraphSize(graph);
         PrepareScratchState();
         if (bulkScores == null || bulkScores.Length < eps.Length)
@@ -134,7 +134,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             while ((friendOrd = graph.NextNeighbor()) != NO_MORE_DOCS && toScore.IsFull() == false)
             {
                 if (!(friendOrd < size))
-                    Debug.Fail("friendOrd=" + friendOrd + "; size=" + size);
+                    throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
                 if (visited.GetAndSet(friendOrd))
                 {
                     continue;
@@ -192,7 +192,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             }
 
             if (!(toScore.upto == 0))
-                Debug.Fail("toScore.upto==0");
+                throw new InvalidOperationException("toScore.upto==0");
             float maxScore = toScore.Count() > 0 ? scorer.BulkScore(toScore.nodes, bulkScores, toScore.size) : float.NegativeInfinity;
             results.IncVisitedCount(toScore.Count());
             if (maxScore > minAcceptedSimilarity)

@@ -70,7 +70,6 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     public override bool IncrementToken()
     {
         int shinglePosInc, startOffset, endOffset;
-        outer:
             while (true)
             {
                 if (IncrementGraph() == false)
@@ -107,7 +106,7 @@ public sealed class FixedShingleFilter : GraphTokenFilter
                         {
                             // not enough trailing positions to make a full shingle
                             // start again at a different graph
-                            continue;
+                            goto continueOuter;
                         }
 
                         while (i < shingleSize)
@@ -150,6 +149,7 @@ public sealed class FixedShingleFilter : GraphTokenFilter
                 }
 
                 break;
+            continueOuter:;
             }
 
         ClearAttributes();

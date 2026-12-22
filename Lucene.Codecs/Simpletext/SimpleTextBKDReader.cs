@@ -54,9 +54,9 @@ internal sealed class SimpleTextBKDReader : PointValues
         this.docCount = docCount;
         this.version = SimpleTextBKDWriter.VERSION_CURRENT;
         if (!(minPackedValue.Length == config.PackedIndexBytesLength()))
-            Trace.Fail("minPackedValue.length==config.PackedIndexBytesLength()");
+            throw new InvalidOperationException("minPackedValue.length==config.PackedIndexBytesLength()");
         if (!(maxPackedValue.Length == config.PackedIndexBytesLength()))
-            Trace.Fail("maxPackedValue.length==config.PackedIndexBytesLength()");
+            throw new InvalidOperationException("maxPackedValue.length==config.PackedIndexBytesLength()");
     }
 
     public override Lucene.Index.PointValues.PointTree GetPointTree()
@@ -148,9 +148,9 @@ internal sealed class SimpleTextBKDReader : PointValues
             }
 
             // save the dimension we are going to change
-            Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.BytesPerDim());
-            if (!(DummyArrays.CompareUnsigned(maxPackedValue, splitDimPos, splitDimPos + this.pclass.config.BytesPerDim(), this.pclass.splitPackedValues, address, address + this.pclass.config.BytesPerDim()) >= 0))
-                Debug.Fail("config.bytesPerDim()=" + this.pclass.config.BytesPerDim() + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.NumIndexDims() + " config.numDims=" + this.pclass.config.NumDims());
+            Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
+            if (!(DummyArrays.CompareUnsigned(maxPackedValue, splitDimPos, splitDimPos + this.pclass.config.bytesPerDim, this.pclass.splitPackedValues, address, address + this.pclass.config.bytesPerDim) >= 0))
+                throw new InvalidOperationException("config.bytesPerDim()=" + this.pclass.config.bytesPerDim + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.numIndexDims + " config.numDims=" + this.pclass.config.numDims);
             nodeID *= 2;
             level++;
             // add the split dim value:
@@ -184,11 +184,11 @@ internal sealed class SimpleTextBKDReader : PointValues
             int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
             // we should have already visit the left node
             if (!(splitDimValueStack[level] != null))
-                Trace.Fail("splitDimValueStack[level]!=null");
+                throw new InvalidOperationException("splitDimValueStack[level]!=null");
             // save the dimension we are going to change
-            Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.BytesPerDim());
-            if (!(DummyArrays.CompareUnsigned(minPackedValue, splitDimPos, splitDimPos + this.pclass.config.BytesPerDim(), this.pclass.splitPackedValues, address, address + this.pclass.config.BytesPerDim()) <= 0))
-                Debug.Fail("config.bytesPerDim()=" + this.pclass.config.BytesPerDim() + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.NumIndexDims() + " config.numDims=" + this.pclass.config.NumDims());
+            Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
+            if (!(DummyArrays.CompareUnsigned(minPackedValue, splitDimPos, splitDimPos + this.pclass.config.bytesPerDim, this.pclass.splitPackedValues, address, address + this.pclass.config.bytesPerDim) <= 0))
+                throw new InvalidOperationException("config.bytesPerDim()=" + this.pclass.config.bytesPerDim + " splitDim=" + splitDims[level] + " config.numIndexDims()=" + this.pclass.config.numIndexDims + " config.numDims=" + this.pclass.config.numDims);
             nodeID = 2 * nodeID + 1;
             level++;
             // add the split dim value:
@@ -258,7 +258,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             }
 
             if (!(numLeaves == GetNumLeavesSlow(nodeID)))
-                Trace.Fail(numLeaves + " " + GetNumLeavesSlow(nodeID));
+                throw new InvalidOperationException(numLeaves + " " + GetNumLeavesSlow(nodeID));
             return SizeFromBalancedTree(leftMostLeafNode, rightMostLeafNode);
         }
 
@@ -267,7 +267,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             // number of points that need to be distributed between leaves, one per leaf
             int extraPoints = checked((int)(((long)(this.pclass.config.maxPointsInLeafNode) * this.pclass.leafNodeOffset) - this.pclass.pointCount));
             if (!(extraPoints < this.pclass.leafNodeOffset))
-                Trace.Fail("point excess should be lower than leafNodeOffset");
+                throw new InvalidOperationException("point excess should be lower than leafNodeOffset");
             // offset where we stop adding one point to the leaves
             int nodeOffset = this.pclass.leafNodeOffset - extraPoints;
             long count = 0;
@@ -376,16 +376,16 @@ internal sealed class SimpleTextBKDReader : PointValues
                 visitor.Grow(count);
                 // NOTE: we don't do prefix coding, so we ignore commonPrefixLengths
                 if (!(scratchPackedValue.Length == this.pclass.config.PackedBytesLength()))
-                    Trace.Fail("scratchPackedValue.length==config.PackedBytesLength()");
+                    throw new InvalidOperationException("scratchPackedValue.length==config.PackedBytesLength()");
                 BytesRefBuilder scratch = new BytesRefBuilder();
                 for (int i = 0; i < count; i++)
                 {
                     ReadLine(@in, scratch);
                     if (!(StartsWith(scratch, BLOCK_VALUE)))
-                        Trace.Fail("StartsWith(scratch,BLOCK_VALUE)");
+                        throw new InvalidOperationException("StartsWith(scratch,BLOCK_VALUE)");
                     BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(scratch, BLOCK_VALUE));
                     if (!(br.length == this.pclass.config.PackedBytesLength()))
-                        Trace.Fail("br.length==config.PackedBytesLength()");
+                        throw new InvalidOperationException("br.length==config.PackedBytesLength()");
                     Array.Copy(br.bytes, br.offset, scratchPackedValue, 0, this.pclass.config.PackedBytesLength());
                     visitor.Visit(scratchDocIDs[i], scratchPackedValue);
                 }
@@ -424,7 +424,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         private int ParseInt(BytesRefBuilder scratch, BytesRef prefix)
         {
             if (!(StartsWith(scratch, prefix)))
-                Trace.Fail("StartsWith(scratch,prefix)");
+                throw new InvalidOperationException("StartsWith(scratch,prefix)");
             return int.Parse(StripPrefix(scratch, prefix));
         }
 

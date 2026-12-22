@@ -102,7 +102,7 @@ public abstract class AbstractKnnVectorQuery : Query
         if (topK.scoreDocs.Length > 0 && perLeafResults.Count > 1 && knnCollectorManager.IsOptimistic() && topK.totalHits.relation == TotalHits.Relation.EQUAL_TO)
         {
             float minTopKScore = topK.scoreDocs[topK.scoreDocs.Length - 1].score;
-            TimeLimitingKnnCollectorManager knnCollectorManagerPhase2 = new TimeLimitingKnnCollectorManager(new ReentrantKnnCollectorManager(GetKnnCollectorManager(k, indexSearcher), perLeafResults), indexSearcher.GetTimeout());
+            TimeLimitingKnnCollectorManager knnCollectorManagerPhase2 = new TimeLimitingKnnCollectorManager(new ReentrantKnnCollectorManager(GetKnnCollectorManager(k, indexSearcher), perLeafResults, this), indexSearcher.GetTimeout());
             IEnumerator<LeafReaderContext> ctxIter = leafReaderContexts.GetEnumerator();
             List<LeafReaderContext> toRemove = new List<LeafReaderContext>();
             while (ctxIter.MoveNext())
@@ -129,9 +129,9 @@ public abstract class AbstractKnnVectorQuery : Query
             }
 
             if (!(leafReaderContexts.Count == tasks.Count))
-                Debug.Fail("leafReaderContexts.Count==tasks.Count");
+                throw new InvalidOperationException("leafReaderContexts.Count==tasks.Count");
             if (!(perLeafResults.Count == reader.Leaves().Count))
-                Debug.Fail("perLeafResults.Count==reader.Leaves().Count");
+                throw new InvalidOperationException("perLeafResults.Count==reader.Leaves().Count");
             topK = RunSearchTasks(tasks, taskExecutor, perLeafResults, leafReaderContexts);
         }
 
@@ -252,7 +252,7 @@ public abstract class AbstractKnnVectorQuery : Query
                 int perLeafTopK = PerLeafTopKCalculation(k, leafProportion);
                 // if we divided by zero above, leafProportion can be NaN and then this would be 0
                 if (!(perLeafTopK > 0))
-                    Debug.Fail("perLeafTopK>0");
+                    throw new InvalidOperationException("perLeafTopK>0");
                 return @delegate.NewOptimisticCollector(visitedLimit, searchStrategy, context, perLeafTopK);
             }
 
@@ -361,8 +361,9 @@ public abstract class AbstractKnnVectorQuery : Query
     {
         internal readonly KnnCollectorManager knnCollectorManager;
         internal readonly Dictionary<int, TopDocs> perLeafResults;
-        internal ReentrantKnnCollectorManager(KnnCollectorManager knnCollectorManager, Dictionary<int, TopDocs> perLeafResults)
+        internal ReentrantKnnCollectorManager(KnnCollectorManager knnCollectorManager, Dictionary<int, TopDocs> perLeafResults, AbstractKnnVectorQuery pclass)
         {
+            this.pclass = pclass;
             this.knnCollectorManager = knnCollectorManager;
             this.perLeafResults = perLeafResults;
         }
@@ -376,7 +377,7 @@ public abstract class AbstractKnnVectorQuery : Query
             {
                 // shouldn't happen - we only come here when there are results
                 if (!(false))
-                    Debug.Fail("false");
+                    throw new InvalidOperationException("false");
                 // on the other hand, it should be safe to return no results?
                 return delegateCollector;
             }
@@ -397,7 +398,7 @@ public abstract class AbstractKnnVectorQuery : Query
 
             // could lead to an infinite loop if this ever happens
             if (!(false))
-                Debug.Fail("false");
+                throw new InvalidOperationException("false");
             return delegateCollector;
         }
 
@@ -424,7 +425,7 @@ public abstract class AbstractKnnVectorQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(field.GetHashCode(), k, filter.GetHashCode());
+        return Objects.Hash(field.GetHashCode(), k, filter?.GetHashCode() ?? 0);
     }
 
     /// <summary>

@@ -36,7 +36,7 @@ public class OrdTermState : TermState
     public override void CopyFrom(TermState other)
     {
         if (!(other is OrdTermState))
-            Trace.Fail("can not copy from " + other.GetType().GetName());
+            throw new InvalidOperationException("can not copy from " + other.GetType().GetName());
         this.ord = ((OrdTermState)(other)).ord;
     }
 

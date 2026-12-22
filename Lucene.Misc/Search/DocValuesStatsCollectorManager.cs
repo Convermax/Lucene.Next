@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Misc.Search;
 public class DocValuesStatsCollectorManager<T, S> : CollectorManager<DocValuesStatsCollector, S>
+    where S : DocValuesStats<T>
 {
     private readonly Func<S> statsSupplier;
     /// <summary>
@@ -38,7 +39,7 @@ public class DocValuesStatsCollectorManager<T, S> : CollectorManager<DocValuesSt
         return new DocValuesStatsCollector(statsSupplier.Get());
     }
 
-    public virtual S Reduce(Collection<DocValuesStatsCollector> collectors)
+    public virtual S Reduce(ICollection<DocValuesStatsCollector> collectors)
     {
         S merged = statsSupplier.Get();
         foreach (DocValuesStatsCollector collector in collectors)

@@ -49,7 +49,7 @@ public abstract class SortingStrategy
     /// </summary>
     public static SortingStrategy Offline(Lucene.Store.Directory tempDir, string tempFileNamePrefix)
     {
-        return new AnonymousSortingStrategy(this, tempDir, tempFileNamePrefix);
+        return new AnonymousSortingStrategy(tempDir, tempFileNamePrefix);
     }
 
     private sealed class AnonymousEntrySupplier : EntrySupplier
@@ -119,7 +119,7 @@ public abstract class SortingStrategy
             catch (Exception t)
             {
                 IOUtils.DeleteFilesSuppressingExceptions(t, tempDir, output.GetName());
-                throw t;
+                throw;
             }
 
             tempDir.DeleteFile(output.GetName());
@@ -144,17 +144,15 @@ public abstract class SortingStrategy
     {
         internal override EntryAccumulator Start()
         {
-            Lucene.Store.IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", this.pclass.IOContext.DEFAULT);
+            Lucene.Store.IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.DEFAULT);
             ByteSequencesWriter writer = new ByteSequencesWriter(output);
             return new AnonymousEntryAccumulator(writer, output, tempDir, tempFileNamePrefix);
         }
 
-        private readonly SortingStrategy pclass;
         private readonly Lucene.Store.Directory tempDir;
         private readonly string tempFileNamePrefix;
-        public AnonymousSortingStrategy(SortingStrategy pclass, Lucene.Store.Directory tempDir, string tempFileNamePrefix)
+        public AnonymousSortingStrategy(Lucene.Store.Directory tempDir, string tempFileNamePrefix)
         {
-            this.pclass = pclass;
             this.tempDir = tempDir;
             this.tempFileNamePrefix = tempFileNamePrefix;
         }

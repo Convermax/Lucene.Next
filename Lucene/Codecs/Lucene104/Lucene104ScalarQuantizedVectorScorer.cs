@@ -133,7 +133,7 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
         internal AsymmetricQuantizedRandomVectorScorerSupplier(QuantizedByteVectorValues queryVectors, QuantizedByteVectorValues targetVectors, VectorSimilarityFunction similarityFunction)
         {
             if (!(targetVectors.GetScalarEncoding().IsAsymmetric()))
-                Debug.Fail("targetVectors.GetScalarEncoding().IsAsymmetric()");
+                throw new InvalidOperationException("targetVectors.GetScalarEncoding().IsAsymmetric()");
             this.queryVectors = queryVectors;
             this.targetVectors = targetVectors;
             this.similarityFunction = similarityFunction;
@@ -189,7 +189,7 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
         public ScalarQuantizedVectorScorerSupplier(QuantizedByteVectorValues values, VectorSimilarityFunction similarity)
         {
             if (!(values.GetScalarEncoding().IsAsymmetric() == false))
-                Debug.Fail("values.GetScalarEncoding().IsAsymmetric()==false");
+                throw new InvalidOperationException("values.GetScalarEncoding().IsAsymmetric()==false");
             this.targetValues = values.Copy();
             this.values = values;
             this.similarity = similarity;

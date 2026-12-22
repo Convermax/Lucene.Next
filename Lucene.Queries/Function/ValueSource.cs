@@ -284,7 +284,8 @@ public abstract class ValueSource: IEquatable<object>
         return @in switch
         {
             WrappedDoubleValuesSource wrapped => wrapped.@in,
-            _ => new FromDoubleValuesSource(@in)};
+            _ => new FromDoubleValuesSourceClass(@in)
+        };
     }
 
     private class FromDoubleValuesSourceClass : ValueSource
@@ -303,11 +304,11 @@ public abstract class ValueSource: IEquatable<object>
             return @in;
         }
 
-        public override FunctionValues GetValues(Dictionary<object, object> context, LeafReaderContext readerContext)
+        public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
         {
-            Scorable? scorer = (Scorable?)(context.GetValueOrDefaultNullable("scorer"));
+            Scorable? scorer = (Scorable?)(context.TryGetValue("scorer", out var contextScorer) ? contextScorer : null);
             DoubleValues scores = scorer == null ? null : DoubleValuesSource.FromScorer(scorer);
-            IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
+            IndexSearcher searcher = (IndexSearcher)(context.TryGetValue("searcher", out var contextSearcher) ? contextSearcher : null);
             DoubleValues inner;
             if (searcher != null)
             {

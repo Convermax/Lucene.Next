@@ -44,7 +44,6 @@ public class TestIndexWriterOnError : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer(analyzerSeed);
         MockDirectoryWrapper dir = null;
         int numIterations = TEST_NIGHTLY ? AtLeast(100) : AtLeast(5);
-        STARTOVER:
             for (int iter = 0; iter < numIterations; iter++)
             {
                 try
@@ -115,7 +114,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                             catch (Exception disaster)
                             {
                                 GetTragedy(disaster, iw, exceptionStream);
-                                continue;
+                                goto continueStartOver;
                             }
                         }
                         else
@@ -139,7 +138,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                             catch (Exception disaster)
                             {
                                 GetTragedy(disaster, iw, exceptionStream);
-                                continue;
+                                goto continueStartOver;
                             }
                         }
 
@@ -174,7 +173,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                             catch (Exception disaster)
                             {
                                 GetTragedy(disaster, iw, exceptionStream);
-                                continue;
+                                goto continueStartOver;
                             }
                         }
                     }
@@ -197,6 +196,8 @@ public class TestIndexWriterOnError : LuceneTestCase
                     DummySystem.@out.Flush();
                     Rethrow.DoRethrow(t);
                 }
+
+                continueStartOver:;
             }
 
         dir.Dispose();

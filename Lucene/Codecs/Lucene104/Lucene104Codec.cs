@@ -126,6 +126,9 @@ public class Lucene104Codec : Codec
         this.defaultPostingsFormat = new Lucene104PostingsFormat();
         this.defaultDVFormat = new Lucene90DocValuesFormat();
         this.defaultKnnVectorsFormat = new Lucene99HnswVectorsFormat();
+        this.postingsFormat = new AnonymousPerFieldPostingsFormat(this);
+        this.docValuesFormat = new AnonymousPerFieldDocValuesFormat(this);
+        this.knnVectorsFormat = new AnonymousPerFieldKnnVectorsFormat(this);
     }
 
     public override StoredFieldsFormat StoredFieldsFormat()

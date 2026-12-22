@@ -62,7 +62,7 @@ internal sealed class ReaderPool : IDisposable
             // pulled from this IW share the same segment reader:
             IList<LeafReaderContext> leaves = reader.Leaves();
             if (!(segmentInfos.Count() == leaves.Count()))
-                Trace.Fail("segmentInfos.Count==leaves.Count");
+                throw new InvalidOperationException("segmentInfos.Count==leaves.Count");
             for (int i = 0; i < leaves.Count; i++)
             {
                 LeafReaderContext leaf = leaves[i];
@@ -82,9 +82,9 @@ internal sealed class ReaderPool : IDisposable
         {
             int idx = segmentInfos.IndexOf(info);
             if (!(idx != -1))
-                Trace.Fail("info=" + info + " isn't live");
+                throw new InvalidOperationException("info=" + info + " isn't live");
             if (!(segmentInfos.Info(idx) == info))
-                Trace.Fail("info=" + info + " doesn't match live info in segmentInfos");
+                throw new InvalidOperationException("info=" + info + " doesn't match live info in segmentInfos");
             return true;
         }
     }
@@ -101,7 +101,7 @@ internal sealed class ReaderPool : IDisposable
             if (rld != null)
             {
                 if (!(info == rld.info))
-                    Trace.Fail("info==rld.info");
+                    throw new InvalidOperationException("info==rld.info");
                 readerMap.Remove(info);
                 rld.DropReaders();
                 return true;
@@ -183,13 +183,13 @@ internal sealed class ReaderPool : IDisposable
                 // This happens if the segment was just merged away,
                 // while a buffered deletes packet was still applying deletes/updates to it.
                 if (!(readerMap.ContainsKey(rld.info) == false))
-                    Trace.Fail("seg=" + rld.info + " has refCount 0 but still unexpectedly exists in the reader pool");
+                    throw new InvalidOperationException("seg=" + rld.info + " has refCount 0 but still unexpectedly exists in the reader pool");
             }
             else
             {
                 // Pool still holds a ref:
                 if (!(rld.RefCount() > 0))
-                    Trace.Fail("refCount=" + rld.RefCount() + " reader=" + rld.info);
+                    throw new InvalidOperationException("refCount=" + rld.RefCount() + " reader=" + rld.info);
                 if (poolReaders == false && rld.RefCount() == 1 && readerMap.ContainsKey(rld.info))
                 {
                     // This is the last ref to this RLD, and we're not
@@ -198,7 +198,7 @@ internal sealed class ReaderPool : IDisposable
                     {
                         // Make sure we only write del docs for a live segment:
                         if (!(assertInfoLive == false || AssertInfoIsLive(rld.info)))
-                            Trace.Fail("assertInfoLive==false||AssertInfoIsLive(rld.info)");
+                            throw new InvalidOperationException("assertInfoLive==false||AssertInfoIsLive(rld.info)");
                         // Must checkpoint because we just
                         // created new _X_N.del and field updates files;
                         // don't call IW.checkpoint because that also
@@ -362,7 +362,7 @@ internal sealed class ReaderPool : IDisposable
             readerMap.Clear();
 
             if (!(readerMap.IsEmpty()))
-                Trace.Fail("readerMap.IsEmpty()");
+                throw new InvalidOperationException("readerMap.IsEmpty()");
             if (priorE != null)
             {
                 throw IOUtils.RethrowAlways(priorE);
@@ -385,14 +385,14 @@ internal sealed class ReaderPool : IDisposable
                 if (rld != null)
                 {
                     if (!(rld.info == info))
-                        Trace.Fail("rld.info==info");
+                        throw new InvalidOperationException("rld.info==info");
                     bool changed = rld.WriteLiveDocs(directory);
                     changed |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier(), infoStream);
                     if (changed)
                     {
                         // Make sure we only write del docs for a live segment:
                         if (!(AssertInfoIsLive(info)))
-                            Trace.Fail("AssertInfoIsLive(info)");
+                            throw new InvalidOperationException("AssertInfoIsLive(info)");
                         // Must checkpoint because we just
                         // created new _X_N.del and field updates files;
                         // don't call IW.checkpoint because that also
@@ -439,11 +439,11 @@ internal sealed class ReaderPool : IDisposable
         lock (this)
         {
             if (!(info.info.dir == originalDirectory))
-                Trace.Fail("info.dir=" + info.info.dir + " vs " + originalDirectory);
+                throw new InvalidOperationException("info.dir=" + info.info.dir + " vs " + originalDirectory);
             if (closed.Get())
             {
                 if (!(readerMap.IsEmpty()))
-                    Trace.Fail("Reader map is not empty: " + readerMap);
+                    throw new InvalidOperationException("Reader map is not empty: " + readerMap);
                 throw new ObjectDisposedException("ReaderPool is already closed");
             }
 
@@ -462,7 +462,7 @@ internal sealed class ReaderPool : IDisposable
             else
             {
                 if (!(rld.info == info))
-                    Trace.Fail("rld.info=" + rld.info + " info=" + info + " isLive?=" + AssertInfoIsLive(rld.info) + " vs " + AssertInfoIsLive(info));
+                    throw new InvalidOperationException("rld.info=" + rld.info + " info=" + info + " isLive?=" + AssertInfoIsLive(rld.info) + " vs " + AssertInfoIsLive(info));
             }
 
             if (create)
@@ -472,7 +472,7 @@ internal sealed class ReaderPool : IDisposable
             }
 
             if (!(NoDups()))
-                Trace.Fail("NoDups()");
+                throw new InvalidOperationException("NoDups()");
             return rld;
         }
     }
@@ -495,7 +495,7 @@ internal sealed class ReaderPool : IDisposable
         foreach (SegmentCommitInfo info in readerMap.KeySet())
         {
             if (!(!seen.Contains(info.info.name)))
-                Trace.Fail("seen twice: " + info.info.name);
+                throw new InvalidOperationException("seen twice: " + info.info.name);
             seen.Add(info.info.name);
         }
 

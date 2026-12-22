@@ -328,21 +328,21 @@ public class FieldExistsQuery : Query
     private int GetVectorValuesSize(FieldInfo fi, LeafReader reader)
     {
         if (!(fi.name.Equals(field)))
-            Trace.Fail("fi.name.Equals(field)");
+            throw new InvalidOperationException("fi.name.Equals(field)");
         return fi.GetVectorEncoding() switch
         {
             VectorEncoding.FLOAT32 => ((Func<int>)(() =>
             {
                 FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
                 if (!(floatVectorValues != null))
-                    Trace.Fail("unexpected null float vector values");
+                    throw new InvalidOperationException("unexpected null float vector values");
                 return floatVectorValues.Size();
             }))(),
             VectorEncoding.BYTE => ((Func<int>)(() =>
             {
                 ByteVectorValues byteVectorValues = reader.GetByteVectorValues(field);
                 if (!(byteVectorValues != null))
-                    Trace.Fail("unexpected null byte vector values");
+                    throw new InvalidOperationException("unexpected null byte vector values");
                 return byteVectorValues.Size();
             }))()};
     }

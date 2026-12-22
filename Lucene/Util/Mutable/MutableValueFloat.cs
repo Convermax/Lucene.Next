@@ -26,7 +26,7 @@ public class MutableValueFloat : MutableValue
     public override object ToObject()
     {
         if (!(exists || 0.0F == value))
-            Trace.Fail("exists||0.0F==value");
+            throw new InvalidOperationException("exists||0.0F==value");
         return exists ? value : null;
     }
 
@@ -48,7 +48,7 @@ public class MutableValueFloat : MutableValue
     public override bool EqualsSameType(object other)
     {
         if (!(exists || 0.0F == value))
-            Trace.Fail("exists||0.0F==value");
+            throw new InvalidOperationException("exists||0.0F==value");
         MutableValueFloat b = (MutableValueFloat)(other);
         return value == b.value && exists == b.exists;
     }
@@ -56,7 +56,7 @@ public class MutableValueFloat : MutableValue
     public override int CompareSameType(object other)
     {
         if (!(exists || 0.0F == value))
-            Trace.Fail("exists||0.0F==value");
+            throw new InvalidOperationException("exists||0.0F==value");
         MutableValueFloat b = (MutableValueFloat)(other);
         int c = value.CompareTo(b.value);
         if (c != 0)
@@ -69,7 +69,7 @@ public class MutableValueFloat : MutableValue
     public override int GetHashCode()
     {
         if (!(exists || 0.0F == value))
-            Trace.Fail("exists||0.0F==value");
+            throw new InvalidOperationException("exists||0.0F==value");
         return FloatUtils.FloatToIntBits(value);
     }
 }

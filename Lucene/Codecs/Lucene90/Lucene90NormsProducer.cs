@@ -80,7 +80,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this.data);
-            throw t;
+            throw;
         }
     }
 

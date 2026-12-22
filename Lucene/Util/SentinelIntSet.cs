@@ -83,7 +83,7 @@ public class SentinelIntSet
     public virtual int GetSlot(int key)
     {
         if (!(key != emptyVal))
-            Trace.Fail("key!=emptyVal");
+            throw new InvalidOperationException("key!=emptyVal");
         int h = Hash(key);
         int s = h & (keys.Length - 1);
         if (keys[s] == key || keys[s] == emptyVal)
@@ -103,7 +103,7 @@ public class SentinelIntSet
     public virtual int Find(int key)
     {
         if (!(key != emptyVal))
-            Trace.Fail("key!=emptyVal");
+            throw new InvalidOperationException("key!=emptyVal");
         int h = Hash(key);
         int s = h & (keys.Length - 1);
         if (keys[s] == key)

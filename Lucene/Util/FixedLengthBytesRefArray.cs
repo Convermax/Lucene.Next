@@ -100,7 +100,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     {
         Objects.CheckIndex(index, size);
         if (!(spare.length == valueLength))
-            Debug.Fail("spare.length==valueLength");
+            throw new InvalidOperationException("spare.length==valueLength");
         int block = index / valuesPerBlock;
         int pos = index % valuesPerBlock;
         spare.bytes = blocks[block];

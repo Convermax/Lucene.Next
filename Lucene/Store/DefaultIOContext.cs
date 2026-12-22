@@ -23,11 +23,11 @@ using static Lucene.Store.IOContext;
 namespace Lucene.Store;
 record DefaultIOContext: Lucene.Store.IOContext
 {
-    private ISet<object> hints;
+    private readonly HashSet<object> hints;
 
     public DefaultIOContext(HashSet<object> hints)
     {
-        this.hints = Set.CopyOf(Objects.RequireNonNull(hints));
+        this.hints = new HashSet<object>(Objects.RequireNonNull(hints));
         // there should only be one hint of each type in the IOContext
         Dictionary<Type, IList<object>> hintClasses = hints.Stream().Collect(Collectors.GroupingBy<object>(v=>v.GetType()));
         foreach (var hintType in hintClasses.EntrySet())
@@ -39,7 +39,7 @@ record DefaultIOContext: Lucene.Store.IOContext
         }
     }
 
-    public DefaultIOContext(params object[] hints) : this(Set.Of(hints))
+    public DefaultIOContext(params object[] hints) : this(new HashSet<object>(hints))
     {
     }
 
@@ -63,23 +63,18 @@ record DefaultIOContext: Lucene.Store.IOContext
         return new DefaultIOContext(hints);
     }
 
-    public System.Collections.Generic.HashSet<object> Hints()
+    public HashSet<object> Hints()
     {
-        throw new NotImplementedException();
+        return new HashSet<object>(hints);
     }
 
-    public Lucene.Store.IOContext WithHints(Lucene.Store.IOContext.FileOpenHint hints)
+    public virtual bool Equals(DefaultIOContext? other)
     {
-        throw new NotImplementedException();
+        return other is not null && hints.SetEquals(other.hints);
     }
 
-    Lucene.Store.IOContext.Context Lucene.Store.IOContext.DoContext()
+    public override int GetHashCode()
     {
-        return DoContext();
-    }
-
-    public IOContext WithHints(params int[] hints)
-    {
-        throw new NotImplementedException();
+        return hints.Aggregate(0, (hash, hint) => unchecked(hash + hint.GetHashCode()));
     }
 }

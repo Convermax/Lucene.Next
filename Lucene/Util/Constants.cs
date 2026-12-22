@@ -88,7 +88,7 @@ public sealed class Constants
     /// <summary>
     /// True iff running on a 64bit JVM
     /// </summary>
-    public static readonly bool JRE_IS_64BIT = Environment.Is64BitOperatingSystem;
+    public static readonly bool JRE_IS_64BIT = Environment.Is64BitProcess;
     /// <summary>
     /// true if FMA likely means a cpu instruction and not BigDecimal logic.
     /// </summary>

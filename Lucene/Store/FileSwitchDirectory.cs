@@ -125,7 +125,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
             // and the primary is empty.
             if (files.IsEmpty())
             {
-                throw e;
+                throw;
             }
         }
 

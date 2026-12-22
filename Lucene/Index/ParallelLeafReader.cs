@@ -209,7 +209,7 @@ public class ParallelLeafReader : LeafReader
 
         public override Terms Terms(string field)
         {
-            return fields[field];
+            return fields.GetValueOrDefault(field);
         }
 
         public override int Size()

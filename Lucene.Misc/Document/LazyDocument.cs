@@ -60,7 +60,7 @@ public class LazyDocument
             fields.Put(fieldInfo.number, values);
         }
 
-        LazyField value = new LazyField(fieldInfo.name, fieldInfo.number);
+        LazyField value = new LazyField(this, fieldInfo.name, fieldInfo.number);
         values.Add(value);
         lock (this)
         {
@@ -105,7 +105,7 @@ public class LazyDocument
         IList<LazyField> lazyValues = fields[fieldNum];
         IndexableField[] realValues = d.GetFields(name);
         if (!(realValues.Length <= lazyValues.Count))
-            Debug.Fail("More lazy values then real values for field: " + name);
+            throw new InvalidOperationException("More lazy values then real values for field: " + name);
         for (int i = 0; i < lazyValues.Count; i++)
         {
             LazyField f = lazyValues[i];
@@ -125,8 +125,9 @@ public class LazyDocument
         private string name;
         private int fieldNum;
         internal volatile IndexableField realValue = null;
-        public LazyField(string name, int fieldNum)
+        public LazyField(LazyDocument pclass, string name, int fieldNum)
         {
+            this.pclass = pclass;
             this.name = name;
             this.fieldNum = fieldNum;
         }
@@ -148,9 +149,9 @@ public class LazyDocument
             }
 
             if (!(HasBeenLoaded()))
-                Debug.Fail("field value was not lazy loaded");
+                throw new InvalidOperationException("field value was not lazy loaded");
             if (!(realValue.Name().Equals(Name())))
-                Debug.Fail("realvalue name != name: " + realValue.Name() + " != " + Name());
+                throw new InvalidOperationException("realvalue name != name: " + realValue.Name() + " != " + Name());
             return realValue;
         }
 
@@ -194,7 +195,7 @@ public class LazyDocument
             return GetRealValue().StoredValue();
         }
 
-        public virtual InvertableType InvertableType()
+        public virtual InvertableType? InvertableType()
         {
             return GetRealValue().InvertableType();
         }

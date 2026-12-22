@@ -57,7 +57,7 @@ internal sealed class FieldsIndexReader : FieldsIndex
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, indexInput);
-            throw t;
+            throw;
         }
 
         RandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);

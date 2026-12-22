@@ -139,7 +139,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 // query with the values present in the doc values:
                 Lucene.Index.TermsEnum termsEnum = this.aclass.GetTermsEnum(values);
                 if (!(termsEnum != null))
-                    Debug.Fail("termsEnum!=null");
+                    throw new InvalidOperationException("termsEnum!=null");
                 // Leverage a DV skipper if one was indexed for the field:
                 DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.query.field);
                 SortedDocValues singleton = DocValues.UnwrapSingleton(values);
@@ -202,7 +202,6 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 return DocValues.IsCacheable(ctx, this.pclass.query.field);
             }
 
-            internal readonly MultiTermQueryDocValuesWrapper query;
             private readonly float boost;
             internal readonly MultiTermQueryDocValuesWrapper pclass;
             private readonly ScoreMode scoreMode;

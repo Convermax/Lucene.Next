@@ -237,7 +237,7 @@ public class QueryBuilder
     protected virtual Query CreateFieldQuery(Analyzer analyzer, BooleanClause.Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
     {
         if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
-            Trace.Fail("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
+            throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Use the analyzer to get all the tokens, and then build an appropriate
         // query based on the analysis chain.
         try
@@ -282,7 +282,7 @@ public class QueryBuilder
     protected virtual Query CreateFieldQuery(TokenStream source, BooleanClause.Occur @operator, string field, bool quoted, int phraseSlop)
     {
         if (!(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
-            Trace.Fail("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
+            throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Build an appropriate query based on the analysis chain.
         try
         {
@@ -575,7 +575,7 @@ public class QueryBuilder
                     return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
                 })).ToArray();
                 if (!(terms.Length > 0))
-                    Trace.Fail("terms.length>0");
+                    throw new InvalidOperationException("terms.length>0");
                 if (terms.Length == 1)
                 {
                     positionalQuery = NewTermQuery(new Term(field, terms[0].term), terms[0].boost);

@@ -203,7 +203,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         else
         {
             if (!(false))
-                Trace.Fail("false");
+                throw new InvalidOperationException("false");
         }
 
         Codec.SetDefault(codec);
@@ -228,7 +228,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         catch (AssumptionViolatedException e)
         {
             DummySystem.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + DummyArrays.ToString(avoidCodecs.ToArray()));
-            throw e;
+            throw;
         }
 
         // We have "stickiness" so that sometimes all we do is vary the RAM buffer size, other times

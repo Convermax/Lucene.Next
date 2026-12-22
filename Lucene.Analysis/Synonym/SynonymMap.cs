@@ -174,9 +174,9 @@ public class SynonymMap
             }
 
             if (!(!HasHoles(input)))
-                Debug.Fail("input has holes: " + input);
+                throw new InvalidOperationException("input has holes: " + input);
             if (!(!HasHoles(output)))
-                Debug.Fail("output has holes: " + output);
+                throw new InvalidOperationException("output has holes: " + output);
             // System.out.println("fmap.add input=" + input + " numInputWords=" + numInputWords + "
             // output=" + output + " numOutputWords=" + numOutputWords);
             utf8Scratch.CopyChars(output.chars, output.offset, output.length);
@@ -254,8 +254,8 @@ public class SynonymMap
             }
 
             byte[] spare = new byte[5];
-            HashSet<CharsRef> keys = workingSet.KeySet();
-            CharsRef[] sortedKeys = keys.ToArray<CharsRef[]>();
+            ISet<CharsRef> keys = workingSet.KeySet();
+            CharsRef[] sortedKeys = keys.ToArray();
             DummyArrays.Sort(sortedKeys, CharsRef.GetUTF16SortedAsUTF8Comparator());
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
             // System.out.println("fmap.build");

@@ -94,7 +94,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         if (hasFreqs)
         {
             if (!(intTermState.totalTermFreq >= intTermState.docFreq))
-                Trace.Fail("intTermState.totalTermFreq>=intTermState.docFreq");
+                throw new InvalidOperationException("intTermState.totalTermFreq>=intTermState.docFreq");
             termStatesOutput.WriteVLong(intTermState.totalTermFreq - intTermState.docFreq);
         }
 
@@ -149,11 +149,11 @@ public class DeltaBaseTermStateSerializer : Accountable
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;
         bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = reuse != null ? Reset((Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(reuse)) : new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        IntBlockTermState intTermState = reuse != null ? Reset((IntBlockTermState)(reuse)) : new IntBlockTermState();
         intTermState.docFreq = termStatesInput.ReadVInt();
         intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
         if (!(intTermState.totalTermFreq >= intTermState.docFreq))
-            Trace.Fail("intTermState.totalTermFreq>=intTermState.docFreq");
+            throw new InvalidOperationException("intTermState.totalTermFreq>=intTermState.docFreq");
         if (intTermState.docFreq == 1)
         {
             intTermState.singletonDocID = termStatesInput.ReadVInt();

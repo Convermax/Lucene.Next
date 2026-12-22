@@ -43,7 +43,19 @@ public class CompletableFuture<T1>:Future<T1>
 
     public void Get(long timeout, TimeUnit unit)
     {
-        var result = this.tcs.Task.WaitAsync(TimeSpan.FromMilliseconds(unit.ToMillis(timeout))).Result;
+        Await(TimeSpan.FromMilliseconds(Math.Clamp(unit.ToMillis(timeout), 0, int.MaxValue)));
+    }
+
+    private T1 Await(TimeSpan timeout)
+    {
+        var task = this.tcs.Task;
+        if (Task.WaitAny(new Task[] { task }, timeout) < 0)
+            throw new TimeoutException();
+        if (task.IsCanceled)
+            throw new OperationCanceledException();
+        if (task.IsFaulted)
+            throw new ExecutionException(task.Exception!.InnerExceptions[0]);
+        return task.Result;
     }
 
     public T? GetNow<T>(T? value)
@@ -65,21 +77,22 @@ public class CompletableFuture<T1>:Future<T1>
 
     public virtual bool Cancel(bool v)
     {
-        throw new NotImplementedException();
+        this.tcs.TrySetCanceled();
+        return this.tcs.Task.IsCanceled;
     }
 
     public T1 Get()
     {
-        return this.tcs.Task.Result;
+        return Await(Timeout.InfiniteTimeSpan);
     }
 
     public T1 Get(int v, TimeUnit sECONDS)
     {
-        throw new NotImplementedException();
+        return Await(TimeSpan.FromMilliseconds(Math.Clamp(sECONDS.ToMillis(v), 0, int.MaxValue)));
     }
 
     public static CompletableFuture<DummyVoid> CompletedFuture(object value)
     {
-        throw new NotImplementedException();
+        return new CompletableFuture<DummyVoid>(value as DummyVoid);
     }
 }

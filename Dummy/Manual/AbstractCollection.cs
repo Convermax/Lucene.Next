@@ -23,30 +23,40 @@ public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
 
     public Stream<T> Stream()
     {
-        throw new NotImplementedException();
+        return new Stream<T>(this);
     }
 
     public void Dispose()
     {
-        throw new NotImplementedException();
     }
 
     public T[] ToArray()
     {
-        throw new NotImplementedException();
+        var array = new T[Size()];
+        CopyTo(array, 0);
+        return array;
     }
     public bool IsEmpty()
     {
         return Size() == 0;
     }
-    public void AddAll(ICollection<T> coll)
+    public bool AddAll(ICollection<T> coll)
     {
-        throw new NotImplementedException();
+        var modified = false;
+        foreach (var item in coll)
+        {
+            if (Add(item))
+                modified = true;
+        }
+        return modified;
     }
 
     public void ForEach(Action<T> finish)
     {
-        throw new NotImplementedException();
+        foreach (var item in this)
+        {
+            finish(item);
+        }
     }
 
     void ICollection<T>.Add(T item)
@@ -61,16 +71,19 @@ public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
 
     public void CopyTo(T[] array, int arrayIndex)
     {
-        throw new NotImplementedException();
+        foreach (var item in this)
+        {
+            array[arrayIndex++] = item;
+        }
     }
 
     public bool Remove(T item)
     {
-        throw new NotImplementedException();
+        return Remove((object)item);
     }
 
     IEnumerator IEnumerable.GetEnumerator()
     {
-        throw new NotImplementedException();
+        return GetEnumerator();
     }
 }

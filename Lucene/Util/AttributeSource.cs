@@ -552,7 +552,7 @@ public class AttributeSource
     {
         for (State state = GetCurrentState(); state != null; state = state.next)
         {
-            AttributeImpl targetImpl = target.attributeImpls[state.attribute.GetType()];
+            AttributeImpl targetImpl = target.attributeImpls.GetValueOrDefault(state.attribute.GetType());
             if (targetImpl == null)
             {
                 throw new ArgumentException("This AttributeSource contains AttributeImpl of type " + state.attribute.GetType().GetName() + " that is not in the target");

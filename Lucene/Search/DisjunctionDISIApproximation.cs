@@ -76,7 +76,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 
         // Build the PQ:
         if (!(lastIdx >= -1 && lastIdx < wrappers.Length - 1))
-            Debug.Fail("lastIdx>=-1&&lastIdx<wrappers.length-1");
+            throw new InvalidOperationException("lastIdx>=-1&&lastIdx<wrappers.length-1");
         int pqLen = wrappers.Length - lastIdx - 1;
         leadIterators = DisiPriorityQueue.OfMaxSize(pqLen);
         leadIterators.AddAll(wrappers, lastIdx + 1, pqLen);
@@ -177,7 +177,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     private DisiWrapper ComputeTopList()
     {
         if (!(leadTop.doc >= minOtherDoc))
-            Debug.Fail("leadTop.doc>=minOtherDoc");
+            throw new InvalidOperationException("leadTop.doc>=minOtherDoc");
         DisiWrapper topList = null;
         if (leadTop.doc == minOtherDoc)
         {

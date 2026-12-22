@@ -45,7 +45,7 @@ internal sealed class SeededHnswGraphSearcher : AbstractHnswGraphSearcher
             }
 
             if (!(entryPointOrdInt < graphSize))
-                Debug.Fail("entryPointOrdInt<graphSize");
+                throw new InvalidOperationException("entryPointOrdInt<graphSize");
             entryPoints[idx++] = entryPointOrdInt;
         }
 

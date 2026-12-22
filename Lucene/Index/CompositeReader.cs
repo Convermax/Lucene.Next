@@ -49,7 +49,7 @@ public abstract class CompositeReader : IndexReader
         buffer.Append('(');
         IReadOnlyList<IndexReader> subReaders = GetSequentialSubReaders();
         if (!(subReaders != null))
-            Trace.Fail("subReaders!=null");
+            throw new InvalidOperationException("subReaders!=null");
         if (!subReaders.IsEmpty())
         {
             buffer.Append(subReaders[0]);
@@ -81,7 +81,7 @@ public abstract class CompositeReader : IndexReader
         if (readerContext == null)
         {
             if (!(GetSequentialSubReaders() != null))
-                Trace.Fail("GetSequentialSubReaders()!=null");
+                throw new InvalidOperationException("GetSequentialSubReaders()!=null");
             readerContext = CompositeReaderContext.Create(this);
         }
 

@@ -548,7 +548,7 @@ public sealed class CustomAnalyzer : Analyzer
                 throw new InvalidOperationException("You have to set at least a tokenizer.");
             }
 
-            return new CustomAnalyzer(charFilters.ToArray<CharFilterFactory[]>(), tokenizer.Get(), tokenFilters.ToArray<TokenFilterFactory[]>(), posIncGap.Get(), offsetGap.Get());
+            return new CustomAnalyzer(charFilters.ToArray(), tokenizer.TryGet<TokenizerFactory>(out _), tokenFilters.ToArray(), posIncGap.TryGet<int>(out _), offsetGap.TryGet<int>(out _));
         }
 
         internal Dictionary<string, string> ApplyDefaultParams(Dictionary<string, string> map)
@@ -570,7 +570,7 @@ public sealed class CustomAnalyzer : Analyzer
             }
 
             // Plus 1 since applyDefaultParams will add a default param later.
-            Dictionary<string, string> map = HashMap.NewHashMap(@params.Length / 2 + 1);
+            Dictionary<string, string> map = new Dictionary<string, string>(@params.Length / 2 + 1);
             for (int i = 0; i < @params.Length; i += 2)
             {
                 Objects.RequireNonNull(@params[i], "Key of param may not be null.");

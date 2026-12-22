@@ -129,7 +129,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, toClose);
-                throw t;
+                throw;
             }
         }
 
@@ -168,7 +168,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, toClose);
-                throw t;
+                throw;
             }
         }
 
@@ -258,7 +258,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             {
                 FieldsProducer producer = oldToNew[ent.GetValue()];
                 if (!(producer != null))
-                    Trace.Fail("producer!=null");
+                    throw new InvalidOperationException("producer!=null");
                 fields.Put(ent.GetKey(), producer);
             }
 
@@ -301,7 +301,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, formats.Values());
-                throw t;
+                throw;
             }
 
             this.segment = readState.segmentInfo.name;

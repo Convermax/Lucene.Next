@@ -86,7 +86,7 @@ public sealed class BKDRadixSelector
     {
         CheckArgs(from, to, partitionPoint);
         if (!(partitionSlices.Length > 1))
-            Trace.Fail("[partition alices] must be > 1, got " + partitionSlices.Length);
+            throw new InvalidOperationException("[partition alices] must be > 1, got " + partitionSlices.Length);
         // If we are on heap then we just select on heap
         if (points.writer is HeapPointWriter hpw)
         {
@@ -127,7 +127,7 @@ public sealed class BKDRadixSelector
         using (OfflinePointReader reader = points.GetReader(from, to - from, offlineBuffer))
         {
             if (!(commonPrefixPosition > dimCommonPrefix))
-                Trace.Fail("commonPrefixPosition>dimCommonPrefix");
+                throw new InvalidOperationException("commonPrefixPosition>dimCommonPrefix");
             reader.Next();
             PointValue pointValue = reader.PointValue();
             BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
@@ -251,7 +251,7 @@ public sealed class BKDRadixSelector
 
         long delta = histogram[partitionBucket[commonPrefix]];
         if (!(leftCount + rightCount + delta == to - from))
-            Trace.Fail((leftCount + rightCount + delta) + " / " + (to - from));
+            throw new InvalidOperationException((leftCount + rightCount + delta) + " / " + (to - from));
         // Special case when points are equal except last byte, we can just tie-break
         if (commonPrefix == bytesSorted - 1)
         {
@@ -283,7 +283,7 @@ public sealed class BKDRadixSelector
     private void OfflinePartition(OfflinePointWriter points, PointWriter left, PointWriter right, PointWriter deltaPoints, long from, long to, int dim, int bytePosition, long numDocsTiebreak)
     {
         if (!(bytePosition == bytesSorted - 1 || deltaPoints != null))
-            Trace.Fail("bytePosition==bytesSorted-1||deltaPoints!=null");
+            throw new InvalidOperationException("bytePosition==bytesSorted-1||deltaPoints!=null");
         int offset = dim * config.bytesPerDim;
         long tiebreakCounter = 0;
         using (OfflinePointReader reader = points.GetReader(from, to - from, offlineBuffer))
@@ -442,7 +442,7 @@ public sealed class BKDRadixSelector
         protected override int ByteAt(int i, int k)
         {
             if (!(k >= 0))
-                Trace.Fail("negative prefix " + k);
+                throw new InvalidOperationException("negative prefix " + k);
             return points.ByteAt(i, k < dimCmpBytes ? dimOffset + k : dataOffset + k);
         }
 
@@ -548,7 +548,7 @@ public sealed class BKDRadixSelector
         protected override int ByteAt(int i, int k)
         {
             if (!(k >= 0))
-                Trace.Fail("negative prefix " + k);
+                throw new InvalidOperationException("negative prefix " + k);
             return points.ByteAt(i, k < dimCmpBytes ? dimOffset + k : dataOffset + k);
         }
 
@@ -610,7 +610,7 @@ public sealed class BKDRadixSelector
         }
 
         if (!(maxPointsSortInHeap >= pointsUsed))
-            Trace.Fail("maxPointsSortInHeap>=pointsUsed");
+            throw new InvalidOperationException("maxPointsSortInHeap>=pointsUsed");
         return maxPointsSortInHeap - pointsUsed;
     }
 

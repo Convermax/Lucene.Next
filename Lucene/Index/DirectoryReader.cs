@@ -206,7 +206,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged();
         if (!(newReader != oldReader))
-            Trace.Fail("newReader!=oldReader");
+            throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
 
@@ -231,7 +231,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(executorService);
         if (!(newReader != oldReader))
-            Debug.Fail("newReader!=oldReader");
+            throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
 
@@ -244,7 +244,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit);
         if (!(newReader != oldReader))
-            Trace.Fail("newReader!=oldReader");
+            throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
 
@@ -257,7 +257,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit, executorService);
         if (!(newReader != oldReader))
-            Debug.Fail("newReader!=oldReader");
+            throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
 
@@ -363,7 +363,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes);
         if (!(newReader != oldReader))
-            Trace.Fail("newReader!=oldReader");
+            throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
 
@@ -387,7 +387,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     {
         Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes, executorService);
         if (!(newReader != oldReader))
-            Debug.Fail("newReader!=oldReader");
+            throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
     }
 

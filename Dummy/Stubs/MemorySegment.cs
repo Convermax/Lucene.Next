@@ -2,8 +2,8 @@
 
 using J2N;
 using J2N.IO;
-using System.Buffers.Binary;
 using System.IO.MemoryMappedFiles;
+using System.Runtime.CompilerServices;
 
 namespace System;
 
@@ -41,7 +41,7 @@ public interface MemorySegment
     }
 
     void Copy(ValueLayout.OfByte bl, long curPosition, byte[] b, int offset, int curAvail);
-    void Copy<T>(byte sizeOf, ByteOrder order, long curPosition, T[] b, int offset, int curAvail, Func<ReadOnlySpan<byte>, T> convert);
+    void Copy<T>(ByteOrder order, long curPosition, T[] b, int offset, int curAvail) where T : unmanaged;
 
     public static void Copy(MemorySegment curSegment, ValueLayout.OfByte bl, long curPosition, byte[] b, int offset, int curAvail)
     {
@@ -49,15 +49,15 @@ public interface MemorySegment
     }
     public static void Copy(MemorySegment curSegment, ValueLayout.OfInt lAYOUT_BYTE, long curPosition, int[] b, int offset, int curAvail)
     {
-        curSegment.Copy(sizeof(int), lAYOUT_BYTE.order, curPosition, b, offset, curAvail, BinaryPrimitives.ReadInt32LittleEndian);
+        curSegment.Copy(lAYOUT_BYTE.order, curPosition, b, offset, curAvail);
     }
     public static void Copy(MemorySegment curSegment, ValueLayout.OfFloat lAYOUT_BYTE, long curPosition, float[] b, int offset, int curAvail)
     {
-        curSegment.Copy(sizeof(float), lAYOUT_BYTE.order, curPosition, b, offset, curAvail, BinaryPrimitives.ReadSingleLittleEndian);
+        curSegment.Copy(lAYOUT_BYTE.order, curPosition, b, offset, curAvail);
     }
     public static void Copy(MemorySegment curSegment, ValueLayout.OfLong lAYOUT_BYTE, long curPosition, long[] b, int offset, int curAvail)
     {
-        curSegment.Copy(sizeof(long), lAYOUT_BYTE.order, curPosition, b, offset, curAvail, BinaryPrimitives.ReadInt64LittleEndian);
+        curSegment.Copy(lAYOUT_BYTE.order, curPosition, b, offset, curAvail);
     }
     public static MemorySegment? OfArray(byte[] queryVector)
     {
@@ -73,8 +73,19 @@ public class MemorySegmentImpl : MemorySegment
     private readonly long segSize;
 
     public MemorySegmentImpl(MemoryMappedViewAccessor vStream, Arena arena, long startOffset, long segSize)
+        : this(vStream, arena, startOffset, segSize, ownsView: true)
     {
-        arena.OnDispose += OnDispose;
+    }
+
+    // Only the segment that mapped the view releases it. Slices and clones share that view and are
+    // created per read, so subscribing each one would grow the arena's handler list without bound.
+    private MemorySegmentImpl(MemoryMappedViewAccessor vStream, Arena arena, long startOffset, long segSize, bool ownsView)
+    {
+        if (ownsView)
+        {
+            arena.OnDispose += OnDispose;
+        }
+
         this.vStream = vStream;
         this.arena = arena;
         this.startOffset = startOffset;
@@ -92,19 +103,14 @@ public class MemorySegmentImpl : MemorySegment
             throw new IndexOutOfRangeException();
         this.vStream.ReadArray(curPosition + this.startOffset, b, offset, curAvail);
     }
-    public void Copy<T>(byte sizeOf, ByteOrder order, long curPosition, T[] b, int offset, int curAvail, Func<ReadOnlySpan<byte>, T> convert)
+    public void Copy<T>(ByteOrder order, long curPosition, T[] b, int offset, int curAvail) where T : unmanaged
     {
-        if (this.segSize - curPosition < curAvail * sizeOf)
+        if (this.segSize - curPosition < (long)curAvail * Unsafe.SizeOf<T>())
             throw new IndexOutOfRangeException();
-        var tmp = new byte[curAvail * sizeOf];
-        this.vStream.ReadArray(curPosition + this.startOffset, tmp, 0, tmp.Length);
 
-        if (order == ByteOrder.LittleEndian)
+        if (order == ByteOrder.NativeOrder)
         {
-            for (var i = 0; i < tmp.Length / sizeOf; i++)
-            {
-                b[offset + i] = convert(tmp.AsSpan(i * sizeOf, sizeOf));
-            }
+            this.vStream.ReadArray(curPosition + this.startOffset, b, offset, curAvail);
             return;
         }
         throw new NotImplementedException();
@@ -118,7 +124,7 @@ public class MemorySegmentImpl : MemorySegment
 
     public MemorySegment AsSlice(long offset, long length)
     {
-        return new MemorySegmentImpl(vStream, arena, offset + startOffset, length);
+        return new MemorySegmentImpl(vStream, arena, offset + startOffset, length, ownsView: false);
         throw new NotImplementedException();
     }
 
@@ -227,7 +233,7 @@ public class NullMemorySegment : MemorySegment
         throw new NotImplementedException();
     }
 
-    public void Copy<T>(byte sizeOf, ByteOrder order, long curPosition, T[] b, int offset, int curAvail, Func<ReadOnlySpan<byte>, T> convert)
+    public void Copy<T>(ByteOrder order, long curPosition, T[] b, int offset, int curAvail) where T : unmanaged
     {
         throw new NotImplementedException();
     }

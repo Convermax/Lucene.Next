@@ -20,41 +20,52 @@ public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
 
     public virtual void Clear()
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public abstract bool Contains(T1 item);
 
     public void CopyTo(T1[] array, int arrayIndex)
     {
-        throw new NotImplementedException();
+        foreach (var item in this)
+        {
+            array[arrayIndex++] = item;
+        }
     }
 
     public void ExceptWith(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public abstract IEnumerator<T1> GetEnumerator();
 
     public void IntersectWith(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public bool IsProperSubsetOf(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        var others = new HashSet<T1>(other);
+        return Count < others.Count && IsSubsetOf(others);
     }
 
     public bool IsProperSupersetOf(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        var others = new HashSet<T1>(other);
+        return Count > others.Count && IsSupersetOf(others);
     }
 
     public bool IsSubsetOf(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        var others = other as ICollection<T1> ?? new HashSet<T1>(other);
+        foreach (var item in this)
+        {
+            if (!others.Contains(item))
+                return false;
+        }
+        return true;
     }
 
     public bool IsSupersetOf(IEnumerable<T1> other)
@@ -69,7 +80,7 @@ public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
 
     public bool Overlaps(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        return other.Any(Contains);
     }
 
     public bool Remove(T1 item)
@@ -79,12 +90,13 @@ public abstract class AbstractSet<T1>: ISet<T1>, IReadOnlySet<T1>
 
     public bool SetEquals(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        var others = new HashSet<T1>(other);
+        return Count == others.Count && IsSupersetOf(others);
     }
 
     public void SymmetricExceptWith(IEnumerable<T1> other)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public void UnionWith(IEnumerable<T1> other)

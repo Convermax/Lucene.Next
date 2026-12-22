@@ -73,7 +73,7 @@ public abstract class KnnSearchStrategy
         public bool UseFilteredSearch(float ratioPassingFilter)
         {
             if (!(ratioPassingFilter >= 0 && ratioPassingFilter <= 1))
-                Debug.Fail("ratioPassingFilter>=0&&ratioPassingFilter<=1");
+                throw new InvalidOperationException("ratioPassingFilter>=0&&ratioPassingFilter<=1");
             return ratioPassingFilter * 100 < filteredSearchThreshold;
         }
 

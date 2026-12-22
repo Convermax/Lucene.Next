@@ -76,7 +76,7 @@ internal sealed class SegmentCoreReaders
                     // Ask codec for its Fields
                     fields = format.FieldsProducer(segmentReadState);
                     if (!(fields != null))
-                        Debug.Fail("fields!=null");
+                        throw new InvalidOperationException("fields!=null");
                 }
                 else
                 {
@@ -87,7 +87,7 @@ internal sealed class SegmentCoreReaders
                 {
                     normsProducer = codec.NormsFormat().NormsProducer(segmentReadState);
                     if (!(normsProducer != null))
-                        Debug.Fail("normsProducer!=null");
+                        throw new InvalidOperationException("normsProducer!=null");
                 }
                 else
                 {

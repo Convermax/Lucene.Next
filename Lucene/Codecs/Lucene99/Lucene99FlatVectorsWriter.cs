@@ -82,7 +82,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -176,7 +176,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         foreach (object v in fieldWriter.GetVectors())
         {
             buffer.AsSingleBuffer().Put((float[])(v));
-            vectorData.WriteBytes(buffer.Array, buffer.Array.Length);
+            vectorData.WriteBytes(buffer.Array, buffer.Capacity);
         }
     }
 
@@ -220,7 +220,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             float[] vector = (float[])((fieldWriter as FlatFieldVectorsWriter<float[]>).GetVectors()[ordinal]);
             buffer.AsSingleBuffer().Put(vector);
-            vectorData.WriteBytes(buffer.Array, buffer.Array.Length);
+            vectorData.WriteBytes(buffer.Array, buffer.Capacity);
         }
     }
 
@@ -275,7 +275,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             // write vector
             byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
             if (!(binaryValue.Length == byteVectorValues.Dimension() * (int)VectorEncoding.BYTE))
-                Trace.Fail("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
+                throw new InvalidOperationException("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);
         }
@@ -384,7 +384,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             }
 
             if (!(docID > lastDocID))
-                Trace.Fail("docID>lastDocID");
+                throw new InvalidOperationException("docID>lastDocID");
             T copy = CopyValue(vectorValue);
             docsWithField.Add(docID);
             vectors.Add(copy);

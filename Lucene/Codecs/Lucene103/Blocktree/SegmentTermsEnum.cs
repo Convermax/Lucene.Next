@@ -109,7 +109,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                         long lastFP = currentFrame.fpOrig;
                         currentFrame = stack[currentFrame.ord - 1];
                         if (!(lastFP == currentFrame.lastSubFP))
-                            Trace.Fail("lastFP==currentFrame.lastSubFP"); // if (DEBUG) {
+                            throw new InvalidOperationException("lastFP==currentFrame.lastSubFP"); // if (DEBUG) {
                     //   System.out.println("  reset validIndexPrefix=" + validIndexPrefix);
                     // }
                     }
@@ -143,7 +143,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         node = nodes[0] = trieReader.root;
         // Empty string prefix must have an output in the index!
         if (!(node.HasOutput()))
-            Debug.Fail("node.HasOutput()");
+            throw new InvalidOperationException("node.HasOutput()");
         currentFrame = PushFrame(node, 0);
         currentFrame.Rewind();
         currentFrame.LoadBlock();
@@ -167,7 +167,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         }
 
         if (!(stack[ord].ord == ord))
-            Trace.Fail("stack[ord].ord==ord");
+            throw new InvalidOperationException("stack[ord].ord==ord");
         return stack[ord];
     }
 
@@ -226,7 +226,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             }
 
             if (!(length == f.prefixLength))
-                Trace.Fail("length==f.prefixLength");
+                throw new InvalidOperationException("length==f.prefixLength");
         }
         else
         {
@@ -269,7 +269,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
 
         term.Grow(1 + target.length);
         if (!(ClearEOF()))
-            Debug.Fail("ClearEOF()");
+            throw new InvalidOperationException("ClearEOF()");
         TrieReader.Node node;
         int targetUpto;
         targetBeforeCurrentLength = currentFrame.ord;
@@ -277,11 +277,11 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         {
             node = nodes[0];
             if (!(node.HasOutput()))
-                Debug.Fail("node.HasOutput()");
+                throw new InvalidOperationException("node.HasOutput()");
             targetUpto = 0;
             SegmentTermsEnumFrame lastFrame = stack[0];
             if (!(validIndexPrefix <= term.Length()))
-                Trace.Fail("validIndexPrefix<=term.Length()");
+                throw new InvalidOperationException("validIndexPrefix<=term.Length()");
             int targetLimit = Math.Min(target.length, validIndexPrefix);
             int cmp = 0;
             // First compare up to valid seek frames:
@@ -302,7 +302,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
 
                 node = nodes[1 + targetUpto];
                 if (!(node.label == (target.bytes[target.offset + targetUpto] & 0xFF)))
-                    Debug.Fail("node.label=" + (char)(node.label) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
+                    throw new InvalidOperationException("node.label=" + (char)(node.label) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
                 if (node.HasOutput())
                 {
                     lastFrame = stack[1 + lastFrame.ord];
@@ -349,7 +349,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             {
                 // Target is exactly the same as current term
                 if (!(term.Length() == target.length))
-                    Trace.Fail("term.Length()==target.length");
+                    throw new InvalidOperationException("term.Length()==target.length");
                 if (termExists)
                 {
                     // if (DEBUG) {
@@ -370,7 +370,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             node = trieReader.root;
             // Empty string prefix must have an output (block) in the index!
             if (!(node.HasOutput()))
-                Debug.Fail("node.HasOutput()");
+                throw new InvalidOperationException("node.HasOutput()");
             currentFrame = staticFrame;
             // term.length = 0;
             targetUpto = 0;
@@ -507,7 +507,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     {
         term.Grow(1 + target.length);
         if (!(ClearEOF()))
-            Debug.Fail("ClearEOF()");
+            throw new InvalidOperationException("ClearEOF()");
         TrieReader.Node node;
         int targetUpto;
         targetBeforeCurrentLength = currentFrame.ord;
@@ -515,11 +515,11 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         {
             node = nodes[0];
             if (!(node.HasOutput()))
-                Debug.Fail("node.HasOutput()");
+                throw new InvalidOperationException("node.HasOutput()");
             targetUpto = 0;
             SegmentTermsEnumFrame lastFrame = stack[0];
             if (!(validIndexPrefix <= term.Length()))
-                Trace.Fail("validIndexPrefix<=term.Length()");
+                throw new InvalidOperationException("validIndexPrefix<=term.Length()");
             int targetLimit = Math.Min(target.length, validIndexPrefix);
             int cmp = 0;
             // First compare up to valid seek frames:
@@ -540,7 +540,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
 
                 node = nodes[1 + targetUpto];
                 if (!(node.label == (target.bytes[target.offset + targetUpto] & 0xFF)))
-                    Debug.Fail("node.label=" + (char)(node.label) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
+                    throw new InvalidOperationException("node.label=" + (char)(node.label) + " targetLabel=" + (char)((target.bytes[target.offset + targetUpto] & 0xFF)));
                 if (node.HasOutput())
                 {
                     lastFrame = stack[1 + lastFrame.ord];
@@ -585,7 +585,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             {
                 // Target is exactly the same as current term
                 if (!(term.Length() == target.length))
-                    Trace.Fail("term.Length()==target.length");
+                    throw new InvalidOperationException("term.Length()==target.length");
                 if (termExists)
                 {
                     // if (DEBUG) {
@@ -604,7 +604,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             node = nodes[0] = trieReader.root;
             // Empty string prefix must have an output (block) in the index!
             if (!(node.HasOutput()))
-                Debug.Fail("node.HasOutput()");
+                throw new InvalidOperationException("node.HasOutput()");
             currentFrame = staticFrame;
             // term.length = 0;
             targetUpto = 0;
@@ -722,7 +722,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             {
                 SegmentTermsEnumFrame f = GetFrame(ord);
                 if (!(f != null))
-                    Trace.Fail("f!=null");
+                    throw new InvalidOperationException("f!=null");
                 BytesRef prefix = new BytesRef(term.Get().bytes, 0, f.prefixLength);
                 if (f.nextEnt == -1)
                 {
@@ -734,7 +734,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 }
 
                 if (!(!isSeekFrame || f.node != null))
-                    Debug.Fail("isSeekFrame=" + isSeekFrame + " f.node=" + f.node);
+                    throw new InvalidOperationException("isSeekFrame=" + isSeekFrame + " f.node=" + f.node);
                 if (f.prefixLength > 0 && isSeekFrame && f.node.label != (term.ByteAt(f.prefixLength - 1) & 0xFF))
                 {
                     @out.Println("      broken seek state: node.label=" + (char)(f.node.label) + " vs term byte=" + (char)((term.ByteAt(f.prefixLength - 1) & 0xFF)));
@@ -799,7 +799,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
 
         targetBeforeCurrentLength = currentFrame.ord;
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         if (currentFrame == staticFrame)
         {
             // If seek was previously called and the term was
@@ -812,7 +812,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             // term);
             bool result = SeekExact(term.Get());
             if (!(result))
-                Trace.Fail("result");
+                throw new InvalidOperationException("result");
         }
 
         // Pop finished blocks
@@ -831,7 +831,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 {
                     // if (DEBUG) System.out.println("  return null");
                     if (!(SetEOF()))
-                        Trace.Fail("SetEOF()");
+                        throw new InvalidOperationException("SetEOF()");
                     term.Clear();
                     validIndexPrefix = 0;
                     currentFrame.Rewind();
@@ -882,14 +882,14 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     public override BytesRef Term()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         return term.Get();
     }
 
     public override int DocFreq()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         // if (DEBUG) System.out.println("BTR.docFreq");
         currentFrame.DecodeMetaData();
         // if (DEBUG) System.out.println("  return " + currentFrame.state.docFreq);
@@ -899,7 +899,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     public override long TotalTermFreq()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         currentFrame.DecodeMetaData();
         return currentFrame.state.totalTermFreq;
     }
@@ -907,7 +907,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     public override PostingsEnum Postings(PostingsEnum reuse, int flags)
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         // if (DEBUG) {
         // System.out.println("BTTR.docs seg=" + segment);
         // }
@@ -921,7 +921,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     public override ImpactsEnum Impacts(int flags)
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         // if (DEBUG) {
         // System.out.println("BTTR.docs seg=" + segment);
         // }
@@ -939,17 +939,17 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         // target.utf8ToString() + " " + target + " state=" + otherState);
         // }
         if (!(ClearEOF()))
-            Trace.Fail("ClearEOF()");
+            throw new InvalidOperationException("ClearEOF()");
         if (target.CompareTo(term.Get()) != 0 || !termExists)
         {
             if (!(otherState != null && otherState is BlockTermState))
-                Trace.Fail("otherState!=null&&otherStateisBlockTermState");
+                throw new InvalidOperationException("otherState!=null&&otherStateisBlockTermState");
             currentFrame = staticFrame;
             currentFrame.state.CopyFrom(otherState);
             term.CopyBytes(target);
             currentFrame.metaDataUpto = currentFrame.GetTermBlockOrd();
             if (!(currentFrame.metaDataUpto > 0))
-                Trace.Fail("currentFrame.metaDataUpto>0");
+                throw new InvalidOperationException("currentFrame.metaDataUpto>0");
             validIndexPrefix = 0;
         }
         else
@@ -960,7 +960,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     public override TermState TermState()
     {
         if (!(!eof))
-            Trace.Fail("!eof");
+            throw new InvalidOperationException("!eof");
         currentFrame.DecodeMetaData();
         TermState ts = currentFrame.state.Clone();
         // if (DEBUG) System.out.println("BTTR.termState seg=" + segment + " state=" + ts);

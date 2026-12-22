@@ -50,7 +50,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
             this.@in = @in;
             // do a few simple checks on init
             if (!(ToString() != null))
-                Trace.Fail("ToString()!=null");
+                throw new InvalidOperationException("ToString()!=null");
         }
 
         public override void Dispose()
@@ -64,7 +64,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
         {
             IEnumerator<string> iterator = @in.GetEnumerator();
             if (!(iterator != null))
-                Trace.Fail("iterator!=null");
+                throw new InvalidOperationException("iterator!=null");
             return iterator;
         }
 
@@ -113,9 +113,9 @@ public sealed class AssertingPostingsFormat : PostingsFormat
             {
                 FieldInfo fieldInfo = writeState.fieldInfos.FieldInfo(field);
                 if (!(fieldInfo != null))
-                    Trace.Fail("fieldInfo!=null");
+                    throw new InvalidOperationException("fieldInfo!=null");
                 if (!(lastField == null || lastField.CompareTo(field) < 0))
-                    Trace.Fail("lastField==null||lastField.CompareTo(field)<0");
+                    throw new InvalidOperationException("lastField==null||lastField.CompareTo(field)<0");
                 lastField = field;
                 Terms terms = fields.Terms(field);
                 if (terms == null)
@@ -124,7 +124,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                 }
 
                 if (!(terms != null))
-                    Trace.Fail("terms!=null");
+                    throw new InvalidOperationException("terms!=null");
                 Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
                 BytesRefBuilder lastTerm = null;
                 PostingsEnum postingsEnum = null;
@@ -133,9 +133,9 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                 bool hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
                 bool hasPayloads = terms.HasPayloads();
                 if (!(hasPositions == terms.HasPositions()))
-                    Trace.Fail("hasPositions==terms.HasPositions()");
+                    throw new InvalidOperationException("hasPositions==terms.HasPositions()");
                 if (!(hasOffsets == terms.HasOffsets()))
-                    Trace.Fail("hasOffsets==terms.HasOffsets()");
+                    throw new InvalidOperationException("hasOffsets==terms.HasOffsets()");
                 while (true)
                 {
                     BytesRef term = termsEnum.Next();
@@ -145,7 +145,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                     }
 
                     if (!(lastTerm == null || lastTerm.Get().CompareTo(term) < 0))
-                        Trace.Fail("lastTerm==null||lastTerm.Get().CompareTo(term)<0");
+                        throw new InvalidOperationException("lastTerm==null||lastTerm.Get().CompareTo(term)<0");
                     if (lastTerm == null)
                     {
                         lastTerm = new BytesRefBuilder();
@@ -183,7 +183,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                     }
 
                     if (!(postingsEnum != null))
-                        Trace.Fail("termsEnum=" + termsEnum + " hasPositions=" + hasPositions);
+                        throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPositions=" + hasPositions);
                     int lastDocID = -1;
                     while (true)
                     {
@@ -194,13 +194,13 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                         }
 
                         if (!(docID > lastDocID))
-                            Trace.Fail("docID>lastDocID");
+                            throw new InvalidOperationException("docID>lastDocID");
                         lastDocID = docID;
                         if (hasFreqs)
                         {
                             int freq = postingsEnum.Freq();
                             if (!(freq > 0))
-                                Trace.Fail("freq>0");
+                                throw new InvalidOperationException("freq>0");
                             if (hasPositions)
                             {
                                 int lastPos = -1;
@@ -209,18 +209,18 @@ public sealed class AssertingPostingsFormat : PostingsFormat
                                 {
                                     int pos = postingsEnum.NextPosition();
                                     if (!(pos >= lastPos))
-                                        Trace.Fail("pos=" + pos + " vs lastPos=" + lastPos + " i=" + i + " freq=" + freq);
+                                        throw new InvalidOperationException("pos=" + pos + " vs lastPos=" + lastPos + " i=" + i + " freq=" + freq);
                                     if (!(pos <= IndexWriter.MAX_POSITION))
-                                        Trace.Fail("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION);
+                                        throw new InvalidOperationException("pos=" + pos + " is > IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION);
                                     lastPos = pos;
                                     if (hasOffsets)
                                     {
                                         int startOffset = postingsEnum.StartOffset();
                                         int endOffset = postingsEnum.EndOffset();
                                         if (!(endOffset >= startOffset))
-                                            Trace.Fail("endOffset>=startOffset");
+                                            throw new InvalidOperationException("endOffset>=startOffset");
                                         if (!(startOffset >= lastStartOffset))
-                                            Trace.Fail("startOffset>=lastStartOffset");
+                                            throw new InvalidOperationException("startOffset>=lastStartOffset");
                                         lastStartOffset = startOffset;
                                     }
                                 }

@@ -561,7 +561,7 @@ public class Dictionary
         }
 
         if (!(currentIndex == seenStrips.Count))
-            Debug.Fail("currentIndex==seenStrips.Count");
+            throw new InvalidOperationException("currentIndex==seenStrips.Count");
         stripOffsets[currentIndex] = currentOffset;
     }
 
@@ -1228,9 +1228,9 @@ public class Dictionary
         int flagSep = line.IndexOf(FLAG_SEPARATOR);
         int morphSep = line.IndexOf(MORPH_SEPARATOR);
         if (!(morphSep > 0))
-            Debug.Fail("morphSep>0");
+            throw new InvalidOperationException("morphSep>0");
         if (!(morphSep > flagSep))
-            Debug.Fail("morphSep>flagSep");
+            throw new InvalidOperationException("morphSep>flagSep");
         int sep = flagSep < 0 ? morphSep : flagSep;
         if (sep == 0)
             return;
@@ -1942,9 +1942,9 @@ public class Dictionary
         internal readonly string[] starting, ending, middle;
         internal Breaks(ICollection<string> starting, ICollection<string> ending, ICollection<string> middle)
         {
-            this.starting = starting.ToArray<String[]>();
-            this.ending = ending.ToArray<String[]>();
-            this.middle = middle.ToArray<String[]>();
+            this.starting = starting.ToArray();
+            this.ending = ending.ToArray();
+            this.middle = middle.ToArray();
         }
 
         internal virtual bool IsNotEmpty()

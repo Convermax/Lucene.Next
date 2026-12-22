@@ -54,9 +54,9 @@ internal sealed class BufferedUpdatesStream : Accountable
              */
             packet.SetDelGen(nextGen++);
             if (!(packet.Any()))
-                Trace.Fail("packet.Any()");
+                throw new InvalidOperationException("packet.Any()");
             if (!(CheckDeleteStats()))
-                Trace.Fail("CheckDeleteStats()");
+                throw new InvalidOperationException("CheckDeleteStats()");
             updates.Add(packet);
             bytesUsed.AddAndGet(packet.bytesUsed);
             if (infoStream.IsEnabled("BD"))
@@ -65,7 +65,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             }
 
             if (!(CheckDeleteStats()))
-                Trace.Fail("CheckDeleteStats()");
+                throw new InvalidOperationException("CheckDeleteStats()");
             return packet.DelGen();
         }
     }
@@ -118,7 +118,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     internal void WaitApplyAll(Lucene.Index.IndexWriter writer)
     {
         if (!(ThreadingUtils.HoldsLock(writer, false) == false))
-            Trace.Fail("Thread.HoldsLock(writer)==false");
+            throw new InvalidOperationException("Thread.HoldsLock(writer)==false");
         HashSet<FrozenBufferedUpdates> waitFor;
         lock (this)
         {
@@ -156,7 +156,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             // CPU, and maybe not so much impact in
             // practice?
             if (!(packet.applied.GetCount() == 1))
-                Trace.Fail("packet=" + packet);
+                throw new InvalidOperationException("packet=" + packet);
             packet.applied.CountDown();
             updates.Remove(packet);
             bytesUsed.AddAndGet(-packet.bytesUsed);
@@ -293,8 +293,6 @@ internal sealed class BufferedUpdatesStream : Accountable
         {
             IOUtils.Dispose(WrapperUtils.Create(() => rld.Release(reader)), WrapperUtils.Create(() => onClose(rld)));
         }
-
-        private readonly BufferedUpdatesStream pclass;
     }
 
     // only for assert
@@ -307,7 +305,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         }
 
         if (!(bytesUsed2 == bytesUsed.Get()))
-            Trace.Fail("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
+            throw new InvalidOperationException("bytesUsed2=" + bytesUsed2 + " vs " + bytesUsed);
         return true;
     }
 

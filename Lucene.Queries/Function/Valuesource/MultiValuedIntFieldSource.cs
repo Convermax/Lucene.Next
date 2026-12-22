@@ -26,12 +26,12 @@ namespace Lucene.Queries.Function.Valuesource;
 public class MultiValuedIntFieldSource : IntFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;
-    private readonly int missingValue;
+    private readonly int? missingValue;
     public MultiValuedIntFieldSource(string field, SortedNumericSelector.Type selector) : this(field, selector, null)
     {
     }
 
-    public MultiValuedIntFieldSource(string field, Type selector, int missingValue) : base(field)
+    public MultiValuedIntFieldSource(string field, SortedNumericSelector.Type selector, int? missingValue) : base(field)
     {
         this.selector = selector;
         this.missingValue = missingValue;

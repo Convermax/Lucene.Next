@@ -85,7 +85,7 @@ public class HnswUtil
         IList<Component> components = new List<Component>();
         FixedBitSet connectedNodes = new FixedBitSet(hnsw.Size());
         if (!(hnsw.Size() == hnsw.GetNodesOnLevel(0).Size()))
-            Trace.Fail("hnsw.Count==hnsw.GetNodesOnLevel(0).Count");
+            throw new InvalidOperationException("hnsw.Count==hnsw.GetNodesOnLevel(0).Count");
         int total = 0;
         if (level >= hnsw.NumLevels())
         {
@@ -132,7 +132,7 @@ public class HnswUtil
             {
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
                 if (!(component.size > 0))
-                    Trace.Fail("component.Count>0");
+                    throw new InvalidOperationException("component.Count>0");
                 components.Add(component);
                 total += component.size;
                 nextClear = connectedNodes.NextClearBit(component.start);
@@ -151,16 +151,16 @@ public class HnswUtil
 
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
                 if (!(component.start == nextClear))
-                    Debug.Fail("component.Start()==nextClear");
+                    throw new InvalidOperationException("component.Start()==nextClear");
                 if (!(component.size > 0))
-                    Debug.Fail("component.Count>0");
+                    throw new InvalidOperationException("component.Count>0");
                 components.Add(component);
                 total += component.size;
             }
         }
 
         if (!(total == hnsw.GetNodesOnLevel(level).Size()))
-            Trace.Fail("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Size());
+            throw new InvalidOperationException("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Size());
         return components;
     }
 

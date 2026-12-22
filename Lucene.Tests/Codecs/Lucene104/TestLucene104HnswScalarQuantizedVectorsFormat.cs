@@ -86,7 +86,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     FloatVectorValues vectorValues = r.GetFloatVectorValues("f");
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
                     if (!((vectorValues.Count() == 1)))
-                        Debug.Fail("(vectorValues.Count==1)");
+                        throw new InvalidOperationException("(vectorValues.Count==1)");
                     while (docIndexIterator.NextDoc() != NO_MORE_DOCS)
                     {
                         AssertArrayEquals(docVector, vectorValues.VectorValue(docIndexIterator.Index()), 0.00001F);

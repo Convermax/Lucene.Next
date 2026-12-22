@@ -26,12 +26,12 @@ namespace Lucene.Queries.Function.Valuesource;
 public class MultiValuedLongFieldSource : LongFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;
-    private readonly long missingValue;
+    private readonly long? missingValue;
     public MultiValuedLongFieldSource(string field, SortedNumericSelector.Type selector) : this(field, selector, null)
     {
     }
 
-    public MultiValuedLongFieldSource(string field, Type selector, long missingValue) : base(field)
+    public MultiValuedLongFieldSource(string field, SortedNumericSelector.Type selector, long? missingValue) : base(field)
     {
         this.selector = selector;
         this.missingValue = missingValue;

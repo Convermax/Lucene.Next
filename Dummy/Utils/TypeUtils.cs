@@ -28,7 +28,10 @@ public static class TypeUtils
     }
     public static string GetCanonicalName(this Type type)
     {
-        throw new NotImplementedException();
+        if (type.IsArray)
+            return type.GetElementType()!.GetCanonicalName() + "[]";
+        var name = (type.IsGenericType ? type.GetGenericTypeDefinition() : type).FullName!.Replace('+', '.');
+        return System.Text.RegularExpressions.Regex.Replace(name, "`\\d+", "");
     }
     public static FieldInfo[] GetDeclaredFields(this Type type)
     {
@@ -40,7 +43,7 @@ public static class TypeUtils
     }
     public static string GetImplementationVersion(this Assembly type)
     {
-        throw new NotImplementedException();
+        return type.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
     }
     public static T NewInstance<T>(this ConstructorInfo ctor, params object[] args)
     {

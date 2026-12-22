@@ -20,7 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Search;
+namespace Lucene.Util.Hnsw;
 public interface HasKnnVectorValues
 {
     KnnVectorValues Values();

@@ -120,7 +120,7 @@ internal sealed class StringsToAutomaton
         internal State NewState(int label)
         {
             if (!(DummyArrays.BinarySearch(labels, label) < 0))
-                Trace.Fail("State already has transition labeled: " + label);
+                throw new InvalidOperationException("State already has transition labeled: " + label);
             labels = ArrayUtil.GrowExact(labels, labels.Length + 1);
             states = ArrayUtil.GrowExact(states, states.Length + 1);
             labels[labels.Length - 1] = label;
@@ -133,7 +133,7 @@ internal sealed class StringsToAutomaton
         internal State LastChild()
         {
             if (!(HasChildren()))
-                Trace.Fail("No outgoing transitions.");
+                throw new InvalidOperationException("No outgoing transitions.");
             return states[states.Length - 1];
         }
 
@@ -150,7 +150,7 @@ internal sealed class StringsToAutomaton
             }
 
             if (!(s == GetState(label)))
-                Trace.Fail("s==GetState(label)");
+                throw new InvalidOperationException("s==GetState(label)");
             return s;
         }
 
@@ -160,7 +160,7 @@ internal sealed class StringsToAutomaton
         internal void ReplaceLastChild(State state)
         {
             if (!(HasChildren()))
-                Trace.Fail("No outgoing transitions.");
+                throw new InvalidOperationException("No outgoing transitions.");
             states[states.Length - 1] = state;
         }
 
@@ -296,7 +296,7 @@ internal sealed class StringsToAutomaton
         }
 
         if (!(stateRegistry != null))
-            Trace.Fail("Automaton already built.");
+            throw new InvalidOperationException("Automaton already built.");
         if (previous != null && previous.Get().CompareTo(current) > 0)
         {
             throw new ArgumentException("Input must be in sorted UTF-8 order: " + previous.Get() + " >= " + current);

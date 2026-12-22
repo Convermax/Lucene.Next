@@ -111,7 +111,6 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             doc = lead.Advance(min);
         }
 
-        outer:
             while (doc < max)
             {
                 if (acceptDocs == null || acceptDocs[doc])
@@ -128,7 +127,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                         if (doc != otherDoc)
                         {
                             doc = lead.Advance(otherDoc);
-                            continue;
+                            goto continueOuter;
                         }
                     }
 
@@ -147,6 +146,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                 }
 
                 doc = lead.NextDoc();
+                continueOuter:;
             }
 
         return doc;

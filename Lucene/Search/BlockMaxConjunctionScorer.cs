@@ -79,7 +79,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             foreach (TwoPhaseIterator twoPhase in this.pclass.twoPhases)
             {
                 if (!(twoPhase.approximation.DocID() == this.pclass.DocID()))
-                    Trace.Fail("twoPhase.approximation.DocID()==DocID()");
+                    throw new InvalidOperationException("twoPhase.approximation.DocID()==DocID()");
                 if (twoPhase.Matches() == false)
                 {
                     return false;
@@ -144,7 +144,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             while (true)
             {
                 if (!(upTo >= target))
-                    Trace.Fail("upTo>=target");
+                    throw new InvalidOperationException("upTo>=target");
                 if (maxScore >= this.pclass.minScore)
                 {
                     return target;
@@ -172,11 +172,10 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
         private int DoNext(int doc)
         {
-            advanceHead:
                 for (;;)
                 {
                     if (!(doc == lead.DocID()))
-                        Trace.Fail("doc==lead.DocID()");
+                        throw new InvalidOperationException("doc==lead.DocID()");
                     if (doc == NO_MORE_DOCS)
                     {
                         return NO_MORE_DOCS;
@@ -197,7 +196,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                     }
 
                     if (!(doc <= upTo))
-                        Trace.Fail("doc<=upTo");
+                        throw new InvalidOperationException("doc<=upTo");
                     // then find agreement with other iterators
                     for (int i = 1; i < this.pclass.approximations.Length; ++i)
                     {
@@ -212,16 +211,17 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                                 // iterator beyond the current doc - advance lead and continue to the new highest
                                 // doc.
                                 doc = lead.Advance(AdvanceTarget(next));
-                                continue;
+                                goto continueAdvanceHead;
                             }
                         }
 
                         if (!(other.DocID() == doc))
-                            Trace.Fail("other.DocID()==doc");
+                            throw new InvalidOperationException("other.DocID()==doc");
                     }
 
                     // success - all iterators are on the same doc and the score is competitive
                     return doc;
+                    continueAdvanceHead:;
                 }
         }
 

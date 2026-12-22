@@ -30,7 +30,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
     internal MinimumShouldMatchIntervalsSource(IntervalsSource[] sources, int minShouldMatch)
     {
         if (!(minShouldMatch < sources.Length))
-            Debug.Fail("minShouldMatch<sources.length");
+            throw new InvalidOperationException("minShouldMatch<sources.length");
         this.sources = sources;
         this.minShouldMatch = minShouldMatch;
     }
@@ -181,8 +181,8 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             this.matchCost = mc;
             this.minShouldMatch = minShouldMatch;
             this.onMatch = onMatch;
-            this.proximityQueue = PriorityQueue.UsingComparator(minShouldMatch, Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.End()).Reversed()));
-            this.backgroundQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(this.pclass.IntervalIterator.End()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).Reversed()));
+            this.proximityQueue = PriorityQueue.UsingComparator(minShouldMatch, Comparator.ComparingInt<IntervalIterator>(it => it.Start()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.End()).Reversed()));
+            this.backgroundQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt<IntervalIterator>(it => it.End()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.Start()).Reversed()));
         }
 
         public override int Start()
@@ -213,7 +213,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
                     IntervalIterator next = backgroundQueue.Pop();
                     // it's just been added!
                     if (!(next != null))
-                        Debug.Fail("next!=null");
+                        throw new InvalidOperationException("next!=null");
                     proximityQueue.Add(next);
                     UpdateRightExtreme(next);
                 }

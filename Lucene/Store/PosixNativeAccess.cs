@@ -104,7 +104,7 @@ internal sealed class PosixNativeAccess : NativeAccess
             }
             catch (Exception e)
             {
-                throw e;
+                throw;
             }
             catch (Exception e)
             {

@@ -102,7 +102,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
 
             maxNewDocID = Math.Max(newId, maxNewDocID);
             if (!(newIdToOldOrdinal.ContainsKey(newId) == false))
-                Debug.Fail("newIdToOldOrdinal.ContainsKey(newId)==false");
+                throw new InvalidOperationException("newIdToOldOrdinal.ContainsKey(newId)==false");
             newIdToOldOrdinal.Put(newId, initializerIterator.Index());
         }
 

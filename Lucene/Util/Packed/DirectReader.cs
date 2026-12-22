@@ -103,7 +103,7 @@ public class DirectReader
         public override long Get(long index)
         {
             if (!(index < numValues))
-                Trace.Fail("index<numValues");
+                throw new InvalidOperationException("index<numValues");
             long blockIndex = index >>> MERGE_BUFFER_SHIFT;
             if (this.blockIndex != blockIndex)
             {

@@ -62,7 +62,7 @@ public class FSTTermsReader : FieldsProducer
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, @in);
-            throw t;
+            throw;
         }
     }
 
@@ -106,7 +106,7 @@ public class FSTTermsReader : FieldsProducer
     public override Terms Terms(string field)
     {
         if (!(field != null))
-            Trace.Fail("field!=null");
+            throw new InvalidOperationException("field!=null");
         return fields.GetValueOrDefault(field);
     }
 
@@ -337,7 +337,7 @@ public class FSTTermsReader : FieldsProducer
                     Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
                     // must positioned on valid term
                     if (!(status == SeekStatus.FOUND))
-                        Trace.Fail("status==SeekStatus.FOUND");
+                        throw new InvalidOperationException("status==SeekStatus.FOUND");
                 }
 
                 UpdateEnum(fstEnum.Next());
@@ -459,7 +459,7 @@ public class FSTTermsReader : FieldsProducer
             internal override void DecodeMetaData()
             {
                 if (!(term != null))
-                    Trace.Fail("term!=null");
+                    throw new InvalidOperationException("term!=null");
                 if (!decoded)
                 {
                     if (meta.bytes != null)
@@ -528,7 +528,6 @@ public class FSTTermsReader : FieldsProducer
                 decoded = false;
                     while (level > 0)
                     {
-                    continueDFS:
                         Frame frame = NewFrame();
                         if (LoadExpandFrame(TopFrame(), frame) != null)
                         {
@@ -565,6 +564,7 @@ public class FSTTermsReader : FieldsProducer
                         }
 
                         return null;
+                    continueDFS:;
                     }
                 breakDFS:
 
@@ -590,7 +590,7 @@ public class FSTTermsReader : FieldsProducer
 
                     // target must be fetched from automaton
                     if (!(IsValid(frame)))
-                        Trace.Fail("IsValid(frame)");
+                        throw new InvalidOperationException("IsValid(frame)");
                     PushFrame(frame);
                     upto++;
                 }
@@ -825,7 +825,7 @@ public class FSTTermsReader : FieldsProducer
         List<FST.Arc<T>> queue = new List<FST.Arc<T>>();
         System.BitSet seen = new System.BitSet();
         FST.BytesReader reader = fst.GetBytesReader();
-        FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc());
+        FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc<T>());
         queue.Add(startArc);
         while (!queue.IsEmpty())
         {

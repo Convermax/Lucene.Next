@@ -62,27 +62,15 @@ public class Collections
 
     public static void Sort<T>(IList<T> wordList)
     {
-        if(wordList is List<string> strList)
-        {
-            strList.Sort(StringComparer.Ordinal);
-            return;
-        }
-        if (wordList is List<T> list)
-        {
-            list.Sort();
-            return;
-        }
-        throw new NotImplementedException();
+        Sort(wordList, typeof(T) == typeof(string) ? (IComparer<T>)StringComparer.Ordinal : Comparer<T>.Default);
     }
     public static void Sort<T>(IList<T> wordList,IComparer<T> comparer)
     {
-        if(wordList is List<T> realList)
+        // Java's sort is stable; List<T>.Sort is not.
+        var sorted = wordList.OrderBy(x => x, comparer).ToArray();
+        for (var i = 0; i < sorted.Length; i++)
         {
-            realList.Sort(comparer);
-        }
-        else
-        {
-            throw new NotImplementedException();
+            wordList[i] = sorted[i];
         }
     }
 
@@ -161,7 +149,7 @@ public class Collections
 
     public static IEnumerator<T> EmptyIterator<T>()
     {
-        throw new NotImplementedException();
+        return Enumerable.Empty<T>().GetEnumerator();
     }
 
     public static IDictionary<T1, T2> SingletonMap<T1, T2>(T1 v1, T2 v2)
@@ -177,7 +165,10 @@ public class Collections
 
     public static void Reverse<T>(IList<T> cleanupQueue)
     {
-        throw new NotImplementedException();
+        for (int i = 0, j = cleanupQueue.Count - 1; i < j; i++, j--)
+        {
+            Swap(cleanupQueue, i, j);
+        }
     }
 
     public static IComparer<T> ReverseOrder<T>()
@@ -192,6 +183,6 @@ public class Collections
 
     public static IEnumerable<T> NCopies<T>(int numLevels, T value)
     {
-        throw new NotImplementedException();
+        return Enumerable.Repeat(value, numLevels);
     }
 }

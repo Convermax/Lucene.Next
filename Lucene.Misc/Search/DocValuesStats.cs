@@ -85,16 +85,16 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     /// method, call {@code super.merge(other)}, and combine their own fields accordingly.
     /// </summary>
     /// <param name = "other">the stats instance to merge into this one; must be of the same concrete type</param>
-    protected virtual void Merge(DocValuesStats<T> other)
+    protected internal virtual void Merge(DocValuesStats<T> other)
     {
         count += other.count;
         missing += other.missing;
-        if (other.min != null && (min == null || ((IComparable)(other.min)).CompareTo(min) < 0))
+        if (other.min != null && (min == null || Comparer<T>.Default.Compare(other.min, min) < 0))
         {
             min = other.min;
         }
 
-        if (other.max != null && (max == null || ((IComparable)(other.max)).CompareTo(max) > 0))
+        if (other.max != null && (max == null || Comparer<T>.Default.Compare(other.max, max) > 0))
         {
             max = other.max;
         }
@@ -193,7 +193,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
         /// might overflow.
         /// </summary>
         public abstract T Sum();
-        protected override void Merge(DocValuesStats<T> other)
+        protected internal override void Merge(DocValuesStats<T> other)
         {
             NumericDocValuesStats<T> otherStats = (NumericDocValuesStats<T>)(other);
             this.missing += otherStats.Missing();
@@ -213,7 +213,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
             }
 
             int totalCount = this.Count() + otherStats.Count();
-            double combinedMean = (Sum().DoubleValue() + otherStats.Sum().DoubleValue()) / totalCount;
+            double combinedMean = (Convert.ToDouble(Sum()) + Convert.ToDouble(otherStats.Sum())) / totalCount;
             double targetDelta = this.mean - combinedMean;
             double sourceDelta = otherStats.Mean() - combinedMean;
             this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.Count() + sourceDelta * sourceDelta * otherStats.Count();
@@ -268,7 +268,7 @@ public partial interface IDocValuesStats
             return sum;
         }
 
-        protected override void Merge(DocValuesStats<long> other)
+        protected internal override void Merge(DocValuesStats<long> other)
         {
             base.Merge(other);
             sum += ((NumericDocValuesStats<long>)(other)).Sum();
@@ -311,7 +311,7 @@ public partial interface IDocValuesStats
             return sum;
         }
 
-        protected override void Merge(DocValuesStats<double> other)
+        protected internal override void Merge(DocValuesStats<double> other)
         {
             base.Merge(other);
             this.sum += ((NumericDocValuesStats<double>)(other)).Sum();
@@ -382,7 +382,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
         /// might overflow.
         /// </summary>
         public abstract T Sum();
-        protected override void Merge(DocValuesStats<T> other)
+        protected internal override void Merge(DocValuesStats<T> other)
         {
             SortedNumericDocValuesStats<T> otherStats = (SortedNumericDocValuesStats<T>)(other);
             this.missing += otherStats.Missing();
@@ -403,7 +403,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
             }
 
             long totalValuesCount = this.valuesCount + otherStats.valuesCount;
-            double combinedMean = (Sum().DoubleValue() + otherStats.Sum().DoubleValue()) / totalValuesCount;
+            double combinedMean = (Convert.ToDouble(Sum()) + Convert.ToDouble(otherStats.Sum())) / totalValuesCount;
             double targetDelta = this.mean - combinedMean;
             double sourceDelta = otherStats.Mean() - combinedMean;
             this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.valuesCount + sourceDelta * sourceDelta * otherStats.valuesCount;
@@ -468,7 +468,7 @@ public partial interface IDocValuesStats
             return sum;
         }
 
-        protected override void Merge(DocValuesStats<long> other)
+        protected internal override void Merge(DocValuesStats<long> other)
         {
             base.Merge(other);
             sum += ((SortedNumericDocValuesStats<long>)(other)).Sum();
@@ -519,7 +519,7 @@ public partial interface IDocValuesStats
             return sum;
         }
 
-        protected override void Merge(DocValuesStats<double> other)
+        protected internal override void Merge(DocValuesStats<double> other)
         {
             base.Merge(other);
             this.sum += ((SortedNumericDocValuesStats<double>)(other)).Sum();

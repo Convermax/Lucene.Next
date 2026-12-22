@@ -78,7 +78,7 @@ public sealed class SparseLiveDocs : LiveDocs
             }
 
             if (!(count == deletedDocs.Cardinality()))
-                Debug.Fail("deletedCount=" + count + " does not match deletedDocs.cardinality()=" + deletedDocs.Cardinality());
+                throw new InvalidOperationException("deletedCount=" + count + " does not match deletedDocs.cardinality()=" + deletedDocs.Cardinality());
             return new SparseLiveDocs(deletedDocs, maxDoc, count);
         }
     }
@@ -86,7 +86,7 @@ public sealed class SparseLiveDocs : LiveDocs
     private SparseLiveDocs(SparseFixedBitSet deletedDocs, int maxDoc, int deletedCount)
     {
         if (!(deletedDocs.length >= maxDoc))
-            Debug.Fail("deletedDocs.length>=maxDoc");
+            throw new InvalidOperationException("deletedDocs.length>=maxDoc");
         this.maxDoc = maxDoc;
         this.deletedDocs = deletedDocs;
         this.deletedCount = deletedCount;

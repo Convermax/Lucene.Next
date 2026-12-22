@@ -75,7 +75,7 @@ public abstract class ChecksumIndexInput : IndexInput
         }
 
         if (!(skipBuffer.Length == SKIP_BUFFER_SIZE))
-            Trace.Fail("skipBuffer.length==SKIP_BUFFER_SIZE");
+            throw new InvalidOperationException("skipBuffer.length==SKIP_BUFFER_SIZE");
         for (long skipped = 0; skipped < numBytes;)
         {
             int step = (int)(Math.Min(SKIP_BUFFER_SIZE, numBytes - skipped));

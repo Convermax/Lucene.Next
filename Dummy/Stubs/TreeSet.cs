@@ -2,7 +2,10 @@
 namespace J2N;
 public class TreeSet<T1>: SortedSet<T1>
 {
-    public TreeSet()
+    // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
+    static readonly IComparer<T1> naturalOrder = typeof(T1) == typeof(string) ? (IComparer<T1>)StringComparer.Ordinal : Comparer<T1>.Default;
+
+    public TreeSet() : base(naturalOrder)
     {
     }
 
@@ -10,7 +13,7 @@ public class TreeSet<T1>: SortedSet<T1>
     {
     }
 
-    public TreeSet(IEnumerable<T1> collection)
+    public TreeSet(IEnumerable<T1> collection) : base(naturalOrder)
     {
         foreach(var item in collection)
         {
@@ -78,6 +81,8 @@ public class TreeSet<T1>: SortedSet<T1>
 
     public T1 Last()
     {
-        throw new NotImplementedException();
+        if (Count == 0)
+            throw new InvalidOperationException("set is empty");
+        return Max!;
     }
 }

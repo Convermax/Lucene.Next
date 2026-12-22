@@ -143,7 +143,7 @@ public abstract class Directory : IDisposable
         catch (Exception t)
         {
             IOUtils.DeleteFilesSuppressingExceptions(t, this, dest);
-            throw t;
+            throw;
         }
     }
 

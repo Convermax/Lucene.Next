@@ -39,7 +39,7 @@ public class TestAllDictionaries : LuceneTestCase
         string affPath = aff.ToString();
         System.IO.DirectoryInfo dic = new DirectoryInfo(affPath.Substring(0, affPath.Length - 4) + ".dic");
         if (!(Files.Exists(dic)))
-            Debug.Fail(dic.ToString());
+            throw new InvalidOperationException(dic.ToString());
         using (System.IO.Stream dictionary = Files.NewInputStream(dic))
         using (System.IO.Stream affix = Files.NewInputStream(aff))
         {

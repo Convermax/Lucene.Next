@@ -78,7 +78,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -120,7 +120,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public override RandomVectorScorer GetRandomVectorScorer(string field, float[] target)
     {
-        FieldEntry fi = fields[field];
+        FieldEntry fi = fields.GetValueOrDefault(field);
         if (fi == null)
         {
             return null;
@@ -142,7 +142,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public override FloatVectorValues GetFloatVectorValues(string field)
     {
-        FieldEntry fi = fields[field];
+        FieldEntry fi = fields.GetValueOrDefault(field);
         if (fi == null)
         {
             return null;
@@ -243,11 +243,11 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     {
         Objects.RequireNonNull(fieldInfo);
         var raw = rawVectorsReader.GetOffHeapByteSize(fieldInfo);
-        var fieldEntry = fields[fieldInfo.name];
+        var fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
         if (fieldEntry == null)
         {
             if (!(fieldInfo.GetVectorEncoding() == VectorEncoding.BYTE))
-                Debug.Fail("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
+                throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
             return raw;
         }
 
@@ -257,7 +257,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public virtual float[] GetCentroid(string field)
     {
-        FieldEntry fieldEntry = fields[field];
+        FieldEntry fieldEntry = fields.GetValueOrDefault(field);
         if (fieldEntry != null)
         {
             return fieldEntry.centroid;
@@ -284,7 +284,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, @in);
-            throw t;
+            throw;
         }
     }
 
@@ -302,7 +302,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public virtual QuantizedByteVectorValues GetQuantizedVectorValues(string field)
     {
-        FieldEntry fi = fields[field];
+        FieldEntry fi = fields.GetValueOrDefault(field);
         if (fi == null)
         {
             return null;
@@ -323,7 +323,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
 
     public virtual CloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
     {
-        FieldEntry fi = fields[fieldInfo.name];
+        FieldEntry fi = fields.GetValueOrDefault(fieldInfo.name);
         if (fi == null)
         {
             return null;
@@ -358,7 +358,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
                 IOUtils.DeleteFilesSuppressingExceptions(t, segmentWriteState.directory, tempScoreQuantizedVectorName);
             }
 
-            throw t;
+            throw;
         }
 
         IndexInput quantizedScoreDataInput = segmentWriteState.directory.OpenInput(tempScoreQuantizedVectorName, segmentWriteState.context);
@@ -376,7 +376,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, quantizedScoreDataInput);
-            throw t;
+            throw;
         }
     }
 

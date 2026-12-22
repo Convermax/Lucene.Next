@@ -135,7 +135,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         bool hasNext;
                         hasNext = buffer.IncrementToken();
                         if (!(hasNext == true))
-                            Debug.Fail("hasNext==true");
+                            throw new InvalidOperationException("hasNext==true");
                         term = termAtt.ToString();
                     }
                     catch (System.IO.IOException e)
@@ -160,7 +160,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 {
                                     bool hasNext = buffer.IncrementToken();
                                     if (!(hasNext == true))
-                                        Debug.Fail("hasNext==true");
+                                        throw new InvalidOperationException("hasNext==true");
                                     term = termAtt.ToString();
                                 }
                                 catch (System.IO.IOException e)
@@ -184,7 +184,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 {
                                     bool hasNext = buffer.IncrementToken();
                                     if (!(hasNext == true))
-                                        Debug.Fail("hasNext==true");
+                                        throw new InvalidOperationException("hasNext==true");
                                     term = termAtt.ToString();
                                 }
                                 catch (System.IO.IOException e)
@@ -253,7 +253,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                             {
                                 bool hasNext = buffer.IncrementToken();
                                 if (!(hasNext == true))
-                                    Debug.Fail("hasNext==true");
+                                    throw new InvalidOperationException("hasNext==true");
                                 term = termAtt.ToString();
                                 if (posIncrAtt != null)
                                 {
@@ -319,7 +319,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         {
                             bool hasNext = buffer.IncrementToken();
                             if (!(hasNext == true))
-                                Debug.Fail("hasNext==true");
+                                throw new InvalidOperationException("hasNext==true");
                             term = termAtt.ToString();
                             if (posIncrAtt != null)
                             {

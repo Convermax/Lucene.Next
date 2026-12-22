@@ -26,7 +26,7 @@ public class MutableValueInt : MutableValue
     public override object ToObject()
     {
         if (!(exists || 0 == value))
-            Trace.Fail("exists||0==value");
+            throw new InvalidOperationException("exists||0==value");
         return exists ? value : null;
     }
 
@@ -48,7 +48,7 @@ public class MutableValueInt : MutableValue
     public override bool EqualsSameType(object other)
     {
         if (!(exists || 0 == value))
-            Trace.Fail("exists||0==value");
+            throw new InvalidOperationException("exists||0==value");
         MutableValueInt b = (MutableValueInt)(other);
         return value == b.value && exists == b.exists;
     }
@@ -56,7 +56,7 @@ public class MutableValueInt : MutableValue
     public override int CompareSameType(object other)
     {
         if (!(exists || 0 == value))
-            Trace.Fail("exists||0==value");
+            throw new InvalidOperationException("exists||0==value");
         MutableValueInt b = (MutableValueInt)(other);
         int ai = value;
         int bi = b.value;
@@ -72,7 +72,7 @@ public class MutableValueInt : MutableValue
     public override int GetHashCode()
     {
         if (!(exists || 0 == value))
-            Trace.Fail("exists||0==value");
+            throw new InvalidOperationException("exists||0==value");
         // TODO: if used in HashMap, it already mixes the value... maybe use a straight value?
         return (value >> 8) + (value >> 16);
     }

@@ -50,7 +50,7 @@ internal sealed class MultiSorter
             {
                 NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.GetParentField());
                 if (!(parentDocs != null))
-                    Debug.Fail("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
+                    throw new InvalidOperationException("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
                 parents[j] = Lucene.Util.BitSet.Of(parentDocs, codecReader.MaxDoc());
             }
 

@@ -221,7 +221,7 @@ public sealed class IndexReaderFunctions
 
             PostingsEnum pe = te.Postings(null);
             if (!(pe != null))
-                Debug.Fail("pe!=null");
+                throw new InvalidOperationException("pe!=null");
             return new AnonymousDoubleValues(pe);
         }
 
@@ -415,7 +415,7 @@ public sealed class IndexReaderFunctions
                 return true;
             if (!(o is NoCacheConstantDoubleValuesSource that))
                 return false;
-            return Double.Compare(that.value, value) == 0 && Objects.Equals(parent, that.parent);
+            return that.value.CompareTo(value) == 0 && Objects.Equals(parent, that.parent);
         }
 
         public override int GetHashCode()

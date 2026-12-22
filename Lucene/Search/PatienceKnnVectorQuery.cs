@@ -131,7 +131,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
 
     public override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
-        return new PatienceCollectorManager(@delegate.GetKnnCollectorManager(k, searcher));
+        return new PatienceCollectorManager(@delegate.GetKnnCollectorManager(k, searcher), this);
     }
 
     public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
@@ -192,8 +192,9 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
     internal class PatienceCollectorManager : KnnCollectorManager
     {
         internal readonly KnnCollectorManager knnCollectorManager;
-        internal PatienceCollectorManager(KnnCollectorManager knnCollectorManager)
+        internal PatienceCollectorManager(KnnCollectorManager knnCollectorManager, PatienceKnnVectorQuery pclass)
         {
+            this.pclass = pclass;
             this.knnCollectorManager = knnCollectorManager;
         }
 

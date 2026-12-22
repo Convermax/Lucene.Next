@@ -166,7 +166,7 @@ public class PayloadScoreQuery : SpanQuery
             }
 
             NumericDocValues norms = context.Reader().GetNormValues(field);
-            PayloadSpans payloadSpans = new PayloadSpans(spans, this.pclass.decoder);
+            PayloadSpans payloadSpans = new PayloadSpans(this.pclass, spans, this.pclass.decoder);
             var scorer = new PayloadSpanScorer(payloadSpans, innerWeight.GetSimScorer(), norms);
             return new DefaultScorerSupplier(scorer);
         }
@@ -219,7 +219,7 @@ public class PayloadScoreQuery : SpanQuery
     private class PayloadSpanScorer : SpanScorer
     {
         private readonly PayloadSpans spans;
-        private PayloadSpanScorer(PayloadSpans spans, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(spans, scorer, norms)
+        internal PayloadSpanScorer(PayloadSpans spans, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(spans, scorer, norms)
         {
             this.pclass = pclass;
             this.spans = spans;

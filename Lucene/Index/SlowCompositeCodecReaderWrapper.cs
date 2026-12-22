@@ -490,7 +490,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             OrdinalMap map = null;
             lock (cachedOrdMaps)
             {
-                map = cachedOrdMaps[field.name];
+                map = cachedOrdMaps.GetValueOrDefault(field.name);
                 if (map == null)
                 {
                     // uncached, or not a multi dv
@@ -506,7 +506,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             }
 
             if (!(map != null))
-                Trace.Fail("map!=null");
+                throw new InvalidOperationException("map!=null");
             int size = codecReaders.Length;
             SortedSetDocValues[] values = new SortedSetDocValues[size];
             long totalCost = 0;
@@ -1017,13 +1017,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             public override float[] VectorValue(int ord)
             {
                 if (!(ord >= 0 && ord < size))
-                    Trace.Fail("ord>=0&&ord<size");
+                    throw new InvalidOperationException("ord>=0&&ord<size");
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.
                 lastSubIndex = FindSub(ord, lastSubIndex, starts);
                 DocValuesSub<FloatVectorValues> sub = subs[lastSubIndex];
                 if (!(sub.sub != null))
-                    Debug.Fail("sub.sub!=null");
+                    throw new InvalidOperationException("sub.sub!=null");
                 return (sub.sub).VectorValue(ord - sub.ordStart);
             }
         }
@@ -1097,7 +1097,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             public override byte[] VectorValue(int ord)
             {
                 if (!(ord >= 0 && ord < size))
-                    Trace.Fail("ord>=0&&ord<size");
+                    throw new InvalidOperationException("ord>=0&&ord<size");
                 // We need to implement fully random-access API here in order to support callers like
                 // SortingCodecReader that rely on it.  We maintain lastSubIndex since we expect some
                 // repetition.

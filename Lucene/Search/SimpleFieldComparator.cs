@@ -22,7 +22,6 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 public abstract class SimpleFieldComparator<T> : FieldComparator<T>, LeafFieldComparator
-    where T: notnull
 {
     /// <summary>
     /// This method is called before collecting <code>context</code>.

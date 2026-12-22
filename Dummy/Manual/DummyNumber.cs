@@ -84,6 +84,7 @@ public class DummyNumber: IComparable<DummyNumber>
 
 
     public static implicit operator int(DummyNumber f) => f.IntValue();
+    public static explicit operator float(DummyNumber f) => f.FloatValue();
     public static implicit operator DummyNumber(int f) => new DummyNumber(f);
     public static implicit operator DummyNumber(long f) => new DummyNumber(f);
     public static implicit operator DummyNumber(float f) => new DummyNumber(f);

@@ -70,7 +70,7 @@ public abstract class DocIdSetIterator
         {
             // advance relies on minDoc <= maxDoc for correctness
             if (!(minDoc <= maxDoc))
-                Debug.Fail("minDoc<=maxDoc");
+                throw new InvalidOperationException("minDoc<=maxDoc");
             this.minDoc = minDoc;
             this.maxDoc = maxDoc;
         }
@@ -106,7 +106,7 @@ public abstract class DocIdSetIterator
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             if (!(offset <= doc))
-                Debug.Fail("offset<=doc");
+                throw new InvalidOperationException("offset<=doc");
             upTo = Math.Min(upTo, maxDoc);
             if (upTo > doc)
             {
@@ -179,7 +179,7 @@ public abstract class DocIdSetIterator
     protected int SlowAdvance(int target)
     {
         if (!(DocID() < target))
-            Trace.Fail("DocID()<target");
+            throw new InvalidOperationException("DocID()<target");
         int doc;
         do
         {
@@ -217,7 +217,7 @@ public abstract class DocIdSetIterator
     public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
         if (!(offset <= DocID()))
-            Debug.Fail("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
+            throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
         for (int doc = DocID(); doc < upTo; doc = NextDoc())
         {
             bitSet.Set(doc - offset);

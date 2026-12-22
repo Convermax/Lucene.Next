@@ -177,7 +177,7 @@ public class RandomCodec : AssertingCodec
             previousMappings.Put(name, codec);
             // Safety:
             if (!(previousMappings.Count < 10000))
-                Trace.Fail("test went insane");
+                throw new InvalidOperationException("test went insane");
         }
 
         return codec;
@@ -192,7 +192,7 @@ public class RandomCodec : AssertingCodec
             previousDVMappings.Put(name, codec);
             // Safety:
             if (!(previousDVMappings.Count < 10000))
-                Trace.Fail("test went insane");
+                throw new InvalidOperationException("test went insane");
         }
 
         return codec;
@@ -207,7 +207,7 @@ public class RandomCodec : AssertingCodec
             previousKnnMappings.Put(name, format);
             // Safety:
             if (!(previousKnnMappings.Count < 10000))
-                Debug.Fail("test went insane");
+                throw new InvalidOperationException("test went insane");
         }
 
         return format;

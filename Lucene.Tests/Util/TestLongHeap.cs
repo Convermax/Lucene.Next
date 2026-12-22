@@ -30,7 +30,7 @@ public class TestLongHeap : LuceneTestCase
         {
             int parent = i >>> 1;
             if (!(heapArray[parent] <= heapArray[i]))
-                Trace.Fail("heapArray[parent]<=heapArray[i]");
+                throw new InvalidOperationException("heapArray[parent]<=heapArray[i]");
         }
     }
 

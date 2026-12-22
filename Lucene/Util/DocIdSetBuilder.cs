@@ -177,7 +177,7 @@ public sealed class DocIdSetBuilder
         }
 
         if (!(numValuesPerDoc >= 1))
-            Trace.Fail("valueCount=" + valueCount + " docCount=" + docCount);
+            throw new InvalidOperationException("valueCount=" + valueCount + " docCount=" + docCount);
         // For ridiculously small sets, we'll just use a sorted int[]
         // maxDoc >>> 7 is a good value if you want to save memory, lower values
         // such as maxDoc >>> 11 should provide faster building but at the expense
@@ -303,7 +303,7 @@ public sealed class DocIdSetBuilder
     private void UpgradeToBitSet()
     {
         if (!(this.bitSet == null))
-            Trace.Fail("bitSet==null");
+            throw new InvalidOperationException("bitSet==null");
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         long counter = 0;
         foreach (Buffer buffer in buffers)
@@ -333,7 +333,7 @@ public sealed class DocIdSetBuilder
             if (bitSet != null)
             {
                 if (!(counter >= 0))
-                    Trace.Fail("counter>=0");
+                    throw new InvalidOperationException("counter>=0");
                 long cost = (long)Math.Round(counter / numValuesPerDoc);
                 return new BitDocIdSet(bitSet, cost);
             }
@@ -350,12 +350,12 @@ public sealed class DocIdSetBuilder
                 else
                 {
                     if (!(NoDups(concatenated.array, concatenated.length)))
-                        Trace.Fail("NoDups(concatenated.array,concatenated.length)");
+                        throw new InvalidOperationException("NoDups(concatenated.array,concatenated.length)");
                     l = concatenated.length;
                 }
 
                 if (!(l <= concatenated.length))
-                    Trace.Fail("l<=concatenated.length");
+                    throw new InvalidOperationException("l<=concatenated.length");
                 concatenated.array[l] = DocIdSetIterator.NO_MORE_DOCS;
                 return new IntArrayDocIdSet(concatenated.array, l);
             }
@@ -421,7 +421,7 @@ public sealed class DocIdSetBuilder
         {
             int value = arr[i];
             if (!(value >= previous))
-                Trace.Fail("value>=previous");
+                throw new InvalidOperationException("value>=previous");
             if (value != previous)
             {
                 arr[l++] = value;
@@ -437,7 +437,7 @@ public sealed class DocIdSetBuilder
         for (int i = 1; i < len; ++i)
         {
             if (!(a[i - 1] < a[i]))
-                Trace.Fail("a[i-1]<a[i]");
+                throw new InvalidOperationException("a[i-1]<a[i]");
         }
 
         return true;

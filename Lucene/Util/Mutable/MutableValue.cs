@@ -42,7 +42,7 @@ public abstract class MutableValue : IComparable<MutableValue>
             int c = c1.GetHashCode() - c2.GetHashCode();
             if (c == 0)
             {
-                c = c1.GetCanonicalName().CompareTo(c2.GetCanonicalName());
+                c = string.CompareOrdinal(c1.GetCanonicalName(), c2.GetCanonicalName());
             }
 
             return c;

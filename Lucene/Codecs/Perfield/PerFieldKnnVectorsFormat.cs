@@ -126,7 +126,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
             string formatName = format.GetName();
             int? suffix;
-            WriterAndSuffix writerAndSuffix = formats[format];
+            WriterAndSuffix writerAndSuffix = formats.GetValueOrDefault(format);
             if (writerAndSuffix == null)
             {
                 suffix = suffixes.GetValueOrDefaultNullable(formatName);
@@ -148,7 +148,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             {
                 // we've already seen this format, so just grab its suffix
                 if (!(suffixes.ContainsKey(formatName)))
-                    Trace.Fail("suffixes.ContainsKey(formatName)");
+                    throw new InvalidOperationException("suffixes.ContainsKey(formatName)");
                 suffix = writerAndSuffix.suffix;
             }
 
@@ -219,7 +219,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, formats.Values());
-                throw t;
+                throw;
             }
         }
 

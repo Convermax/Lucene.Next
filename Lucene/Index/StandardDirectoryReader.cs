@@ -74,7 +74,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             catch (Exception t)
             {
                 IOUtils.CloseWhileSuppressingExceptions(t, readers);
-                throw t;
+                throw;
             }
         }
 
@@ -114,7 +114,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 // IndexWriter's segmentInfos:
                 SegmentCommitInfo info = infos.Info(i);
                 if (!(info.info.dir == dir))
-                    Trace.Fail("info.info.dir==dir");
+                    throw new InvalidOperationException("info.info.dir==dir");
                 SegmentReader reader = readerFunction(info);
                 if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment((() => reader)))
                 {
@@ -173,7 +173,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             for (int i = sis.Count() - 1; i >= 0; i--)
             {
                 SegmentCommitInfo commitInfo = sis.Info(i);
-                SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders[commitInfo.info.name], commitInfo);
+                SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.info.name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
                 futures.Add(executor.Submit((() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor()))));
             }
 
@@ -224,7 +224,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 for (int i = sis.Count() - 1; i >= 0; i--)
                 {
                     SegmentCommitInfo commitInfo = sis.Info(i);
-                    SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders[commitInfo.info.name], commitInfo);
+                    SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.info.name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
                     readers[i] = CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor());
                 }
             }
@@ -309,7 +309,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 {
                     // Steal the ref returned by SegmentReader ctor:
                     if (!(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
-                        Debug.Fail("commitInfo.info.dir==oldReader.GetSegmentInfo().info.dir");
+                        throw new InvalidOperationException("commitInfo.info.dir==oldReader.GetSegmentInfo().info.dir");
                     if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
                     {
                         // only DV updates

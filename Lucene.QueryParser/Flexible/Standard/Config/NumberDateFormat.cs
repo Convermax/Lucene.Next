@@ -45,7 +45,7 @@ public class NumberDateFormat : NumberFormat
         return dateFormat.Format((number).AsMsDateTime(), toAppendTo, pos);
     }
 
-    public override Number Parse(string source, ParsePosition parsePosition)
+    public virtual Number Parse(string source, ParsePosition parsePosition)
     {
         Date date = dateFormat.Parse(source, parsePosition);
         return (date == null) ? null : date.GetTime();

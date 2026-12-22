@@ -62,7 +62,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -109,7 +109,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, @in);
-            throw t;
+            throw;
         }
     }
 

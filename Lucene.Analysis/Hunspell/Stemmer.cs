@@ -56,7 +56,7 @@ internal sealed class Stemmer
     /// <returns>List of stems for the word</returns>
     public IList<CharsRef> Stem(char[] word, int length)
     {
-        IList<CharsRef> list = new List();
+        IList<CharsRef> list = new List<CharsRef>();
         Analyze(word, length, ((stem, _, morphDataId, _, _, _, _) =>
         {
             list.Add(NewStem(stem, morphDataId));

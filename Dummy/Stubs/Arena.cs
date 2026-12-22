@@ -15,7 +15,8 @@ public class Arena
         return new Arena();
     }
 
-    public void Dispose()
+    // Virtual so a ref-counted arena unmaps only on its last release: callers hold it as Arena.
+    public virtual void Dispose()
     {
         IsDisposed = true;
         this.OnDispose?.Invoke(this, null);

@@ -145,10 +145,10 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         // new DocValuesType while this format is
         // still used for writing, we remember to fix this encoding:
         if (!(Enum.GetValues<DocValuesType>().Length == 6))
-            Trace.Fail("DocValuesType.Values().length==6"); ;
+            throw new InvalidOperationException("DocValuesType.Values().length==6"); ;
         // still used for writing, we remember to fix this encoding:
-        if (!(Enum.GetValues<IndexOptions>().Length == 5))
-            Trace.Fail("IndexOptions.Values().length==5");
+        if (!(Enum.GetValues<IndexOptions>().Length == 6))
+            throw new InvalidOperationException("IndexOptions.Values().length==6");
     }
 
     private static byte DocValuesByte(DocValuesType type)

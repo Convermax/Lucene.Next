@@ -180,7 +180,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
                 // check the dictionary
                 if (dictionary == null || dictionary.Contains(termAtt.Buffer(), start, partLength))
                 {
-                    tokens.Add(new CompoundToken(start, partLength));
+                    tokens.Add(new CompoundToken(this, start, partLength));
                     // mark the current hyp as consumed
                     consumed = j;
                     if (!calcSubMatches)
@@ -194,7 +194,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
                     // check the dictionary again with a word that is one character
                     // shorter to avoid problems with genitive 's characters and
                     // other binding characters
-                    tokens.Add(new CompoundToken(start, partLength - 1));
+                    tokens.Add(new CompoundToken(this, start, partLength - 1));
                     // mark the current hyp as consumed
                     consumed = j;
                     if (!calcSubMatches)

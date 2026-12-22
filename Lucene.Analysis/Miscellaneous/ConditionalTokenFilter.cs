@@ -36,8 +36,9 @@ public abstract class ConditionalTokenFilter : TokenFilter
     {
         private readonly OffsetAttribute offsetAtt;
         private readonly PositionIncrementAttribute posIncAtt;
-        public OneTimeWrapper(AttributeSource attributeSource) : base(attributeSource)
+        public OneTimeWrapper(AttributeSource attributeSource, ConditionalTokenFilter pclass) : base(attributeSource)
         {
+            this.pclass = pclass;
             this.offsetAtt = attributeSource.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             this.posIncAtt = attributeSource.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
@@ -118,7 +119,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
     protected ConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input)
     {
         posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        this.@delegate = inputFactory.Apply(new OneTimeWrapper(this.input));
+        this.@delegate = inputFactory.Apply(new OneTimeWrapper(this.input, this));
     }
 
     /// <summary>

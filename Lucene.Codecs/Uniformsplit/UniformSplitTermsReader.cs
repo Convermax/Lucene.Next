@@ -79,7 +79,7 @@ public class UniformSplitTermsReader : FieldsProducer
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, blockInput, dictionaryInput);
-            throw t;
+            throw;
         }
     }
 

@@ -113,7 +113,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             }
 
             if (!(reader.NumDocs() + numExtraLiveDocs <= reader.MaxDoc()))
-                Trace.Fail("numDocs: " + reader.NumDocs() + " numExtraLiveDocs: " + numExtraLiveDocs + " maxDoc: " + reader.MaxDoc());
+                throw new InvalidOperationException("numDocs: " + reader.NumDocs() + " numExtraLiveDocs: " + numExtraLiveDocs + " maxDoc: " + reader.MaxDoc());
             return FilterCodecReader.WrapLiveDocs(reader, cloneLiveDocs, reader.NumDocs() + numExtraLiveDocs);
         }
         else
@@ -181,9 +181,9 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         }
 
         if (!(numDeletesToMerge >= 0))
-            Trace.Fail("numDeletesToMerge: " + numDeletesToMerge);
+            throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge);
         if (!(numDeletesToMerge <= info.info.MaxDoc()))
-            Trace.Fail("numDeletesToMerge: " + numDeletesToMerge + " maxDoc:" + info.info.MaxDoc());
+            throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge + " maxDoc:" + info.info.MaxDoc());
         return numDeletesToMerge;
     }
 }

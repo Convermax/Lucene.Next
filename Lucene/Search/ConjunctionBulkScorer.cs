@@ -88,7 +88,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
     {
         if (!(lead1.DocID() >= lead2.DocID()))
-            Trace.Fail("lead1.DocID()>=lead2.DocID()");
+            throw new InvalidOperationException("lead1.DocID()>=lead2.DocID()");
         if (lead1.DocID() < min)
         {
             lead1.Advance(min);
@@ -132,7 +132,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                     }
 
                     if (!(it.DocID() == doc))
-                        Trace.Fail("it.DocID()==doc");
+                        throw new InvalidOperationException("it.DocID()==doc");
                 }
 
                 if (match)
@@ -147,11 +147,10 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             }
         }
 
-        advanceHead:
             for (int doc = lead1.DocID(); doc < max;)
             {
                 if (!(lead2.DocID() < doc))
-                    Trace.Fail("lead2.DocID()<doc");
+                    throw new InvalidOperationException("lead2.DocID()<doc");
                 if (acceptDocs != null && acceptDocs[doc] == false)
                 {
                     doc = lead1.NextDoc();
@@ -180,7 +179,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                 }
 
                 if (!(lead2.DocID() == doc))
-                    Trace.Fail("lead2.DocID()==doc");
+                    throw new InvalidOperationException("lead2.DocID()==doc");
                 foreach (DocIdSetIterator it in others)
                 {
                     if (it.DocID() < doc)
@@ -189,16 +188,17 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                         if (next != doc)
                         {
                             doc = lead1.Advance(next);
-                            continue;
+                            goto continueAdvanceHead;
                         }
                     }
 
                     if (!(it.DocID() == doc))
-                        Trace.Fail("it.DocID()==doc");
+                        throw new InvalidOperationException("it.DocID()==doc");
                 }
 
                 collector.Collect(doc);
                 doc = lead1.NextDoc();
+                continueAdvanceHead:;
             }
 
         return lead1.DocID();

@@ -66,7 +66,7 @@ internal class TrieReader
         internal virtual IndexInput FloorData(TrieReader r)
         {
             if (!(IsFloor()))
-                Debug.Fail("IsFloor()");
+                throw new InvalidOperationException("IsFloor()");
             r.input.Seek(floorDataFp);
             return r.input;
         }
@@ -141,7 +141,7 @@ internal class TrieReader
         {
             // has output
             if (!(sign == TrieBuilder.SIGN_SINGLE_CHILD_WITH_OUTPUT))
-                Debug.Fail("sign==TrieBuilder.SIGN_SINGLE_CHILD_WITH_OUTPUT");
+                throw new InvalidOperationException("sign==TrieBuilder.SIGN_SINGLE_CHILD_WITH_OUTPUT");
             int encodedOutputFpBytesMinus1 = (term >>> 5) & 0x07;
             long offset = fp + childDeltaFpBytesMinus1 + 3;
             long encodedFp = access.ReadLong(offset) & BYTES_MINUS_1_MASK[encodedOutputFpBytesMinus1];

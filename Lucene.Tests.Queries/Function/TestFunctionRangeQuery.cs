@@ -96,7 +96,7 @@ public class TestFunctionRangeQuery : FunctionTestSetup
         {
             writer.DeleteDocuments(new FunctionRangeQuery(valueSource, 3, 3, true, true)); // delete the one with #3
             if (!(writer.HasDeletions()))
-                Debug.Fail("writer.HasDeletions()");
+                throw new InvalidOperationException("writer.HasDeletions()");
             using (IndexReader indexReader2 = DirectoryReader.Open(writer))
             {
                 IndexSearcher indexSearcher2 = new IndexSearcher(indexReader2);

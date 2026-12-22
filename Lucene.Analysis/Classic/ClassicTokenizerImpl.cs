@@ -157,7 +157,7 @@ internal class ClassicTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length() - 1;
+        int l = packed.Length - 1;
         while (i < l)
         {
             int high = packed.CharAt(i++) << 16;

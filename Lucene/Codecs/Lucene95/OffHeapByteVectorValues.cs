@@ -45,7 +45,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
         this.size = size;
         this.slice = slice;
         this.byteSize = byteSize;
-        byteBuffer = Special.ByteBuffer.Allocate(byteSize);
+        byteBuffer = Special.ByteBuffer.Wrap(new byte[byteSize]);
         binaryValue = byteBuffer.Array;
         this.similarityFunction = similarityFunction;
         this.flatVectorsScorer = flatVectorsScorer;

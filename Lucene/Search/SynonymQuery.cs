@@ -213,7 +213,7 @@ public sealed class SynonymQuery : Query
         internal SynonymWeight(SynonymQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
             if (!(scoreMode.NeedsScores()))
-                Trace.Fail("scoreMode.NeedsScores()");
+                throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.pclass = query;
             this.scoreMode = scoreMode;
             FieldStats fieldStats = searcher.FieldStats(this.pclass.field);
@@ -278,7 +278,7 @@ public sealed class SynonymQuery : Query
                     else
                     {
                         if (!(scorer is TermScorer))
-                            Trace.Fail("scorerisTermScorer");
+                            throw new InvalidOperationException("scorerisTermScorer");
                         freq = ((TermScorer)(scorer)).Freq();
                     }
 
@@ -460,7 +460,7 @@ public sealed class SynonymQuery : Query
     internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
     {
         if (!(impactsEnums.Length == boosts.Length))
-            Trace.Fail("impactsEnums.length==boosts.length");
+            throw new InvalidOperationException("impactsEnums.length==boosts.length");
         return new AnonymousImpactsSource(impactsEnums, boosts);
     }
     class SubIterator
@@ -567,7 +567,7 @@ public sealed class SynonymQuery : Query
             }
 
             if (!(toMerge.Count > 0))
-                Trace.Fail("toMerge.Count>0"); // otherwise it would mean the docID is > docIdUpTo, which is wrong
+                throw new InvalidOperationException("toMerge.Count>0"); // otherwise it would mean the docID is > docIdUpTo, which is wrong
             if (toMerge.Count == 1)
             {
                 // common if one synonym is common and the other one is rare
@@ -611,7 +611,7 @@ public sealed class SynonymQuery : Query
                     int prevFreq = mergedImpacts.freqs[mergedImpacts.size - 1];
                     long prevNorm = mergedImpacts.norms[mergedImpacts.size - 1];
                     if (!(LongUtils.CompareUnsigned(prevNorm, norm) < 0))
-                        Debug.Fail("Long.CompareUnsigned(prevNorm,norm)<0");
+                        throw new InvalidOperationException("Long.CompareUnsigned(prevNorm,norm)<0");
                     if (freqUpperBound > prevFreq)
                     {
                         mergedImpacts.Add(freqUpperBound, norm);

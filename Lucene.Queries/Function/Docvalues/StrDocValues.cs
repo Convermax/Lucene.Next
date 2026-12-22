@@ -70,11 +70,5 @@ public abstract class StrDocValues : FunctionValues
         {
             mval.exists = this.pclass.BytesVal(doc, mval.value);
         }
-
-        private readonly StrDocValues pclass;
-        public AnonymousValueFiller(StrDocValues pclass)
-        {
-            this.pclass = pclass;
-        }
     }
 }

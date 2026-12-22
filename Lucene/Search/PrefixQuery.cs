@@ -58,7 +58,7 @@ public class PrefixQuery : AutomatonQuery
         automaton.AddTransition(lastState, lastState, 0, 255);
         automaton.FinishState();
         if (!(automaton.IsDeterministic()))
-            Trace.Fail("automaton.IsDeterministic()");
+            throw new InvalidOperationException("automaton.IsDeterministic()");
         return automaton;
     }
 

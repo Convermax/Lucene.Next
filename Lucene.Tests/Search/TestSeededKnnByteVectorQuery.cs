@@ -169,7 +169,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                     // we may get fewer results than requested if there are deletions, but this test doesn't
                     // check that
                     if (!(reader.HasDeletions() == false))
-                        Debug.Fail("reader.HasDeletions()==false");
+                        throw new InvalidOperationException("reader.HasDeletions()==false");
                     // All documents as seeds
                     AtomicInt32 seedCalls = new AtomicInt32();
                     Query seed1 = MatchAllDocsQuery.INSTANCE;
@@ -314,7 +314,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                 {
                     DocIdSetIterator iterator = seeded.EntryPoints();
                     if (!(iterator.Cost() > 0))
-                        Debug.Fail("iterator.Cost()>0");
+                        throw new InvalidOperationException("iterator.Cost()>0");
                     this.pclass.pclass.seedCalls.IncrementAndGet();
                     return iterator;
                 }

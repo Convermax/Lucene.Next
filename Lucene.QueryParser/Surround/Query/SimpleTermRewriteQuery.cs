@@ -30,8 +30,8 @@ internal class SimpleTermRewriteQuery : RewriteQuery<SimpleTerm>
 
     public override Lucene.Search.Query Rewrite(IndexSearcher indexSearcher)
     {
-        IList<Query> luceneSubQueries = new List();
-        srndQuery.VisitMatchingTerms(indexSearcher.GetIndexReader(), fieldName, new AnonymousMatchingTermVisitor());
+        IList<Lucene.Search.Query> luceneSubQueries = new List<Lucene.Search.Query>();
+        srndQuery.VisitMatchingTerms(indexSearcher.GetIndexReader(), fieldName, new AnonymousMatchingTermVisitor(this, luceneSubQueries));
         return (luceneSubQueries.Count == 0) ? MatchNoDocsQuery.INSTANCE : (luceneSubQueries.Count == 1) ? luceneSubQueries[0] : SrndBooleanQuery.MakeBooleanQuery(luceneSubQueries, BooleanClause.Occur.SHOULD); /* OR the subquery terms */
     }
 

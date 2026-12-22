@@ -154,7 +154,7 @@ public abstract class LogMergePolicy : MergePolicy
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
             if (!(AssertDelCount(delCount, info)))
-                Trace.Fail("AssertDelCount(delCount,info)");
+                throw new InvalidOperationException("AssertDelCount(delCount,info)");
             return (info.info.MaxDoc() - (long)(delCount));
         }
         else
@@ -337,7 +337,7 @@ public abstract class LogMergePolicy : MergePolicy
     public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (!(maxNumSegments > 0))
-            Trace.Fail("maxNumSegments>0");
+            throw new InvalidOperationException("maxNumSegments>0");
         if (Verbose(mergeContext))
         {
             Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + segmentsToMerge, mergeContext);
@@ -428,13 +428,13 @@ public abstract class LogMergePolicy : MergePolicy
         Lucene.Index.MergePolicy.MergeSpecification spec = new Lucene.Index.MergePolicy.MergeSpecification();
         int firstSegmentWithDeletions = -1;
         if (!(mergeContext != null))
-            Trace.Fail("mergeContext!=null");
+            throw new InvalidOperationException("mergeContext!=null");
         for (int i = 0; i < numSegments; i++)
         {
             SegmentCommitInfo info = segmentInfos.Info(i);
             int delCount = mergeContext.NumDeletesToMerge(info);
             if (!(AssertDelCount(delCount, info)))
-                Trace.Fail("AssertDelCount(delCount,info)");
+                throw new InvalidOperationException("AssertDelCount(delCount,info)");
             if (delCount > 0)
             {
                 if (Verbose(mergeContext))
@@ -686,7 +686,7 @@ public abstract class LogMergePolicy : MergePolicy
                     {
                         mergeInfos.Add(levels[i].info);
                         if (!(infos.Contains(levels[i].info)))
-                            Trace.Fail("infos.Contains(levels[i].info)");
+                            throw new InvalidOperationException("infos.Contains(levels[i].info)");
                     }
 
                     if (Verbose(mergeContext))

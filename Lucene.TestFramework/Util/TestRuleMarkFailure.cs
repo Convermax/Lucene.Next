@@ -55,7 +55,7 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
                     this.pclass.MarkFailed();
                 }
 
-                throw t;
+                throw;
             }
         }
 

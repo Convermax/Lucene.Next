@@ -72,9 +72,9 @@ public class TestQueryParser : QueryParserTestBase
     public override Query GetQuery(string query, CommonQueryParserConfiguration cqpC)
     {
         if (!(cqpC != null))
-            Debug.Fail("Parameter must not be null");
+            throw new InvalidOperationException("Parameter must not be null");
         if (!((cqpC is QueryParser)))
-            Debug.Fail("Parameter must be instance of QueryParser");
+            throw new InvalidOperationException("Parameter must be instance of QueryParser");
         QueryParser qp = (QueryParser)(cqpC);
         return qp.Parse(query);
     }
@@ -92,7 +92,7 @@ public class TestQueryParser : QueryParserTestBase
     public override void SetDefaultOperatorOR(CommonQueryParserConfiguration cqpC)
     {
         if (!((cqpC is QueryParser)))
-            Debug.Fail("(cqpCisQueryParser)");
+            throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)(cqpC);
         qp.SetDefaultOperator(Operator.OR);
     }
@@ -100,7 +100,7 @@ public class TestQueryParser : QueryParserTestBase
     public override void SetDefaultOperatorAND(CommonQueryParserConfiguration cqpC)
     {
         if (!((cqpC is QueryParser)))
-            Debug.Fail("(cqpCisQueryParser)");
+            throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)(cqpC);
         qp.SetDefaultOperator(Operator.AND);
     }
@@ -108,7 +108,7 @@ public class TestQueryParser : QueryParserTestBase
     public override void SetAutoGeneratePhraseQueries(CommonQueryParserConfiguration cqpC, bool value)
     {
         if (!((cqpC is QueryParser)))
-            Debug.Fail("(cqpCisQueryParser)");
+            throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)(cqpC);
         qp.SetAutoGeneratePhraseQueries(value);
     }
@@ -116,7 +116,7 @@ public class TestQueryParser : QueryParserTestBase
     public override void SetDateResolution(CommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
     {
         if (!((cqpC is QueryParser)))
-            Debug.Fail("(cqpCisQueryParser)");
+            throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)(cqpC);
         qp.SetDateResolution(field.ToString(), value);
     }

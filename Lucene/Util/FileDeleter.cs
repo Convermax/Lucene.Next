@@ -251,7 +251,7 @@ public sealed class FileDeleter
         foreach (string fileName in toDelete)
         {
             if (!(Exists(fileName) == false))
-                Trace.Fail("Exists(fileName)==false");
+                throw new InvalidOperationException("Exists(fileName)==false");
             if (fileName.StartsWith(IndexFileNames.SEGMENTS))
             {
                 Delete(fileName);
@@ -263,7 +263,7 @@ public sealed class FileDeleter
         foreach (string fileName in toDelete)
         {
             if (!(Exists(fileName) == false))
-                Trace.Fail("Exists(fileName)==false");
+                throw new InvalidOperationException("Exists(fileName)==false");
             if (fileName.StartsWith(IndexFileNames.SEGMENTS) == false)
             {
                 Delete(fileName);
@@ -312,7 +312,7 @@ public sealed class FileDeleter
             else
             {
                 if (!(count > 0))
-                    Trace.Fail(Thread.CurrentThread.GetName() + ": RefCount is 0 pre-increment for file \"" + fileName + "\"");
+                    throw new InvalidOperationException(Thread.CurrentThread.GetName() + ": RefCount is 0 pre-increment for file \"" + fileName + "\"");
             }
 
             return ++count;
@@ -321,7 +321,7 @@ public sealed class FileDeleter
         public int DecRef()
         {
             if (!(count > 0))
-                Trace.Fail(Thread.CurrentThread.GetName() + ": RefCount is 0 pre-decrement for file \"" + fileName + "\"");
+                throw new InvalidOperationException(Thread.CurrentThread.GetName() + ": RefCount is 0 pre-decrement for file \"" + fileName + "\"");
             return --count;
         }
     }

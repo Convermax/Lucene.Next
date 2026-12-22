@@ -62,14 +62,14 @@ public sealed class FieldsIndexWriter : IDisposable
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
     internal void WriteIndex(int numDocs, long startPointer)
     {
         if (!(startPointer >= previousFP))
-            Trace.Fail("startPointer>=previousFP");
+            throw new InvalidOperationException("startPointer>=previousFP");
         docsOut.WriteVInt(numDocs);
         filePointersOut.WriteVLong(startPointer - previousFP);
         previousFP = startPointer;

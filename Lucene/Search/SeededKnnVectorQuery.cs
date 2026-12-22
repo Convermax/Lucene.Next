@@ -97,7 +97,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
 
     public override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
     {
-        return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new SeededCollectorManager(knnCollectorManager));
+        return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new SeededCollectorManager(knnCollectorManager, this));
     }
 
     public override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
@@ -262,8 +262,9 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
     internal class SeededCollectorManager : KnnCollectorManager
     {
         internal readonly KnnCollectorManager knnCollectorManager;
-        internal SeededCollectorManager(KnnCollectorManager knnCollectorManager)
+        internal SeededCollectorManager(KnnCollectorManager knnCollectorManager, SeededKnnVectorQuery pclass)
         {
+            this.pclass = pclass;
             this.knnCollectorManager = knnCollectorManager;
         }
 

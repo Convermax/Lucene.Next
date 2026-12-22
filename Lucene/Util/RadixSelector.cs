@@ -173,7 +173,7 @@ public abstract class RadixSelector : Selector
         }
 
         if (!(AssertHistogram(commonPrefixLength, histogram)))
-            Trace.Fail("AssertHistogram(commonPrefixLength,histogram)");
+            throw new InvalidOperationException("AssertHistogram(commonPrefixLength,histogram)");
         int bucketFrom = from;
         for (int bucket = 0; bucket < HISTOGRAM_SIZE; ++bucket)
         {
@@ -211,12 +211,12 @@ public abstract class RadixSelector : Selector
         if (numberOfUniqueBytes == 1)
         {
             if (!(commonPrefixLength >= 1))
-                Trace.Fail("commonPrefixLength>=1");
+                throw new InvalidOperationException("commonPrefixLength>=1");
         }
         else
         {
             if (!(commonPrefixLength == 0))
-                Trace.Fail("commonPrefixLength==0");
+                throw new InvalidOperationException("commonPrefixLength==0");
         }
 
         return true;
@@ -299,13 +299,13 @@ public abstract class RadixSelector : Selector
         {
             // the loop got broken because there is no common prefix
             if (!(commonPrefixLength == 0))
-                Trace.Fail("commonPrefixLength==0");
+                throw new InvalidOperationException("commonPrefixLength==0");
             BuildHistogram(i + 1, to, k, histogram);
         }
         else
         {
             if (!(commonPrefixLength > 0))
-                Trace.Fail("commonPrefixLength>0");
+                throw new InvalidOperationException("commonPrefixLength>0");
             histogram[commonPrefix[0] + 1] = to - from;
         }
 
@@ -372,9 +372,9 @@ public abstract class RadixSelector : Selector
             else
             {
                 if (!(left == bucketFrom))
-                    Trace.Fail("left==bucketFrom");
+                    throw new InvalidOperationException("left==bucketFrom");
                 if (!(right == bucketTo - 1))
-                    Trace.Fail("right==bucketTo-1");
+                    throw new InvalidOperationException("right==bucketTo-1");
                 break;
             }
         }

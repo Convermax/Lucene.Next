@@ -31,7 +31,7 @@ public class FloatUtils
 
     public static float NextDown(float f)
     {
-        throw new NotImplementedException();
+        return MathUtils.NextDown(f);
     }
 
     public static float NextUp(float f)

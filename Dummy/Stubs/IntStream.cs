@@ -74,7 +74,7 @@ public class IntStream:IEnumerable<int>
 
     public Stream<int> Boxed()
     {
-        throw new NotImplementedException();
+        return new Stream<int>(enumerable);
     }
     public OptionalInt Min()
     {

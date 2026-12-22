@@ -169,7 +169,6 @@ public class QueryParser : QueryParserConstants
     {
         Token fieldName;
         List<string> fieldNames = null;
-        label_1:
             while (true)
             {
                 if (Jj_2_1(2))
@@ -205,7 +204,6 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries = null;
         Token oprt = null;
         q = AndQuery();
-        label_2:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -217,7 +215,7 @@ public class QueryParser : QueryParserConstants
 
                     default:
                         jj_la1[0] = jj_gen;
-                        break;
+                        goto breakLabel2;
                 }
 
                 oprt = Jj_consume_token(OR);
@@ -231,6 +229,8 @@ public class QueryParser : QueryParserConstants
                 q = AndQuery();
                 queries.Add(q);
             }
+
+        breakLabel2:;
 
         {
             if ("" != null)
@@ -246,7 +246,6 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries = null;
         Token oprt = null;
         q = NotQuery();
-        label_3:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -258,7 +257,7 @@ public class QueryParser : QueryParserConstants
 
                     default:
                         jj_la1[1] = jj_gen;
-                        break;
+                        goto breakLabel3;
                 }
 
                 oprt = Jj_consume_token(AND);
@@ -272,6 +271,8 @@ public class QueryParser : QueryParserConstants
                 q = NotQuery();
                 queries.Add(q);
             }
+
+        breakLabel3:;
 
         {
             if ("" != null)
@@ -287,7 +288,6 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries = null;
         Token oprt = null;
         q = NQuery();
-        label_4:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -299,7 +299,7 @@ public class QueryParser : QueryParserConstants
 
                     default:
                         jj_la1[2] = jj_gen;
-                        break;
+                        goto breakLabel4;
                 }
 
                 oprt = Jj_consume_token(NOT);
@@ -313,6 +313,8 @@ public class QueryParser : QueryParserConstants
                 q = NQuery();
                 queries.Add(q);
             }
+
+        breakLabel4:;
 
         {
             if ("" != null)
@@ -328,7 +330,6 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries;
         Token dt;
         q = WQuery();
-        label_5:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -340,7 +341,7 @@ public class QueryParser : QueryParserConstants
 
                     default:
                         jj_la1[3] = jj_gen;
-                        break;
+                        goto breakLabel5;
                 }
 
                 dt = Jj_consume_token(N);
@@ -350,6 +351,8 @@ public class QueryParser : QueryParserConstants
                 queries.Add(q);
                 q = GetDistanceQuery(queries, true, dt, false);
             }
+
+        breakLabel5:;
 
         {
             if ("" != null)
@@ -365,7 +368,6 @@ public class QueryParser : QueryParserConstants
         List<SrndQuery> queries;
         Token wt;
         q = PrimaryQuery();
-        label_6:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -377,7 +379,7 @@ public class QueryParser : QueryParserConstants
 
                     default:
                         jj_la1[4] = jj_gen;
-                        break;
+                        goto breakLabel6;
                 }
 
                 wt = Jj_consume_token(W);
@@ -387,6 +389,8 @@ public class QueryParser : QueryParserConstants
                 queries.Add(q);
                 q = GetDistanceQuery(queries, true, wt, true);
             }
+
+        breakLabel6:;
 
         {
             if ("" != null)
@@ -520,7 +524,6 @@ public class QueryParser : QueryParserConstants
         Jj_consume_token(LPAREN);
         q = FieldsQuery();
         queries.Add(q);
-        label_7:
             while (true)
             {
                 Jj_consume_token(COMMA);
@@ -535,9 +538,11 @@ public class QueryParser : QueryParserConstants
 
                     default:
                         jj_la1[7] = jj_gen;
-                        break;
+                        goto breakLabel7;
                 }
             }
+
+        breakLabel7:;
 
         Jj_consume_token(RPAREN);
         {
@@ -648,7 +653,6 @@ public class QueryParser : QueryParserConstants
     public void OptionalWeights(SrndQuery q)
     {
         Token weight = null;
-        label_8:
             while (true)
             {
                 switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -660,7 +664,7 @@ public class QueryParser : QueryParserConstants
 
                     default:
                         jj_la1[9] = jj_gen;
-                        break;
+                        goto breakLabel8;
                 }
 
                 Jj_consume_token(CARAT);
@@ -668,7 +672,7 @@ public class QueryParser : QueryParserConstants
                 float f;
                 try
                 {
-                    f = float.Parse(weight.image);
+                    f = float.Parse(weight.image, System.Globalization.CultureInfo.InvariantCulture);
                 }
                 catch (Exception floatExc)
                 {
@@ -688,6 +692,8 @@ public class QueryParser : QueryParserConstants
 
                 q.SetWeight(f * q.GetWeight()); /* left associative, fwiw */
             }
+
+        breakLabel8:;
     }
 
     private bool Jj_2_1(int xla)
@@ -1044,7 +1050,7 @@ public class QueryParser : QueryParserConstants
         return new ParseException(token, exptokseq, tokenImage);
     }
 
-    private bool trace_enabled;
+    private bool trace_enabled = false;
     /// <summary>
     /// Trace enabled.
     /// </summary>

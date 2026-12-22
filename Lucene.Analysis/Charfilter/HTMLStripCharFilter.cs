@@ -225,7 +225,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length() - 1;
+        int l = packed.Length - 1;
         while (i < l)
         {
             int high = packed.CharAt(i++) << 16;
@@ -1067,7 +1067,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         internal virtual int NextChar()
         {
             if (!((!IsRead())))
-                Debug.Fail("Attempting to read past the end of a segment.");
+                throw new InvalidOperationException("Attempting to read past the end of a segment.");
             return buf[pos++];
         }
 
@@ -1589,7 +1589,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             catch (Exception e)
                             {
                                 if (!(false))
-                                    Debug.Fail("Exception parsing code point '" + decimalCharRef + "'");
+                                    throw new InvalidOperationException("Exception parsing code point '" + decimalCharRef + "'");
                             }
 
                             if (codePoint <= 0x10FFFF)
@@ -1926,7 +1926,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             catch (Exception e)
                             {
                                 if (!(false))
-                                    Debug.Fail("Exception parsing hex code point '" + hexCharRef + "'");
+                                    throw new InvalidOperationException("Exception parsing hex code point '" + hexCharRef + "'");
                             }
 
                             if (codePoint <= 0x10FFFF)
@@ -2239,7 +2239,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
+                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                         }
 
                         if (Char.IsHighSurrogate(highSurrogate))
@@ -2254,7 +2254,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             {
                                 // should never happen
                                 if (!(false))
-                                    Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
+                                    throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                             }
 
                             if (Char.IsLowSurrogate(lowSurrogate))
@@ -2295,7 +2295,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
+                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                         }
 
                         if (Char.IsHighSurrogate(highSurrogate))
@@ -2310,7 +2310,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             {
                                 // should never happen
                                 if (!(false))
-                                    Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
+                                    throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                             }
 
                             // add (previously matched input length) + (this match length) - (substitution length)
@@ -2345,7 +2345,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
+                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                         }
 
                         try
@@ -2357,7 +2357,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
+                                throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                         }
 
                         if (Char.IsLowSurrogate(lowSurrogate))
@@ -2398,7 +2398,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
+                                throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                         }
 
                         try
@@ -2409,7 +2409,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         {
                             // should never happen
                             if (!(false))
-                                Debug.Fail("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
+                                throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                         }
 
                         // add (previously matched input length) + (this match length) - (substitution length)

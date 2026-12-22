@@ -247,7 +247,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         while (pointTree.MoveToSibling());
         bool moved = pointTree.MoveToParent();
         if (!(moved))
-            Trace.Fail("moved");
+            throw new InvalidOperationException("moved");
         return null;
     }
 
@@ -283,7 +283,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             {
                 int cmp = comparator(packedValue, 0, vd.value, 0);
                 if (!(cmp >= 0))
-                    Trace.Fail("cmp>=0");
+                    throw new InvalidOperationException("cmp>=0");
                 if (cmp > 0)
                 {
                     vd.done = true;
@@ -443,7 +443,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     private bool MatchNone(PointValues points, byte[] queryLowerPoint, byte[] queryUpperPoint)
     {
         if (!(points.GetNumDimensions() == 1))
-            Trace.Fail("points.GetNumDimensions()==1");
+            throw new InvalidOperationException("points.GetNumDimensions()==1");
         Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         return comparator(points.GetMinPackedValue(), 0, queryUpperPoint, 0) > 0 || comparator(points.GetMaxPackedValue(), 0, queryLowerPoint, 0) < 0;
     }
@@ -451,7 +451,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     private bool MatchAll(PointValues points, byte[] queryLowerPoint, byte[] queryUpperPoint)
     {
         if (!(points.GetNumDimensions() == 1))
-            Trace.Fail("points.GetNumDimensions()==1");
+            throw new InvalidOperationException("points.GetNumDimensions()==1");
         Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         return comparator(points.GetMinPackedValue(), 0, queryLowerPoint, 0) >= 0 && comparator(points.GetMaxPackedValue(), 0, queryUpperPoint, 0) <= 0;
     }
@@ -487,7 +487,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
 
         if (!(lowerValue <= upperValue))
-            Trace.Fail("lowerValue<=upperValue");
+            throw new InvalidOperationException("lowerValue<=upperValue");
         byte[] queryLowerPoint;
         byte[] queryUpperPoint;
         if (points.GetBytesPerDimension() == sizeof(int))
@@ -757,7 +757,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         internal BoundedDocIdSetIterator(int firstDoc, int lastDoc, DocIdSetIterator @delegate)
         {
             if (!(@delegate != null))
-                Trace.Fail("@delegate!=null");
+                throw new InvalidOperationException("@delegate!=null");
             this.firstDoc = firstDoc;
             this.lastDoc = lastDoc;
             this.@delegate = @delegate;

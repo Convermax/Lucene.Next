@@ -78,9 +78,9 @@ public abstract class SimilarityBase : Similarity
     {
         // TODO: validate this for real, somewhere else
         if (!(termStats.totalTermFreq <= fieldStats.sumTotalTermFreq))
-            Debug.Fail("termStats.TotalTermFreq()<=fieldStats.SumTotalTermFreq()");
+            throw new InvalidOperationException("termStats.TotalTermFreq()<=fieldStats.SumTotalTermFreq()");
         if (!(termStats.docFreq <= fieldStats.sumDocFreq))
-            Debug.Fail("termStats.DocFreq()<=fieldStats.SumDocFreq()");
+            throw new InvalidOperationException("termStats.DocFreq()<=fieldStats.SumDocFreq()");
         // TODO: add sumDocFreq for field (numberOfFieldPostings)
         stats.SetNumberOfDocuments(fieldStats.docCount);
         stats.SetNumberOfFieldTokens(fieldStats.sumTotalTermFreq);

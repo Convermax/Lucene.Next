@@ -78,9 +78,7 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
             w.ForceMerge(1);
         }
 
-        /// <summary>
-        /// ///// search //////
-        /// </summary>
+        ///// search //////
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);

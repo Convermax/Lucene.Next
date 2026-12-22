@@ -42,7 +42,7 @@ public sealed class VectorUtil
 
         float r = IMPL.DotProduct(a, b);
         if (!(float.IsFinite(r)))
-            Debug.Fail("not finite: " + r + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
+            throw new InvalidOperationException("not finite: " + r + " from <" + DummyArrays.ToString(a) + "," + DummyArrays.ToString(b) + ">");
         return r;
     }
 
@@ -59,7 +59,7 @@ public sealed class VectorUtil
 
         float r = IMPL.Cosine(a, b);
         if (!(float.IsFinite(r)))
-            Trace.Fail("Float.IsFinite(r)");
+            throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
     }
 
@@ -89,7 +89,7 @@ public sealed class VectorUtil
 
         float r = IMPL.SquareDistance(a, b);
         if (!(float.IsFinite(r)))
-            Trace.Fail("Float.IsFinite(r)");
+            throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
     }
 
@@ -516,7 +516,7 @@ public sealed class VectorUtil
     public static int FindNextGEQ(int[] buffer, int target, int from, int to)
     {
         if (!(IntStream.Range(0, to - 1).NoneMatch(((i) => buffer[i] > buffer[i + 1]))))
-            Debug.Fail("IntStream.Range(0,to-1).NoneMatch(((i)=>buffer[i]>buffer[i+1]))");
+            throw new InvalidOperationException("IntStream.Range(0,to-1).NoneMatch(((i)=>buffer[i]>buffer[i+1]))");
         return IMPL.FindNextGEQ(buffer, target, from, to);
     }
 

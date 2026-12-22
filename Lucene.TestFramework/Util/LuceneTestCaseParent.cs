@@ -652,7 +652,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public virtual void AssertStoredFieldsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
         if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
-            Debug.Fail("leftReader.MaxDoc()==rightReader.MaxDoc()");
+            throw new InvalidOperationException("leftReader.MaxDoc()==rightReader.MaxDoc()");
         StoredFields leftStoredFields = leftReader.StoredFields();
         StoredFields rightStoredFields = rightReader.StoredFields();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
@@ -698,7 +698,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public virtual void AssertTermVectorsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
         if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
-            Debug.Fail("leftReader.MaxDoc()==rightReader.MaxDoc()");
+            throw new InvalidOperationException("leftReader.MaxDoc()==rightReader.MaxDoc()");
         TermVectors leftVectors = leftReader.TermVectors();
         TermVectors rightVectors = rightReader.TermVectors();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
@@ -923,7 +923,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public virtual void AssertDeletedDocsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
         if (!(leftReader.NumDeletedDocs() == rightReader.NumDeletedDocs()))
-            Debug.Fail("leftReader.NumDeletedDocs()==rightReader.NumDeletedDocs()");
+            throw new InvalidOperationException("leftReader.NumDeletedDocs()==rightReader.NumDeletedDocs()");
         Bits leftBits = MultiBits.GetLiveDocs(leftReader);
         Bits rightBits = MultiBits.GetLiveDocs(rightReader);
         if (leftBits == null || rightBits == null)
@@ -934,7 +934,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         }
 
         if (!(leftReader.MaxDoc() == rightReader.MaxDoc()))
-            Debug.Fail("leftReader.MaxDoc()==rightReader.MaxDoc()");
+            throw new InvalidOperationException("leftReader.MaxDoc()==rightReader.MaxDoc()");
         AssertEquals(info, leftBits.Length(), rightBits.Length());
         for (int i = 0; i < leftReader.MaxDoc(); i++)
         {
@@ -1049,7 +1049,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     protected static IndexSearcher.LeafSlice[] Slices(IList<LeafReaderContext> leaves, int maxDocsPerSlice, int maxSegmentsPerSlice, LuceneTestCase.Concurrency concurrency)
     {
         if (!(concurrency != Concurrency.NONE))
-            Debug.Fail("concurrency!=Concurrency.NONE");
+            throw new InvalidOperationException("concurrency!=Concurrency.NONE");
         // Rarely test slices without partitions even though intra-segment concurrency is supported
         return IndexSearcher.Slices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.INTRA_SEGMENT && Frequently());
     }
@@ -1087,7 +1087,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public static BytesRef NewBytesRef(BytesRef b)
     {
         if (!(b.IsValid()))
-            Debug.Fail("b.IsValid()");
+            throw new InvalidOperationException("b.IsValid()");
         return NewBytesRef(b.bytes, b.offset, b.length);
     }
 
@@ -1127,7 +1127,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
     public static BytesRef NewBytesRef(byte[] bytesIn, int offset, int length)
     {
         if (!(bytesIn.Length >= offset + length))
-            Debug.Fail("got offset=" + offset + " length=" + length + " bytesIn.length=" + bytesIn.Length);
+            throw new InvalidOperationException("got offset=" + offset + " length=" + length + " bytesIn.length=" + bytesIn.Length);
         // randomly set a non-zero offset
         int startOffset;
         if (Random().NextBoolean())
@@ -1154,7 +1154,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         Array.Copy(bytesIn, offset, bytes, startOffset, length);
         BytesRef it = new BytesRef(bytes, startOffset, length);
         if (!(it.IsValid()))
-            Debug.Fail("it.IsValid()");
+            throw new InvalidOperationException("it.IsValid()");
         if (RandomNumbers.RandomIntBetween(Random(), 1, 17) == 7)
         {
             // try to ferret out bugs in this method too!
@@ -1532,7 +1532,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 }
             }
 
-            throw ae;
+            throw;
         }
         catch (AssumptionViolatedException ae)
         {
@@ -1545,7 +1545,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
                 }
             }
 
-            throw ae;
+            throw;
         }
         catch (Exception e)
         {
@@ -3033,7 +3033,7 @@ public abstract class LuceneTestCaseParent : DummyAssert
         public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
         {
             if (!(intraMergeExecutor != null))
-                Debug.Fail("scaledExecutor is not initialized");
+                throw new InvalidOperationException("scaledExecutor is not initialized");
             // Always do the intra merge executor to ensure we test it
             return intraMergeExecutor;
         }

@@ -167,7 +167,7 @@ public class TestTrie : LuceneTestCase
                             if (k.CompareTo(key) > 0)
                             {
                                 if (!(lastK.CompareTo(key) < 0))
-                                    Debug.Fail("lastK.CompareTo(key)<0");
+                                    throw new InvalidOperationException("lastK.CompareTo(key)<0");
                                 int mismatch1 = DummyArrays.Mismatch(lastK.bytes, lastK.offset, lastK.offset + lastK.length, key.bytes, key.offset, key.offset + key.length);
                                 int mismatch2 = DummyArrays.Mismatch(k.bytes, k.offset, k.offset + k.length, key.bytes, key.offset, key.offset + key.length);
                                 AssertNotFoundOnLevelN(reader, key, Math.Max(mismatch1, mismatch2));

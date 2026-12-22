@@ -28,6 +28,22 @@ public class PriorityQueue
     /// Represents a {@code < } operation , which  is  less  prescriptive  than { @ link  Comparator }
     /// </summary>
     public delegate bool LessThan<TQ>(TQ a, TQ b);
+
+    /// <summary>
+    /// Create a {@code PriorityQueue} that orders elements using the specified {@code comparator}
+    /// </summary>
+    public static PriorityQueue<T> UsingComparator<T>(int maxSize, IComparer<T> comparator)
+    {
+        return PriorityQueue<T>.UsingComparator(maxSize, comparator);
+    }
+
+    /// <summary>
+    /// Create a {@code PriorityQueue} that orders elements using the specified {@code lessThan}
+    /// </summary>
+    public static PriorityQueue<T> UsingLessThan<T>(int maxSize, LessThan<T> lessThan)
+    {
+        return PriorityQueue<T>.UsingLessThan(maxSize, lessThan);
+    }
 }
 public class PriorityQueue<T>: IEnumerable<T>
 {

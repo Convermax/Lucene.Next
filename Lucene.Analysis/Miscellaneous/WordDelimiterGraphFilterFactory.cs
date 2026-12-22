@@ -142,7 +142,7 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoade
     }
 
     // source => type
-    private static readonly Regex TYPE_PATTERN = Pattern.Compile("(.*)\\s*=>\\s*(.*)\\s*$");
+    private static readonly Regex TYPE_PATTERN = new Regex("(.*)\\s*=>\\s*(.*)\\s*$", RegexOptions.Compiled);
     // parses a list of MappingCharFilter style rules into a custom byte[] type table
     private byte[] ParseTypes(IList<string> rules)
     {

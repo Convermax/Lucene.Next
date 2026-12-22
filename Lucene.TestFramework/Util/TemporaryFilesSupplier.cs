@@ -81,7 +81,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     internal void RegisterToCloseAfterSuite(System.IO.DirectoryInfo f)
     {
         if (!(f != null))
-            Trace.Fail("f!=null");
+            throw new InvalidOperationException("f!=null");
         if (LuceneTestCase.LEAVE_TEMPORARY)
         {
             DummySystem.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
@@ -97,9 +97,9 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     public void Before()
     {
         if (!(tempDirBase == null))
-            Debug.Fail("tempDirBase==null");
+            throw new InvalidOperationException("tempDirBase==null");
         if (!(pathQueue.IsEmpty() && closeableQueue.IsEmpty()))
-            Debug.Fail("pathQueue.IsEmpty()&&closeableQueue.IsEmpty()");
+            throw new InvalidOperationException("pathQueue.IsEmpty()&&closeableQueue.IsEmpty()");
         fileSystem = InitializeFileSystem();
         if (fileSystem != FileSystems.GetDefault())
         {
@@ -201,7 +201,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         System.IO.FileSystemInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("TEMP")));
         Files.CreateDirectories(javaTempDir);
         if (!(Files.IsDirectory(javaTempDir)))
-            Trace.Fail("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
+            throw new InvalidOperationException("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
         return javaTempDir.ToRealPath();
     }
 
@@ -237,7 +237,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
                         return;
                     }
 
-                    throw e;
+                    throw;
                 }
             }));
         }

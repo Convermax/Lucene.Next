@@ -67,17 +67,17 @@ internal class AssertingSpans : Spans
     public override int NextStartPosition()
     {
         if (!(state != State.DOC_START))
-            Debug.Fail("invalid position access, state=" + state + ": " + @in);
+            throw new InvalidOperationException("invalid position access, state=" + state + ": " + @in);
         if (!(state != State.DOC_FINISHED))
-            Debug.Fail("invalid position access, state=" + state + ": " + @in);
+            throw new InvalidOperationException("invalid position access, state=" + state + ": " + @in);
         if (!(state != State.DOC_UNVERIFIED))
-            Debug.Fail("invalid position access, state=" + state + ": " + @in);
+            throw new InvalidOperationException("invalid position access, state=" + state + ": " + @in);
         CheckCurrentPositions();
         // move to next position
         int prev = @in.StartPosition();
         int start = @in.NextStartPosition();
         if (!(start >= prev))
-            Debug.Fail("invalid startPosition (positions went backwards, previous=" + prev + "): " + @in);
+            throw new InvalidOperationException("invalid startPosition (positions went backwards, previous=" + prev + "): " + @in);
         // transition state if necessary
         if (start == NO_MORE_POSITIONS)
         {
@@ -100,23 +100,23 @@ internal class AssertingSpans : Spans
         if (state == State.DOC_START || state == State.DOC_UNVERIFIED || state == State.POS_START)
         {
             if (!(start == -1))
-                Debug.Fail("invalid startPosition (should be -1): " + @in);
+                throw new InvalidOperationException("invalid startPosition (should be -1): " + @in);
             if (!(end == -1))
-                Debug.Fail("invalid endPosition (should be -1): " + @in);
+                throw new InvalidOperationException("invalid endPosition (should be -1): " + @in);
         }
         else if (state == State.POS_FINISHED)
         {
             if (!(start == NO_MORE_POSITIONS))
-                Debug.Fail("invalid startPosition (should be NO_MORE_POSITIONS): " + @in);
+                throw new InvalidOperationException("invalid startPosition (should be NO_MORE_POSITIONS): " + @in);
             if (!(end == NO_MORE_POSITIONS))
-                Debug.Fail("invalid endPosition (should be NO_MORE_POSITIONS): " + @in);
+                throw new InvalidOperationException("invalid endPosition (should be NO_MORE_POSITIONS): " + @in);
         }
         else
         {
             if (!(start >= 0))
-                Debug.Fail("invalid startPosition (negative): " + @in);
+                throw new InvalidOperationException("invalid startPosition (negative): " + @in);
             if (!(start <= end))
-                Debug.Fail("invalid startPosition (> endPosition): " + @in);
+                throw new InvalidOperationException("invalid startPosition (> endPosition): " + @in);
         }
     }
 
@@ -135,17 +135,17 @@ internal class AssertingSpans : Spans
     public override int Width()
     {
         if (!(state == State.ITERATING))
-            Debug.Fail("state==State.ITERATING");
+            throw new InvalidOperationException("state==State.ITERATING");
         int distance = @in.Width();
         if (!(distance >= 0))
-            Debug.Fail("distance>=0");
+            throw new InvalidOperationException("distance>=0");
         return distance;
     }
 
     public override void Collect(SpanCollector collector)
     {
         if (!(state == State.ITERATING))
-            Debug.Fail("collect() called in illegal state: " + state + ": " + @in);
+            throw new InvalidOperationException("collect() called in illegal state: " + state + ": " + @in);
         @in.Collect(collector);
     }
 
@@ -153,17 +153,17 @@ internal class AssertingSpans : Spans
     {
         int doc = @in.DocID();
         if (!(doc == this.doc))
-            Debug.Fail("broken docID() impl: docID() = " + doc + ", but next/advance last returned: " + this.doc + ": " + @in);
+            throw new InvalidOperationException("broken docID() impl: docID() = " + doc + ", but next/advance last returned: " + this.doc + ": " + @in);
         return doc;
     }
 
     public override int NextDoc()
     {
         if (!(state != State.DOC_FINISHED))
-            Debug.Fail("nextDoc() called after NO_MORE_DOCS: " + @in);
+            throw new InvalidOperationException("nextDoc() called after NO_MORE_DOCS: " + @in);
         int nextDoc = @in.NextDoc();
         if (!(nextDoc > doc))
-            Debug.Fail("backwards nextDoc from " + doc + " to " + nextDoc + ": " + @in);
+            throw new InvalidOperationException("backwards nextDoc from " + doc + " to " + nextDoc + ": " + @in);
         if (nextDoc == NO_MORE_DOCS)
         {
             state = State.DOC_FINISHED;
@@ -171,9 +171,9 @@ internal class AssertingSpans : Spans
         else
         {
             if (!(@in.StartPosition() == -1))
-                Debug.Fail("invalid initial startPosition() [should be -1]: " + @in);
+                throw new InvalidOperationException("invalid initial startPosition() [should be -1]: " + @in);
             if (!(@in.EndPosition() == -1))
-                Debug.Fail("invalid initial endPosition() [should be -1]: " + @in);
+                throw new InvalidOperationException("invalid initial endPosition() [should be -1]: " + @in);
             state = State.POS_START;
         }
 
@@ -184,12 +184,12 @@ internal class AssertingSpans : Spans
     public override int Advance(int target)
     {
         if (!(state != State.DOC_FINISHED))
-            Debug.Fail("advance() called after NO_MORE_DOCS: " + @in);
+            throw new InvalidOperationException("advance() called after NO_MORE_DOCS: " + @in);
         if (!(target > doc))
-            Debug.Fail("target must be > docID(), got " + target + " <= " + doc + ": " + @in);
+            throw new InvalidOperationException("target must be > docID(), got " + target + " <= " + doc + ": " + @in);
         int advanced = @in.Advance(target);
         if (!(advanced >= target))
-            Debug.Fail("backwards advance from: " + target + " to: " + advanced + ": " + @in);
+            throw new InvalidOperationException("backwards advance from: " + target + " to: " + advanced + ": " + @in);
         if (advanced == NO_MORE_DOCS)
         {
             state = State.DOC_FINISHED;
@@ -197,9 +197,9 @@ internal class AssertingSpans : Spans
         else
         {
             if (!(@in.StartPosition() == -1))
-                Debug.Fail("invalid initial startPosition() [should be -1]: " + @in);
+                throw new InvalidOperationException("invalid initial startPosition() [should be -1]: " + @in);
             if (!(@in.EndPosition() == -1))
-                Debug.Fail("invalid initial endPosition() [should be -1]: " + @in);
+                throw new InvalidOperationException("invalid initial endPosition() [should be -1]: " + @in);
             state = State.POS_START;
         }
 
@@ -221,9 +221,9 @@ internal class AssertingSpans : Spans
     {
         float cost = @in.PositionsCost();
         if (!(!float.IsNaN(cost)))
-            Debug.Fail("positionsCost() should not be NaN");
+            throw new InvalidOperationException("positionsCost() should not be NaN");
         if (!(cost > 0))
-            Debug.Fail("positionsCost() must be positive");
+            throw new InvalidOperationException("positionsCost() must be positive");
         return cost;
     }
 
@@ -298,17 +298,17 @@ internal class AssertingSpans : Spans
         public override int DocID()
         {
             if (!(@in.DocID() == pclass.DocID()))
-                Debug.Fail("@in.DocID()==this.DocID()");
+                throw new InvalidOperationException("@in.DocID()==this.DocID()");
             return @in.DocID();
         }
 
         public override int NextDoc()
         {
             if (!(this.pclass.state != State.DOC_FINISHED))
-                Debug.Fail("nextDoc() called after NO_MORE_DOCS: " + @in);
+                throw new InvalidOperationException("nextDoc() called after NO_MORE_DOCS: " + @in);
             int nextDoc = @in.NextDoc();
             if (!(nextDoc > this.pclass.doc))
-                Debug.Fail("backwards nextDoc from " + this.pclass.doc + " to " + nextDoc + ": " + @in);
+                throw new InvalidOperationException("backwards nextDoc from " + this.pclass.doc + " to " + nextDoc + ": " + @in);
             if (nextDoc == DocIdSetIterator.NO_MORE_DOCS)
             {
                 this.pclass.state = State.DOC_FINISHED;
@@ -325,12 +325,12 @@ internal class AssertingSpans : Spans
         public override int Advance(int target)
         {
             if (!(this.pclass.state != State.DOC_FINISHED))
-                Debug.Fail("advance() called after NO_MORE_DOCS: " + @in);
+                throw new InvalidOperationException("advance() called after NO_MORE_DOCS: " + @in);
             if (!(target > this.pclass.doc))
-                Debug.Fail("target must be > docID(), got " + target + " <= " + this.pclass.doc + ": " + @in);
+                throw new InvalidOperationException("target must be > docID(), got " + target + " <= " + this.pclass.doc + ": " + @in);
             int advanced = @in.Advance(target);
             if (!(advanced >= target))
-                Debug.Fail("backwards advance from: " + target + " to: " + advanced + ": " + @in);
+                throw new InvalidOperationException("backwards advance from: " + target + " to: " + advanced + ": " + @in);
             if (advanced == DocIdSetIterator.NO_MORE_DOCS)
             {
                 this.pclass.state = State.DOC_FINISHED;

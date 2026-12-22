@@ -93,7 +93,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     public override int Freq()
     {
         if (!(current != null))
-            Trace.Fail("current!=null");
+            throw new InvalidOperationException("current!=null");
         return current.Freq();
     }
 
@@ -105,7 +105,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
     public override int Advance(int target)
     {
         if (!(target > doc))
-            Trace.Fail("target>doc");
+            throw new InvalidOperationException("target>doc");
         while (true)
         {
             if (current != null)

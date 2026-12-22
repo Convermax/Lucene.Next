@@ -293,7 +293,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             DummySystem.@out.Println("MDW: exception reading segment infos " + fileName + "; files: " + DummyArrays.ToString(ListAll()));
                         }
 
-                        throw ioe;
+                        throw;
                     }
 
                     knownFiles.AddAll(infos.Files(true));
@@ -1100,7 +1100,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         int numDocs2 = ir2.NumDocs();
                         ir2.Dispose();
                         if (!(numDocs1 == numDocs2))
-                            Trace.Fail("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
+                            throw new InvalidOperationException("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
                     }
                 }
 

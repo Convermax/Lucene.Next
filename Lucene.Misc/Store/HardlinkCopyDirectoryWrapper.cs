@@ -41,17 +41,17 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
         bool tryCopy = true;
         if (fromUnwrapped is FSDirectory fromFsDir && toUnwrapped is FSDirectory toFsDir)
         {
-            System.IO.DirectoryInfo fromPath = fromFsDir.GetDirectory();
-            System.IO.DirectoryInfo toPath = toFsDir.GetDirectory();
-            if (Files.IsReadable(fromPath.Resolve(srcFile)) && Files.IsWritable(toPath))
+            System.IO.FileSystemInfo fromPath = fromFsDir.GetDirectory();
+            System.IO.FileSystemInfo toPath = toFsDir.GetDirectory();
+            if (Files.Exists(fromPath.Resolve(srcFile)) && Files.Exists(toPath))
             {
                 // only try hardlinks if we have permission to access the files
                 // if not super.copyFrom() will give us the right exceptions
                 try
                 {
-                    Files.CreateLink(toPath.Resolve(destFile), fromPath.Resolve(srcFile));
+                    Files.CreateHardLink(toPath.Resolve(destFile), fromPath.Resolve(srcFile));
                 }
-                catch (FileNotFoundException ex)
+                catch (DirectoryNotFoundException ex)
                 {
                     suppressedException = ex; // in these cases we bubble up since it's a true error condition.
                 }
@@ -71,7 +71,7 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
                     suppressedException = ex;
                 }
                 catch ( // if the FS doesn't support hard-links
-                UnsupportedOperationException ex)
+                NotSupportedException ex)
                 {
                     // hard-links are not supported or the files are on different filesystems
                     // we could go deeper and check if their filesstores are the same and opt
@@ -80,6 +80,14 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
                 }
                 catch ( // we don't have permission to use hard-links just fall back to byte copy
                 SecurityException ex)
+                {
+                    // hard-links are not supported or the files are on different filesystems
+                    // we could go deeper and check if their filesstores are the same and opt
+                    // out earlier but for now we just fall back to normal file-copy
+                    suppressedException = ex;
+                }
+                catch ( // we don't have permission to use hard-links just fall back to byte copy
+                UnauthorizedAccessException ex)
                 {
                     // hard-links are not supported or the files are on different filesystems
                     // we could go deeper and check if their filesstores are the same and opt
@@ -104,7 +112,7 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
                     ex.AddSuppressed(suppressedException);
                 }
 
-                throw ex;
+                throw;
             }
         }
     }

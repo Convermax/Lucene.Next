@@ -112,7 +112,6 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
         Range[][] ranges = new Range[numDocs][];
         bool haveRealDoc = true;
-        nextdoc:
             for (int id = 0; id < numDocs; ++id)
             {
                 int x = Random().NextInt(20);
@@ -161,7 +160,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                         }
                         else if (++i > id)
                         {
-                            continue;
+                            goto continueNextDoc;
                         }
                     }
 
@@ -209,6 +208,8 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                         }
                     }
                 }
+
+                continueNextDoc:;
             }
 
         Verify(ranges);

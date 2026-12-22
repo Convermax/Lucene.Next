@@ -58,7 +58,7 @@ public abstract class AbstractHnswGraphSearcher
     {
         int[] eps = FindBestEntryPoint(scorer, graph, results);
         if (!(eps != null && eps.Length > 0))
-            Debug.Fail("eps!=null&&eps.length>0");
+            throw new InvalidOperationException("eps!=null&&eps.length>0");
         if (eps[0] == UNK_EP)
         {
             return;
@@ -70,9 +70,9 @@ public abstract class AbstractHnswGraphSearcher
     protected static void ScoreEntryPoints(KnnCollector results, RandomVectorScorer scorer, Lucene.Util.BitSet visited, int[] eps, Bits acceptOrds, NeighborQueue candidates, float[] scores)
     {
         if (!(eps != null && eps.Length > 0))
-            Debug.Fail("eps!=null&&eps.length>0");
+            throw new InvalidOperationException("eps!=null&&eps.length>0");
         if (!(scores != null && scores.Length >= eps.Length))
-            Debug.Fail("scores!=null&&scores.length>=eps.length");
+            throw new InvalidOperationException("scores!=null&&scores.length>=eps.length");
         scorer.BulkScore(eps, scores, eps.Length);
         results.IncVisitedCount(eps.Length);
         for (int i = 0; i < eps.Length; i++)

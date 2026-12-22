@@ -121,7 +121,7 @@ public sealed class GeoEncodingUtils
     {
         double result = encoded * LAT_DECODE;
         if (!(result >= MIN_LAT_INCL && result < MAX_LAT_INCL))
-            Trace.Fail("result>=MIN_LAT_INCL&&result<MAX_LAT_INCL");
+            throw new InvalidOperationException("result>=MIN_LAT_INCL&&result<MAX_LAT_INCL");
         return result;
     }
 
@@ -145,7 +145,7 @@ public sealed class GeoEncodingUtils
     {
         double result = encoded * LON_DECODE;
         if (!(result >= MIN_LON_INCL && result < MAX_LON_INCL))
-            Trace.Fail("result>=MIN_LON_INCL&&result<MAX_LON_INCL");
+            throw new InvalidOperationException("result>=MIN_LON_INCL&&result<MAX_LON_INCL");
         return result;
     }
 
@@ -214,7 +214,7 @@ public sealed class GeoEncodingUtils
             latBase = (int)((minLat2 >>> latShift));
             maxLatDelta = (int)((maxLat2 >>> latShift)) - latBase + 1;
             if (!(maxLatDelta > 0))
-                Trace.Fail("maxLatDelta>0");
+                throw new InvalidOperationException("maxLatDelta>0");
         }
 
         {
@@ -231,7 +231,7 @@ public sealed class GeoEncodingUtils
             lonBase = (int)((minLon2 >>> lonShift));
             maxLonDelta = (int)((maxLon2 >>> lonShift)) - lonBase + 1;
             if (!(maxLonDelta > 0))
-                Trace.Fail("maxLonDelta>0");
+                throw new InvalidOperationException("maxLonDelta>0");
         }
 
         byte[] relations = new byte[maxLatDelta * maxLonDelta];
@@ -257,7 +257,7 @@ public sealed class GeoEncodingUtils
     private static int ComputeShift(long a, long b)
     {
         if (!(a <= b))
-            Trace.Fail("a<=b");
+            throw new InvalidOperationException("a<=b");
         // We enforce a shift of at least 1 so that when we work with unsigned ints
         // by doing (lat - MIN_VALUE), the result of the shift (lat - MIN_VALUE) >>> shift
         // can be used for comparisons without particular care: the sign bit has
@@ -335,9 +335,9 @@ public sealed class GeoEncodingUtils
             }
 
             if (!((long)unchecked((ulong)lon2) >= lonBase))
-                Trace.Fail("Integer.ToUnsignedLong(lon2)>=lonBase");
+                throw new InvalidOperationException("Integer.ToUnsignedLong(lon2)>=lonBase");
             if (!(lon2 - lonBase >= 0))
-                Trace.Fail("lon2-lonBase>=0");
+                throw new InvalidOperationException("lon2-lonBase>=0");
             if (lon2 - lonBase >= maxLonDelta)
             {
                 return false;
@@ -386,9 +386,9 @@ public sealed class GeoEncodingUtils
             }
 
             if (!((long)unchecked((ulong)lon2) >= lonBase))
-                Trace.Fail("Integer.ToUnsignedLong(lon2)>=lonBase");
+                throw new InvalidOperationException("Integer.ToUnsignedLong(lon2)>=lonBase");
             if (!(lon2 - lonBase >= 0))
-                Trace.Fail("lon2-lonBase>=0");
+                throw new InvalidOperationException("lon2-lonBase>=0");
             if (lon2 - lonBase >= maxLonDelta)
             {
                 return false;

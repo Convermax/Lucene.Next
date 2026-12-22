@@ -46,7 +46,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
         if (!(vectorValues is FloatVectorValues))
-            Trace.Fail("vectorValuesisFloatVectorValues");
+            throw new InvalidOperationException("vectorValuesisFloatVectorValues");
         if (target.Length != vectorValues.Dimension())
         {
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
@@ -58,7 +58,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         if (!(vectorValues is ByteVectorValues))
-            Trace.Fail("vectorValuesisByteVectorValues");
+            throw new InvalidOperationException("vectorValuesisByteVectorValues");
         if (target.Length != vectorValues.Dimension())
         {
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());

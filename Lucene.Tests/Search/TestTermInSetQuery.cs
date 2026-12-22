@@ -45,7 +45,7 @@ public class TestTermInSetQuery : LuceneTestCase
         }
 
         if (!(randomTerms.Count == AbstractMultiTermQueryConstantScoreWrapper<Search.MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD))
-            Trace.Fail("randomTerms.Count==AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD");
+            throw new InvalidOperationException("randomTerms.Count==AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD");
         BytesRef[] otherTerms = new BytesRef[randomTerms.Count];
         int idx = 0;
         foreach (BytesRef term in randomTerms)

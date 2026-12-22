@@ -93,7 +93,7 @@ public class CommonTermsQuery : Query
         IList<LeafReaderContext> leaves = reader.Leaves();
         int maxDoc = reader.MaxDoc();
         TermStates[] contextArray = new TermStates[terms.Count];
-        Term[] queryTerms = this.terms.ToArray<Term[]>();
+        Term[] queryTerms = this.terms.ToArray();
         CollectTermStates(reader, leaves, contextArray, queryTerms);
         return BuildQuery(maxDoc, contextArray, queryTerms);
     }
@@ -228,7 +228,7 @@ public class CommonTermsQuery : Query
 
                 termsEnum = terms.GetEnumerator();
                 if (!(termsEnum != null))
-                    Debug.Fail("termsEnum!=null");
+                    throw new InvalidOperationException("termsEnum!=null");
                 if (termsEnum == TermsEnum.EMPTY)
                     continue;
                 if (termsEnum.SeekExact(term.Bytes()))

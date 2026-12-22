@@ -47,7 +47,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     public override object Add(object prefix, object output)
     {
         if (!(!(prefix is IList<T>)))
-            Debug.Fail("!(prefixisIList)");
+            throw new InvalidOperationException("!(prefixisIList)");
         if (!(output is IList<T>))
         {
             return outputs.Add((T)(prefix), (T)(output));
@@ -68,7 +68,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     public override void Write(object output, Lucene.Store.DataOutput @out)
     {
         if (!(!(output is IList<T>)))
-            Debug.Fail("!(outputisIList)");
+            throw new InvalidOperationException("!(outputisIList)");
         outputs.Write((T)(output), @out);
     }
 
@@ -205,7 +205,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
     }
 
-    private static readonly long BASE_LIST_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new List());
+    private static readonly long BASE_LIST_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new List<object>());
     public override long RamBytesUsed(object output)
     {
         long bytes = 0;

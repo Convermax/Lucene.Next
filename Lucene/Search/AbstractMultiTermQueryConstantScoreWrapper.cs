@@ -211,11 +211,11 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             }
 
             if (!(terms != null))
-                Trace.Fail("terms!=null");
+                throw new InvalidOperationException("terms!=null");
             int fieldDocCount = terms.GetDocCount();
             Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
             if (!(termsEnum != null))
-                Debug.Fail("termsEnum!=null");
+                throw new InvalidOperationException("termsEnum!=null");
             long cost;
             IOLongFunction<WeightOrDocIdSetIterator> weightOrIteratorSupplier;
             // Only collect terms while building the ScorerSupplier when the query exposes a known,

@@ -123,7 +123,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             fieldCount++;
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldName);
             if (!(lastFieldName == null || fieldName.CompareTo(lastFieldName) > 0))
-                Trace.Fail("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
+                throw new InvalidOperationException("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
             Terms terms = vectors.Terms(fieldName);
             if (terms == null)
@@ -136,7 +136,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             bool hasOffsets = terms.HasOffsets();
             bool hasPayloads = terms.HasPayloads();
             if (!(!hasPayloads || hasPositions))
-                Trace.Fail("!hasPayloads||hasPositions");
+                throw new InvalidOperationException("!hasPayloads||hasPositions");
             int numTerms = (int)(terms.Size());
             if (numTerms == -1)
             {
@@ -162,12 +162,12 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
                 {
                     docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.OFFSETS | PostingsEnum.PAYLOADS);
                     if (!(docsAndPositionsEnum != null))
-                        Trace.Fail("docsAndPositionsEnum!=null");
+                        throw new InvalidOperationException("docsAndPositionsEnum!=null");
                     int docID = docsAndPositionsEnum.NextDoc();
                     if (!(docID != DocIdSetIterator.NO_MORE_DOCS))
-                        Trace.Fail("docID!=DocIdSetIterator.NO_MORE_DOCS");
+                        throw new InvalidOperationException("docID!=DocIdSetIterator.NO_MORE_DOCS");
                     if (!(docsAndPositionsEnum.Freq() == freq))
-                        Trace.Fail("docsAndPositionsEnum.Freq()==freq");
+                        throw new InvalidOperationException("docsAndPositionsEnum.Freq()==freq");
                     for (int posUpto = 0; posUpto < freq; posUpto++)
                     {
                         int pos = docsAndPositionsEnum.NextPosition();
@@ -175,7 +175,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
                         int endOffset = docsAndPositionsEnum.EndOffset();
                         BytesRef payload = docsAndPositionsEnum.GetPayload();
                         if (!(!hasPositions || pos >= 0))
-                            Trace.Fail("!hasPositions||pos>=0");
+                            throw new InvalidOperationException("!hasPositions||pos>=0");
                         writer.AddPosition(pos, startOffset, endOffset, payload);
                     }
                 }
@@ -184,12 +184,12 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             }
 
             if (!(termCount == numTerms))
-                Trace.Fail("termCount==numTerms");
+                throw new InvalidOperationException("termCount==numTerms");
             writer.FinishField();
         }
 
         if (!(fieldCount == numFields))
-            Trace.Fail("fieldCount==numFields");
+            throw new InvalidOperationException("fieldCount==numFields");
         writer.FinishDocument();
     }
 }

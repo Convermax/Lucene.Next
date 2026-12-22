@@ -376,7 +376,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         internal virtual LeafReader GetParallelLeafReader(LeafReader leaf, bool doCache, long schemaGen)
         {
             if (!(leaf is SegmentReader))
-                Trace.Fail("leafisSegmentReader");
+                throw new InvalidOperationException("leafisSegmentReader");
             Lucene.Index.SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
             long infoSchemaGen = GetSchemaGen(info);
             if (DEBUG)
@@ -402,7 +402,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     LeafReader? parReader = parallelReaders.GetValueOrDefaultNullable(segIDGen);
                     if (!(doCache || parReader == null))
-                        Trace.Fail("doCache||parReader==null");
+                        throw new InvalidOperationException("doCache||parReader==null");
                     if (parReader == null)
                     {
                         System.IO.FileSystemInfo leafIndex = segsPath.Resolve(segIDGen.ToString());
@@ -435,7 +435,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: now check index " + dir);
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
                         if (!(infos.Count() == 1))
-                            Debug.Fail("infos.Count==1");
+                            throw new InvalidOperationException("infos.Count==1");
                         LeafReader parLeafReader = new SegmentReader(infos.Info(0), Version.LATEST.major, this.pclass.IOContext.DEFAULT);
                         if (DEBUG)
                             DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: opened parallel reader: " + parLeafReader);
@@ -527,7 +527,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     {
                         SegmentIDAndGen segIDGen = new SegmentIDAndGen(path.GetFileName().ToString());
                         if (!(segIDGen.schemaGen <= currentSchemaGen))
-                            Trace.Fail("segIDGen.schemaGen<=currentSchemaGen");
+                            throw new InvalidOperationException("segIDGen.schemaGen<=currentSchemaGen");
                         if (liveIDs.Contains(segIDGen.segID) == false && (closedSegments.Contains(segIDGen) || (removeOldGens && segIDGen.schemaGen < currentSchemaGen)))
                         {
                             if (DEBUG)

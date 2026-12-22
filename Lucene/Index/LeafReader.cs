@@ -132,9 +132,9 @@ public abstract class LeafReader : IndexReader
     public PostingsEnum Postings(Term term, int flags)
     {
         if (!(term.Field() != null))
-            Trace.Fail("term.Field()!=null");
+            throw new InvalidOperationException("term.Field()!=null");
         if (!(term.Bytes() != null))
-            Trace.Fail("term.Bytes()!=null");
+            throw new InvalidOperationException("term.Bytes()!=null");
         Terms terms = Index.Terms.GetTerms(this, term.Field());
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))

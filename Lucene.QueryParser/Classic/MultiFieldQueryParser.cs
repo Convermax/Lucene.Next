@@ -111,11 +111,12 @@ public class MultiFieldQueryParser : QueryParser
 
     private Query ApplySlop(Query q, int slop)
     {
-        if (q is PhraseQuery pq)
+        if (q is PhraseQuery)
         {
             PhraseQuery.Builder builder = new PhraseQuery.Builder();
             builder.SetSlop(slop);
-            org.apache.lucene.index.Term[] terms = pq.GetTerms();
+            PhraseQuery pq = (PhraseQuery)(q);
+            Lucene.Index.Term[] terms = pq.GetTerms();
             int[] positions = pq.GetPositions();
             for (int i = 0; i < terms.Length; ++i)
             {
@@ -124,8 +125,9 @@ public class MultiFieldQueryParser : QueryParser
 
             q = builder.Build();
         }
-        else if (q is MultiPhraseQuery mpq)
+        else if (q is MultiPhraseQuery)
         {
+            MultiPhraseQuery mpq = (MultiPhraseQuery)(q);
             if (slop != mpq.GetSlop())
             {
                 q = new MultiPhraseQuery.Builder(mpq).SetSlop(slop).Build();
@@ -167,9 +169,9 @@ public class MultiFieldQueryParser : QueryParser
                 Query subq = base.GetFieldQuery(fields[i], queryText, quoted);
                 if (subq != null)
                 {
-                    if (q is BooleanQuery bq)
+                    if (subq is BooleanQuery)
                     {
-                        maxTerms = Math.Max(maxTerms, bq.Clauses().Count);
+                        maxTerms = Math.Max(maxTerms, ((BooleanQuery)(subq)).Clauses().Count);
                     }
                     else
                     {
@@ -187,10 +189,10 @@ public class MultiFieldQueryParser : QueryParser
                 {
                     if (fieldQueries[i] != null)
                     {
-                        Query q = null;
-                        if (fieldQueries[i] is BooleanQuery bq)
+                        Query subq = null;
+                        if (fieldQueries[i] is BooleanQuery)
                         {
-                            IList<BooleanClause> nestedClauses = bq.Clauses();
+                            IList<BooleanClause> nestedClauses = ((BooleanQuery)(fieldQueries[i])).Clauses();
                             if (termNum < nestedClauses.Count)
                             {
                                 subq = nestedClauses[termNum].query;
@@ -207,7 +209,7 @@ public class MultiFieldQueryParser : QueryParser
                             if (boosts != null)
                             {
                                 // Get the boost from the map and apply them
-                                float? boost = boosts.GetValueOrDefault(fields[i]);
+                                float? boost = boosts.GetValueOrDefaultNullable(fields[i]);
                                 if (boost != null)
                                 {
                                     subq = new BoostQuery(subq, boost.Value);
@@ -394,13 +396,15 @@ public class MultiFieldQueryParser : QueryParser
     /// 
     /// <p>Usage:
     /// 
-    /// <pre><code class="language-java">
+    /// <pre class="prettyprint">
+    /// <code>
     /// String[] fields = {"filename", "contents", "description"};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse("query", fields, flags, analyzer);
-    /// </code></pre>
+    /// </code>
+    /// </pre>
     /// 
     /// <p>The code above would construct a query:
     /// 
@@ -441,14 +445,16 @@ public class MultiFieldQueryParser : QueryParser
     /// 
     /// <p>Usage:
     /// 
-    /// <pre><code class="language-java">
+    /// <pre class="prettyprint">
+    /// <code>
     /// String[] query = {"query1", "query2", "query3"};
     /// String[] fields = {"filename", "contents", "description"};
     /// BooleanClause.Occur[] flags = {BooleanClause.Occur.SHOULD,
     ///                BooleanClause.Occur.MUST,
     ///                BooleanClause.Occur.MUST_NOT};
     /// MultiFieldQueryParser.parse(query, fields, flags, analyzer);
-    /// </code></pre>
+    /// </code>
+    /// </pre>
     /// 
     /// <p>The code above would construct a query:
     /// 

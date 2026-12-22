@@ -56,7 +56,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
         public override FreqAndNormBuffer GetImpacts(int level)
         {
             if (!(level < this.pclass.numLevels))
-                Trace.Fail("level<numLevels");
+                throw new InvalidOperationException("level<numLevels");
             return this.pclass.perLevelImpacts[level];
         }
 
@@ -173,7 +173,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
     {
         nextSkipDocFP = -1;
         numLevels = 1;
-        perLevelImpacts = new List<List<Lucene.Index.Impact>>(maxNumberOfSkipLevels);
+        perLevelImpacts = new List<FreqAndNormBuffer>(maxNumberOfSkipLevels);
         for (int level = 0; level < maxNumberOfSkipLevels; level++)
         {
             FreqAndNormBuffer impacts = new FreqAndNormBuffer();

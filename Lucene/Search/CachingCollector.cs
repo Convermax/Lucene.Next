@@ -99,7 +99,7 @@ public abstract class CachingCollector : FilterCollector
             }
 
             if (!(docs.Count == contexts.Count))
-                Trace.Fail("docs.Count==contexts.Count");
+                throw new InvalidOperationException("docs.Count==contexts.Count");
             for (int i = 0; i < contexts.Count; ++i)
             {
                 LeafReaderContext context = contexts[i];
@@ -136,7 +136,7 @@ public abstract class CachingCollector : FilterCollector
             int[] docs = this.docs[i];
             float[] scores = this.scores[i];
             if (!(docs.Length == scores.Length))
-                Trace.Fail("docs.length==scores.length");
+                throw new InvalidOperationException("docs.length==scores.length");
             CachedScorable scorer = new CachedScorable();
             collector.SetScorer(scorer);
             for (int j = 0; j < docs.Length; ++j)

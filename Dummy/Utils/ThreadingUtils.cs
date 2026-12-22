@@ -29,9 +29,10 @@ public static class ThreadingUtils
     {
         return th.Name;
     }
-    public static ThreadGroup GetThreadGroup(this Thread th)
+    // .NET has no thread groups; ThreadWrapper ignores the one it is given.
+    public static ThreadGroup? GetThreadGroup(this Thread th)
     {
-        throw new NotImplementedException();
+        return null;
     }
     public static bool TryLock(this Lock @lock)
     {
@@ -104,7 +105,7 @@ public static class ThreadingUtils
 
     public static void OnSpinWait()
     {
-        throw new NotImplementedException();
+        Thread.SpinWait(1);
     }
 
     public static bool Interrupted()
@@ -132,6 +133,11 @@ public static class ThreadingUtils
     public static T GetAndUpdate<T>(this AtomicReference<T> r, Func<T, T> update)
         where T : class
     {
-        throw new NotImplementedException();
+        while (true)
+        {
+            var previous = r.Value;
+            if (r.CompareAndSet(previous, update(previous)))
+                return previous;
+        }
     }
 }

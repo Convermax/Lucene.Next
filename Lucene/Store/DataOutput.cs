@@ -283,7 +283,7 @@ public abstract class DataOutput
     public virtual void CopyBytes(Lucene.Store.DataInput input, long numBytes)
     {
         if (!(numBytes >= 0))
-            Trace.Fail("numBytes=" + numBytes);
+            throw new InvalidOperationException("numBytes=" + numBytes);
         long left = numBytes;
         if (copyBuffer == null)
             copyBuffer = new byte[COPY_BUFFER_SIZE];

@@ -20,7 +20,7 @@ public abstract class FileChannel: IDisposable
         }
         else if (options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.READ) )
         {
-            return new FileChannelImpl((FileStream)Files.NewOutputStream(path, options));
+            return new FileChannelImpl(Files.NewInputStream(path, options));
         }
         else
         {
@@ -56,7 +56,7 @@ public abstract class FileChannel: IDisposable
 
     public virtual FileLock TryLock()
     {
-        throw new NotImplementedException();
+        return TryLock(0, long.MaxValue, false);
     }
 
     public abstract FileLock TryLock(long position, long size, bool shared);
@@ -110,11 +110,15 @@ internal class FileChannelImpl : FileChannel
 
     public override int Read(Special.ByteBuffer b, long pos)
     {
-        var oldPos = stream.Position;
-        stream.Position = pos;
-        var result = stream.Read(b.Array, b.ArrayOffset+b.Position, b.Remaining);
-        b.Position += b.Remaining;
-        stream.Position = oldPos;
+        // Java's positional read leaves the channel position alone, so index inputs that share one
+        // channel can read concurrently, and it returns -1 at end of file.
+        var result = RandomAccess.Read(stream.SafeFileHandle, b.Array.AsSpan(b.ArrayOffset + b.Position, b.Remaining), pos);
+        if (result == 0 && b.Remaining > 0)
+        {
+            return -1;
+        }
+
+        b.Position += result;
         return result;
     }
 
@@ -145,7 +149,23 @@ internal class FileChannelImpl : FileChannel
 
     public override FileLock TryLock(long position, long size, bool shared)
     {
-        throw new NotImplementedException();
+        if (shared)
+            throw new NotSupportedException("shared file locks");
+        try
+        {
+            stream.Lock(position, size);
+        }
+        catch (IOException e) when (IsLockedByAnother(e))
+        {
+            return null;
+        }
+        return new FileLock(() => stream.Unlock(position, size));
+    }
+
+    // Windows reports ERROR_LOCK_VIOLATION, Unix the errno EAGAIN or EACCES.
+    private static bool IsLockedByAnother(IOException e)
+    {
+        return OperatingSystem.IsWindows() ? e.HResult == unchecked((int)0x80070021) : e.HResult is 11 or 13 or 35;
     }
 
     public override int Write(Special.ByteBuffer src)
@@ -173,12 +193,6 @@ internal class FileChannelImpl : FileChannel
         stream.Dispose();
     }
 
-    public override FileLock TryLock()
-    {
-        stream.Lock(0, stream.Length);
-        return new FileLock(() => stream.Unlock(0, stream.Length));
-    }
-
     public override MemorySegment Map(MapMode mode, long startOffset, long segSize, Arena arena)
     {
         var accMode = mode == MapMode.READ_ONLY ? MemoryMappedFileAccess.Read : throw new NotImplementedException();
@@ -187,6 +201,10 @@ internal class FileChannelImpl : FileChannel
             return new NullMemorySegment(arena);
         var file = MemoryMappedFile.CreateFromFile(stream, null, stream.Length, accMode, HandleInheritability.None, true);
         var vStream = file.CreateViewAccessor(startOffset, segSize, accMode);
-        return new MemorySegmentImpl(vStream, arena, 0, segSize);
+        var segment = new MemorySegmentImpl(vStream, arena, 0, segSize);
+        // Closing the arena unmaps the view first; the mapping itself must go too, or Windows keeps
+        // the file locked until a finalizer runs.
+        arena.OnDispose += (_, _) => file.Dispose();
+        return segment;
     }
 }

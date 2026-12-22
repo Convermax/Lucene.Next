@@ -131,11 +131,11 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
         {
             case PackedInts.Format.PACKED:
                 if (!(packedBulkOps[bitsPerValue - 1] != null))
-                    Trace.Fail("packedBulkOps[bitsPerValue-1]!=null");
+                    throw new InvalidOperationException("packedBulkOps[bitsPerValue-1]!=null");
                 return packedBulkOps[bitsPerValue - 1];
             case PackedInts.Format.PACKED_SINGLE_BLOCK:
                 if (!(packedSingleBlockBulkOps[bitsPerValue - 1] != null))
-                    Trace.Fail("packedSingleBlockBulkOps[bitsPerValue-1]!=null");
+                    throw new InvalidOperationException("packedSingleBlockBulkOps[bitsPerValue-1]!=null");
                 return packedSingleBlockBulkOps[bitsPerValue - 1];
             default:
                 throw new InvalidOperationException();

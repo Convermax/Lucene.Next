@@ -137,7 +137,7 @@ public class BytesRefBuilder
     public virtual void CopyBytes(byte[] b, int off, int len)
     {
         if (!(@ref.offset == 0))
-            Debug.Fail("@ref.offset==0");
+            throw new InvalidOperationException("@ref.offset==0");
         @ref.length = len;
         GrowNoCopy(len);
         Array.Copy(b, off, @ref.bytes, 0, len);
@@ -165,20 +165,20 @@ public class BytesRefBuilder
     /// Replace the content of this buffer with UTF-8 encoded bytes that would represent the provided
     /// text.
     /// </summary>
-    //public virtual void CopyChars(ICharSequence text)
-    //{
-    //    CopyChars(text, 0, text.Length);
-    //}
+    public virtual void CopyChars(ICharSequence text)
+    {
+        CopyChars(text, 0, text.Length);
+    }
 
     /// <summary>
     /// Replace the content of this buffer with UTF-8 encoded bytes that would represent the provided
     /// text.
     /// </summary>
-    //public virtual void CopyChars(ICharSequence text, int off, int len)
-    //{
-    //    GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
-    //    @ref.length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.bytes);
-    //}
+    public virtual void CopyChars(ICharSequence text, int off, int len)
+    {
+        GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
+        @ref.length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.bytes);
+    }
 
     /// <summary>
     /// Replace the content of this buffer with UTF-8 encoded bytes that would represent the provided
@@ -197,7 +197,7 @@ public class BytesRefBuilder
     public virtual BytesRef Get()
     {
         if (!(@ref.offset == 0))
-            Trace.Fail("Modifying the offset of the returned ref is illegal");
+            throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
 

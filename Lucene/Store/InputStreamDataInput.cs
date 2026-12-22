@@ -66,7 +66,7 @@ public class InputStreamDataInput : Lucene.Store.DataInput, IDisposable
 
         long skipped = @is.Skip(numBytes);
         if (!(skipped <= numBytes))
-            Trace.Fail("skipped<=numBytes");
+            throw new InvalidOperationException("skipped<=numBytes");
         if (skipped < numBytes)
         {
             throw new System.IO.EndOfStreamException();

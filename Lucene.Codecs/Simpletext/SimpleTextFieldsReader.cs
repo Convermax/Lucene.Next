@@ -46,7 +46,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -54,7 +54,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
     {
         Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         BytesRefBuilder scratch = new BytesRefBuilder();
-        TreeMap<string, long> fields = new TreeMap<string, long>();
+        TreeMap<string, long> fields = new TreeMap<string, long>(StringComparer.Ordinal);
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
@@ -142,7 +142,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         public override BytesRef Next()
         {
             if (!(!ended))
-                Trace.Fail("!ended");
+                throw new InvalidOperationException("!ended");
             BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.Next();
             if (result != null)
             {
@@ -192,7 +192,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             if (hasPositions && PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
             {
                 SimpleTextPostingsEnum docsAndPositionsEnum;
-                if (reuse != null && reuse is SimpleTextPostingsEnum simpleTextPostingsEnum && simpleTextPostingsEnum.CanReuse(this.@in))
+                if (reuse != null && reuse is SimpleTextPostingsEnum simpleTextPostingsEnum && simpleTextPostingsEnum.CanReuse(this.pclass.@in))
                 {
                     docsAndPositionsEnum = simpleTextPostingsEnum;
                 }
@@ -205,7 +205,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             SimpleTextDocsEnum docsEnum;
-            if (reuse != null && reuse is SimpleTextDocsEnum simpleTextDocsEnum && simpleTextDocsEnum.CanReuse(this.@in))
+            if (reuse != null && reuse is SimpleTextDocsEnum simpleTextDocsEnum && simpleTextDocsEnum.CanReuse(this.pclass.@in))
             {
                 docsEnum = simpleTextDocsEnum;
             }
@@ -356,7 +356,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 else
                 {
                     if (!(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
-                        Trace.Fail("scratch=" + scratch.Get().Utf8ToString());
+                        throw new InvalidOperationException("scratch=" + scratch.Get().Utf8ToString());
                     if (!first)
                     {
                         @in.Seek(lineStart);
@@ -382,7 +382,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             if (!(DocID() < target))
-                Trace.Fail("DocID()<target");
+                throw new InvalidOperationException("DocID()<target");
             int doc;
             do
             {
@@ -417,7 +417,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             if (!(nextSkipDoc >= target))
-                Trace.Fail("nextSkipDoc>=target");
+                throw new InvalidOperationException("nextSkipDoc>=target");
         }
 
         public override Impacts GetImpacts()
@@ -542,7 +542,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 else
                 {
                     if (!(StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST) || StringHelper.StartsWith(scratch.Get(), TERM) || StringHelper.StartsWith(scratch.Get(), FIELD) || StringHelper.StartsWith(scratch.Get(), END)))
-                        Trace.Fail("StringHelper.StartsWith(scratch.Get(),SimpleTextSkipWriter.SKIP_LIST)||StringHelper.StartsWith(scratch.Get(),TERM)||StringHelper.StartsWith(scratch.Get(),FIELD)||StringHelper.StartsWith(scratch.Get(),END)");
+                        throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SimpleTextSkipWriter.SKIP_LIST)||StringHelper.StartsWith(scratch.Get(),TERM)||StringHelper.StartsWith(scratch.Get(),FIELD)||StringHelper.StartsWith(scratch.Get(),END)");
                     if (!first)
                     {
                         nextDocStart = lineStart;
@@ -564,7 +564,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             if (!(DocID() < target))
-                Trace.Fail("DocID()<target");
+                throw new InvalidOperationException("DocID()<target");
             int doc;
             do
             {
@@ -586,7 +586,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), POS)))
-                    Trace.Fail("got line=" + scratch.Get().Utf8ToString());
+                    throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), POS.length, scratch.Length() - POS.length);
                 pos = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
             }
@@ -599,12 +599,12 @@ internal class SimpleTextFieldsReader : FieldsProducer
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), START_OFFSET)))
-                    Trace.Fail("got line=" + scratch.Get().Utf8ToString());
+                    throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), START_OFFSET.length, scratch.Length() - START_OFFSET.length);
                 startOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), END_OFFSET)))
-                    Trace.Fail("got line=" + scratch.Get().Utf8ToString());
+                    throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.Grow(scratch.Length() - END_OFFSET.length);
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), END_OFFSET.length, scratch.Length() - END_OFFSET.length);
                 endOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
@@ -662,7 +662,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
             nextSkipDoc = skipReader.GetNextSkipDoc();
             if (!(nextSkipDoc >= target))
-                Trace.Fail("nextSkipDoc>=target");
+                throw new InvalidOperationException("nextSkipDoc>=target");
         }
 
         public override Impacts GetImpacts()
@@ -852,11 +852,11 @@ internal class SimpleTextFieldsReader : FieldsProducer
                     try
                     {
                         // TODO: rework SimpleTextTerms to avoid IO during construction
-                        terms = new SimpleTextTerms(field, fp, maxDoc);
+                        terms = new SimpleTextTerms(this, field, fp.Value, maxDoc);
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new System.IO.IOException(e);
+                        throw new System.IO.IOException(e.Message, e);
                     }
 
                     termsCache.Put(field, terms);

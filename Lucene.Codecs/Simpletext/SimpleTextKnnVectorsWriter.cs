@@ -48,7 +48,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -72,7 +72,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         // write vector value
         float[] value = vectors.VectorValue(ord);
         if (!(value.Length == vectors.Dimension()))
-            Trace.Fail("value.length==vectors.Dimension()");
+            throw new InvalidOperationException("value.length==vectors.Dimension()");
         Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }
@@ -97,7 +97,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         // write vector value
         byte[] value = vectors.VectorValue(ord);
         if (!(value.Length == vectors.Dimension()))
-            Trace.Fail("value.length==vectors.Dimension()");
+            throw new InvalidOperationException("value.length==vectors.Dimension()");
         Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }

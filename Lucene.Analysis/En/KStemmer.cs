@@ -1337,7 +1337,7 @@ internal class KStemmer
     {
         DictEntry defaultEntry;
         DictEntry entry;
-        CharArrayMap<DictEntry> d = new CharArrayMap(1000, false);
+        CharArrayMap<DictEntry> d = new CharArrayMap<DictEntry>(1000, false);
         foreach (string exceptionWord in exceptionWords)
         {
             if (!d.ContainsKey(exceptionWord))

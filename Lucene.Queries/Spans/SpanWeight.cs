@@ -338,7 +338,7 @@ public abstract class SpanWeight : Weight
         {
             termCollector.Reset();
             spans.Collect(termCollector);
-            DummyArrays.Sort(innerTerms, 0, innerTermCount, Comparator.Comparing<TermMatch>(((a) => a.position)));
+            DummyArrays.Sort(innerTerms, 0, innerTermCount, Comparator.ComparingInt<TermMatch>(((a) => a.position)));
         }
 
         private readonly Spans spans;

@@ -179,6 +179,6 @@ public sealed class CollectionUtil
 
     internal static Dictionary<T1, T2> NewHashMap<T1, T2>(int count)
     {
-        throw new NotImplementedException();
+        return new Dictionary<T1, T2>(count);
     }
 }

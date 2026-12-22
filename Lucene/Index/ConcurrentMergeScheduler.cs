@@ -303,14 +303,14 @@ public class ConcurrentMergeScheduler : MergeScheduler
             }
 
             if (!(false))
-                Trace.Fail("merge thread " + currentThread + " was not found");
+                throw new InvalidOperationException("merge thread " + currentThread + " was not found");
         }
     }
 
     public override Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
     {
         if (!(intraMergeExecutor != null))
-            Trace.Fail("scaledExecutor is not initialized");
+            throw new InvalidOperationException("scaledExecutor is not initialized");
         // don't do multithreaded merges for small merges
         if (merge.estimatedMergeBytes < MIN_BIG_MERGE_MB * 1024 * 1024)
         {
@@ -345,7 +345,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
             if (!(context.DoContext() == IOContext.Context.MERGE))
-                Trace.Fail("got context=" + context.DoContext());
+                throw new InvalidOperationException("got context=" + context.DoContext());
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
 
@@ -690,7 +690,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 catch (Exception t)
                 {
                     mergeSource.OnMergeFinished(merge);
-                    throw t;
+                    throw;
                 }
             }
         }
@@ -796,7 +796,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // block must be sync'd on CMS otherwise stalling decisions might cause
             // us to miss pending merges
             if (!(mergeThreads.Contains(ThreadWrapper.Create(Thread.CurrentThread))))
-                Trace.Fail("caller is not a merge thread");
+                throw new InvalidOperationException("caller is not a merge thread");
             // Let CMS run new merges if necessary:
             try
             {
@@ -1096,6 +1096,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         private readonly ThreadPoolExecutor executor;
         public CachedExecutor(ConcurrentMergeScheduler pclass)
         {
+            this.pclass = pclass;
             this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.MINUTES, new SynchronousQueue(), new NamedThreadFactory("CachedExecutor"));
         }
 
@@ -1109,7 +1110,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             bool isThreadAvailable;
             // we need to check if a thread is available before submitting the task to the executor
             // synchronize on CMS to get an accurate count of current threads
-            lock (this)
+            lock (this.pclass)
             {
                 int max = this.pclass.maxThreadCount - this.pclass.mergeThreads.Count - 1;
                 int value = activeCount.Get();
@@ -1117,7 +1118,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 {
                     activeCount.IncrementAndGet();
                     if (!(activeCount.Get() > 0))
-                        Trace.Fail("active count must be greater than 0 after increment");
+                        throw new InvalidOperationException("active count must be greater than 0 after increment");
                     isThreadAvailable = true;
                 }
                 else
@@ -1147,7 +1148,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     {
                         activeCount.DecrementAndGet();
                         if (!(activeCount.Get() >= 0))
-                            Trace.Fail("unexpected negative active count");
+                            throw new InvalidOperationException("unexpected negative active count");
                     }
                 }));
             }

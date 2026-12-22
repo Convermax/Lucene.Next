@@ -180,7 +180,6 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
         grams.Reset();
         for (int start = 0; start < codePoints.Length; ++start)
         {
-            nextGram:
                 for (int end = start + minGram; end <= start + maxGram && end <= codePoints.Length; ++end)
                 {
                     if (edgesOnly && start > 0 && IsTokenChar(nonTokenChars, codePoints[start - 1]))
@@ -193,7 +192,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
                     {
                         if (!IsTokenChar(nonTokenChars, codePoints[j]))
                         {
-                            continue;
+                            goto continueNextGram;
                         }
                     }
 
@@ -203,6 +202,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
                     AssertEquals(1, posLenAtt.GetPositionLength());
                     AssertEquals(offsets[start], offsetAtt.StartOffset());
                     AssertEquals(offsets[end], offsetAtt.EndOffset());
+                    continueNextGram:;
                 }
         }
 

@@ -233,7 +233,7 @@ public class TestVectorUtil : LuceneTestCase
         float l2 = 0;
         for (int i = 0; i < v.Length; i++)
         {
-            l2 += v[i] * v[i];
+            l2 += (sbyte)v[i] * (sbyte)v[i];
         }
 
         return l2;
@@ -280,7 +280,7 @@ public class TestVectorUtil : LuceneTestCase
         }
 
         if (!(v.offset == 0))
-            Trace.Fail("v.offset==0");
+            throw new InvalidOperationException("v.offset==0");
         return v.bytes;
     }
 
@@ -665,7 +665,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         // 4 + 8 + 16 + 32
         if (!(ScalarInt4BitDotProduct(q, d) == 60L))
-            Debug.Fail("ScalarInt4BitDotProduct(q,d)==60L");
+            throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==60L");
         AssertEquals(60L, Int4BitDotProductFunc.Apply(q, d));
         d = new byte[]
         {
@@ -695,7 +695,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         // 5 + 10 + 20 + 40
         if (!(ScalarInt4BitDotProduct(q, d) == 75L))
-            Debug.Fail("ScalarInt4BitDotProduct(q,d)==75L");
+            throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==75L");
         AssertEquals(75L, Int4BitDotProductFunc.Apply(q, d));
         d = new byte[]
         {
@@ -730,7 +730,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         // 7 + 14 + 28 + 56
         if (!(ScalarInt4BitDotProduct(q, d) == 105L))
-            Debug.Fail("ScalarInt4BitDotProduct(q,d)==105L");
+            throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==105L");
         AssertEquals(105L, Int4BitDotProductFunc.Apply(q, d));
         d = new byte[]
         {
@@ -770,7 +770,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         // 9 + 18 + 36 + 72
         if (!(ScalarInt4BitDotProduct(q, d) == 135L))
-            Debug.Fail("ScalarInt4BitDotProduct(q,d)==135L");
+            throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==135L");
         AssertEquals(135L, Int4BitDotProductFunc.Apply(q, d));
         d = new byte[]
         {
@@ -815,7 +815,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         // 12 + 24 + 48 + 96
         if (!(ScalarInt4BitDotProduct(q, d) == 180L))
-            Debug.Fail("ScalarInt4BitDotProduct(q,d)==180L");
+            throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==180L");
         AssertEquals(180L, Int4BitDotProductFunc.Apply(q, d));
         d = new byte[]
         {
@@ -865,7 +865,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         // 13 + 26 + 52 + 104
         if (!(ScalarInt4BitDotProduct(q, d) == 195L))
-            Debug.Fail("ScalarInt4BitDotProduct(q,d)==195L");
+            throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==195L");
         AssertEquals(195L, Int4BitDotProductFunc.Apply(q, d));
         d = new byte[]
         {
@@ -920,7 +920,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         // 15 + 30 + 60 + 120
         if (!(ScalarInt4BitDotProduct(q, d) == 225L))
-            Debug.Fail("ScalarInt4BitDotProduct(q,d)==225L");
+            throw new InvalidOperationException("ScalarInt4BitDotProduct(q,d)==225L");
         AssertEquals(225L, Int4BitDotProductFunc.Apply(q, d));
     }
 

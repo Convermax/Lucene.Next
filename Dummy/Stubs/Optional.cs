@@ -6,12 +6,21 @@ public class Optional<T>
     where T: notnull
 {
     private readonly T? _value;
+    // A value type's default is not null, so presence is tracked explicitly: an empty Optional<int>
+    // must make OrElse return its fallback, not 0.
+    private readonly bool _hasValue;
 
-    internal Optional(T? value)
+    internal Optional(T? value) : this(value, value is not null)
+    {
+    }
+
+    private Optional(T? value, bool hasValue)
     {
         _value = value;
+        _hasValue = hasValue;
     }
-    public static Optional<T> Empty() => new Optional<T>(default(T?));
+
+    public static Optional<T> Empty() => new Optional<T>(default(T?), false);
 
     public static Optional<T> Of([AllowNull] T value)
     {
@@ -43,7 +52,7 @@ public class Optional<T>
     }
     public bool HasValue()
     {
-        return _value is not null;
+        return _hasValue;
     }
 
     public T OrElse(T other)

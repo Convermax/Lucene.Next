@@ -174,18 +174,16 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 }
 
                 var first = subIterators[0];
-                int start = first.Start();
-                this.start = start;
+                start = first.Start();
                 if (start == NO_MORE_INTERVALS)
                 {
                     i = currentIndex;
                     return end = NO_MORE_INTERVALS;
                 }
 
-                var last = subIterators.GetLast();
-                int end = last.End();
-                this.end = end;
-                int slop = end - start + 1;
+                var last = subIterators[subIterators.Count - 1];
+                end = last.End();
+                slop = end - start + 1;
                 // use indexed loop since this is always a random access capable list to avoid allocations
                 // in a hot nested loop
                 for (int j = 0, n = subIterators.Count; j < n; j++)
@@ -193,8 +191,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     slop -= subIterators[j].Width();
                 }
 
-                this.slop = slop;
-                onMatch.OnMatch();
+                onMatch();
                 currentIndex = 1;
                 if (first.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
                 {

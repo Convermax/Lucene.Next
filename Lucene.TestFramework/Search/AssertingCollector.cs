@@ -52,12 +52,12 @@ public class AssertingCollector : FilterCollector
     public override LeafCollector GetLeafCollector(LeafReaderContext context)
     {
         if (!(weightSet))
-            Trace.Fail("Set the weight first");
+            throw new InvalidOperationException("Set the weight first");
         if (!(context.docBase >= previousLeafMaxDoc))
-            Trace.Fail("context.docBase>=previousLeafMaxDoc");
+            throw new InvalidOperationException("context.docBase>=previousLeafMaxDoc");
         previousLeafMaxDoc = context.docBase + context.Reader().MaxDoc();
         if (!(hasFinishedCollectingPreviousLeaf))
-            Trace.Fail("hasFinishedCollectingPreviousLeaf");
+            throw new InvalidOperationException("hasFinishedCollectingPreviousLeaf");
         LeafCollector @in = base.GetLeafCollector(context);
         hasFinishedCollectingPreviousLeaf = false;
         int docBase = context.docBase;
@@ -71,7 +71,7 @@ public class AssertingCollector : FilterCollector
             // check that documents are scored in order globally,
             // not only per segment
             if (!(docBase + doc >= this.pclass.maxDoc))
-                Trace.Fail("collection is not in order: current doc=" + (docBase + doc) + " while " + this.pclass.maxDoc + " has already been collected");
+                throw new InvalidOperationException("collection is not in order: current doc=" + (docBase + doc) + " while " + this.pclass.maxDoc + " has already been collected");
             base.Collect(doc);
             this.pclass.maxDoc = docBase + doc;
         }
@@ -98,10 +98,10 @@ public class AssertingCollector : FilterCollector
     public override void SetWeight(Weight weight)
     {
         if (!(weightSet == false))
-            Trace.Fail("Weight set twice");
+            throw new InvalidOperationException("Weight set twice");
         weightSet = true;
         if (!(weight != null))
-            Trace.Fail("weight!=null");
+            throw new InvalidOperationException("weight!=null");
         @in.SetWeight(weight);
     }
 }

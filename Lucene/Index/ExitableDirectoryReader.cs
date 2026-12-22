@@ -450,8 +450,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         {
             private readonly AcceptDocs @in;
             private Bits bits;
-            internal ExitableAcceptDocs(AcceptDocs @in)
+            internal ExitableAcceptDocs(AcceptDocs @in, ExitableFilterAtomicReader pclass)
             {
+                this.pclass = pclass;
                 this.@in = @in;
             }
 
@@ -461,7 +462,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 {
                     // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
                     // match all docs to allow timeout checking.
-                    Bits updatedAcceptDocs = @in.Bits() == null ? new Bits.MatchAllBits(this.pclass.pclass.MaxDoc()) : @in.Bits();
+                    Bits updatedAcceptDocs = @in.Bits() == null ? new Bits.MatchAllBits(this.pclass.MaxDoc()) : @in.Bits();
                     bits = new AnonymousBits(this, updatedAcceptDocs);
                 }
 
@@ -536,6 +537,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 private readonly ExitableAcceptDocs pclass;
                 public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator @in, ExitableAcceptDocs pclass) : base(@in)
                 {
+                    this.@in = @in;
                     this.pclass = pclass;
                 }
             }
@@ -550,13 +552,13 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs);
+            AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs, this);
             @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
         }
 
         public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs);
+            AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs, this);
             @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
         }
 
@@ -683,7 +685,6 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             private readonly ExitableFilterAtomicReader pclass;
         }
 
-        private readonly ExitableDirectoryReader pclass;
     }
 
     private static KnnVectorValues.DocIndexIterator CreateExitableIterator(KnnVectorValues.DocIndexIterator @delegate, QueryTimeout queryTimeout)

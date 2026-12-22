@@ -35,7 +35,7 @@ internal class Suggestion
             result.Add(CleanOutput(speller, raw));
         }
 
-        this.result = result.ToArray<String[]>();
+        this.result = result.ToArray();
     }
 
     private string AdjustSuggestionCase(string candidate, string misspelled, WordCase originalCase)

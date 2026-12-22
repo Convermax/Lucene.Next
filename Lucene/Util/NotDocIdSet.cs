@@ -70,7 +70,7 @@ public sealed class NotDocIdSet : DocIdSet
                 }
 
                 if (!(doc <= nextSkippedDoc))
-                    Trace.Fail("doc<=nextSkippedDoc");
+                    throw new InvalidOperationException("doc<=nextSkippedDoc");
                 if (doc != nextSkippedDoc)
                 {
                     return doc;
@@ -84,9 +84,9 @@ public sealed class NotDocIdSet : DocIdSet
         public override int DocIDRunEnd()
         {
             if (!(doc != NO_MORE_DOCS))
-                Debug.Fail("doc!=NO_MORE_DOCS");
+                throw new InvalidOperationException("doc!=NO_MORE_DOCS");
             if (!(nextSkippedDoc > doc))
-                Debug.Fail("nextSkippedDoc>doc");
+                throw new InvalidOperationException("nextSkippedDoc>doc");
             return Math.Min(nextSkippedDoc, this.pclass.maxDoc);
         }
 

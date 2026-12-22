@@ -112,7 +112,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
 
         int refCountInt = refCount.Value;
         if (!(refCountInt > 0))
-            Trace.Fail("refCountInt>0");
+            throw new InvalidOperationException("refCountInt>0");
         refCountInt--;
         if (refCountInt == 0)
         {
@@ -218,7 +218,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     {
         lock (this)
         {
-            return indexCommits[gen];
+            return indexCommits.GetValueOrDefault(gen);
         }
     }
 
@@ -261,7 +261,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
 
         public override void Delete()
         {
-            lock (this)
+            lock (this.pclass)
             {
                 // Suppress the delete request if this commit point is
                 // currently snapshotted.

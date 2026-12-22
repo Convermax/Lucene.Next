@@ -158,7 +158,6 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             return false;
         }
 
-    advanceHead:
         while (true)
         {
             int phrasePos = lead.pos - lead.offset;
@@ -169,7 +168,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                 // advance up to the same position as the lead
                 if (AdvancePosition(posting, expectedPos) == false)
                 {
-                    break;
+                    goto breakAdvanceHead;
                 }
 
                 if (posting.pos != expectedPos)
@@ -177,18 +176,20 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                     // we advanced too far
                     if (AdvancePosition(lead, posting.pos - posting.offset + lead.offset))
                     {
-                        continue;
+                        goto continueAdvanceHead;
                     }
                     else
                     {
-                        break;
+                        goto breakAdvanceHead;
                     }
                 }
             }
 
             return true;
+            continueAdvanceHead:;
         }
 
+        breakAdvanceHead:;
         return false;
     }
 

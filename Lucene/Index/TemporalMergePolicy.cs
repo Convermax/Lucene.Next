@@ -370,7 +370,7 @@ public class TemporalMergePolicy : MergePolicy
                 continue;
             }
 
-            SegmentDateRange range = allRanges[info];
+            SegmentDateRange range = allRanges.GetValueOrDefault(info);
             if (range != null)
             {
                 AssignToBucket(windowBuckets, now, info, range);
@@ -413,7 +413,7 @@ public class TemporalMergePolicy : MergePolicy
                     break;
                 }
 
-                SegmentDateRange range = segmentDateRanges[info];
+                SegmentDateRange range = segmentDateRanges.GetValueOrDefault(info);
                 if (range != null)
                 {
                     eligibleRanges.Put(info, range);
@@ -522,7 +522,7 @@ public class TemporalMergePolicy : MergePolicy
             double pctDeletes = (100.0D * delCount) / maxDoc;
             if (pctDeletes > forceMergeDeletesPctAllowed)
             {
-                SegmentDateRange range = segmentDateRanges[info];
+                SegmentDateRange range = segmentDateRanges.GetValueOrDefault(info);
                 if (range != null)
                 {
                     candidateRanges.Put(info, range);

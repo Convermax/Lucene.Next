@@ -60,7 +60,7 @@ public interface VectorScorer
         return BulkClass.Create((upTo, liveDocs, buffer) =>
         {
             if (!(upTo > 0))
-                Debug.Fail("upTo>0");
+                throw new InvalidOperationException("upTo>0");
             buffer.GrowNoCopy(DEFAULT_BULK_BATCH_SIZE);
             int size = 0;
             float maxScore = float.NegativeInfinity;
@@ -102,7 +102,7 @@ public interface VectorScorer
             return BulkClass.Create((upTo, liveDocs, buffer) =>
             {
                 if (!(upTo > 0))
-                    Debug.Fail("upTo>0");
+                    throw new InvalidOperationException("upTo>0");
                 if (matches.DocID() == -1)
                 {
                     matches.NextDoc();
@@ -139,7 +139,7 @@ public interface VectorScorer
             public float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
             {
                 if(!(upTo > 0))
-                    Debug.Fail("upTo > 0");
+                    throw new InvalidOperationException("upTo > 0");
                 if (matches.DocID() == -1) {
                     matches.NextDoc();
                 }

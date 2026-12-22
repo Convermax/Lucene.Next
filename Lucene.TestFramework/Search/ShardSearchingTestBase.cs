@@ -126,7 +126,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             {
                 // not supported yet
                 if (!(searchAfter == null))
-                    Trace.Fail("searchAfter==null");
+                    throw new InvalidOperationException("searchAfter==null");
                 return s.LocalSearch(q, numHits, sort);
             }
         }
@@ -195,7 +195,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 this.nodeVersions = nodeVersions;
                 myNodeID = nodeID;
                 if (!(myNodeID == this.pclass.myNodeID))
-                    Trace.Fail("myNodeID=" + nodeID + " NodeState.this.myNodeID=" + this.myNodeID);
+                    throw new InvalidOperationException("myNodeID=" + nodeID + " NodeState.this.myNodeID=" + this.myNodeID);
             }
 
             public override Query Rewrite(Query original)
@@ -242,7 +242,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             public override TermStats TermStats(Term term, int docFreq, long totalTermFreq)
             {
                 if (!(term != null))
-                    Trace.Fail("term!=null");
+                    throw new InvalidOperationException("term!=null");
                 long distributedDocFreq = 0;
                 long distributedTotalTermFreq = 0;
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
@@ -270,7 +270,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 }
 
                 if (!(distributedDocFreq > 0))
-                    Debug.Fail("distributedDocFreq>0");
+                    throw new InvalidOperationException("distributedDocFreq>0");
                 return new TermStats(term.Bytes(), distributedDocFreq, distributedTotalTermFreq);
             }
 
@@ -309,7 +309,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     long nodeSumDocFreq = nodeStats.sumDocFreq;
                     sumDocFreq += nodeSumDocFreq;
                     if (!(nodeStats.maxDoc >= 0))
-                        Trace.Fail("nodeStats.MaxDoc()>=0");
+                        throw new InvalidOperationException("nodeStats.MaxDoc()>=0");
                     maxDoc += nodeStats.maxDoc;
                 }
 
@@ -434,7 +434,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             public override TopFieldDocs Search(Query query, int numHits, Sort sort)
             {
                 if (!(sort != null))
-                    Trace.Fail("sort!=null");
+                    throw new InvalidOperationException("sort!=null");
                 TopFieldDocs[] shardHits = new TopFieldDocs[nodeVersions.Length];
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
@@ -494,7 +494,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         public void InitSearcher(long[] nodeVersions)
         {
             if (!(currentShardSearcher == null))
-                Trace.Fail("currentShardSearcher==null");
+                throw new InvalidOperationException("currentShardSearcher==null");
             Array.Copy(nodeVersions, 0, currentNodeVersions, 0, currentNodeVersions.Length);
             currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
         }
@@ -674,9 +674,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         {
             IndexSearcher s = nodes[nodeID].mgr.Acquire();
             if (!(nodeVersions[nodeID] == nodes[nodeID].searchers.Record(s)))
-                Trace.Fail("nodeVersions[nodeID]==nodes[nodeID].searchers.Record(s)");
+                throw new InvalidOperationException("nodeVersions[nodeID]==nodes[nodeID].searchers.Record(s)");
             if (!(s != null))
-                Trace.Fail("s!=null");
+                throw new InvalidOperationException("s!=null");
             try
             {
                 BroadcastNodeReopen(nodeID, nodeVersions[nodeID], s);

@@ -78,7 +78,7 @@ public sealed class DenseLiveDocs : LiveDocs
             }
 
             if (!(count == (maxDoc - liveDocs.Cardinality())))
-                Debug.Fail("deletedCount=" + count + " does not match maxDoc - liveDocs.cardinality()=" + (maxDoc - liveDocs.Cardinality()));
+                throw new InvalidOperationException("deletedCount=" + count + " does not match maxDoc - liveDocs.cardinality()=" + (maxDoc - liveDocs.Cardinality()));
             return new DenseLiveDocs(liveDocs, maxDoc, count);
         }
     }
@@ -86,7 +86,7 @@ public sealed class DenseLiveDocs : LiveDocs
     private DenseLiveDocs(FixedBitSet liveDocs, int maxDoc, int deletedCount)
     {
         if (!(liveDocs.Length() >= maxDoc))
-            Debug.Fail("liveDocs.Length()>=maxDoc");
+            throw new InvalidOperationException("liveDocs.Length()>=maxDoc");
         this.maxDoc = maxDoc;
         this.liveDocs = liveDocs;
         this.deletedCount = deletedCount;

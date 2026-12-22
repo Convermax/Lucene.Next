@@ -189,7 +189,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                         int idValue = int.Parse(Objects.RequireNonNull(storedFields.Document(doc)["id"]));
                         float[] docVector = vectors[idValue];
                         if (!(docVector != null))
-                            Debug.Fail("Vector for id " + idValue + " not found");
+                            throw new InvalidOperationException("Vector for id " + idValue + " not found");
                         // validate full precision vector scores
                         double expectedFpScore = rerankSimilarityFunction.Compare(queryVector, docVector);
                         double actualFpScore = fpSimValues.DoubleValue();

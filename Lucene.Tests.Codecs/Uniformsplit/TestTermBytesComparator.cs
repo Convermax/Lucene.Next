@@ -87,7 +87,7 @@ public class TestTermBytesComparator : LuceneTestCase
     internal class MockBlockReader : BlockReader
     {
         private IList<BlockLine> lines;
-        internal MockBlockReader(IList<BlockLine> lines, Lucene.Store.Directory directory) : base(null, directory.OpenInput("temp.bin", this.pclass.IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
+        internal MockBlockReader(IList<BlockLine> lines, Lucene.Store.Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
         {
             this.lines = lines;
         }
@@ -128,8 +128,6 @@ public class TestTermBytesComparator : LuceneTestCase
             blockHeader = null;
             blockLine = null;
         }
-
-        private readonly TestTermBytesComparator pclass;
     }
 
     private static TermBytes TermBytes(int mdpLength, string term)

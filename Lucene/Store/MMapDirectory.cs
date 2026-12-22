@@ -191,9 +191,9 @@ public class MMapDirectory : FSDirectory
 
         this.chunkSizePower = (sizeof(long) * 8) - 1 - LongUtils.NumberOfLeadingZeros(maxChunkSize);
         if (!((1L << chunkSizePower) <= maxChunkSize))
-            Trace.Fail("(1L<<chunkSizePower)<=maxChunkSize");
+            throw new InvalidOperationException("(1L<<chunkSizePower)<=maxChunkSize");
         if (!((1L << chunkSizePower) > (maxChunkSize / 2)))
-            Trace.Fail("(1L<<chunkSizePower)>(maxChunkSize/2)");
+            throw new InvalidOperationException("(1L<<chunkSizePower)>(maxChunkSize/2)");
     }
 
     /// <summary>

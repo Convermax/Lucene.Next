@@ -1,40 +1,45 @@
-
 namespace J2N;
 public class TimeUnit
 {
-    private double gradation;
+    private readonly long nanos;
 
-    public TimeUnit(double gradation)
+    private TimeUnit(long nanos)
     {
-        this.gradation = gradation;
+        this.nanos = nanos;
     }
 
-    public static TimeUnit MILLISECONDS { get; set; } = new TimeUnit(1e-3);
-    public static TimeUnit SECONDS { get; set; } = new TimeUnit(1);
-    public static TimeUnit MINUTES { get; set; } = new TimeUnit(60);
-    public static TimeUnit NANOSECONDS { get; set; } = new TimeUnit(1e-9);
-    public static TimeUnit HOURS { get; set; } = new TimeUnit(60*60);
-    public static TimeUnit DAYS { get; set; } = new TimeUnit(60 * 60);
+    public static TimeUnit MILLISECONDS { get; } = new TimeUnit(1_000_000L);
+    public static TimeUnit SECONDS { get; } = new TimeUnit(1_000_000_000L);
+    public static TimeUnit MINUTES { get; } = new TimeUnit(60 * 1_000_000_000L);
+    public static TimeUnit NANOSECONDS { get; } = new TimeUnit(1L);
+    public static TimeUnit HOURS { get; } = new TimeUnit(60 * 60 * 1_000_000_000L);
+    public static TimeUnit DAYS { get; } = new TimeUnit(24 * 60 * 60 * 1_000_000_000L);
 
-    public long Convert(long timeAllowed, TimeUnit mILLISECONDS)
+    public long Convert(long sourceDuration, TimeUnit sourceUnit)
     {
-        throw new NotImplementedException();
+        if (sourceUnit.nanos < nanos)
+            return sourceDuration / (nanos / sourceUnit.nanos);
+
+        var scale = sourceUnit.nanos / nanos;
+        if (sourceDuration > long.MaxValue / scale)
+            return long.MaxValue;
+        if (sourceDuration < -(long.MaxValue / scale))
+            return long.MinValue;
+        return sourceDuration * scale;
     }
 
     public long ToMillis(long v)
     {
-        var seconds = v * gradation;
-        return (long)Math.Ceiling(seconds * 1000);
+        return MILLISECONDS.Convert(v, this);
     }
 
     public long ToNanos(long v)
     {
-        var seconds = v * gradation;
-        return (long)Math.Ceiling(seconds * 1000000000L);
+        return NANOSECONDS.Convert(v, this);
     }
 
     public long ToSeconds(long v)
     {
-        throw new NotImplementedException();
+        return SECONDS.Convert(v, this);
     }
 }

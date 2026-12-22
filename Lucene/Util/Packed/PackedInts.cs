@@ -284,11 +284,11 @@ public class PackedInts
         public virtual int Get(int index, long[] arr, int off, int len)
         {
             if (!(len > 0))
-                Trace.Fail("len must be > 0 (got " + len + ")");
+                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
             if (!(index >= 0 && index < Size()))
-                Trace.Fail("index>=0&&index<Size()");
+                throw new InvalidOperationException("index>=0&&index<Size()");
             if (!(off + len <= arr.Length))
-                Trace.Fail("off+len<=arr.length");
+                throw new InvalidOperationException("off+len<=arr.length");
             int gets = Math.Min(Size() - index, len);
             for (int i = index, o = off, end = index + gets; i < end; ++i, ++o)
             {
@@ -356,7 +356,7 @@ public class PackedInts
         {
             LongsRef nextValues = Next(1);
             if (!(nextValues.length > 0))
-                Trace.Fail("nextValues.length>0");
+                throw new InvalidOperationException("nextValues.length>0");
             long result = nextValues.longs[nextValues.offset];
             ++nextValues.offset;
             --nextValues.length;
@@ -403,12 +403,12 @@ public class PackedInts
         public virtual int Set(int index, long[] arr, int off, int len)
         {
             if (!(len > 0))
-                Trace.Fail("len must be > 0 (got " + len + ")");
+                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
             if (!(index >= 0 && index < Size()))
-                Trace.Fail("index>=0&&index<Size()");
+                throw new InvalidOperationException("index>=0&&index<Size()");
             len = Math.Min(len, Size() - index);
             if (!(off + len <= arr.Length))
-                Trace.Fail("off+len<=arr.length");
+                throw new InvalidOperationException("off+len<=arr.length");
             for (int i = index, o = off, end = index + len; i < end; ++i, ++o)
             {
                 Set(i, arr[o]);
@@ -424,9 +424,9 @@ public class PackedInts
         public virtual void Fill(int fromIndex, int toIndex, long val)
         {
             if (!(val <= MaxValue(GetBitsPerValue())))
-                Trace.Fail("val<=MaxValue(GetBitsPerValue())");
+                throw new InvalidOperationException("val<=MaxValue(GetBitsPerValue())");
             if (!(fromIndex <= toIndex))
-                Trace.Fail("fromIndex<=toIndex");
+                throw new InvalidOperationException("fromIndex<=toIndex");
             for (int i = fromIndex; i < toIndex; ++i)
             {
                 Set(i, val);
@@ -475,7 +475,7 @@ public class PackedInts
         {
             this.valueCount = valueCount;
             if (!(bitsPerValue > 0 && bitsPerValue <= 64))
-                Trace.Fail("bitsPerValue=" + bitsPerValue);
+                throw new InvalidOperationException("bitsPerValue=" + bitsPerValue);
             this.bitsPerValue = bitsPerValue;
         }
 
@@ -528,9 +528,9 @@ public class PackedInts
         public override int Get(int index, long[] arr, int off, int len)
         {
             if (!(len > 0))
-                Trace.Fail("len must be > 0 (got " + len + ")");
+                throw new InvalidOperationException("len must be > 0 (got " + len + ")");
             if (!(index >= 0 && index < valueCount))
-                Trace.Fail("index>=0&&index<valueCount");
+                throw new InvalidOperationException("index>=0&&index<valueCount");
             len = Math.Min(len, valueCount - index);
             DummyArrays.Fill(arr, off, off + len, 0);
             return len;
@@ -559,9 +559,9 @@ public class PackedInts
         protected Writer(Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue)
         {
             if (!(bitsPerValue <= 64))
-                Trace.Fail("bitsPerValue<=64");
+                throw new InvalidOperationException("bitsPerValue<=64");
             if (!(valueCount >= 0 || valueCount == -1))
-                Trace.Fail("valueCount>=0||valueCount==-1");
+                throw new InvalidOperationException("valueCount>=0||valueCount==-1");
             this.@out = @out;
             this.valueCount = valueCount;
             this.bitsPerValue = bitsPerValue;
@@ -673,7 +673,7 @@ public class PackedInts
     public static Lucene.Util.Packed.PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, PackedInts.Format format)
     {
         if (!(valueCount >= 0))
-            Trace.Fail("valueCount>=0");
+            throw new InvalidOperationException("valueCount>=0");
         switch (format)
         {
             case PackedInts.Format.PACKED_SINGLE_BLOCK:
@@ -805,9 +805,9 @@ public class PackedInts
     public static void Copy(PackedInts.Reader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
     {
         if (!(srcPos + len <= src.Size()))
-            Trace.Fail("srcPos+len<=src.Count");
+            throw new InvalidOperationException("srcPos+len<=src.Count");
         if (!(destPos + len <= dest.Size()))
-            Trace.Fail("destPos+len<=dest.Count");
+            throw new InvalidOperationException("destPos+len<=dest.Count");
         int capacity = mem >>> 3;
         if (capacity == 0)
         {
@@ -830,19 +830,19 @@ public class PackedInts
     internal static void Copy(PackedInts.Reader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, long[] buf)
     {
         if (!(buf.Length > 0))
-            Trace.Fail("buf.length>0");
+            throw new InvalidOperationException("buf.length>0");
         int remaining = 0;
         while (len > 0)
         {
             int read = src.Get(srcPos, buf, remaining, Math.Min(len, buf.Length - remaining));
             if (!(read > 0))
-                Trace.Fail("read>0");
+                throw new InvalidOperationException("read>0");
             srcPos += read;
             len -= read;
             remaining += read;
             int written = dest.Set(destPos, buf, 0, remaining);
             if (!(written > 0))
-                Trace.Fail("written>0");
+                throw new InvalidOperationException("written>0");
             destPos += written;
             if (written < remaining)
             {

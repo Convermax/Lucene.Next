@@ -127,7 +127,7 @@ public sealed class ShapeField
     public static void EncodeTriangle(byte[] bytes, int aY, int aX, bool ab, int bY, int bX, bool bc, int cY, int cX, bool ca)
     {
         if (!(bytes.Length == 7 * BYTES))
-            Trace.Fail("bytes.length==7*BYTES");
+            throw new InvalidOperationException("bytes.length==7*BYTES");
         // rotate edges and place minX at the beginning
         if (bX < aX || cX < aX)
         {
@@ -372,7 +372,7 @@ public sealed class ShapeField
 
         // Points of the decoded triangle must be co-planar or CCW oriented
         if (!(GeoUtils.Orient(aX, aY, bX, bY, cX, cY) >= 0))
-            Trace.Fail("GeoUtils.Orient(aX,aY,bX,bY,cX,cY)>=0");
+            throw new InvalidOperationException("GeoUtils.Orient(aX,aY,bX,bY,cX,cY)>=0");
         ab = (bits & 1 << 3) == 1 << 3;
         bc = (bits & 1 << 4) == 1 << 4;
         ca = (bits & 1 << 5) == 1 << 5;

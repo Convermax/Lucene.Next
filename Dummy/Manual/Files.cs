@@ -118,12 +118,14 @@ public static class Files
 
     public static StreamReader NewBufferedReader(FileSystemInfo stopwords, Encoding uTF_8)
     {
-        throw new NotImplementedException();
+        // Java reports malformed input and keeps a byte order mark as a character.
+        var encoding = uTF_8 is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(uTF_8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        return new StreamReader(NewInputStream(stopwords), encoding, detectEncodingFromByteOrderMarks: false);
     }
 
     public static StreamReader NewBufferedReader(FileSystemInfo directoryInfo)
     {
-        throw new NotImplementedException();
+        return NewBufferedReader(directoryInfo, Encoding.UTF8);
     }
 
     public static TextWriter NewBufferedWriter(FileSystemInfo directoryInfo, Encoding uTF_8)
@@ -202,8 +204,11 @@ public static class Files
         {
             case OpenOption.CREATE_NEW:
                 return FileMode.CreateNew;
+            // Java's CREATE opens an existing file as is; truncating is TRUNCATE_EXISTING's job. A
+            // truncated write.lock changes its ctime, which Linux .NET reports as the creation time
+            // NativeFSLock checks.
             case OpenOption.CREATE:
-                return FileMode.Create;
+                return FileMode.OpenOrCreate;
             default:
                 throw new NotImplementedException();
         }
@@ -294,6 +299,29 @@ public static class Files
             Directory.CreateSymbolicLink(lnk.FullName, target.FullName);
         }
     }
+
+    public static void CreateHardLink(FileSystemInfo link, FileSystemInfo existing)
+    {
+        var windows = OperatingSystem.IsWindows();
+        if (windows ? CreateHardLinkW(link.FullName, existing.FullName, IntPtr.Zero) : UnixLink(existing.FullName, link.FullName) == 0)
+            return;
+
+        var error = System.Runtime.InteropServices.Marshal.GetLastPInvokeError();
+        var message = $"Cannot link {link.FullName} to {existing.FullName}: {System.Runtime.InteropServices.Marshal.GetPInvokeErrorMessage(error)}";
+        if (error == 2)
+            throw new FileNotFoundException(message);
+        if (windows && error == 3)
+            throw new DirectoryNotFoundException(message);
+        if (error == (windows ? 183 : 17))
+            throw new FileAlreadyExistsException(message);
+        throw new IOException(message);
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern bool CreateHardLinkW(string fileName, string existingFileName, IntPtr securityAttributes);
+
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "link", SetLastError = true)]
+    private static extern int UnixLink([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPUTF8Str)] string existing, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPUTF8Str)] string link);
 
     public static FileStore GetFileStore(FileSystemInfo fileSystemInfo)
     {

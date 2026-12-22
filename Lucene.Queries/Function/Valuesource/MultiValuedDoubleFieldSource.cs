@@ -26,12 +26,12 @@ namespace Lucene.Queries.Function.Valuesource;
 public class MultiValuedDoubleFieldSource : DoubleFieldSource
 {
     protected readonly SortedNumericSelector.Type selector;
-    private readonly double missingValue;
-    public MultiValuedDoubleFieldSource(string field, Type selector) : this(field, selector, null)
+    private readonly double? missingValue;
+    public MultiValuedDoubleFieldSource(string field, SortedNumericSelector.Type selector) : this(field, selector, null)
     {
     }
 
-    public MultiValuedDoubleFieldSource(string field, Type selector, double missingValue) : base(field)
+    public MultiValuedDoubleFieldSource(string field, SortedNumericSelector.Type selector, double? missingValue) : base(field)
     {
         this.selector = selector;
         this.missingValue = missingValue;

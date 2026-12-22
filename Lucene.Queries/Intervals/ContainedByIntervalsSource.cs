@@ -38,7 +38,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
     protected override IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators)
     {
         if (!(iterators.Count == 2))
-            Debug.Fail("iterators.Count==2");
+            throw new InvalidOperationException("iterators.Count==2");
         IntervalIterator a = iterators[0];
         IntervalIterator b = iterators[1];
         return new AnonymousFilteringIntervalIterator(a, b);
@@ -82,7 +82,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
     protected override IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IntervalMatchesIterator> subs)
     {
         if (!(subs.Count == 2))
-            Debug.Fail("subs.Count==2");
+            throw new InvalidOperationException("subs.Count==2");
         // the only sub source we care is the "small" source
         return new ConjunctionMatchesIterator(it, new List<IntervalMatchesIterator> { (subs[0]) });
     }

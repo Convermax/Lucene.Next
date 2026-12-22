@@ -41,7 +41,7 @@ public sealed class BulgarianStemFilter : TokenFilter
         {
             if (!keywordAttr.IsKeyword())
             {
-                int newlen = stemmer.Stem(termAtt.Buffer(), termAtt.Length());
+                int newlen = stemmer.Stem(termAtt.Buffer, termAtt.Length);
                 termAtt.SetLength(newlen);
             }
 

@@ -61,7 +61,7 @@ public sealed class ASCIIFoldingFilter : TokenFilter
         if (state != null)
         {
             if (!(preserveOriginal))
-                Debug.Fail("state should only be captured if preserveOriginal is true");
+                throw new InvalidOperationException("state should only be captured if preserveOriginal is true");
             RestoreState(state);
             posIncAttr.SetPositionIncrement(0);
             state = null;

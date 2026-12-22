@@ -94,10 +94,10 @@ public sealed class RollingCharBuffer
         {
             // Cannot read from future (except by 1):
             if (!(pos < nextPos))
-                Debug.Fail("pos<nextPos");
+                throw new InvalidOperationException("pos<nextPos");
             // Cannot read from already freed past:
             if (!(nextPos - pos <= count))
-                Debug.Fail("nextPos=" + nextPos + " pos=" + pos + " count=" + count);
+                throw new InvalidOperationException("nextPos=" + nextPos + " pos=" + pos + " count=" + count);
             return buffer[GetIndex(pos)];
         }
     }
@@ -116,7 +116,7 @@ public sealed class RollingCharBuffer
             // Wrap:
             index += buffer.Length;
             if (!(index >= 0))
-                Debug.Fail("index>=0");
+                throw new InvalidOperationException("index>=0");
         }
 
         return index;
@@ -125,9 +125,9 @@ public sealed class RollingCharBuffer
     public char[] Get(int posStart, int length)
     {
         if (!(length > 0))
-            Debug.Fail("length>0");
+            throw new InvalidOperationException("length>0");
         if (!(InBounds(posStart)))
-            Debug.Fail("posStart=" + posStart + " length=" + length);
+            throw new InvalidOperationException("posStart=" + posStart + " length=" + length);
         int startIndex = GetIndex(posStart);
         int endIndex = GetIndex(posStart + length);
         char[] result = new char[length];
@@ -152,14 +152,14 @@ public sealed class RollingCharBuffer
     public void FreeBefore(int pos)
     {
         if (!(pos >= 0))
-            Debug.Fail("pos>=0");
+            throw new InvalidOperationException("pos>=0");
         if (!(pos <= nextPos))
-            Debug.Fail("pos<=nextPos");
+            throw new InvalidOperationException("pos<=nextPos");
         int newCount = nextPos - pos;
         if (!(newCount <= count))
-            Debug.Fail("newCount=" + newCount + " count=" + count);
+            throw new InvalidOperationException("newCount=" + newCount + " count=" + count);
         if (!(newCount <= buffer.Length))
-            Debug.Fail("newCount=" + newCount + " buf.length=" + buffer.Length);
+            throw new InvalidOperationException("newCount=" + newCount + " buf.length=" + buffer.Length);
         count = newCount;
     }
 

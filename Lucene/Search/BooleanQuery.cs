@@ -620,7 +620,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                     // negations have no matches. It works because the inner BooleanQuery would have first
                     // rewritten to a MatchNoDocsQuery if it only had prohibited clauses.
                     if (!(innerQuery.GetClauses(Occur.MUST_NOT).Count != innerQuery.Clauses().Count))
-                        Debug.Fail("innerQuery.GetClauses(Occur.MUST_NOT).Count!=innerQuery.Clauses().Count");
+                        throw new InvalidOperationException("innerQuery.GetClauses(Occur.MUST_NOT).Count!=innerQuery.Clauses().Count");
                     if (innerQuery.GetMinimumNumberShouldMatch() == 0 && innerQuery.GetClauses(Occur.SHOULD).IsEmpty())
                     {
                         actuallyRewritten = true;
@@ -634,7 +634,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                             else
                             {
                                 if (!(outerClause.occur == Occur.FILTER && innerOccur == Occur.MUST))
-                                    Debug.Fail("outerClause.Occur()==Occur.FILTER&&innerOccur==Occur.MUST");
+                                    throw new InvalidOperationException("outerClause.Occur()==Occur.FILTER&&innerOccur==Occur.MUST");
                                 // In this case we need to change the occur of the inner query from MUST to FILTER.
                                 builder.Add(innerClause.query, Occur.FILTER);
                             }
@@ -820,7 +820,19 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
 
     private int ComputeHashCode()
     {
-        int hashCode = Objects.Hash(minimumNumberShouldMatch, Objects.Hash(clauseSets));
+        int clauseSetsHash = 0;
+        foreach (var (occur, queries) in clauseSets)
+        {
+            int queriesHash = 0;
+            foreach (Query query in queries)
+            {
+                queriesHash += query.GetHashCode();
+            }
+
+            clauseSetsHash += occur.GetHashCode() ^ queriesHash;
+        }
+
+        int hashCode = Objects.Hash(minimumNumberShouldMatch, clauseSetsHash);
         if (hashCode == 0)
         {
             hashCode = 1;
@@ -903,11 +915,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         {
             hashCode = ComputeHashCode();
             if (!(hashCode != 0))
-                Trace.Fail("hashCode!=0");
+                throw new InvalidOperationException("hashCode!=0");
         }
 
         if (!(hashCode == ComputeHashCode()))
-            Trace.Fail("hashCode==ComputeHashCode()");
+            throw new InvalidOperationException("hashCode==ComputeHashCode()");
         return hashCode;
     }
 

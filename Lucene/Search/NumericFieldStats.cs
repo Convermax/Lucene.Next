@@ -120,7 +120,7 @@ public sealed class NumericFieldStats
     private static long DecodeLong(byte[] packed)
     {
         if (!(packed.Length >= 1 && packed.Length <= sizeof(long) ))
-            Debug.Fail("packed.length>=1&&packed.length<=sizeof(long) ");
+            throw new InvalidOperationException("packed.length>=1&&packed.length<=sizeof(long) ");
         long result = (byte)((packed[0] ^ 0x80));
         for (int i = 1; i < packed.Length; i++)
         {

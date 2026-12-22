@@ -75,7 +75,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, this);
-            throw t;
+            throw;
         }
     }
 
@@ -116,7 +116,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, @in);
-            throw t;
+            throw;
         }
     }
 
@@ -343,7 +343,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
             return HnswGraph.EMPTY;
         }
 
-        return new OffHeapHnswGraph(entry, vectorIndex);
+        return new OffHeapHnswGraph(entry, vectorIndex, this);
     }
 
     public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
@@ -462,8 +462,9 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         private readonly long[] graphLevelNodeIndexOffsets;
         // Allocated to be M*2 to track the current neighbors being explored
         private readonly int[] currentNeighborsBuffer;
-        internal OffHeapHnswGraph(FieldEntry entry, IndexInput vectorIndex)
+        internal OffHeapHnswGraph(FieldEntry entry, IndexInput vectorIndex, Lucene99HnswVectorsReader pclass)
         {
+            this.pclass = pclass;
             this.dataIn = vectorIndex.Slice("graph-data", entry.vectorIndexOffset, entry.vectorIndexLength);
             this.nodesByLevel = entry.nodesByLevel;
             this.numLevels = entry.numLevels;
@@ -487,12 +488,12 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         {
             int targetIndex = level == 0 ? targetOrd : DummyArrays.BinarySearch(nodesByLevel[level], 0, nodesByLevel[level].Length, targetOrd);
             if (!(targetIndex >= 0))
-                Debug.Fail("seek level=" + level + " target=" + targetOrd + " not found: " + targetIndex);
+                throw new InvalidOperationException("seek level=" + level + " target=" + targetOrd + " not found: " + targetIndex);
             // unsafe; no bounds checking
             dataIn.Seek(graphLevelNodeOffsets[targetIndex + graphLevelNodeIndexOffsets[level]]);
             arcCount = dataIn.ReadVInt();
             if (!(arcCount <= currentNeighborsBuffer.Length))
-                Trace.Fail("too many neighbors: " + arcCount);
+                throw new InvalidOperationException("too many neighbors: " + arcCount);
             if (arcCount > 0)
             {
                 int sum = 0;

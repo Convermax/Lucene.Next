@@ -58,9 +58,10 @@ public class Matcher
         return matches.Count > 0;
     }
 
-    public string Group(int v)
+    public string? Group(int v)
     {
-        return matches[v].Value;
+        var group = matches[0].Groups[v];
+        return group.Success ? group.Value : null;
     }
 
     public string Group()

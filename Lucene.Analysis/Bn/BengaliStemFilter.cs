@@ -38,7 +38,7 @@ public sealed class BengaliStemFilter : TokenFilter
         if (input.IncrementToken())
         {
             if (!keywordAttribute.IsKeyword())
-                termAttribute.SetLength(bengaliStemmer.Stem(termAttribute.Buffer(), termAttribute.Length()));
+                termAttribute.SetLength(bengaliStemmer.Stem(termAttribute.Buffer, termAttribute.Length));
             return true;
         }
         else

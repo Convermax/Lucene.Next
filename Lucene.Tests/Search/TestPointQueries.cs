@@ -1540,7 +1540,7 @@ public class TestPointQueries : LuceneTestCase
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == numDims * sizeof(int)))
-                Trace.Fail("value.length==numDims*sizeof(int)");
+                throw new InvalidOperationException("value.length==numDims*sizeof(int)");
             StringBuilder sb = new StringBuilder();
             for (int dim = 0; dim < numDims; dim++)
             {

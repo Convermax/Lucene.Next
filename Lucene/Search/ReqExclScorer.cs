@@ -44,7 +44,7 @@ internal class ReqExclScorer : Scorer
         }
         else
         {
-            reqApproximation = reqTwoPhaseIterator.approximation;
+            reqApproximation = reqTwoPhaseIterator.Approximation();
         }
 
         exclTwoPhaseIterator = exclScorer.TwoPhaseIterator();
@@ -54,7 +54,7 @@ internal class ReqExclScorer : Scorer
         }
         else
         {
-            exclApproximation = exclTwoPhaseIterator.approximation;
+            exclApproximation = exclTwoPhaseIterator.Approximation();
         }
     }
 

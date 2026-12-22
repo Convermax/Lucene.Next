@@ -1000,7 +1000,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                         }
                         else
                         {
-                            throw ise;
+                            throw;
                         }
                     }
 
@@ -1036,7 +1036,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                         }
                         else
                         {
-                            throw ise;
+                            throw;
                         }
                     }
 

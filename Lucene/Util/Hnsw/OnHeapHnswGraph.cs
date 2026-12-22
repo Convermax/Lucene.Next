@@ -81,11 +81,11 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     public NeighborArray GetNeighbors(int level, int node)
     {
         if (!(node < graph.Length))
-            Trace.Fail("node<graph.length");
+            throw new InvalidOperationException("node<graph.length");
         if (!(level < graph[node].Length))
-            Debug.Fail("level=" + level + ", node " + node + " has only " + graph[node].Length + " levels for graph " + this);
+            throw new InvalidOperationException("level=" + level + ", node " + node + " has only " + graph[node].Length + " levels for graph " + this);
         if (!(graph[node][level] != null))
-            Trace.Fail("node=" + node + ", level=" + level);
+            throw new InvalidOperationException("node=" + node + ", level=" + level);
         return graph[node][level];
     }
 
@@ -137,7 +137,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         }
 
         if (!(graph[node] == null || graph[node].Length >= level))
-            Debug.Fail("node must be inserted from the top level: ");
+            throw new InvalidOperationException("node must be inserted from the top level: ");
         if (graph[node] == null)
         {
             graph[node] = new NeighborArray[level + 1];
@@ -151,7 +151,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         graph[node][level] = new NeighborArray(level == 0 ? nsize0 : nsize, true, ((l) =>
         {
             if (!(l > 0))
-                Debug.Fail("l>0");
+                throw new InvalidOperationException("l>0");
             graphRamBytesUsed.Add(l);
         }));
         maxNodeId.AccumulateAndGet(node, Math.Max);
@@ -236,7 +236,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     public bool TryPromoteNewEntryNode(int node, int level, int expectOldLevel)
     {
         if (!(level > expectOldLevel))
-            Trace.Fail("level>expectOldLevel");
+            throw new InvalidOperationException("level>expectOldLevel");
         EntryNodeRecord currentEntry = entryNode.Get();
         if (currentEntry.level == expectOldLevel)
         {

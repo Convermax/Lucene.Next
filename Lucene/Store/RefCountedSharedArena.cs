@@ -34,7 +34,6 @@ internal sealed class RefCountedSharedArena : Arena
     // onClose could be called multiple times when the inner Arena's close fails with
     // IllegalStateException
     private readonly Runnable onClose;
-    private readonly Arena arena;
     // high 16 bits contain the total remaining acquires; monotonically decreasing
     // low 16 bit contain the current ref count
     private readonly AtomicInt32 state;
@@ -51,7 +50,6 @@ internal sealed class RefCountedSharedArena : Arena
 
         this.segmentName = segmentName;
         this.onClose = onClose;
-        this.arena = Arena.OfShared();
         this.state = new AtomicInt32(maxPermits << 16);
     }
 
@@ -103,7 +101,8 @@ internal sealed class RefCountedSharedArena : Arena
                 if (newValue == CLOSED)
                 {
                     onClose();
-                    arena.Dispose();
+                    // The segments subscribe to this arena itself, so its own disposal unmaps them.
+                    base.Dispose();
                 }
 
                 return;
@@ -111,7 +110,7 @@ internal sealed class RefCountedSharedArena : Arena
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         Release();
     }
@@ -121,13 +120,8 @@ internal sealed class RefCountedSharedArena : Arena
         throw new NotSupportedException();
     }
 
-    public MemorySegment.Scope Scope()
-    {
-        return arena.Scope();
-    }
-
     public override string ToString()
     {
-        return "RefCountedArena[segmentName=" + segmentName + ", value=" + state.Get() + ", arena=" + arena + "]";
+        return "RefCountedArena[segmentName=" + segmentName + ", value=" + state.Get() + "]";
     }
 }

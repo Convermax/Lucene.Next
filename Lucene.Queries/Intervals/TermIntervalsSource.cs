@@ -313,7 +313,7 @@ internal class TermIntervalsSource : IntervalsSource
         // TODO: When intervals move to core, refactor to use the copy of this in PhraseQuery
         int docFreq = termsEnum.DocFreq();
         if (!(docFreq > 0))
-            Debug.Fail("docFreq>0");
+            throw new InvalidOperationException("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)(docFreq);
         return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;

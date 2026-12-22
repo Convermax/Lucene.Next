@@ -86,13 +86,34 @@ internal class HashSetCollector<T> : Collector<HashSet<T>, T, HashSet<T>>
         return result;
     }
 }
+internal class GroupingCollector<TK, TV> : Collector<Dictionary<TK, IList<TV>>, TV, Dictionary<TK, IList<TV>>>
+{
+    Dictionary<TK, IList<TV>> result = new Dictionary<TK, IList<TV>>();
+    private readonly Func<TV, TK> classifier;
+
+    public GroupingCollector(Func<TV, TK> classifier)
+    {
+        this.classifier = classifier;
+    }
+
+    public void Add(TV el)
+    {
+        var key = classifier(el);
+        if (!result.TryGetValue(key, out var group))
+            result.Add(key, group = new List<TV>());
+        group.Add(el);
+    }
+
+    public Dictionary<TK, IList<TV>> Done()
+    {
+        return result;
+    }
+}
 internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, TIn, Dictionary<TK, TV>>
 {
     Dictionary<TK, TV> result = new Dictionary<TK, TV>();
     private Func<TIn, TK> fnK;
     private Func<TIn, TV> fnV;
-    private Func<TIn, TK> fnK1;
-    private Func<TIn, TV> fnV1;
     private Func<TV, TV, TV> merge;
 
     public DictionaryCollector(Func<TIn, TK> fnK, Func<TIn, TV> fnV)
@@ -101,10 +122,8 @@ internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, 
         this.fnV = fnV;
     }
 
-    public DictionaryCollector(Func<TIn, TK> fnK1, Func<TIn, TV> fnV1, Func<TV, TV, TV> merge)
+    public DictionaryCollector(Func<TIn, TK> fnK, Func<TIn, TV> fnV, Func<TV, TV, TV> merge) : this(fnK, fnV)
     {
-        this.fnK1 = fnK1;
-        this.fnV1 = fnV1;
         this.merge = merge;
     }
 
@@ -112,7 +131,9 @@ internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, 
     {
         if (merge is not null)
         {
-            throw new NotImplementedException();
+            var key = fnK(el);
+            var value = fnV(el);
+            result[key] = result.TryGetValue(key, out var existing) ? merge(existing, value) : value;
         }
         else
         {

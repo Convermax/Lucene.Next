@@ -172,7 +172,7 @@ public abstract class MergePolicy
         internal void SetMergeThread(ThreadWrapper owner)
         {
             if (!(this.owner == null))
-                Trace.Fail("this.owner==null");
+                throw new InvalidOperationException("this.owner==null");
             this.owner = owner;
         }
     }
@@ -542,9 +542,9 @@ public abstract class MergePolicy
         internal virtual void InitMergeReaders(IOFunction<SegmentCommitInfo, MergeReader> readerFactory)
         {
             if (!(mergeReaders.IsEmpty()))
-                Trace.Fail("merge readers must be empty");
+                throw new InvalidOperationException("merge readers must be empty");
             if (!(mergeCompleted.IsDone() == false))
-                Trace.Fail("merge is already done");
+                throw new InvalidOperationException("merge is already done");
             List<MergeReader> readers = new List<MergeReader>(segments.Count);
             try
             {
@@ -851,10 +851,10 @@ public abstract class MergePolicy
         long byteSize = info.SizeInBytes();
         int delCount = mergeContext.NumDeletesToMerge(info);
         if (!(AssertDelCount(delCount, info)))
-            Trace.Fail("AssertDelCount(delCount,info)");
+            throw new InvalidOperationException("AssertDelCount(delCount,info)");
         double delRatio = info.info.MaxDoc() <= 0 ? 0D : (double)(delCount) / (double)(info.info.MaxDoc());
         if (!(delRatio <= 1.0))
-            Trace.Fail("delRatio<=1.0");
+            throw new InvalidOperationException("delRatio<=1.0");
         return (info.info.MaxDoc() <= 0 ? byteSize : (long)((byteSize * (1.0 - delRatio))));
     }
 
@@ -873,9 +873,9 @@ public abstract class MergePolicy
     protected bool AssertDelCount(int delCount, SegmentCommitInfo info)
     {
         if (!(delCount >= 0))
-            Trace.Fail("delCount must be positive: " + delCount);
+            throw new InvalidOperationException("delCount must be positive: " + delCount);
         if (!(delCount <= info.info.MaxDoc()))
-            Trace.Fail("delCount: " + delCount + " must be leq than maxDoc: " + info.info.MaxDoc());
+            throw new InvalidOperationException("delCount: " + delCount + " must be leq than maxDoc: " + info.info.MaxDoc());
         return true;
     }
 
@@ -886,10 +886,10 @@ public abstract class MergePolicy
     protected bool IsMerged(SegmentInfos infos, SegmentCommitInfo info, MergeContext mergeContext)
     {
         if (!(mergeContext != null))
-            Trace.Fail("mergeContext!=null");
+            throw new InvalidOperationException("mergeContext!=null");
         int delCount = mergeContext.NumDeletesToMerge(info);
         if (!(AssertDelCount(delCount, info)))
-            Debug.Fail("AssertDelCount(delCount,info)");
+            throw new InvalidOperationException("AssertDelCount(delCount,info)");
         return delCount == 0 && info.info.GetCodec().CompoundFormat().UseCompoundFile(Size(info, mergeContext), this) == info.info.GetUseCompoundFile();
     }
 

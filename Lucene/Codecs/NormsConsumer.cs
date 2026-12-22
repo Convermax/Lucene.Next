@@ -72,7 +72,7 @@ public abstract class NormsConsumer : IDisposable
         {
             this.values = values;
             if (!(values.DocID() == -1))
-                Trace.Fail("values.DocID()==-1");
+                throw new InvalidOperationException("values.DocID()==-1");
         }
 
         public override int NextDoc()
@@ -166,7 +166,7 @@ public abstract class NormsConsumer : IDisposable
 
             IList<NumericDocValuesSub> subs = new List<NumericDocValuesSub>();
             if (!(mergeState.docMaps.Length == mergeState.docValuesProducers.Length))
-                Trace.Fail("mergeState.docMaps.length==mergeState.docValuesProducers.length");
+                throw new InvalidOperationException("mergeState.docMaps.length==mergeState.docValuesProducers.length");
             for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
             {
                 NumericDocValues norms = null;

@@ -116,7 +116,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         // make sure the TermToBytesRefAttribute attribute is implemented by our class, not via
         // CharTermAttribute's
         if (!(GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)) is BytesRefBuilderTermAttributeImpl))
-            Debug.Fail("GetAttribute(typeof(TermToBytesRefAttribute))isBytesRefBuilderTermAttributeImpl");
+            throw new InvalidOperationException("GetAttribute(typeof(TermToBytesRefAttribute))isBytesRefBuilderTermAttributeImpl");
         wasReset = true;
     }
 
@@ -244,7 +244,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         public EscapingTokenStreamToAutomaton(int sepLabel)
         {
             if (!(sepLabel <= byte.MaxValue))
-                Debug.Fail("sepLabel<=byte.MaxValue");
+                throw new InvalidOperationException("sepLabel<=byte.MaxValue");
             this.sepLabel = (byte)(sepLabel);
         }
 
@@ -299,7 +299,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
                 if (t.min == TokenStreamToAutomaton.POS_SEP)
                 {
                     if (!(t.max == TokenStreamToAutomaton.POS_SEP))
-                        Debug.Fail("t.max==TokenStreamToAutomaton.POS_SEP");
+                        throw new InvalidOperationException("t.max==TokenStreamToAutomaton.POS_SEP");
                     if (tokenSeparator != null)
                     {
                         // Remap to tokenSeparator:
@@ -313,7 +313,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
                 else if (t.min == TokenStreamToAutomaton.HOLE)
                 {
                     if (!(t.max == TokenStreamToAutomaton.HOLE))
-                        Debug.Fail("t.max==TokenStreamToAutomaton.HOLE");
+                        throw new InvalidOperationException("t.max==TokenStreamToAutomaton.HOLE");
                     // Just remove the hole: there will then be two
                     // SEP tokens next to each other, which will only
                     // match another hole at search time.  Note that

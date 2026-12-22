@@ -37,7 +37,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     /// </summary>
     public static readonly int DEFAULT_MAX_SUBWORD_SIZE = 15;
     protected readonly CharArraySet dictionary;
-    protected readonly Queue<CompoundToken> tokens;
+    protected readonly LinkedList<CompoundToken> tokens;
     protected readonly int minWordSize;
     protected readonly int minSubwordSize;
     protected readonly int maxSubwordSize;
@@ -56,7 +56,10 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
 
     protected CompoundWordTokenFilterBase(TokenStream input, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatch) : base(input)
     {
-        this.tokens = new ArrayDeque();
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        this.tokens = new LinkedList<CompoundToken>();
         if (minWordSize < 0)
         {
             throw new ArgumentException("minWordSize cannot be negative");
@@ -84,8 +87,8 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
         if (!tokens.IsEmpty())
         {
             if (!(current != null))
-                Debug.Fail("current!=null");
-            CompoundToken token = tokens.Poll();
+                throw new InvalidOperationException("current!=null");
+            CompoundToken token = tokens.RemoveFirstAt();
             // keep all other attributes untouched
             RestoreState(current);
             termAtt.SetEmpty().Append(token.txt);
@@ -142,8 +145,9 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
         /// Construct the compound token based on a slice of the current {@link
         /// CompoundWordTokenFilterBase#termAtt}.
         /// </summary>
-        public CompoundToken(int offset, int length)
+        public CompoundToken(CompoundWordTokenFilterBase pclass, int offset, int length)
         {
+            this.pclass = pclass;
             this.txt = this.pclass.termAtt.SubSequence(offset, offset + length);
             // offsets of the original word
             this.startOffset = this.pclass.offsetAtt.StartOffset();

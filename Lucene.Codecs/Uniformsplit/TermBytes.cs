@@ -34,11 +34,11 @@ public class TermBytes : Accountable
     public virtual TermBytes Reset(int mdpLength, BytesRef term)
     {
         if (!(term.length > 0 && mdpLength > 0 || term.length == 0 && mdpLength == 0))
-            Trace.Fail("Inconsistent mdpLength=" + mdpLength + ", term.length=" + term.length);
+            throw new InvalidOperationException("Inconsistent mdpLength=" + mdpLength + ", term.length=" + term.length);
         if (!(term.length == 0 || mdpLength <= term.length))
-            Trace.Fail("Too large mdpLength=" + mdpLength + ", term.length=" + term.length);
+            throw new InvalidOperationException("Too large mdpLength=" + mdpLength + ", term.length=" + term.length);
         if (!(term.offset == 0))
-            Trace.Fail("term.offset==0");
+            throw new InvalidOperationException("term.offset==0");
         this.mdpLength = mdpLength;
         this.term = term;
         return this;

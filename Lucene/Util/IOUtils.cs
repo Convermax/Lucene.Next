@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Net;
+using System.Runtime.ExceptionServices;
 using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
 using System.Linq;
@@ -93,7 +94,7 @@ public sealed class IOUtils
     /// <remarks>@see#closeWhileHandlingException(Closeable...)</remarks>
     public static void CloseWhileSuppressingExceptions(Exception ex, IEnumerable<IDisposable> objects)
     {
-        Exception firstError = ex is Exception err ? err : null;
+        Exception firstError = ex.IsBad() ? ex : null;
         foreach (IDisposable @object in objects)
         {
             try
@@ -105,10 +106,10 @@ public sealed class IOUtils
             }
             catch (Exception e)
             {
-                if (firstError == null && e is Exception inerr)
+                if (firstError == null && e.IsBad())
                 {
                     // don't try and suppress it - this Error should be the thing that is thrown
-                    firstError = inerr;
+                    firstError = e;
                     firstError.AddSuppressed(ex);
                 }
                 else
@@ -120,7 +121,7 @@ public sealed class IOUtils
 
         if (firstError != null)
         {
-            throw firstError;
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(firstError);
         }
     }
 
@@ -181,7 +182,7 @@ public sealed class IOUtils
                 firstError.AddSuppressed(firstThrowable);
             }
 
-            throw firstError;
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(firstError);
         }
     }
 
@@ -258,7 +259,7 @@ public sealed class IOUtils
     /// </summary>
     public static void DeleteFilesSuppressingExceptions(Exception ex, Lucene.Store.Directory dir, ICollection<string> files)
     {
-        Exception firstError = ex is Exception err ? err : null;
+        Exception firstError = ex.IsBad() ? ex : null;
         foreach (string name in files)
         {
             try
@@ -267,10 +268,10 @@ public sealed class IOUtils
             }
             catch (Exception d)
             {
-                if (firstError == null && d is Exception innerr)
+                if (firstError == null && d.IsBad())
                 {
                     // don't try and suppress it - this Error should be the thing that is thrown
-                    firstError = innerr;
+                    firstError = d;
                     firstError.AddSuppressed(ex);
                 }
                 else
@@ -282,7 +283,7 @@ public sealed class IOUtils
 
         if (firstError != null)
         {
-            throw firstError;
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(firstError);
         }
     }
 
@@ -494,7 +495,7 @@ public sealed class IOUtils
         public override FileVisitResult PostVisitDirectory(System.IO.FileSystemInfo dir, System.IO.IOException impossible)
         {
             if (!(impossible == null))
-                Trace.Fail("impossible==null");
+                throw new InvalidOperationException("impossible==null");
             try
             {
                 Files.Delete(dir);
@@ -562,12 +563,12 @@ public sealed class IOUtils
 
         if (th is System.IO.IOException)
         {
-            throw (System.IO.IOException)(th);
+            ExceptionDispatchInfo.Throw(th);
         }
 
         if (!th.IsBad())
         {
-            throw (Exception)(th);
+            ExceptionDispatchInfo.Throw(th);
         }
 
         throw new Exception(th.Message, th);
@@ -607,7 +608,7 @@ public sealed class IOUtils
                 if (isDir)
                 {
                     if (!((Constants.LINUX || Constants.MAC_OS_X) == false))
-                        Trace.Fail("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
+                        throw new InvalidOperationException("On Linux and MacOSX fsyncing a directory should not throw IOException, " + "we just don't want to rely on that in production (undocumented). Got: " + e);
                     // Ignore exception if it is a directory
                     return;
                 }

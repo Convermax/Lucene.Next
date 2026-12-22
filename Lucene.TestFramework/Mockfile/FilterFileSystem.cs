@@ -61,7 +61,7 @@ public class FilterFileSystem : FileSystem
             {
                 // avoid stupid compiler warning
                 if (!(d != null))
-                    Trace.Fail("d!=null");
+                    throw new InvalidOperationException("d!=null");
                 parent.OnClose();
             }
         }

@@ -285,7 +285,7 @@ public class TestIndexableField : LuceneTestCase
                     else
                     {
                         if (!(stringValue != null))
-                            Trace.Fail("stringValue!=null");
+                            throw new InvalidOperationException("stringValue!=null");
                         AssertEquals(stringValue, f.StringValue());
                     }
                 }
@@ -362,7 +362,7 @@ public class TestIndexableField : LuceneTestCase
         public override IndexableField Next()
         {
             if (!(fieldUpto < fieldCount))
-                Trace.Fail("fieldUpto<fieldCount");
+                throw new InvalidOperationException("fieldUpto<fieldCount");
             if (fieldUpto == 0)
             {
                 fieldUpto = 1;

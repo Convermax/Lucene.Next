@@ -175,7 +175,7 @@ public abstract class DocIDMerger<T>
             queue = PriorityQueue<T>.UsingComparator(maxCount - 1, WrapperUtils.Create<T>((a, b) =>
             {
                 if (!(a.mappedDocID != b.mappedDocID))
-                    Debug.Fail("a.mappedDocID!=b.mappedDocID");
+                    throw new InvalidOperationException("a.mappedDocID!=b.mappedDocID");
                 return a.mappedDocID.CompareTo(b.mappedDocID);
             }));
             Reset();
@@ -244,9 +244,9 @@ public abstract class DocIDMerger<T>
                 // queue cannot be empty here: if it were, queueMinDocID == NO_MORE_DOCS, and any valid
                 // nextDoc would satisfy nextDoc < queueMinDocID, taking the fast path above
                 if (!(queueMinDocID == queue.Top().mappedDocID))
-                    Trace.Fail("queueMinDocID==queue.Top().mappedDocID");
+                    throw new InvalidOperationException("queueMinDocID==queue.Top().mappedDocID");
                 if (!(nextDoc > queueMinDocID))
-                    Trace.Fail("nextDoc>queueMinDocID");
+                    throw new InvalidOperationException("nextDoc>queueMinDocID");
                 T newCurrent = queue.Top();
                 queue.UpdateTop(current);
                 current = newCurrent;

@@ -131,7 +131,7 @@ public sealed class BayesianScoreQuery : Query
             return innerWeight;
         }
 
-        return new BayesianScoreWeight(this, innerWeight);
+        return new BayesianScoreWeight(this, innerWeight, this);
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)
@@ -189,8 +189,9 @@ public sealed class BayesianScoreQuery : Query
     private class BayesianScoreWeight : Weight
     {
         private readonly Weight innerWeight;
-        internal BayesianScoreWeight(Query query, Weight innerWeight) : base(query)
+        internal BayesianScoreWeight(Query query, Weight innerWeight, BayesianScoreQuery pclass) : base(query)
         {
+            this.pclass = pclass;
             this.innerWeight = innerWeight;
         }
 
@@ -226,7 +227,7 @@ public sealed class BayesianScoreQuery : Query
                 return null;
             }
 
-            return new AnonymousScorerSupplier(innerSupplier);
+            return new AnonymousScorerSupplier(innerSupplier, this.pclass);
         }
 
         private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -234,7 +235,7 @@ public sealed class BayesianScoreQuery : Query
             public override Scorer Get(long leadCost)
             {
                 Scorer innerScorer = innerSupplier[leadCost];
-                return new BayesianScoreScorer(innerScorer);
+                return new BayesianScoreScorer(innerScorer, this.pclass);
             }
 
             public override long Cost()
@@ -248,9 +249,11 @@ public sealed class BayesianScoreQuery : Query
             }
 
             private readonly ScorerSupplier innerSupplier;
-            public AnonymousScorerSupplier(ScorerSupplier innerSupplier)
+            private readonly BayesianScoreQuery pclass;
+            public AnonymousScorerSupplier(ScorerSupplier innerSupplier, BayesianScoreQuery pclass)
             {
                 this.innerSupplier = innerSupplier;
+                this.pclass = pclass;
             }
         }
 
@@ -269,8 +272,9 @@ public sealed class BayesianScoreQuery : Query
 
     private class BayesianScoreScorer : FilterScorer
     {
-        internal BayesianScoreScorer(Scorer @in) : base(@in)
+        internal BayesianScoreScorer(Scorer @in, BayesianScoreQuery pclass) : base(@in)
         {
+            this.pclass = pclass;
         }
 
         public override float Score()

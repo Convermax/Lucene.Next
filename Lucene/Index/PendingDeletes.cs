@@ -55,7 +55,7 @@ public class PendingDeletes
         // if we pull mutable bits but we haven't been initialized something is completely off.
         // this means we receive deletes without having the bitset that is on-disk ready to be cloned
         if (!(liveDocsInitialized))
-            Debug.Fail("can't delete if liveDocs are not initialized");
+            throw new InvalidOperationException("can't delete if liveDocs are not initialized");
         if (writableLiveDocs == null)
         {
             // Copy on write: this means we've cloned a
@@ -85,12 +85,12 @@ public class PendingDeletes
     internal virtual bool Delete(int docID)
     {
         if (!(info.info.MaxDoc() > 0))
-            Trace.Fail("info.info.MaxDoc()>0");
+            throw new InvalidOperationException("info.info.MaxDoc()>0");
         FixedBitSet mutableBits = GetMutableBits();
         if (!(mutableBits != null))
-            Trace.Fail("mutableBits!=null");
+            throw new InvalidOperationException("mutableBits!=null");
         if (!(docID >= 0 && docID < mutableBits.Length()))
-            Trace.Fail("out of bounds: docid=" + docID + " liveDocsLength=" + mutableBits.Length() + " seg=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
+            throw new InvalidOperationException("out of bounds: docid=" + docID + " liveDocsLength=" + mutableBits.Length() + " seg=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
         bool didDelete = mutableBits.GetAndClear(docID);
         if (didDelete)
         {
@@ -134,17 +134,17 @@ public class PendingDeletes
         if (liveDocsInitialized == false)
         {
             if (!(writableLiveDocs == null))
-                Debug.Fail("writableLiveDocs==null");
+                throw new InvalidOperationException("writableLiveDocs==null");
             if (reader.HasDeletions())
             {
                 // we only initialize this once either in the ctor or here
                 // if we use the live docs from a reader it has to be in a situation where we don't
                 // have any existing live docs
                 if (!(pendingDeleteCount == 0))
-                    Trace.Fail("pendingDeleteCount: " + pendingDeleteCount);
+                    throw new InvalidOperationException("pendingDeleteCount: " + pendingDeleteCount);
                 liveDocs = reader.GetLiveDocs();
                 if (!(liveDocs == null || AssertCheckLiveDocs(liveDocs, info.info.MaxDoc(), info.GetDelCount())))
-                    Trace.Fail("liveDocs==null||AssertCheckLiveDocs(liveDocs,info.info.MaxDoc(),info.GetDelCount())");
+                    throw new InvalidOperationException("liveDocs==null||AssertCheckLiveDocs(liveDocs,info.info.MaxDoc(),info.GetDelCount())");
             }
 
             liveDocsInitialized = true;
@@ -154,7 +154,7 @@ public class PendingDeletes
     private bool AssertCheckLiveDocs(Bits bits, int expectedLength, int expectedDeleteCount)
     {
         if (!(bits.Length() == expectedLength))
-            Trace.Fail("bits.Length()==expectedLength");
+            throw new InvalidOperationException("bits.Length()==expectedLength");
         int deletedCount = 0;
         for (int i = 0; i < bits.Length(); i++)
         {
@@ -165,7 +165,7 @@ public class PendingDeletes
         }
 
         if (!(deletedCount == expectedDeleteCount))
-            Trace.Fail("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
+            throw new InvalidOperationException("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
         return true;
     }
 
@@ -198,10 +198,10 @@ public class PendingDeletes
 
         Bits liveDocs = this.liveDocs;
         if (!(liveDocs != null))
-            Trace.Fail("liveDocs!=null");
+            throw new InvalidOperationException("liveDocs!=null");
         // We have new deletes
         if (!(liveDocs.Length() == info.info.MaxDoc()))
-            Trace.Fail("liveDocs.Length()==info.info.MaxDoc()");
+            throw new InvalidOperationException("liveDocs.Length()==info.info.MaxDoc()");
         // Do this so we can delete any created files on
         // exception; this saves all codecs from having to do
         // it:
@@ -225,7 +225,7 @@ public class PendingDeletes
                 IOUtils.DeleteFilesIgnoringExceptions(dir, fileName);
             }
 
-            throw t;
+            throw;
         }
 
         // If we hit an exc in the line above (eg disk full)
@@ -306,11 +306,11 @@ public class PendingDeletes
         }
 
         if (!(NumDocs() == count))
-            Trace.Fail("info.maxDoc=" + info.info.MaxDoc() + " info.getDelCount()=" + info.GetDelCount() + " info.getSoftDelCount()=" + info.GetSoftDelCount() + " pendingDeletes=" + ToString() + " count=" + count + " numDocs: " + NumDocs());
+            throw new InvalidOperationException("info.maxDoc=" + info.info.MaxDoc() + " info.getDelCount()=" + info.GetDelCount() + " info.getSoftDelCount()=" + info.GetSoftDelCount() + " pendingDeletes=" + ToString() + " count=" + count + " numDocs: " + NumDocs());
         if (!(reader.NumDocs() == NumDocs()))
-            Trace.Fail("reader.numDocs() = " + reader.NumDocs() + " numDocs() " + NumDocs());
+            throw new InvalidOperationException("reader.numDocs() = " + reader.NumDocs() + " numDocs() " + NumDocs());
         if (!(reader.NumDeletedDocs() <= info.info.MaxDoc()))
-            Trace.Fail("delCount=" + reader.NumDeletedDocs() + " info.maxDoc=" + info.info.MaxDoc() + " rld.pendingDeleteCount=" + NumPendingDeletes() + " info.getDelCount()=" + info.GetDelCount());
+            throw new InvalidOperationException("delCount=" + reader.NumDeletedDocs() + " info.maxDoc=" + info.info.MaxDoc() + " rld.pendingDeleteCount=" + NumPendingDeletes() + " info.getDelCount()=" + info.GetDelCount());
         return true;
     }
 

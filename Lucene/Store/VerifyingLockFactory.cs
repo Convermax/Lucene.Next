@@ -30,8 +30,9 @@ public sealed class VerifyingLockFactory : LockFactory
     private class CheckedLock : Lucene.Store.Lock
     {
         private readonly Lucene.Store.Lock @lock;
-        public CheckedLock(Lucene.Store.Lock @lock)
+        public CheckedLock(Lucene.Store.Lock @lock, VerifyingLockFactory pclass)
         {
+            this.pclass = pclass;
             this.@lock = @lock;
             Verify((byte)(MSG_LOCK_ACQUIRED));
         }
@@ -83,6 +84,6 @@ public sealed class VerifyingLockFactory : LockFactory
 
     public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
     {
-        return new CheckedLock(lf.ObtainLock(dir, lockName));
+        return new CheckedLock(lf.ObtainLock(dir, lockName), this);
     }
 }

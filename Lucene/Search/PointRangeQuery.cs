@@ -268,7 +268,7 @@ public abstract class PointRangeQuery : Query
                 // Computing the cost may be expensive, so only do it if necessary
                 cost = values.EstimateDocCount(visitor);
                 if (!(cost >= 0))
-                    Trace.Fail("cost>=0");
+                    throw new InvalidOperationException("cost>=0");
             }
 
             return cost;

@@ -43,7 +43,7 @@ internal sealed class ApproximatePriorityQueue<T>
     internal void Add(T entry, long weight)
     {
         if (!(entry != null))
-            Trace.Fail("entry!=null");
+            throw new InvalidOperationException("entry!=null");
         // The expected slot of an item is the number of leading zeros of its weight,
         // ie. the larger the weight, the closer an item is to the start of the array.
         int expectedSlot = LongUtils.NumberOfLeadingZeros(weight);
@@ -53,14 +53,14 @@ internal sealed class ApproximatePriorityQueue<T>
         long freeSlots = ~usedSlots;
         int destinationSlot = expectedSlot + LongUtils.NumberOfTrailingZeros(freeSlots >>> expectedSlot);
         if (!(destinationSlot >= expectedSlot))
-            Trace.Fail("destinationSlot>=expectedSlot");
+            throw new InvalidOperationException("destinationSlot>=expectedSlot");
         if (destinationSlot < (sizeof(long) * 8))
         {
             usedSlots |= 1L << destinationSlot;
             object? previous = slots[destinationSlot];
             slots[destinationSlot] = entry;
             if (!(previous == null))
-                Trace.Fail("previous==null");
+                throw new InvalidOperationException("previous==null");
         }
         else
         {

@@ -67,14 +67,14 @@ public class DummySystem
         return RuntimeHelpers.GetHashCode(anonymousFilterInputStream2);
     }
 
-    public static bool LineSeparator()
+    public static string LineSeparator()
     {
-        throw new NotImplementedException();
+        return Environment.NewLine;
     }
 
     public static long NanoTime()
     {
-        return DateTime.Now.GetMillisecondsSinceUnixEpoch();
+        return System.Diagnostics.Stopwatch.GetElapsedTime(0).Ticks * TimeSpan.NanosecondsPerTick;
     }
 
     public static void SetErr(TextWriter capturedSystemErr)

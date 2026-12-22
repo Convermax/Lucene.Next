@@ -30,7 +30,7 @@ public sealed class MultiBits : Bits
     private MultiBits(Bits[] subs, int[] starts, bool defaultValue)
     {
         if (!(starts.Length == 1 + subs.Length))
-            Trace.Fail("starts.length==1+subs.length");
+            throw new InvalidOperationException("starts.length==1+subs.length");
         this.subs = subs;
         this.starts = starts;
         this.defaultValue = defaultValue;
@@ -50,7 +50,7 @@ public sealed class MultiBits : Bits
             IList<LeafReaderContext> leaves = reader.Leaves();
             int size = leaves.Count;
             if (!(size > 0))
-                Trace.Fail("A reader with deletions must have at least one leave");
+                throw new InvalidOperationException("A reader with deletions must have at least one leave");
             if (size == 1)
             {
                 return leaves[0].Reader().GetLiveDocs();
@@ -79,7 +79,7 @@ public sealed class MultiBits : Bits
     {
         int length = starts[1 + reader] - starts[reader];
         if (!(doc - starts[reader] < length))
-            Trace.Fail("doc=" + doc + " reader=" + reader + " starts[reader]=" + starts[reader] + " length=" + length);
+            throw new InvalidOperationException("doc=" + doc + " reader=" + reader + " starts[reader]=" + starts[reader] + " length=" + length);
         return true;
     }
 
@@ -87,7 +87,7 @@ public sealed class MultiBits : Bits
     {
         int reader = ReaderUtil.SubIndex(doc, starts);
         if (!(reader != -1))
-            Trace.Fail("reader!=-1");
+            throw new InvalidOperationException("reader!=-1");
         Bits bits = subs[reader];
         if (bits == null)
         {
@@ -96,7 +96,7 @@ public sealed class MultiBits : Bits
         else
         {
             if (!(CheckLength(reader, doc)))
-                Trace.Fail("CheckLength(reader,doc)");
+                throw new InvalidOperationException("CheckLength(reader,doc)");
             return bits[doc - starts[reader]];
         }
     }

@@ -243,7 +243,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         {
             this.pclass = query;
             if (!(scoreMode.NeedsScores()))
-                Debug.Fail("scoreMode.NeedsScores()");
+                throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.searcher = searcher;
             long docFreq = 0;
             long totalTermFreq = 0;
@@ -309,7 +309,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 if (newDoc == doc)
                 {
                     if (!(scorer is CombinedFieldScorer))
-                        Debug.Fail("scorerisCombinedFieldScorer");
+                        throw new InvalidOperationException("scorerisCombinedFieldScorer");
                     float freq = ((CombinedFieldScorer)(scorer)).Freq();
                     MultiNormsLeafSimScorer docScorer = new MultiNormsLeafSimScorer(simWeight, context.Reader(), this.pclass.fieldAndWeights.Values(), true);
                     Explanation freqExplanation = Explanation.Match(freq, "termFreq=" + freq);
@@ -364,7 +364,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                     DisiWrapper w = new DisiWrapper(scorer, false, weight);
                     // needed to access term frequencies
                     if (!(w.postingsEnum != null))
-                        Debug.Fail("w.postingsEnum!=null");
+                        throw new InvalidOperationException("w.postingsEnum!=null");
                     wrappers.Add(w);
                 }
 

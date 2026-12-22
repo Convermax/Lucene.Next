@@ -95,8 +95,8 @@ public class HighFreqTerms
         }
         else
         {
-            Collection<string> fields = FieldInfos.GetIndexedFields(reader);
-            if (fields.IsEmpty())
+            ICollection<string> fields = FieldInfos.GetIndexedFields(reader);
+            if (fields.Count == 0)
             {
                 throw new Exception("no fields found for this index");
             }
@@ -112,7 +112,7 @@ public class HighFreqTerms
             }
         }
 
-        return tiq.DrainToArrayHighestFirst(TermStats[].New());
+        return tiq.DrainToArrayHighestFirst(count => new TermStats[count]);
     }
 
     /// <summary>

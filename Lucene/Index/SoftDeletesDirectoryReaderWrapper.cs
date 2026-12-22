@@ -75,7 +75,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         {
             Objects.RequireNonNull(field, "Field must not be null");
             if (!(oldReadersCache != null))
-                Trace.Fail("oldReadersCache!=null");
+                throw new InvalidOperationException("oldReadersCache!=null");
             this.mapping = oldReadersCache;
             this.field = field;
         }
@@ -87,7 +87,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             {
                 LeafReader wrap = Wrap(reader);
                 if (!(wrap != null))
-                    Trace.Fail("wrap!=null");
+                    throw new InvalidOperationException("wrap!=null");
                 if (wrap.NumDocs() != 0)
                 {
                     wrapped.Add(wrap);
@@ -104,7 +104,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             {
                 // if the reader cache helper didn't change and we have it in the cache don't bother
                 // creating a new one
-                return mapping[readerCacheHelper.GetKey()];
+                return mapping.GetOrDefault(readerCacheHelper.GetKey(), null);
             }
 
             try
@@ -147,7 +147,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         int numDeletes = reader.NumDeletedDocs() + numSoftDeletes;
         int numDocs = reader.MaxDoc() - numDeletes;
         if (!(AssertDocCounts(numDocs, numSoftDeletes, reader)))
-            Trace.Fail("AssertDocCounts(numDocs,numSoftDeletes,reader)");
+            throw new InvalidOperationException("AssertDocCounts(numDocs,numSoftDeletes,reader)");
         return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)(reader), bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);
     }
 
@@ -160,7 +160,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             {
                 int numDocs = segmentInfo.info.MaxDoc() - segmentInfo.GetSoftDelCount() - segmentInfo.GetDelCount();
                 if (!(numDocs == expectedNumDocs))
-                    Trace.Fail("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
+                    throw new InvalidOperationException("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
             } // in the NRT case we don't have accurate numbers for getDelCount and getSoftDelCount since
         // they might not be
         // flushed to disk when this reader is opened. We don't necessarily flush deleted doc on

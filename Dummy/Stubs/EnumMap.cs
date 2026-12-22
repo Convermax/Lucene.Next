@@ -9,7 +9,7 @@ public class EnumMap<T1, T2>:Dictionary<T1,T2>
         this.type = type;
     }
 
-    public EnumMap(Dictionary<T1, T2> dictionary)
+    public EnumMap(Dictionary<T1, T2> dictionary) : base(dictionary)
     {
     }
 
@@ -17,7 +17,11 @@ public class EnumMap<T1, T2>:Dictionary<T1,T2>
     {
         get
         {
-            throw new NotImplementedException();
+            return TryGetValue(index, out var value) ? value : default!;
+        }
+        set
+        {
+            base[index] = value;
         }
     }
 }

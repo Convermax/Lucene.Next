@@ -106,7 +106,7 @@ public sealed class WeakIdentityMap<K, V>
     {
         if (reapOnRead)
             Reap();
-        return backingStore[new IdentityWeakReference(key, null)];
+        return backingStore.GetValueOrDefault(new IdentityWeakReference(key, null));
     }
 
     /// <summary>
@@ -185,7 +185,7 @@ public sealed class WeakIdentityMap<K, V>
             }
 
             if (!(nextIsSet))
-                Trace.Fail("nextIsSet");
+                throw new InvalidOperationException("nextIsSet");
             try
             {
                 return (K)(next);
@@ -206,7 +206,7 @@ public sealed class WeakIdentityMap<K, V>
         private bool SetNext()
         {
             if (!(!nextIsSet))
-                Trace.Fail("!nextIsSet");
+                throw new InvalidOperationException("!nextIsSet");
             List<IdentityWeakReference> toRemove = new List<IdentityWeakReference>();
 
             while (iterator.MoveNext())

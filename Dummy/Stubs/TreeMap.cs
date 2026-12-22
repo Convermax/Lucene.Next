@@ -2,18 +2,21 @@
 namespace J2N;
 public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
 {
-    static Comparer<T1> comparer = Comparer<T1>.Default;
-    public TreeMap()
+    // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
+    static readonly IComparer<T1> naturalOrder = typeof(T1) == typeof(string) ? (IComparer<T1>)StringComparer.Ordinal : Comparer<T1>.Default;
+    public TreeMap(IComparer<T1> comparer) : base(comparer)
     {
     }
-    public TreeMap(Dictionary<T1, T2> fieldAndWeights)
+    public TreeMap() : base(naturalOrder)
     {
-        throw new NotImplementedException();
+    }
+    public TreeMap(Dictionary<T1, T2> fieldAndWeights) : base(fieldAndWeights, naturalOrder)
+    {
     }
 
     public KeyValuePair<T1, T2>? LowerEntry(T1 v)
     {
-        var item =  this.Where(kv => comparer.Compare(kv.Key, v) < 0).TakeLast(1).ToList();
+        var item =  this.Where(kv => Comparer.Compare(kv.Key, v) < 0).TakeLast(1).ToList();
         if(item.Count == 0)
         {
             return null;

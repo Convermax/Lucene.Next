@@ -80,7 +80,7 @@ public class ColumnBatchTestUtil
         public ArrayLongColumn(string name, IndexableFieldType fieldType, int[] docIds, long[] values) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
         }
@@ -88,7 +88,7 @@ public class ColumnBatchTestUtil
         public ArrayLongColumn(string name, IndexableFieldType fieldType, NumericKindEnum numericKind, int[] docIds, long[] values) : base(name, fieldType, Density.SPARSE, numericKind)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
         }
@@ -132,7 +132,7 @@ public class ColumnBatchTestUtil
         public ArrayBinaryColumn(string name, IndexableFieldType fieldType, int[] docIds, BytesRef[] values, StoredValue.Type storedType) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
             this.storedType = storedType;
@@ -180,7 +180,7 @@ public class ColumnBatchTestUtil
         public ArrayTokenStreamColumn(string name, IndexableFieldType fieldType, int[] docIds, TokenStream[] streams) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == streams.Length))
-                Debug.Fail("docIds.length==streams.length");
+                throw new InvalidOperationException("docIds.length==streams.length");
             this.docIds = docIds;
             this.streams = streams;
         }
@@ -293,7 +293,7 @@ public class ColumnBatchTestUtil
         public ContiguousDenseBinaryColumn(string name, IndexableFieldType fieldType, byte[] packed, int width) : base(name, fieldType, Density.DENSE)
         {
             if (!(packed.Length % width == 0))
-                Debug.Fail("packed.length must be a multiple of width");
+                throw new InvalidOperationException("packed.length must be a multiple of width");
             this.packed = packed;
             this.width = width;
             this.n = packed.Length / width;
@@ -464,7 +464,7 @@ public class ColumnBatchTestUtil
         public ArrayFloatVectorColumn(string name, IndexableFieldType fieldType, int[] docIds, float[][] values) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
         }
@@ -503,7 +503,7 @@ public class ColumnBatchTestUtil
         public ArrayByteVectorColumn(string name, IndexableFieldType fieldType, int[] docIds, byte[][] values) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
         }
@@ -622,7 +622,7 @@ public class ColumnBatchTestUtil
         public ThrowingLongColumn(string name, IndexableFieldType fieldType, int[] docIds, long[] values, int throwAt, Exception exception) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
             this.throwAt = throwAt;
@@ -755,7 +755,7 @@ public class ColumnBatchTestUtil
         public ThrowingBinaryColumn(string name, IndexableFieldType fieldType, int[] docIds, BytesRef[] values, int throwAt, Exception exception) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
             this.throwAt = throwAt;
@@ -806,7 +806,7 @@ public class ColumnBatchTestUtil
         public ThrowingFloatVectorColumn(string name, IndexableFieldType fieldType, int[] docIds, float[][] values, int throwAt, Exception exception) : base(name, fieldType, Density.SPARSE)
         {
             if (!(docIds.Length == values.Length))
-                Debug.Fail("docIds.length==values.length");
+                throw new InvalidOperationException("docIds.length==values.length");
             this.docIds = docIds;
             this.values = values;
             this.throwAt = throwAt;
@@ -860,7 +860,7 @@ public class ColumnBatchTestUtil
         public ArrayDictionaryColumn(string name, IndexableFieldType fieldType, IList<BytesRef> dictionary, int[] docIds, int[] ords, StoredValue.Type storedType) : base(name, fieldType, Density.SPARSE, dictionary)
         {
             if (!(docIds.Length == ords.Length))
-                Debug.Fail("docIds.length==ords.length");
+                throw new InvalidOperationException("docIds.length==ords.length");
             this.docIds = docIds;
             this.ords = ords;
             this.storedType = storedType;

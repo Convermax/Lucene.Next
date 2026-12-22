@@ -286,7 +286,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 if (terms != null)
                 {
-                    competitiveState = new PostingsBasedCompetitiveState(context, this.pclass.field, dense, values.TermsEnum());
+                    competitiveState = new PostingsBasedCompetitiveState(context, this.pclass.field, dense, values.TermsEnum(), this.pclass);
                 }
                 else if (skipper != null)
                 {
@@ -343,7 +343,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         public virtual int CompareBottom(int doc)
         {
             if (!(this.pclass.bottomSlot != -1))
-                Trace.Fail("bottomSlot!=-1");
+                throw new InvalidOperationException("bottomSlot!=-1");
             int docOrd = GetOrdForDoc(doc);
             if (docOrd == -1)
             {
@@ -379,7 +379,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             else
             {
                 if (!(ord >= 0))
-                    Trace.Fail("ord>=0");
+                    throw new InvalidOperationException("ord>=0");
                 if (this.pclass.tempBRs[slot] == null)
                 {
                     this.pclass.tempBRs[slot] = new BytesRefBuilder();
@@ -408,7 +408,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 {
                     // missingOrd is null for all segments
                     if (!(this.pclass.ords[this.pclass.bottomSlot] == missingOrd))
-                        Trace.Fail("ords[bottomSlot]==missingOrd");
+                        throw new InvalidOperationException("ords[bottomSlot]==missingOrd");
                     bottomOrd = missingOrd;
                     bottomSameReader = true;
                     this.pclass.readerGen[this.pclass.bottomSlot] = this.pclass.currentReaderGen;
@@ -573,9 +573,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
 
             if (!(minOrd >= 0))
-                Trace.Fail("minOrd>=0");
+                throw new InvalidOperationException("minOrd>=0");
             if (!(maxOrd < termsIndex.GetValueCount()))
-                Debug.Fail("maxOrd<termsIndex.GetValueCount()");
+                throw new InvalidOperationException("maxOrd<termsIndex.GetValueCount()");
             competitiveState.Update(minOrd, maxOrd);
         }
 
@@ -633,8 +633,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private DocIdSetIterator docsWithField;
         private PriorityQueue<PostingsEnumAndOrd> disjunction;
         private readonly DocIdSetIterator disjunctionIterator;
-        internal PostingsBasedCompetitiveState(LeafReaderContext context, string field, bool dense, Lucene.Index.TermsEnum docValuesTerms) : base(context)
+        internal PostingsBasedCompetitiveState(LeafReaderContext context, string field, bool dense, Lucene.Index.TermsEnum docValuesTerms, TermOrdValComparator pclass) : base(context)
         {
+            this.pclass = pclass;
             this.context = context;
             this.field = field;
             this.dense = dense;
@@ -710,14 +711,14 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 // One or more ords got removed
                 if (!(postings.IsEmpty() || postings.GetFirst().ord <= minOrd))
-                    Trace.Fail("postings.IsEmpty()||postings.GetFirst().ord<=minOrd");
+                    throw new InvalidOperationException("postings.IsEmpty()||postings.GetFirst().ord<=minOrd");
                 while (postings.IsEmpty() == false && postings.GetFirst().ord < minOrd)
                 {
                     postings.RemoveFirst();
                 }
 
                 if (!(postings.IsEmpty() || postings.GetLast().ord >= maxOrd))
-                    Trace.Fail("postings.IsEmpty()||postings.GetLast().ord>=maxOrd");
+                    throw new InvalidOperationException("postings.IsEmpty()||postings.GetLast().ord>=maxOrd");
                 while (postings.IsEmpty() == false && postings.GetLast().ord > maxOrd)
                 {
                     postings.RemoveLast();
@@ -757,7 +758,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     }
 
                     if (!(docValuesTerms.SeekExact(next) && docValuesTerms.Ord() == ord))
-                        Trace.Fail("docValuesTerms.SeekExact(next)&&docValuesTerms.Ord()==ord");
+                        throw new InvalidOperationException("docValuesTerms.SeekExact(next)&&docValuesTerms.Ord()==ord");
                     postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.NONE), ord));
                 }
             }
@@ -805,7 +806,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
             prevMinOrd = minOrd;
             prevMaxOrd = maxOrd;
-            iterator.Update(new AdaptiveSkipIterator(new SkipBlockRangeIterator(skipper, minOrd, maxOrd)));
+            iterator.Update(new AdaptiveSkipIterator(new SkipBlockRangeIterator(skipper, minOrd, maxOrd), this));
         }
 
         /// <summary>
@@ -822,8 +823,9 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             private readonly SkipBlockRangeIterator @in;
             private int blockEndDoc = -1;
             private int boundaryCrossings;
-            internal AdaptiveSkipIterator(SkipBlockRangeIterator @in)
+            internal AdaptiveSkipIterator(SkipBlockRangeIterator @in, SkipperBasedCompetitiveState pclass)
             {
+                this.pclass = pclass;
                 this.@in = @in;
             }
 

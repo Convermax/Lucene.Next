@@ -17,9 +17,11 @@ public class Objects
         return fromIndex;
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void CheckFromIndexSize(long offset, long length, long v)
+    public static long CheckFromIndexSize(long fromIndex, long size, long length)
     {
-        throw new NotImplementedException();
+        if ((length | fromIndex | size) < 0 || size > length - fromIndex)
+            throw new IndexOutOfRangeException();
+        return fromIndex;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -174,7 +176,7 @@ public class Objects
     }
     public static int GetHashCode(object l)
     {
-        throw new NotImplementedException();
+        return l?.GetHashCode() ?? 0;
     }
     private static int GetBetterHashCode(object next)
     {

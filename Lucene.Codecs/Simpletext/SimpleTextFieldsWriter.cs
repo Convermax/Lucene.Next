@@ -124,7 +124,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 lastDocFilePointer = -1;
                 postingsEnum = termsEnum.Postings(postingsEnum, flags);
                 if (!(postingsEnum != null))
-                    Trace.Fail("termsEnum=" + termsEnum + " hasPos=" + hasPositions + " flags=" + flags);
+                    throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPos=" + hasPositions + " flags=" + flags);
                 bool wroteTerm = false;
                 // for each doc in field+term
                 while (true)
@@ -185,9 +185,9 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                     int startOffset = postingsEnum.StartOffset();
                                     int endOffset = postingsEnum.EndOffset();
                                     if (!(endOffset >= startOffset))
-                                        Trace.Fail("endOffset>=startOffset");
+                                        throw new InvalidOperationException("endOffset>=startOffset");
                                     if (!(startOffset >= lastStartOffset))
-                                        Trace.Fail("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
+                                        throw new InvalidOperationException("startOffset=" + startOffset + " lastStartOffset=" + lastStartOffset);
                                     lastStartOffset = startOffset;
                                     Write(START_OFFSET);
                                     Write(Convert.ToString(startOffset));
@@ -201,7 +201,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 if (payload != null && payload.length > 0)
                                 {
                                     if (!(payload.length != 0))
-                                        Trace.Fail("payload.length!=0");
+                                        throw new InvalidOperationException("payload.length!=0");
                                     Write(PAYLOAD);
                                     Write(payload);
                                     Newline();

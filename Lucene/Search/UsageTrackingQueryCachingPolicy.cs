@@ -150,9 +150,9 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
     public virtual void OnUse(Query query)
     {
         if (!(query is BoostQuery == false))
-            Trace.Fail("queryisBoostQuery==false");
+            throw new InvalidOperationException("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
-            Trace.Fail("queryisConstantScoreQuery==false");
+            throw new InvalidOperationException("queryisConstantScoreQuery==false");
         if (ShouldNeverCache(query))
         {
             return;
@@ -173,9 +173,9 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
     internal virtual int Frequency(Query query)
     {
         if (!(query is BoostQuery == false))
-            Trace.Fail("queryisBoostQuery==false");
+            throw new InvalidOperationException("queryisBoostQuery==false");
         if (!(query is ConstantScoreQuery == false))
-            Trace.Fail("queryisConstantScoreQuery==false");
+            throw new InvalidOperationException("queryisConstantScoreQuery==false");
         // call hashCode outside of sync block
         // in case it's somewhat expensive:
         int hashCode = query.GetHashCode();

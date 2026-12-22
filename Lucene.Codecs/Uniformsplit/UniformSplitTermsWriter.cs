@@ -104,7 +104,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, blockOutput, dictionaryOutput);
-            throw t;
+            throw;
         }
     }
 

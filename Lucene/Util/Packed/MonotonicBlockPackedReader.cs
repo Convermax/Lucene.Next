@@ -137,7 +137,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
     public override long Get(long index)
     {
         if (!(index >= 0 && index < valueCount))
-            Trace.Fail("index>=0&&index<valueCount");
+            throw new InvalidOperationException("index>=0&&index<valueCount");
         int block = (int)((index >>> blockShift));
         int idx = (int)((index & blockMask));
         return Expected(minValues[block], averages[block], idx) + subReaders[block][idx];

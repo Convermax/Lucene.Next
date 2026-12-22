@@ -165,9 +165,9 @@ public class TernaryTree : ICloneable
                 if (kv[lo[pp]] == 0)
                 {
                     // key completely decompressed leaving garbage in key array
-                    lo[pp] = 0;
-                    sc[pp] = 0;
-                    hi[pp] = 0;
+                    lo[pp] = (char)0;
+                    sc[pp] = (char)0;
+                    hi[pp] = (char)0;
                 }
                 else
                 {
@@ -406,7 +406,7 @@ public class TernaryTree : ICloneable
         int i = 0, n = length;
         string[] k = new string[n];
         char[] v = new char[n];
-        Iterator iter = new Iterator();
+        Iterator iter = new Iterator(this);
         while (iter.HasMoreElements())
         {
             v[i] = iter.GetValue();
@@ -476,7 +476,7 @@ public class TernaryTree : ICloneable
 
     public virtual Enumeration<string> Keys()
     {
-        return new Iterator();
+        return new Iterator(this);
     }
 
     /// <summary>
@@ -528,8 +528,9 @@ public class TernaryTree : ICloneable
         /// key stack implemented with a StringBuilder
         /// </summary>
         internal StringBuilder ks;
-        public Iterator()
+        public Iterator(TernaryTree pclass)
         {
+            this.pclass = pclass;
             cur = -1;
             ns = new Deque<Item>();
             ks = new StringBuilder();

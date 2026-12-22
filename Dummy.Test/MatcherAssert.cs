@@ -21,7 +21,7 @@ public class MatcherAssert
     }
     public static void AssertThat<T>(string description, T v, Matcher<T> value)
     {
-        throw new NotImplementedException();
+        Assert.True(value.Matches(v), description);
     }
 
     public static class Matchers

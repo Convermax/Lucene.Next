@@ -52,10 +52,10 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
         Dictionary<SegmentCommitInfo, bool> oldSegments = new Dictionary<SegmentCommitInfo, bool>();
         foreach (SegmentCommitInfo si in segmentInfos)
         {
-            bool v = segmentsToMerge[si];
+            bool? v = segmentsToMerge.GetValueOrDefaultNullable(si);
             if (v != null && ShouldUpgradeSegment(si))
             {
-                oldSegments.Put(si, v);
+                oldSegments.Put(si, v.Value);
             }
         }
 

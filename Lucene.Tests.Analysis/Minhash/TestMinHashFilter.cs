@@ -53,7 +53,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         hash2.val1 = 2;
         hash2.val2 = 1;
         if (!((hash1.CompareTo(hash2) > 0)))
-            Debug.Fail("(hash1.CompareTo(hash2)>0)");
+            throw new InvalidOperationException("(hash1.CompareTo(hash2)>0)");
     }
 
     public virtual void TestHashOrder()

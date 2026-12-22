@@ -73,7 +73,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, handle);
-            throw t;
+            throw;
         }
     }
 
@@ -167,7 +167,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     public override long FileLength(string name)
     {
         EnsureOpen();
-        FileEntry e = entries[IndexFileNames.StripSegmentName(name)];
+        FileEntry e = entries.GetOrDefault(IndexFileNames.StripSegmentName(name), null);
         if (e == null)
             throw new FileNotFoundException(name);
         return e.length;

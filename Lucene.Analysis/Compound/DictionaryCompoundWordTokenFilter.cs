@@ -60,7 +60,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
     protected override void Decompose()
     {
         bool onlyLongestMatch = this.onlyLongestMatch || onlyLongestMatchNoSubwords;
-        int len = termAtt.length();
+        int len = termAtt.Length;
         for (int i = 0; i <= len - this.minSubwordSize; ++i)
         {
             CompoundToken longestMatchToken = null;
@@ -79,17 +79,17 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
                         {
                             if (longestMatchToken.txt.Length < j)
                             {
-                                longestMatchToken = new CompoundToken(i, j);
+                                longestMatchToken = new CompoundToken(this, i, j);
                             }
                         }
                         else
                         {
-                            longestMatchToken = new CompoundToken(i, j);
+                            longestMatchToken = new CompoundToken(this, i, j);
                         }
                     }
                     else
                     {
-                        tokens.Add(new CompoundToken(i, j));
+                        tokens.Add(new CompoundToken(this, i, j));
                     }
                 }
             }
@@ -99,7 +99,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
                 tokens.Add(longestMatchToken);
                 if (onlyLongestMatchNoSubwords)
                 {
-                    i += longestMatchToken.txt.length() - 1;
+                    i += longestMatchToken.txt.Length - 1;
                 }
             }
         }

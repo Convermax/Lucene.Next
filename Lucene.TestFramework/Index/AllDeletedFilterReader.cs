@@ -29,7 +29,7 @@ public class AllDeletedFilterReader : FilterLeafReader
     {
         liveDocs = new Bits.MatchNoBits(@in.MaxDoc());
         if (!(MaxDoc() == 0 || HasDeletions()))
-            Trace.Fail("MaxDoc()==0||HasDeletions()");
+            throw new InvalidOperationException("MaxDoc()==0||HasDeletions()");
     }
 
     public override Bits GetLiveDocs()

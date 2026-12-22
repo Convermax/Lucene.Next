@@ -53,7 +53,7 @@ internal sealed class StateSet : IntSet
     internal void Decr(int state)
     {
         if (!(inner.ContainsKey(state)))
-            Trace.Fail("inner.ContainsKey(state)");
+            throw new InvalidOperationException("inner.ContainsKey(state)");
         int keyIndex = inner.IndexOf(state);
         int count = inner.IndexGet(keyIndex) - 1;
         if (count == 0)

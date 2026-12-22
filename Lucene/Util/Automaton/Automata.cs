@@ -390,7 +390,7 @@ public sealed class Automata
             int maxLength = max.length;
             // the == case was handled above
             if (!(maxLength > min.length))
-                Trace.Fail("maxLength>min.length");
+                throw new InvalidOperationException("maxLength>min.length");
             //  bar -> bar\0+
             if (maxInclusive == false)
             {
@@ -487,7 +487,7 @@ public sealed class Automata
                 {
                     // This is the first point where min & max diverge:
                     if (!(maxLabel > minLabel))
-                        Trace.Fail("maxLabel>minLabel");
+                        throw new InvalidOperationException("maxLabel>minLabel");
                     a.AddTransition(lastState, nextState, minLabel);
                     if (maxLabel > minLabel + 1)
                     {
@@ -578,7 +578,7 @@ public sealed class Automata
 
         a.FinishState();
         if (!(a.IsDeterministic()))
-            Trace.Fail(a.ToDot());
+            throw new InvalidOperationException(a.ToDot());
         return a;
     }
 
@@ -666,9 +666,9 @@ public sealed class Automata
         a.SetAccept(lastState, true);
         a.FinishState();
         if (!(a.IsDeterministic()))
-            Trace.Fail("a.IsDeterministic()");
+            throw new InvalidOperationException("a.IsDeterministic()");
         if (!(Operations.HasDeadStates(a) == false))
-            Trace.Fail("Operations.HasDeadStates(a)==false");
+            throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
         return a;
     }
 
@@ -695,9 +695,9 @@ public sealed class Automata
         a.SetAccept(lastState, true);
         a.FinishState();
         if (!(a.IsDeterministic()))
-            Debug.Fail("a.IsDeterministic()");
+            throw new InvalidOperationException("a.IsDeterministic()");
         if (!(Operations.HasDeadStates(a) == false))
-            Debug.Fail("Operations.HasDeadStates(a)==false");
+            throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
         return a;
     }
 
@@ -719,9 +719,9 @@ public sealed class Automata
         a.SetAccept(lastState, true);
         a.FinishState();
         if (!(a.IsDeterministic()))
-            Trace.Fail("a.IsDeterministic()");
+            throw new InvalidOperationException("a.IsDeterministic()");
         if (!(Operations.HasDeadStates(a) == false))
-            Trace.Fail("Operations.HasDeadStates(a)==false");
+            throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
         return a;
     }
 

@@ -189,7 +189,7 @@ public class AutomatonTestUtil : DummyAssert
         }
 
         if (!(code >= min && code <= max && (code < UnicodeUtil.UNI_SUR_HIGH_START || code > UnicodeUtil.UNI_SUR_LOW_END)))
-            Trace.Fail("code=" + code + " min=" + min + " max=" + max);
+            throw new InvalidOperationException("code=" + code + " min=" + min + " max=" + max);
         return code;
     }
 
@@ -703,7 +703,7 @@ public class AutomatonTestUtil : DummyAssert
     {
         Lucene.Util.Automaton.Automaton a2 = Operations.RemoveDeadStates(a);
         if (!(a.GetNumStates() == a2.GetNumStates()))
-            Trace.Fail("automaton has " + (a.GetNumStates() - a2.GetNumStates()) + " detached states");
+            throw new InvalidOperationException("automaton has " + (a.GetNumStates() - a2.GetNumStates()) + " detached states");
     }
 
     /// <summary>
@@ -723,7 +723,7 @@ public class AutomatonTestUtil : DummyAssert
                 if (t.min <= lastMax)
                 {
                     if (!(a.IsDeterministic() == false))
-                        Trace.Fail("a.IsDeterministic()==false");
+                        throw new InvalidOperationException("a.IsDeterministic()==false");
                     return false;
                 }
 
@@ -732,7 +732,7 @@ public class AutomatonTestUtil : DummyAssert
         }
 
         if (!(a.IsDeterministic() == true))
-            Trace.Fail("a.IsDeterministic()==true");
+            throw new InvalidOperationException("a.IsDeterministic()==true");
         return true;
     }
 
@@ -769,9 +769,9 @@ public class AutomatonTestUtil : DummyAssert
         }
 
         if (!(Operations.HasDeadStatesFromInitial(a1) == false))
-            Trace.Fail("Operations.HasDeadStatesFromInitial(a1)==false");
+            throw new InvalidOperationException("Operations.HasDeadStatesFromInitial(a1)==false");
         if (!(Operations.HasDeadStatesFromInitial(a2) == false))
-            Trace.Fail("Operations.HasDeadStatesFromInitial(a2)==false");
+            throw new InvalidOperationException("Operations.HasDeadStatesFromInitial(a2)==false");
         if (a1.GetNumStates() == 0)
         {
             // Empty language is always a subset of any other language

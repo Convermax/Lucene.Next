@@ -177,7 +177,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
             this.approximation = new DisjunctionDISIApproximation(disiQueue);
             this.iterators = iterators;
-            this.intervalQueue = PriorityQueue.UsingComparator(iterators.Count, Comparator.ComparingInt(this.pclass.IntervalIterator.End()).ThenComparing(Comparator.ComparingInt(this.pclass.IntervalIterator.Start()).Reversed()));
+            this.intervalQueue = PriorityQueue.UsingComparator(iterators.Count, Comparator.ComparingInt<IntervalIterator>(it => it.End()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.Start()).Reversed()));
             float costsum = 0;
             foreach (IntervalIterator it in iterators)
             {
@@ -222,7 +222,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         internal virtual int CurrentOrd()
         {
             if (!(current != EMPTY && current != EXHAUSTED))
-                Debug.Fail("current!=EMPTY&&current!=EXHAUSTED");
+                throw new InvalidOperationException("current!=EMPTY&&current!=EXHAUSTED");
             for (int i = 0; i < iterators.Count; i++)
             {
                 if (iterators[i] == current)

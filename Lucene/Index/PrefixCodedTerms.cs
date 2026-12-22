@@ -68,7 +68,7 @@ public class PrefixCodedTerms : Accountable
         public virtual void Add(string field, BytesRef bytes)
         {
             if (!(lastTerm.Equals(new Term("")) || new Term(field, bytes).CompareTo(lastTerm) > 0))
-                Trace.Fail("lastTerm.Equals(newTerm(\"\"))||newTerm(field,bytes).CompareTo(lastTerm)>0");
+                throw new InvalidOperationException("lastTerm.Equals(newTerm(\"\"))||newTerm(field,bytes).CompareTo(lastTerm)>0");
             try
             {
                 int prefix;
@@ -122,6 +122,7 @@ public class PrefixCodedTerms : Accountable
         internal TermIterator(ByteBuffersDataInput input)
         {
             this.input = input;
+            bytes = builder.Get();
             end = input.Length();
         }
 

@@ -32,7 +32,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
         }
 
         if (!(childCount > 0))
-            Debug.Fail("childCount>0");
+            throw new InvalidOperationException("childCount>0");
         return new RepeatingIntervalsSource(@in, childCount);
     }
 

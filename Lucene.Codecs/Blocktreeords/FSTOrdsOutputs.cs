@@ -36,9 +36,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         protected override void Validate()
         {
             if (!(startOrd >= 0))
-                Trace.Fail("startOrd=" + startOrd);
+                throw new InvalidOperationException("startOrd=" + startOrd);
             if (!(endOrd >= 0))
-                Trace.Fail("endOrd=" + endOrd);
+                throw new InvalidOperationException("endOrd=" + endOrd);
         }
 
         public override string ToString()
@@ -51,7 +51,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             else
             {
                 if (!(endOrd >= 0))
-                    Trace.Fail("endOrd>=0");
+                    throw new InvalidOperationException("endOrd>=0");
                 x = -endOrd;
             }
 
@@ -64,9 +64,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         BytesRef bytes1 = output1.bytes;
         BytesRef bytes2 = output2.bytes;
         if (!(bytes1 != null))
-            Trace.Fail("bytes1!=null");
+            throw new InvalidOperationException("bytes1!=null");
         if (!(bytes2 != null))
-            Trace.Fail("bytes2!=null");
+            throw new InvalidOperationException("bytes2!=null");
         int pos1 = bytes1.offset;
         int pos2 = bytes2.offset;
         int stopAt1 = pos1 + Math.Min(bytes1.length, bytes2.length);
@@ -108,9 +108,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Subtract(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output inc)
     {
         if (!(output != null))
-            Trace.Fail("output!=null");
+            throw new InvalidOperationException("output!=null");
         if (!(inc != null))
-            Trace.Fail("inc!=null");
+            throw new InvalidOperationException("inc!=null");
         if (inc == NO_OUTPUT)
         {
             // no prefix removed
@@ -119,7 +119,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         else
         {
             if (!(StringHelper.StartsWith(output.bytes, inc.bytes)))
-                Trace.Fail("StringHelper.StartsWith(output.bytes,inc.bytes)");
+                throw new InvalidOperationException("StringHelper.StartsWith(output.bytes,inc.bytes)");
             BytesRef suffix;
             if (inc.bytes.length == output.bytes.length)
             {
@@ -133,16 +133,16 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             else
             {
                 if (!(inc.bytes.length < output.bytes.length))
-                    Trace.Fail("inc.length=" + inc.bytes.length + " vs output.length=" + output.bytes.length);
+                    throw new InvalidOperationException("inc.length=" + inc.bytes.length + " vs output.length=" + output.bytes.length);
                 if (!(inc.bytes.length > 0))
-                    Trace.Fail("inc.bytes.length>0");
+                    throw new InvalidOperationException("inc.bytes.length>0");
                 suffix = new BytesRef(output.bytes.bytes, output.bytes.offset + inc.bytes.length, output.bytes.length - inc.bytes.length);
             }
 
             if (!(output.startOrd >= inc.startOrd))
-                Trace.Fail("output.startOrd>=inc.startOrd");
+                throw new InvalidOperationException("output.startOrd>=inc.startOrd");
             if (!(output.endOrd >= inc.endOrd))
-                Trace.Fail("output.endOrd>=inc.endOrd");
+                throw new InvalidOperationException("output.endOrd>=inc.endOrd");
             return NewOutput(suffix, output.startOrd - inc.startOrd, output.endOrd - inc.endOrd);
         }
     }
@@ -150,9 +150,9 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     public override Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output Add(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output prefix, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
         if (!(prefix != null))
-            Trace.Fail("prefix!=null");
+            throw new InvalidOperationException("prefix!=null");
         if (!(output != null))
-            Trace.Fail("output!=null");
+            throw new InvalidOperationException("output!=null");
         if (prefix == NO_OUTPUT)
         {
             return output;

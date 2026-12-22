@@ -231,26 +231,9 @@ public sealed class ForUtil
         }
     }
 
-    internal static readonly int[] MASKS8 = new int[8];
-    internal static readonly int[] MASKS16 = new int[16];
-    internal static readonly int[] MASKS32 = new int[32];
-    static ForUtil()
-    {
-        for (int i = 0; i < 8; ++i)
-        {
-            MASKS8[i] = Mask8(i);
-        }
-
-        for (int i = 0; i < 16; ++i)
-        {
-            MASKS16[i] = Mask16(i);
-        }
-
-        for (int i = 0; i < 32; ++i)
-        {
-            MASKS32[i] = Mask32(i);
-        }
-    }
+    internal static readonly int[] MASKS8 = Enumerable.Range(0, 8).Select(Mask8).ToArray();
+    internal static readonly int[] MASKS16 = Enumerable.Range(0, 16).Select(Mask16).ToArray();
+    internal static readonly int[] MASKS32 = Enumerable.Range(0, 32).Select(Mask32).ToArray();
 
     // mark values in array as final ints to avoid the cost of reading array, arrays should only be
     // used when the idx is a variable

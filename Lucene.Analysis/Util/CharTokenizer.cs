@@ -215,7 +215,7 @@ public abstract class CharTokenizer : Tokenizer
                 {
                     // start of token
                     if (!(start == -1))
-                        Debug.Fail("start==-1");
+                        throw new InvalidOperationException("start==-1");
                     start = offset + bufferIndex - charCount;
                     end = start;
                 }
@@ -245,7 +245,7 @@ public abstract class CharTokenizer : Tokenizer
 
         termAtt.SetLength(length);
         if (!(start != -1))
-            Debug.Fail("start!=-1");
+            throw new InvalidOperationException("start!=-1");
         offsetAtt.SetOffset(CorrectOffset(start), finalOffset = CorrectOffset(end));
         return true;
     }

@@ -55,7 +55,7 @@ public sealed class LeafReaderContext : IndexReaderContext
         }
 
         if (!(leaves != null))
-            Trace.Fail("leaves!=null");
+            throw new InvalidOperationException("leaves!=null");
         return leaves;
     }
 

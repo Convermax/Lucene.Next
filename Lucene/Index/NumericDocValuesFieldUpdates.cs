@@ -65,7 +65,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
     internal NumericDocValuesFieldUpdates(long delGen, string field, long minValue, long maxValue, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
     {
         if (!(minValue <= maxValue))
-            Trace.Fail("minValue must be <= maxValue [" + minValue + " > " + maxValue + "]");
+            throw new InvalidOperationException("minValue must be <= maxValue [" + minValue + " > " + maxValue + "]");
         int bitsPerValue = PackedInts.UnsignedBitsRequired(maxValue - minValue);
         values = new PagedMutable(1, PAGE_SIZE, bitsPerValue, PackedInts.DEFAULT);
         this.minValue = minValue;
@@ -142,7 +142,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         internal override void Add(int doc, long value)
         {
             if (!(this.value == value))
-                Debug.Fail("this.value==value");
+                throw new InvalidOperationException("this.value==value");
             bitSet.Set(doc);
             this.hasAtLeastOneValue = true;
             if (hasNoValue != null)
@@ -219,7 +219,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
             internal override long DelGen()
             {
-                return this.pclass.pclass.delGen;
+                return this.pclass.delGen;
             }
 
             internal override bool HasValue()
@@ -241,6 +241,5 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
             }
         }
 
-        private readonly NumericDocValuesFieldUpdates pclass;
     }
 }

@@ -35,7 +35,7 @@ public class TestVectorScorer : LuceneTestCase
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             if (!(reader.Leaves().Count == 1))
-                Trace.Fail("reader.Leaves().Count==1");
+                throw new InvalidOperationException("reader.Leaves().Count==1");
             LeafReaderContext context = reader.Leaves()[0];
             VectorScorer vectorScorer;
             switch (encoding)

@@ -125,7 +125,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, postingsWriter);
-            throw t;
+            throw;
         }
     }
 
@@ -139,7 +139,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         catch (Exception t)
         {
             IOUtils.CloseWhileSuppressingExceptions(t, postingsReader);
-            throw t;
+            throw;
         }
     }
 

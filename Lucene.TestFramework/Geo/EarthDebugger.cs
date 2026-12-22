@@ -223,7 +223,6 @@ public class EarthDebugger
     {
         double angle = 0;
         int steps = 100;
-        newAngle:
             while (angle < 360)
             {
                 double x = Math.Cos(MathUtils.ToRadians(angle));
@@ -243,7 +242,7 @@ public class EarthDebugger
                         // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
                         angle += 360.0 / steps;
-                        continue;
+                        goto continueNewAngle;
                     }
 
                     if (last == -1 && distanceMeters > lastDistanceMeters)
@@ -251,7 +250,7 @@ public class EarthDebugger
                         // For large enough circles, some angles are not possible:
                         // System.out.println("  done: give up on angle " + angle);
                         angle += 360.0 / steps;
-                        continue;
+                        goto continueNewAngle;
                     }
 
                     lastDistanceMeters = distanceMeters;
@@ -292,6 +291,7 @@ public class EarthDebugger
                 }
 
                 angle += 360.0 / steps;
+                continueNewAngle:;
             }
     }
 

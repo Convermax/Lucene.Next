@@ -129,7 +129,7 @@ public class TestConjunctions : LuceneTestCase
             foreach (BooleanClause clause in clauseList)
             {
                 if (!((clause.query is TermQuery)))
-                    Trace.Fail("(clause.Query()isTermQuery)");
+                    throw new InvalidOperationException("(clause.Query()isTermQuery)");
                 Term term = ((TermQuery)(clause.query)).GetTerm();
                 AssertEquals("field", term.Field());
                 terms.Add(term.Text());

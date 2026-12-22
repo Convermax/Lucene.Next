@@ -4,13 +4,50 @@ namespace System;
 
 public class ScheduledThreadPoolExecutor
 {
-    public void ScheduleWithFixedDelay(object v1, long v2, long v3, TimeUnit mILLISECONDS)
+    private readonly CancellationTokenSource shutdown = new CancellationTokenSource();
+
+    public ScheduledThreadPoolExecutor(int corePoolSize)
     {
-        throw new NotImplementedException();
+        if (corePoolSize < 0)
+            throw new ArgumentException("corePoolSize < 0");
+    }
+
+    // As in Java, a command that throws ends its own schedule; the returned task carries the exception.
+    public Threading.Tasks.Task ScheduleWithFixedDelay(Action command, long initialDelay, long delay, TimeUnit unit)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(unit);
+        if (delay <= 0)
+            throw new ArgumentException("delay <= 0");
+        if (shutdown.IsCancellationRequested)
+            throw new RejectedExecutionException("Already shutdown");
+
+        return Threading.Tasks.Task.Factory.StartNew(() =>
+        {
+            var wait = unit.ToNanos(initialDelay);
+            while (!AwaitShutdown(wait))
+            {
+                command();
+                wait = unit.ToNanos(delay);
+            }
+        }, CancellationToken.None, Threading.Tasks.TaskCreationOptions.LongRunning, Threading.Tasks.TaskScheduler.Default);
+    }
+
+    private bool AwaitShutdown(long nanos)
+    {
+        var millis = nanos <= 0 ? 0 : (nanos - 1) / 1_000_000 + 1;
+        do
+        {
+            var step = (int)Math.Min(millis, int.MaxValue);
+            if (shutdown.Token.WaitHandle.WaitOne(step))
+                return true;
+            millis -= step;
+        } while (millis > 0);
+        return false;
     }
 
     public void Shutdown()
     {
-        throw new NotImplementedException();
+        shutdown.Cancel();
     }
 }

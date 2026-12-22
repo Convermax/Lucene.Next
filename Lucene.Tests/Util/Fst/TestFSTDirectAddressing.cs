@@ -232,24 +232,24 @@ public class TestFSTDirectAddressing : LuceneTestCase
     {
         using (InputStreamDataInput @in = new InputStreamDataInput(NewInputStream(new DirectoryInfo(fstFilePath))))
         {
-            System.@out.Println("Reading FST");
+            DummySystem.@out.Println("Reading FST");
             long startTimeMs = DummySystem.NanoTime();
             FST<CharsRef> originalFst = new FST<CharsRef>(FST.ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
             long endTimeMs = DummySystem.NanoTime();
-            System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
-            foreach (float oversizingFactor in List.Of(0F, 0F, 0F, 1F, 1F, 1F))
+            DummySystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+            foreach (float oversizingFactor in ListUtils.Of(0F, 0F, 0F, 1F, 1F, 1F))
             {
-                System.@out.Println("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
+                DummySystem.@out.Println("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
                 startTimeMs = DummySystem.NanoTime();
                 FST<CharsRef> fst = Recompile(originalFst, oversizingFactor);
                 endTimeMs = DummySystem.NanoTime();
-                System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
-                System.@out.Println("FST RAM = " + fst.RamBytesUsed() + " B");
-                System.@out.Println("FST enum");
+                DummySystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+                DummySystem.@out.Println("FST RAM = " + fst.RamBytesUsed() + " B");
+                DummySystem.@out.Println("FST enum");
                 startTimeMs = DummySystem.NanoTime();
                 Walk(fst);
                 endTimeMs = DummySystem.NanoTime();
-                System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+                DummySystem.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             }
         }
     }

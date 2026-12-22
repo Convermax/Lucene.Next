@@ -1403,7 +1403,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         return new ParseException(token, exptokseq, tokenImage);
     }
 
-    private bool trace_enabled;
+    private bool trace_enabled = false;
     /// <summary>
     /// Trace enabled.
     /// </summary>
