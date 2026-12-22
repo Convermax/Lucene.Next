@@ -73,7 +73,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public override string[] ListAll()
     {
         EnsureOpen();
-        return files.KeySet().Stream().Sorted().ToArray();
+        return files.Keys.Stream().Sorted().ToArray();
     }
 
     public override void DeleteFile(string name)
