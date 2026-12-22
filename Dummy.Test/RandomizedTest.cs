@@ -9,22 +9,23 @@ public class RandomizedTest:DummyAssert
 {
     public static void AssumeFalse(string msg, bool condition)
     {
-        Assert.False(condition, msg);
+        Assert.SkipWhen(condition, msg);
     }
 
     public static void AssumeFalse(bool v)
     {
-        throw new NotImplementedException();
+        Assert.SkipWhen(v, "Assumption failed");
     }
 
     public static void AssumeNoException(string msg, Exception e)
     {
-        throw new NotImplementedException();
+        if (e is not null)
+            Assert.Skip(string.IsNullOrEmpty(msg) ? e.Message : $"{msg}: {e.Message}");
     }
 
     public static void AssumeTrue(string msg, bool condition)
     {
-        Assert.True(condition, msg);
+        Assert.SkipUnless(condition, msg);
     }
 
     public static RandomizedContext GetContext()

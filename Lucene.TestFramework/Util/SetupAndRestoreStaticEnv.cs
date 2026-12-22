@@ -225,7 +225,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         {
             CheckCodecRestrictions(codec);
         }
-        catch (AssumptionViolatedException e)
+        catch (Exception e) when (e is AssumptionViolatedException || e is Xunit.Sdk.SkipException)
         {
             DummySystem.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + DummyArrays.ToString(avoidCodecs.ToArray()));
             throw;

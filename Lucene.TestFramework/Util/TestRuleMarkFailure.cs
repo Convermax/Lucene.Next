@@ -75,7 +75,7 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
     {
         foreach (Exception t2 in ExpandFromMultiple(t))
         {
-            if (!(t2 is AssumptionViolatedException))
+            if (!(t2 is AssumptionViolatedException || t2 is Xunit.Sdk.SkipException))
             {
                 return false;
             }

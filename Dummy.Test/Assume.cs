@@ -11,16 +11,16 @@ public class Assume
 {
     public static void AssumeFalse(string v1, bool v2)
     {
-        Assert.False(v2, v1);
+        Assert.SkipWhen(v2, v1);
     }
 
     public static void AssumeNotNull(string v, object value)
     {
-        Assert.NotNull(value);
+        Assert.SkipWhen(value is null, v);
     }
 
     public static void AssumeTrue(bool v)
     {
-        Assert.True(v);
+        Assert.SkipUnless(v, "Assumption failed");
     }
 }

@@ -1653,7 +1653,7 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
             throw;
         }
-        catch (AssumptionViolatedException ae)
+        catch (Exception ae) when (ae is AssumptionViolatedException || ae is Xunit.Sdk.SkipException)
         {
             foreach (Type expectedType in expectedTypes)
             {
