@@ -4,8 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const usage = `usage:
-  node run-tests.mjs run <checkout> <test project> <out.tsv> [--jobs 8] [--timeout 60] [--filter <regex>]
-  node run-tests.mjs compare <before.tsv> <after.tsv>`;
+  node run-tests.mjs run <checkout> <test project> <out.tsv> [--jobs 8] [--timeout 60] [--filter <regex>] [--container <name>]
+  node run-tests.mjs compare <before.tsv> <after.tsv>
+
+--container runs the classes in a running Linux container that holds the build output in /tests/<test project>.`;
 
 function options(argv) {
   const named = {};
@@ -21,10 +23,10 @@ function options(argv) {
   return { named, rest };
 }
 
-function runClass(exe, name, seconds, temp) {
+function runClass([exe, ...before], name, seconds, temp) {
   return new Promise((resolve) => {
     const env = { ...process.env, TEMP: temp, TMP: temp };
-    const child = spawn(exe, ['-class', name, '-noColor', '-noLogo'], { env, cwd: temp });
+    const child = spawn(exe, [...before, '-class', name, '-noColor', '-noLogo'], { env, cwd: temp });
     const started = Date.now();
     let text = '';
     let timedOut = false;
@@ -73,12 +75,15 @@ function summary(rows) {
 async function run([checkout, project, out], named) {
   const root = path.resolve(checkout);
   const [, framework] = fs.readFileSync(path.join(root, project, `${project}.csproj`), 'utf8').match(/<TargetFramework>(.+?)</);
-  const exe = path.join(root, project, 'bin', 'Release', framework, `${project}.exe`);
+  const seconds = Number(named.timeout ?? 60);
+  const exe = named.container
+    ? ['docker', 'exec', named.container, 'timeout', '-s', 'KILL', String(seconds), 'dotnet', `/tests/${project}/${project}.dll`]
+    : [path.join(root, project, 'bin', 'Release', framework, `${project}.exe`)];
   const temp = path.join(path.dirname(path.resolve(out)), `temp-${project}-${process.pid}`);
   fs.mkdirSync(temp, { recursive: true });
   const logs = `${path.resolve(out)}.log`;
   fs.writeFileSync(logs, '');
-  const listed = execFileSync(exe, ['-list', 'classes'], { encoding: 'utf8', maxBuffer: 1e8 });
+  const listed = execFileSync(exe[0], [...exe.slice(1), '-list', 'classes'], { encoding: 'utf8', maxBuffer: 1e8 });
   const filter = new RegExp(named.filter ?? '.');
   const queue = listed
     .split(/\r?\n/)
@@ -87,7 +92,7 @@ async function run([checkout, project, out], named) {
   const rows = [];
   const worker = async () => {
     for (let name = queue.shift(); name; name = queue.shift()) {
-      const row = await runClass(exe, name, Number(named.timeout ?? 60), temp);
+      const row = await runClass(exe, name, seconds, temp);
       rows.push(row);
       if (row.state !== 'done' || row.failed + row.slow > 0) {
         fs.appendFileSync(logs, `===== ${name} ${row.state}\n${row.text.slice(-60000)}\n`);
