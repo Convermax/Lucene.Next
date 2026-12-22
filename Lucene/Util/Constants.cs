@@ -44,11 +44,11 @@ public sealed class Constants
     /// <summary>
     /// True iff running on Linux.
     /// </summary>
-    public static readonly bool LINUX = OS_NAME.Contains("Linux");
+    public static readonly bool LINUX = OperatingSystem.IsLinux();
     /// <summary>
     /// True iff running on Windows.
     /// </summary>
-    public static readonly bool WINDOWS = OS_NAME.Contains("Windows");
+    public static readonly bool WINDOWS = OperatingSystem.IsWindows();
     /// <summary>
     /// True iff running on SunOS.
     /// </summary>
@@ -56,11 +56,11 @@ public sealed class Constants
     /// <summary>
     /// True iff running on Mac OS X
     /// </summary>
-    public static readonly bool MAC_OS_X = OS_NAME.Contains("Mac OS X");
+    public static readonly bool MAC_OS_X = OperatingSystem.IsMacOS();
     /// <summary>
     /// True iff running on FreeBSD
     /// </summary>
-    public static readonly bool FREE_BSD = OS_NAME.Contains("FreeBSD");
+    public static readonly bool FREE_BSD = OperatingSystem.IsFreeBSD();
     /// <summary>
     /// The value of <code>System.getProperty("os.arch")</code>.
     /// </summary>

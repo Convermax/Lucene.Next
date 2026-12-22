@@ -41,12 +41,7 @@ internal abstract class NativeAccess
     /// </summary>
     public static Optional<NativeAccess> GetImplementation()
     {
-        if (Constants.LINUX || Constants.MAC_OS_X)
-        {
-            throw new NotImplementedException();
-            //return PosixNativeAccess.GetInstance();
-        }
-
+        // POSIX madvise bindings (PosixNativeAccess) are not ported.
         return Optional<NativeAccess>.Empty();
     }
 }
