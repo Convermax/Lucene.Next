@@ -45,11 +45,11 @@ public class DummySystem
 
     public static string GetProperty(string name, string value)
     {
-        return Environment.GetEnvironmentVariable(name) ?? value;
+        return GetProperty(name) ?? value;
     }
     public static string GetProperty(string name)
     {
-        return Environment.GetEnvironmentVariable(name);
+        return Environment.GetEnvironmentVariable(name) ?? (name == "java.io.tmpdir" ? Path.GetTempPath() : null);
     }
 
     public static SecurityManager GetSecurityManager()
