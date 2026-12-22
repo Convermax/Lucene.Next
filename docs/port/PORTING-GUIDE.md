@@ -39,6 +39,11 @@ Each of these compiled and gave wrong results or crashes. Check every new file f
 | `Float.MIN_VALUE`, `Double.MIN_VALUE` (smallest positive) | `float.MinValue`, `double.MinValue` (most negative) | `float.Epsilon`, `double.Epsilon` |
 | `Byte.MIN_VALUE`, `Byte.MAX_VALUE` (-128, 127) | `byte.MinValue`, `byte.MaxValue` (0, 255) | Right only where the port keeps the value unsigned throughout, as for norms; else `sbyte` |
 | `a.equals(b)`, `hashCode()` on null | A call on null | `Objects.Equals`, `?.GetHashCode() ?? 0` |
+| `Integer.toUnsignedLong(i)` | `(long)(ulong)i`, which keeps the sign | `(long)(uint)i` |
+| `list.sort(null)`, `a.compareTo(b)` and `startsWith` on strings | The same call, which is culture-aware | `StringComparer.Ordinal`, `string.CompareOrdinal`, `StringComparison.Ordinal`. Analyzer rule **CA1310** lists them |
+| `x != null` where `x` became a value type | The same text, always true | A nullable type. The compiler reports it as **CS0472** |
+| `atomicLong != null` | `!=` of `AtomicInt64`, which reads the value and crashes on null | `is not null` |
+| `iterator.remove()` | Commented out | A loop that removes from the collection itself |
 | `a >>> n`, `(int) longValue`, `char` arithmetic | Usually right | Check the width and the sign on both sides |
 | `IntervalIterator::end` | `this.pclass.IntervalIterator.End()` | A lambda, `it => it.End()` |
 | `list.toArray(new T[0])` | `.ToArray<T[]>()` | `.ToArray()` |
