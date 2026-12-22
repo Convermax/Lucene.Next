@@ -25,7 +25,6 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Number = System.DummyNumber;
 
 namespace Lucene.Search;
 public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQuery
@@ -168,7 +167,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                     if (sortFieldType == SortField.Type.INT || sortFieldType == SortField.Type.LONG)
                     {
                         object missingValue = sortField.GetMissingValue();
-                        long missingLongValue = missingValue == null ? 0L : ((Number)(missingValue)).LongValue();
+                        long missingLongValue = missingValue == null ? 0L : Convert.ToInt64(missingValue);
                         // all documents have docValues or missing value falls outside the range
                         if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < this.pclass.lowerValue || missingLongValue > this.pclass.upperValue))
                         {
@@ -666,7 +665,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         object missingValue = sortField.GetMissingValue();
         LeafReader reader = context.Reader();
         PointValues pointValues = reader.GetPointValues(field);
-        long missingLongValue = missingValue == null ? 0L : ((Number)(missingValue)).LongValue();
+        long missingLongValue = missingValue == null ? 0L : Convert.ToInt64(missingValue);
         // all documents have docValues or missing value falls outside the range
         if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < lowerValue || missingLongValue > upperValue))
         {

@@ -459,7 +459,7 @@ public class SortField: IEquatable<object>
     /// </summary>
     public override int GetHashCode()
     {
-        return Objects.Hash(field.GetHashCode(), type.GetHashCode(), reverse.GetHashCode(), comparatorSource.GetHashCode(), missingValue);
+        return Objects.Hash(field, type, reverse, comparatorSource, missingValue);
     }
 
     /// <summary>

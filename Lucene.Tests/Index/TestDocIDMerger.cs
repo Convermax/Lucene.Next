@@ -143,8 +143,8 @@ public class TestDocIDMerger : LuceneTestCase
             if (upto == subDocs.Length)
             {
                 completedSubs.Add(subDocs);
-                oldToNew.Remove(sub);
-                uptos.Remove(sub);
+                oldToNew.RemoveAt(sub);
+                uptos.RemoveAt(sub);
             }
             else
             {

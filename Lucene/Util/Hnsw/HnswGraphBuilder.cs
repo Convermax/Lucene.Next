@@ -219,7 +219,7 @@ public class HnswGraphBuilder : HnswBuilder
         }
 
         long chunkedElapsedNs = DummySystem.NanoTime() - startNs;
-        if (cumulativeWorkTimeNs != null)
+        if (cumulativeWorkTimeNs is not null)
         {
             cumulativeWorkTimeNs.AddAndGet(chunkedElapsedNs);
         }

@@ -515,8 +515,12 @@ public sealed class VectorUtil
     /// </summary>
     public static int FindNextGEQ(int[] buffer, int target, int from, int to)
     {
-        if (!(IntStream.Range(0, to - 1).NoneMatch(((i) => buffer[i] > buffer[i + 1]))))
-            throw new InvalidOperationException("IntStream.Range(0,to-1).NoneMatch(((i)=>buffer[i]>buffer[i+1]))");
+        for (int i = 0; i < to - 1; i++)
+        {
+            if (buffer[i] > buffer[i + 1])
+                throw new InvalidOperationException("buffer[i]<=buffer[i+1]");
+        }
+
         return IMPL.FindNextGEQ(buffer, target, from, to);
     }
 

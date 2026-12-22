@@ -46,7 +46,7 @@ public sealed class SparseLiveDocs : LiveDocs
     {
         private readonly SparseFixedBitSet deletedDocs;
         private readonly int maxDoc;
-        private int deletedCount;
+        private int? deletedCount;
         internal BuilderClass(SparseFixedBitSet deletedDocs, int maxDoc)
         {
             this.deletedDocs = deletedDocs;
@@ -71,7 +71,7 @@ public sealed class SparseLiveDocs : LiveDocs
         /// <exception cref = "IllegalArgumentException">if deletedCount is outside valid range [0, maxDoc]</exception>
         public SparseLiveDocs Build()
         {
-            int count = deletedCount != null ? deletedCount : deletedDocs.Cardinality();
+            int count = deletedCount ?? deletedDocs.Cardinality();
             if (count < 0 || count > maxDoc)
             {
                 throw new ArgumentException("deletedCount=" + count + " is outside valid range [0, " + maxDoc + "]");

@@ -46,7 +46,7 @@ public sealed class DenseLiveDocs : LiveDocs
     {
         private readonly FixedBitSet liveDocs;
         private readonly int maxDoc;
-        private int deletedCount;
+        private int? deletedCount;
         public BuilderClass(FixedBitSet liveDocs, int maxDoc)
         {
             this.liveDocs = liveDocs;
@@ -71,7 +71,7 @@ public sealed class DenseLiveDocs : LiveDocs
         /// <exception cref = "IllegalArgumentException">if deletedCount is outside valid range [0, maxDoc]</exception>
         public DenseLiveDocs Build()
         {
-            int count = deletedCount != null ? deletedCount : (maxDoc - liveDocs.Cardinality());
+            int count = deletedCount ?? (maxDoc - liveDocs.Cardinality());
             if (count < 0 || count > maxDoc)
             {
                 throw new ArgumentException("deletedCount=" + count + " is outside valid range [0, " + maxDoc + "]");

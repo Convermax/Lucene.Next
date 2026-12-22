@@ -34,7 +34,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// <summary>
     /// The array holding values.
     /// </summary>
-    public object[] values;
+    public VType?[] values;
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any (use
     /// {@link #size()} instead).
@@ -192,7 +192,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
 
             hasEmptyKey = false;
             VType previousValue = (VType)(values[mask + 1]);
-            values[mask + 1] = 0;
+            values[mask + 1] = null;
             return previousValue;
         }
         else
@@ -389,7 +389,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             if (!(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
             hasEmptyKey = false;
-            values[index] = 0;
+            values[index] = null;
         }
         else
         {
@@ -473,7 +473,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         if (expectedElements > resizeAt || keys == null)
         {
             char[] prevKeys = this.keys;
-            VType[] prevValues = (VType[])(this.values);
+            VType[] prevValues = this.values;
             AllocateBuffers(MinBufferSize(expectedElements, loadFactor));
             if (prevKeys != null && !IsEmpty())
             {
@@ -747,7 +747,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             /*  */
             CharObjectHashMap<VType> cloned = (CharObjectHashMap<VType>)(base.MemberwiseClone());
             cloned.keys = (char[])keys.Clone();
-            cloned.values = (object[]) values.Clone();
+            cloned.values = (VType?[]) values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
@@ -835,7 +835,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             throw new InvalidOperationException("fromKeys.length==fromValues.length&&CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored key/value pairs into the new buffers.
         char[] keys = this.keys;
-        VType[] values = (VType[])(this.values);
+        VType[] values = this.values;
         int mask = this.mask;
         char existing;
         // Copy the zero element's slot, then rehash everything else.
@@ -868,12 +868,12 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             throw new InvalidOperationException("Integer.BitCount(arraySize)==1");
         // Ensure no change is done if we hit an OOM.
         char[] prevKeys = this.keys;
-        VType[] prevValues = (VType[])(this.values);
+        VType[] prevValues = this.values;
         try
         {
             int emptyElementSlot = 1;
             this.keys = (new char[arraySize + emptyElementSlot]);
-            this.values = new object[arraySize + emptyElementSlot];
+            this.values = new VType?[arraySize + emptyElementSlot];
         }
         catch (OutOfMemoryException e)
         {
@@ -900,7 +900,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         char[] prevKeys = this.keys;
-        VType[] prevValues = (VType[])(this.values);
+        VType[] prevValues = this.values;
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
         if (!(this.keys.Length > prevKeys.Length))
             throw new InvalidOperationException("this.keys.length>prevKeys.length");
@@ -918,7 +918,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     protected virtual void ShiftConflictingKeys(int gapSlot)
     {
         char[] keys = this.keys;
-        VType[] values = (VType[])(this.values);
+        VType[] values = this.values;
         int mask = this.mask;
         // Perform shifts of conflicting keys to fill in the gap.
         int distance = 0;

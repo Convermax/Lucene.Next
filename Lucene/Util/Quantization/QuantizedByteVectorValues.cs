@@ -177,7 +177,7 @@ public  static class ScalarEncodingUtils
 {
     record ScalarEncodingInfo(int wireNumber, byte bits, int bitsPerDim, byte queryBits, int queryBitsPerDim)
     {
-        public ScalarEncodingInfo(int wireNumber, byte bits, int bitsPerDim):this(wireNumber, bits, bitsPerDim, 0, 0)
+        public ScalarEncodingInfo(int wireNumber, byte bits, int bitsPerDim) : this(wireNumber, bits, bitsPerDim, bits, bitsPerDim)
         {
 
         }
