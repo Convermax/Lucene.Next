@@ -263,7 +263,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
         {
             fieldCount++;
             FieldInfo fieldInfo = mergeState.mergeFieldInfos.FieldInfo(fieldName);
-            if (!(lastFieldName == null || fieldName.CompareTo(lastFieldName) > 0))
+            if (!(lastFieldName == null || string.CompareOrdinal(fieldName, lastFieldName) > 0))
                 throw new InvalidOperationException("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
             Terms terms = vectors.Terms(fieldName);

@@ -188,14 +188,14 @@ internal class SimpleGeoJSONPolygonParser
                 }
 
                 string crs = (string)(o);
-                if (crs.StartsWith("urn:ogc:def:crs:OGC") == false || crs.EndsWith(":CRS84") == false)
+                if (crs.StartsWith("urn:ogc:def:crs:OGC", StringComparison.Ordinal) == false || crs.EndsWith(":CRS84", StringComparison.Ordinal) == false)
                 {
                     upto = uptoStart;
                     throw NewParseException("crs must be CRS84 from OGC, but saw: " + o);
                 }
             }
 
-            if (key.Equals("type") && path.StartsWith("crs") == false)
+            if (key.Equals("type") && path.StartsWith("crs", StringComparison.Ordinal) == false)
             {
                 if (o is string == false)
                 {

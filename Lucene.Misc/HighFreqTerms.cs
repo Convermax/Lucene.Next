@@ -125,7 +125,7 @@ public class HighFreqTerms
             int res = a.docFreq.CompareTo(b.docFreq);
             if (res == 0)
             {
-                res = a.field.CompareTo(b.field);
+                res = string.CompareOrdinal(a.field, b.field);
                 if (res == 0)
                 {
                     res = a.termtext.CompareTo(b.termtext);
@@ -146,7 +146,7 @@ public class HighFreqTerms
             int res = a.totalTermFreq.CompareTo(b.totalTermFreq);
             if (res == 0)
             {
-                res = a.field.CompareTo(b.field);
+                res = string.CompareOrdinal(a.field, b.field);
                 if (res == 0)
                 {
                     res = a.termtext.CompareTo(b.termtext);

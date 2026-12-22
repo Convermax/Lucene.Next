@@ -411,7 +411,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
         for (int i = 0; i < files.Length; i++)
         {
             string fileName = files[i];
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS) && SegmentInfos.GenerationFromSegmentsFileName(fileName) < currentGen)
+            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) && SegmentInfos.GenerationFromSegmentsFileName(fileName) < currentGen)
             {
                 SegmentInfos sis = null;
                 try
@@ -462,7 +462,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
         string prefix = IndexFileNames.SEGMENTS + "_";
         foreach (string file in files)
         {
-            if (file.StartsWith(prefix))
+            if (file.StartsWith(prefix, StringComparison.Ordinal))
             {
                 return true;
             }

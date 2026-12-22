@@ -116,7 +116,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         long max = -1;
         foreach (string file in files)
         {
-            if (file.StartsWith(IndexFileNames.SEGMENTS) && file.StartsWith(OLD_SEGMENTS_GEN) == false)
+            if (file.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) && file.StartsWith(OLD_SEGMENTS_GEN, StringComparison.Ordinal) == false)
             {
                 long gen = GenerationFromSegmentsFileName(file);
                 if (gen > max)
@@ -179,7 +179,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         {
             return 0;
         }
-        else if (fileName.StartsWith(IndexFileNames.SEGMENTS))
+        else if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
         {
             return LongUtils.ToInt64(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length), Character.MaxRadix);
         }
@@ -452,7 +452,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         catch (ArgumentException e)
         {
             // maybe it's an old default codec that moved
-            if (name.StartsWith("Lucene"))
+            if (name.StartsWith("Lucene", StringComparison.Ordinal))
             {
                 throw new IndexFormatTooOldException(input, "Could not load codec '" + name + "'. " + e.GetMessage() + ". Did you forget to add lucene-backward-codecs.jar?");
             }

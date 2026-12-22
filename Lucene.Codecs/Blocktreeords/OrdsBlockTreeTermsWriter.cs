@@ -125,7 +125,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         string lastField = null;
         foreach (string field in fields)
         {
-            if (!(lastField == null || lastField.CompareTo(field) < 0))
+            if (!(lastField == null || string.CompareOrdinal(lastField, field) < 0))
                 throw new InvalidOperationException("lastField==null||lastField.CompareTo(field)<0");
             lastField = field;
             Terms terms = fields.Terms(field);

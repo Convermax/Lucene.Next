@@ -275,7 +275,7 @@ public class TieredMergePolicy : MergePolicy
             int cmp = o2.sizeInBytes.CompareTo(o1.sizeInBytes);
             if (cmp == 0)
             {
-                cmp = o1.name.CompareTo(o2.name);
+                cmp = string.CompareOrdinal(o1.name, o2.name);
             }
 
             return cmp;

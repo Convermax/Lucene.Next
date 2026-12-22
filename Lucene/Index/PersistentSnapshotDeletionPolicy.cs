@@ -195,7 +195,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         {
             foreach (string file in dir.ListAll())
             {
-                if (file.StartsWith(SNAPSHOTS_PREFIX))
+                if (file.StartsWith(SNAPSHOTS_PREFIX, StringComparison.Ordinal))
                 {
                     dir.DeleteFile(file);
                 }
@@ -233,7 +233,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
             IList<string> snapshotFiles = new List<string>();
             foreach (string file in dir.ListAll())
             {
-                if (file.StartsWith(SNAPSHOTS_PREFIX))
+                if (file.StartsWith(SNAPSHOTS_PREFIX, StringComparison.Ordinal))
                 {
                     long gen = long.Parse(file.Substring(SNAPSHOTS_PREFIX.Length));
                     if (genLoaded == -1 || gen > genLoaded)

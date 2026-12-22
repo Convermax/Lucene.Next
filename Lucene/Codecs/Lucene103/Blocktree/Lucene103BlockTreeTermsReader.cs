@@ -208,7 +208,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
             fieldNames.Add(fieldInfos.FieldInfo(fieldNumber.value).name);
         }
 
-        ((IList<string>)fieldNames).Sort(null);
+        ((IList<string>)fieldNames).Sort(StringComparer.Ordinal);
         return Collections.UnmodifiableList(fieldNames);
     }
 

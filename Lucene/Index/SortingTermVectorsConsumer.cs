@@ -122,7 +122,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         {
             fieldCount++;
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldName);
-            if (!(lastFieldName == null || fieldName.CompareTo(lastFieldName) > 0))
+            if (!(lastFieldName == null || string.CompareOrdinal(fieldName, lastFieldName) > 0))
                 throw new InvalidOperationException("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
             Terms terms = vectors.Terms(fieldName);

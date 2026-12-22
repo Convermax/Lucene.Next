@@ -371,7 +371,7 @@ public sealed class SegmentInfo
                 throw new ArgumentException("invalid codec filename '" + file + "', must match: " + IndexFileNames.CODEC_FILE_PATTERN.Pattern());
             }
 
-            if (file.ToLowerCase(Locale.ROOT).EndsWith(".tmp"))
+            if (file.ToLowerCase(Locale.ROOT).EndsWith(".tmp", StringComparison.Ordinal))
             {
                 throw new ArgumentException("invalid codec filename '" + file + "', cannot end with .tmp extension");
             }

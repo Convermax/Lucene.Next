@@ -32,7 +32,7 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
         for (Type clazz = query.GetType(); clazz != typeof(Query); clazz = clazz.GetSuperclass())
         {
             string simpleName = clazz.GetSimpleName();
-            if (simpleName.StartsWith("Point") && simpleName.EndsWith("Query"))
+            if (simpleName.StartsWith("Point", StringComparison.Ordinal) && simpleName.EndsWith("Query", StringComparison.Ordinal))
             {
                 return true;
             }

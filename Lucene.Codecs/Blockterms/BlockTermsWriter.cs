@@ -104,7 +104,7 @@ public class BlockTermsWriter : FieldsConsumer
     private TermsWriter AddField(FieldInfo field)
     {
         // System.out.println("\nBTW.addField seg=" + segment + " field=" + field.name);
-        if (!(currentField == null || currentField.name.CompareTo(field.name) < 0))
+        if (!(currentField == null || string.CompareOrdinal(currentField.name, field.name) < 0))
             throw new InvalidOperationException("currentField==null||currentField.name.CompareTo(field.name)<0");
         currentField = field;
         TermsIndexWriterBase.FieldWriter fieldIndexWriter = termsIndexWriter.AddField(field, @out.GetFilePointer());

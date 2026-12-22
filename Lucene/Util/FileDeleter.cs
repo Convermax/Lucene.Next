@@ -252,7 +252,7 @@ public sealed class FileDeleter
         {
             if (!(Exists(fileName) == false))
                 throw new InvalidOperationException("Exists(fileName)==false");
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS))
+            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal))
             {
                 Delete(fileName);
             }
@@ -264,7 +264,7 @@ public sealed class FileDeleter
         {
             if (!(Exists(fileName) == false))
                 throw new InvalidOperationException("Exists(fileName)==false");
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS) == false)
+            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) == false)
             {
                 Delete(fileName);
             }

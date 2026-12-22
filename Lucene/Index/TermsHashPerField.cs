@@ -351,7 +351,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 
     public int CompareTo(TermsHashPerField other)
     {
-        return fieldName.CompareTo(other.fieldName);
+        return string.CompareOrdinal(fieldName, other.fieldName);
     }
 
     /// <summary>

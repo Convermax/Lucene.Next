@@ -115,7 +115,7 @@ public class WordlistLoader
             string word = null;
             while ((word = br.ReadLine()) != null)
             {
-                if (word.StartsWith(comment) == false)
+                if (word.StartsWith(comment, StringComparison.Ordinal) == false)
                 {
                     word = word.Trim();
                     // skip blank lines
@@ -308,7 +308,7 @@ public class WordlistLoader
                 if (lines.IsEmpty() && word.Length > 0 && word.CharAt(0) == '﻿')
                     word = word.Substring(1);
                 // skip comments
-                if (word.StartsWith("#"))
+                if (word.StartsWith("#", StringComparison.Ordinal))
                     continue;
                 word = word.Trim();
                 // skip blank lines

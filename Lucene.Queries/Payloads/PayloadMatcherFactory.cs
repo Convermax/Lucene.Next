@@ -94,7 +94,7 @@ public class PayloadMatcherFactory
     {
         protected override bool StringCompare(string val, string thresh)
         {
-            int res = val.CompareTo(thresh);
+            int res = string.CompareOrdinal(val, thresh);
             return (res < 0) ? true : false;
         }
     }
@@ -103,7 +103,7 @@ public class PayloadMatcherFactory
     {
         protected override bool StringCompare(string val, string thresh)
         {
-            int res = val.CompareTo(thresh);
+            int res = string.CompareOrdinal(val, thresh);
             return (res < 1) ? true : false;
         }
     }
@@ -112,7 +112,7 @@ public class PayloadMatcherFactory
     {
         protected override bool StringCompare(string val, string thresh)
         {
-            int res = val.CompareTo(thresh);
+            int res = string.CompareOrdinal(val, thresh);
             return (res > 0) ? true : false;
         }
     }
@@ -121,7 +121,7 @@ public class PayloadMatcherFactory
     {
         protected override bool StringCompare(string val, string thresh)
         {
-            int res = val.CompareTo(thresh);
+            int res = string.CompareOrdinal(val, thresh);
             return (res > -1) ? true : false;
         }
     }

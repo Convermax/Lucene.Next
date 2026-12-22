@@ -699,7 +699,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
                 return NewMatchAllDocsQuery();
         }
 
-        if (!allowLeadingWildcard && (termStr.StartsWith("*") || termStr.StartsWith("?")))
+        if (!allowLeadingWildcard && (termStr.StartsWith("*", StringComparison.Ordinal) || termStr.StartsWith("?", StringComparison.Ordinal)))
             throw new ParseException("'*' or '?' not allowed as first character in WildcardQuery");
         Term t = new Term(field, AnalyzeWildcard(field, termStr));
         return NewWildcardQuery(t);
@@ -784,7 +784,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     ///     disallow</exception>
     protected virtual Query GetPrefixQuery(string field, string termStr)
     {
-        if (!allowLeadingWildcard && termStr.StartsWith("*"))
+        if (!allowLeadingWildcard && termStr.StartsWith("*", StringComparison.Ordinal))
             throw new ParseException("'*' not allowed as first character in PrefixQuery");
         BytesRef term = GetAnalyzer().Normalize(field, termStr);
         Term t = new Term(field, term);

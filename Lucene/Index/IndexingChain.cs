@@ -1970,7 +1970,7 @@ internal sealed class IndexingChain : Accountable
 
         public int CompareTo(PerField other)
         {
-            return this.fieldName.CompareTo(other.fieldName);
+            return string.CompareOrdinal(this.fieldName, other.fieldName);
         }
 
         public void Finish(int docID)

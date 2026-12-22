@@ -91,7 +91,7 @@ public sealed class IndexFileNames
     {
         if (ext.Length > 0 || segmentSuffix.Length > 0)
         {
-            if (!(!ext.StartsWith(".")))
+            if (!(!ext.StartsWith(".", StringComparison.Ordinal)))
                 throw new InvalidOperationException("!ext.StartsWith(\".\")");
             StringBuilder sb = new StringBuilder(segmentName.Length + 2 + segmentSuffix.Length + ext.Length);
             sb.Append(segmentName);
@@ -121,7 +121,7 @@ public sealed class IndexFileNames
     {
         // It doesn't make a difference whether we allocate a StringBuilder ourself
         // or not, since there's only 1 '+' operator.
-        return filename.EndsWith("." + ext);
+        return filename.EndsWith("." + ext, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public sealed class IndexFileNames
     /// </summary>
     public static long ParseGeneration(string filename)
     {
-        if (!(filename.StartsWith("_")))
+        if (!(filename.StartsWith("_", StringComparison.Ordinal)))
             throw new InvalidOperationException("filename.StartsWith(\"_\")");
         string[] parts = StripExtension(filename).Substring(1).Split("_");
         // 4 cases:

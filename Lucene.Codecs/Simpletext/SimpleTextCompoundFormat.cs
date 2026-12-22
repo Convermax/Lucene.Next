@@ -73,7 +73,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
             if (i > 0)
             {
                 // files must be unique and in sorted order
-                if (!(fileNames[i].CompareTo(fileNames[i - 1]) > 0))
+                if (!(string.CompareOrdinal(fileNames[i], fileNames[i - 1]) > 0))
                     throw new InvalidOperationException("fileNames[i].CompareTo(fileNames[i-1])>0");
             }
 

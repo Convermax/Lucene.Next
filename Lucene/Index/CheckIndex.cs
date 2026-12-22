@@ -723,7 +723,7 @@ public sealed class CheckIndex : IDisposable
         IList<string> allSegmentsFiles = new List<string>();
         foreach (string fileName in files)
         {
-            if (fileName.StartsWith(IndexFileNames.SEGMENTS) && fileName.Equals(SegmentInfos.OLD_SEGMENTS_GEN) == false)
+            if (fileName.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) && fileName.Equals(SegmentInfos.OLD_SEGMENTS_GEN) == false)
             {
                 allSegmentsFiles.Add(fileName);
             }
@@ -1576,7 +1576,7 @@ public sealed class CheckIndex : IDisposable
         foreach (string field in fields)
         {
             // MultiFieldsEnum relies upon this order...
-            if (lastField != null && field.CompareTo(lastField) <= 0)
+            if (lastField != null && string.CompareOrdinal(field, lastField) <= 0)
             {
                 throw new CheckIndexException("fields out of order: lastField=" + lastField + " field=" + field);
             }

@@ -73,7 +73,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             internal virtual FieldsGroup Build()
             {
                 IList<string> fieldList = new List<string>(fields);
-                fieldList.Sort(null);
+                fieldList.Sort(StringComparer.Ordinal);
                 return new FieldsGroup(fieldList, suffix, state);
             }
         }

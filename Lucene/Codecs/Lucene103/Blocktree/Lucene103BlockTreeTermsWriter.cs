@@ -123,7 +123,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         string lastField = null;
         foreach (string field in fields)
         {
-            if (!(lastField == null || lastField.CompareTo(field) < 0))
+            if (!(lastField == null || string.CompareOrdinal(lastField, field) < 0))
                 throw new InvalidOperationException("lastField==null||lastField.CompareTo(field)<0");
             lastField = field;
             // if (DEBUG) System.out.println("\nBTTW.write seg=" + segment + " field=" + field);

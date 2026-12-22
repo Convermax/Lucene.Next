@@ -42,7 +42,7 @@ public class IndexMergeTool
             int index = 0;
             while (index < args.Length)
             {
-                if (!args[index].StartsWith("-"))
+                if (!args[index].StartsWith("-", StringComparison.Ordinal))
                 {
                     break;
                 }

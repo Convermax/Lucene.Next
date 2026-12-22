@@ -167,7 +167,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
         }
         else
         {
-            return field.CompareTo(other.field);
+            return string.CompareOrdinal(field, other.field);
         }
     }
 
