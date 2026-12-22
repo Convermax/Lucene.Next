@@ -24,6 +24,6 @@ public class ListIterator
 
     public void Remove()
     {
-        list.Remove(index);
+        list.RemoveAt(index);
     }
 }
