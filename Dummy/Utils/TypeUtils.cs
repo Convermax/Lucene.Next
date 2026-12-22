@@ -202,31 +202,7 @@ public static class TypeUtils
         }
         else if (!string.IsNullOrEmpty(ns))
         {
-            // Try namespace verbatim and with its root replaced by the assembly name
-            // (e.g. Lucene.Tests.Util inside Lucene.TestFramework -> Lucene.TestFramework.Util).
-            var nsCandidates = new List<string>(2) { ns };
-            if (!string.IsNullOrEmpty(asmName) && !ns.StartsWith(asmName + ".", StringComparison.Ordinal) && !string.Equals(ns, asmName, StringComparison.Ordinal))
-            {
-                string[] knownRoots = ["Lucene.Tests.Analysis", "Lucene.Tests.QueryParser", "Lucene.Tests.Queries", "Lucene.Tests.Codecs", "Lucene.Tests.Misc", "Lucene.Tests", "Lucene.Analysis"];
-                foreach (var root in knownRoots)
-                {
-                    if (string.Equals(ns, root, StringComparison.Ordinal))
-                    {
-                        nsCandidates.Add(asmName);
-                        break;
-                    }
-                    if (ns.StartsWith(root + ".", StringComparison.Ordinal))
-                    {
-                        nsCandidates.Add(asmName + ns[root.Length..]);
-                        break;
-                    }
-                }
-                int dot = ns.IndexOf('.');
-                if (dot > 0)
-                    nsCandidates.Add(asmName + ns[dot..]);
-            }
-
-            foreach (var candidateNs in nsCandidates)
+            foreach (var candidateNs in GetNamespaceCandidates(asmName, ns))
             {
                 var hit = MatchRelativeFromBase(asm, names, candidateNs, normalizedPath);
                 if (hit is not null)
@@ -361,9 +337,68 @@ public static class TypeUtils
     {
         return type.GetCustomAttribute<T>();
     }
+    private static List<string> GetNamespaceCandidates(string asmName, string ns)
+    {
+        // Try namespace verbatim and with its root replaced by the assembly name
+        // (e.g. Lucene.Tests.Util inside Lucene.TestFramework -> Lucene.TestFramework.Util).
+        var nsCandidates = new List<string>(2) { ns };
+        if (!string.IsNullOrEmpty(asmName) && !ns.StartsWith(asmName + ".", StringComparison.Ordinal) && !string.Equals(ns, asmName, StringComparison.Ordinal))
+        {
+            string[] knownRoots = ["Lucene.Tests.Analysis", "Lucene.Tests.QueryParser", "Lucene.Tests.Queries", "Lucene.Tests.Codecs", "Lucene.Tests.Misc", "Lucene.Tests", "Lucene.Analysis"];
+            foreach (var root in knownRoots)
+            {
+                if (string.Equals(ns, root, StringComparison.Ordinal))
+                {
+                    nsCandidates.Add(asmName);
+                    break;
+                }
+                if (ns.StartsWith(root + ".", StringComparison.Ordinal))
+                {
+                    nsCandidates.Add(asmName + ns[root.Length..]);
+                    break;
+                }
+            }
+            int dot = ns.IndexOf('.');
+            if (dot > 0)
+                nsCandidates.Add(asmName + ns[dot..]);
+        }
+        return nsCandidates;
+    }
+
+    private static (Assembly Assembly, string ManifestName, string FolderPrefix, string FileName)? FindResourceFolder(Type type)
+    {
+        for (Type? t = type; t is not null && t != typeof(object); t = t.BaseType)
+        {
+            if (string.IsNullOrEmpty(t.Namespace))
+                continue;
+            var asm = t.Assembly;
+            var names = GetManifestNames(asm);
+            if (names.Length == 0)
+                continue;
+            string asmName = asm.GetName().Name ?? "";
+            foreach (var candidateNs in GetNamespaceCandidates(asmName, t.Namespace))
+            {
+                string prefix = candidateNs + ".";
+                string? ciPrefix = null;
+                foreach (var candidate in names)
+                {
+                    if (candidate.StartsWith(prefix, StringComparison.Ordinal))
+                        return (asm, "", prefix, "");
+                    if (ciPrefix is null && candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        ciPrefix = candidate[..prefix.Length];
+                }
+                if (ciPrefix is not null)
+                    return (asm, "", ciPrefix, "");
+            }
+        }
+        return null;
+    }
+
     public static Uri? GetResource(this Type type, string name)
     {
-        var match = FindManifestResource(type, type.Assembly, name, searchLoadedLuceneAssemblies: false);
+        var match = string.IsNullOrEmpty(name) || name == "."
+            ? FindResourceFolder(type)
+            : FindManifestResource(type, type.Assembly, name, searchLoadedLuceneAssemblies: false);
         if (match is null)
             return null;
 
@@ -413,7 +448,7 @@ public static class TypeUtils
             }
         }
 
-        string fullPath = Path.Combine(folderDir, fileName);
+        string fullPath = string.IsNullOrEmpty(fileName) ? folderDir : Path.Combine(folderDir, fileName);
         return new Uri(fullPath);
     }
     

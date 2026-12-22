@@ -373,7 +373,18 @@ public static class CollectionUtils
     }
     public static bool RemoveIf<TK>(this ISet<TK> list, Func<TK, bool> cb)
     {
-        throw new NotImplementedException();
+        List<TK>? toRemove = null;
+        foreach (var item in list)
+        {
+            if (cb(item))
+                (toRemove ??= new List<TK>()).Add(item);
+        }
+        if (toRemove is null)
+            return false;
+        bool removed = false;
+        foreach (var item in toRemove)
+            removed |= list.Remove(item);
+        return removed;
     }
     public static bool RemoveIf<TK>(this IList<TK> list, Func<TK, bool> cb)
     {
