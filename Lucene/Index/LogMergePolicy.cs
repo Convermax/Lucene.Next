@@ -536,7 +536,7 @@ public abstract class LogMergePolicy : MergePolicy
                     extra += " [skip: too large]";
                 }
 
-                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.ROOT, "%.3f MB", segBytes / 1024.0 / 1024.0) + extra, mergeContext);
+                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.ROOT, "{0:F3} MB", segBytes / 1024.0 / 1024.0) + extra, mergeContext);
             }
         }
 

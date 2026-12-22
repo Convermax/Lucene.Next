@@ -279,7 +279,7 @@ public class PatternParser : DefaultHandler
             return new InputSource(this.GetType().GetResource("hyphenation.dtd").ToExternalForm());
         }
 
-        throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"%s\" systemId=\"%s\"", publicId, systemId));
+        throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", publicId, systemId));
     }
 
     //

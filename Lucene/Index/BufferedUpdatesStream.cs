@@ -61,7 +61,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             bytesUsed.AddAndGet(packet.bytesUsed);
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet (%s), packetCount=%d, bytesUsed=%.3f MB", packet, updates.Count, bytesUsed.Get() / 1024.0 / 1024.0));
+                infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet ({0}), packetCount={1}, bytesUsed={2:F3} MB", packet, updates.Count, bytesUsed.Get() / 1024.0 / 1024.0));
             }
 
             if (!(CheckDeleteStats()))
@@ -250,7 +250,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done %d packets; totalDelCount=%d; totBytesUsed=%d; took %.2f msec", packetCount, totalDelCount, bytesUsed.Get(), (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done {0} packets; totalDelCount={1}; totBytesUsed={2}; took {3:F2} msec", packetCount, totalDelCount, bytesUsed.Get(), (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
         }
     }
 

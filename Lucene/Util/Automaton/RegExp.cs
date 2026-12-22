@@ -797,7 +797,7 @@ public class RegExp
                 sb.Append(' ');
             }
 
-            sb.Append(String.Format(Locale.ROOT, "U+%04X", codepoint));
+            sb.Append(String.Format(Locale.ROOT, "U+{0:X4}", codepoint));
         }
 
         sb.Append(']');
@@ -936,7 +936,7 @@ public class RegExp
     {
         if (from.Length != to.Length)
         {
-            throw new InvalidOperationException(String.Format(Locale.ROOT, "invalid class: from.length (%d) != to.length (%d)", from.Length, to.Length));
+            throw new InvalidOperationException(String.Format(Locale.ROOT, "invalid class: from.length ({0}) != to.length ({1})", from.Length, to.Length));
         }
 
         for (int i = 0; i < from.Length; i++)

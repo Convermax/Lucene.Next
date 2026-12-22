@@ -523,7 +523,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
     {
         if ((length | offset) < 0 || length > this.length - offset)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "slice(offset=%s, length=%s) is out of bounds: %s", offset, length, this));
+            throw new ArgumentException(String.Format(Locale.ROOT, "slice(offset={0}, length={1}) is out of bounds: {2}", offset, length, this));
         }
 
         return new ByteBuffersDataInput(SliceBufferList(DummyArrays.AsList(this.blocks), offset, length));
@@ -531,7 +531,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "{0} bytes, block size: {1}, blocks: {2}, position: {3}{4}", Length(), BlockSize(), blocks.Length, Position(), offset == 0 ? "" : String.Format(Locale.ROOT, " [offset: %,d]", offset));
+        return String.Format(Locale.ROOT, "{0} bytes, block size: {1}, blocks: {2}, position: {3}{4}", Length(), BlockSize(), blocks.Length, Position(), offset == 0 ? "" : String.Format(Locale.ROOT, " [offset: {0:N0}]", offset));
     }
 
     private int BlockIndex(long pos)

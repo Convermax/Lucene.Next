@@ -151,17 +151,17 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         if (minBitsPerBlock < LIMIT_MIN_BITS_PER_BLOCK)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock (%s) too small, must be at least %s", minBitsPerBlock, LIMIT_MIN_BITS_PER_BLOCK));
+            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock ({0}) too small, must be at least {1}", minBitsPerBlock, LIMIT_MIN_BITS_PER_BLOCK));
         }
 
         if (maxBitsPerBlock > LIMIT_MAX_BITS_PER_BLOCK)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "maxBitsPerBlock (%s) too large, must not exceed %s", maxBitsPerBlock, LIMIT_MAX_BITS_PER_BLOCK));
+            throw new ArgumentException(String.Format(Locale.ROOT, "maxBitsPerBlock ({0}) too large, must not exceed {1}", maxBitsPerBlock, LIMIT_MAX_BITS_PER_BLOCK));
         }
 
         if (minBitsPerBlock > maxBitsPerBlock)
         {
-            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock (%s) cannot exceed maxBitsPerBlock (%s)", minBitsPerBlock, maxBitsPerBlock));
+            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock ({0}) cannot exceed maxBitsPerBlock ({1})", minBitsPerBlock, maxBitsPerBlock));
         }
 
         this.maxBitsPerBlock = maxBitsPerBlock;
@@ -395,7 +395,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "%,d bytes, block size: %,d, blocks: %,d", Size(), BlockSize(), blocks.Count);
+        return String.Format(Locale.ROOT, "{0:N0} bytes, block size: {1:N0}, blocks: {2:N0}", Size(), BlockSize(), blocks.Count);
     }
 
     public override void WriteShort(short v)

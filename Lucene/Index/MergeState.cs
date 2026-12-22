@@ -235,7 +235,7 @@ public class MergeState
             long t1 = DummySystem.NanoTime();
             if (infoStream.IsEnabled("SM"))
             {
-                infoStream.Message("SM", String.Format(Locale.ROOT, "%.2f msec to build merge sorted DocMaps", (t1 - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+                infoStream.Message("SM", String.Format(Locale.ROOT, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
             }
 
             return result;

@@ -39,6 +39,6 @@ public class MaxWidth : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:maxwidth(%s %s)", width, source);
+        return String.Format(Locale.ROOT, "fn:maxwidth({0} {1})", width, source);
     }
 }

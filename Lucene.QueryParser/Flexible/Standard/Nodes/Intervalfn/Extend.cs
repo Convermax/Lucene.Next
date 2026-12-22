@@ -40,6 +40,6 @@ public class Extend : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:extend(%s %d %d)", source, before, after);
+        return String.Format(Locale.ROOT, "fn:extend({0} {1} {2})", source, before, after);
     }
 }

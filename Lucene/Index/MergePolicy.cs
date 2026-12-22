@@ -1099,7 +1099,7 @@ public abstract class MergePolicy
                 return "MergeObserver: no merges";
             }
 
-            return String.Format(Locale.ROOT, "MergeObserver: %d merges\n%s", NumMerges(), spec.ToString());
+            return String.Format(Locale.ROOT, "MergeObserver: {0} merges\n{1}", NumMerges(), spec.ToString());
         }
     }
 }

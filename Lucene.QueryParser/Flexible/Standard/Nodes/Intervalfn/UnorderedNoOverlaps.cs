@@ -38,6 +38,6 @@ public class UnorderedNoOverlaps : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:unorderedNoOverlaps(%s %s)", a, b);
+        return String.Format(Locale.ROOT, "fn:unorderedNoOverlaps({0} {1})", a, b);
     }
 }

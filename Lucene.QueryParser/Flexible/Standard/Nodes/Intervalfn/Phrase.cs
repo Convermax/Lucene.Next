@@ -37,6 +37,6 @@ public class Phrase : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:phrase(%s)", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
+        return String.Format(Locale.ROOT, "fn:phrase({0})", sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
     }
 }

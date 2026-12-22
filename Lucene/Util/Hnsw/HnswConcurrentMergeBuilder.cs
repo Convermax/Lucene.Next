@@ -82,7 +82,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
             double wallClockMs = (DummySystem.NanoTime() - mergeStartTimeNs) / 1000000.0;
             double totalWorkerMs = cumulativeWorkTimeNs.Get() / 1000000.0;
             double effectiveConcurrency = wallClockMs > 0 ? totalWorkerMs / wallClockMs : 0;
-            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "merge completed: %d vectors, %.2f ms wall clock, %.2f ms cumulative worker time, %.2fx effective concurrency", maxOrd, wallClockMs, totalWorkerMs, effectiveConcurrency));
+            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "merge completed: {0} vectors, {1:F2} ms wall clock, {2:F2} ms cumulative worker time, {3:F2}x effective concurrency", maxOrd, wallClockMs, totalWorkerMs, effectiveConcurrency));
         }
 
         return GetCompletedGraph();

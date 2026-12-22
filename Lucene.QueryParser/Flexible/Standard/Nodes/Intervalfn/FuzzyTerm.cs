@@ -42,6 +42,6 @@ public class FuzzyTerm : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:fuzzyTerm(%s %d%s)", AnalyzedText.RequiresQuotes(term) ? '"' + term + '"' : term, maxEdits, maxExpansions);
+        return String.Format(Locale.ROOT, "fn:fuzzyTerm({0} {1}{2})", AnalyzedText.RequiresQuotes(term) ? '"' + term + '"' : term, maxEdits, maxExpansions);
     }
 }

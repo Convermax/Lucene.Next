@@ -1010,7 +1010,7 @@ public sealed class CheckIndex : IDisposable
             Msg(infoStream, "No problems were detected with this index.\n");
         }
 
-        Msg(infoStream, String.Format(Locale.ROOT, "Took %.3f sec total.", NsToSec(DummySystem.NanoTime() - startNS)));
+        Msg(infoStream, String.Format(Locale.ROOT, "Took {0:F3} sec total.", NsToSec(DummySystem.NanoTime() - startNS)));
         return result;
     }
 
@@ -1119,13 +1119,13 @@ public sealed class CheckIndex : IDisposable
             if (infoStream != null)
                 infoStream.Print("    test: open reader.........");
             reader = new SegmentReader(info, sis.GetIndexCreatedVersionMajor(), IOContext.DEFAULT);
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(DummySystem.NanoTime() - startOpenReaderNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(DummySystem.NanoTime() - startOpenReaderNS)));
             segInfoStat.openReaderPassed = true;
             long startIntegrityNS = DummySystem.NanoTime();
             if (infoStream != null)
                 infoStream.Print("    test: check integrity.....");
             reader.CheckIntegrity();
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(DummySystem.NanoTime() - startIntegrityNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(DummySystem.NanoTime() - startIntegrityNS)));
             if (reader.MaxDoc() != info.info.MaxDoc())
             {
                 throw new CheckIndexException("SegmentReader.maxDoc() " + reader.MaxDoc() + " != SegmentInfo.maxDoc " + info.info.MaxDoc());
@@ -1343,7 +1343,7 @@ public sealed class CheckIndex : IDisposable
                     prevDoc = nextDoc;
                 }
 
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", NsToSec(DummySystem.NanoTime() - startNS)));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(DummySystem.NanoTime() - startNS)));
             }
             catch (Exception e)
             {
@@ -1393,7 +1393,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 status.numDeleted = reader.NumDeletedDocs();
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [%d deleted docs] [took %.3f sec]", status.numDeleted, NsToSec(DummySystem.NanoTime() - startNS)));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} deleted docs] [took {1:F3} sec]", status.numDeleted, NsToSec(DummySystem.NanoTime() - startNS)));
             }
             else
             {
@@ -1410,7 +1410,7 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [took %.3f sec]", (NsToSec(DummySystem.NanoTime() - startNS))));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", (NsToSec(DummySystem.NanoTime() - startNS))));
             }
         }
         catch (Exception e)
@@ -1479,7 +1479,7 @@ public sealed class CheckIndex : IDisposable
                 f.CheckConsistency();
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", fieldInfos.Size(), NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", fieldInfos.Size(), NsToSec(DummySystem.NanoTime() - startNS)));
             status.totFields = fieldInfos.Count();
         }
         catch (Exception e)
@@ -1531,7 +1531,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", status.totFields, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", status.totFields, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -2458,7 +2458,7 @@ public sealed class CheckIndex : IDisposable
 
         if (doPrint)
         {
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d terms; %d terms/docs pairs; %d tokens] [took %.3f sec]", status.termCount, status.totFreq, status.totPos, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} terms; {1} terms/docs pairs; {2} tokens] [took {3:F3} sec]", status.termCount, status.totFreq, status.totPos, NsToSec(DummySystem.NanoTime() - startNS)));
         }
 
         if (verbose && status.blockTreeStats != null && infoStream != null && status.termCount > 0)
@@ -2784,7 +2784,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields, %d points] [took %.3f sec]", status.totalValueFields, status.totalValuePoints, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields, {1} points] [took {2:F3} sec]", status.totalValueFields, status.totalValuePoints, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -2853,7 +2853,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields, %d vectors] [took %.3f sec]", status.totalKnnVectorFields, status.totalVectorValues, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields, {1} vectors] [took {2:F3} sec]", status.totalKnnVectorFields, status.totalVectorValues, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -2905,7 +2905,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d fields] [took %.3f sec]", status.hnswGraphsStatusByField.Count, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} fields] [took {1:F3} sec]", status.hnswGraphsStatusByField.Count, NsToSec(DummySystem.NanoTime() - startNS)));
             PrintHnswInfo(infoStream, status.hnswGraphsStatusByField);
         }
         catch (Exception e)
@@ -2938,7 +2938,7 @@ public sealed class CheckIndex : IDisposable
             {
                 int? numNodes = status.numNodesAtLevel[level];
                 string connectedness = status.connectednessAtLevel[level];
-                Msg(infoStream, String.Format(Locale.ROOT, "        level %d: %d nodes, %s connected", level, numNodes, connectedness));
+                Msg(infoStream, String.Format(Locale.ROOT, "        level {0}: {1} nodes, {2} connected", level, numNodes, connectedness));
             }
         }
     }
@@ -3377,7 +3377,7 @@ public sealed class CheckIndex : IDisposable
                 throw new CheckIndexException("docCount=" + status.docCount + " but saw " + status.docCount + " undeleted docs");
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d total field count; avg %.1f fields per doc] [took %.3f sec]", status.totFields, (((float)(status.totFields)) / status.docCount), NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total field count; avg {1:F1} fields per doc] [took {2:F3} sec]", status.totFields, (((float)(status.totFields)) / status.docCount), NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -3426,7 +3426,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d docvalues fields; %d BINARY; %d NUMERIC; %d SORTED; %d SORTED_NUMERIC; %d SORTED_SET; %d SKIPPING INDEX] [took %.3f sec]", status.totalValueFields, status.totalBinaryFields, status.totalNumericFields, status.totalSortedFields, status.totalSortedNumericFields, status.totalSortedSetFields, status.totalSkippingIndex, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} docvalues fields; {1} BINARY; {2} NUMERIC; {3} SORTED; {4} SORTED_NUMERIC; {5} SORTED_SET; {6} SKIPPING INDEX] [took {7:F3} sec]", status.totalValueFields, status.totalBinaryFields, status.totalNumericFields, status.totalSortedFields, status.totalSortedNumericFields, status.totalSortedSetFields, status.totalSkippingIndex, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -4169,7 +4169,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             float vectorAvg = status.docCount == 0 ? 0 : status.totVectors / (float)(status.docCount);
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [%d total term vector count; avg %.1f term/freq vector fields per doc] [took %.3f sec]", status.totVectors, vectorAvg, NsToSec(DummySystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total term vector count; avg {1:F1} term/freq vector fields per doc] [took {2:F3} sec]", status.totVectors, vectorAvg, NsToSec(DummySystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -4398,7 +4398,7 @@ public sealed class CheckIndex : IDisposable
         {
             if (levelVal < Level.MIN_VALUE || levelVal > Level.MAX_VALUE)
             {
-                throw new ArgumentException(String.Format(Locale.ROOT, "ERROR: given value: '%d' for -level option is out of bounds. Please use a value from '%d'->'%d'", levelVal, Level.MIN_VALUE, Level.MAX_VALUE));
+                throw new ArgumentException(String.Format(Locale.ROOT, "ERROR: given value: '{0}' for -level option is out of bounds. Please use a value from '{1}'->'{2}'", levelVal, Level.MIN_VALUE, Level.MAX_VALUE));
             }
         }
     }

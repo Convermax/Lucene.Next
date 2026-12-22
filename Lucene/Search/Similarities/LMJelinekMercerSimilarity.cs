@@ -99,6 +99,6 @@ public class LMJelinekMercerSimilarity : LMSimilarity
 
     public override string GetName()
     {
-        return String.Format(Locale.ROOT, "Jelinek-Mercer(%f)", GetLambda());
+        return String.Format(Locale.ROOT, "Jelinek-Mercer({0:F6})", GetLambda());
     }
 }

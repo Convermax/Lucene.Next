@@ -201,6 +201,6 @@ public class CoreParser : SpanQueryBuilder
 
     public static readonly EntityResolver DISALLOW_EXTERNAL_ENTITY_RESOLVER = ((string publicId, string systemId) =>
     {
-        throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"%s\" systemId=\"%s\"", publicId, systemId));
+        throw new SAXException(String.Format(Locale.ENGLISH, "External Entity resolving unsupported:  publicId=\"{0}\" systemId=\"{1}\"", publicId, systemId));
     });
 }

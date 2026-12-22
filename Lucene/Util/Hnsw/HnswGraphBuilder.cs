@@ -227,7 +227,7 @@ public class HnswGraphBuilder : HnswBuilder
         if (infoStream.IsEnabled(HNSW_COMPONENT))
         {
             double elapsedMs = chunkedElapsedNs / 1000000.0;
-            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "addVectors [%d %d): %d vectors in %.2f ms", minOrd, maxOrd, maxOrd - minOrd, elapsedMs));
+            infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "addVectors [{0} {1}): {2} vectors in {3:F2} ms", minOrd, maxOrd, maxOrd - minOrd, elapsedMs));
         }
     }
 
@@ -369,7 +369,7 @@ public class HnswGraphBuilder : HnswBuilder
     private void PrintGraphBuildStatus(int node, long startNs)
     {
         double elapsedMs = (DummySystem.NanoTime() - startNs) / 1000000.0;
-        infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built %d in %.2f ms", node, elapsedMs));
+        infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built {0} in {1:F2} ms", node, elapsedMs));
     }
 
     internal virtual void AddDiverseNeighbors(int level, int node, NeighborArray candidates, UpdateableRandomVectorScorer scorer, bool isLinkRepair)

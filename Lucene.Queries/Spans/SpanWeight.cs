@@ -169,7 +169,7 @@ public abstract class SpanWeight : Weight
                 else
                 {
                     // simScorer won't be set when scoring isn't needed
-                    return Explanation.Match(0F, String.Format(Locale.ROOT, "match %s in %s without score", GetQuery(), doc));
+                    return Explanation.Match(0F, String.Format(Locale.ROOT, "match {0} in {1} without score", GetQuery(), doc));
                 }
             }
         }

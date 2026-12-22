@@ -39,6 +39,6 @@ public class AtLeast : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:atLeast(%s %s)", minShouldMatch, sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
+        return String.Format(Locale.ROOT, "fn:atLeast({0} {1})", minShouldMatch, sources.Stream().Map(IntervalFunction.ToString()).Collect(Collectors.Joining(" ")));
     }
 }

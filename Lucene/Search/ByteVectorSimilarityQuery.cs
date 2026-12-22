@@ -107,7 +107,7 @@ public class ByteVectorSimilarityQuery : AbstractVectorSimilarityQuery
 
     public override string ToString(string field)
     {
-        return String.Format(Locale.ROOT, "%s[field=%s target=[%d...] resultSimilarity=%f decay=%f filter=%s]", GetType().GetSimpleName(), field, target[0], resultSimilarity, decay, filter);
+        return String.Format(Locale.ROOT, "{0}[field={1} target=[{2}...] resultSimilarity={3:F6} decay={4:F6} filter={5}]", GetType().GetSimpleName(), field, target[0], resultSimilarity, decay, filter);
     }
 
     public override bool Equals(Query o)

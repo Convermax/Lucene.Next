@@ -133,7 +133,7 @@ public sealed class WordDelimiterIterator
             return "DONE";
         }
 
-        return new string (text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.ROOT, "%#02x", Type());
+        return new string (text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.ROOT, "0x{0:x}", Type());
     }
 
     /// <summary>

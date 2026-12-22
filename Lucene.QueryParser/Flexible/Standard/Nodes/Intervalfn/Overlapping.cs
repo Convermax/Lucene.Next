@@ -39,6 +39,6 @@ public class Overlapping : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:overlapping(%s %s)", source, reference);
+        return String.Format(Locale.ROOT, "fn:overlapping({0} {1})", source, reference);
     }
 }

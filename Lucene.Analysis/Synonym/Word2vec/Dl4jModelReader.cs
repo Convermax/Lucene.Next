@@ -72,7 +72,7 @@ public class Dl4jModelReader : IDisposable
         float[] vector = new float[tokens.Length - 1];
         if (vectorDimension != vector.Length)
         {
-            throw new Exception(String.Format(Locale.ROOT, "Word2Vec model file corrupted. " + "Declared vectors of size %d but found vector of size %d for word %s (%s)", vectorDimension, vector.Length, tokens[0], term.Utf8ToString()));
+            throw new Exception(String.Format(Locale.ROOT, "Word2Vec model file corrupted. " + "Declared vectors of size {0} but found vector of size {1} for word {2} ({3})", vectorDimension, vector.Length, tokens[0], term.Utf8ToString()));
         }
 
         for (int i = 1; i < tokens.Length; i++)

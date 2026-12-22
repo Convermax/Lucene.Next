@@ -311,7 +311,7 @@ public class TieredMergePolicy : MergePolicy
                     extra += " [floored]";
                 }
 
-                Message("  seg=" + SegString(mergeContext, Collections.Singleton(segSizeDocs.segInfo)) + " size=" + String.Format(Locale.ROOT, "%.3f", segBytes / 1024.0 / 1024.0) + " MB" + extra, mergeContext);
+                Message("  seg=" + SegString(mergeContext, Collections.Singleton(segSizeDocs.segInfo)) + " size=" + String.Format(Locale.ROOT, "{0:F3}", segBytes / 1024.0 / 1024.0) + " MB" + extra, mergeContext);
             }
 
             if (merging.Contains(segSizeDocs.segInfo))
@@ -559,7 +559,7 @@ public class TieredMergePolicy : MergePolicy
                 MergeScore score = Score(candidate, hitTooLarge, segInfosSizes);
                 if (Verbose(mergeContext))
                 {
-                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "%.3f MB", bytesThisMerge / 1024.0 / 1024.0), mergeContext);
+                    Message("  maybe=" + SegString(mergeContext, candidate) + " score=" + score.GetScore() + " " + score.GetExplanation() + " tooLarge=" + hitTooLarge + " size=" + String.Format(Locale.ROOT, "{0:F3} MB", bytesThisMerge / 1024.0 / 1024.0), mergeContext);
                 }
 
                 if ((bestScore == null || score.GetScore() < bestScore.GetScore()) && (!hitTooLarge || !maxMergeIsRunning))
@@ -593,7 +593,7 @@ public class TieredMergePolicy : MergePolicy
                 spec.Add(merge);
                 if (Verbose(mergeContext))
                 {
-                    Message("  add merge=" + SegString(mergeContext, merge.segments) + " size=" + String.Format(Locale.ROOT, "%.3f MB", bestMergeBytes / 1024.0 / 1024.0) + " score=" + String.Format(Locale.ROOT, "%.3f", bestScore.GetScore()) + " " + bestScore.GetExplanation() + (bestTooLarge ? " [max merge]" : ""), mergeContext);
+                    Message("  add merge=" + SegString(mergeContext, merge.segments) + " size=" + String.Format(Locale.ROOT, "{0:F3} MB", bestMergeBytes / 1024.0 / 1024.0) + " score=" + String.Format(Locale.ROOT, "{0:F3}", bestScore.GetScore()) + " " + bestScore.GetExplanation() + (bestTooLarge ? " [max merge]" : ""), mergeContext);
                 }
             }
 
@@ -664,7 +664,7 @@ public class TieredMergePolicy : MergePolicy
 
         internal override string GetExplanation()
         {
-            return "skew=" + String.Format(Locale.ROOT, "%.3f", skew) + " nonDelRatio=" + String.Format(Locale.ROOT, "%.3f", nonDelRatio);
+            return "skew=" + String.Format(Locale.ROOT, "{0:F3}", skew) + " nonDelRatio=" + String.Format(Locale.ROOT, "{0:F3}", nonDelRatio);
         }
 
         private readonly double finalMergeScore;

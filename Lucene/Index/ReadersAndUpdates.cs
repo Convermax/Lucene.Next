@@ -376,7 +376,7 @@ internal sealed class ReadersAndUpdates
 
                 if (infoStream.IsEnabled("BD"))
                 {
-                    infoStream.Message("BD", String.Format(Locale.ROOT, "now write %d pending numeric DV updates for field=%s, seg=%s, bytes=%.3f MB", updatesToApply.Count, field, info, bytes / 1024.0 / 1024.0));
+                    infoStream.Message("BD", String.Format(Locale.ROOT, "now write {0} pending numeric DV updates for field={1}, seg={2}, bytes={3:F3} MB", updatesToApply.Count, field, info, bytes / 1024.0 / 1024.0));
                 }
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();
@@ -931,7 +931,7 @@ internal sealed class ReadersAndUpdates
 
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg=%s; took %.3fs; new files: %s", info, (DummySystem.NanoTime() - startTimeNS) / (double)(TimeUnit.SECONDS.ToNanos(1)), newDVFiles));
+                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg={0}; took {1:F3}s; new files: {2}", info, (DummySystem.NanoTime() - startTimeNS) / (double)(TimeUnit.SECONDS.ToNanos(1)), newDVFiles));
             }
 
             return true;

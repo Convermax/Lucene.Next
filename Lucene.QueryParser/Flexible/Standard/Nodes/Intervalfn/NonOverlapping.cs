@@ -39,6 +39,6 @@ public class NonOverlapping : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:nonOverlapping(%s %s)", minuend, subtrahend);
+        return String.Format(Locale.ROOT, "fn:nonOverlapping({0} {1})", minuend, subtrahend);
     }
 }

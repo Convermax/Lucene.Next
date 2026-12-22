@@ -703,7 +703,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     {
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: %.2f MB used vs IWC Buffer %.2f MB", ramBytesUsed / 1024.0 / 1024.0, ramBufferSizeMB));
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: {0:F2} MB used vs IWC Buffer {1:F2} MB", ramBytesUsed / 1024.0 / 1024.0, ramBufferSizeMB));
                         }
 
                         // Sort by largest ramBytesUsed:
@@ -754,7 +754,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                         if (infoStream.IsEnabled("BD"))
                         {
-                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for %d segments: now %.2f MB used vs IWC Buffer %.2f MB; took %.2f sec", count, readerPool.RamBytesUsed() / 1024.0 / 1024.0, ramBufferSizeMB, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for {0} segments: now {1:F2} MB used vs IWC Buffer {2:F2} MB; took {3:F2} sec", count, readerPool.RamBytesUsed() / 1024.0 / 1024.0, ramBufferSizeMB, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
                         }
                     }
                 }
@@ -2879,7 +2879,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             if (infoStream.IsEnabled("IW"))
             {
                 double elapsedSec = (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1));
-                infoStream.Message("IW", String.Format(Locale.ROOT, "all running merges have aborted [%.3f seconds]", elapsedSec));
+                infoStream.Message("IW", String.Format(Locale.ROOT, "all running merges have aborted [{0:F3} seconds]", elapsedSec));
             }
         }
     }
@@ -5689,7 +5689,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 if (merger.ShouldMerge())
                 {
-                    string pauseInfo = merge.GetMergeProgress().GetPauseTimes().EntrySet().Stream().Filter(((e) => e.GetValue() > 0)).Map(((e) => String.Format(Locale.ROOT, "%.1f sec %s", e.GetValue() / (double)(TimeUnit.SECONDS.ToNanos(1)), e.GetKey().Name().ToLowerCase(Locale.ROOT)))).Collect(Collectors.Joining(", "));
+                    string pauseInfo = merge.GetMergeProgress().GetPauseTimes().EntrySet().Stream().Filter(((e) => e.GetValue() > 0)).Map(((e) => String.Format(Locale.ROOT, "{0:F1} sec {1}", e.GetValue() / (double)(TimeUnit.SECONDS.ToNanos(1)), e.GetKey().Name().ToLowerCase(Locale.ROOT)))).Collect(Collectors.Joining(", "));
                     if (!pauseInfo.IsEmpty())
                     {
                         pauseInfo = " (" + pauseInfo + ")";
@@ -5698,7 +5698,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     long t1 = DummySystem.NanoTime();
                     double sec = (t1 - Interlocked.Read(ref merge.mergeStartNS)) / (double)(TimeUnit.SECONDS.ToNanos(1));
                     double segmentMB = (merge.info.SizeInBytes() / 1024.0 / 1024.0);
-                    infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "%.1f sec%s to merge segment [%.2f MB, %.2f MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
+                    infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "{0:F1} sec{1} to merge segment [{2:F2} MB, {3:F2} MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
                 }
                 else
                 {
@@ -5825,7 +5825,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size=%.3f MB vs estimate=%.3f MB", merge.info.SizeInBytes() / 1024.0 / 1024.0, merge.estimatedMergeBytes / 1024.0 / 1024.0));
+                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size={0:F3} MB vs estimate={1:F3} MB", merge.info.SizeInBytes() / 1024.0 / 1024.0, merge.estimatedMergeBytes / 1024.0 / 1024.0));
             }
 
             Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();
@@ -6784,7 +6784,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                     if (infoStream.IsEnabled("BD"))
                     {
-                        infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "now apply del packet (%s) to %d segments, mergeGen %d", this, segStates.Length, mergeGenStart));
+                        infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "now apply del packet ({0}) to {1} segments, mergeGen {2}", this, segStates.Length, mergeGenStart));
                     }
 
                     totalSegmentCount += segStates.Length;
@@ -6815,7 +6815,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 totalDelCount += delCount;
                 if (infoStream.IsEnabled("BD"))
                 {
-                    infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "done inner apply del packet (%s) to %d segments; %d new deletes/updates; took %.3f sec", this, segStates.Length, delCount, (DummySystem.NanoTime() - iterStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                    infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "done inner apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, segStates.Length, delCount, (DummySystem.NanoTime() - iterStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
                 }
 
                 if (updates.privateSegment != null)
@@ -6857,7 +6857,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (infoStream.IsEnabled("BD"))
             {
-                string message = String.Format(Locale.ROOT, "done apply del packet (%s) to %d segments; %d new deletes/updates; took %.3f sec", this, totalSegmentCount, totalDelCount, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+                string message = String.Format(Locale.ROOT, "done apply del packet ({0}) to {1} segments; {2} new deletes/updates; took {3:F3} sec", this, totalSegmentCount, totalDelCount, (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
                 if (iter > 0)
                 {
                     message += "; " + (iter + 1) + " iters due to concurrent merges";

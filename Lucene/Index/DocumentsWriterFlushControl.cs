@@ -343,12 +343,12 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             {
                 if (stall)
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush));
+                    infoStream.Message("DW", String.Format(Locale.ROOT, "now stalling flushes: netBytes: {0:F1} MB flushBytes: {1:F1} MB fullFlush: {2}", NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, (fullFlush ? "true" : "false")));
                     stallStartNS = DummySystem.NanoTime();
                 }
                 else
                 {
-                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for %.1f msec: netBytes: %.1f MB flushBytes: %.1f MB fullFlush: %b", (DummySystem.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush));
+                    infoStream.Message("DW", String.Format(Locale.ROOT, "done stalling flushes for {0:F1} msec: netBytes: {1:F1} MB flushBytes: {2:F1} MB fullFlush: {3}", (DummySystem.NanoTime() - stallStartNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, (fullFlush ? "true" : "false")));
                 }
             }
         }

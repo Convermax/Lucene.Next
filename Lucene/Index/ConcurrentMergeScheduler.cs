@@ -412,7 +412,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             if (Verbose())
             {
                 message = new StringBuilder();
-                message.Append(String.Format(Locale.ROOT, "updateMergeThreads ioThrottle=%s targetMBPerSec=%.1f MB/sec", doAutoIOThrottle, targetMBPerSec));
+                message.Append(String.Format(Locale.ROOT, "updateMergeThreads ioThrottle={0} targetMBPerSec={1:F1} MB/sec", doAutoIOThrottle, targetMBPerSec));
             }
             else
             {
@@ -475,12 +475,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
                             }
                             else
                             {
-                                message.Append(String.Format(Locale.ROOT, "  now resume to %.1f MB/sec", newMBPerSec));
+                                message.Append(String.Format(Locale.ROOT, "  now resume to {0:F1} MB/sec", newMBPerSec));
                             }
                         }
                         else
                         {
-                            message.Append(String.Format(Locale.ROOT, "  now change from %.1f MB/sec to %.1f MB/sec", curMBPerSec, newMBPerSec));
+                            message.Append(String.Format(Locale.ROOT, "  now change from {0:F1} MB/sec to {1:F1} MB/sec", curMBPerSec, newMBPerSec));
                         }
                     }
                     else if (curMBPerSec == 0.0)
@@ -489,7 +489,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     }
                     else
                     {
-                        message.Append(String.Format(Locale.ROOT, "  leave running at %.1f MB/sec", curMBPerSec));
+                        message.Append(String.Format(Locale.ROOT, "  leave running at {0:F1} MB/sec", curMBPerSec));
                     }
                 }
 
@@ -530,7 +530,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
         else
         {
-            return String.Format(Locale.ROOT, "%.1f MB/sec", mbPerSec);
+            return String.Format(Locale.ROOT, "{0:F1} MB/sec", mbPerSec);
         }
     }
 
@@ -1004,11 +1004,11 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 {
                     if (curMBPerSec == targetMBPerSec)
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; leave IO rate at ceiling %.1f MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; leave IO rate at ceiling {0:F1} MB/sec", targetMBPerSec));
                     }
                     else
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; increase IO rate to %.1f MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; increase IO rate to {0:F1} MB/sec", targetMBPerSec));
                     }
                 }
             }
@@ -1017,7 +1017,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 // We still have an existing backlog; leave the rate as is:
                 if (Verbose())
                 {
-                    Message(String.Format(Locale.ROOT, "io throttle: current merge backlog; leave IO rate at %.1f MB/sec", targetMBPerSec));
+                    Message(String.Format(Locale.ROOT, "io throttle: current merge backlog; leave IO rate at {0:F1} MB/sec", targetMBPerSec));
                 }
             }
             else
@@ -1033,11 +1033,11 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 {
                     if (curMBPerSec == targetMBPerSec)
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; leave IO rate at floor %.1f MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; leave IO rate at floor {0:F1} MB/sec", targetMBPerSec));
                     }
                     else
                     {
-                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; decrease IO rate to %.1f MB/sec", targetMBPerSec));
+                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; decrease IO rate to {0:F1} MB/sec", targetMBPerSec));
                     }
                 }
             }

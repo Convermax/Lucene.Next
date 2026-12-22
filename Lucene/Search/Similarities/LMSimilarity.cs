@@ -89,11 +89,11 @@ public abstract class LMSimilarity : SimilarityBase
         string coll = collectionModel.GetName();
         if (coll != null)
         {
-            return String.Format(Locale.ROOT, "LM %s - %s", GetName(), coll);
+            return String.Format(Locale.ROOT, "LM {0} - {1}", GetName(), coll);
         }
         else
         {
-            return String.Format(Locale.ROOT, "LM %s", GetName());
+            return String.Format(Locale.ROOT, "LM {0}", GetName());
         }
     }
 

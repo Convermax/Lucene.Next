@@ -39,6 +39,6 @@ public class After : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:after(%s %s)", source, reference);
+        return String.Format(Locale.ROOT, "fn:after({0} {1})", source, reference);
     }
 }

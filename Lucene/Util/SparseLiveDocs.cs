@@ -128,7 +128,7 @@ public sealed class SparseLiveDocs : LiveDocs
 
     public override string ToString()
     {
-        return "SparseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.ROOT, "%.2f%%", 100.0 * DeletedCount() / maxDoc) + ")";
+        return "SparseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.ROOT, "{0:F2}%", 100.0 * DeletedCount() / maxDoc) + ")";
     }
 
     public bool this[int index]

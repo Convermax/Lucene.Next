@@ -48,7 +48,7 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
     private void LogIncubatorSetup()
     {
         var log = Logger.GetLogger(GetType().GetName());
-        log.Info(String.Format(Locale.ENGLISH, "Java vector incubator API enabled; uses preferredBitSize=%d%s%s", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent() ? "; testMode enabled" : ""));
+        log.Info(String.Format(Locale.ENGLISH, "Java vector incubator API enabled; uses preferredBitSize={0}{1}{2}", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent() ? "; testMode enabled" : ""));
     }
 
     public override VectorUtilSupport GetVectorUtilSupport()

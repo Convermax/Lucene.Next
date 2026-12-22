@@ -40,6 +40,6 @@ public class NotWithin : IntervalFunction
 
     public override string ToString()
     {
-        return String.Format(Locale.ROOT, "fn:notWithin(%s %d %s)", minuend, positions, subtrahend);
+        return String.Format(Locale.ROOT, "fn:notWithin({0} {1} {2})", minuend, positions, subtrahend);
     }
 }

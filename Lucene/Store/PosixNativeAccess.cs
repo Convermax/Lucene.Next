@@ -96,7 +96,7 @@ internal sealed class PosixNativeAccess : NativeAccess
             }
             catch (IllegalCallerException _)
             {
-                LOG.Warning(String.Format(Locale.ENGLISH, "Lucene has no access to native functions. To enable access to native functions, " + "pass the following on command line: --enable-native-access=%s", Optional.OfNullable(typeof(PosixNativeAccess).GetModule().GetName()).OrElse("ALL-UNNAMED")));
+                LOG.Warning(String.Format(Locale.ENGLISH, "Lucene has no access to native functions. To enable access to native functions, " + "pass the following on command line: --enable-native-access={0}", Optional.OfNullable(typeof(PosixNativeAccess).GetModule().GetName()).OrElse("ALL-UNNAMED")));
             }
             catch (Exception re)
             {
@@ -167,7 +167,7 @@ internal sealed class PosixNativeAccess : NativeAccess
 
         if (ret != 0)
         {
-            throw new System.IO.IOException(String.Format(Locale.ENGLISH, "Call to posix_madvise with address=0x%08X and byteSize=%d failed with return code %d.", segment.Address(), segment.ByteSize(), ret));
+            throw new System.IO.IOException(String.Format(Locale.ENGLISH, "Call to posix_madvise with address=0x{0:X8} and byteSize={1} failed with return code {2}.", segment.Address(), segment.ByteSize(), ret));
         }
     }
 

@@ -82,7 +82,7 @@ internal sealed class FrozenBufferedUpdates
         bytesUsed = (int)(((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)(BYTES_PER_DEL_QUERY)) + updates.fieldUpdatesBytesUsed.Get()));
         if (infoStream != null && infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "compressed %d to %d bytes (%.2f%%) for deletes/updates; private segment %s", updates.RamBytesUsed(), bytesUsed, 100.0 * bytesUsed / updates.RamBytesUsed(), privateSegment));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "compressed {0} to {1} bytes ({2:F2}%) for deletes/updates; private segment {3}", updates.RamBytesUsed(), bytesUsed, 100.0 * bytesUsed / updates.RamBytesUsed(), privateSegment));
         }
     }
 
@@ -185,7 +185,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates %.1f msec for %d segments, %d field updates; %d new updates", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates {0:F1} msec for {1} segments, {2} field updates; {3} new updates", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
         }
 
         return updateCount;
@@ -422,7 +422,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took %.2f msec for %d segments and %d queries; %d new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took {0:F2} msec for {1} segments and {2} queries; {3} new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
         }
 
         return delCount;
@@ -485,7 +485,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took %.2f msec for %d segments and %d del terms; %d new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Size(), delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (DummySystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Size(), delCount));
         }
 
         return delCount;
