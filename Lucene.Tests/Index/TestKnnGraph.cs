@@ -232,7 +232,7 @@ public class TestKnnGraph : LuceneTestCase
         {
             for (int j = 0; j < dimension; j++)
             {
-                value[j] = (byte)((value[j] * 127));
+                value[j] = (byte)(int)((value[j] * 127));
             }
         }
 

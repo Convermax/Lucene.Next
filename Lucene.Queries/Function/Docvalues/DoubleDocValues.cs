@@ -33,12 +33,12 @@ public abstract class DoubleDocValues : FunctionValues
 
     public override byte ByteVal(int doc)
     {
-        return (byte)(DoubleVal(doc));
+        return (byte)(int)(DoubleVal(doc));
     }
 
     public override short ShortVal(int doc)
     {
-        return (short)(DoubleVal(doc));
+        return (short)(int)(DoubleVal(doc));
     }
 
     public override float FloatVal(int doc)

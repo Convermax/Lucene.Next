@@ -1288,7 +1288,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             UnitVector2d(ord / (double)(size), value);
             for (int i = 0; i < value.Length; i++)
             {
-                bValue[i] = (byte)((value[i] * 127));
+                bValue[i] = (byte)(int)((value[i] * 127));
             }
 
             return bValue;
@@ -1417,7 +1417,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         byte[] bvec = new byte[dim];
         for (int i = 0; i < dim; i++)
         {
-            bvec[i] = (byte)((fvec[i] * 127));
+            bvec[i] = (byte)(int)((fvec[i] * 127));
         }
 
         return bvec;

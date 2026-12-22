@@ -1827,7 +1827,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         byte[] b = new byte[dim];
         for (int i = 0; i < dim; i++)
         {
-            b[i] = (byte)((v[i] * 127));
+            b[i] = (byte)(int)((v[i] * 127));
         }
 
         return b;

@@ -493,7 +493,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = (byte)(float.Parse(floatStrings[i]));
+                value[i] = (byte)(int)(float.Parse(floatStrings[i]));
             }
         }
 

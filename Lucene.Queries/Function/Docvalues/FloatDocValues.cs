@@ -32,12 +32,12 @@ public abstract class FloatDocValues : FunctionValues
 
     public override byte ByteVal(int doc)
     {
-        return (byte)(FloatVal(doc));
+        return (byte)(int)(FloatVal(doc));
     }
 
     public override short ShortVal(int doc)
     {
-        return (short)(FloatVal(doc));
+        return (short)(int)(FloatVal(doc));
     }
 
     public abstract override float FloatVal(int doc);

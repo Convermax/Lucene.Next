@@ -78,7 +78,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
                     v = values[i][j] * 127;
                 }
 
-                bValues[i][j] = (byte)(v);
+                bValues[i][j] = (byte)(int)(v);
             }
         }
 

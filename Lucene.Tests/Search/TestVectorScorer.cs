@@ -77,7 +77,7 @@ public class TestVectorScorer : LuceneTestCase
                 byte[] v = new byte[contents[i].Length];
                 for (int j = 0; j < v.Length; j++)
                 {
-                    v[j] = (byte)(contents[i][j]);
+                    v[j] = (byte)(int)(contents[i][j]);
                 }
 
                 doc.Add(new KnnByteVectorField(field, v, EUCLIDEAN));
