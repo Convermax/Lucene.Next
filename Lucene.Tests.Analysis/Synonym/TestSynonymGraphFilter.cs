@@ -1308,7 +1308,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         int state = a.CreateState();
         while (ts.IncrementToken())
         {
-            if (!(termAtt.length() == 1))
+            if (!(termAtt.Length == 1))
                 throw new InvalidOperationException("termAtt.Length()==1");
             char c = termAtt.CharAt(0);
             int posInc = posIncAtt.GetPositionIncrement();

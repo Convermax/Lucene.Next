@@ -166,7 +166,7 @@ public class TestFactories : BaseTokenStreamTestCase
     }
 
     // some silly classes just so we can use checkRandomData
-    private TokenizerFactory assertingTokenizer = new AnonymousTokenizerFactory(new Dictionary());
+    private TokenizerFactory assertingTokenizer = new AnonymousTokenizerFactory(new Dictionary<string, string>());
     private sealed class AnonymousTokenizerFactory : TokenizerFactory
     {
         public AnonymousTokenizerFactory(Dictionary<string, string> args) : base(args)

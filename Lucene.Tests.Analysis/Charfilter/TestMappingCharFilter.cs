@@ -491,7 +491,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 }
 
                 // Finish mapping offsets
-                while (actualInputOffsets.Count < actualBuilder.Length())
+                while (actualInputOffsets.Count < actualBuilder.Length)
                 {
                     actualInputOffsets.Add(mapFilter.CorrectOffset(actualInputOffsets.Count));
                 }

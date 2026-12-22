@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Miscellaneous;
+using Version = Lucene.Util.Version;
 public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCharTruncating()
@@ -67,7 +68,7 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", "bogusArg", "bogusValue");
         }));
         AssertTrue(expected.GetMessage().Contains("Unknown parameter(s):"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", TruncateTokenFilterFactory.TRUNCATE_AFTER_CHARS_KEY, "6");
         }));

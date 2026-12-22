@@ -137,7 +137,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         Tokenizer tokenizer = new WhitespaceTokenizer();
         tokenizer.SetReader(new System.IO.StringReader(input.ToString()));
         TokenStream stream = new PorterStemFilter(new StemmerOverrideFilter(tokenizer, builder.Build()));
-        AssertTokenStreamContents(stream, output.ToArray<String[]>());
+        AssertTokenStreamContents(stream, output.ToArray());
     }
 
     public virtual void TestRandomRealisticKeyword()

@@ -64,8 +64,8 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         AssertTrue(MinHashFilter.IsLessThanUnsigned(-2L, -1L));
         AssertTrue(MinHashFilter.IsLessThanUnsigned(1L, 2L));
         AssertTrue(MinHashFilter.IsLessThanUnsigned(long.MaxValue, long.MinValue));
-        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet(500);
-        HashSet<LongPair> unadded = new HashSet();
+        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(500);
+        HashSet<LongPair> unadded = new HashSet<LongPair>();
         for (int i = 0; i < 100; i++)
         {
             LongPair hash = new LongPair();
@@ -98,9 +98,9 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
 
     public virtual void TestCollisions()
     {
-        HashSet<LongPair> collisionDetection = new HashSet();
-        HashSet<LongPair> unadded = new HashSet();
-        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet(500);
+        HashSet<LongPair> collisionDetection = new HashSet<LongPair>();
+        HashSet<LongPair> unadded = new HashSet<LongPair>();
+        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(500);
         int numElements = TEST_NIGHTLY ? 1000000 : 10000;
         for (int i = 0; i < numElements; i++)
         {
@@ -147,8 +147,8 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
 
     public virtual void TestHashNotRepeated()
     {
-        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet(500);
-        HashSet<LongPair> unadded = new HashSet();
+        FixedSizeTreeSet<LongPair> minSet = new FixedSizeTreeSet<LongPair>(500);
+        HashSet<LongPair> unadded = new HashSet<LongPair>();
         for (int i = 0; i < 10000; i++)
         {
             LongPair hash = new LongPair();

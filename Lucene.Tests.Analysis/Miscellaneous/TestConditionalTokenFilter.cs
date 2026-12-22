@@ -39,8 +39,9 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     private sealed class AssertingLowerCaseFilter : TokenFilter
     {
         private readonly CharTermAttribute termAtt;
-        public AssertingLowerCaseFilter(TokenStream @in) : base(@in)
+        public AssertingLowerCaseFilter(TestConditionalTokenFilter pclass, TokenStream @in) : base(@in)
         {
+            this.pclass = pclass;
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
@@ -95,7 +96,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     public virtual void TestSimple()
     {
         TokenStream stream = WhitespaceMockTokenizer("Alice Bob Clara David");
-        TokenStream t = new SkipMatchingFilter(stream, s=> new AssertingLowerCaseFilter(s), ".*o.*");
+        TokenStream t = new SkipMatchingFilter(stream, s=> new AssertingLowerCaseFilter(this, s), ".*o.*");
         AssertTokenStreamContents(t, new string[] { "alice", "Bob", "clara", "david" });
         AssertTrue(closed);
         AssertTrue(reset);
@@ -312,7 +313,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         TokenStream t = new SkipMatchingFilter(stream, ((@in) =>
         {
             TruncateTokenFilter truncateFilter = TruncateTokenFilter.TruncateAfterCodePoints(@in, 2);
-            return new AssertingLowerCaseFilter(truncateFilter);
+            return new AssertingLowerCaseFilter(this, truncateFilter);
         }), ".*o.*");
         AssertTokenStreamContents(t, new string[] { "al", "Bob", "cl", "da" });
         AssertTrue(closed);

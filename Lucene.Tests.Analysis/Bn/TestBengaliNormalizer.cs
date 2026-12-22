@@ -98,7 +98,7 @@ public class TestBengaliNormalizer : BaseTokenStreamTestCase
             catch (Exception e)
             {
                 DummySystem.err.Println("normalizer failed on input: '" + randomBengali + "' (" + Escape(randomBengali) + ")");
-                throw e;
+                throw;
             }
         }
     }

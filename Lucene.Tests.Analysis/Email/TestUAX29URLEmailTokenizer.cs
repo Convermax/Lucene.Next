@@ -364,7 +364,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
                 }
             }
 
-            urls = urlList.ToArray<String[]>();
+            urls = urlList.ToArray();
         }
         finally
         {
@@ -420,7 +420,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
                 }
             }
 
-            emails = emailList.ToArray<String[]>();
+            emails = emailList.ToArray();
         }
         finally
         {
@@ -484,7 +484,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
                 }
             }
 
-            urls = urlList.ToArray<String[]>();
+            urls = urlList.ToArray();
         }
         finally
         {

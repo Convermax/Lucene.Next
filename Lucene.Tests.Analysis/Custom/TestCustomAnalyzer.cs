@@ -31,6 +31,7 @@ using Xunit.Abstractions;
 using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Custom;
+using AlreadySetException = Lucene.Util.SetOnce.AlreadySetException;
 public class TestCustomAnalyzer : BaseTokenStreamTestCase
 {
     private static readonly Lucene.Util.Version LUCENE_10_0_0 = Version.LUCENE_10_0_0;

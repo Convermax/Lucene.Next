@@ -60,12 +60,12 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
             "c",
             "b"
         };
-        Collection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
+        ICollection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
         AssertEquals(4, actualSynonymsResults.Count);
         int i = 0;
         foreach (TermAndBoost actualSynonymsResult in actualSynonymsResults)
         {
-            AssertEquals(new BytesRef(expectedSynonyms[i]), actualSynonymsResult.Term());
+            AssertEquals(new BytesRef(expectedSynonyms[i]), actualSynonymsResult.term);
             i++;
         }
     }
@@ -79,12 +79,12 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         model.AddTermAndVector(new TermAndVector(new BytesRef("c"), new float[] { 99, 101 }));
         Word2VecSynonymProvider unit = new Word2VecSynonymProvider(model);
         BytesRef inputTerm = new BytesRef("a");
-        Collection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
+        ICollection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
         BytesRef expectedFirstSynonymTerm = new BytesRef("b");
         double expectedFirstSynonymBoost = 1.0;
         TermAndBoost first = actualSynonymsResults.GetEnumerator().Next();
-        AssertEquals(expectedFirstSynonymTerm, first.Term());
-        AssertEquals(expectedFirstSynonymBoost, first.Boost(), 0.001F);
+        AssertEquals(expectedFirstSynonymTerm, first.term);
+        AssertEquals(expectedFirstSynonymBoost, first.boost, 0.001F);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         model.AddTermAndVector(new TermAndVector(new BytesRef("d"), new float[] { 6, -6 }));
         Word2VecSynonymProvider unit = new Word2VecSynonymProvider(model);
         BytesRef inputTerm = NewBytesRef("a");
-        Collection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
+        ICollection<TermAndBoost> actualSynonymsResults = unit.GetSynonyms(inputTerm, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY);
         AssertEquals(0, actualSynonymsResults.Count);
     }
 

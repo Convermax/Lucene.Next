@@ -104,8 +104,8 @@ public class TestAllDictionaries : LuceneTestCase
                             {
                                 case "SET":
                                 case "FLAG":
-                                    local.ComputeIfAbsent(firstWord, ((_) => new List())).Add(@is.Position());
-                                    global.ComputeIfAbsent(firstWord, ((_) => new List())).Add(@is.Position());
+                                    local.ComputeIfAbsent(firstWord, ((_) => new List<long>())).Add(@is.Position());
+                                    global.ComputeIfAbsent(firstWord, ((_) => new List<long>())).Add(@is.Position());
                                     break;
                             }
                         }

@@ -48,16 +48,16 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
             var truncateLength = rnd.NextInt(5) + 1;
             string text = TestUtil.RandomAnalysisString(rnd, 200, false);
             TokenStream ts1 = WhitespaceMockTokenizer(text);
-            CharTermAttribute termAtt1 = ts1.AddAttribute(typeof(CharTermAttribute));
+            CharTermAttribute termAtt1 = ts1.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             TokenStream ts2 = TruncateTokenFilter.TruncateAfterCodePoints(WhitespaceMockTokenizer(text), truncateLength);
-            CharTermAttribute termAtt2 = ts2.AddAttribute(typeof(CharTermAttribute));
+            CharTermAttribute termAtt2 = ts2.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             ts1.Reset();
             ts2.Reset();
             while (ts2.IncrementToken())
             {
                 AssertTrue(ts1.IncrementToken());
-                int len1 = Character.CodePointCount(termAtt1, 0, termAtt1.length());
-                int len2 = Character.CodePointCount(termAtt2, 0, termAtt2.length());
+                int len1 = Character.CodePointCount(termAtt1, 0, termAtt1.Length);
+                int len2 = Character.CodePointCount(termAtt2, 0, termAtt2.Length);
                 if (len1 <= truncateLength)
                 {
                     AssertEquals(len1, len2);
@@ -88,14 +88,14 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             return new TokenStreamComponents(tokenizer, TruncateTokenFilter.TruncateAfterCodePoints(tokenizer, truncateLength));
         }
 
-        private readonly var truncateLength;
-        public AnonymousAnalyzer(var truncateLength)
+        private readonly int truncateLength;
+        public AnonymousAnalyzer(int truncateLength)
         {
             this.truncateLength = truncateLength;
         }

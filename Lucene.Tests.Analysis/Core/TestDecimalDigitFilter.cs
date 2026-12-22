@@ -223,7 +223,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         }
 
         // which is closer?
-        int cmp = Integer.Compare(approx - lower, higher - approx);
+        int cmp = (approx - lower).CompareTo(higher - approx);
         if (0 == cmp)
         {
             // dead even, flip a coin

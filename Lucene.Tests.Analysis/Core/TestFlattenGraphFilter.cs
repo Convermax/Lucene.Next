@@ -415,7 +415,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     public virtual void TestPathsNotLost()
     {
         int wordCount = Random().NextInt(5) + 5;
-        IList<BytesRef> acceptStrings = new List();
+        IList<BytesRef> acceptStrings = new List<BytesRef>();
         for (int i = 0; i < wordCount; i++)
         {
             int wordLen = Random().NextInt(5) + 5;

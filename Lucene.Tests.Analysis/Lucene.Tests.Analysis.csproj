@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Compound\Hyphenation\TestPatternParser.cs" />
     <Compile Remove="Compound\TestCompoundWordTokenFilter.cs" />
     <Compile Remove="Hunspell\TestHunspellRepositoryTestCases.cs" />
     <Compile Remove="Miscellaneous\TestDateRecognizerFilter.cs" />
@@ -627,6 +628,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <None Include="Compound\Hyphenation\TestPatternParser.cs" />
 	  <None Include="Compound\TestCompoundWordTokenFilter.cs" />
 	  <None Include="Hunspell\TestHunspellRepositoryTestCases.cs" />
 	  <None Include="Miscellaneous\TestDateRecognizerFilterFactory.cs" />
