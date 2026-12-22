@@ -250,7 +250,7 @@ public class AutomatonTestUtil : DummyAssert
             while (q.IsEmpty() == false)
             {
                 int s = q.Remove();
-                IList<ArrivingTransition> arriving = allArriving[s];
+                IList<ArrivingTransition>? arriving = allArriving.GetValueOrDefault(s);
                 if (arriving != null)
                 {
                     foreach (ArrivingTransition at in arriving)

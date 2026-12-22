@@ -76,7 +76,7 @@ public class SerialIOCountingDirectory : FilterDirectory
             return base.OpenInput(name, context);
         }
 
-        return new SerializedIOCountingIndexInput(base.OpenInput(name, context), context);
+        return new SerializedIOCountingIndexInput(this, base.OpenInput(name, context), context);
     }
 
     private class SerializedIOCountingIndexInput : IndexInput
@@ -86,11 +86,11 @@ public class SerialIOCountingDirectory : FilterDirectory
         private readonly Lucene.Store.IOContext context;
         private readonly LongHashSet pendingPages = new LongHashSet();
         private long currentPage = long.MinValue;
-        public SerializedIOCountingIndexInput(IndexInput @in, Lucene.Store.IOContext context) : this(@in, context, 0L, @in.Length())
+        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, Lucene.Store.IOContext context) : this(pclass, @in, context, 0L, @in.Length())
         {
         }
 
-        public SerializedIOCountingIndexInput(IndexInput @in, Lucene.Store.IOContext context, long offset, long length) : base(@in.ToString())
+        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, Lucene.Store.IOContext context, long offset, long length) : base(@in.ToString())
         {
             this.pclass = pclass;
             this.@in = @in;
@@ -213,13 +213,13 @@ public class SerialIOCountingDirectory : FilterDirectory
 
             IndexInput clone = @in.Clone();
             clone.Seek(sliceOffset + offset);
-            return new SerializedIOCountingIndexInput(clone, context, sliceOffset + offset, length);
+            return new SerializedIOCountingIndexInput(pclass, clone, context, sliceOffset + offset, length);
         }
 
         public override IndexInput Clone()
         {
             IndexInput clone = @in.Clone();
-            return new SerializedIOCountingIndexInput(clone, context, sliceOffset, sliceLength);
+            return new SerializedIOCountingIndexInput(pclass, clone, context, sliceOffset, sliceLength);
         }
 
         public override Optional<bool> IsLoaded()

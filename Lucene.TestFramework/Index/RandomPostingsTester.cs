@@ -465,7 +465,7 @@ public class RandomPostingsTester : DummyAssert
 
         public override Terms Terms(string field)
         {
-            SortedDictionary<BytesRef, SeedAndOrd> terms = fields[field];
+            fields.TryGetValue(field, out SortedDictionary<BytesRef, SeedAndOrd>? terms);
             if (terms == null)
             {
                 return null;

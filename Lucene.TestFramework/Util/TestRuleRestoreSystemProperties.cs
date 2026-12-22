@@ -50,7 +50,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
         {
             try
             {
-                string value = restore[key];
+                restore.TryGetValue(key, out string? value);
                 if (value == null)
                 {
                     DummySystem.ClearProperty(key);
