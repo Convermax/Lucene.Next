@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Index;
-public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, IDummyLockLike
+public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
 {
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)
@@ -782,15 +782,5 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
     internal bool HasFlushed()
     {
         return hasFlushed.TryGet(out bool? dummy) == true;
-    }
-
-    public override void Dispose()
-    {
-        throw new NotImplementedException();
-    }
-
-    public override void EnsureValid()
-    {
-        throw new NotImplementedException();
     }
 }

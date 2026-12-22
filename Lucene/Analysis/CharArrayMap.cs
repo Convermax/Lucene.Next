@@ -522,7 +522,14 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public void CopyTo(object[] array, int arrayIndex)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(array);
+            if (arrayIndex < 0 || arrayIndex > array.Length)
+                throw new ArgumentOutOfRangeException(nameof(arrayIndex));
+            if (array.Length - arrayIndex < vs.Size())
+                throw new ArgumentException("Destination array is not long enough.");
+            int i = arrayIndex;
+            foreach (object item in this)
+                array[i++] = item;
         }
 
         public IEnumerator<object> GetEnumerator()
@@ -532,7 +539,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public bool Remove(object item)
         {
-            throw new NotImplementedException();
+            throw new NotSupportedException();
         }
 
         IEnumerator IEnumerable.GetEnumerator()
@@ -804,7 +811,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return m;
         }
 
-        throw new NotImplementedException();
+        throw new NullReferenceException("Given map is null");
         //return new CharArrayMap<V>(map, false);
     }
 

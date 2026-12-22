@@ -215,17 +215,17 @@ public class CharsRefBuilder : IAppendable
 
     public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
     {
-        throw new NotImplementedException();
+        return value == null ? Append(NULL_STRING) : Append(CharBuffer.Wrap(value.ToString()));
     }
 
     public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        return Append(value == null ? null : CharBuffer.Wrap(value.ToString()), startIndex, count);
     }
 
     public J2N.Text.IAppendable Append(char[]? value)
     {
-        throw new NotImplementedException();
+        return value == null ? Append(NULL_STRING) : Append(value, 0, value.Length);
     }
     
     J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)

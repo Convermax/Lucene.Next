@@ -163,7 +163,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// <remarks>@deprecatedThis comparator is only a transition mechanism</remarks>
     private static readonly IComparer<CharsRef> utf16SortedAsUTF8SortOrder = new UTF16SortedAsUTF8Comparator();
 
-    public bool HasValue => throw new NotImplementedException();
+    public bool HasValue => chars != null;
 
     int ICharSequence.Length => Length();
 

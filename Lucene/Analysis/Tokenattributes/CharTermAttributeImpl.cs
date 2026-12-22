@@ -33,7 +33,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     /// </summary>
     protected BytesRefBuilder builder = new BytesRefBuilder();
 
-    public bool HasValue => throw new NotImplementedException();
+    public bool HasValue => termBuffer != null;
 
     int ICharSequence.Length => this.Length();
 
@@ -292,22 +292,31 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        return Append(value == null ? null : CharBuffer.Wrap(value), startIndex, count);
     }
 
     public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        return Append(value == null ? null : CharBuffer.Wrap(value.ToString()), startIndex, count);
     }
 
     public J2N.Text.IAppendable Append(char[]? value)
     {
-        throw new NotImplementedException();
+        if (value == null)
+            return AppendNull();
+        return Append(value, 0, value.Length);
     }
 
     public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        if (value == null)
+            return AppendNull();
+        Objects.CheckFromIndexSize(startIndex, count, value.Length);
+        if (count == 0)
+            return this;
+        Array.Copy(value, startIndex, ResizeBuffer(termLength + count), termLength, count);
+        termLength += count;
+        return this;
     }
 
     J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
@@ -332,7 +341,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     IAppendable IAppendable.Append(ICharSequence? value)
     {
-        throw new NotImplementedException();
+        return Append(value);
     }
 
     IAppendable IAppendable.Append(ICharSequence? value, int startIndex, int count)
