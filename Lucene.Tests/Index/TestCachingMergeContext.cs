@@ -28,17 +28,32 @@ public class TestCachingMergeContext : LuceneTestCase
     {
         MockMergeContext mergeContext = new MockMergeContext();
         CachingMergeContext cachingMergeContext = new CachingMergeContext(mergeContext);
-        AssertEquals(cachingMergeContext.NumDeletesToMerge(null), 1);
+        byte[] id = new byte[StringHelper.ID_LENGTH];
+        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(
+            new Lucene.Store.ByteBuffersDirectory(),
+            Lucene.Util.Version.LATEST,
+            Lucene.Util.Version.LATEST,
+            "_0",
+            1,
+            false,
+            false,
+            TestUtil.GetDefaultCodec(),
+            Collections.EmptyMap<string, string>(),
+            id,
+            Collections.EmptyMap<string, string>(),
+            null);
+        SegmentCommitInfo info = new SegmentCommitInfo(segmentInfo, 0, 0, 0, 0, 0, id);
+        AssertEquals(cachingMergeContext.NumDeletesToMerge(info), 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.Count, 1);
-        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(null, -1), 1);
+        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(info, -1), 1);
         AssertEquals(mergeContext.count, 1);
         // increase the mock count
-        mergeContext.NumDeletesToMerge(null);
+        mergeContext.NumDeletesToMerge(info);
         AssertEquals(mergeContext.count, 2);
         // assert the cache result still one
-        AssertEquals(cachingMergeContext.NumDeletesToMerge(null), 1);
+        AssertEquals(cachingMergeContext.NumDeletesToMerge(info), 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.Count, 1);
-        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(null, -1), 1);
+        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(info, -1), 1);
     }
 
     private sealed class MockMergeContext : MergePolicy.MergeContext

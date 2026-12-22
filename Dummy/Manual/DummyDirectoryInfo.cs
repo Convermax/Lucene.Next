@@ -18,7 +18,7 @@ public abstract class DummyFileSystemInfo: FileSystemInfo
     public abstract FileSystemInfo ResolveSibling(FileSystemInfo other);
     public virtual FileSystemInfo ResolveSibling(string other)
     {
-        throw new NotImplementedException();
+        return ResolveSibling(GetFileSystem().GetPath(other));
     }
     public abstract int GetNameCount();
     public abstract FileSystemInfo GetParent();

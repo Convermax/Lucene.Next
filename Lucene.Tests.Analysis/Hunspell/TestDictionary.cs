@@ -214,17 +214,23 @@ public class TestDictionary : LuceneTestCase
         }
     }
 
-    private class CloseCheckInputStream : Stream, IDisposable
+    private class CloseCheckInputStream : Stream
     {
+        private readonly Stream @delegate;
         private bool closed = false;
         public CloseCheckInputStream(System.IO.Stream @delegate)
         {
+            this.@delegate = @delegate;
         }
 
-        public void Dispose()
+        protected override void Dispose(bool disposing)
         {
-            this.closed = true;
-            base.Dispose();
+            if (disposing)
+            {
+                this.closed = true;
+                @delegate.Dispose();
+            }
+            base.Dispose(disposing);
         }
 
         public virtual bool IsClosed()
@@ -232,42 +238,25 @@ public class TestDictionary : LuceneTestCase
             return this.closed;
         }
 
-        public override bool CanRead => throw new NotImplementedException();
+        public override bool CanRead => @delegate.CanRead;
 
-        public override bool CanSeek => throw new NotImplementedException();
+        public override bool CanSeek => @delegate.CanSeek;
 
-        public override bool CanWrite => throw new NotImplementedException();
+        public override bool CanWrite => @delegate.CanWrite;
 
-        public override long Length => throw new NotImplementedException();
+        public override long Length => @delegate.Length;
 
-        public override long Position { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public override long Position { get => @delegate.Position; set => @delegate.Position = value; }
 
+        public override void Flush() => @delegate.Flush();
 
-        public override void Flush()
-        {
-            throw new NotImplementedException();
-        }
+        public override int Read(byte[] buffer, int offset, int count) => @delegate.Read(buffer, offset, count);
 
+        public override long Seek(long offset, SeekOrigin origin) => @delegate.Seek(offset, origin);
 
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
+        public override void SetLength(long value) => @delegate.SetLength(value);
 
-        public override long Seek(long offset, SeekOrigin origin)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Write(byte[] buffer, int offset, int count)
-        {
-            throw new NotImplementedException();
-        }
+        public override void Write(byte[] buffer, int offset, int count) => @delegate.Write(buffer, offset, count);
     }
 
     public virtual void TestResourceCleanup()

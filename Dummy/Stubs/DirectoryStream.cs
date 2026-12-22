@@ -14,18 +14,18 @@ public class DirectoryStream<T1> :IEnumerable<T1>, IDisposable
     }
 
 
-    public void Dispose()
+    public virtual void Dispose()
     {
         entries.Dispose();
     }
 
-    public IEnumerator<T1> GetEnumerator()
+    public virtual IEnumerator<T1> GetEnumerator()
     {
         return entries;
     }
 
     IEnumerator IEnumerable.GetEnumerator()
     {
-        return entries;
+        return GetEnumerator();
     }
 }

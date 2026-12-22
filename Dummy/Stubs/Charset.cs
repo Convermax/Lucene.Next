@@ -5,6 +5,7 @@ namespace J2N;
 public class Charset
 {
     private Encoding uTF8;
+    internal Encoding Encoding => uTF8;
 
     public Charset(Encoding uTF8)
     {

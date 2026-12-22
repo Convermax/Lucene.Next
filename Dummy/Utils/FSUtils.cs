@@ -117,11 +117,21 @@ public static class FSUtils
     }
     public static FileSystemInfo ResolveSibling(this FileSystemInfo di, string other)
     {
-        throw new NotImplementedException();
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.ResolveSibling(other);
+        var parent = di.GetParent();
+        if (parent is null)
+            return new DirectoryInfo(other);
+        return parent.Resolve(other);
     }
     public static FileSystemInfo ResolveSibling(this FileSystemInfo di, FileSystemInfo other)
     {
-        throw new NotImplementedException();
+        if (di is DummyFileSystemInfo dfs)
+            return dfs.ResolveSibling(other);
+        var parent = di.GetParent();
+        if (parent is null)
+            return other;
+        return parent.Resolve(other.Name);
     }
     public static int GetNameCount(this FileSystemInfo di)
     {

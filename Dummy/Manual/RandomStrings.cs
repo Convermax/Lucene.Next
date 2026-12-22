@@ -295,8 +295,15 @@ public class RandomStrings
         return CodePointsToString(codepoints, actual);
     }
 
-    public static string RandomAsciiLettersOfLengthBetween(Random random, int length1, int length2)
+    public static string RandomAsciiLettersOfLengthBetween(Random random, int minLength, int maxLength)
     {
-        throw new NotImplementedException();
+        int len = RandomNumbers.RandomIntBetween(random, minLength, maxLength);
+        char[] chars = new char[len];
+        for (int i = 0; i < len; i++)
+        {
+            int v = random.NextInt(52);
+            chars[i] = (char)(v < 26 ? 'a' + v : 'A' + (v - 26));
+        }
+        return new string(chars);
     }
 }

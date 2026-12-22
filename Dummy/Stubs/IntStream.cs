@@ -91,7 +91,16 @@ public class IntStream:IEnumerable<int>
     }
     public Optional<int> Max()
     {
-        throw new NotImplementedException();
+        using var e = enumerable.GetEnumerator();
+        if (!e.MoveNext())
+            return Optional<int>.Empty();
+        int max = e.Current;
+        while (e.MoveNext())
+        {
+            if (e.Current > max)
+                max = e.Current;
+        }
+        return Optional<int>.Of(max);
     }
 
     public Stream<T> Map<T>(Func<int, T> value)

@@ -18,11 +18,28 @@ public static class RandomUtils
     }
     public static IntStream Ints(this Random random, long streamSize, int randomNumberOrigin, int randomNumberBound)
     {
-        throw new NotImplementedException();
+        if (streamSize < 0)
+            throw new ArgumentException($"streamSize must be non-negative: {streamSize}", nameof(streamSize));
+        if (randomNumberOrigin >= randomNumberBound)
+            throw new ArgumentException("bound must be greater than origin");
+        return new IntStream(GenerateInts(random, streamSize, randomNumberOrigin, randomNumberBound));
     }
-    public static IntStream Ints(this Random random, long streamSize, int randomNumberBound)
+    public static IntStream Ints(this Random random, int randomNumberOrigin, int randomNumberBound)
     {
-        throw new NotImplementedException();
+        if (randomNumberOrigin >= randomNumberBound)
+            throw new ArgumentException("bound must be greater than origin");
+        return new IntStream(GenerateInts(random, long.MaxValue, randomNumberOrigin, randomNumberBound));
+    }
+    private static IEnumerable<int> GenerateInts(Random random, long count, int origin, int bound)
+    {
+        long range = (long)bound - origin;
+        for (long i = 0; i < count; i++)
+        {
+            if (range <= int.MaxValue)
+                yield return origin + random.Next((int)range);
+            else
+                yield return unchecked((int)(origin + random.NextInt64(range)));
+        }
     }
     public static int NextInt(this Random random)
     {

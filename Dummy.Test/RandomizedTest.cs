@@ -30,12 +30,12 @@ public class RandomizedTest:DummyAssert
 
     public static RandomizedContext GetContext()
     {
-        throw new NotImplementedException();
+        return RandomizedContext.Current();
     }
 
     public static Random GetRandom()
     {
-        return new Random();
+        return RandomizedContext.Current().GetRandom();
     }
     private static char[] JavaAsciiLetter =
       [.. ("abcdefghijklmnopqrstuvwxyz" +
@@ -62,7 +62,7 @@ public class RandomizedTest:DummyAssert
     }
     public static long RandomLongBetween(long v1, long v2)
     {
-        throw new NotImplementedException();
+        return RandomNumbers.RandomLongBetween(GetRandom(), v1, v2);
     }
     public static byte[] RandomBytesOfLength(int v)
     {
@@ -92,7 +92,7 @@ public class RandomizedTest:DummyAssert
 
     public static void Sleep(int v)
     {
-        throw new NotImplementedException();
+        Thread.Sleep(v);
     }
 
     public static bool IsNightly()

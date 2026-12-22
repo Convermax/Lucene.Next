@@ -87,7 +87,15 @@ internal class KeySetView<TK, TV>: ISet<TK>
 
     public bool SetEquals(IEnumerable<TK> other)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(other);
+        var seen = new System.Collections.Generic.HashSet<TK>();
+        foreach (var item in other)
+        {
+            if (!dic.ContainsKey(item))
+                return false;
+            seen.Add(item);
+        }
+        return seen.Count == dic.Count;
     }
 
     public void SymmetricExceptWith(IEnumerable<TK> other)

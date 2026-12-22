@@ -67,6 +67,15 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
         @delegate.Dispose();
     }
 
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
     public virtual void Mark(int readlimit)
     {
         lock (this)
@@ -93,31 +102,19 @@ public class FilterInputStream2 : System.IO.Stream,IDisposable
         throw new NotImplementedException();
     }
 
-    public override bool CanWrite
-    {
-        get
-        {
-            throw new NotImplementedException();
-        }
-    }
+    public override bool CanWrite => @delegate.CanWrite;
 
-    public override long Length => throw new NotImplementedException();
+    public override long Length => @delegate.Length;
 
-    public override long Position { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public override long Position { get => @delegate.Position; set => @delegate.Position = value; }
 
-    public override bool CanSeek => throw new NotImplementedException();
+    public override bool CanSeek => @delegate.CanSeek;
 
-    public override bool CanRead => throw new NotImplementedException();
+    public override bool CanRead => @delegate.CanRead;
 
-    public override void SetLength(long value)
-    {
-        throw new NotImplementedException();
-    }
+    public override void SetLength(long value) => @delegate.SetLength(value);
 
-    public override void Flush()
-    {
-        throw new NotImplementedException();
-    }
+    public override void Flush() => @delegate.Flush();
 
     public override long Seek(long offset, SeekOrigin origin)
     {

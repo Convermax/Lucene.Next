@@ -411,7 +411,17 @@ public static class CollectionUtils
     }
     public static bool RemoveAll<TK>(this IList<TK> list, IEnumerable<TK> other)
     {
-        throw new NotImplementedException();
+        var toRemove = other is ISet<TK> s ? s : new System.Collections.Generic.HashSet<TK>(other);
+        bool removed = false;
+        for (int i = list.Count - 1; i >= 0; i--)
+        {
+            if (toRemove.Contains(list[i]))
+            {
+                list.RemoveAt(i);
+                removed = true;
+            }
+        }
+        return removed;
     }
     public static ListIterator ListIterator(this System.Collections.IList list, int count)
     {

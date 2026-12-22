@@ -1,10 +1,25 @@
 namespace J2N;
-public class FileSystemException : Exception
+public class FileSystemException : IOException
 {
-    private string v;
+    private readonly string? file;
+    private readonly string? other;
+    private readonly string? reason;
 
-    public FileSystemException(string? message, Exception? innerException, string v) : base(message, innerException)
+    public FileSystemException(string? file, string? other, string? reason)
+        : base(FormatMessage(file, other, reason))
     {
-        this.v = v;
+        this.file = file;
+        this.other = other;
+        this.reason = reason;
+    }
+
+    private static string FormatMessage(string? file, string? other, string? reason)
+    {
+        string result = file ?? "";
+        if (other is not null)
+            result += (result.Length > 0 ? " -> " : "") + other;
+        if (reason is not null)
+            result += (result.Length > 0 ? ": " : "") + reason;
+        return result;
     }
 }

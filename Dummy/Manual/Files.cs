@@ -14,11 +14,14 @@ public static class Files
 {
     public static void Copy(FileSystemInfo source, FileSystemInfo target)
     {
-        if (source is DummyFileSystemInfo || target is DummyFileSystemInfo)
+        if (source is DummyFileSystemInfo dfi)
         {
-            using var input = NewInputStream(source);
-            using var output = NewOutputStream(target, OpenOption.WRITE, OpenOption.CREATE_NEW);
-            input.CopyTo(output);
+            dfi.GetFileSystem().Provider().Copy(source, target, Array.Empty<CopyOption>());
+            return;
+        }
+        if (target is DummyFileSystemInfo dfiTarget)
+        {
+            dfiTarget.GetFileSystem().Provider().Copy(source, target, Array.Empty<CopyOption>());
             return;
         }
         if (Exists(target))
@@ -41,6 +44,11 @@ public static class Files
 
     public static void CreateDirectory(FileSystemInfo f)
     {
+        if (f is DummyFileSystemInfo dfi)
+        {
+            dfi.GetFileSystem().Provider().CreateDirectory(f, Array.Empty<FileAttribute<object>>());
+            return;
+        }
         if (f.Exists)
             throw new System.IO.IOException("Directory already exists " + f.FullName);
 
@@ -52,6 +60,11 @@ public static class Files
 
     public static FileSystemInfo CreateFile(FileSystemInfo lockFile)
     {
+        if (lockFile is DummyFileSystemInfo dfi)
+        {
+            dfi.GetFileSystem().Provider().NewOutputStream(lockFile, OpenOption.CREATE_NEW, OpenOption.WRITE).Dispose();
+            return lockFile;
+        }
         File.Create(lockFile.FullName).Dispose();
         return lockFile;
     }
@@ -65,13 +78,34 @@ public static class Files
     {
         return Directory.CreateTempSubdirectory(Path.Combine(di.ToAbsolutePath().ToString(), path));
     }
-    public static FileSystemInfo CreateTempFile(FileSystemInfo dir, object value1, object value2)
+    public static FileSystemInfo CreateTempFile(FileSystemInfo dir, object? prefix, object? suffix)
     {
-        throw new NotImplementedException();
+        string p = prefix?.ToString() ?? "tmp";
+        string s = suffix?.ToString() ?? ".tmp";
+        for (int i = 0; i < 10000; i++)
+        {
+            FileSystemInfo candidate = dir.Resolve($"{p}{Guid.NewGuid():N}{s}");
+            try
+            {
+                using (NewOutputStream(candidate, OpenOption.CREATE_NEW, OpenOption.WRITE))
+                {
+                }
+                return candidate;
+            }
+            catch (FileAlreadyExistsException)
+            {
+            }
+        }
+        throw new IOException($"Unable to create temporary file in {dir.FullName}");
     }
 
     public static void Delete(FileSystemInfo file)
     {
+        if (file is DummyFileSystemInfo dfi)
+        {
+            dfi.GetFileSystem().Provider().Delete(file);
+            return;
+        }
         if (File.Exists(file.FullName))
         {
             File.Delete(file.FullName);
@@ -88,6 +122,11 @@ public static class Files
 
     public static void DeleteIfExists(FileSystemInfo file)
     {
+        if (file is DummyFileSystemInfo dfi)
+        {
+            dfi.GetFileSystem().Provider().DeleteIfExists(file);
+            return;
+        }
         if (!File.Exists(file.FullName))
             return;
         File.Delete(file.FullName);
@@ -112,17 +151,40 @@ public static class Files
 
     public static bool IsRegularFile(FileSystemInfo directoryInfo)
     {
-        throw new NotImplementedException();
+        return File.Exists(directoryInfo.FullName);
     }
 
     public static void Move(FileSystemInfo v1, FileSystemInfo v2, object aTOMIC_MOVE)
     {
-        File.Move(v1.FullName, v2.FullName);
+        if (v1 is DummyFileSystemInfo dfi)
+        {
+            CopyOption[] opts = aTOMIC_MOVE switch
+            {
+                CopyOption co => [co],
+                StandardCopyOption sco => [new StandardCopyOptionWrapper(sco)],
+                _ => Array.Empty<CopyOption>()
+            };
+            dfi.GetFileSystem().Provider().Move(v1, v2, opts);
+            return;
+        }
+        bool overwrite = Equals(aTOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        File.Move(v1.FullName, v2.FullName, overwrite);
+    }
+
+    internal sealed class StandardCopyOptionWrapper : CopyOption
+    {
+        public StandardCopyOption Option { get; }
+        public StandardCopyOptionWrapper(StandardCopyOption option) => Option = option;
     }
 
     public static void Move(FileSystemInfo file, FileSystemInfo target)
     {
-        throw new NotImplementedException();
+        if (file is DummyFileSystemInfo dfi)
+        {
+            dfi.GetFileSystem().Provider().Move(file, target, Array.Empty<CopyOption>());
+            return;
+        }
+        File.Move(file.FullName, target.FullName, overwrite: false);
     }
 
     public static StreamReader NewBufferedReader(FileSystemInfo stopwords, Encoding uTF_8)
@@ -139,29 +201,68 @@ public static class Files
 
     public static TextWriter NewBufferedWriter(FileSystemInfo directoryInfo, Encoding uTF_8)
     {
-        return new StreamWriter(new BufferedStream(File.OpenWrite(directoryInfo.FullName)), uTF_8);
+        return new StreamWriter(new BufferedStream(NewOutputStream(directoryInfo)), uTF_8);
     }
 
     public static SeekableByteChannel NewByteChannel(FileSystemInfo file, params OpenOption[] options)
     {
-        throw new NotImplementedException();
+        if (file is DummyFileSystemInfo dfi)
+        {
+            return dfi.GetFileSystem().Provider().NewByteChannel(file, new HashSet<OpenOption>(options), Array.Empty<FileAttribute<object>>());
+        }
+        FileMode mode = options.Length == 0 ? FileMode.Open : ToMode(options);
+        FileAccess access = options.Length == 0 ? FileAccess.Read : ToAccess(options);
+        try
+        {
+            return new FileStreamSeekableByteChannel(new FileStream(file.FullName, mode, access, FileShare.ReadWrite));
+        }
+        catch (IOException ioe) when (IsAlreadyExists(ioe))
+        {
+            throw new FileAlreadyExistsException($"File already exists {file.FullName}", ioe) { HResult = ioe.HResult };
+        }
     }
 
     public static DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir)
     {
+        if (dir is DummyFileSystemInfo dfi)
+        {
+            return dfi.GetFileSystem().Provider().NewDirectoryStream(dir, AcceptAllFilter.Instance);
+        }
         return NewDirectoryStream(dir, "*");
+    }
+
+    private sealed class AcceptAllFilter : Filter<FileSystemInfo>
+    {
+        public static readonly AcceptAllFilter Instance = new();
+        public override bool Accept(FileSystemInfo entry) => true;
     }
 
     public static DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir, string v)
     {
+        if (dir is DummyFileSystemInfo dfi)
+        {
+            return dfi.GetFileSystem().Provider().NewDirectoryStream(dir, new GlobFilter(v));
+        }
         var entries = new DirectoryInfo(dir.ToUri().LocalPath).GetFileSystemInfos(v)
-            .Select(v => (FileSystemInfo)v)
+            .Select(e => (FileSystemInfo)e)
             .ToList();
         return new DirectoryStream<FileSystemInfo>(entries);
     }
 
-    public static FileStream NewInputStream(FileSystemInfo path, params OpenOption[] options)
+    private sealed class GlobFilter : Filter<FileSystemInfo>
     {
+        private readonly string glob;
+        public GlobFilter(string glob) => this.glob = glob;
+        public override bool Accept(FileSystemInfo entry)
+        {
+            return System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(glob, entry.GetFileName().ToString());
+        }
+    }
+
+    public static Stream NewInputStream(FileSystemInfo path, params OpenOption[] options)
+    {
+        if (path is DummyFileSystemInfo dfi)
+            return dfi.GetFileSystem().Provider().NewInputStream(path, options);
         if (options.Length == 0)
             return new FileStream(path.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 0);
 
@@ -169,13 +270,15 @@ public static class Files
     }
     public static Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
     {
+        if (directoryInfo is DummyFileSystemInfo dfi)
+            return dfi.GetFileSystem().Provider().NewOutputStream(directoryInfo, options);
         try
         {
             if (options.Length == 0)
                 return NewOutputStream(directoryInfo);
             return File.Open(directoryInfo.FullName, ToMode(options), ToAccess(options), FileShare.Read);
         } 
-        catch(IOException ioe) when (ioe.HResult == unchecked((int)0x80070050))
+        catch(IOException ioe) when (IsAlreadyExists(ioe))
         {
             throw new FileAlreadyExistsException($"File already exists {directoryInfo.FullName}", ioe)
             {
@@ -184,43 +287,37 @@ public static class Files
         }
     }
 
-    private static FileAccess ToAccess(OpenOption[] options)
+    internal static bool IsAlreadyExists(IOException ioe)
     {
-        var filtered = options.Where(o => o != OpenOption.CREATE_NEW && o != OpenOption.CREATE);
-        var item = filtered.Single();
-        switch (item)
-        {
-            case OpenOption.READ:
-                return FileAccess.Read;
-            case OpenOption.WRITE:
-                return FileAccess.Write;
-            default:
-                throw new NotImplementedException(Convert.ToString(item));
-        }
+        return OperatingSystem.IsWindows() ? ioe.HResult == unchecked((int)0x80070050) : ioe.HResult == 17;
     }
 
-    private static FileMode ToMode(OpenOption[] options)
+    internal static FileAccess ToAccess(OpenOption[] options)
     {
+        bool read = options.Contains(OpenOption.READ);
+        bool write = options.Contains(OpenOption.WRITE)
+            || options.Contains(OpenOption.APPEND)
+            || options.Contains(OpenOption.CREATE_NEW)
+            || options.Contains(OpenOption.CREATE);
+        if (read && write)
+            return FileAccess.ReadWrite;
+        if (write)
+            return FileAccess.Write;
+        return FileAccess.Read;
+    }
 
-        var filtered = options.Where(o => o != OpenOption.READ && o != OpenOption.WRITE).ToArray();
-        if (options.Length == 1 && options.Contains(OpenOption.READ))
-            return FileMode.Open; 
-        if (options.Length == 1 && options.Contains(OpenOption.WRITE))
-            return FileMode.Open;
-        if (filtered.Length == 0)
-            return FileMode.Create;
-        switch (filtered.Single())
-        {
-            case OpenOption.CREATE_NEW:
-                return FileMode.CreateNew;
-            // Java's CREATE opens an existing file as is; truncating is TRUNCATE_EXISTING's job. A
-            // truncated write.lock changes its ctime, which Linux .NET reports as the creation time
-            // NativeFSLock checks.
-            case OpenOption.CREATE:
-                return FileMode.OpenOrCreate;
-            default:
-                throw new NotImplementedException();
-        }
+    internal static FileMode ToMode(OpenOption[] options)
+    {
+        if (options.Contains(OpenOption.CREATE_NEW))
+            return FileMode.CreateNew;
+        // Java's CREATE opens an existing file as is; truncating is TRUNCATE_EXISTING's job. A
+        // truncated write.lock changes its ctime, which Linux .NET reports as the creation time
+        // NativeFSLock checks.
+        if (options.Contains(OpenOption.CREATE))
+            return FileMode.OpenOrCreate;
+        if (options.Contains(OpenOption.APPEND))
+            return FileMode.Append;
+        return FileMode.Open;
     }
 
     public static Stream NewOutputStream(FileSystemInfo path)
@@ -232,21 +329,36 @@ public static class Files
 
     public static byte[] ReadAllBytes(FileSystemInfo output)
     {
-        throw new NotImplementedException();
+        using var input = NewInputStream(output);
+        using var ms = new MemoryStream();
+        input.CopyTo(ms);
+        return ms.ToArray();
     }
 
-    public static IList<string> ReadAllLines(FileSystemInfo forkArgsPath, Charset uTF_8)
+    public static IList<string> ReadAllLines(FileSystemInfo forkArgsPath, Charset charset)
     {
-        throw new NotImplementedException();
+        var lines = new List<string>();
+        using var reader = NewBufferedReader(forkArgsPath, charset.Encoding);
+        string? line;
+        while ((line = reader.ReadLine()) != null)
+            lines.Add(line);
+        return lines;
     }
     public static IList<string> ReadAllLines(FileSystemInfo forkArgsPath)
     {
-        throw new NotImplementedException();
+        var lines = new List<string>();
+        using var reader = NewBufferedReader(forkArgsPath, Encoding.UTF8);
+        string? line;
+        while ((line = reader.ReadLine()) != null)
+            lines.Add(line);
+        return lines;
     }
 
 
     public static BasicFileAttributes ReadAttributes(FileSystemInfo realPath, Type type)
     {
+        if (realPath is DummyFileSystemInfo dfi)
+            return dfi.GetFileSystem().Provider().ReadAttributes<BasicFileAttributes>(realPath, type, Array.Empty<LinkOption>());
         return new BasicFileAttributes(new FileInfo(realPath.FullName));
     }
 
@@ -291,17 +403,35 @@ public static class Files
 
     public static bool IsReadable(FileSystemInfo dataPath)
     {
-        throw new NotImplementedException();
+        return Exists(dataPath);
     }
 
     public static Stream<string> Lines(DirectoryInfo dic, Encoding encoding)
     {
-        throw new NotImplementedException();
+        return new Stream<string>(new DisposableLineSequence(NewBufferedReader(dic, encoding)));
+    }
+
+    private sealed class DisposableLineSequence : IEnumerable<string>, IDisposable
+    {
+        private readonly StreamReader reader;
+        public DisposableLineSequence(StreamReader reader) => this.reader = reader;
+        public IEnumerator<string> GetEnumerator()
+        {
+            using (reader)
+            {
+                string? line;
+                while ((line = reader.ReadLine()) != null)
+                    yield return line;
+            }
+        }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+        public void Dispose() => reader.Dispose();
     }
 
     public static string ReadString(DirectoryInfo sug)
     {
-        throw new NotImplementedException();
+        using var reader = NewBufferedReader(sug, Encoding.UTF8);
+        return reader.ReadToEnd();
     }
 
     public static void CreateLink(FileSystemInfo lnk, FileSystemInfo target)

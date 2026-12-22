@@ -42,12 +42,12 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
         this.fileSystem = Objects.RequireNonNull(fileSystem);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         @delegate.Dispose();
     }
 
-    public virtual IEnumerator<FileSystemInfo> GetEnumerator()
+    public override IEnumerator<FileSystemInfo> GetEnumerator()
     {
         IEnumerator<System.IO.FileSystemInfo> delegateIterator = @delegate.GetEnumerator();
         return new AnonymousIEnumerator(this, delegateIterator);

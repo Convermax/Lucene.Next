@@ -109,7 +109,7 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.Map(mode, position, size);
     }
 
-    public virtual MemorySegment Map(MapMode mode, long offset, long size, Arena arena)
+    public override MemorySegment Map(MapMode mode, long offset, long size, Arena arena)
     {
         return @delegate.Map(mode, offset, size, arena);
     }

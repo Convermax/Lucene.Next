@@ -57,6 +57,15 @@ public abstract class FilterOutputStream2 : System.IO.Stream, IDisposable
         @delegate.Dispose();
     }
 
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
     public virtual void Write(int b)
     {
         @delegate.Write(b);

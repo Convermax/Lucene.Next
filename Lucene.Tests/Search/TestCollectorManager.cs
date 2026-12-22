@@ -56,11 +56,6 @@ public class TestCollectorManager : LuceneTestCase
         dir.Dispose();
     }
 
-    private void AssertArrayEquals(object value1, object value2)
-    {
-        throw new NotImplementedException();
-    }
-
     public virtual void TestEmptyCollectors()
     {
         AssertThrows(typeof(ArgumentException), (() => new CompositeCollectorManager(Collections.EmptyList<Predicate<int>>()).NewCollector()));

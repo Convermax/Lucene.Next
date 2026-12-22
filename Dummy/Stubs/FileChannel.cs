@@ -16,22 +16,27 @@ public abstract class FileChannel: IDisposable
 
     public static FileChannel Open(FileSystemInfo path, params OpenOption[]  options)
     {
+        if (path is DummyFileSystemInfo dfi)
+            return dfi.GetFileSystem().Provider().NewFileChannel(path, new HashSet<OpenOption>(options), Array.Empty<FileAttribute<object>>());
+        return OpenDefault(path, options);
+    }
+
+    internal static FileChannel OpenDefault(FileSystemInfo path, params OpenOption[] options)
+    {
         if (!OperatingSystem.IsWindows() && Directory.Exists(path.FullName))
         {
             return new FileChannelImpl(new FileStream(OpenDirectory(path.FullName), FileAccess.Read, 0));
         }
 
-        if (options.Contains(OpenOption.READ) && !options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.CREATE))
+        FileMode mode = options.Length == 0 ? FileMode.Open : Files.ToMode(options);
+        FileAccess access = options.Length == 0 ? FileAccess.Read : Files.ToAccess(options);
+        try
         {
-            return new FileChannelImpl(Files.NewInputStream(path, options));
+            return new FileChannelImpl(new FileStream(path.FullName, mode, access, FileShare.ReadWrite, bufferSize: 0));
         }
-        else if (options.Contains(OpenOption.WRITE) && !options.Contains(OpenOption.READ) )
+        catch (IOException ioe) when (Files.IsAlreadyExists(ioe))
         {
-            return new FileChannelImpl(Files.NewInputStream(path, options));
-        }
-        else
-        {
-            return new FileChannelImpl(Files.NewInputStream(path));
+            throw new FileAlreadyExistsException($"File already exists {path.FullName}", ioe) { HResult = ioe.HResult };
         }
     }
 
@@ -51,6 +56,7 @@ public abstract class FileChannel: IDisposable
 
     public virtual void Dispose()
     {
+        ImplCloseChannel();
     }
 
     public abstract void Force(bool v);
@@ -124,7 +130,8 @@ internal class FileChannelImpl : FileChannel
 
     public override FileChannel Position(long newPosition)
     {
-        throw new NotImplementedException();
+        stream.Position = newPosition;
+        return this;
     }
 
     public override int Read(Special.ByteBuffer b, long pos)
@@ -148,7 +155,11 @@ internal class FileChannelImpl : FileChannel
 
     public override int Read(Special.ByteBuffer dst)
     {
-        throw new NotImplementedException();
+        int read = stream.Read(dst.Array, dst.ArrayOffset + dst.Position, dst.Remaining);
+        if (read == 0 && dst.Remaining > 0)
+            return -1;
+        dst.Position += read;
+        return read;
     }
 
     public override long TransferFrom(ReadableByteChannel src, long position, long count)
@@ -163,7 +174,11 @@ internal class FileChannelImpl : FileChannel
 
     public override FileChannel Truncate(long size)
     {
-        throw new NotImplementedException();
+        if (size < stream.Length)
+            stream.SetLength(size);
+        if (stream.Position > size)
+            stream.Position = size;
+        return this;
     }
 
     public override FileLock TryLock(long position, long size, bool shared)
@@ -189,7 +204,10 @@ internal class FileChannelImpl : FileChannel
 
     public override int Write(Special.ByteBuffer src)
     {
-        throw new NotImplementedException();
+        int remaining = src.Remaining;
+        stream.Write(src.Array, src.ArrayOffset + src.Position, remaining);
+        src.Position += remaining;
+        return remaining;
     }
 
     public override long Write(Special.ByteBuffer[] srcs, int offset, int length)
@@ -204,7 +222,7 @@ internal class FileChannelImpl : FileChannel
 
     protected override void ImplCloseChannel()
     {
-        throw new NotImplementedException();
+        stream.Dispose();
     }
 
     public override void Dispose()
