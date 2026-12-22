@@ -547,7 +547,7 @@ public static class ShapeTypeUtils
     }
     public static string WktName(this SimpleWKTShapeParser.ShapeType type)
     {
-        return WktName(type);
+        return WktName((SimpleWKTShapeParser.ShapeType?)type);
     }
     public static SimpleWKTShapeParser.ShapeType ForName(string shapename)
     {

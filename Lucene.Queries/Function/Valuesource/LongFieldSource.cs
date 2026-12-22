@@ -122,7 +122,7 @@ public class LongFieldSource : FieldCacheSource
 
         protected override long ExternalToLong(string extVal)
         {
-            return this.ExternalToLong(extVal);
+            return this.pclass.ExternalToLong(extVal);
         }
 
         private readonly Lucene.Queries.Function.ValueSource vs;

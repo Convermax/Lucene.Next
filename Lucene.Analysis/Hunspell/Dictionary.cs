@@ -1350,19 +1350,20 @@ public class Dictionary
             builder.Add(entry, wordForm, morphDataID);
         }
 
-        return new AnonymousWordStorage(builder);
+        return new AnonymousWordStorage(this, builder);
     }
 
     private sealed class AnonymousWordStorage : WordStorage
     {
-
-        public AnonymousWordStorage(Builder builder):base(builder)
+        private readonly Dictionary pclass;
+        public AnonymousWordStorage(Dictionary pclass, Builder builder) : base(builder)
         {
+            this.pclass = pclass;
         }
 
         internal override char CaseFold(char c)
         {
-            return this.CaseFold(c);
+            return this.pclass.CaseFold(c);
         }
     }
 
