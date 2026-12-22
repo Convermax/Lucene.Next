@@ -526,9 +526,9 @@ public class AutomatonTestUtil : DummyAssert
 
         int[] points = a.GetStartPoints();
         // subset construction
-        Dictionary<HashSet<int>, HashSet<int>> sets = new Dictionary<HashSet<int>, HashSet<int>>();
+        Dictionary<HashSet<int>, HashSet<int>> sets = new Dictionary<HashSet<int>, HashSet<int>>(new HashSetComparer<int>());
         ArrayDeque<HashSet<int>> worklist = new ArrayDeque<HashSet<int>>();
-        Dictionary<HashSet<int>, int> newstate = new Dictionary<HashSet<int>, int>();
+        Dictionary<HashSet<int>, int> newstate = new Dictionary<HashSet<int>, int>(new HashSetComparer<int>());
         sets.Put(initialset, initialset);
         worklist.Add(initialset);
         Lucene.Util.Automaton.Automaton.Builder result = new Lucene.Util.Automaton.Automaton.Builder();
