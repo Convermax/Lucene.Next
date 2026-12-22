@@ -3,8 +3,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-// Lists code that compiles, throws nothing and still differs from Java:
-// a decimal cast straight to a small integer type, Math.Round, and JDK stand-ins that ignore what they are asked.
+// Lists code that compiles and still differs from Java:
+// a decimal cast straight to a small integer type, Math.Round, a method that calls itself where Java calls super or the outer
+// instance, and JDK stand-ins that ignore what they are asked.
 // usage: dotnet run --project tools/port/find-silent-defects -c Release -- <built C# checkout>
 string root = Path.GetFullPath(args[0]);
 string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
@@ -36,6 +37,7 @@ foreach (string library in libraries.Append("Lucene.TestFramework"))
             }
             else if (node is InvocationExpressionSyntax call && CalledName(call) is { } name)
             {
+                if (CallsItself(call, model)) Report("only calls itself: base or the outer instance", call);
                 if (name == "Round" && model.GetSymbolInfo(call).Symbol?.ContainingType.ToString() is "System.Math" or "System.MathF") Report("rounds halves to even: MathUtils.Round", call);
                 Called(library, name, call);
             }
@@ -87,6 +89,16 @@ static string? CalledName(InvocationExpressionSyntax call) => call.Expression sw
     SimpleNameSyntax simple => simple.Identifier.Text,
     _ => null,
 };
+
+static bool CallsItself(InvocationExpressionSyntax call, SemanticModel model)
+{
+    if (call.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax })) return false;
+    SyntaxNode? owner = call.Ancestors().FirstOrDefault(n => n is MethodDeclarationSyntax or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
+    return owner is MethodDeclarationSyntax method
+        && ((SyntaxNode?)method.ExpressionBody ?? method.Body?.Statements[0]) is { } first and not (IfStatementSyntax or ForStatementSyntax or WhileStatementSyntax) && first.Contains(call)
+        && call.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(method.ParameterList.Parameters.Select(p => p.Identifier.Text))
+        && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(call).Symbol, model.GetDeclaredSymbol(method));
+}
 
 static ITypeSymbol? Unwrap(ITypeSymbol? type) => type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable ? nullable.TypeArguments[0] : type;
 

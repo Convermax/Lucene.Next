@@ -18,7 +18,7 @@ A commit and its later revert are both marked `reverted` and neither is ported.
 
 ## Defects to look for in translated code
 
-Each of these compiled and gave wrong results or crashes. Check every new file for them. Compiling proves little here: the June conversion compiled and could not open an index. Three tools find most of them: `find-translator-defects.py` (labeled jumps, initializers, rethrows), the compiler's CS0649, and `find-stubs`, which lists the unimplemented JDK stand-ins a library can call.
+Each of these compiled and gave wrong results or crashes. Check every new file for them. Compiling proves little here: the June conversion compiled and could not open an index. These find most of them: `find-translator-defects.py` (labeled jumps, initializers, rethrows, fatal errors), the compiler's CS0649, `find-stubs` (unimplemented JDK stand-ins a library can call) and `find-silent-defects` (number conversions, methods that call themselves, stand-ins that ignore what they are asked).
 
 | Java | What the converter wrote | What it must be |
 | --- | --- | --- |
@@ -26,6 +26,8 @@ Each of these compiled and gave wrong results or crashes. Check every new file f
 | `{ ... }` initializer in an anonymous class | A private constructor nobody calls | The body moved into the constructor that is called, or `: this()` |
 | An inner class that reads its outer instance | A `pclass` field that is never assigned: a crash on first use | `this` passed through the constructor and assigned. The compiler reports it as **CS0649**; keep that at zero |
 | `synchronized (Outer.this)` | `lock (this)`, a different lock | `lock (this.pclass)` |
+| `super.foo()`, or `Outer.this.foo()` in an inner class's own `foo()` | `Foo()`: it calls itself until the stack overflows, and that ends the process | `base.Foo()`, `this.pclass.Foo()` |
+| A `Set` or `List` as a map key or in a set, compared by content | `HashSet` or `List`, compared by identity: nothing is ever found | A comparer: `new HashSetComparer<T>()` |
 | `catch (Throwable t) { ...; throw t; }` | `throw t;`, which resets the stack trace | `throw;` |
 | `assert cond : msg;` | `Trace.Fail` (ends the process) or `Debug.Fail` (does nothing in Release) | `throw new InvalidOperationException(msg)`: run `throw-asserts.py` |
 | Signed `byte` arithmetic | Unsigned C# `byte` | Cast to `sbyte` before arithmetic or comparison |
@@ -35,7 +37,7 @@ Each of these compiled and gave wrong results or crashes. Check every new file f
 | `Collection` sorted by natural `String` order | Culture-aware order | `StringComparer.Ordinal` |
 | Static fields computed from other static fields | The same text in another order | Textual order in C# decides: define arrays before the constants read from them |
 | `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}` patterns or interpolation |
-| `e instanceof Error` | `e is Exception`, always true | `e.IsBad()` |
+| `e instanceof Error`, `catch (Error e)` | `e is Exception`, `catch (Exception e)`: every failure becomes a fatal one | `e.IsBad()`, `catch (Exception e) when (e.IsBad())` |
 | `Float.MIN_VALUE`, `Double.MIN_VALUE` (smallest positive) | `float.MinValue`, `double.MinValue` (most negative) | `float.Epsilon`, `double.Epsilon` |
 | `Byte.MIN_VALUE`, `Byte.MAX_VALUE` (-128, 127) | `byte.MinValue`, `byte.MaxValue` (0, 255) | Right only where the port keeps the value unsigned throughout, as for norms; else `sbyte` |
 | `a.equals(b)`, `hashCode()` on null | A call on null | `Objects.Equals`, `?.GetHashCode() ?? 0` |
@@ -49,16 +51,26 @@ Each of these compiled and gave wrong results or crashes. Check every new file f
 | `list.toArray(new T[0])` | `.ToArray<T[]>()` | `.ToArray()` |
 | A class overrides an interface's default method that its base class leaves alone | A new `public` method: calls through the interface still reach the default | The interface named again on the class: `class FixedBitSet : BitSet, Bits`. `find-dead-overrides` lists them |
 | Raw generic (`new ArrayList<>()`) | `new List()` | The type arguments written out |
+| `(byte) x`, `(short) x`, `(char) x` of a float or a double | The same cast. Since .NET 11 it clamps where Java wraps: `(byte)-89.8f` is 0, not 167 | `(byte)(int)x` |
+| `Math.round(x)` | `Math.Round(x)`, which rounds a half to the even neighbour | `MathUtils.Round(x)` |
+| `future.get()` | `Task.Result` or `Wait`, which wrap every failure in an `AggregateException` that no translated `catch` expects | The exception Java names: `ExecutionException`, `TimeoutException` |
+| `list.remove(i)`, `iterator.remove()` on a list behind an interface | `Remove(object)`, which looks for an equal element and may find none | `RemoveAt(i)` |
+| A copy of a collection that other threads change | `ToArray`, `ToList` or `new List` over an interface: they ask for the count and then copy, and fail when it grows in between | The copy the concurrent collection makes itself: `ConcurrentDictionary.Keys` or `.ToArray()`, or a copy under the lock |
+| `Collections.synchronizedX`, `CopyOnWriteArrayX` | Plain collections | The stand-ins of that name in `Dummy/Manual`: they lock per call and enumerate a copy |
 
 ## Deliberate differences
 
-- A failed assert throws `InvalidOperationException` in every configuration.
+- A failed assert throws `InvalidOperationException` in every configuration. `IsBad` does not count it as a Java `Error`.
+- An `IOException` of .NET tells what went wrong only by `HResult`: a Windows code there, the errno on Linux. Check both, as `Files.IsAlreadyExists` does.
 - Float vector similarity uses `System.Numerics.Vector` (`Lucene/Internal/Vectorization/Simd*.cs`) in place of the Panama classes; byte vectors use the scalar code.
 - `Dummy/Stubs` implements only the JDK members the library uses. A member that throws `NotImplementedException` is unported, not unsupported.
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for all-negative fields; Java 11 fixed it.
 - Dates in classic range queries: a two-digit year is not read as a date, and the upper bound ignores the parser's time zone. Not deliberate, only not done; `main` is the same.
-- `ThreadPoolExecutor` runs tasks inline, so a single merge does not yet use several threads.
 - Test methods get 60 s each. The harness used to allow 1 s, which failed hundreds of sound tests on a busy machine.
+
+## Stand-ins that do nothing
+
+The worst bugs came from JDK stand-ins that compiled, threw nothing and did nothing: `FileChannel.force` never reached the disk, `synchronizedSet` did not lock, a weak set held its items for good, an `EnumMap` copied nothing. No test complains about these. When a ported class starts to use a stand-in, read the stand-in.
 
 ## Lucene.Net as a reference
 

@@ -16,6 +16,7 @@ MODULES = {
 JUMP = re.compile(r'\b(?:break|continue)\s+([A-Za-z_]\w*)\s*;')
 INITIALIZER = re.compile(r'^[ \t]+(?:private )?(Anonymous\w+)\(\)\r?\n[ \t]+\{\r?\n(?=[ \t]+[^\s}])', re.M)
 CONSTRUCTOR = r'(?:public|internal) %s\([^)]+\)[^{]*'
+ERROR = re.compile(r'catch \((?:final )?Error \w+\)|\binstanceof Error\b')
 RETHROW = re.compile(r'catch \([\w.]+ (\w+)\)\s*\{(?:(?!catch|\bfinally\b)[\s\S]){0,400}?\bthrow \1;')
 
 
@@ -39,6 +40,11 @@ def main(java, checkout):
         for path in (java / 'lucene' / module / 'src/java').rglob('*.java'):
             code = re.sub(r'/\*[\s\S]*?\*/|//.*', '', path.read_text(encoding='utf-8'))
             jumps = JUMP.findall(code)
+            errors = len(ERROR.findall(code))
+            for twin in sources.get((path.parent.name.lower(), path.stem.lower()), []) if errors else []:
+                bad = twin.read_text(encoding='utf-8-sig').count('IsBad()')
+                if bad < errors:
+                    found['an Error is caught as any exception'].append((twin, 0, f'Java has {errors}, C# has {bad} IsBad'))
             for twin in sources.get((path.parent.name.lower(), path.stem.lower()), []) if jumps else []:
                 gotos = len(re.findall(r'\bgoto (?!case|default)\w+', twin.read_text(encoding='utf-8-sig')))
                 if gotos < len(jumps):
