@@ -47,7 +47,15 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return f;
         }
-        throw new NotImplementedException();
+        if (b is long l)
+        {
+            return l;
+        }
+        if (b is int i)
+        {
+            return i;
+        }
+        throw new NotImplementedException(b.GetType().Name);
     }
     public long LongValue()
     {
@@ -59,7 +67,15 @@ public class DummyNumber: IComparable<DummyNumber>
         {
             return i;
         }
-        throw new NotImplementedException();
+        if (b is float f)
+        {
+            return (long)f;
+        }
+        if (b is double d)
+        {
+            return (long)d;
+        }
+        throw new NotImplementedException(b.GetType().Name);
     }
     public int IntValue()
     {

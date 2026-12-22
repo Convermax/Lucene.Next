@@ -71,15 +71,16 @@ public class MemorySegmentImpl : MemorySegment
     private readonly Arena arena;
     private readonly long startOffset;
     private readonly long segSize;
+    private readonly bool[] loadedState;
 
     public MemorySegmentImpl(MemoryMappedViewAccessor vStream, Arena arena, long startOffset, long segSize)
-        : this(vStream, arena, startOffset, segSize, ownsView: true)
+        : this(vStream, arena, startOffset, segSize, ownsView: true, new bool[1])
     {
     }
 
     // Only the segment that mapped the view releases it. Slices and clones share that view and are
     // created per read, so subscribing each one would grow the arena's handler list without bound.
-    private MemorySegmentImpl(MemoryMappedViewAccessor vStream, Arena arena, long startOffset, long segSize, bool ownsView)
+    private MemorySegmentImpl(MemoryMappedViewAccessor vStream, Arena arena, long startOffset, long segSize, bool ownsView, bool[] loadedState)
     {
         if (ownsView)
         {
@@ -90,6 +91,7 @@ public class MemorySegmentImpl : MemorySegment
         this.arena = arena;
         this.startOffset = startOffset;
         this.segSize = segSize;
+        this.loadedState = loadedState;
     }
 
     private void OnDispose(object sender, EventArgs e)
@@ -99,6 +101,8 @@ public class MemorySegmentImpl : MemorySegment
 
     public void Copy(ValueLayout.OfByte bl, long curPosition, byte[] b, int offset, int curAvail)
     {
+        if (b is null)
+            throw new NullReferenceException();
         if (this.segSize - curPosition < curAvail)
             throw new IndexOutOfRangeException();
         // The accessor rejects the position at its end, even to read nothing.
@@ -107,6 +111,8 @@ public class MemorySegmentImpl : MemorySegment
     }
     public void Copy<T>(ByteOrder order, long curPosition, T[] b, int offset, int curAvail) where T : unmanaged
     {
+        if (b is null)
+            throw new NullReferenceException();
         if (this.segSize - curPosition < (long)curAvail * Unsafe.SizeOf<T>())
             throw new IndexOutOfRangeException();
 
@@ -127,8 +133,7 @@ public class MemorySegmentImpl : MemorySegment
 
     public MemorySegment AsSlice(long offset, long length)
     {
-        return new MemorySegmentImpl(vStream, arena, offset + startOffset, length, ownsView: false);
-        throw new NotImplementedException();
+        return new MemorySegmentImpl(vStream, arena, offset + startOffset, length, ownsView: false, loadedState);
     }
 
     public long ByteSize()
@@ -169,11 +174,16 @@ public class MemorySegmentImpl : MemorySegment
 
     public bool IsLoaded()
     {
-        throw new NotImplementedException();
+        return Volatile.Read(ref loadedState[0]);
     }
 
     public void Load()
     {
+        for (long pos = 0; pos < segSize; pos += 4096)
+            _ = vStream.ReadByte(startOffset + pos);
+        if (segSize > 0)
+            _ = vStream.ReadByte(startOffset + segSize - 1);
+        Volatile.Write(ref loadedState[0], true);
     }
 
     public MemorySegment.SegmentScope GetScope()
@@ -233,12 +243,18 @@ public class NullMemorySegment : MemorySegment
 
     public void Copy(ValueLayout.OfByte bl, long curPosition, byte[] b, int offset, int curAvail)
     {
-        throw new NotImplementedException();
+        if (b is null)
+            throw new NullReferenceException();
+        if (curAvail > 0 || curPosition < 0 || offset < 0)
+            throw new IndexOutOfRangeException();
     }
 
     public void Copy<T>(ByteOrder order, long curPosition, T[] b, int offset, int curAvail) where T : unmanaged
     {
-        throw new NotImplementedException();
+        if (b is null)
+            throw new NullReferenceException();
+        if (curAvail > 0 || curPosition < 0 || offset < 0)
+            throw new IndexOutOfRangeException();
     }
 
     public byte Get(ValueLayout.OfByte layout, long i)
@@ -273,7 +289,7 @@ public class NullMemorySegment : MemorySegment
 
     public bool IsLoaded()
     {
-        throw new NotImplementedException();
+        return true;
     }
 
     public void Load()
