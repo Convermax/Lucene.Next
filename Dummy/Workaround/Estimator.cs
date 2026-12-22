@@ -8,19 +8,11 @@ using System.Threading.Tasks;
 namespace J2N;
 public static class JavaLikeExceptionFilter
 {
+    // Java's Error: the process is in trouble, not only the operation.
     public static bool IsBad(this Exception ex)
     {
-        if (ex.GetType() == typeof(Exception))
-            return false;
-        switch (ex)
-        {
-            case ArgumentException ae:
-            case NullReferenceException nr:
-            case InvalidOperationException ioe:
-            case System.IO.IOException io:
-                return false;
-        }
-        return true;
+        return ex is OutOfMemoryException or InsufficientExecutionStackException or TypeInitializationException or TypeLoadException
+            or LinkageError or ServiceConfigurationError or UnknownError;
     }
 }
 

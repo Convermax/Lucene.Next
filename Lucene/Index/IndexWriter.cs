@@ -592,7 +592,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         catch (Exception t)
         {
-            if (t is Exception)
+            if (t.IsBad())
             {
                 OnTragicEvent(t, "getReader");
             }
@@ -1476,7 +1476,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             success = true;
             return seqNo;
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "updateBatch");
             throw;
@@ -1530,7 +1530,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         catch (Exception t)
         {
-            if (t is Exception)
+            if (t.IsBad())
             {
                 OnTragicEvent(t, "updateDocuments");
             }
@@ -1799,7 +1799,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             return MaybeProcessEvents(docWriter.DeleteTerms(terms));
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "deleteDocuments(Term..)");
             throw;
@@ -1830,7 +1830,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             return MaybeProcessEvents(docWriter.DeleteQueries(queries));
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "deleteDocuments(Query..)");
             throw;
@@ -1911,7 +1911,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             return MaybeProcessEvents(docWriter.UpdateDocValues(new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, field, value)));
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "updateNumericDocValue");
             throw;
@@ -1945,7 +1945,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             return MaybeProcessEvents(docWriter.UpdateDocValues(new Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, field, value)));
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "updateBinaryDocValue");
             throw;
@@ -1970,7 +1970,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             return MaybeProcessEvents(docWriter.UpdateDocValues(dvUpdates));
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "updateDocValues");
             throw;
@@ -2709,7 +2709,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             finally
             {
-                if (throwable is Exception)
+                if (throwable.IsBad())
                 {
                     try
                     {
@@ -2821,7 +2821,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
             }
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "deleteAll");
             throw;
@@ -3272,7 +3272,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             try
             {
-                if (t is Exception)
+                if (t.IsBad())
                 {
                     TragicEvent(t, "addIndexes(Directory...)");
                 }
@@ -3837,7 +3837,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             return false;
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "flushNextBuffer");
             throw;
@@ -3971,7 +3971,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                 }
             }
-            catch (Exception tragedy)
+            catch (Exception tragedy) when (tragedy.IsBad())
             {
                 TragicEvent(tragedy, "prepareCommit");
                 throw;
@@ -4631,7 +4631,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
         catch (Exception t)
         {
-            if (t is Exception)
+            if (t.IsBad())
             {
                 OnTragicEvent(t, "doFlush");
             }
@@ -6170,7 +6170,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
             }
         }
-        catch (Exception tragedy)
+        catch (Exception tragedy) when (tragedy.IsBad())
         {
             TragicEvent(tragedy, "startCommit");
             throw;
