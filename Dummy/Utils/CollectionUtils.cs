@@ -422,12 +422,7 @@ public static class CollectionUtils
     }
     public static void Sort<TK>(this IList<TK> list, IComparer<TK> val)
     {
-        if(list is List<TK> realList)
-        {
-            realList.Sort(val);
-            return;
-        }
-        throw new NotImplementedException();
+        Collections.Sort(list, val);
     }
     //public static bool IsEmpty<TK, TV>(this AbstractMap<TK,TV> list)
     //{

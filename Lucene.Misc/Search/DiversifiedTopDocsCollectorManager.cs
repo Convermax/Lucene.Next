@@ -59,7 +59,7 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C
         }
 
         // Sort descending by score; break ties ascending by doc for determinism
-        allDocs.Sort(((a, b) =>
+        Collections.Sort(allDocs, WrapperUtils.Create<ScoreDocKey>((a, b) =>
         {
             int cmp = J2N.Numerics.Single.Compare(b.score, a.score);
             return cmp != 0 ? cmp : a.doc.CompareTo(b.doc);

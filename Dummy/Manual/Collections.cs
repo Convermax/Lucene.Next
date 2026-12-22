@@ -67,6 +67,7 @@ public class Collections
     public static void Sort<T>(IList<T> wordList,IComparer<T> comparer)
     {
         // Java's sort is stable; List<T>.Sort is not.
+        comparer ??= typeof(T) == typeof(string) ? (IComparer<T>)StringComparer.Ordinal : Comparer<T>.Default;
         var sorted = wordList.OrderBy(x => x, comparer).ToArray();
         for (var i = 0; i < sorted.Length; i++)
         {
