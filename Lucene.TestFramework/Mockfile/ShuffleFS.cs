@@ -52,12 +52,12 @@ public class ShuffleFS : FilterFileSystemProvider
 
     private sealed class AnonymousDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
     {
-        public IEnumerator<System.IO.FileSystemInfo> GetEnumerator()
+        public override IEnumerator<System.IO.FileSystemInfo> GetEnumerator()
         {
             return contents.GetEnumerator();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
