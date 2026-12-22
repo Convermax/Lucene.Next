@@ -20,7 +20,7 @@ public abstract class ExecutorService : Executor, IDisposable
 
     public abstract IList<Runnable> ShutdownNow();
 
-    public Future<T> Submit<T>(Func<T> call)
+    public virtual Future<T> Submit<T>(Func<T> call)
     {
         if (shut)
             throw new RejectedExecutionException("Already shutdown");

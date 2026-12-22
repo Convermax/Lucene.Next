@@ -12,6 +12,10 @@ public class ScheduledThreadPoolExecutor
             throw new ArgumentException("corePoolSize < 0");
     }
 
+    public ScheduledThreadPoolExecutor(int corePoolSize, ThreadFactory threadFactory) : this(corePoolSize)
+    {
+    }
+
     // As in Java, a command that throws ends its own schedule; the returned task carries the exception.
     public Threading.Tasks.Task ScheduleWithFixedDelay(Action command, long initialDelay, long delay, TimeUnit unit)
     {

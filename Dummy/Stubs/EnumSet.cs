@@ -13,6 +13,11 @@ public class EnumSet<T1>:HashSet<T1>
         return new EnumSet<T1>(Enum.GetValues<T1>());
     }
 
+    public static EnumSet<T1> NoneOf(Type type)
+    {
+        return new EnumSet<T1>(Enumerable.Empty<T1>());
+    }
+
     public static EnumSet<T1> ComplementOf(EnumSet<T1> options)
     {
         return new EnumSet<T1>(Enum.GetValues<T1>().Except(options));

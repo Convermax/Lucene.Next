@@ -1,4 +1,4 @@
 namespace System;
-public class AfterEach
+public class AfterEach : Attribute
 {
 }

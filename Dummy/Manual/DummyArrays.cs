@@ -136,6 +136,13 @@ public class DummyArrays
         return args;
     }
 
+    public static T[] CopyOf<T>(T[] original, int newLength)
+    {
+        var copy = new T[newLength];
+        Array.Copy(original, 0, copy, 0, Math.Min(original.Length, newLength));
+        return copy;
+    }
+
     public static List<T> AsList<T>(params T[] items)
     {
         return items.ToList();

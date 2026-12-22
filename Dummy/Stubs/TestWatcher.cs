@@ -1,4 +1,4 @@
 namespace System;
-public class TestWatcher
+public interface TestWatcher
 {
 }

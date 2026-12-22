@@ -1,4 +1,10 @@
 namespace System;
-public class ObjectInputFilter
+
+public delegate Status ObjectInputFilter(object filterInfo);
+
+public enum Status
 {
+    UNDECIDED,
+    ALLOWED,
+    REJECTED
 }

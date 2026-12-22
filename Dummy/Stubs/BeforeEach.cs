@@ -1,4 +1,4 @@
 namespace System;
-public class BeforeEach
+public class BeforeEach : Attribute
 {
 }

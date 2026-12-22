@@ -1,4 +1,5 @@
 namespace System;
-public class Invocation<T1,T2>
+public interface Invocation<T>
 {
+    T Proceed();
 }

@@ -11,6 +11,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     private Thread thread;
     static ConditionalWeakTable<Thread, ThreadWrapper> threads = new ConditionalWeakTable<Thread, ThreadWrapper>();
     private Exception catched;
+    private Action<ThreadWrapper, Exception>? uncaughtExceptionHandler;
     private bool finished;
     private Task WaitTask;
     private static int? interruptAfter = null;
@@ -81,6 +82,7 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
         catch (Exception ex) when(!System.Diagnostics.Debugger.IsAttached)
         {
             this.catched = ex;
+            uncaughtExceptionHandler?.Invoke(this, ex);
         }
         finally
         {
@@ -91,6 +93,11 @@ public class ThreadWrapper:IComparable<Thread>, IDisposable
     {
         this.IsInterrupted = true;
         this.thread.Interrupt();
+    }
+
+    public void SetUncaughtExceptionHandler(Action<ThreadWrapper, Exception> handler)
+    {
+        uncaughtExceptionHandler = handler;
     }
 
     public string GetName()

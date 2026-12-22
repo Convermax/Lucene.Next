@@ -24,6 +24,17 @@ public static class AtomicUtils
         }
         return newVal;
     }
+    public static long AccumulateAndGet(this AtomicInt64 aint, long val, Func<long, long, long> fn)
+    {
+        var old = aint.Value;
+        var newVal = fn(old, val);
+        while (!aint.CompareAndSet(old, newVal))
+        {
+            old = aint.Value;
+            newVal = fn(old, val);
+        }
+        return newVal;
+    }
     public static int Set(this AtomicInt32 aint, int val)
     {
         return aint.Value = val;
@@ -68,5 +79,18 @@ public static class AtomicUtils
         where T : class
     {
         return aref.Value = val;
+    }
+    public static T? CompareAndExchange<T>(this AtomicReference<T> aref, T? expected, T? newValue)
+        where T : class
+    {
+        lock (aref)
+        {
+            var prev = aref.Value;
+            if (ReferenceEquals(prev, expected))
+            {
+                aref.Value = newValue;
+            }
+            return prev;
+        }
     }
 }

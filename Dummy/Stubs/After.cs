@@ -1,4 +1,4 @@
 namespace System;
-public class After
+public class After : Attribute
 {
 }

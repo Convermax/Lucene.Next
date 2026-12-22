@@ -41,6 +41,16 @@ public class CompletableFuture<T1>:Future<T1>
         return !res;
     }
 
+    public bool CompleteExceptionally(Exception ex)
+    {
+        return tcs.TrySetException(ex);
+    }
+
+    public bool IsCompletedExceptionally()
+    {
+        return tcs.Task.IsFaulted;
+    }
+
     public void Get(long timeout, TimeUnit unit)
     {
         Await(TimeSpan.FromMilliseconds(Math.Clamp(unit.ToMillis(timeout), 0, int.MaxValue)));

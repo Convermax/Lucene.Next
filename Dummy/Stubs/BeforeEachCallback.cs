@@ -1,4 +1,4 @@
 namespace System;
-public class BeforeEachCallback
+public interface BeforeEachCallback
 {
 }

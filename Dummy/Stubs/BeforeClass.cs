@@ -1,4 +1,4 @@
 namespace System;
-public class BeforeClass
+public class BeforeClass : Attribute
 {
 }

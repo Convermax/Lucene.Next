@@ -17,6 +17,11 @@ public class Matcher<T1>
     {
         return value(val);
     }
+
+    public Matcher<T1> Or(Matcher<T1> other)
+    {
+        return new Matcher<T1>(v => value(v) || other.value(v));
+    }
 }
 
 public class Matcher

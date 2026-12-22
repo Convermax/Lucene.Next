@@ -1,4 +1,7 @@
 namespace System;
-public class Execution
+public class Execution : Attribute
 {
+    public Execution(ExecutionMode value, string reason = "")
+    {
+    }
 }

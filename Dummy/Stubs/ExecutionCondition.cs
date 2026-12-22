@@ -1,4 +1,4 @@
 namespace System;
-public class ExecutionCondition
+public interface ExecutionCondition
 {
 }

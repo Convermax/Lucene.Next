@@ -1,4 +1,4 @@
 namespace System;
-public class Randomized
+public class Randomized : Attribute
 {
 }

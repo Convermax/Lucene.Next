@@ -35,6 +35,11 @@ public class RandomizedContext
         return random.Value;
     }
 
+    public long GetRootSeed()
+    {
+        return seed;
+    }
+
     public string GetRunnerSeedAsString()
     {
         return Convert.ToString(seed);

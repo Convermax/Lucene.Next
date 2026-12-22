@@ -1,4 +1,7 @@
 namespace System;
-public class TestMethodOrder
+public class TestMethodOrder : Attribute
 {
+    public TestMethodOrder(Type value)
+    {
+    }
 }

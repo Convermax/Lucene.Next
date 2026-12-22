@@ -1,4 +1,4 @@
 namespace System;
-public class SafeVarargs
+public class SafeVarargs : Attribute
 {
 }

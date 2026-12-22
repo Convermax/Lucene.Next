@@ -1,4 +1,4 @@
 namespace System;
-public class Test
+public class Test : Attribute
 {
 }

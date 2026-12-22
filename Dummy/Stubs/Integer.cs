@@ -4,6 +4,9 @@ using System.Numerics;
 namespace J2N;
 public class Integer
 {
+    public static int ValueOf(int v) => v;
+    public static int ValueOf(string s) => int.Parse(s);
+
     public static int BitCount(int n)
     {
         var count = 0;

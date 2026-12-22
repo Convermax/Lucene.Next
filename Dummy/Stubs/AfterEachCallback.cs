@@ -1,4 +1,4 @@
 namespace System;
-public class AfterEachCallback
+public interface AfterEachCallback
 {
 }

@@ -11,6 +11,10 @@ public class LongAdder
     {
         return Sum();
     }
+    public int IntValue()
+    {
+        return (int)Sum();
+    }
     public void Add(long val)
     {
         Interlocked.Add(ref value, val);

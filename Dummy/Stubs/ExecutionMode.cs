@@ -1,4 +1,6 @@
 namespace System;
-public class ExecutionMode
+public enum ExecutionMode
 {
+    SAME_THREAD,
+    CONCURRENT
 }

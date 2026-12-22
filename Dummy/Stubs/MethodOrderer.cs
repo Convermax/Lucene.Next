@@ -1,4 +1,5 @@
 namespace System;
-public class MethodOrderer
+
+public interface MethodOrderer
 {
 }

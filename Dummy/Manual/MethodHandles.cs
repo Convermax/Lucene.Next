@@ -25,6 +25,12 @@ public class MethodHandles
             throw new NotImplementedException();
         }
 
+        public Type EnsureInitialized(Type targetClass)
+        {
+            System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(targetClass.TypeHandle);
+            return targetClass;
+        }
+
         public MethodHandle FindConstructor(Type clazz, MethodType nO_ARG_CTOR)
         {
             throw new NotImplementedException();

@@ -1,16 +1,21 @@
-
 namespace System.Threading;
+
 public class Runtime
 {
-    public static Runtime GetRuntime()
+    public sealed class RuntimeVersion
     {
-        return new Runtime();
+        public int Feature() => Environment.Version.Major;
     }
 
-    public int AvailableProcessors()
-    {
-        return Environment.ProcessorCount;
-    }
+    public static Runtime GetRuntime() => new Runtime();
+
+    public static RuntimeVersion Version() => new RuntimeVersion();
+
+    public int AvailableProcessors() => Environment.ProcessorCount;
+
+    public long FreeMemory() => GC.GetTotalMemory(false);
+
+    public long TotalMemory() => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
 
     public void Halt(int v)
     {

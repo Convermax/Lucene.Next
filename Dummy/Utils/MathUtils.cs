@@ -23,6 +23,11 @@ public class MathUtils
         }
     }
 
+    public static int ToIntExact(long value)
+    {
+        return checked((int)value);
+    }
+
     public static int CeilDiv(int x, int y)
     {
         int q = x / y;
@@ -234,6 +239,10 @@ public class MathUtils
     {
         return DoubleUtils.LongBitsToDouble((long)(n + D_EXP_BIAS) << 24 - 1);
     }
+
+    public static float Scalb(float f, int scaleFactor) => MathF.ScaleB(f, scaleFactor);
+
+    public static double Scalb(double d, int scaleFactor) => Math.ScaleB(d, scaleFactor);
 
     public static double Log1p(double v)
     {

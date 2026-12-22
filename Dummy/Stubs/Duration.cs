@@ -38,6 +38,11 @@ public class Duration
         return checked((long)((Int128)seconds * NanosPerSecond + nanos));
     }
 
+    public long ToMillis()
+    {
+        return checked(seconds * 1000L + nanos / 1_000_000);
+    }
+
     public override string ToString()
     {
         return "PT" + (seconds + nanos / (decimal)NanosPerSecond).ToString("0.#########", Globalization.CultureInfo.InvariantCulture) + "S";

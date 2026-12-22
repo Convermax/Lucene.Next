@@ -1,4 +1,7 @@
 namespace System;
-public class ExtendWith
+public class ExtendWith : Attribute
 {
+    public ExtendWith(params Type[] value)
+    {
+    }
 }

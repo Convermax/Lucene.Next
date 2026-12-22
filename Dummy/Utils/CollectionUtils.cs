@@ -263,6 +263,20 @@ public static class CollectionUtils
     {
         return list[list.Count - 1];
     }
+    public static TK GetFirst<TK>(this IList<TK> list)
+    {
+        return list[0];
+    }
+    public static TK GetLast<TK>(this IList<TK> list)
+    {
+        return list[list.Count - 1];
+    }
+    public static TK RemoveFirst<TK>(this IList<TK> list)
+    {
+        var item = list[0];
+        list.RemoveAt(0);
+        return item;
+    }
     public static bool IsEmpty<TK>(this ICollection<TK> list)
     {
         return !list.Any();
