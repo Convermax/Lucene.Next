@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 {
-    private static readonly Special.ByteBuffer EMPTY_BYTEBUFFER = Special.ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian);
+    private static readonly Special.ByteBuffer EMPTY_BYTEBUFFER = Special.ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     /// <summary>
     /// Default buffer size set to {@value #BUFFER_SIZE}.
     /// </summary>

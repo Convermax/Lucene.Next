@@ -28,7 +28,7 @@ public abstract class DictionaryEntryWriter
     protected readonly IList<string> posDict;
     protected DictionaryEntryWriter(int size)
     {
-        this.buffer = Special.ByteBuffer.Allocate(size);
+        this.buffer = Special.ByteBuffer.Wrap(new byte[size]);
         this.posDict = new List<string>();
     }
 

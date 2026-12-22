@@ -37,7 +37,7 @@ public sealed class ConnectionCostsWriter<T>
         this.implClazz = implClazz;
         this.forwardSize = forwardSize;
         this.backwardSize = backwardSize;
-        this.costs = Special.ByteBuffer.Allocate(2 * backwardSize * forwardSize);
+        this.costs = Special.ByteBuffer.Wrap(new byte[2 * backwardSize * forwardSize]);
     }
 
     public void Add(int forwardId, int backwardId, int cost)

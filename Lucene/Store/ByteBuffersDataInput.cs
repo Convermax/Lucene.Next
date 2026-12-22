@@ -618,7 +618,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             List<Special.ByteBuffer> cloned = buffers.SubList(checked((int)(absStart / blockBytes)), checked((int)(absEnd / blockBytes + (endOffset == 0 ? 0 : 1)))).Stream().Map(((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LittleEndian))).Collect(Collectors.ToList<Special.ByteBuffer>());
             if (endOffset == 0)
             {
-                cloned.Add(Special.ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian));
+                cloned.Add(Special.ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian));
             }
 
             cloned[0].Position = (checked((int)(absStart & blockMask)));

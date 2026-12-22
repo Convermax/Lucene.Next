@@ -38,7 +38,7 @@ public abstract class ConnectionCosts
             int backwardSize = @in.ReadVInt();
             int size = forwardSize * backwardSize;
             // copy the matrix into a direct byte buffer
-            Special.ByteBuffer tmpBuffer = Special.ByteBuffer.Allocate(size * 2);
+            Special.ByteBuffer tmpBuffer = Special.ByteBuffer.Wrap(new byte[size * 2]);
             int accum = 0;
             for (int j = 0; j < backwardSize; j++)
             {

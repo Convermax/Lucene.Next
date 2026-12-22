@@ -51,7 +51,7 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
             Lucene.Store.DataInput @in = new InputStreamDataInput(dictIS);
             CodecUtil.CheckHeader(@in, dictCodecHeader, dictCodecVersion, dictCodecVersion);
             int size = @in.ReadVInt();
-            Special.ByteBuffer tmpBuffer = Special.ByteBuffer.Allocate(size);
+            Special.ByteBuffer tmpBuffer = Special.ByteBuffer.Wrap(new byte[size]);
             ReadableByteChannel channel = Channels.NewChannel<ReadableByteChannel>(dictIS);
             int read = channel.Read(tmpBuffer);
             if (read != size)

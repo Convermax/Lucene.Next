@@ -24,11 +24,11 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 {
-    private static readonly Special.ByteBuffer EMPTY = Special.ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian);
+    private static readonly Special.ByteBuffer EMPTY = Special.ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     private static readonly byte[] EMPTY_BYTE_ARRAY = new byte[0]
     {
     };
-    public static readonly IntFunction<Special.ByteBuffer> ALLOCATE_BB_ON_HEAP = Special.ByteBuffer.Allocate;
+    public static readonly IntFunction<Special.ByteBuffer> ALLOCATE_BB_ON_HEAP = size => Special.ByteBuffer.Wrap(new byte[size]);
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
