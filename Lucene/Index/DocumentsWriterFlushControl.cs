@@ -760,24 +760,19 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     {
         if (!(ThreadingUtils.HoldsLock(this)))
             throw new InvalidOperationException("Thread.HoldsLock(this)");
-        Stack<DocumentsWriterPerThread> toRemove = new Stack<DocumentsWriterPerThread>();
-        IEnumerator<DocumentsWriterPerThread> iterator = blockedFlushes.GetEnumerator();
-        while (iterator.MoveNext())
+        for (int remaining = blockedFlushes.Count; remaining > 0; remaining--)
         {
-            DocumentsWriterPerThread blockedFlush = iterator.Current;
+            DocumentsWriterPerThread blockedFlush = blockedFlushes.Dequeue();
             if (blockedFlush.deleteQueue == flushingQueue)
             {
-                toRemove.Push(blockedFlush);
-                //iterator.Remove();
                 AddFlushingDWPT(blockedFlush);
                 // don't decr pending here - it's already done when DWPT is blocked
                 flushQueue.Add(blockedFlush);
             }
-        }
-        blockedFlushes.Clear();
-        foreach (var item in blockedFlushes.Reverse().Except(toRemove))
-        {
-            blockedFlushes.Add(item);
+            else
+            {
+                blockedFlushes.Enqueue(blockedFlush);
+            }
         }
     }
 
