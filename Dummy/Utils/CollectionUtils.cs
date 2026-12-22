@@ -322,6 +322,20 @@ public static class CollectionUtils
     }
     public static TV PutIfAbsent<TK, TV>(this IDictionary<TK, TV> current, TK key, TV val)
     {
+        if (current is ConcurrentDictionary<TK, TV> concurrent)
+        {
+            while (true)
+            {
+                if (concurrent.TryGetValue(key, out var existing))
+                {
+                    return existing;
+                }
+                if (concurrent.TryAdd(key, val))
+                {
+                    return default;
+                }
+            }
+        }
         if(current.TryGetValue(key, out var old))
         {
             return old;
