@@ -44,7 +44,22 @@ public static class ThreadingUtils
     }
     public static bool TryLock(this Lock @lock, long time, TimeUnit unit)
     {
-        return @lock.TryEnter();
+        ArgumentNullException.ThrowIfNull(unit);
+        if (time <= 0)
+            return @lock.TryEnter();
+        long timeoutNanos = unit.ToNanos(time);
+        if (timeoutNanos <= 0)
+            return @lock.TryEnter();
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (true)
+        {
+            long remainingNanos = timeoutNanos - System.Diagnostics.Stopwatch.GetElapsedTime(start).Ticks * 100;
+            if (remainingNanos <= 0)
+                return false;
+            int waitMs = (int)Math.Min((remainingNanos - 1) / 1_000_000 + 1, int.MaxValue);
+            if (@lock.TryEnter(waitMs))
+                return true;
+        }
     }
     public static bool IsHeldByCurrentThread(this Lock @lock)
     {
