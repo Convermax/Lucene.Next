@@ -39,4 +39,8 @@ public static class NetworkingUtils
         var ip = new IPAddress(addr);
         return ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip;
     }
+    public static string ToExternalForm(this Uri uri)
+    {
+        return uri.AbsoluteUri;
+    }
 }

@@ -42,7 +42,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     public HyphenationTree()
     {
         // usually a small table
-        stoplist = new Dictionary(23);
+        stoplist = new Dictionary<string, List<object>>(23);
         classmap = new TernaryTree();
         vspace = new ByteVector();
         // this reserves index 0, which we don't use
@@ -57,7 +57,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     /// <returns>the index into the vspace array where the packed values are stored.</returns>
     protected virtual int PackValues(string values)
     {
-        int i, n = values.Length();
+        int i, n = values.Length;
         int m = (n & 1) == 1 ? (n >> 1) + 2 : (n >> 1) + 1;
         int offset = vspace.Alloc(m);
         byte[] va = vspace.GetArray();
@@ -173,7 +173,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
             v = vspace[k++];
         }
 
-        byte[] res = new byte[buf.Length()];
+        byte[] res = new byte[buf.Length];
         for (int i = 0; i < res.Length; i++)
         {
             res[i] = (byte)(buf.CharAt(i));
@@ -372,7 +372,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         // check exception list first
         string sw = new string (word, 1, len);
         List<object> hw;
-        if ((hw = stoplist[sw]) != null)
+        if (stoplist.TryGetValue(sw, out hw) && hw != null)
         {
             // assume only simple hyphens (Hyphen.pre="-", Hyphen.post = Hyphen.no =
             // null)
@@ -384,7 +384,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
                 // result[k] = corresponding index(w)
                 if (o is string s)
                 {
-                    j += s.Length();
+                    j += s.Length;
                     if (j >= remainCharCount && j < (len - pushCharCount))
                     {
                         result[k++] = j + iIgnoreAtBeginning;
@@ -400,7 +400,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
             // word end marker
             word[len + 1] = '.';
             // null terminated
-            word[len + 2] = 0;
+            word[len + 2] = (char)0;
             // initialized to zero
             byte[] il = new byte[len + 3];
             for (i = 0; i < len + 1; i++)
@@ -449,12 +449,12 @@ public class HyphenationTree : TernaryTree, PatternConsumer
     /// </summary>
     public virtual void AddClass(string chargroup)
     {
-        if (chargroup.Length() > 0)
+        if (chargroup.Length > 0)
         {
             char equivChar = chargroup.CharAt(0);
             char[] key = new char[2];
-            key[1] = 0;
-            for (int i = 0; i < chargroup.Length(); i++)
+            key[1] = (char)0;
+            for (int i = 0; i < chargroup.Length; i++)
             {
                 key[0] = chargroup.CharAt(i);
                 classmap.Insert(key, 0, equivChar);

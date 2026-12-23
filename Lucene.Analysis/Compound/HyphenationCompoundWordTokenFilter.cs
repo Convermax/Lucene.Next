@@ -129,14 +129,14 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
         // NOTE:
         // we check against token and the token that is one character
         // shorter to avoid problems with genitive 's characters and other binding characters
-        if (dictionary != null && !this.calcSubMatches && (dictionary.Contains(termAtt.Buffer(), 0, termAtt.Length) || termAtt.Length > 1 && dictionary.Contains(termAtt.Buffer(), 0, termAtt.Length - 1)))
+        if (dictionary != null && !this.calcSubMatches && (dictionary.Contains(termAtt.Buffer, 0, termAtt.Length) || termAtt.Length > 1 && dictionary.Contains(termAtt.Buffer, 0, termAtt.Length - 1)))
         {
             // the whole token is in the dictionary - do not decompose
             return;
         }
 
         // get the hyphenation points
-        Hyphenation hyphens = hyphenator.Hyphenate(termAtt.Buffer(), 0, termAtt.Length, 1, 1);
+        Lucene.Analysis.Compound.Hyphenation.Hyphenation hyphens = hyphenator.Hyphenate(termAtt.Buffer, 0, termAtt.Length, 1, 1);
         // No hyphen points found -> exit
         if (hyphens == null)
         {
@@ -178,7 +178,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
                 }
 
                 // check the dictionary
-                if (dictionary == null || dictionary.Contains(termAtt.Buffer(), start, partLength))
+                if (dictionary == null || dictionary.Contains(termAtt.Buffer, start, partLength))
                 {
                     tokens.Add(new CompoundToken(this, start, partLength));
                     // mark the current hyp as consumed
@@ -189,7 +189,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
                         break;
                     }
                 }
-                else if (dictionary.Contains(termAtt.Buffer(), start, partLength - 1))
+                else if (dictionary.Contains(termAtt.Buffer, start, partLength - 1))
                 {
                     // check the dictionary again with a word that is one character
                     // shorter to avoid problems with genitive 's characters and

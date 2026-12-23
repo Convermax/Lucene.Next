@@ -241,15 +241,16 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector.Reflect(typeof(MockRetainAttribute), "retain", retain);
+            reflector(typeof(MockRetainAttribute), "retain", retain);
         }
     }
 
     private class MockRetainAttributeFilter : TokenFilter
     {
-        internal MockRetainAttribute retainAtt = AddAttribute<MockRetainAttribute>(typeof(MockRetainAttribute));
+        internal MockRetainAttribute retainAtt;
         internal MockRetainAttributeFilter(TokenStream input) : base(input)
         {
+            retainAtt = AddAttribute<MockRetainAttribute>(typeof(MockRetainAttribute));
         }
 
         public override bool IncrementToken()

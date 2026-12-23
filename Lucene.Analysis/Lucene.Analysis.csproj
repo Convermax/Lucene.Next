@@ -8,10 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Compound\HyphenationCompoundWordTokenFilter.cs" />
-    <Compile Remove="Compound\HyphenationCompoundWordTokenFilterFactory.cs" />
-    <Compile Remove="Compound\Hyphenation\HyphenationTree.cs" />
-    <Compile Remove="Compound\Hyphenation\PatternParser.cs" />
     <Compile Remove="Hunspell\ISO8859_14Decoder.cs" />
     <Compile Remove="Miscellaneous\DateRecognizerFilter.cs" />
     <Compile Remove="Miscellaneous\DateRecognizerFilterFactory.cs" />
@@ -109,10 +105,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Compound\HyphenationCompoundWordTokenFilter.cs" />
-    <None Include="Compound\HyphenationCompoundWordTokenFilterFactory.cs" />
-    <None Include="Compound\Hyphenation\HyphenationTree.cs" />
-    <None Include="Compound\Hyphenation\PatternParser.cs" />
     <None Include="Hunspell\ISO8859_14Decoder.cs" />
     <None Include="Miscellaneous\DateRecognizerFilter.cs" />
     <None Include="Miscellaneous\DateRecognizerFilterFactory.cs" />
