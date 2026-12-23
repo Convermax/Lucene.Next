@@ -692,6 +692,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             }
 
             int bits = (int)((infoAndBits & TYPE_MASK));
+            if (!(bits <= NUMERIC_DOUBLE))
+                throw new InvalidOperationException("bits=" + Integer.ToHexString(bits));
+
             switch (visitor.NeedsField(fieldInfo))
             {
                 case StoredFieldVisitor.Status.YES:
