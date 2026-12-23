@@ -6,6 +6,7 @@ import path from 'node:path';
 const usage = `usage:
   node run-tests.mjs run <checkout> <test project> <out.tsv> [--jobs 8] [--timeout 60] [--filter <regex>] [--container <name>]
   node run-tests.mjs compare <before.tsv> <after.tsv>
+  node run-tests.mjs merge <out.tsv> <run.tsv>...        every test that failed in at least one of the runs
 
 --container runs the classes in a running Linux container that holds the build output in /tests/<test project>.`;
 
@@ -100,11 +101,15 @@ async function run([checkout, project, out], named) {
     }
   };
   await Promise.all(Array.from({ length: Number(named.jobs ?? 8) }, worker));
-  rows.sort((a, b) => a.name.localeCompare(b.name));
-  const columns = ['name', 'state', 'total', 'failed', 'slow', 'skipped', 'seconds', 'names', 'slowNames'];
-  fs.writeFileSync(out, `${[columns, ...rows.map((row) => columns.map((key) => row[key]))].map((line) => line.join('\t')).join('\n')}\n`);
+  save(out, rows);
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
   console.log(`${project}: ${summary(rows)}`);
+}
+
+function save(file, rows) {
+  rows.sort((a, b) => a.name.localeCompare(b.name));
+  const columns = ['name', 'state', 'total', 'failed', 'slow', 'skipped', 'seconds', 'names', 'slowNames'];
+  fs.writeFileSync(file, `${[columns, ...rows.map((row) => columns.map((key) => row[key]))].map((line) => line.join('\t')).join('\n')}\n`);
 }
 
 function load(file) {
@@ -141,12 +146,39 @@ function compare([before, after]) {
   process.exitCode = worse > 0 ? 1 : 0;
 }
 
+function merge([out, ...runs]) {
+  const merged = new Map();
+  for (const file of runs) {
+    for (const [name, row] of load(file)) {
+      const known = merged.get(name) ?? row;
+      const union = (key) => [...new Set(`${known[key]}|${row[key]}`.split('|').filter(Boolean))].sort();
+      const [names, slowNames] = [union('names'), union('slowNames')];
+      const most = (key) => Math.max(Number(known[key]), Number(row[key]));
+      merged.set(name, {
+        name,
+        state: [known.state, row.state].includes('done') ? 'done' : row.state,
+        total: most('total'),
+        failed: names.length,
+        slow: slowNames.length,
+        skipped: most('skipped'),
+        seconds: most('seconds'),
+        names: names.join('|'),
+        slowNames: slowNames.join('|'),
+      });
+    }
+  }
+  save(out, [...merged.values()]);
+  console.log(`${runs.length} runs: ${summary([...merged.values()])}`);
+}
+
 const [command, ...argv] = process.argv.slice(2);
 const { named, rest } = options(argv);
 if (command === 'run' && rest.length === 3) {
   await run(rest, named);
 } else if (command === 'compare' && rest.length === 2) {
   compare(rest);
+} else if (command === 'merge' && rest.length > 1) {
+  merge(rest);
 } else {
   console.error(usage);
   process.exit(1);

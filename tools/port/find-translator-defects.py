@@ -2,7 +2,7 @@
 
 usage: python tools/port/find-translator-defects.py <java tree> <C# checkout>
 
-The Java tree is an extract of the commit the C# mirrors (docs/port/WORKSPACE.md).
+The Java tree is an extract of the commit the C# mirrors (docs/workspace.md).
 """
 import collections
 import pathlib

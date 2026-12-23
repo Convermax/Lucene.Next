@@ -1,0 +1,325 @@
+name	state	total	failed	slow	skipped	seconds	names	slowNames
+Lucene.Analysis.Ar.TestArabicAnalyzer	done	8	0	0	0	5.4		
+Lucene.Analysis.Ar.TestArabicFilters	done	4	3	0	0	5	TestBogusArguments|TestNormalizer|TestStemmer	
+Lucene.Analysis.Ar.TestArabicNormalizationFilter	done	15	0	0	0	5.3		
+Lucene.Analysis.Ar.TestArabicStemFilter	done	23	0	0	0	5.5		
+Lucene.Analysis.Bg.TestBulgarianAnalyzer	done	7	0	0	0	5.2		
+Lucene.Analysis.Bg.TestBulgarianStemFilterFactory	done	2	2	0	0	4.9	TestBogusArguments|TestStemming	
+Lucene.Analysis.Bg.TestBulgarianStemmer	done	7	0	0	0	5.4		
+Lucene.Analysis.Bn.TestBengaliAnalyzer	done	4	0	0	0	5.2		
+Lucene.Analysis.Bn.TestBengaliFilters	done	4	4	0	0	5.1	TestBengaliNormalizer|TestBogusArguments|TestIndicNormalizer|TestStemmer	
+Lucene.Analysis.Bn.TestBengaliNormalizer	done	10	0	0	0	7.1		
+Lucene.Analysis.Bn.TestBengaliStemmer	done	4	0	0	0	6.1		
+Lucene.Analysis.Boost.TestDelimitedBoostTokenFilter	done	2	1	0	0	6	TestBoosts	
+Lucene.Analysis.Br.TestBrazilianAnalyzer	done	7	0	0	0	7.2		
+Lucene.Analysis.Br.TestBrazilianStemFilterFactory	done	2	2	0	0	6.8	TestBogusArguments|TestStemming	
+Lucene.Analysis.Ca.TestCatalanAnalyzer	done	5	4	0	0	7	TestBasics|TestContractions|TestExclude|TestRandomStrings	
+Lucene.Analysis.Charfilter.TestHTMLStripCharFilter	done	36	36	0	0	8.1	Test|TestBR|TestBufferOverflow|TestCDATA|TestCloseBR|TestComment|TestEntities|TestEqualsAtEndOfAttributeBug|TestEscapeBR|TestEscapeScript|TestEscapeStyle|TestForIssue10520|TestForIssue10520Regression|TestGamma|TestHTML|TestInlineTagsNoSpace|TestLegalOffsets|TestMSWord14GeneratedHTML|TestMSWordMalformedProcessingInstruction|TestMalformedHTML|TestMoreEntities|TestOffsets|TestRandom|TestRandomBrokenHTML|TestRandomHugeStrings|TestRandomText|TestReserved|TestScriptQuotes|TestServerSideIncludes|TestSingleQuoteEqualsAtEndOfAttributeBug|TestSpaceAfterEquals|TestStyle|TestSupplementaryCharsInTags|TestUTF16Surrogates|TestUnclosedAngleBang|TestUppercaseCharacterEntityVariants	
+Lucene.Analysis.Charfilter.TestHTMLStripCharFilterFactory	done	7	6	0	0	6.9	TestEmptyEscapedTags|TestEscapedTags|TestNoEscapedTags|TestNothingChanged|TestSeparatorOnlyEscapedTags|TestSingleEscapedTag	
+Lucene.Analysis.Charfilter.TestMappingCharFilter	done	17	17	0	0	7.5	Test1to1|Test1to2|Test1to3|Test2to1|Test2to4|Test3to1|Test4to2|Test5to0|TestChained|TestFinalOffsetSpecialCase|TestFullWidthChar|TestNonBMPChar|TestNothingChange|TestRandom|TestRandomMaps|TestRandomMaps2|TestTokenStream	
+Lucene.Analysis.Charfilter.TestMappingCharFilterFactory	done	2	1	0	0	10.7	TestParseString	
+Lucene.Analysis.Cjk.TestCJKAnalyzer	done	17	1	0	0	20.2	TestChangedOffsets	
+Lucene.Analysis.Cjk.TestCJKBigramFilter	done	8	0	0	0	13.4		
+Lucene.Analysis.Cjk.TestCJKBigramFilterFactory	done	4	4	0	0	10.4	TestBogusArguments|TestDefaults|TestHanOnly|TestHanOnlyUnigrams	
+Lucene.Analysis.Cjk.TestCJKWidthCharFilter	done	6	3	0	0	11.7	TestFullWidthASCII|TestHalfWidthKana|TestRandom	
+Lucene.Analysis.Cjk.TestCJKWidthCharFilterFactory	done	2	1	0	0	11.5	Test	
+Lucene.Analysis.Cjk.TestCJKWidthFilter	done	4	0	0	0	12.2		
+Lucene.Analysis.Cjk.TestCJKWidthFilterFactory	done	2	2	0	0	12.7	Test|TestBogusArguments	
+Lucene.Analysis.Ckb.TestSoraniAnalyzer	done	7	0	0	0	14		
+Lucene.Analysis.Ckb.TestSoraniNormalizationFilter	done	8	0	0	0	10.5		
+Lucene.Analysis.Ckb.TestSoraniNormalizationFilterFactory	done	2	2	0	0	10.3	TestBogusArguments|TestNormalization	
+Lucene.Analysis.Ckb.TestSoraniStemFilter	done	11	1	0	0	10.2	TestVocabulary	
+Lucene.Analysis.Ckb.TestSoraniStemFilterFactory	done	2	2	0	0	9.7	TestBogusArguments|TestStemming	
+Lucene.Analysis.Classic.TestClassicAnalyzer	done	29	29	0	0	10.9	TestAcronyms|TestAlphanumeric|TestApostrophes|TestCPlusPlusHash|TestCompanyNames|TestComplianceFileName|TestComplianceManyTokens|TestComplianceNumericFile|TestComplianceNumericIncorrect|TestComplianceNumericLong|TestComplianceNumericWithDash|TestComplianceNumericWithUnderscores|TestDelimiters|TestDomainNames|TestEMailAddresses|TestJava14BWCompatibility|TestKorean|TestLucene1140|TestMaxTermLength|TestMaxTermLength2|TestMaxTermLength3|TestNumeric|TestRandomHugeStrings|TestRandomStrings|TestTSADash|TestTextWithNumbers|TestUnderscores|TestVariousText|TestWickedLongTerm	
+Lucene.Analysis.Classic.TestClassicFactories	done	4	4	0	0	8.9	TestBogusArguments|TestClassicFilter|TestClassicTokenizer|TestClassicTokenizerMaxTokenLength	
+Lucene.Analysis.Commongrams.TestCommonGramsFilter	done	11	0	0	0	9.5		
+Lucene.Analysis.Commongrams.TestCommonGramsFilterFactory	done	4	4	0	0	9.3	TestBogusArguments|TestDefaults|TestIgnoreCase|TestInform	
+Lucene.Analysis.Commongrams.TestCommonGramsQueryFilterFactory	done	4	4	0	0	11.5	TestBogusArguments|TestCompleteGraph|TestDefaults|TestInform	
+Lucene.Analysis.Compound.TestDictionaryCompoundWordTokenFilterFactory	done	2	2	0	0	12.6	TestBogusArguments|TestDecompounding	
+Lucene.Analysis.Compound.TestHyphenationCompoundWordTokenFilterFactory	done	4	4	0	0	12.6	TestBogusArguments|TestHyphenationOnly|TestHyphenationWithDictionary|TestLucene8183	
+Lucene.Analysis.Core.TestAnalyzers	done	10	0	0	0	26.3		
+Lucene.Analysis.Core.TestCoreFactories	done	4	0	0	0	11.7		
+Lucene.Analysis.Core.TestDecimalDigitFilter	done	6	2	0	0	13.7	TestRandom|TestRandomSequences	
+Lucene.Analysis.Core.TestDecimalDigitFilterFactory	done	2	2	0	0	13.1	TestBogusArguments|TestNormalization	
+Lucene.Analysis.Core.TestDuelingAnalyzers	done	6	0	0	0	17.3		
+Lucene.Analysis.Core.TestFactories	done	1	0	0	1	9.7		
+Lucene.Analysis.Core.TestFlattenGraphFilter	done	25	0	0	0	13.7		
+Lucene.Analysis.Core.TestKeywordAnalyzer	done	3	0	0	0	20.3		
+Lucene.Analysis.Core.TestKeywordTokenizer	done	3	1	0	0	9.8	TestParamsFactory	
+Lucene.Analysis.Core.TestStopAnalyzer	done	3	0	0	0	10.5		
+Lucene.Analysis.Core.TestStopFilterFactory	done	3	3	0	0	10.7	TestBogusArguments|TestBogusFormats|TestInform	
+Lucene.Analysis.Core.TestTypeTokenFilter	done	3	0	0	0	11.1		
+Lucene.Analysis.Core.TestTypeTokenFilterFactory	done	5	5	0	0	12.4	TestBogusArguments|TestCreationWithBlackList|TestCreationWithWhiteList|TestInform|TestMissingTypesParameter	
+Lucene.Analysis.Core.TestUnicodeWhitespaceTokenizer	done	4	1	0	0	12.8	TestParamsFactory	
+Lucene.Analysis.Core.TestWhitespaceAnalyzer	done	2	0	0	0	12.2		
+Lucene.Analysis.Custom.TestCustomAnalyzer	done	26	14	0	0	13.5	TestConditions|TestConditionsWithResourceLoader|TestConditionsWithWrappedResourceLoader|TestFactoryHtmlStripClassicFolding|TestHtmlStripClassicFolding|TestNormalization|TestNormalizationWithMultipleCharFilters|TestNormalizationWithMultipleTokenFilters|TestStopWordsFromClasspath|TestStopWordsFromClasspathWithMap|TestStopWordsFromFile|TestStopWordsFromFileAbsolute|TestWhitespaceFactoryWithFolding|TestWhitespaceWithFolding	
+Lucene.Analysis.Cz.TestCzechAnalyzer	done	5	0	0	0	12		
+Lucene.Analysis.Cz.TestCzechStemFilterFactory	done	2	2	0	0	12.1	TestBogusArguments|TestStemming	
+Lucene.Analysis.Cz.TestCzechStemmer	done	9	0	0	0	10.8		
+Lucene.Analysis.Da.TestDanishAnalyzer	done	4	4	0	0	9.8	TestBasics|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.De.TestGermanAnalyzer	done	5	3	0	0	9.6	TestGermanSpecials|TestRandomStrings|TestReusableTokenStream	
+Lucene.Analysis.De.TestGermanLightStemFilter	done	4	1	0	0	7.6	TestVocabulary	
+Lucene.Analysis.De.TestGermanLightStemFilterFactory	done	2	2	0	0	7.3	TestBogusArguments|TestStemming	
+Lucene.Analysis.De.TestGermanMinimalStemFilter	done	5	1	0	0	7.1	TestVocabulary	
+Lucene.Analysis.De.TestGermanMinimalStemFilterFactory	done	2	2	0	0	6.9	TestBogusArguments|TestStemming	
+Lucene.Analysis.De.TestGermanNormalizationFilter	done	5	0	0	0	7.4		
+Lucene.Analysis.De.TestGermanNormalizationFilterFactory	done	2	2	0	0	6.9	TestBogusArguments|TestStemming	
+Lucene.Analysis.De.TestGermanStemFilter	done	4	1	0	0	7.6	TestStemming	
+Lucene.Analysis.De.TestGermanStemFilterFactory	done	2	2	0	0	7.1	TestBogusArguments|TestStemming	
+Lucene.Analysis.El.TestGreekAnalyzer	done	3	3	0	0	7	TestAnalyzer|TestRandomStrings|TestReusableTokenStream	
+Lucene.Analysis.El.TestGreekLowerCaseFilterFactory	done	2	2	0	0	9.6	TestBogusArguments|TestNormalization	
+Lucene.Analysis.El.TestGreekStemFilterFactory	done	2	2	0	0	9	TestBogusArguments|TestStemming	
+Lucene.Analysis.El.TestGreekStemmer	done	7	7	0	0	10.4	TestAdjectives|TestEmptyTerm|TestExceptions|TestFeminineNouns|TestMasculineNouns|TestNeuterNouns|TestVerbs	
+Lucene.Analysis.Email.TestUAX29URLEmailAnalyzer	done	34	34	0	0	11.9	TestAlphanumericSA|TestAmharic|TestApostrophesSA|TestArabic|TestAramaic|TestArmenian|TestBasicEmails|TestBasicURLs|TestBengali|TestChinese|TestCombiningMarks|TestDelimitersSA|TestEmpty|TestFarsi|TestGreek|TestHugeDoc|TestJapanese|TestKorean|TestKoreanSA|TestLUCENE1545|TestLao|TestMailtoSchemeEmails|TestMaxTokenLengthDefault|TestMaxTokenLengthNonDefault|TestNoSchemeURLs|TestNumericSA|TestOffsets|TestRandomStrings|TestSupplementary|TestTextWithNumbersSA|TestThai|TestTibetan|TestTypes|TestVariousTextSA	
+Lucene.Analysis.Email.TestUAX29URLEmailTokenizer	done	46	45	0	1	12.5	TestAlphanumericSA|TestAmharic|TestApostrophesSA|TestArabic|TestAramaic|TestArmenian|TestBengali|TestChinese|TestCombiningMarks|TestDelimitersSA|TestEmailTokenization|TestEmails|TestEmoji|TestEmojiRegionalIndicator|TestEmojiSequence|TestEmojiSequenceWithModifier|TestEmojiTagSequence|TestEmojiTokenization|TestEmojiVariationSequence|TestEmpty|TestExampleURLs|TestFarsi|TestGreek|TestHugeDoc|TestJapanese|TestKorean|TestKoreanSA|TestLUCENE1545|TestLao|TestMailtoSchemeEmails|TestMid|TestNumericSA|TestOffsets|TestRandomHugeStrings|TestRandomStrings|TestSupplementary|TestTextWithNumbersSA|TestThai|TestTibetan|TestTypes|TestURLs|TestUnicodeEmojiTests|TestUnicodeWordBreaks|TestVariousTextSA|TestWikiURLs	
+Lucene.Analysis.Email.TestUAX29URLEmailTokenizerFactory	done	10	8	0	0	10.4	TestArabic|TestChinese|TestEmails|TestHyphen|TestKorean|TestMaxTokenLength|TestUAX29URLEmailTokenizer|TestURLs	
+Lucene.Analysis.En.TestEnglishAnalyzer	done	4	0	0	0	10.3		
+Lucene.Analysis.En.TestEnglishMinimalStemFilter	done	3	0	0	0	10.2		
+Lucene.Analysis.En.TestEnglishMinimalStemFilterFactory	done	2	2	0	0	10.3	TestBogusArguments|TestStemming	
+Lucene.Analysis.En.TestKStemFilterFactory	done	2	2	0	0	8.3	TestBogusArguments|TestStemming	
+Lucene.Analysis.En.TestKStemmer	done	4	2	0	1	9	TestRandomStrings|TestVocabulary	
+Lucene.Analysis.En.TestPorterStemFilter	done	4	1	0	0	8.5	DoTestPorterStemFilter	
+Lucene.Analysis.En.TestPorterStemFilterFactory	done	2	2	0	0	8	TestBogusArguments|TestStemming	
+Lucene.Analysis.Es.TestSpanishAnalyzer	done	4	4	0	0	7.8	TestBasics|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.Es.TestSpanishLightStemFilter	done	3	1	0	0	8.6	TestVocabulary	
+Lucene.Analysis.Es.TestSpanishLightStemFilterFactory	done	2	2	0	0	8.5	TestBogusArguments|TestStemming	
+Lucene.Analysis.Es.TestSpanishMinimalStemFilter	done	3	0	0	0	8.4		
+Lucene.Analysis.Es.TestSpanishMinimalStemFilterFactory	done	2	2	0	0	8.5	TestBogusArguments|TestStemming	
+Lucene.Analysis.Es.TestSpanishPluralStemFilter	done	3	1	0	0	11	TestVocabulary	
+Lucene.Analysis.Es.TestSpanishPluralStemFilterFactory	done	2	2	0	0	10.4	TestBogusArguments|TestStemming	
+Lucene.Analysis.Et.TestEstonianAnalyzer	done	2	1	0	0	10.5	TestBasics	
+Lucene.Analysis.Eu.TestBasqueAnalyzer	done	4	3	0	0	10.6	TestBasics|TestExclude|TestRandomStrings	
+Lucene.Analysis.Fa.TestPersianAnalyzer	done	9	0	0	0	18.5		
+Lucene.Analysis.Fa.TestPersianCharFilter	done	2	0	0	0	10.5		
+Lucene.Analysis.Fa.TestPersianNormalizationFilter	done	7	0	0	0	11.2		
+Lucene.Analysis.Fa.TestPersianNormalizationFilterFactory	done	3	3	0	0	11	TestBogusArguments|TestNormalization|TestStemmer	
+Lucene.Analysis.Fa.TestPersianStemFilter	done	11	0	0	0	11.4		
+Lucene.Analysis.Fi.TestFinnishAnalyzer	done	4	4	0	0	9	TestBasics|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.Fi.TestFinnishLightStemFilter	done	4	1	0	0	16.7	TestVocabulary	
+Lucene.Analysis.Fi.TestFinnishLightStemFilterFactory	done	2	2	0	0	16.5	TestBogusArguments|TestStemming	
+Lucene.Analysis.Fr.TestFrenchAnalyzer	done	7	6	0	0	18.1	TestAccentInsensitive|TestAnalyzer|TestElision|TestRandomStrings|TestReusableTokenStream|TestStopwordsCasing	
+Lucene.Analysis.Fr.TestFrenchLightStemFilter	done	5	1	0	0	17.5	TestVocabulary	
+Lucene.Analysis.Fr.TestFrenchLightStemFilterFactory	done	2	2	0	0	15.7	TestBogusArguments|TestStemming	
+Lucene.Analysis.Fr.TestFrenchMinimalStemFilter	done	6	1	0	0	16	TestVocabulary	
+Lucene.Analysis.Fr.TestFrenchMinimalStemFilterFactory	done	2	2	0	0	13	TestBogusArguments|TestStemming	
+Lucene.Analysis.Ga.TestIrishAnalyzer	done	6	6	0	0	12	TestBasics|TestContractions|TestExclude|TestHyphens|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.Ga.TestIrishLowerCaseFilter	done	2	0	0	0	10.7		
+Lucene.Analysis.Ga.TestIrishLowerCaseFilterFactory	done	2	2	0	0	10.5	TestBogusArguments|TestCasing	
+Lucene.Analysis.Gl.TestGalicianAnalyzer	done	4	3	0	0	10.7	TestBasics|TestExclude|TestRandomStrings	
+Lucene.Analysis.Gl.TestGalicianMinimalStemFilter	done	5	5	0	0	11.6	TestEmptyTerm|TestExceptions|TestKeyword|TestPlural|TestRandomStrings	
+Lucene.Analysis.Gl.TestGalicianMinimalStemFilterFactory	done	2	2	0	0	11.2	TestBogusArguments|TestStemming	
+Lucene.Analysis.Gl.TestGalicianStemFilter	done	2	2	0	0	11	TestEmptyTerm|TestVocabulary	
+Lucene.Analysis.Gl.TestGalicianStemFilterFactory	done	2	2	0	0	11.2	TestBogusArguments|TestStemming	
+Lucene.Analysis.Hi.TestHindiAnalyzer	done	5	0	0	0	11.4		
+Lucene.Analysis.Hi.TestHindiFilters	done	4	4	0	0	11.8	TestBogusArguments|TestHindiNormalizer|TestIndicNormalizer|TestStemmer	
+Lucene.Analysis.Hi.TestHindiNormalizer	done	3	0	0	0	10.7		
+Lucene.Analysis.Hi.TestHindiStemmer	done	5	0	0	0	11		
+Lucene.Analysis.Hu.TestHungarianAnalyzer	done	4	4	0	0	11.2	TestBasics|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.Hu.TestHungarianLightStemFilter	done	3	1	0	0	10.1	TestVocabulary	
+Lucene.Analysis.Hu.TestHungarianLightStemFilterFactory	done	2	2	0	0	10	TestBogusArguments|TestStemming	
+Lucene.Analysis.Hunspell.Test64kAffixes	done	1	0	0	0	17		
+Lucene.Analysis.Hunspell.TestAffixCondition	done	7	1	0	0	9.8	TestNonHunspellPatternCharacters	
+Lucene.Analysis.Hunspell.TestAllCaps	done	2	2	0	0	10	TestGood|TestWrong	
+Lucene.Analysis.Hunspell.TestAllDictionaries	done	2	1	0	1	9.5	TestDictionariesLoadSuccessfully	
+Lucene.Analysis.Hunspell.TestAlternateCasing	done	1	0	0	0	9.5		
+Lucene.Analysis.Hunspell.TestBaseUtf	done	1	0	0	0	9.8		
+Lucene.Analysis.Hunspell.TestCaseInsensitive	done	5	5	0	0	9.7	TestAllStems|TestBogusStems|TestCaseInsensitivity|TestRecursiveSuffix|TestSimplePrefix	
+Lucene.Analysis.Hunspell.TestCaseSensitive	done	1	1	0	0	10.7	TestAllPossibilities	
+Lucene.Analysis.Hunspell.TestCheckSharpS	done	1	1	0	0	10	TestSharpS	
+Lucene.Analysis.Hunspell.TestCircumfix	done	1	0	0	0	10		
+Lucene.Analysis.Hunspell.TestComplexPrefix	done	1	0	0	0	10.4		
+Lucene.Analysis.Hunspell.TestCompressed	done	1	1	0	0	10.3	Test	
+Lucene.Analysis.Hunspell.TestCondition	done	1	1	0	0	11	TestStemming	
+Lucene.Analysis.Hunspell.TestCondition2	done	1	0	0	0	11.6		
+Lucene.Analysis.Hunspell.TestConv	done	1	1	0	0	11.2	TestConversion	
+Lucene.Analysis.Hunspell.TestDependencies	done	1	1	0	0	9	DoTestDependencies	
+Lucene.Analysis.Hunspell.TestDictionary	done	16	14	0	0	9.6	TestCommonForgivableErrors|TestCompressedBeforeSetDictionary|TestCompressedDictionary|TestCompressedEmptyAliasDictionary|TestCustomMorphologicalData|TestForgivableErrors|TestInvalidData|TestProcessAllWords|TestProcessSuggestibleWords|TestReplacements|TestResourceCleanup|TestSetWithCrazyWhitespaceAndBOMs|TestSimpleDictionary|TestUsingFlagsBeforeFlagDirective	
+Lucene.Analysis.Hunspell.TestDoubleEscape	done	1	0	0	0	8.8		
+Lucene.Analysis.Hunspell.TestDutchIJ	done	1	1	0	0	8.6	TestStemming	
+Lucene.Analysis.Hunspell.TestEscaped	done	1	1	0	0	8.5	TestStemming	
+Lucene.Analysis.Hunspell.TestFlagLong	done	1	0	0	0	8.6		
+Lucene.Analysis.Hunspell.TestFlagNum	done	1	0	0	0	8.2		
+Lucene.Analysis.Hunspell.TestFullStrip	done	1	1	0	0	7.9	TestStemming	
+Lucene.Analysis.Hunspell.TestHomonyms	done	1	0	0	0	7.8		
+Lucene.Analysis.Hunspell.TestHunspell	done	15	12	0	0	15.3	TestAnalysisApi|TestAnalysisMorphData|TestCheckCanceled|TestCompressingApi|TestCompressingIsFastOnLargeUnrelatedWordSets|TestCompressingIsMinimal|TestCompressingWithProhibition|TestCustomCheckCanceledGivesPartialResult|TestExpandRootApi|TestStemmingApi|TestSuggestionOrderStabilityOnDictionaryEditing|TestSuggestionTimeLimit	
+Lucene.Analysis.Hunspell.TestHunspellStemFilter	done	5	5	0	0	9.1	TestEmptyTerm|TestIgnoreCaseNoSideEffects|TestKeywordAttribute|TestLongestOnly|TestRandomStrings	
+Lucene.Analysis.Hunspell.TestHunspellStemFilterFactory	done	2	2	0	0	9.7	TestBogusArguments|TestStemming	
+Lucene.Analysis.Hunspell.TestIgnore	done	1	1	0	0	10.2	TestExamples	
+Lucene.Analysis.Hunspell.TestKeepCase	done	1	1	0	0	10.5	TestPossibilities	
+Lucene.Analysis.Hunspell.TestMorph	done	1	0	0	0	11.4		
+Lucene.Analysis.Hunspell.TestMorphAlias	done	1	1	0	0	14.2	TestStemming	
+Lucene.Analysis.Hunspell.TestMorphData	done	1	1	0	0	14.2	TestStemming	
+Lucene.Analysis.Hunspell.TestNeedAffix	done	1	1	0	0	14.2	TestPossibilities	
+Lucene.Analysis.Hunspell.TestOnlyInCompound	done	1	1	0	0	14.2	TestPossibilities	
+Lucene.Analysis.Hunspell.TestOptionalCondition	done	1	1	0	0	14.2	TestStemming	
+Lucene.Analysis.Hunspell.TestPerformance	done	10	10	0	0	14.2	De|De_suggest|En|En_suggest|Fr|Fr_suggest|Ru|Ru_suggest|Uk|Uk_suggest	
+Lucene.Analysis.Hunspell.TestSpaces	done	1	1	0	0	9.3	TestStemming	
+Lucene.Analysis.Hunspell.TestSpellChecking	done	53	53	0	0	12	TestAllcaps|TestApplyOconvToSuggestions|TestBase|TestBaseUtf|TestBreak|TestBreakDefault|TestBreakOff|TestCheckCompoundCase|TestCheckCompoundDup|TestCheckCompoundPattern|TestCheckCompoundPattern2|TestCheckCompoundPattern3|TestCheckCompoundRep|TestCheckCompoundTriple|TestCheckSharpS|TestCompoundFlag|TestCompoundForbid|TestCompoundrule|TestCompoundrule2|TestCompoundrule3|TestCompoundrule4|TestCompoundrule5|TestCompoundrule6|TestCompoundrule7|TestCompoundrule8|TestDisallowCompoundOnlySuffixesAtTheVeryEnd|TestDisallowCompoundsWhenDictionaryContainsSeparatedWordPair|TestDoNotFailWhenExpandingRootWithLongerStrippingAffix|TestDotless_i|TestEmpty|TestFlagUtf8|TestForbiddenWord|TestForbiddenWord1|TestForbiddenWord2|TestForceUCase|TestGeneratedSuggestions|TestGermanCompounding|TestGermanManualCase|TestI53643_numbersWithSeparators|TestIJ|TestKeepcase|TestMapSuggestions|TestMaxNGramSugsDefaultIsNotUnlimited|TestMixedCaseSuggestionHeuristics|TestModifyingSuggestions|TestModifyingSuggestions2|TestNeedAffixOnAffixes|TestNoSuggest|TestPhSuggestions|TestPhSuggestions2|TestRepSuggestions|TestSimplifiedTriple|TestUseUSKeyboardAsDefaultKeyValue	
+Lucene.Analysis.Hunspell.TestStemmer	done	5	3	0	0	9.9	TestAllStems|TestSimplePrefix|TestSimpleSuffix	
+Lucene.Analysis.Hunspell.TestStrangeOvergeneration	done	1	1	0	0	9.1	TestStemming	
+Lucene.Analysis.Hunspell.TestTrigramAutomaton	done	2	2	0	0	8.6	TestRandomized|TestSameScore	
+Lucene.Analysis.Hunspell.TestTwoFold	done	1	1	0	0	8.5	TestExamples	
+Lucene.Analysis.Hunspell.TestTwoSuffixes	done	1	1	0	0	7.7	TestExamples	
+Lucene.Analysis.Hunspell.TestZeroAffix	done	1	1	0	0	7.7	TestStemming	
+Lucene.Analysis.Hunspell.TestZeroAffix2	done	1	1	0	0	7.7	TestStemming	
+Lucene.Analysis.Hy.TestArmenianAnalyzer	done	4	3	0	0	8.4	TestBasics|TestExclude|TestRandomStrings	
+Lucene.Analysis.Id.TestIndonesianAnalyzer	done	4	0	0	0	8.5		
+Lucene.Analysis.Id.TestIndonesianStemFilterFactory	done	3	3	0	0	7.8	TestBogusArguments|TestStemming|TestStemmingInflectional	
+Lucene.Analysis.Id.TestIndonesianStemmer	done	5	0	0	0	7.5		
+Lucene.Analysis.In.TestIndicNormalizer	done	2	0	0	0	7.2		
+Lucene.Analysis.It.TestItalianAnalyzer	done	5	5	0	0	7.3	TestBasics|TestContractions|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.It.TestItalianLightStemFilter	done	3	1	0	0	7.4	TestVocabulary	
+Lucene.Analysis.It.TestItalianLightStemFilterFactory	done	2	2	0	0	7.2	TestBogusArguments|TestStemming	
+Lucene.Analysis.Lt.TestLithuanianAnalyzer	done	4	1	0	0	7.4	TestRandomStrings	
+Lucene.Analysis.Lt.TestLithuanianStemming	done	9	9	0	0	8.2	TestAdjI|TestAdjII|TestAdjIII|TestHighFrequencyTerms|TestNounsI|TestNounsII|TestNounsIII|TestNounsIV|TestNounsV	
+Lucene.Analysis.Lv.TestLatvianAnalyzer	done	4	0	0	0	8.2		
+Lucene.Analysis.Lv.TestLatvianStemFilterFactory	done	2	2	0	0	7.7	TestBogusArguments|TestStemming	
+Lucene.Analysis.Lv.TestLatvianStemmer	done	10	0	0	0	8.2		
+Lucene.Analysis.Minhash.TestMinHashFilter	done	13	9	0	0	8.3	TestCollisions|TestHashNotRepeated|TestHashOrder|TestTokenStream1|TestTokenStream2|TestTokenStream3|TestTokenStream4|TestTokenStream5|TestTokenStreamSingleInput	
+Lucene.Analysis.Miscellaneous.TestASCIIFoldingFilter	done	5	5	0	0	7.3	TestAllFoldings|TestEmptyTerm|TestLatin1Accents|TestRandomStrings|TestUnmodifiedLetters	
+Lucene.Analysis.Miscellaneous.TestAsciiFoldingFilterFactory	done	1	1	0	0	7	TestMultiTermAnalysis	
+Lucene.Analysis.Miscellaneous.TestCapitalizationFilter	done	6	0	0	0	7.9		
+Lucene.Analysis.Miscellaneous.TestCapitalizationFilterFactory	done	23	23	0	0	8.2	TestBogusArguments|TestCapitalization|TestCapitalization10|TestCapitalization11|TestCapitalization12|TestCapitalization13|TestCapitalization2|TestCapitalization3|TestCapitalization4|TestCapitalization5|TestCapitalization6|TestCapitalization7|TestCapitalization8|TestCapitalization9|TestForceFirstLetterWithKeep|TestInvalidArguments|TestKeepIgnoreCase|TestKeepIgnoreCase2|TestKeepIgnoreCase3|TestMaxTokenLength|TestMaxWordCount|TestMaxWordCount2|TestMinWordLength	
+Lucene.Analysis.Miscellaneous.TestCodepointCountFilter	done	4	0	0	0	7.7		
+Lucene.Analysis.Miscellaneous.TestCodepointCountFilterFactory	done	3	3	0	0	7.4	TestBogusArguments|TestInvalidArguments|TestPositionIncrements	
+Lucene.Analysis.Miscellaneous.TestConcatenateGraphFilter	done	12	0	0	0	7.8		
+Lucene.Analysis.Miscellaneous.TestConcatenateGraphFilterFactory	done	6	6	0	0	7.7	Test|TestBogusArguments|TestEmptyTokenSeparator|TestPreservePositionIncrements|TestRequired|TestSeparator	
+Lucene.Analysis.Miscellaneous.TestConcatenatingTokenStream	done	4	0	0	0	7.6		
+Lucene.Analysis.Miscellaneous.TestConditionalTokenFilter	done	12	2	0	0	9.2	TestReadaheadWithFiltering|TestReadaheadWithNoFiltering	
+Lucene.Analysis.Miscellaneous.TestDelimitedTermFrequencyTokenFilter	done	3	0	0	0	7.5		
+Lucene.Analysis.Miscellaneous.TestDropIfFlaggedFilter	done	2	0	0	0	7.5		
+Lucene.Analysis.Miscellaneous.TestDropIfFlaggedFilterFactory	done	1	1	0	0	17.3	TestFactory	
+Lucene.Analysis.Miscellaneous.TestEmptyTokenStream	done	3	0	0	0	14.5		
+Lucene.Analysis.Miscellaneous.TestFingerprintFilter	done	6	0	0	0	13.5		
+Lucene.Analysis.Miscellaneous.TestFingerprintFilterFactory	done	3	3	0	0	12.9	Test|TestBogusArguments|TestRequired	
+Lucene.Analysis.Miscellaneous.TestFixBrokenOffsetsFilter	done	1	0	0	0	12.7		
+Lucene.Analysis.Miscellaneous.TestHyphenatedWordsFilter	done	5	0	0	0	11.5		
+Lucene.Analysis.Miscellaneous.TestKeepFilterFactory	done	2	2	0	0	11.9	TestBogusArguments|TestInform	
+Lucene.Analysis.Miscellaneous.TestKeepWordFilter	done	2	0	0	0	15.2		
+Lucene.Analysis.Miscellaneous.TestKeywordMarkerFilter	done	3	0	0	0	16.6		
+Lucene.Analysis.Miscellaneous.TestKeywordMarkerFilterFactory	done	7	7	0	0	17.1	TestBogusArguments|TestKeywords|TestKeywords2|TestKeywordsCaseInsensitive|TestKeywordsCaseInsensitive2|TestKeywordsCaseInsensitiveMixed|TestKeywordsMixed	
+Lucene.Analysis.Miscellaneous.TestKeywordRepeatFilter	done	2	2	0	0	15.4	TestBasic|TestComposition	
+Lucene.Analysis.Miscellaneous.TestLengthFilter	done	3	0	0	0	16.1		
+Lucene.Analysis.Miscellaneous.TestLengthFilterFactory	done	3	3	0	0	16	TestBogusArguments|TestInvalidArguments|TestPositionIncrements	
+Lucene.Analysis.Miscellaneous.TestLimitTokenCountAnalyzer	done	2	0	0	0	25.8		
+Lucene.Analysis.Miscellaneous.TestLimitTokenCountFilter	done	2	0	0	0	16.1		
+Lucene.Analysis.Miscellaneous.TestLimitTokenCountFilterFactory	done	3	3	0	0	16.2	Test|TestBogusArguments|TestRequired	
+Lucene.Analysis.Miscellaneous.TestLimitTokenOffsetFilter	done	2	1	0	0	16.3	Test	
+Lucene.Analysis.Miscellaneous.TestLimitTokenOffsetFilterFactory	done	3	3	0	0	14.9	Test|TestBogusArguments|TestRequired	
+Lucene.Analysis.Miscellaneous.TestLimitTokenPositionFilter	done	3	2	0	0	14.7	TestMaxPosition2|TestMaxPosition3WithSynonyms	
+Lucene.Analysis.Miscellaneous.TestLimitTokenPositionFilterFactory	done	4	4	0	0	14.1	TestBogusArguments|TestMaxPosition1|TestMaxPosition1WithShingles|TestMissingParam	
+Lucene.Analysis.Miscellaneous.TestMiscellaneousFactories	done	2	2	0	0	13.7	TestASCIIFolding|TestBogusArguments	
+Lucene.Analysis.Miscellaneous.TestPerFieldAnalyzerWrapper	done	3	0	0	0	14.3		
+Lucene.Analysis.Miscellaneous.TestProtectedTermFilter	done	1	0	0	0	14.6		
+Lucene.Analysis.Miscellaneous.TestProtectedTermFilterFactory	done	5	5	0	0	16.5	TestBasic|TestBogusArguments|TestInform|TestMultipleSameNamedFiltersWithParams|TestMultipleWrappedFiltersWithParams	
+Lucene.Analysis.Miscellaneous.TestRemoveDuplicatesTokenFilter	done	5	3	0	0	17.6	TestComplexDups|TestNoDups|TestSimpleDups	
+Lucene.Analysis.Miscellaneous.TestRemoveDuplicatesTokenFilterFactory	done	2	2	0	0	14	TestBogusArguments|TestSimpleDups	
+Lucene.Analysis.Miscellaneous.TestScandinavianFoldingFilter	done	3	0	0	0	15		
+Lucene.Analysis.Miscellaneous.TestScandinavianFoldingFilterFactory	done	2	2	0	0	14.6	TestBogusArguments|TestStemming	
+Lucene.Analysis.Miscellaneous.TestScandinavianNormalizationFilter	done	3	0	0	0	15.3		
+Lucene.Analysis.Miscellaneous.TestScandinavianNormalizationFilterFactory	done	2	2	0	0	15.4	TestBogusArguments|TestDefault	
+Lucene.Analysis.Miscellaneous.TestScandinavianNormalizer	done	6	0	0	0	15.8		
+Lucene.Analysis.Miscellaneous.TestStemmerOverrideFilter	done	5	0	0	0	15		
+Lucene.Analysis.Miscellaneous.TestStemmerOverrideFilterFactory	done	3	3	0	0	15.2	TestBogusArguments|TestKeywords|TestKeywordsCaseInsensitive	
+Lucene.Analysis.Miscellaneous.TestTrimFilter	done	3	0	0	0	17.1		
+Lucene.Analysis.Miscellaneous.TestTrimFilterFactory	done	2	2	0	0	16.4	TestBogusArguments|TestTrimming	
+Lucene.Analysis.Miscellaneous.TestTruncateTokenFilter	done	6	1	0	0	16.6	TestRandom	
+Lucene.Analysis.Miscellaneous.TestTruncateTokenFilterFactory	done	4	4	0	0	15.9	TestBogusArguments|TestCharTruncating|TestCodePointTruncating|TestNonPositivePrefixLengthArgument	
+Lucene.Analysis.Miscellaneous.TestTypeAsSynonymFilter	done	3	0	0	0	15.8		
+Lucene.Analysis.Miscellaneous.TestTypeAsSynonymFilterFactory	done	3	3	0	0	15.6	TestBasic|TestIgnore|TestPrefix	
+Lucene.Analysis.Miscellaneous.TestWordDelimiterFilter	done	16	0	0	0	18.4		
+Lucene.Analysis.Miscellaneous.TestWordDelimiterGraphFilter	done	28	0	0	0	27.1		
+Lucene.Analysis.Ne.TestNepaliAnalyzer	done	7	5	0	0	16.1	TestDigits|TestLowerCase|TestRandomStrings|TestStemming|TestStopwords	
+Lucene.Analysis.Ngram.TestEdgeNGramTokenFilter	done	17	0	0	0	17.3		
+Lucene.Analysis.Ngram.TestEdgeNGramTokenizer	done	15	5	0	0	15.2	TestHeavyPreTokenization|TestLargeInput|TestLargeMaxGram|TestPreTokenization|TestRandomStrings	
+Lucene.Analysis.Ngram.TestNGramFilters	done	13	13	0	0	14.2	TestBogusArguments|TestEdgeNGramFilter|TestEdgeNGramFilter2|TestEdgeNGramFilter3|TestEdgeNGramFilterPayload|TestEdgeNGramTokenizer|TestEdgeNGramTokenizer2|TestNGramFilter|TestNGramFilter2|TestNGramFilter3|TestNGramFilterPayload|TestNGramTokenizer|TestNGramTokenizer2	
+Lucene.Analysis.Ngram.TestNGramTokenFilter	done	17	1	0	0	16.4	TestSupplementaryCharacters	
+Lucene.Analysis.Ngram.TestNGramTokenizer	done	14	5	0	0	58.6	TestHeavyPreTokenization|TestLargeInput|TestLargeMaxGram|TestPreTokenization|TestRandomStrings	
+Lucene.Analysis.Nl.TestDutchAnalyzer	done	8	8	0	0	13.5	TestEmptyStemDictionary|TestExclusionTableViaCtor|TestRandomStrings|TestReusableTokenStream|TestSnowballCorrectness|TestStemOverrides|TestStopwordsCasing|TestWithSnowballExamples	
+Lucene.Analysis.No.TestNorwegianAnalyzer	done	4	4	0	0	14.3	TestBasics|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.No.TestNorwegianLightStemFilter	done	5	2	0	0	49.8	TestNynorskVocabulary|TestVocabulary	
+Lucene.Analysis.No.TestNorwegianLightStemFilterFactory	done	4	4	0	0	45	TestBogusArguments|TestBokmaalStemming|TestNynorskStemming|TestStemming	
+Lucene.Analysis.No.TestNorwegianMinimalStemFilter	done	5	2	0	0	44.6	TestNynorskVocabulary|TestVocabulary	
+Lucene.Analysis.No.TestNorwegianMinimalStemFilterFactory	done	4	4	0	0	44.5	TestBogusArguments|TestBokmaalStemming|TestNynorskStemming|TestStemming	
+Lucene.Analysis.No.TestNorwegianNormalizationFilter	done	3	0	0	0	43.8		
+Lucene.Analysis.No.TestNorwegianNormalizationFilterFactory	done	2	2	0	0	43.5	TestBogusArguments|TestDefault	
+Lucene.Analysis.Path.TestPathHierarchyTokenizer	done	18	1	0	0	42.2	TestNormalizeWinDelimToLinuxDelim	
+Lucene.Analysis.Path.TestReversePathHierarchyTokenizer	done	15	0	0	0	36.3		
+Lucene.Analysis.Pattern.TestPatternCaptureGroupTokenFilter	done	15	0	0	0	17.1		
+Lucene.Analysis.Pattern.TestPatternReplaceCharFilter	done	14	1	0	1	15.7	TestRandomStrings	
+Lucene.Analysis.Pattern.TestPatternReplaceCharFilterFactory	done	5	1	0	0	13.8	TestUnescape	
+Lucene.Analysis.Pattern.TestPatternReplaceFilter	done	7	0	0	0	14.9		
+Lucene.Analysis.Pattern.TestPatternReplaceFilterFactory	done	2	2	0	0	14.1	TestBogusArguments|TestReplaceAll	
+Lucene.Analysis.Pattern.TestPatternTokenizer	done	4	2	0	1	14.6	TestOffsetCorrection|TestSplitting	
+Lucene.Analysis.Pattern.TestPatternTokenizerFactory	done	2	0	0	0	12.9		
+Lucene.Analysis.Pattern.TestPatternTypingFilter	done	2	0	0	0	13.3		
+Lucene.Analysis.Pattern.TestPatternTypingFilterFactory	done	1	1	0	0	12.9	TestFactory	
+Lucene.Analysis.Pattern.TestSimplePatternSplitTokenizer	done	17	16	0	0	19.3	TestBackToBack|TestBasic|TestBigLookahead|TestEmptyStringPatternNoMatch|TestEmptyStringPatternOneMatch|TestEndLookahead|TestEndOffset|TestFixedToken|TestGreedy|TestLeadingNonToken|TestNoTokens|TestOffsetCorrection|TestRandomStrings|TestSplitMultiCharWhitespace|TestSplitSingleCharWhitespace|TestTrailingNonToken	
+Lucene.Analysis.Pattern.TestSimplePatternTokenizer	done	12	11	0	0	19.4	TestBasic|TestBigLookahead|TestEmptyStringPatternNoMatch|TestEmptyStringPatternOneMatch|TestEndLookahead|TestEndOffset|TestFixedToken|TestGreedy|TestOffsetCorrection|TestOneToken|TestRandomStrings	
+Lucene.Analysis.Payloads.TestDelimitedPayloadTokenFilter	done	4	0	0	0	15.7		
+Lucene.Analysis.Payloads.TestDelimitedPayloadTokenFilterFactory	done	3	3	0	0	18.6	TestBogusArguments|TestDelim|TestEncoder	
+Lucene.Analysis.Payloads.TestNumericPayloadTokenFilter	done	1	0	0	0	14.9		
+Lucene.Analysis.Payloads.TestTokenOffsetPayloadTokenFilter	done	1	0	0	0	17.7		
+Lucene.Analysis.Payloads.TestTypeAsPayloadTokenFilter	done	1	0	0	0	14.8		
+Lucene.Analysis.Pt.TestPortugueseAnalyzer	done	4	4	0	0	16.7	TestBasics|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.Pt.TestPortugueseLightStemFilter	done	6	1	0	0	15.5	TestVocabulary	
+Lucene.Analysis.Pt.TestPortugueseLightStemFilterFactory	done	2	2	0	0	13	TestBogusArguments|TestStemming	
+Lucene.Analysis.Pt.TestPortugueseMinimalStemFilter	done	5	5	0	0	13.2	TestEmptyTerm|TestExamples|TestKeyword|TestRandomStrings|TestVocabulary	
+Lucene.Analysis.Pt.TestPortugueseMinimalStemFilterFactory	done	2	2	0	0	12.8	TestBogusArguments|TestStemming	
+Lucene.Analysis.Pt.TestPortugueseStemFilter	done	5	5	0	0	12.7	TestEmptyTerm|TestExamples|TestKeyword|TestRandomStrings|TestVocabulary	
+Lucene.Analysis.Pt.TestPortugueseStemFilterFactory	done	2	2	0	0	12.5	TestBogusArguments|TestStemming	
+Lucene.Analysis.Query.TestQueryAutoStopWordAnalyzer	done	7	3	0	0	16.9	TestNoFieldNamePollution|TestNoStopwords|TestStopwordsPerFieldMaxPercentDocs	
+Lucene.Analysis.Reverse.TestReverseStringFilter	done	8	0	0	0	13.9		
+Lucene.Analysis.Reverse.TestReverseStringFilterFactory	done	2	2	0	0	12.7	TestBogusArguments|TestReversing	
+Lucene.Analysis.Ro.TestRomanianAnalyzer	done	4	3	0	0	13.6	TestBasics|TestExclude|TestRandomStrings	
+Lucene.Analysis.Ro.TestRomanianNormalizationFilter	done	5	0	0	0	13.7		
+Lucene.Analysis.Ru.TestRussianAnalyzer	done	4	4	0	0	14.3	TestDigitsInRussianCharset|TestRandomStrings|TestReusableTokenStream|TestWithStemExclusionSet	
+Lucene.Analysis.Ru.TestRussianLightStemFilter	done	4	1	0	0	14.8	TestVocabulary	
+Lucene.Analysis.Ru.TestRussianLightStemFilterFactory	done	2	2	0	0	14.3	TestBogusArguments|TestStemming	
+Lucene.Analysis.Shingle.TestFixedShingleFilter	done	13	0	0	0	15		
+Lucene.Analysis.Shingle.TestShingleAnalyzerWrapper	done	10	0	0	0	34.5		
+Lucene.Analysis.Shingle.TestShingleFilter	done	45	0	0	0	24.5		
+Lucene.Analysis.Shingle.TestShingleFilterFactory	done	14	14	0	0	16.3	TestBogusArguments|TestDefaults|TestEmptyTokenSeparator|TestEqualMinAndMaxShingleSize|TestEqualMinAndMaxShingleSizeNoUnigrams|TestMaxShingleSize|TestMinShingleSize|TestMinShingleSizeAndTokenSeparator|TestMinShingleSizeAndTokenSeparatorNoUnigrams|TestMinShingleSizeNoUnigrams|TestNoUnigrams|TestOutputUnigramsIfNoShingles|TestTokenSeparator|TestTokenSeparatorNoUnigrams	
+Lucene.Analysis.Sinks.TestTeeSinkTokenFilter	done	3	0	0	0	23.6		
+Lucene.Analysis.Snowball.TestSnowball	done	4	4	0	0	17.2	TestEmptyTerm|TestEnglish|TestFilterTokens|TestRandomStrings	
+Lucene.Analysis.Snowball.TestSnowballPorterFilterFactory	done	3	3	0	0	21.5	Test|TestBogusArguments|TestProtected	
+Lucene.Analysis.Sr.TestSerbianAnalyzer	done	4	3	0	0	21.3	TestBasics|TestExclude|TestRandomStrings	
+Lucene.Analysis.Sr.TestSerbianNormalizationFilter	done	4	0	0	0	20.5		
+Lucene.Analysis.Sr.TestSerbianNormalizationFilterFactory	done	3	3	0	0	20.1	TestBogusArguments|TestRegularStemming|TestStemming	
+Lucene.Analysis.Sr.TestSerbianNormalizationRegularFilter	done	4	0	0	0	19		
+Lucene.Analysis.Sv.TestSwedishAnalyzer	done	4	4	0	0	14.1	TestBasics|TestExclude|TestRandomStrings|TestResourcesAvailable	
+Lucene.Analysis.Sv.TestSwedishLightStemFilter	done	4	1	0	0	14.7	TestVocabulary	
+Lucene.Analysis.Sv.TestSwedishLightStemFilterFactory	done	2	2	0	0	14.6	TestBogusArguments|TestStemming	
+Lucene.Analysis.Sv.TestSwedishMinimalStemFilter	done	4	1	0	0	14	TestVocabulary	
+Lucene.Analysis.Synonym.TestMultiWordSynonyms	done	1	1	0	0	13.2	DoTestMultiWordSynonyms	
+Lucene.Analysis.Synonym.TestSolrSynonymParser	done	10	0	0	0	15		
+Lucene.Analysis.Synonym.TestSynonymFilterFactory	done	6	6	0	0	14.3	TestAnalyzer|TestBogusArguments|TestEmptySynonyms|TestFormat|TestSynonyms|TestTokenizerFactoryArguments	
+Lucene.Analysis.Synonym.TestSynonymGraphFilter	done	56	30	0	0	31.7	TestBasic1|TestBasic2|TestBasicKeepOrigOneOutput|TestBasicKeepOrigTwoOutputs|TestBasicNoKeepOrigTwoOutputs|TestBasicNotKeepOrigOneOutput|TestBufferAfterMatch|TestBuilderDedup|TestBuilderNoDedup|TestCanReuse|TestDedup|TestFlattenedGraph|TestIgnoreCase|TestIncludeOrig|TestKeepOrig|TestLookaheadAfterParse|TestManyToOne|TestMatching|TestMixedKeepOrig|TestMultiwordOffsets|TestNoDedup|TestOneInputMultipleOutputKeepOrig|TestOneInputMultipleOutputMixedKeepOrig|TestOneInputMultipleOutputNoKeepOrig|TestOutputHangsOffEnd|TestRandomSyns|TestRecursion2|TestRecursion3|TestRecursion4|TestSynAtEnd	
+Lucene.Analysis.Synonym.TestSynonymMapFilter	done	21	14	0	0	30.2	TestBasic|TestBasic2|TestDoKeepOrig|TestDontKeepOrig|TestIncludeOrig|TestMatching|TestMultiwordOffsets|TestOutputHangsOffEnd|TestRandom|TestRecursion2|TestRecursion3|TestRecursion4|TestRepeatsOff|TestRepeatsOn	
+Lucene.Analysis.Synonym.TestWordnetSynonymParser	done	1	1	0	0	14	TestSynonyms	
+Lucene.Analysis.Synonym.Word2vec.TestDl4jModelReader	done	6	6	0	0	13.5	DecodeTerm_encodedTerm_shouldReturnDecodedTerm|Read_EmptyZipFile_shouldThrowException|Read_corruptedVectorDimensionModelFile_shouldThrowException|Read_zipFileWithMetadata_shouldReturnDictionarySize|Read_zipFileWithMetadata_shouldReturnVectorLength|Read_zipFile_shouldReturnDecodedTerm	
+Lucene.Analysis.Synonym.Word2vec.TestWord2VecSynonymFilter	done	4	0	0	0	15		
+Lucene.Analysis.Synonym.Word2vec.TestWord2VecSynonymFilterFactory	done	5	5	0	0	14.3	BogusArgument_shouldThrowException|IllegalArguments_shouldThrowException|MissingRequiredArgument_shouldThrowException|TestInform|UnsupportedModelFormat_shouldThrowException	
+Lucene.Analysis.Synonym.Word2vec.TestWord2VecSynonymProvider	done	6	0	0	0	14.7		
+Lucene.Analysis.Ta.TestTamilAnalyzer	done	6	4	0	0	17.9	TestDigits|TestLowerCase|TestRandomStrings|TestStemming	
+Lucene.Analysis.Te.TestTeluguAnalyzer	done	6	0	0	0	17.3		
+Lucene.Analysis.Te.TestTeluguFilters	done	4	4	0	0	15.7	TestBogusArguments|TestIndicNormalizer|TestStemmer|TestTeluguNormalizer	
+Lucene.Analysis.Te.TestTeluguNormalizer	done	3	0	0	0	15.1		
+Lucene.Analysis.Te.TestTeluguStemmer	done	3	0	0	0	15.9		
+Lucene.Analysis.Th.TestThaiAnalyzer	done	9	9	0	0	15.5	TestAttributeReuse|TestDigits|TestOffsets|TestPositionIncrements|TestRandomHugeStrings|TestRandomStrings|TestReusableTokenStream|TestStopWords|TestTwoSentences	
+Lucene.Analysis.Th.TestThaiTokenizerFactory	done	2	2	0	0	15.7	TestBogusArguments|TestWordBreak	
+Lucene.Analysis.Tr.TestApostropheFilter	done	1	0	0	0	15		
+Lucene.Analysis.Tr.TestApostropheFilterFactory	done	2	2	0	0	15	TestApostrophes|TestBogusArguments	
+Lucene.Analysis.Tr.TestTurkishAnalyzer	done	4	3	0	0	14.9	TestBasics|TestExclude|TestRandomStrings	
+Lucene.Analysis.Tr.TestTurkishLowerCaseFilter	done	5	0	0	0	14.8		
+Lucene.Analysis.Tr.TestTurkishLowerCaseFilterFactory	done	2	2	0	0	12.5	TestBogusArguments|TestCasing	
+Lucene.Analysis.Util.TestCharArrayIterator	done	4	0	0	0	12.4		
+Lucene.Analysis.Util.TestCharTokenizers	done	8	2	0	0	13	TestDefinitionUsingLambda|TestDefinitionUsingMethodReference1	
+Lucene.Analysis.Util.TestCSVUtil	done	3	0	0	0	11.8		
+Lucene.Analysis.Util.TestElision	done	2	0	0	0	12.1		
+Lucene.Analysis.Util.TestElisionFilterFactory	done	4	4	0	0	29.5	TestBogusArguments|TestCaseInsensitive|TestDefaultArticles|TestElision	
+Lucene.Analysis.Util.TestFilesystemResourceLoader	done	2	1	0	0	29.5	TestBaseDir	
+Lucene.Analysis.Util.TestRollingCharBuffer	done	1	1	0	0	29.4	Test	
+Lucene.Analysis.Util.TestSegmentingTokenizerBase	done	7	0	0	0	29.3		
+Lucene.Analysis.Wikipedia.TestWikipediaTokenizer	done	8	8	0	0	29.2	TestBoth|TestHandwritten|TestLinkPhrases|TestLinks|TestLucene1133|TestRandomHugeStrings|TestRandomStrings|TestSimple	
+Lucene.Analysis.Wikipedia.TestWikipediaTokenizerFactory	done	6	5	0	0	27.8	TestIllegalArguments|TestTokenizer|TestTokenizerBoth|TestTokenizerTokensOnly|TestTokenizerUntokenizedOnly	

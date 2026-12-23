@@ -1,9 +1,13 @@
 using Lucene.Analysis.Standard; using Lucene.Document; using Lucene.Index; using Lucene.Search; using Lucene.Store;
 using Doc = Lucene.Document.Document; using Field = Lucene.Document.Field; using LDir = Lucene.Store.Directory;
+// Indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer.
+// usage: dotnet run --project tools/port/query-check -c Release [-- <number of seeds, 12 by default>]
+Console.WriteLine($"Lucene {System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(IndexWriter).Assembly).InformationalVersion} on .NET {Environment.Version}");
 int fails = 0, checks = 0; var bad = new Dictionary<string, int>();
 void Check(string name, bool ok, string detail = "") { checks++; if (!ok) { fails++; bad[name] = bad.GetValueOrDefault(name) + 1; if (bad[name] <= 2) Console.WriteLine($"  FAIL {name} {detail}"); } }
 void Guard(string name, Action a) { try { a(); } catch (Exception e) { while (e.InnerException != null) e = e.InnerException; Check(name, false, e.GetType().Name + ": " + e.Message.Split('\n')[0] + " @ " + string.Join("\n        ", (e.StackTrace ?? "").Split('\n').Select(x => x.Trim()).Take(9))); } }
-for (int seed = 1; seed <= int.Parse(args[0]); seed++)
+int seeds = args.Length > 0 ? int.Parse(args[0]) : 12;
+for (int seed = 1; seed <= seeds; seed++)
 {
     var r = new Random(seed); int n = r.Next(2) == 0 ? r.Next(50, 800) : r.Next(5000, 14000); int vocab = r.Next(5, 40), dim = 16;
     var docs = new List<(string[] w, int num, float[] v)>();
@@ -57,3 +61,4 @@ for (int seed = 1; seed <= int.Parse(args[0]); seed++)
     Guard("close", () => { reader.Dispose(); dir.Dispose(); if (mmap) System.IO.Directory.Delete(path, true); });
 }
 Console.WriteLine($"{checks} checks, {fails} failed: {string.Join(", ", bad.Select(x => $"{x.Key} {x.Value}"))}");
+return fails == 0 ? 0 : 1;

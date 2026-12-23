@@ -1,0 +1,717 @@
+name	state	total	failed	slow	skipped	seconds	names	slowNames
+Lucene.Analysis.Standard.TestStandardAnalyzer	done	45	0	0	0	4.2		
+Lucene.Analysis.Standard.TestStandardFactories	done	3	0	0	0	2.3		
+Lucene.Analysis.TestAbstractAnalysisFactory	done	3	0	0	0	2.2		
+Lucene.Analysis.TestAnalysisSPILoader	done	15	0	0	0	2.5		
+Lucene.Analysis.TestAnalyzerWrapper	done	1	0	0	0	2.2		
+Lucene.Analysis.TestAutomatonToTokenStream	done	6	0	0	0	2.3		
+Lucene.Analysis.TestCachingTokenFilter	done	2	0	0	0	2.5		
+Lucene.Analysis.TestCharacterUtils	done	5	0	0	0	2.2		
+Lucene.Analysis.TestCharArrayMap	done	4	3	0	0	2.2	DoTestCharArrayMap|TestMethods|TestToString	
+Lucene.Analysis.TestCharArraySet	done	15	1	0	0	2.2	TestToString	
+Lucene.Analysis.TestCharFilter	done	4	0	0	0	1.9		
+Lucene.Analysis.TestDelegatingAnalyzerWrapper	done	3	0	0	0	1.9		
+Lucene.Analysis.TestGraphTokenFilter	done	4	0	0	0	2		
+Lucene.Analysis.TestGraphTokenizers	done	23	0	0	0	2.5		
+Lucene.Analysis.TestReusableStringReader	done	1	0	0	0	1.9		
+Lucene.Analysis.TestStopFilter	done	5	0	0	0	2		
+Lucene.Analysis.TestWordlistLoader	done	4	0	0	0	1.9		
+Lucene.Analysis.Tokenattributes.TestBytesRefAttImpl	done	2	1	0	0	1.7	TestCopyTo	
+Lucene.Analysis.Tokenattributes.TestCharTermAttributeImpl	done	13	0	0	0	2.8		
+Lucene.Analysis.Tokenattributes.TestPackedTokenAttributeImpl	done	4	0	0	0	1.7		
+Lucene.Analysis.Tokenattributes.TestSimpleAttributeImpl	done	1	0	0	0	1.7		
+Lucene.Codecs.Compressing.TestDeflateWithPresetDictCompressionMode	done	7	0	0	0	2.3		
+Lucene.Codecs.Compressing.TestFastCompressionMode	done	7	0	0	0	1.9		
+Lucene.Codecs.Compressing.TestFastDecompressionMode	done	7	0	0	0	1.8		
+Lucene.Codecs.Compressing.TestHighCompressionMode	done	7	0	0	0	2.2		
+Lucene.Codecs.Compressing.TestLZ4WithPresetDictCompressionMode	done	7	0	0	0	2		
+Lucene.Codecs.Hnsw.TestFlatVectorScorer	done	74	0	0	1	3.2		
+Lucene.Codecs.Hnsw.TestPrefetchableFlatVectorScorer	done	1	0	0	0	1.7		
+Lucene.Codecs.Lucene103.Blocktree.TestTrie	done	4	0	0	1	3		
+Lucene.Codecs.Lucene104.TestForUtil	done	1	0	0	0	1.8		
+Lucene.Codecs.Lucene104.TestLucene104HnswScalarQuantizedVectorsFormat	done	59	7	0	1	4.8	TestAddIndexesDirectory0|TestAdvance|TestMergeStability|TestRandomWithUpdatesAndGraph|TestReadQuantizedVectorWithEmptyRawVectors|TestSearchWithVisitedLimit|TestToString	
+Lucene.Codecs.Lucene104.TestLucene104PostingsFormat	done	34	8	0	2	3.5	TestDocsAndFreqs|TestDocsAndFreqsAndPositions|TestDocsAndFreqsAndPositionsAndOffsets|TestDocsAndFreqsAndPositionsAndOffsetsAndPayloads|TestDocsAndFreqsAndPositionsAndPayloads|TestDocsOnly|TestInvertedWrite|TestRandom	
+Lucene.Codecs.Lucene104.TestLucene104ScalarQuantizedVectorsFormat	done	57	5	0	1	4.6	TestAddIndexesDirectory0|TestAdvance|TestMergeStability|TestToString|TestVectorValuesReportCorrectDocs	
+Lucene.Codecs.Lucene104.TestPForUtil	done	1	0	0	0	1.8		
+Lucene.Codecs.Lucene104.TestPostingsUtil	done	1	0	0	0	1.7		
+Lucene.Codecs.Lucene90.Compressing.TestCompressingStoredFieldsFormat	done	23	0	0	2	8.8		
+Lucene.Codecs.Lucene90.Compressing.TestCompressingTermVectorsFormat	done	22	0	0	0	9.4		
+Lucene.Codecs.Lucene90.Compressing.TestStoredFieldsInt	done	2	0	0	0	2.4		
+Lucene.Codecs.Lucene90.TestIndexedDISI	done	18	0	0	3	7.4		
+Lucene.Codecs.Lucene90.TestLucene90CompoundFormat	done	28	0	0	1	6.6		
+Lucene.Codecs.Lucene90.TestLucene90DocValuesFormat	done	169	0	0	23	34.5		
+Lucene.Codecs.Lucene90.TestLucene90DocValuesFormatMergeInstance	done	169	0	0	23	39.1		
+Lucene.Codecs.Lucene90.TestLucene90DocValuesFormatVariableSkipInterval	done	147	0	0	9	35.8		
+Lucene.Codecs.Lucene90.TestLucene90FieldInfosFormat	done	11	4	0	0	5	TestExceptionOnCloseInput|TestExceptionOnCloseOutput|TestExceptionOnCreateOutput|TestExceptionOnOpenInput	
+Lucene.Codecs.Lucene90.TestLucene90LiveDocsFormat	done	4	0	0	1	4.3		
+Lucene.Codecs.Lucene90.TestLucene90NormsFormat	done	31	1	0	2	6.1	TestMergeStability	
+Lucene.Codecs.Lucene90.TestLucene90NormsFormatMergeInstance	done	31	1	0	2	5.8	TestMergeStability	
+Lucene.Codecs.Lucene90.TestLucene90PointsFormat	done	23	1	0	1	3.7	TestMergeStability	
+Lucene.Codecs.Lucene90.TestLucene90PointsFormatV0	done	21	1	0	1	3.7	TestMergeStability	
+Lucene.Codecs.Lucene90.TestLucene90StoredFieldsFormat	done	20	0	0	2	4.3		
+Lucene.Codecs.Lucene90.TestLucene90StoredFieldsFormatHighCompression	done	20	0	0	2	4.4		
+Lucene.Codecs.Lucene90.TestLucene90StoredFieldsFormatMergeInstance	done	20	0	0	2	4.5		
+Lucene.Codecs.Lucene90.TestLucene90TermVectorsFormat	done	21	0	0	0	7.3		
+Lucene.Codecs.Lucene94.TestLucene94FieldInfosFormat	done	12	4	0	0	2.6	TestExceptionOnCloseInput|TestExceptionOnCloseOutput|TestExceptionOnCreateOutput|TestExceptionOnOpenInput	
+Lucene.Codecs.Lucene95.TestOffHeapVectorValues	done	3	0	0	0	1.8		
+Lucene.Codecs.Lucene99.TestKnnVectorsFormatCustomWriter	done	54	2	0	1	4.6	TestMergeStability|TestReadQuantizedVectorWithEmptyRawVectors	
+Lucene.Codecs.Lucene99.TestLucene99HnswVectorsFormat	done	57	2	0	1	4.4	TestMergeStability|TestReadQuantizedVectorWithEmptyRawVectors	
+Lucene.Codecs.Lucene99.TestLucene99HnswVectorsFormatV0	done	54	7	0	1	4.6	TestAddIndexesDirectory0|TestAdvance|TestMergeStability|TestRandomWithUpdatesAndGraph|TestReadQuantizedVectorWithEmptyRawVectors|TestSearchWithVisitedLimit|TestVectorValuesReportCorrectDocs	
+Lucene.Codecs.Lucene99.TestLucene99SegmentInfoFormat	done	17	4	0	0	2.9	TestExceptionOnCloseInput|TestExceptionOnCloseOutput|TestExceptionOnCreateOutput|TestExceptionOnOpenInput	
+Lucene.Codecs.Perfield.TestPerFieldDocValuesFormat	done	145	0	0	9	24.9		
+Lucene.Codecs.Perfield.TestPerFieldKnnVectorsFormat	done	58	46	0	1	4	TestAddIndexesDirectory0|TestAddIndexesDirectory01|TestAddIndexesDirectory1|TestAdvance|TestByteVectorScorerIteration|TestCheckIndexIncludesVectors|TestCheckIntegrityReadsAllBytes|TestDeleteAllVectorDocs|TestDifferentCodecs1|TestDifferentCodecs2|TestEmptyByteVectorData|TestEmptyFloatVectorData|TestFloatVectorScorerIteration|TestIllegalDimChangeTwoDocs|TestIllegalDimChangeTwoWriters|TestIllegalDimChangeViaAddIndexesCodecReader|TestIllegalDimChangeViaAddIndexesDirectory|TestIllegalDimChangeViaAddIndexesSlowCodecReader|TestIllegalDimensionTooLarge|TestIllegalEmptyVector|TestIllegalMultipleValues|TestIllegalSimilarityFunctionChange|TestIllegalSimilarityFunctionChangeTwoWriters|TestIllegalSimilarityFunctionChangeViaAddIndexesCodecReader|TestIllegalSimilarityFunctionChangeViaAddIndexesDirectory|TestIllegalSimilarityFunctionChangeViaAddIndexesSlowCodecReader|TestIndexMultipleKnnVectorFields|TestIndexedValueNotAliased|TestKnnVectorFieldMissingFromOneSegment|TestMergeStability|TestMergeUsesNewFormat|TestMergingWithDifferentByteKnnFields|TestMergingWithDifferentKnnFields|TestMismatchedFields|TestRandom|TestRandomBytes|TestRandomExceptions|TestRandomWithUpdatesAndGraph|TestReadQuantizedVectorWithEmptyRawVectors|TestSearchWithVisitedLimit|TestSortedIndex|TestSortedIndexBytes|TestSparseVectors|TestVectorValuesReportCorrectDocs|TestWriterByteVectorRamEstimate|TestWriterRamEstimate	
+Lucene.Codecs.Perfield.TestPerFieldPostingsFormat	done	30	10	0	2	4.3	TestDocsAndFreqs|TestDocsAndFreqsAndPositions|TestDocsAndFreqsAndPositionsAndOffsets|TestDocsAndFreqsAndPositionsAndOffsetsAndPayloads|TestDocsAndFreqsAndPositionsAndPayloads|TestDocsOnly|TestInvertedWrite|TestMergeStability|TestPostingsEnumReuse|TestRandom	
+Lucene.Codecs.Perfield.TestPerFieldPostingsFormat2	done	6	0	0	0	6		
+Lucene.Codecs.TestCodecUtil	done	17	0	0	0	2.1		
+Lucene.Codecs.TestCompetitiveFreqNormAccumulator	done	5	0	0	0	2.1		
+Lucene.Codecs.TestCompoundFormat	done	4	0	0	0	2.9		
+Lucene.Codecs.TestMergedVectorValues	done	2	0	0	0	2.5		
+Lucene.Codecs.TestMinimalCodec	done	2	0	0	0	2.9		
+Lucene.Document.Column.TestColumnBatchBinaryColumn	done	24	0	0	0	3.4		
+Lucene.Document.Column.TestColumnBatchDictionaryColumn	done	25	0	0	0	3		
+Lucene.Document.Column.TestColumnBatchLongColumn	done	36	0	0	0	2.7		
+Lucene.Document.Column.TestColumnBatchMultiColumnField	done	13	1	0	0	2.5	TestComposeDocValuesAndVector	
+Lucene.Document.Column.TestColumnBatchTokenStreamColumn	done	9	0	0	0	2.3		
+Lucene.Document.Column.TestColumnBatchVectorColumn	done	18	17	0	0	2	TestDecreasingDocIDFails|TestDenseByteVectorColumn|TestDenseFloatVectorColumn|TestDenseVectorColumnTooFewValuesFails|TestDuplicateDocIDFails|TestFloatVectorEncodingMismatchFails|TestSparseByteVectorColumn|TestSparseFloatVectorColumn|TestVectorColumnSchemaConsistencyAcrossBatches|TestVectorForceMerge|TestVectorOutOfRangeDocIDFails|TestVectorWithDeletes|TestVectorWithDocValuesRejected|TestVectorWithIndexOptionsRejected|TestVectorWithPointsRejected|TestVectorWithStoredRejected|TestWrongDimensionFails	
+Lucene.Document.TestBinaryDocument	done	2	0	0	0	1.8		
+Lucene.Document.TestDateTools	done	5	0	0	0	1.7		
+Lucene.Document.TestDocument	done	12	0	0	0	2.3		
+Lucene.Document.TestDocValuesLongHashSet	done	6	0	0	0	1.8		
+Lucene.Document.TestDoubleRange	done	1	0	0	0	1.7		
+Lucene.Document.TestFeatureDoubleValues	done	6	0	0	0	2.2		
+Lucene.Document.TestFeatureField	done	14	0	0	0	3.2		
+Lucene.Document.TestFeatureSort	done	6	0	0	0	2.3		
+Lucene.Document.TestField	done	35	0	0	0	2.7		
+Lucene.Document.TestFieldType	done	5	0	0	0	1.8		
+Lucene.Document.TestFloatRange	done	1	0	0	0	1.7		
+Lucene.Document.TestInetAddressPoint	done	7	4	0	0	2.1	TestNextDown|TestNextUp|TestQueryEquals|TestToString	
+Lucene.Document.TestIntRange	done	1	0	0	0	1.7		
+Lucene.Document.TestKeywordField	done	5	0	0	0	2		
+Lucene.Document.TestLateInteractionField	done	3	0	0	0	1.7		
+Lucene.Document.TestLatLonDocValuesField	done	1	1	0	0	1.5	TestToString	
+Lucene.Document.TestLatLonDocValuesMultiPointPointQueries	done	5	0	0	1	3.1		
+Lucene.Document.TestLatLonDocValuesPointPointQueries	done	5	0	0	1	3		
+Lucene.Document.TestLatLonLineShapeDVQueries	done	5	0	0	1	2.3		
+Lucene.Document.TestLatLonLineShapeQueries	done	9	0	0	1	3.3		
+Lucene.Document.TestLatLonMultiLineShapeQueries	done	9	0	0	1	3.9		
+Lucene.Document.TestLatLonMultiPointPointQueries	done	7	0	0	1	3.5		
+Lucene.Document.TestLatLonMultiPointShapeQueries	done	9	0	0	1	2.8		
+Lucene.Document.TestLatLonMultiPolygonShapeQueries	done	9	0	0	1	7.2		
+Lucene.Document.TestLatLonPoint	done	1	1	0	0	1.7	TestToString	
+Lucene.Document.TestLatLonPointDistanceFeatureQuery	done	8	0	0	0	2.3		
+Lucene.Document.TestLatLonPointDistanceSort	done	4	0	0	1	4.1		
+Lucene.Document.TestLatLonPointPointQueries	done	7	0	0	1	3.6		
+Lucene.Document.TestLatLonPointShapeDVQueries	done	5	0	0	1	2.3		
+Lucene.Document.TestLatLonPointShapeQueries	done	9	0	0	1	2.9		
+Lucene.Document.TestLatLonPolygonShapeDVQueries	done	5	0	0	1	2.4		
+Lucene.Document.TestLatLonPolygonShapeQueries	done	9	0	0	1	4.4		
+Lucene.Document.TestLatLonShape	done	25	0	0	1	4.5		
+Lucene.Document.TestLatLonShapeEncoding	done	18	0	0	0	2.1		
+Lucene.Document.TestLongDistanceFeatureQuery	done	7	0	0	0	2.6		
+Lucene.Document.TestLongRange	done	1	0	0	0	1.8		
+Lucene.Document.TestManyKnnDocs	done	2	0	0	2	1.5		
+Lucene.Document.TestPerFieldConsistency	done	2	2	0	0	2.1	TestDocWithExtraSchemaOptionsThrowsError|TestDocWithMissingSchemaOptionsThrowsError	
+Lucene.Document.TestRangeFilteredBulkScorer	done	8	0	0	0	1.8		
+Lucene.Document.TestShapeDocValues	done	7	0	0	0	1.9		
+Lucene.Document.TestSortedSetDocValuesSetQuery	done	4	1	0	0	2.6	TestEquals	
+Lucene.Document.TestSortedSkipperScorerSupplier	done	5	0	0	0	2.1		
+Lucene.Document.TestXYLineShapeDVQueries	done	5	0	0	1	2.3		
+Lucene.Document.TestXYLineShapeQueries	done	5	0	0	1	2.7		
+Lucene.Document.TestXYMultiLineShapeQueries	done	5	0	0	1	3		
+Lucene.Document.TestXYMultiPointShapeQueries	done	5	0	0	1	2.5		
+Lucene.Document.TestXYMultiPolygonShapeQueries	done	5	0	0	1	2.6		
+Lucene.Document.TestXYPointShapeDVQueries	done	5	0	0	1	2.3		
+Lucene.Document.TestXYPointShapeQueries	done	5	0	0	1	2.4		
+Lucene.Document.TestXYPolygonShapeDVQueries	done	5	0	0	1	2.2		
+Lucene.Document.TestXYPolygonShapeQueries	done	5	0	0	1	2.6		
+Lucene.Document.TestXYShape	done	5	0	0	0	2.5		
+Lucene.Document.TestXYShapeEncoding	done	19	0	0	0	1.8		
+Lucene.Geo.TestCircle	done	5	1	0	0	1.8	TestInvalidLon	
+Lucene.Geo.TestCircle2D	done	7	0	0	0	1.8		
+Lucene.Geo.TestGeoEncodingUtils	done	3	0	0	0	2		
+Lucene.Geo.TestGeoUtils	done	7	0	0	0	8.9		
+Lucene.Geo.TestLine2D	done	4	0	0	0	1.8		
+Lucene.Geo.TestPoint	done	3	1	0	0	1.8	TestInvalidLon	
+Lucene.Geo.TestPoint2D	done	4	0	0	0	1.7		
+Lucene.Geo.TestPolygon	done	16	1	0	0	1.9	TestIllegalGeoJSONLinkedCRS	
+Lucene.Geo.TestPolygon2D	done	16	0	0	0	11.3		
+Lucene.Geo.TestRectangle2D	done	5	0	0	0	1.8		
+Lucene.Geo.TestSimpleWKTShapeParsing	done	14	0	0	0	1.9		
+Lucene.Geo.TestTessellator	done	77	19	0	7	3.9	TestComplexPolygon17|TestComplexPolygon44|TestComplexPolygon45|TestComplexPolygon46|TestComplexPolygon47|TestComplexPolygon50|TestComplexPolygon50_WithMonitor|TestComplexPolygon51|TestComplexPolygon52|TestComplexPolygon53|TestComplexPolygon54|TestComplexPolygon55|TestComplexPolygon56|TestComplexPolygon57|TestComplexPolygon61|TestComplexPolygon62|TestComplexPolygon63|TestComplexPolygon64|TestInvalidPolygonHoleDisjoint	
+Lucene.Geo.TestXYCircle	done	6	0	0	0	1.8		
+Lucene.Geo.TestXYLine	done	8	0	0	0	1.8		
+Lucene.Geo.TestXYPoint	done	4	0	0	0	1.6		
+Lucene.Geo.TestXYPolygon	done	9	0	0	0	1.7		
+Lucene.Geo.TestXYRectangle	done	5	0	0	0	1.7		
+Lucene.Index.Test2BBinaryDocValues	done	2	0	0	2	1.4		
+Lucene.Index.Test2BDocs	done	1	0	0	1	1.4		
+Lucene.Index.Test2BNumericDocValues	done	1	0	0	1	1.4		
+Lucene.Index.Test2BPoints	done	2	0	0	2	1.3		
+Lucene.Index.Test2BPositions	done	1	0	0	1	1.4		
+Lucene.Index.Test2BPostings	done	1	0	0	1	1.4		
+Lucene.Index.Test2BPostingsBytes	done	1	0	0	1	1.3		
+Lucene.Index.Test2BSortedDocValuesFixedSorted	done	1	0	0	1	1.4		
+Lucene.Index.Test2BSortedDocValuesOrds	done	1	0	0	1	1.4		
+Lucene.Index.Test2BTerms	done	1	0	0	1	1.4		
+Lucene.Index.Test4GBStoredFields	done	1	0	0	1	1.4		
+Lucene.Index.TestAddIndexes	done	39	0	0	0	10		
+Lucene.Index.TestAllFilesCheckIndexHeader	done	1	1	0	0	1.7	Test	
+Lucene.Index.TestAllFilesDetectMismatchedChecksum	done	1	0	0	0	2.3		
+Lucene.Index.TestAllFilesDetectTruncation	done	2	0	0	0	2.4		
+Lucene.Index.TestAllFilesHaveChecksumFooter	done	1	1	0	0	1.7	Test	
+Lucene.Index.TestAllFilesHaveCodecHeader	done	1	1	0	0	1.7	Test	
+Lucene.Index.TestApproximatePriorityQueue	done	6	0	0	0	3.2		
+Lucene.Index.TestAtomicUpdate	done	1	0	0	0	3		
+Lucene.Index.TestBagOfPositions	done	1	0	0	0	2.4		
+Lucene.Index.TestBagOfPostings	done	1	0	0	1	1.4		
+Lucene.Index.TestBinaryDocValuesUpdates	done	29	0	0	1	3.4		
+Lucene.Index.TestBinaryTerms	done	2	2	0	0	2	TestBinary|TestToString	
+Lucene.Index.TestBufferedUpdates	done	2	0	0	0	1.9		
+Lucene.Index.TestByteSlicePool	done	3	0	0	0	1.8		
+Lucene.Index.TestByteSliceReader	done	2	0	0	0	1.6		
+Lucene.Index.TestCachingMergeContext	done	1	1	0	0	1.7	TestNumDeletesToMerge	
+Lucene.Index.TestCheckIndex	done	7	3	0	0	2.3	TestCheckIndexAllValid|TestChecksumsOnly|TestChecksumsOnlyVerbose	
+Lucene.Index.TestClassloadingDeadlock	done	1	1	0	0	1.5	TestDeadlock	
+Lucene.Index.TestCodecHoldsOpenFiles	done	1	0	0	0	2.2		
+Lucene.Index.TestCodecs	done	3	0	0	0	2.2		
+Lucene.Index.TestColumnBatchIndexing	done	34	6	0	0	2.9	TestEmptyVectorColumnRejected|TestParentFieldWithVectorBatch|TestRandomizedParityVsDocByDoc|TestVectorAcrossMultipleBatches|TestVectorMixedWithLongAndBinary|TestVectorTupleCursorThrowMidBatchRecovers	
+Lucene.Index.TestConcurrentApproximatePriorityQueue	done	3	0	0	0	1.7		
+Lucene.Index.TestConcurrentMergeScheduler	done	21	2	0	0	4	TestFlushExceptions|TestNoWaitClose	
+Lucene.Index.TestConsistentFieldNumbers	done	4	0	0	0	2.8		
+Lucene.Index.TestCrash	done	5	0	0	0	3.3		
+Lucene.Index.TestCrashCausesCorruptIndex	done	1	0	0	0	2.3		
+Lucene.Index.TestCustomNorms	done	1	1	0	0	1.8	TestFloatNorms	
+Lucene.Index.TestCustomTermFreq	done	15	0	0	0	2.4		
+Lucene.Index.TestDefaultCodecParallelizesIO	done	2	2	0	0	1.7	TestStoredFields|TestTermsSeekExact	
+Lucene.Index.TestDeletionPolicy	done	8	0	0	1	2.9		
+Lucene.Index.TestDemoParallelLeafReader	done	5	0	0	0	4.7		
+Lucene.Index.TestDirectoryReader	done	34	0	0	0	5		
+Lucene.Index.TestDirectoryReaderReopen	done	30	2	0	0	6.1	TestOverDecRefDuringReopen|TestOverDecRefDuringReopenWithExecutor	
+Lucene.Index.TestDoc	done	1	1	0	0	1.6	TestIndexAndMerge	
+Lucene.Index.TestDocCount	done	1	0	0	0	2.2		
+Lucene.Index.TestDocIDMerger	done	2	0	0	0	1.7		
+Lucene.Index.TestDocInverterPerFieldErrorInfo	done	2	1	0	0	2	TestInfoStreamGetsFieldName	
+Lucene.Index.TestDocsAndPositions	done	6	0	0	0	3		
+Lucene.Index.TestDocsWithFieldSet	done	6	0	0	0	1.7		
+Lucene.Index.TestDocumentsWriterDeleteQueue	done	6	0	0	0	2		
+Lucene.Index.TestDocumentsWriterPerThreadPool	done	2	0	0	0	1.8		
+Lucene.Index.TestDocumentsWriterStallControl	done	3	0	0	0	1.8		
+Lucene.Index.TestDocumentWriter	done	15	1	0	0	3.2	TestRAMUsageVector	
+Lucene.Index.TestDocValues	done	8	0	0	0	2.2		
+Lucene.Index.TestDocValuesFieldUpdates	done	5	0	0	0	1.7		
+Lucene.Index.TestDocValuesIndexing	done	33	0	0	0	2.9		
+Lucene.Index.TestDuelingCodecs	done	2	2	0	0	2	TestCrazyReaderEquals|TestEquals	
+Lucene.Index.TestDuelingCodecsAtNight	done	3	0	0	3	1.3		
+Lucene.Index.TestExceedMaxTermLength	done	2	1	0	0	1.9	TestTokenStream	
+Lucene.Index.TestExitableDirectoryReader	done	7	0	0	1	2.6		
+Lucene.Index.TestFieldInfos	done	6	0	0	0	2.2		
+Lucene.Index.TestFieldInvertState	done	2	0	0	0	2.1		
+Lucene.Index.TestFieldReuse	done	2	0	0	0	2.1		
+Lucene.Index.TestFieldsReader	done	2	0	0	0	4.3		
+Lucene.Index.TestFieldUpdatesBuffer	done	7	0	0	0	1.8		
+Lucene.Index.TestFilterCodecReader	done	2	1	0	0	2	TestDeclaredMethodsOverridden	
+Lucene.Index.TestFilterDirectoryReader	done	3	0	0	0	2		
+Lucene.Index.TestFilterIndexInput	done	6	0	0	0	4.7		
+Lucene.Index.TestFilterLeafReader	done	3	0	0	0	2.2		
+Lucene.Index.TestFilterMergePolicy	done	1	0	0	0	1.8		
+Lucene.Index.TestFlex	done	2	0	0	0	2.6		
+Lucene.Index.TestFlushByRamOrCountsPolicy	done	5	5	0	0	1.7	TestFlushByRam|TestFlushByRamLargeBuffer|TestFlushDocCount|TestRandom|TestStallControl	
+Lucene.Index.TestForceMergeForever	done	1	1	0	0	1.8	Test	
+Lucene.Index.TestForTooMuchCloning	done	1	0	0	0	2.3		
+Lucene.Index.TestFrozenBufferedUpdates	done	1	0	0	0	2.4		
+Lucene.Index.TestIndexableField	done	2	0	0	0	2.6		
+Lucene.Index.TestIndexCommit	done	1	0	0	0	1.7		
+Lucene.Index.TestIndexFileDeleter	done	11	1	0	0	3.8	TestTrashyFile	
+Lucene.Index.TestIndexingSequenceNumbers	done	8	0	0	4	2		
+Lucene.Index.TestIndexInput	done	3	0	0	0	3.5		
+Lucene.Index.TestIndexManyDocuments	done	1	0	0	1	1.4		
+Lucene.Index.TestIndexOptions	done	13	0	0	0	3		
+Lucene.Index.TestIndexReaderClose	done	3	0	0	0	2.1		
+Lucene.Index.TestIndexSorting	done	62	2	0	0	10	TestAddIndexesWithDeletions|TestAddIndexesWithDeletionsAndDirectory	
+Lucene.Index.TestIndexTooManyDocs	timeout	1	0	1	0	150.1		DoTestIndexTooManyDocs
+Lucene.Index.TestIndexWriter	timeout	119	6	2	1	150	TestCheckPendingFlushPostUpdate|TestDocValuesMixedSkippingIndex|TestPendingDeleteDVGeneration|TestPendingDeletesAlreadyWrittenFiles|TestRefreshAndRollbackConcurrently|TestWhetherDeleteAllDeletesWriteLock	TestDeleteHappensBeforeWhileFlush|TestEnsureMaxSeqNoIsAccurateDuringFlush
+Lucene.Index.TestIndexWriterCommit	done	14	0	0	2	2.8		
+Lucene.Index.TestIndexWriterConfig	done	8	1	0	0	2.2	TestOverrideGetters	
+Lucene.Index.TestIndexWriterDelete	done	27	0	0	6	3.9		
+Lucene.Index.TestIndexWriterExceptions	done	39	6	0	3	6.4	TestCrazyPositionIncrementGap|TestDocumentsWriterAbort|TestExceptionDuringSync|TestExceptionOnCtor|TestExceptionOnSyncMetadata|TestExceptionsDuringCommit	
+Lucene.Index.TestIndexWriterExceptions2	done	1	0	0	0	1.8		
+Lucene.Index.TestIndexWriterForceMerge	done	5	0	0	1	4		
+Lucene.Index.TestIndexWriterFromReader	done	12	0	0	0	2.4		
+Lucene.Index.TestIndexWriterLockRelease	done	1	0	0	0	1.7		
+Lucene.Index.TestIndexWriterMaxDocs	done	21	0	0	2	3.7		
+Lucene.Index.TestIndexWriterMergePolicy	done	21	0	0	3	4.1		
+Lucene.Index.TestIndexWriterMerging	done	13	0	0	0	3.9		
+Lucene.Index.TestIndexWriterNRTIsCurrent	done	1	0	0	0	2.2		
+Lucene.Index.TestIndexWriterOnDiskFull	done	4	1	0	0	4.9	TestCorruptionAfterDiskFullDuringMerge	
+Lucene.Index.TestIndexWriterOnError	timeout	0	0	2	0	150		TestOOM|TestUnknownError
+Lucene.Index.TestIndexWriterOutOfFileDescriptors	done	1	1	0	0	1.7	Test	
+Lucene.Index.TestIndexWriterReader	done	24	1	0	1	9.5	TestNRTOpenExceptions	
+Lucene.Index.TestIndexWriterThreadsToSegments	done	4	0	0	1	4.3		
+Lucene.Index.TestIndexWriterUnicode	done	5	1	0	0	3.6	TestTermUTF16SortOrder	
+Lucene.Index.TestIndexWriterWithThreads	timeout	0	4	2	0	150	TestIOExceptionDuringAbort|TestIOExceptionDuringAbortOnlyOnce|TestIOExceptionDuringWriteSegmentOnlyOnce|TestRollbackAndCommitWithThreads	TestIOExceptionDuringAbortWithThreads|TestImmediateDiskFullWithThreads
+Lucene.Index.TestInfoStream	done	3	1	0	0	2	TestMergeSmallIndex	
+Lucene.Index.TestIntBlockPool	done	2	0	0	0	1.8		
+Lucene.Index.TestIsCurrent	done	2	0	0	0	2		
+Lucene.Index.TestKnnGraph	done	6	0	0	0	2.5		
+Lucene.Index.TestLockableConcurrentApproximatePriorityQueue	done	1	0	0	0	1.9		
+Lucene.Index.TestLogMergePolicy	done	13	0	0	1	2.5		
+Lucene.Index.TestLongPostings	done	2	0	0	0	5.1		
+Lucene.Index.TestManyFields	done	3	0	0	1	3.6		
+Lucene.Index.TestMaxPosition	done	2	0	0	0	2		
+Lucene.Index.TestMaxTermFrequency	done	1	0	0	0	2.3		
+Lucene.Index.TestMergePolicy	done	5	0	0	0	1.9		
+Lucene.Index.TestMergeRateLimiter	done	1	0	0	0	1.9		
+Lucene.Index.TestMixedCodecs	done	1	0	0	0	2.7		
+Lucene.Index.TestMixedDocValuesUpdates	done	11	1	0	1	5.3	TestTryUpdateMultiThreaded	
+Lucene.Index.TestMultiDocValues	done	7	0	0	0	2.2		
+Lucene.Index.TestMultiFields	done	3	0	0	0	2		
+Lucene.Index.TestMultiIndexMergeScheduler	done	3	1	0	0	2	TestCloseMultiple	
+Lucene.Index.TestMultiLevelSkipList	done	1	0	0	0	2.4		
+Lucene.Index.TestMultiTermsEnum	done	1	0	0	0	1.9		
+Lucene.Index.TestNeverDelete	done	1	0	0	0	9.6		
+Lucene.Index.TestNewestSegment	done	1	0	0	0	1.7		
+Lucene.Index.TestNoDeletionPolicy	done	4	1	0	0	2	TestFinalSingleton	
+Lucene.Index.TestNoMergePolicy	done	8	1	0	1	3.3	TestFinalSingleton	
+Lucene.Index.TestNoMergeScheduler	done	3	1	0	0	1.6	TestFinalSingleton	
+Lucene.Index.TestNorms	done	2	0	0	0	2.2		
+Lucene.Index.TestNRTReaderCleanup	done	1	1	0	0	1.6	TestClosingNRTReaderDoesNotCorruptYourIndex	
+Lucene.Index.TestNRTReaderWithThreads	done	1	0	0	0	2.2		
+Lucene.Index.TestNRTThreads	done	1	0	0	1	1.3		
+Lucene.Index.TestNumericDocValuesUpdates	done	34	0	0	0	4.5		
+Lucene.Index.TestOmitNorms	done	3	1	0	0	2.2	TestMixedMergeThrowsError	
+Lucene.Index.TestOmitPositions	done	3	0	0	0	2.2		
+Lucene.Index.TestOmitTf	done	4	0	0	0	2.3		
+Lucene.Index.TestOneMergeWrappingMergePolicy	done	1	0	0	0	1.6		
+Lucene.Index.TestOrdinalMap	done	2	1	0	0	2	TestRamBytesUsed	
+Lucene.Index.TestParallelCompositeReader	done	11	0	0	0	2.6		
+Lucene.Index.TestParallelLeafReader	done	10	0	0	0	2.4		
+Lucene.Index.TestParallelReaderEmptyIndex	done	2	0	0	0	2.1		
+Lucene.Index.TestParallelTermEnum	done	1	0	0	0	1.9		
+Lucene.Index.TestPayloads	done	7	1	0	0	2.2	TestPayloadFieldBit	
+Lucene.Index.TestPayloadsOnVectors	done	3	1	0	0	2	TestPayloadsWithoutPositions	
+Lucene.Index.TestPendingDeletes	done	3	0	0	0	1.6		
+Lucene.Index.TestPendingSoftDeletes	done	8	0	0	0	2.1		
+Lucene.Index.TestPerSegmentDeletes	done	1	0	0	0	4.1		
+Lucene.Index.TestPersistentSnapshotDeletionPolicy	done	13	1	0	0	3.2	TestExceptionDuringSave	
+Lucene.Index.TestPointValues	done	32	0	0	0	3		
+Lucene.Index.TestPostingsOffsets	done	12	3	0	0	2.5	TestCrazyOffsetGap|TestPayloads|TestSkipping	
+Lucene.Index.TestPrefixCodedTerms	done	3	0	0	0	1.7		
+Lucene.Index.TestReaderClosed	done	1	0	0	0	2.1		
+Lucene.Index.TestReaderPool	done	6	0	0	0	2.2		
+Lucene.Index.TestReaderUtil	done	5	0	0	0	2.4		
+Lucene.Index.TestReaderWrapperDVTypeCheck	done	1	0	0	0	2.1		
+Lucene.Index.TestReadOnlyIndex	done	1	0	0	0	2		
+Lucene.Index.TestRollback	done	1	0	0	0	2		
+Lucene.Index.TestRollingUpdates	done	2	2	0	0	1.6	DoTestRollingUpdates|TestUpdateSameDoc	
+Lucene.Index.TestSameTokenSamePosition	done	2	0	0	0	2		
+Lucene.Index.TestSegmentInfos	done	8	1	0	0	1.8	TestToString	
+Lucene.Index.TestSegmentMerger	done	3	0	0	0	4.6		
+Lucene.Index.TestSegmentReader	done	7	0	0	0	5		
+Lucene.Index.TestSegmentTermDocs	done	4	0	0	0	3.7		
+Lucene.Index.TestSegmentTermEnum	done	2	0	0	0	2.3		
+Lucene.Index.TestSegmentToThreadMapping	done	13	0	0	0	2.1		
+Lucene.Index.TestSizeBoundedForceMerge	done	11	0	0	0	2.3		
+Lucene.Index.TestSnapshotDeletionPolicy	done	7	0	0	0	3.4		
+Lucene.Index.TestSoftDeletesDirectoryReaderWrapper	done	5	0	0	0	2.3		
+Lucene.Index.TestSoftDeletesRetentionMergePolicy	done	14	0	0	0	2.6		
+Lucene.Index.TestSortingCodecReader	done	3	1	0	0	2.2	TestSortOnAddIndicesRandom	
+Lucene.Index.TestSortingStoredFieldsConsumer	done	1	0	0	0	1.7		
+Lucene.Index.TestStoredFieldsConsumer	done	1	0	0	0	1.7		
+Lucene.Index.TestStressAdvance	done	1	0	0	0	5.1		
+Lucene.Index.TestStressDeletes	done	1	0	0	0	2.5		
+Lucene.Index.TestStressIndexing	done	1	0	0	1	1.4		
+Lucene.Index.TestStressIndexing2	done	3	0	0	0	2.7		
+Lucene.Index.TestStressNRT	done	1	0	0	0	2.3		
+Lucene.Index.TestSumDocFreq	done	1	0	0	0	3.2		
+Lucene.Index.TestSwappedIndexFiles	done	1	1	0	0	1.8	Test	
+Lucene.Index.TestTemporalMergePolicy	done	7	1	0	0	2	TestForcedMergeKeepsWindowsDisjoint	
+Lucene.Index.TestTemporalMergePolicyAcrossBuckets	done	4	0	0	0	2.1		
+Lucene.Index.TestTerm	done	1	0	0	0	1.6		
+Lucene.Index.TestTermdocPerf	done	1	0	0	0	1.7		
+Lucene.Index.TestTerms	done	2	0	0	0	2.1		
+Lucene.Index.TestTermsEnum	done	13	1	0	1	3.4	Test	
+Lucene.Index.TestTermsEnum2	done	4	0	0	0	2.7		
+Lucene.Index.TestTermsEnumIndex	done	1	0	0	0	1.6		
+Lucene.Index.TestTermsHashPerField	done	3	0	0	0	2.5		
+Lucene.Index.TestTermStates	done	1	0	0	0	1.9		
+Lucene.Index.TestTermVectors	done	4	1	0	0	2.3	TestMergeWithPayloads	
+Lucene.Index.TestTermVectorsReader	done	13	0	0	0	2.6		
+Lucene.Index.TestTermVectorsWriter	done	15	1	0	0	2.6	TestInconsistentTermVectorOptions	
+Lucene.Index.TestThreadedForceMerge	done	1	0	0	0	2.7		
+Lucene.Index.TestTieredMergePolicy	done	17	0	0	1	6.3		
+Lucene.Index.TestTragicIndexWriterDeadlock	done	3	0	0	0	2.5		
+Lucene.Index.TestTransactionRollback	done	2	0	0	0	2.4		
+Lucene.Index.TestTransactions	done	1	0	0	1	1.4		
+Lucene.Index.TestTryDelete	done	3	0	0	0	2.1		
+Lucene.Index.TestTwoPhaseCommitTool	done	3	0	0	0	1.7		
+Lucene.Index.TestUniqueTermCount	done	1	0	0	0	2.2		
+Lucene.Index.TestUpgradeIndexMergePolicy	done	5	0	0	1	2.7		
+Lucene.Internal.Hppc.TestCharHashSet	done	22	2	0	0	2.6	TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestCharObjectHashMap	done	28	2	0	0	2.2	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet	
+Lucene.Internal.Hppc.TestFloatArrayList	done	34	1	0	0	2.2	TestSet	
+Lucene.Internal.Hppc.TestIntArrayList	done	35	2	0	0	2.2	TestSet|TestStream	
+Lucene.Internal.Hppc.TestIntDoubleHashMap	done	29	3	0	0	2.3	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestIntFloatHashMap	done	29	3	0	0	2.3	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestIntHashSet	done	22	2	0	0	2.7	TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestIntIntHashMap	done	29	3	0	0	2.3	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestIntLongHashMap	done	30	3	0	0	2.3	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestIntObjectHashMap	done	28	2	0	0	2.3	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet	
+Lucene.Internal.Hppc.TestLongArrayList	done	35	2	0	0	2.4	TestSet|TestStream	
+Lucene.Internal.Hppc.TestLongFloatHashMap	done	29	3	0	0	2.4	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestLongHashSet	done	22	2	0	0	3	TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestLongIntHashMap	done	29	3	0	0	2.3	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet|TestEnsureCapacity	
+Lucene.Internal.Hppc.TestLongObjectHashMap	done	28	2	0	0	2.3	TestAgainstHashMap|TestBug_HPPC73_FullCapacityGet	
+Lucene.Internal.Tests.TestTestSecrets	done	2	0	0	0	1.7		
+Lucene.Internal.Vectorization.TestPostingDecodingUtil	done	1	0	0	0	1.8		
+Lucene.Internal.Vectorization.TestVectorizationProvider	done	1	0	0	0	1.8		
+Lucene.Internal.Vectorization.TestVectorScorer	done	12	11	0	1	1.7	TestCopiesAcrossThreads|TestRandomScorer|TestRandomScorerMax|TestRandomScorerMin|TestRandomSlice|TestRandomSliceSmall|TestRandomSmallChunkSize|TestSimpleScorer|TestSimpleScorerMedChunkSize|TestSimpleScorerSmallChunkSize|TestWithFloatValues	
+Lucene.Internal.Vectorization.TestVectorUtilSupport	done	308	38	0	0	7.2	TestBinaryVectorsBoundaries(size: 1)|TestBinaryVectorsBoundaries(size: 100)|TestBinaryVectorsBoundaries(size: 1024)|TestBinaryVectorsBoundaries(size: 128)|TestBinaryVectorsBoundaries(size: 13)|TestBinaryVectorsBoundaries(size: 1536)|TestBinaryVectorsBoundaries(size: 16)|TestBinaryVectorsBoundaries(size: 2046)|TestBinaryVectorsBoundaries(size: 2048)|TestBinaryVectorsBoundaries(size: 207)|TestBinaryVectorsBoundaries(size: 25)|TestBinaryVectorsBoundaries(size: 256)|TestBinaryVectorsBoundaries(size: 300)|TestBinaryVectorsBoundaries(size: 32)|TestBinaryVectorsBoundaries(size: 4)|TestBinaryVectorsBoundaries(size: 4096)|TestBinaryVectorsBoundaries(size: 4098)|TestBinaryVectorsBoundaries(size: 512)|TestBinaryVectorsBoundaries(size: 6)|TestBinaryVectorsBoundaries(size: 64)|TestBinaryVectorsBoundaries(size: 702)|TestBinaryVectorsBoundaries(size: 8)|TestInt4DotProduct(size: 1)|TestInt4DotProduct(size: 13)|TestInt4DotProduct(size: 207)|TestInt4DotProduct(size: 25)|TestInt4DotProductBoundaries(size: 1)|TestInt4DotProductBoundaries(size: 13)|TestInt4DotProductBoundaries(size: 207)|TestInt4DotProductBoundaries(size: 25)|TestInt4SquareDistance(size: 1)|TestInt4SquareDistance(size: 13)|TestInt4SquareDistance(size: 207)|TestInt4SquareDistance(size: 25)|TestInt4SquareDistanceBoundaries(size: 1)|TestInt4SquareDistanceBoundaries(size: 13)|TestInt4SquareDistanceBoundaries(size: 207)|TestInt4SquareDistanceBoundaries(size: 25)	
+Lucene.Search.Comparators.TestNumericComparator	done	3	0	0	0	2.3		
+Lucene.Search.Comparators.TestTermOrdValComparatorAdaptiveSkipping	done	5	0	0	0	13.2		
+Lucene.Search.Comparators.TestUpdateableDocIdSetIterator	done	4	0	0	0	1.8		
+Lucene.Search.Similarities.TestAxiomaticF1EXP	done	2	0	0	0	2.4		
+Lucene.Search.Similarities.TestAxiomaticF1LOG	done	2	0	0	0	2.3		
+Lucene.Search.Similarities.TestAxiomaticF2EXP	done	2	0	0	0	2.4		
+Lucene.Search.Similarities.TestAxiomaticF2LOG	done	2	0	0	0	2.2		
+Lucene.Search.Similarities.TestAxiomaticF3EXP	done	2	1	0	0	2.1	TestRandomScoring	
+Lucene.Search.Similarities.TestAxiomaticF3LOG	done	2	0	0	0	2.4		
+Lucene.Search.Similarities.TestAxiomaticSimilarity	done	3	0	0	0	1.8		
+Lucene.Search.Similarities.TestBasicModelG	done	2	0	0	0	2.4		
+Lucene.Search.Similarities.TestBasicModelIF	done	2	0	0	0	2.4		
+Lucene.Search.Similarities.TestBasicModelIn	done	2	0	0	0	2.3		
+Lucene.Search.Similarities.TestBasicModelIne	done	2	0	0	0	2.3		
+Lucene.Search.Similarities.TestBM25Similarity	done	6	0	0	0	2.5		
+Lucene.Search.Similarities.TestBooleanSimilarity	done	5	0	0	0	2.4		
+Lucene.Search.Similarities.TestClassicSimilarity	done	13	0	0	0	2.6		
+Lucene.Search.Similarities.TestDistributionLL	done	2	0	0	0	2.4		
+Lucene.Search.Similarities.TestDistributionSPL	done	2	0	0	0	2.2		
+Lucene.Search.Similarities.TestIndependenceChiSquared	done	2	0	0	0	2.2		
+Lucene.Search.Similarities.TestIndependenceSaturated	done	2	0	0	0	2.1		
+Lucene.Search.Similarities.TestIndependenceStandardized	done	2	0	0	0	2.2		
+Lucene.Search.Similarities.TestIndriDirichletSimilarity	done	2	0	0	0	2.1		
+Lucene.Search.Similarities.TestLMDirichletSimilarity	done	2	0	0	0	2.2		
+Lucene.Search.Similarities.TestLMJelinekMercerSimilarity	done	2	0	0	0	2.1		
+Lucene.Search.Similarities.TestRawTFSimilarity	done	6	0	0	0	2.3		
+Lucene.Search.Similarities.TestSimilarity2	done	7	0	0	0	2.4		
+Lucene.Search.Similarities.TestSimilarityBase	done	27	0	0	0	3		
+Lucene.Search.TestAcceptDocs	done	3	0	0	0	1.8		
+Lucene.Search.TestApproximationSearchEquivalence	done	10	0	0	0	2.9		
+Lucene.Search.TestAutomatonQuery	done	7	0	0	0	3.1		
+Lucene.Search.TestAutomatonQueryUnicode	done	1	0	0	0	2.4		
+Lucene.Search.TestBaseRangeFilter	done	1	0	0	0	3.5		
+Lucene.Search.TestBayesianScoreQuery	done	26	0	0	0	2.9		
+Lucene.Search.TestBinarySortField	done	25	11	0	0	3	TestAddIndexes|TestDeletes|TestEmptyByteValues|TestFirstValueSortKeyIndexSort|TestMinValueSortKey|TestMixCustomAndDefaultSortFields|TestMultipleSortFields|TestNestedBlocks|TestParityWithSortedDocValues|TestRandom|TestWithMissingValues	
+Lucene.Search.TestBitSetDocIdStream	done	7	0	0	0	1.8		
+Lucene.Search.TestBlendedTermQuery	done	3	2	0	0	2	TestBlendedScores|TestEquals	
+Lucene.Search.TestBlockMaxConjunction	done	1	0	0	1	1.3		
+Lucene.Search.TestBoolean2	done	10	0	0	0	83		
+Lucene.Search.TestBooleanMinShouldMatch	done	18	0	0	0	10.8		
+Lucene.Search.TestBooleanOr	done	7	0	0	0	7		
+Lucene.Search.TestBooleanQuery	done	30	3	0	0	3.2	TestClauseSetsImmutability|TestDisjunctionMatchesCount|TestQueryVisitor	
+Lucene.Search.TestBooleanQueryVisitSubscorers	done	7	1	0	0	2.3	TestGetChildrenMinShouldMatchSumScorer	
+Lucene.Search.TestBooleanRewrites	done	31	1	0	0	2.9	TestRandom	
+Lucene.Search.TestBooleanScorer	done	13	1	0	0	2.6	TestTopScoresWithMinShouldMatchFallsBackToWand	
+Lucene.Search.TestBooleanScorerSupplier	done	16	7	0	0	2.2	TestDisjunctionCost|TestDisjunctionLeadCost|TestDisjunctionWithMinShouldMatchCost|TestDisjunctionWithMinShouldMatchLeadCost|TestDuelCost|TestFakeScorerSupplier|TestMaxScoreNonTopLevelScoringClause	
+Lucene.Search.TestBoostQuery	done	5	1	0	0	1.9	TestValidation	
+Lucene.Search.TestByteVectorSimilarityQuery	done	18	0	0	1	2.9		
+Lucene.Search.TestCachingCollector	done	4	0	0	0	1.9		
+Lucene.Search.TestCollectorManager	done	2	1	0	0	2.1	TestCollection	
+Lucene.Search.TestCombinedFieldQuery	done	14	3	0	0	2.6	TestEqualsAndHashCode|TestRewrite|TestToString	
+Lucene.Search.TestComplexExplanations	done	12	0	0	0	4.6		
+Lucene.Search.TestComplexExplanationsOfNonMatches	done	12	0	0	0	2.7		
+Lucene.Search.TestConjunctionDISI	done	7	1	0	0	2.3	TestIllegalAdvancementOfSubIteratorsTripsAssertion	
+Lucene.Search.TestConjunctions	done	2	0	0	0	2.2		
+Lucene.Search.TestConstantScoreBulkScorer	done	6	0	0	0	1.8		
+Lucene.Search.TestConstantScoreQuery	done	4	0	0	0	2.1		
+Lucene.Search.TestConstantScoreScorer	done	7	0	0	0	2.4		
+Lucene.Search.TestControlledRealTimeReopenThread	done	6	1	0	1	2.2	DoTestControlledRealTimeReopenThread	
+Lucene.Search.TestCustomSearcherSort	done	2	0	0	0	3.6		
+Lucene.Search.TestDateSort	done	1	0	0	0	2.1		
+Lucene.Search.TestDenseConjunctionBulkScorer	done	22	1	0	0	2.3	TestStopOnMinCompetitiveScore	
+Lucene.Search.TestDisiPriorityQueue	done	2	2	0	0	1.7	TestDisiPriorityQueue2|TestRandom	
+Lucene.Search.TestDisjunctionDISIApproximation	done	3	0	0	0	1.8		
+Lucene.Search.TestDisjunctionMaxQuery	done	23	1	0	0	5.2	TestCasesWhenDisjunctOrderMatters	
+Lucene.Search.TestDisjunctionScoreBlockBoundaryPropagator	done	1	0	0	0	1.7		
+Lucene.Search.TestDocIdSetIterator	done	9	0	0	0	1.9		
+Lucene.Search.TestDocScoreEncoder	done	3	0	0	0	1.8		
+Lucene.Search.TestDocValuesOrdinalRangeIterator	done	23	0	0	0	2.1		
+Lucene.Search.TestDocValuesOrdinalSetIterator	done	22	0	0	0	2.1		
+Lucene.Search.TestDocValuesQueries	done	4	0	0	0	2.2		
+Lucene.Search.TestDocValuesRangeIterator	done	19	0	0	0	2.2		
+Lucene.Search.TestDocValuesRewriteMethod	done	2	0	0	0	4.4		
+Lucene.Search.TestDoubleRangeFieldQueries	done	7	0	0	1	3.3		
+Lucene.Search.TestDoubleValuesSource	done	8	0	0	0	6.1		
+Lucene.Search.TestDoubleValuesSourceRescorer	done	3	0	0	0	2.7		
+Lucene.Search.TestEarlyTermination	done	1	0	0	0	1.9		
+Lucene.Search.TestElevationComparator	done	2	0	0	0	2.2		
+Lucene.Search.TestFieldCacheRewriteMethod	done	2	0	0	0	2.6		
+Lucene.Search.TestFieldExistsQuery	done	28	0	0	0	3.8		
+Lucene.Search.TestFilterWeight	done	1	0	0	0	1.6		
+Lucene.Search.TestFloatRangeFieldQueries	done	7	0	0	1	4.4		
+Lucene.Search.TestFloatVectorSimilarityQuery	done	18	0	0	1	4		
+Lucene.Search.TestFullPrecisionFloatVectorSimilarityValuesSource	done	1	0	0	1	2.9		
+Lucene.Search.TestFuzzyQuery	done	13	1	0	0	2.4	TestRandom	
+Lucene.Search.TestFuzzyTermOnShortTerms	done	1	0	0	0	2.2		
+Lucene.Search.TestHnswQueueSaturationCollector	done	4	0	0	0	1.7		
+Lucene.Search.TestIndexOrDocValuesQuery	done	4	0	0	1	3		
+Lucene.Search.TestIndexSearcher	done	11	1	0	0	5.3	TestSegmentPartitionsSameSlice	
+Lucene.Search.TestIndexSortSortedNumericDocValuesRangeQuery	done	22	0	0	0	10.1		
+Lucene.Search.TestIndriAndQuery	done	2	0	0	0	2.2		
+Lucene.Search.TestInetAddressRangeQueries	done	6	0	0	1	3		
+Lucene.Search.TestIntRangeFieldQueries	done	7	0	0	1	3		
+Lucene.Search.TestKnnByteVectorQuery	done	38	2	0	0	3.9	TestScoreMIP|TestToString	
+Lucene.Search.TestKnnByteVectorQueryMMap	done	38	25	0	0	4	TestAllDeletes|TestBitSetQuery|TestDeletes|TestDifferentReader|TestDimensionMismatch|TestExplain|TestExplainMultipleSegments|TestFilterWithNoVectorMatches|TestFindAll|TestFindFewer|TestMatchAllFilter|TestMergeAwayAllValues|TestNoLiveDocsReader|TestNonVectorField|TestRandom|TestRandomConsistencyMultiThreaded|TestRandomConsistencySingleThreaded|TestSameFieldDifferentFormats|TestScoreMIP|TestSearchBoost|TestSimpleFilter|TestTimeLimitingKnnCollectorManager|TestTimeout|TestToString|TestVectorEncodingMismatch	
+Lucene.Search.TestKnnFloatVectorQuery	done	41	25	0	0	3.8	TestAllDeletes|TestBitSetQuery|TestDeletes|TestDifferentReader|TestDimensionMismatch|TestExplain|TestExplainMultipleSegments|TestFilterWithNoVectorMatches|TestFindAll|TestFindFewer|TestGetTarget|TestMatchAllFilter|TestMergeAwayAllValues|TestNoLiveDocsReader|TestNonVectorField|TestRandom|TestRandomConsistencyMultiThreaded|TestRandomConsistencySingleThreaded|TestScoreNegativeDotProduct|TestSearchBoost|TestSimpleFilter|TestTimeLimitingKnnCollectorManager|TestTimeout|TestToString|TestVectorEncodingMismatch	
+Lucene.Search.TestLateInteractionFloatValuesSource	done	3	0	0	0	3		
+Lucene.Search.TestLateInteractionRescorer	done	2	2	0	0	2	TestBasic|TestMissingLateIValues	
+Lucene.Search.TestLatLonDocValuesQueries	done	42	1	0	2	10	TestRandomDistance	
+Lucene.Search.TestLatLonPointQueries	done	43	1	0	2	10.6	TestRandomDistance	
+Lucene.Search.TestLiveFieldValues	done	1	1	0	0	2	Test	
+Lucene.Search.TestLogOddsFusionQuery	done	40	2	0	0	4.4	TestEqualsAndHashCode|TestWeightedEqualsAndHashCode	
+Lucene.Search.TestLongRangeFieldQueries	done	7	0	0	1	3.5		
+Lucene.Search.TestLongValuesSource	done	6	0	0	0	9.6		
+Lucene.Search.TestLRUQueryCache	done	36	3	0	3	5.5	TestOnUseWithRandomFirstSegmentSkipping|TestSkipCacheFactorWithDynamicValues|TestSkipCachingForTermQuery	
+Lucene.Search.TestMatchAllDocsQuery	done	3	0	0	0	3.5		
+Lucene.Search.TestMatchesIterator	done	27	0	0	0	3.6		
+Lucene.Search.TestMatchNoDocsQuery	done	3	0	0	0	2.4		
+Lucene.Search.TestMaxClauseLimit	done	6	0	0	0	2		
+Lucene.Search.TestMaxScoreAccumulator	done	1	0	0	0	1.7		
+Lucene.Search.TestMaxScoreBulkScorer	done	13	0	0	0	3.6		
+Lucene.Search.TestMinShouldMatch2	done	6	0	0	1	5.8		
+Lucene.Search.TestMultiCollector	done	14	0	0	0	2.3		
+Lucene.Search.TestMultiCollectorManager	done	5	0	0	0	3.1		
+Lucene.Search.TestMultiPhraseEnum	done	2	0	0	0	2.3		
+Lucene.Search.TestMultiPhraseQuery	done	16	0	0	1	2.7		
+Lucene.Search.TestMultiset	done	2	1	0	0	1.9	TestRandom	
+Lucene.Search.TestMultiSliceMerge	done	2	0	0	0	3.8		
+Lucene.Search.TestMultiTermConstantScore	done	7	0	0	0	7.6		
+Lucene.Search.TestMultiTermQueryRewrites	done	4	1	0	0	2.7	TestMaxClauseLimitations	
+Lucene.Search.TestMultiThreadTermVectors	done	1	0	0	0	2.5		
+Lucene.Search.TestNearest	done	5	0	0	0	3.4		
+Lucene.Search.TestNeedsScores	done	4	0	0	0	2.3		
+Lucene.Search.TestNGramPhraseQuery	done	1	0	0	0	1.7		
+Lucene.Search.TestNot	done	1	0	0	0	2.1		
+Lucene.Search.TestNumericFieldStats	done	15	3	0	0	2.4	TestGetStatsWithAllByteWidths|TestGetStatsWithExtremeIntValues|TestGetStatsWithIntField	
+Lucene.Search.TestPatienceByteVectorQuery	done	36	23	0	0	3.7	TestAllDeletes|TestBitSetQuery|TestDeletes|TestDifferentReader|TestDimensionMismatch|TestExplain|TestExplainMultipleSegments|TestFilterWithNoVectorMatches|TestFindAll|TestFindFewer|TestMatchAllFilter|TestMergeAwayAllValues|TestNoLiveDocsReader|TestNonVectorField|TestRandom|TestRandomConsistencyMultiThreaded|TestRandomConsistencySingleThreaded|TestScoreMIP|TestSearchBoost|TestSimpleFilter|TestTimeLimitingKnnCollectorManager|TestTimeout|TestToString	
+Lucene.Search.TestPatienceFloatVectorQuery	done	36	22	0	0	3.6	TestAllDeletes|TestBitSetQuery|TestDeletes|TestDifferentReader|TestDimensionMismatch|TestExplain|TestExplainMultipleSegments|TestFilterWithNoVectorMatches|TestFindAll|TestFindFewer|TestMatchAllFilter|TestMergeAwayAllValues|TestNoLiveDocsReader|TestNonVectorField|TestRandom|TestRandomConsistencyMultiThreaded|TestRandomConsistencySingleThreaded|TestSearchBoost|TestSimpleFilter|TestTimeLimitingKnnCollectorManager|TestTimeout|TestToString	
+Lucene.Search.TestPhraseMatcherContract	done	2	0	0	0	2.2		
+Lucene.Search.TestPhrasePrefixQuery	done	1	0	0	0	2.5		
+Lucene.Search.TestPhraseQuery	done	26	0	0	0	5.9		
+Lucene.Search.TestPointQueries	done	54	9	0	2	7.4	TestCrazyDoubles|TestCrazyFloats|TestNextDown|TestNextUp|TestOutOfOrderValuesInPointInSetQuery|TestPointInSetEquals|TestPointInSetQueryToString|TestPointIntSetBoxed|TestToString	
+Lucene.Search.TestPositionIncrement	done	1	0	0	0	2.2		
+Lucene.Search.TestPositiveScoresOnlyCollector	done	1	0	0	0	1.9		
+Lucene.Search.TestPrefixInBooleanQuery	done	4	0	0	0	7.6		
+Lucene.Search.TestPrefixQuery	done	3	1	0	0	2.3	TestRandomBinaryPrefix	
+Lucene.Search.TestPrefixRandom	done	1	0	0	0	2.5		
+Lucene.Search.TestQueryRescorer	done	8	1	0	0	4.8	TestExplain	
+Lucene.Search.TestQueryVisitor	done	4	0	0	0	1.9		
+Lucene.Search.TestRangeDocIdStream	done	7	0	0	0	1.9		
+Lucene.Search.TestRangeFieldsDocValuesQuery	done	6	1	0	0	2.3	TestToString	
+Lucene.Search.TestRegexpQuery	done	9	0	0	0	2.5		
+Lucene.Search.TestRegexpRandom	done	1	1	0	0	3	TestRegexps	
+Lucene.Search.TestRegexpRandom2	done	1	0	0	0	2.6		
+Lucene.Search.TestReqExclBulkScorer	done	2	0	0	0	1.7		
+Lucene.Search.TestReqOptSumScorer	done	8	0	0	0	3		
+Lucene.Search.TestRescoreTopNQuery	done	4	0	0	1	2.3		
+Lucene.Search.TestSameScoresWithThreads	done	1	1	0	0	1.8	Test	
+Lucene.Search.TestScoreCachingWrappingScorer	done	1	0	0	0	1.9		
+Lucene.Search.TestScorerPerf	done	1	0	0	0	2.2		
+Lucene.Search.TestScorerUtil	done	3	0	0	1	2.1		
+Lucene.Search.TestSearchAfter	done	1	0	0	0	2.8		
+Lucene.Search.TestSearcherManager	done	12	1	0	0	3.3	DoTestSearcherManager	
+Lucene.Search.TestSearchWithThreads	done	1	0	0	0	2.4		
+Lucene.Search.TestSeededKnnByteVectorQuery	done	37	23	0	0	3.8	TestAllDeletes|TestBitSetQuery|TestDeletes|TestDifferentReader|TestDimensionMismatch|TestExplain|TestExplainMultipleSegments|TestFilterWithNoVectorMatches|TestFindAll|TestFindFewer|TestMatchAllFilter|TestMergeAwayAllValues|TestNoLiveDocsReader|TestNonVectorField|TestRandom|TestRandomConsistencyMultiThreaded|TestRandomConsistencySingleThreaded|TestRandomWithSeed|TestScoreMIP|TestSearchBoost|TestSimpleFilter|TestTimeLimitingKnnCollectorManager|TestTimeout	
+Lucene.Search.TestSeededKnnFloatVectorQuery	done	37	22	0	0	4.3	TestAllDeletes|TestBitSetQuery|TestDeletes|TestDifferentReader|TestDimensionMismatch|TestExplain|TestExplainMultipleSegments|TestFilterWithNoVectorMatches|TestFindAll|TestFindFewer|TestMatchAllFilter|TestMergeAwayAllValues|TestNoLiveDocsReader|TestNonVectorField|TestRandom|TestRandomConsistencyMultiThreaded|TestRandomConsistencySingleThreaded|TestRandomWithSeed|TestSearchBoost|TestSimpleFilter|TestTimeLimitingKnnCollectorManager|TestTimeout	
+Lucene.Search.TestSegmentCacheables	done	1	0	0	0	2		
+Lucene.Search.TestSegmentReordering	done	3	0	0	0	2.4		
+Lucene.Search.TestShardSearching	done	1	0	0	1	1.5		
+Lucene.Search.TestSimilarity	done	3	0	0	0	2.3		
+Lucene.Search.TestSimilarityProvider	done	1	0	0	0	2.2		
+Lucene.Search.TestSimpleExplanations	done	70	0	0	0	16		
+Lucene.Search.TestSimpleExplanationsOfNonMatches	done	70	0	0	0	4.7		
+Lucene.Search.TestSimpleExplanationsWithFillerDocs	done	70	0	0	0	18.2		
+Lucene.Search.TestSimpleSearchEquivalence	done	17	0	0	0	3.4		
+Lucene.Search.TestSkipBlockRangeIterator	done	2	0	0	0	1.8		
+Lucene.Search.TestSkipBlockRangeIteratorIntoBitSet	done	23	0	0	5	5.3		
+Lucene.Search.TestSloppyPhraseQuery	done	9	6	0	0	2.7	TestDoc1_Query1_All_Slops_Should_match|TestDoc2_Query1_Slop_6_or_more_Should_match|TestDoc2_Query2_All_Slops_Should_match|TestDoc3_Query1_All_Slops_Should_match|TestDoc4_Query4_All_Slops_Should_match|TestDoc5_Query5_Any_Slop_Should_be_consistent	
+Lucene.Search.TestSloppyPhraseQuery2	done	9	0	0	0	3.9		
+Lucene.Search.TestSort	done	30	1	0	0	3.2	TestDoubleSignedZero	
+Lucene.Search.TestSortedNumericDocValuesRangeIterator	done	24	0	0	0	2.2		
+Lucene.Search.TestSortedNumericSortField	done	9	0	0	0	2.6		
+Lucene.Search.TestSortedSetSelector	done	15	0	0	0	2.6		
+Lucene.Search.TestSortedSetSortField	done	7	0	0	0	2.3		
+Lucene.Search.TestSortOptimization	done	28	0	0	0	11		
+Lucene.Search.TestSortRandom	done	1	1	0	0	2.1	TestRandomStringSort	
+Lucene.Search.TestSortRescorer	done	3	1	0	0	4.3	TestDoubleValuesSourceSort	
+Lucene.Search.TestSynonymQuery	done	10	0	0	0	2.5		
+Lucene.Search.TestTaskExecutor	done	10	3	0	0	2.3	TestCancelTasksOnException|TestUnwrapErrorFromExecutionException|TestUnwrappedExceptions	
+Lucene.Search.TestTermInSetQuery	done	15	6	0	1	3	TestBinaryToString|TestDedup|TestHashCodeAndEquals|TestOrderDoesNotMatter|TestRamBytesUsed|TestSimpleEquals	
+Lucene.Search.TestTermQuery	done	5	0	0	0	2.3		
+Lucene.Search.TestTermRangeQuery	done	7	0	0	0	2.6		
+Lucene.Search.TestTermScorer	done	6	0	0	0	2.6		
+Lucene.Search.TestTimeLimitingBulkScorer	done	2	0	0	0	4.7		
+Lucene.Search.TestTopDocsCollector	done	15	1	0	0	2.8	TestRealisticConcurrentMinimumScore	
+Lucene.Search.TestTopDocsMerge	done	5	0	0	0	3.7		
+Lucene.Search.TestTopDocsRRF	done	5	0	0	0	1.9		
+Lucene.Search.TestTopFieldCollector	done	13	1	0	0	2.9	TestTotalHits	
+Lucene.Search.TestTopFieldCollectorEarlyTermination	done	4	1	0	0	2.6	TestCanEarlyTerminateOnPrefix	
+Lucene.Search.TestTopKnnResults	done	1	0	0	0	1.8		
+Lucene.Search.TestTotalHitCountCollector	done	1	0	0	0	2.2		
+Lucene.Search.TestTotalHits	done	1	1	0	0	1.8	TestEqualsAndHashcode	
+Lucene.Search.TestUsageTrackingFilterCachingPolicy	done	5	0	0	0	2.1		
+Lucene.Search.TestVectorScorer	done	1	0	0	0	2.1		
+Lucene.Search.TestVectorSimilarityCollector	done	4	0	0	0	1.9		
+Lucene.Search.TestVectorSimilarityValuesSource	done	5	0	0	0	2.4		
+Lucene.Search.TestWANDScorer	done	14	0	0	2	3.4		
+Lucene.Search.TestWildcardQuery	done	11	1	0	0	3.6	TestEquals	
+Lucene.Search.TestWildcardRandom	done	1	1	0	0	2.2	TestWildcards	
+Lucene.Search.TestXYDocValuesQueries	done	38	1	0	2	6.5	TestRandomDistance	
+Lucene.Search.TestXYPointDistanceSort	done	4	0	0	1	3.9		
+Lucene.Search.TestXYPointQueries	done	38	1	0	2	6.1	TestRandomDistance	
+Lucene.Store.TestBufferedChecksum	done	3	0	0	0	3.6		
+Lucene.Store.TestBufferedIndexInput	done	10	4	0	0	3.6	TestBackwardsByteReads|TestBackwardsIntReads|TestBackwardsLongReads|TestBackwardsShortReads	
+Lucene.Store.TestByteArrayDataInput	done	2	0	0	0	1.9		
+Lucene.Store.TestByteBuffersDataInput	done	8	0	0	0	4.5		
+Lucene.Store.TestByteBuffersDataOutput	done	16	0	0	0	3.1		
+Lucene.Store.TestByteBuffersDirectoryByteArray	done	58	4	0	0	20.7	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestPendingDeletions|TestSetOfStrings	
+Lucene.Store.TestByteBuffersDirectoryManyBuffers	done	58	4	0	0	9	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestPendingDeletions|TestSetOfStrings	
+Lucene.Store.TestByteBuffersDirectoryOneBuffer	done	58	4	0	0	6.4	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestPendingDeletions|TestSetOfStrings	
+Lucene.Store.TestChecksumIndexInput	done	1	0	0	0	1.8		
+Lucene.Store.TestDirectory	done	3	1	0	0	2.5	TestListAll	
+Lucene.Store.TestFileSwitchDirectory	done	60	5	0	0	22	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestPendingDeletions|TestRenameTmpFile|TestSetOfStrings	
+Lucene.Store.TestFilterDirectory	done	59	5	0	0	20.2	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestOverrides|TestPendingDeletions|TestSetOfStrings	
+Lucene.Store.TestFilterIndexOutput	done	3	1	0	0	2.5	TestOverrides	
+Lucene.Store.TestIndexOutputAlignment	done	3	0	0	0	1.9		
+Lucene.Store.TestInputStreamDataInput	done	4	3	0	0	2	TestNoReadWhenSkipping|TestSkipBytes|TestSkipOffEnd	
+Lucene.Store.TestIOContext	done	1	1	0	0	1.9	TestUnmodifiable	
+Lucene.Store.TestLockFactory	done	2	0	0	0	2.1		
+Lucene.Store.TestMMapDirectory	done	70	9	1	0	78.2	TestAdviseByContextFunc|TestConfined|TestGroupBySegmentFunc|TestIsLoaded|TestIsLoadedOnSlice|TestMapOfStrings|TestNullParamsIndexInput|TestPreload|TestSetOfStrings	TestPendingDeletions
+Lucene.Store.TestMultiByteBuffersDirectory	done	70	4	0	0	18.9	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestPendingDeletions|TestSetOfStrings	
+Lucene.Store.TestMultiMMap	done	74	4	1	0	67.9	TestIsLoaded|TestIsLoadedOnSlice|TestMapOfStrings|TestSetOfStrings	TestPendingDeletions
+Lucene.Store.TestNativeFSLockFactory	done	11	3	0	0	4.5	TestBadPermissions|TestDeleteLockFile|TestInvalidateChannel	
+Lucene.Store.TestNIOFSDirectory	done	58	3	1	0	68.6	TestHandleExceptionInConstructor|TestMapOfStrings|TestSetOfStrings	TestPendingDeletions
+Lucene.Store.TestNRTCachingDirectory	done	61	5	0	0	6.3	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestNRTAndCommit|TestPendingDeletions|TestSetOfStrings	
+Lucene.Store.TestOutputStreamIndexOutput	done	1	0	0	0	1.9		
+Lucene.Store.TestRateLimiter	done	2	0	0	0	2.3		
+Lucene.Store.TestSimpleFSLockFactory	done	7	2	0	0	4.9	TestBasics|TestDeleteLockFile	
+Lucene.Store.TestSingleInstanceLockFactory	done	7	0	0	0	2.6		
+Lucene.Store.TestSleepingLockWrapper	done	6	1	0	0	2.3	TestStressLocks	
+Lucene.Store.TestTrackingDirectoryWrapper	done	62	4	0	0	8.3	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestPendingDeletions|TestSetOfStrings	
+Lucene.TestAssertions	done	1	0	0	0	1.9		
+Lucene.TestDemo	done	1	0	0	0	2.4		
+Lucene.TestExternalCodecs	done	1	0	0	0	2.6		
+Lucene.TestMergeSchedulerExternal	done	2	1	0	0	2.3	TestSubclassConcurrentMergeScheduler	
+Lucene.TestSearch	done	1	0	0	0	2.2		
+Lucene.TestSearchForDuplicates	done	1	0	0	0	2.4		
+Lucene.Util.Automaton.TestAutomaton	done	85	2	0	0	5.7	TestRandomFinite|TestReverseRandom2	
+Lucene.Util.Automaton.TestCompiledAutomaton	done	14	2	0	0	2.4	TestNfaCompiledAutomatonEqualsAndHashCode|TestNfaCompiledAutomatonHashCodeIsStableForStructuralEquals	
+Lucene.Util.Automaton.TestDeterminism	done	2	0	1	0	74.4		TestAgainstSimple
+Lucene.Util.Automaton.TestDeterminizeLexicon	done	1	0	0	0	2.3		
+Lucene.Util.Automaton.TestFiniteStringsIterator	done	7	0	0	0	10.1		
+Lucene.Util.Automaton.TestIntSet	done	5	0	0	0	1.9		
+Lucene.Util.Automaton.TestLevenshteinAutomata	done	4	0	0	0	3.2		
+Lucene.Util.Automaton.TestLimitedFiniteStringsIterator	done	6	0	0	0	2		
+Lucene.Util.Automaton.TestMinimize	done	3	0	1	1	69		TestAgainstBrzozowski
+Lucene.Util.Automaton.TestNFARunAutomaton	done	4	1	0	1	1.9	TestWithRandomRegex	
+Lucene.Util.Automaton.TestOperations	done	24	1	0	0	3.6	TestGetRandomAcceptedString	
+Lucene.Util.Automaton.TestRegExp	done	9	2	0	0	2.2	TestCoreJavaParity|TestUnicodeAsciiInsensitiveFlags	
+Lucene.Util.Automaton.TestRegExpParsing	done	63	0	0	0	2.5		
+Lucene.Util.Automaton.TestStringsToAutomaton	done	6	0	0	0	9.1		
+Lucene.Util.Automaton.TestUTF32ToUTF8	done	6	1	0	0	2.1	TestRandomRegexes	
+Lucene.Util.Bkd.Test4BBKDPoints	done	2	0	0	2	1.9		
+Lucene.Util.Bkd.TestBKD	done	25	0	0	2	8.5		
+Lucene.Util.Bkd.TestBKDConfig	done	5	0	0	0	2.4		
+Lucene.Util.Bkd.TestBKDRadixSelector	done	9	0	0	1	5.6		
+Lucene.Util.Bkd.TestBKDRadixSort	done	5	0	0	0	2.2		
+Lucene.Util.Bkd.TestBKDUtil	done	5	0	0	0	2		
+Lucene.Util.Bkd.TestDocIdsWriter	done	5	0	0	0	4.1		
+Lucene.Util.Bkd.TestMutablePointTreeReaderUtils	done	4	0	0	0	3.1		
+Lucene.Util.Compress.TestDecompressLZ4	done	1	0	0	0	2.2		
+Lucene.Util.Compress.TestFastLZ4	done	9	0	0	0	3.3		
+Lucene.Util.Compress.TestHighLZ4	done	9	0	0	0	6.2		
+Lucene.Util.Compress.TestLowercaseAsciiCompression	done	9	0	0	0	2.8		
+Lucene.Util.Fst.Test2BFST	done	1	0	0	1	2.2		
+Lucene.Util.Fst.Test2BFSTOffHeap	done	1	0	0	1	2		
+Lucene.Util.Fst.TestBitTableUtil	done	2	0	0	0	2.3		
+Lucene.Util.Fst.TestFSTDirectAddressing	done	3	0	0	1	2.6		
+Lucene.Util.Fst.TestFSTs	done	22	2	0	2	7.9	TestIllegallyModifyRootArc|TestRealTerms	
+Lucene.Util.Fst.TestFSTSuffixNodeCache	done	1	0	0	0	1.8		
+Lucene.Util.Fst.TestGrowableByteArrayDataOutput	done	2	0	0	0	2.1		
+Lucene.Util.Fst.TestUtil	done	5	0	0	0	2.6		
+Lucene.Util.Graph.TestGraphTokenStreamFiniteStrings	done	15	0	0	0	3.3		
+Lucene.Util.Hnsw.TestFloatHeap	done	3	0	0	0	2.9		
+Lucene.Util.Hnsw.TestHnswByteVectorGraph	done	21	0	0	1	4.7		
+Lucene.Util.Hnsw.TestHnswFloatVectorGraph	done	22	0	0	1	4.5		
+Lucene.Util.Hnsw.TestHnswUtil	done	7	0	0	0	2.6		
+Lucene.Util.Hnsw.TestNeighborArray	done	16	0	0	0	2.5		
+Lucene.Util.Hnsw.TestNeighborQueue	done	10	0	0	0	2.4		
+Lucene.Util.Hnsw.TestOnHeapHnswGraph	done	4	0	0	0	2.2		
+Lucene.Util.Mutable.TestMutableValues	done	6	0	0	0	2.3		
+Lucene.Util.Packed.TestDirectMonotonic	done	9	0	0	0	4.8		
+Lucene.Util.Packed.TestDirectPacked	done	6	4	0	0	5.5	TestRandom|TestRandomMerge|TestRandomMergeWithOffset|TestRandomWithOffset	
+Lucene.Util.Packed.TestPackedInts	done	28	2	0	3	4.9	TestEncodeDecode|TestPackedLongValues	
+Lucene.Util.Quantization.TestOptimizedScalarQuantizer	done	5	0	0	0	2.4		
+Lucene.Util.Quantization.TestScalarQuantizedVectorSimilarity	done	5	0	0	0	2.1		
+Lucene.Util.Quantization.TestScalarQuantizer	done	8	1	0	0	2.5	TestFromVectorsAutoInterval4Bit	
+Lucene.Util.Test2BPagedBytes	done	1	0	0	1	1.7		
+Lucene.Util.TestArrayUtil	done	19	0	0	0	3.3		
+Lucene.Util.TestAttributeSource	done	7	0	0	0	2.2		
+Lucene.Util.TestBitSetIterator	done	7	0	0	0	2.3		
+Lucene.Util.TestBitUtil	done	1	0	0	0	2		
+Lucene.Util.TestByteBlockPool	done	4	0	0	0	2		
+Lucene.Util.TestBytesRef	done	4	0	0	0	2		
+Lucene.Util.TestBytesRefArray	done	3	0	0	0	2.1		
+Lucene.Util.TestBytesRefHash	done	9	0	0	0	5.6		
+Lucene.Util.TestCharsRef	done	6	0	0	0	2.2		
+Lucene.Util.TestCharsRefBuilder	done	2	0	0	0	2.1		
+Lucene.Util.TestCloseableThreadLocal	done	3	0	0	0	2		
+Lucene.Util.TestCollectionUtil	done	4	0	0	0	3.5		
+Lucene.Util.TestDocIdSetBuilder	done	8	0	0	0	2.8		
+Lucene.Util.TestFilterIterator	done	8	0	0	0	2.5		
+Lucene.Util.TestFixedBitDocIdSet	done	7	1	0	0	3.8	TestRamBytesUsed	
+Lucene.Util.TestFixedBitSet	done	34	0	0	0	9.6		
+Lucene.Util.TestFixedLengthBytesRefArray	done	2	0	0	0	2.6		
+Lucene.Util.TestFrequencyTrackingRingBuffer	done	2	1	0	0	2.3	TestRamBytesUsed	
+Lucene.Util.TestInPlaceMergeSorter	done	9	0	0	0	3		
+Lucene.Util.TestIntArrayDocIdSet	done	7	1	0	0	4	TestRamBytesUsed	
+Lucene.Util.TestIntroSelector	done	1	0	0	0	2.5		
+Lucene.Util.TestIntroSorter	done	9	0	0	0	2.4		
+Lucene.Util.TestIntsRef	done	3	0	0	0	2		
+Lucene.Util.TestIOUtils	done	12	1	0	0	2.2	TestCloseExposesErrors	
+Lucene.Util.TestLiveDocs	done	20	0	0	0	2.5		
+Lucene.Util.TestLongBitSet	done	11	0	0	1	2.5		
+Lucene.Util.TestLongHeap	done	8	0	0	0	2.3		
+Lucene.Util.TestLongsRef	done	3	0	0	0	2.2		
+Lucene.Util.TestLSBRadixSorter	done	6	0	0	0	2.1		
+Lucene.Util.TestMathUtil	done	6	0	0	0	2.2		
+Lucene.Util.TestMergedIterator	done	13	0	0	0	2.5		
+Lucene.Util.TestMSBRadixSorter	done	8	0	0	0	3.2		
+Lucene.Util.TestNamedSPILoader	done	3	0	0	0	1.9		
+Lucene.Util.TestNotDocIdSet	done	9	2	0	0	4.2	TestIntoBitSetBoundChecks|TestRamBytesUsed	
+Lucene.Util.TestNumericUtils	done	24	1	0	0	3.5	TestFloatsCompare	
+Lucene.Util.TestOfflineSorter	done	15	0	0	2	10.6		
+Lucene.Util.TestPagedBytes	done	4	1	0	1	2.8	TestRamBytesUsed	
+Lucene.Util.TestPriorityQueue	done	18	1	0	0	3	TestAddAllWithStream	
+Lucene.Util.TestQueryBuilder	done	26	0	0	0	3.5		
+Lucene.Util.TestRadixSelector	done	2	0	0	0	3.5		
+Lucene.Util.TestRamUsageEstimator	done	10	3	0	0	2.7	TestMap|TestPrintValues|TestQuery	
+Lucene.Util.TestRecyclingByteBlockAllocator	done	3	0	0	0	2.8		
+Lucene.Util.TestRecyclingIntBlockAllocator	done	3	0	0	0	2.6		
+Lucene.Util.TestRoaringDocIdSet	done	21	1	0	0	4.2	TestRamBytesUsed	
+Lucene.Util.TestRollingBuffer	done	1	0	0	0	2.4		
+Lucene.Util.TestSentinelIntSet	done	2	0	0	0	2.3		
+Lucene.Util.TestSetOnce	done	5	2	0	0	2.5	DoTestSetOnce|TestSettingCtor	
+Lucene.Util.TestSloppyMath	done	9	0	0	0	7.4		
+Lucene.Util.TestSmallFloat	done	5	0	0	1	2.5		
+Lucene.Util.TestSparseFixedBitDocIdSet	done	7	1	0	0	3.9	TestRamBytesUsed	
+Lucene.Util.TestSparseFixedBitSet	done	17	0	0	0	8.9		
+Lucene.Util.TestStableMSBRadixSorter	done	8	0	0	0	2.9		
+Lucene.Util.TestStressRamUsageEstimator	done	2	0	0	2	1.7		
+Lucene.Util.TestStringHelper	done	7	0	0	0	2.1		
+Lucene.Util.TestStringSorter	done	7	0	0	0	5.4		
+Lucene.Util.TestTernaryLongHeap	done	8	0	0	0	2.4		
+Lucene.Util.TestTimSorter	done	9	0	0	0	2.4		
+Lucene.Util.TestTimSorterWorstCase	done	1	0	0	1	1.9		
+Lucene.Util.TestUnicodeUtil	done	7	0	0	0	3.1		
+Lucene.Util.TestVectorUtil	done	39	0	0	0	3.4		
+Lucene.Util.TestVersion	done	12	3	0	0	2.6	TestDeprecations|TestLatestVersionCommonBuild|TestOnOrAfter	

@@ -1,0 +1,285 @@
+using System.Collections.Concurrent;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Lucene.Analysis.Standard;
+using Lucene.Document;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Store;
+using Directory = System.IO.Directory;
+using Field = Lucene.Document.Field;
+
+// Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
+// Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
+// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|disk]...
+string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
+int failed = 0;
+(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("disk", Disk)];
+Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
+foreach (string unknown in args.Except(checks.Select(c => c.Name))) { Console.WriteLine($"unknown check: {unknown}"); return 2; }
+foreach ((string name, Action run) in checks) if (args.Length == 0 || args.Contains(name)) run();
+Directory.Delete(root, true);
+Console.WriteLine(failed == 0 ? "all passed" : $"{failed} FAILED");
+return failed == 0 ? 0 : 1;
+
+void Report(string name, bool ok, string result, Errors? errors = null)
+{
+    if (!ok) failed++;
+    Console.WriteLine($"{(ok ? "ok    " : "FAILED")} {name,-10} {result}");
+    foreach ((string error, int count) in (errors ?? new()).OrderByDescending(e => e.Value).Take(4)) Console.WriteLine($"                    {count} x {error}");
+}
+
+// Locks of unrelated indexes, taken and released by many threads at once. All of them pass through one shared set.
+void Locks()
+{
+    Errors errors = new();
+    InThreads(16, t =>
+    {
+        using FSDirectory directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(root, $"lock-{t}")));
+        for (int i = 0; i < 2000; i++) errors.Catch(() => directory.ObtainLock(IndexWriter.WRITE_LOCK_NAME).Dispose());
+        for (int i = 0; i < 20; i++) errors.Catch(() =>
+        {
+            using IndexWriter writer = new(directory, Config());
+            Add(writer, i.ToString());
+        });
+    });
+    Report("locks", errors.Total == 0, $"{errors.Total} errors in 32000 locks and 320 writers", errors);
+}
+
+// A reader reopened again and again while one large segment stays the same.
+void Readers()
+{
+    using ByteBuffersDirectory directory = new();
+    using IndexWriter writer = new(directory, Config());
+    for (int i = 0; i < 2000; i++) Add(writer, i.ToString());
+    writer.ForceMerge(1);
+    writer.Commit();
+    List<WeakReference> old = [];
+    DirectoryReader last = Reopen(directory, writer, old);
+    for (int i = 0; i < 5; i++) { GC.Collect(); GC.WaitForPendingFinalizers(); }
+    int alive = old.Count(r => r.IsAlive);
+    Report("readers", alive < 5, $"{alive} of {old.Count} closed readers still in memory");
+    last.Dispose();
+}
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+DirectoryReader Reopen(ByteBuffersDirectory directory, IndexWriter writer, List<WeakReference> old)
+{
+    DirectoryReader reader = DirectoryReader.Open(directory);
+    for (int i = 0; i < 200; i++)
+    {
+        Add(writer, $"new {i}");
+        writer.Commit();
+        if (DirectoryReader.OpenIfChanged(reader) is not { } newer) continue;
+        old.Add(new WeakReference(reader));
+        reader.Dispose();
+        reader = newer;
+    }
+    return reader;
+}
+
+// Threads that add documents while another one commits, with a buffer small enough to flush all the time.
+void Documents()
+{
+    Errors errors = new();
+    int runs = 0, stuck = 0, missing = 0;
+    for (long end = Environment.TickCount64 + 15_000; Environment.TickCount64 < end && stuck == 0; runs++)
+    {
+        using ByteBuffersDirectory directory = new();
+        IndexWriterConfig config = Config();
+        config.SetRAMBufferSizeMB(0.2);
+        IndexWriter writer = new(directory, config);
+        int added = 0;
+        bool stop = false;
+        string text = new('x', 300);
+        List<Thread> threads = [.. Enumerable.Range(0, 10).Select(t => new Thread(() => errors.Catch(() =>
+        {
+            for (int i = 0; i < 1500; i++) { Add(writer, $"{t}-{i}-{text}"); Interlocked.Increment(ref added); }
+        })) { IsBackground = true })];
+        Thread committer = new(() => errors.Catch(() => { while (!Volatile.Read(ref stop)) writer.Commit(); })) { IsBackground = true };
+        threads.ForEach(thread => thread.Start());
+        committer.Start();
+        bool ended = threads.All(thread => thread.Join(20_000));
+        Volatile.Write(ref stop, true);
+        if (!ended || !committer.Join(20_000)) { stuck++; break; }
+        errors.Catch(() => { writer.Dispose(); missing += added - Count(directory); });
+    }
+    Report("documents", missing == 0 && stuck == 0 && errors.Total == 0, $"{missing} documents lost, {stuck} writers stuck, {errors.Total} errors in {runs} runs", errors);
+}
+
+// Documents that are empty, or turn out to be invalid while they are added, and a reader of the same writer reopened all the time.
+void Rejected()
+{
+    Errors errors = new();
+    IEnumerable<Document> invalid = Enumerable.Range(0, 1).Select<int, Document>(_ => throw new InvalidDataException());
+    int added = 0, found = 0;
+    for (int run = 0; run < 5; run++)
+    {
+        using ByteBuffersDirectory directory = new();
+        IndexWriter writer = new(directory, Config());
+        bool done = false;
+        Thread reopen = new(() => errors.Catch(() =>
+        {
+            DirectoryReader reader = DirectoryReader.Open(writer, true, true);
+            while (!Volatile.Read(ref done)) if (DirectoryReader.OpenIfChanged(reader) is { } newer) { reader.Dispose(); reader = newer; }
+            reader.Dispose();
+        }));
+        reopen.Start();
+        InThreads(8, t =>
+        {
+            Random random = new(run * 100 + t);
+            for (int i = 0; i < 2000; i++) errors.Catch(() =>
+            {
+                int kind = random.Next(3);
+                if (kind == 0) try { writer.AddDocuments(invalid); } catch (InvalidDataException) { }
+                else if (kind == 1) writer.AddDocuments(Array.Empty<Document>());
+                else { Add(writer, $"{t}-{i}"); Interlocked.Increment(ref added); }
+            });
+        });
+        Volatile.Write(ref done, true);
+        reopen.Join();
+        errors.Catch(() => { writer.Dispose(); found += Count(directory); });
+    }
+    Report("rejected", errors.Total == 0 && found == added, $"{errors.Total} errors, {found} of {added} good documents in the index", errors);
+}
+
+// More distinct queries than the query cache holds.
+void Cache()
+{
+    using ByteBuffersDirectory directory = new();
+    using (IndexWriter writer = new(directory, Config()))
+    {
+        for (int i = 0; i < 30_000; i++) { Document document = []; document.Add(new IntPoint("n", i)); writer.AddDocument(document); }
+        writer.ForceMerge(1);
+    }
+    using DirectoryReader reader = DirectoryReader.Open(directory);
+    LRUQueryCache cache = new(50, 100_000_000);
+    IndexSearcher searcher = new(reader);
+    searcher.SetQueryCache(cache);
+    searcher.SetQueryCachingPolicy(new Always());
+    long smallest = long.MaxValue, wrong = 0;
+    for (int i = 0; i < 1000; i++)
+    {
+        int low = i * 7 % 10_000, high = low + 10_000 + i % 97;
+        Query range = IntPoint.NewRangeQuery("n", low, high);
+        if (searcher.Count(new ConstantScoreQuery(range)) != high - low + 1) wrong++;
+        searcher.Search(new BooleanQuery.Builder().Add(range, BooleanClause.Occur.FILTER).Build(), 1);
+        if (i > 60) smallest = Math.Min(smallest, cache.GetCacheSize());
+    }
+    Report("cache", smallest > 25 && wrong == 0, $"never below {smallest} of 50 entries once full, {wrong} wrong counts");
+}
+
+// Commits whose small merges take longer than the writer is told to wait.
+void Commits()
+{
+    Errors errors = new();
+    using ByteBuffersDirectory directory = new();
+    IndexWriterConfig config = Config();
+    config.SetMaxFullFlushMergeWaitMillis(1);
+    IndexWriter writer = new(directory, config);
+    for (int i = 0; i < 400; i++)
+    {
+        for (int j = 0; j < 40; j++) Add(writer, $"{i}-{j}");
+        errors.Catch(() => writer.Commit());
+    }
+    errors.Catch(writer.Dispose);
+    int found = Count(directory);
+    Report("commits", errors.Total == 0 && found == 16_000, $"{errors.Total} of 400 commits failed, {found} of 16000 documents in the index", errors);
+}
+
+// An operation that fails once with an ordinary error. The writer must go on and lose nothing.
+void Failures()
+{
+    foreach (string operation in new[] { "sync", "create", "rename" })
+    {
+        using FailingDirectory directory = new(FSDirectory.Open(new DirectoryInfo(Path.Combine(root, "fail-" + operation))));
+        Errors errors = new();
+        int found = 0;
+        errors.Catch(() =>
+        {
+            IndexWriter writer = new(directory, Config());
+            for (int i = 0; i < 10; i++) Add(writer, i.ToString());
+            directory.Next = operation;
+            try { writer.Commit(); } catch (IOException) { }
+            for (int i = 10; i < 20; i++) Add(writer, i.ToString());
+            writer.Dispose();
+            found = Count(directory);
+        });
+        Report("failures", found == 20, $"{found} of 20 documents after a commit whose {operation} failed", errors);
+    }
+}
+
+// The kernel counts the flushes of every disk. None means that a power failure loses what was committed.
+void Disk()
+{
+    if (!OperatingSystem.IsLinux()) { Console.WriteLine("-      disk       only Linux counts disk flushes, run it there"); return; }
+    using FSDirectory directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(root, "disk")));
+    using IndexWriter writer = new(directory, Config());
+    long before = Flushes();
+    for (int i = 0; i < 20; i++) { Add(writer, i.ToString()); writer.Commit(); }
+    long flushes = Flushes() - before;
+    Report("disk", flushes >= 20, $"{flushes} disk flushes for 20 commits into {root}");
+}
+
+static long Flushes() => File.ReadLines("/proc/diskstats").Sum(line => long.Parse(line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[18]));
+
+static IndexWriterConfig Config() => new(new StandardAnalyzer());
+
+static void Add(IndexWriter writer, string id)
+{
+    Document document = [];
+    document.Add(new StringField("id", id, Field.Store.NO));
+    writer.AddDocument(document);
+}
+
+static int Count(Lucene.Store.Directory directory)
+{
+    using DirectoryReader reader = DirectoryReader.Open(directory);
+    return reader.NumDocs();
+}
+
+static void InThreads(int count, Action<int> run)
+{
+    Thread[] threads = [.. Enumerable.Range(0, count).Select(t => new Thread(() => run(t)))];
+    foreach (Thread thread in threads) thread.Start();
+    foreach (Thread thread in threads) thread.Join();
+}
+
+class Errors : ConcurrentDictionary<string, int>
+{
+    public int Total => Values.Sum();
+
+    public void Catch(Action run, Action? onError = null)
+    {
+        try { run(); }
+        catch (Exception e)
+        {
+            while (e.InnerException != null) e = e.InnerException;
+            string message = $"{e.GetType().Name}: {e.Message.Split('\n')[0]}";
+            AddOrUpdate(message[..Math.Min(150, message.Length)], 1, (_, n) => n + 1);
+            onError?.Invoke();
+        }
+    }
+}
+
+class Always : QueryCachingPolicy
+{
+    public void OnUse(Query query) { }
+    public bool ShouldCache(Query query) => true;
+}
+
+class FailingDirectory(Lucene.Store.Directory inner) : FilterDirectory(inner)
+{
+    public string? Next;
+
+    private void Fail(string operation)
+    {
+        if (Next != operation) return;
+        Next = null;
+        throw new IOException("There is not enough space on the disk");
+    }
+
+    public override void Sync(ICollection<string> names) { Fail("sync"); base.Sync(names); }
+    public override void Rename(string source, string dest) { Fail("rename"); base.Rename(source, dest); }
+    public override IndexOutput CreateOutput(string name, IOContext context) { if (name.StartsWith("pending_segments")) Fail("create"); return base.CreateOutput(name, context); }
+}

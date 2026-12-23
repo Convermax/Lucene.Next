@@ -1,0 +1,10 @@
+name	state	total	failed	slow	skipped	seconds	names	slowNames
+Lucene.Queryparser.Classic.TestMultiAnalyzer	done	3	0	0	0	1.6		
+Lucene.Queryparser.Classic.TestMultiFieldQueryParser	done	12	0	0	0	2.1		
+Lucene.Queryparser.Classic.TestMultiPhraseQueryParsing	done	1	0	0	0	1.5		
+Lucene.Queryparser.Classic.TestQueryParser	done	73	0	0	0	3.2		
+Lucene.Queryparser.ComplexPhrase.TestComplexPhraseQuery	done	8	1	0	0	3	TestBoosts	
+Lucene.Queryparser.Ext.TestExtendableQueryParser	done	77	3	0	0	3.2	TestExtDefaultField|TestExtField|TestExtFieldUnquoted	
+Lucene.Queryparser.Ext.TestExtensions	done	5	0	0	0	1		
+Lucene.Queryparser.Simple.TestSimpleQueryParser	done	46	0	0	0	1.4		
+Lucene.Queryparser.Surround.Query.TestSrndQuery	done	1	1	0	0	1	TestHashEquals	

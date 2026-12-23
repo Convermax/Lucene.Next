@@ -1,0 +1,21 @@
+name	state	total	failed	slow	skipped	seconds	names	slowNames
+Lucene.Misc.Document.TestLazyDocument	done	1	0	0	0	150		
+Lucene.Misc.Index.TestBinaryDocValueSelector	done	1	0	0	0	3.8		
+Lucene.Misc.Index.TestBPIndexReorderer	done	8	0	0	0	10		
+Lucene.Misc.Index.TestBPReorderingMergePolicy	done	3	1	0	2	1.8	TestReorderDoesntHaveEnoughRAM	
+Lucene.Misc.Index.TestBpVectorReorderer	done	8	3	0	0	2.6	TestIndexReorderDense|TestIndexReorderSparse|TestQuantizedIndex	
+Lucene.Misc.Index.TestIndexRearranger	done	3	0	0	0	3.1		
+Lucene.Misc.Index.TestIndexSplitter	done	1	1	0	0	1	Test	
+Lucene.Misc.Index.TestMultiPassIndexSplitter	done	2	0	0	0	3.1		
+Lucene.Misc.Index.TestPKIndexSplitter	done	1	1	0	0	2	TestSplit	
+Lucene.Misc.Search.TestDiversifiedTopDocsCollector	done	4	0	0	0	7.1		
+Lucene.Misc.Search.TestDocValuesStatsCollector	done	8	0	0	0	2.7		
+Lucene.Misc.Search.TestHumanReadableQuery	done	3	0	0	0	150		
+Lucene.Misc.Search.TestMemoryAccountingBitsetCollector	done	2	0	0	0	4.9		
+Lucene.Misc.Store.TestByteWritesTrackingDirectoryWrapper	done	60	5	0	0	5.7	TestFsyncDoesntCreateNewFiles|TestMapOfStrings|TestPendingDeletions|TestSetOfStrings|TestThreadSafetyInListAll	
+Lucene.Misc.Store.TestHardLinkCopyDirectoryWrapper	done	59	8	0	0	15.5	TestCopyHardLinks|TestFsyncDoesntCreateNewFiles|TestIsLoaded|TestIsLoadedOnSlice|TestMapOfStrings|TestPendingDeletions|TestRenameWithHardLink|TestSetOfStrings	
+Lucene.Misc.TestHighFreqTerms	done	9	9	0	0	1.6	TestFirstTermHighestDocFreq|TestFirstTermHighestDocFreqAllFields|TestFirstTermHighestTotalTermFreq|TestFirstTermHighestTotalTermFreqDifferentField|TestGetHighFreqTerms|TestGetTermFreqOrdered|TestNumTerms|TestOrderedByDocFreqDescending|TestOrderedByTermFreqDescending	
+Lucene.Misc.TestIndexMergeTool	done	7	0	0	0	1.2		
+Lucene.Misc.TestSweetSpotSimilarity	done	3	0	0	1	1.2		
+Lucene.Misc.Util.Fst.TestFSTsMisc	done	3	3	0	0	1.2	TestListOfOutputs|TestListOfOutputsEmptyString|TestRandomWords	
+Lucene.Misc.Util.TestCollectorMemoryTracker	done	1	0	0	0	1		
