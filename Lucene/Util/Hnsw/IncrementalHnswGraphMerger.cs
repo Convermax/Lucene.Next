@@ -36,7 +36,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     protected readonly IORunnable abortCheck;
 
     protected IList<GraphReader> graphReaders = new List<GraphReader>();
-    protected GraphReader largestGraphReader;
+    protected internal GraphReader largestGraphReader;
     private int numReaders = 0;
     /// <summary>
     /// The maximum acceptable deletion percentage for a graph to be considered as the base graph.
@@ -50,7 +50,11 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// <summary>
     /// Represents a vector reader that contains graph info.
     /// </summary>
-    protected record GraphReader(KnnVectorsReader reader, MergeState.DocMap initDocMap, int graphSize)
+    /// <param name = "reader">the vectors reader that provides the graph</param>
+    /// <param name = "initDocMap">maps the reader's doc IDs to doc IDs in the merged segment</param>
+    /// <param name = "graphSize">total number of nodes in the graph, including deleted ones</param>
+    /// <param name = "liveVectorCount">number of nodes in the graph whose documents are live</param>
+    protected internal record GraphReader(KnnVectorsReader reader, MergeState.DocMap initDocMap, int graphSize, int liveVectorCount)
     {
     }
 
@@ -99,9 +103,9 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
             VectorEncoding.FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)};
         int candidateVectorCount = CountLiveVectors(liveDocs, knnVectorValues);
         int graphSize = graph.Size();
-        GraphReader graphReader = new GraphReader(reader, docMap, graphSize);
+        GraphReader graphReader = new GraphReader(reader, docMap, graphSize, candidateVectorCount);
         int deletePct = ((graphSize - candidateVectorCount) * 100) / graphSize;
-        if (deletePct <= DELETE_PCT_THRESHOLD && (largestGraphReader == null || candidateVectorCount > largestGraphReader.graphSize))
+        if (deletePct <= DELETE_PCT_THRESHOLD && (largestGraphReader == null || candidateVectorCount > largestGraphReader.liveVectorCount))
         {
             largestGraphReader = graphReader;
         }
