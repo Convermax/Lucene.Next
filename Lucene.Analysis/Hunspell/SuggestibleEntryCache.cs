@@ -38,9 +38,9 @@ public class SuggestibleEntryCache
         }
     }
 
-    internal static SuggestibleEntryCache BuildCache(WordStorage storage)
+    internal static SuggestibleEntryCache BuildCache(WordStorage storage, Runnable checkCanceled)
     {
-        var consumer = new AnonymousAction();
+        var consumer = new AnonymousAction(checkCanceled);
         storage.ProcessSuggestibleWords(1, int.MaxValue, consumer.Accept);
         return new SuggestibleEntryCache(consumer.builders, consumer.maxLength);
     }
@@ -49,8 +49,15 @@ public class SuggestibleEntryCache
     {
         internal readonly IntObjectHashMap<SectionBuilder> builders = new IntObjectHashMap<SectionBuilder>();
         internal int maxLength;
+        private readonly Runnable checkCanceled;
+        public AnonymousAction(Runnable checkCanceled)
+        {
+            this.checkCanceled = checkCanceled;
+        }
+
         public void Accept(FlyweightEntry entry)
         {
+            checkCanceled();
             CharsRef root = entry.Root();
             if (root.length > short.MaxValue)
             {

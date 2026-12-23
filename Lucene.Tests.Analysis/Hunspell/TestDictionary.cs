@@ -90,7 +90,7 @@ public class TestDictionary : LuceneTestCase
         HashSet<string> processed = new HashSet<string>();
         dictionary.words.ProcessSuggestibleWords(minLength, maxLength, ((e) => processed.Add(e.Root().ToString())));
         HashSet<string> cached = new HashSet<string>();
-        SuggestibleEntryCache.BuildCache(dictionary.words).ProcessSuggestibleWords(minLength, maxLength, ((e) => cached.Add(e.Root().ToString())));
+        SuggestibleEntryCache.BuildCache(dictionary.words, () => { }).ProcessSuggestibleWords(minLength, maxLength, ((e) => cached.Add(e.Root().ToString())));
         AssertEquals(processed, cached);
         return processed;
     }

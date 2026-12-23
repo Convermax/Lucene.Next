@@ -79,7 +79,7 @@ f7653e2a45c	2026-08-17	core	0	723	todo		Add bulk-scorer differential oracle test
 156fb97fd33	2026-08-18	queries	113	67	ported		LUCENE-6513: Add FrequentTermsSpanBooleanQueryRewrite (#16484)
 bc601411a31	2026-08-19	core,test-framework	142	14	todo		ScoreSupplier#cost throws an IOException (#16519)
 e13475a21f5	2026-08-19	misc	59	94	ported		Fix over-allocation of result bitset in MemoryAccountingBitsetCollectorManager (#16452)
-173eef07617	2026-08-19	analysis/common	37	2	todo		hunspell: add cancellation checks to `WordStorage` (#16527)
+173eef07617	2026-08-19	analysis/common	37	2	ported		hunspell: add cancellation checks to `WordStorage` (#16527)
 010f0da788c	2026-08-20	test-framework	0	23	ported		LUCENE-13829: don't enforce the sysout limit when tests.iters >1 (#16535)
 5c79921132d	2026-08-20	core	3	0	todo		Avoid redundant addresses.get() in sorted numeric rangeIntoBitSet (#16399)
 7fbd268187f	2026-08-20	core,misc,test-framework	60	178	todo		Make Directory#copyFrom abstract, route FilterDirectory through createOutput (#16530)

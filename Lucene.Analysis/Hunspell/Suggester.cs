@@ -28,18 +28,20 @@ namespace Lucene.Analysis.Hunspell;
 public class Suggester
 {
     private readonly Dictionary dictionary;
-    private readonly SuggestibleEntryCache suggestibleCache;
+    private volatile SuggestibleEntryCache suggestibleCache;
+    private readonly bool useSuggestibleEntryCache;
     private readonly FragmentChecker.FragmentChecker fragmentChecker;
     private readonly bool proceedPastRep;
     private readonly DictionarySuggester suggester;
-    public Suggester(Dictionary dictionary) : this(dictionary, null, FragmentChecker.EVERYTHING_POSSIBLE, false, (speller, entryCache, word, originalCase, prevSuggestions) => new GeneratingSuggester(speller, entryCache).Suggest(word, originalCase, prevSuggestions))
+    public Suggester(Dictionary dictionary) : this(dictionary, null, false, FragmentChecker.EVERYTHING_POSSIBLE, false, (speller, entryCache, word, originalCase, prevSuggestions) => new GeneratingSuggester(speller, entryCache).Suggest(word, originalCase, prevSuggestions))
     {
     }
 
-    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, FragmentChecker.FragmentChecker checker, bool proceedPastRep, DictionarySuggester suggester)
+    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, bool useSuggestibleEntryCache, FragmentChecker.FragmentChecker checker, bool proceedPastRep, DictionarySuggester suggester)
     {
         this.dictionary = dictionary;
         this.suggestibleCache = suggestibleCache;
+        this.useSuggestibleEntryCache = useSuggestibleEntryCache;
         this.fragmentChecker = checker;
         this.proceedPastRep = proceedPastRep;
         this.suggester = suggester;
@@ -52,8 +54,7 @@ public class Suggester
     /// </summary>
     public virtual Suggester WithSuggestibleEntryCache()
     {
-        SuggestibleEntryCache cache = SuggestibleEntryCache.BuildCache(dictionary.words);
-        return new Suggester(dictionary, cache, fragmentChecker, proceedPastRep, suggester);
+        return new Suggester(dictionary, null, true, fragmentChecker, proceedPastRep, suggester);
     }
 
     /// <summary>
@@ -62,7 +63,7 @@ public class Suggester
     /// </summary>
     public virtual Suggester WithFragmentChecker(FragmentChecker.FragmentChecker checker)
     {
-        return new Suggester(dictionary, suggestibleCache, checker, proceedPastRep, suggester);
+        return new Suggester(dictionary, suggestibleCache, useSuggestibleEntryCache, checker, proceedPastRep, suggester);
     }
 
     /// <summary>
@@ -73,7 +74,7 @@ public class Suggester
     /// </summary>
     public virtual Suggester ProceedPastRep()
     {
-        return new Suggester(dictionary, suggestibleCache, fragmentChecker, true, suggester);
+        return new Suggester(dictionary, suggestibleCache, useSuggestibleEntryCache, fragmentChecker, true, suggester);
     }
 
     /// <summary>
@@ -82,7 +83,7 @@ public class Suggester
     /// </summary>
     public virtual Suggester WithDictionarySuggester(DictionarySuggester dictionarySuggester)
     {
-        return new Suggester(dictionary, suggestibleCache, fragmentChecker, proceedPastRep, dictionarySuggester);
+        return new Suggester(dictionary, suggestibleCache, useSuggestibleEntryCache, fragmentChecker, proceedPastRep, dictionarySuggester);
     }
 
     /// <summary>
@@ -158,6 +159,7 @@ public class Suggester
         bool hasGoodSuggestions = new ModifyingSuggester(suggestionSpeller, suggestions, word, wordCase, fragmentChecker, proceedPastRep).Suggest();
         if (!hasGoodSuggestions && dictionary.maxNGramSuggestions > 0)
         {
+            SuggestibleEntryCache suggestibleCache = GetSuggestibleEntryCache(checkCanceled);
             IList<string> generated = this.suggester(suggestionSpeller, suggestibleCache, dictionary.ToLowerCase(word), wordCase, suggestions);
             foreach (string raw in generated)
             {
@@ -174,6 +176,22 @@ public class Suggester
         }
 
         return Postprocess(suggestions);
+    }
+
+    private SuggestibleEntryCache GetSuggestibleEntryCache(Runnable checkCanceled)
+    {
+        if (useSuggestibleEntryCache && suggestibleCache == null)
+        {
+            lock (this)
+            {
+                if (suggestibleCache == null)
+                {
+                    suggestibleCache = SuggestibleEntryCache.BuildCache(dictionary.words, checkCanceled);
+                }
+            }
+        }
+
+        return suggestibleCache;
     }
 
     private sealed class AnonymousHunspell : Hunspell
