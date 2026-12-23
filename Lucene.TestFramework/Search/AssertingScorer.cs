@@ -364,6 +364,18 @@ public class AssertingScorer : Scorer
             return matchCost;
         }
 
+        public override int DocIDRunEnd()
+        {
+            if (!(this.pclass.state == IteratorState.APPROXIMATING || this.pclass.state == IteratorState.ITERATING))
+                throw new InvalidOperationException(this.pclass.state.ToString());
+            int runEnd = @in.DocIDRunEnd();
+            // >= not >: a two-phase iterator's current doc is not necessarily a match, so
+            // runEnd == docID() ("no known run") is legal, unlike the DocIdSetIterator variant.
+            if (!(runEnd >= inApproximation.DocID()))
+                throw new InvalidOperationException("docIDRunEnd() " + runEnd + " < approximation docID " + inApproximation.DocID());
+            return runEnd;
+        }
+
         public override string ToString()
         {
             return "AssertingScorer@asTwoPhaseIterator(" + this.pclass.@in + ")";
