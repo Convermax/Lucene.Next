@@ -157,7 +157,7 @@ cec7bdd1a0c	2026-09-30	core	17	176	ported		Use quantized vectors for fp16 HNSW g
 c95aa21a7b7	2026-10-01	core,misc	159	453	ported		Let a merge read the vectors through its own mapping (#16749)
 fe67d20e9e9	2026-10-01	core,test-framework	119	333	ported		Let merges read stored fields sequentially without disturbing searches (#16684)
 82d73908cb1	2026-10-01	core	366	811	ported		Prefetch full-precision vectors when rescoring (#16705)
-cb276351c10	2026-10-01	core	4	0	todo		Add `DiversifyingChildrenFloat16KnnVectorQuery` for fp16 parent-block-join KNN search (#16738)
+cb276351c10	2026-10-01	core	4	0	ported		Add `DiversifyingChildrenFloat16KnnVectorQuery` for fp16 parent-block-join KNN search (#16738)
 e9ec8189bea	2026-10-04	core	7	0	ported		Add bugfix version 10.5.2
 6284024cc55	2026-10-04	core	1	0	skipped	only the layout of the source	tidy
 ed2d3ee8d49	2026-10-05	core	4	0	ported		Fix outdated SegmentInfos#readCommit javadocs (#16766)

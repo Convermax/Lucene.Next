@@ -99,7 +99,7 @@ public abstract class Float16VectorSimilarityQuery : AbstractVectorSimilarityQue
 
         public override string ToString(string field)
         {
-            return String.Format(Locale.ROOT, "Float16VectorSimilarityQuery.Adaptive[field={0} target=[{1:F6}...] resultSimilarity={2:F6} decay={3:F6} filter={4}]", field, FloatUtils.Float16ToFloat(base.target[0]), resultSimilarity, decay, filter);
+            return String.Format(Locale.ROOT, "Float16VectorSimilarityQuery.Adaptive[field={0} target=[{1}...] resultSimilarity={2:F6} decay={3:F6} filter={4}]", field, base.target[0], resultSimilarity, decay, filter);
         }
     }
 
