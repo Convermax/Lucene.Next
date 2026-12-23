@@ -34,12 +34,12 @@ public sealed class DelimitedTermFrequencyTokenFilter : TokenFilter
     private readonly TermFrequencyAttribute tfAtt;
     public DelimitedTermFrequencyTokenFilter(TokenStream input) : this(input, DEFAULT_DELIMITER)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        tfAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
     }
 
     public DelimitedTermFrequencyTokenFilter(TokenStream input, char delimiter) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        tfAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
         this.delimiter = delimiter;
     }
 

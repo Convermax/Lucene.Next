@@ -39,7 +39,6 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     /// <remarks>@see#LimitTokenPositionFilter(TokenStream,int,boolean)</remarks>
     public LimitTokenPositionFilter(TokenStream @in, int maxTokenPosition) : this(@in, maxTokenPosition, false)
     {
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>
@@ -51,6 +50,7 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     ///     if maxTokenPosition is exceeded.</param>
     public LimitTokenPositionFilter(TokenStream @in, int maxTokenPosition, bool consumeAllTokens) : base(@in)
     {
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         if (maxTokenPosition < 1)
         {
             throw new ArgumentException("maxTokenPosition must be greater than zero");

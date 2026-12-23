@@ -66,6 +66,10 @@ public class NGramTokenizer : Tokenizer
 
     internal NGramTokenizer(AttributeFactory factory, int minGram, int maxGram, bool edgesOnly) : base(factory)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         Init(minGram, maxGram, edgesOnly);
     }
 

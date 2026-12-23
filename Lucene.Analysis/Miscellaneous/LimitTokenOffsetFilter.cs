@@ -36,11 +36,11 @@ public sealed class LimitTokenOffsetFilter : TokenFilter
     /// <param name = "maxStartOffset">the maximum start offset allowed</param>
     public LimitTokenOffsetFilter(TokenStream input, int maxStartOffset) : this(input, maxStartOffset, false)
     {
-        offsetAttrib = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     public LimitTokenOffsetFilter(TokenStream input, int maxStartOffset, bool consumeAllTokens) : base(input)
     {
+        offsetAttrib = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         if (maxStartOffset < 0)
         {
             throw new ArgumentException("maxStartOffset must be >= zero");
