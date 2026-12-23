@@ -216,7 +216,7 @@ def merge(ours, base, new):
     return lines, left[::-1], done
 
 
-def imports(java, before, after, lines, found):
+def imports(before, after, lines, found):
     """adds the using lines for the classes the Java imports now"""
     def names(text): return set(re.findall(r'(?m)^import org\.apache\.lucene\.([\w.]+);', text))
     for name in sorted(names(after) - names(before)):
@@ -250,7 +250,8 @@ def main(java, commit, *parts):
             text = open(sibling, encoding='utf-8-sig').read().replace('\r\n', '\n')
             head = text[:text.index('\nnamespace ') + 1] + f'namespace {space};\n'
             pathlib.Path(target).parent.mkdir(parents=True, exist_ok=True)
-            open(target, 'w', encoding='utf-8', newline='\n').write(head + '\n'.join(after) + '\n'); print(f'{target}\n     new, {len(after)} lines, with the using lines of {sibling}'); continue
+            lines = (head + '\n'.join(after)).split('\n'); imports('', git(java, 'show', f'{commit}:{path}'), lines, found)
+            open(target, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n'); print(f'{target}\n     new, {len(after)} lines'); continue
         if not found[name]: print(f'--   not here: {path}'); continue
         for target in found[name]:
             raw = open(target, 'rb').read().decode('utf-8'); mark = '\ufeff' if raw.startswith('\ufeff') else ''; crlf = '\r\n' in raw
@@ -258,7 +259,7 @@ def main(java, commit, *parts):
             base = rename(translate(git(java, 'show', f'{commit}^:{old}')), ours)
             new = rename(after, base, blocks(ours))
             lines, left, done = merge(ours, base, new)
-            imports(java, git(java, 'show', f'{commit}^:{old}'), git(java, 'show', f'{commit}:{path}'), lines, found)
+            imports(git(java, 'show', f'{commit}^:{old}'), git(java, 'show', f'{commit}:{path}'), lines, found)
             open(target, 'wb').write((mark + ('\r\n' if crlf else '\n').join(lines)).encode('utf-8'))
             print(f'{target}\n     {done} changes in, {len(left)} by hand')
             for at, was, now, mine in left:

@@ -73,7 +73,7 @@ def generics(t):
     """marks the angle brackets of type arguments, and splits >> and >>> where they close some"""
     i = 0
     while i < len(t):
-        if t[i].text == '<' and i and (t[i - 1].kind == 'id' and t[i - 1].text[0].isupper() or t[i - 1].text in ('.', 'static', 'final', 'public', 'private')):
+        if t[i].text == '<' and (i == 0 or t[i - 1].kind == 'id' and t[i - 1].text[0].isupper() or t[i - 1].text in ('.', '{', '}', ';') or t[i - 1].text in MODIFIERS or t[i - 1].kind in ('doc', 'line', 'block')):
             depth, k = 0, i
             while k < len(t):
                 x = t[k]
@@ -107,6 +107,58 @@ def mark(t, i):
     for x in t[i:close(t, i, '<', '>') + 1]:
         if x.text in ('<', '>'): x.mark = 'gen'
         elif x.text == '?': x.mark = 'wild'
+
+
+def bounds(t):
+    """class X<T extends Y> and <T extends Y> T f(): the type parameters follow the name, their bounds go into where clauses"""
+    def split(i, k):
+        names, clauses, part = [], [], []
+        for x in t[i + 1:k] + [T('op', ',')]:
+            if x.text == ',' and sum((y.text == '<') - (y.text == '>') for y in part) == 0:
+                names += ([T('op', ',')] if names else []) + [part[0]]
+                if len(part) > 2: clauses += [T('id', 'where'), T('id', part[0].text), T('op', ':')] + [T('op', ',') if y.text == '&' else y for y in part[2:]]
+                part = []
+            else: part.append(x)
+        return [t[i]] + names + [t[k]], clauses
+    i = 0
+    while i < len(t) - 2:
+        header = t[i].text in ('class', 'interface', 'record') and t[i + 1].kind == 'id' and t[i + 2].text == '<' and (i == 0 or t[i - 1].text != '.')
+        method = t[i].text == '<' and t[i].mark == 'gen' and (i == 0 or t[i - 1].text in MODIFIERS or t[i - 1].text in ('{', '}', ';') or t[i - 1].kind in ('doc', 'line', 'block') or i > 1 and t[i - 2].text == '@') and t[i - 1].text != 'new'
+        if header or method:
+            a = i + 2 if header else i
+            for x in t[a:]:
+                if x.text in ('<', '>'): x.mark = 'gen'
+                if x.text not in ('<', '>', ',', '.', '&', '?', '[', ']') and x.kind != 'id': break
+            k = close(t, a, '<', '>'); names, clauses = split(a, k)
+            if header:
+                t[a:k + 1] = names; e = a + len(names)
+                while e < len(t) and t[e].text not in ('{', ';'): e += close(t, e) - e + 1 if t[e].text == '(' else 1
+            else:
+                first = t[a].first; del t[a:k + 1]
+                if first: t[a].first = True
+                e = a
+                while t[e].text != '(': e += 1
+                t[e:e] = names; e = close(t, e + len(names)) + 1
+            t[e:e] = clauses
+        i += 1
+
+
+def locks(t):
+    """a synchronized method becomes a method with a synchronized block"""
+    i = 0
+    while i < len(t) - 1:
+        if t[i].text == 'synchronized' and t[i + 1].text != '(':
+            e = i
+            while t[e].text not in ('{', ';'): e += 1
+            if t[e].text == '{':
+                z = close(t, e, '{', '}'); static = any(x.text == 'static' for x in t[max(0, i - 3):e] if x.kind == 'id' and x.text in MODIFIERS)
+                owner = next((t[k + 1].text for k in range(i, -1, -1) if t[k].text in ('class', 'enum', 'record') and t[k + 1].kind == 'id' and (k == 0 or t[k - 1].text != '.')), 'TODO')
+                t[z:z] = [T('op', '}')]
+                t[e + 1:e + 1] = [T('id', 'synchronized', True), T('op', '(')] + ([T('id', owner), T('op', '.'), T('id', 'class')] if static else [T('id', 'this')]) + [T('op', ')'), T('op', '{')]
+                if e + 7 < len(t): t[e + (8 if static else 6)].first = True
+            if t[i].first: t[i + 1].first, t[i + 1].blank = True, t[i].blank
+            del t[i]
+        i += 1
 
 
 def switches(t):
@@ -186,7 +238,8 @@ def substitute(t, types, classes):
             name, k = t[i + 1].text, i + 2
             if k < len(t) and t[k].text == '(': k = close(t, k) + 1
             if name == 'Override': put('id', 'override', x, 'mod')
-            elif name not in ('SuppressWarnings', 'SafeVarargs', 'Deprecated', 'FunctionalInterface', 'Test'): put('raw', '[' + name + ']', x)
+            elif name == 'Deprecated': put('raw', '[Obsolete]', x)
+            elif name not in ('SuppressWarnings', 'SafeVarargs', 'FunctionalInterface', 'Test'): put('raw', '[' + name + ']', x)
             i = k; continue
         if x.kind == 'id' and not dotted:
             if x.text == 'throws':
@@ -209,9 +262,10 @@ def substitute(t, types, classes):
             if x.text == 'synchronized' and n == '(': put('id', 'lock', x); i += 1; continue
             if x.text == 'Occur' and (n == '.' or i): put('id', 'BooleanClause.Occur', x); i += 1; continue
             if x.text == 'Field' and n != '.': put('id', 'Lucene.Document.Field', x); i += 1; continue
+            if x.text in (*NUMBER, 'Boolean') and i + 1 < len(t) and t[i + 1].kind == 'id' and t[i + 1].text not in JAVA: put('id', TYPES.get(x.text, x.text) + '?', x); i += 1; continue
             if x.text in TYPES and n != '.' and not (i and t[i - 1].text == 'class'): put('id', TYPES[x.text], x); i += 1; continue
             if x.text in JAVA or x.text in MODIFIERS: put('id', x.text, x); i += 1; continue
-            if n == '(' and x.text[0].islower() and not (out and out[-1].text == 'new'): put('id', x.text[0].upper() + x.text[1:], x); i += 1; continue
+            if (n == '(' or n == '<' and t[i + 1].mark == 'gen') and x.text[0].islower() and not (out and out[-1].text == 'new'): put('id', x.text[0].upper() + x.text[1:], x); i += 1; continue
             put('id', '@' + x.text if x.text in KEYWORDS else x.text, x); i += 1; continue
         if x.kind == 'id' and dotted:
             h = holder(); collection = bool(h) and (h[0] in COLLECTIONS and not h[1])
@@ -312,23 +366,25 @@ def modifiers(t, inside, kind='class'):
                 for y in head:
                     if y.text == 'extends' and word == 'class': based = True
                     if y.text in ('extends', 'implements'): y.kind, y.text = 'op', ':' if not any(z.text == ':' for z in head[:head.index(y)]) else ','
-                kind = 'class' if based else 'plain'
+                kind = 'interface' if word == 'interface' else 'class' if based else 'plain'
                 if len(head) > 1: classes.append((len(stack), head[1].text))
             else:
-                access = [m for m in mods if m in ('public', 'protected', 'private')] or ['internal']
+                access = [m for m in mods if m in ('public', 'protected', 'private')] or ['internal'] if stack[-1] != 'interface' else []
                 method = stop == '('
                 name = head[-1].text if head else ''
                 ctor = method and len(head) == 1
                 new = access + (['static'] if 'static' in mods else [])
                 if 'abstract' in mods: new.append('abstract')
-                if 'override' in mods and ('plain' not in stack[-1] or name in ('ToString', 'Equals', 'GetHashCode')): new += (['sealed'] if 'final' in mods else []) + ['override']
-                elif method and not ctor and 'sealed' not in stack[-1] and not set(mods) & {'static', 'private', 'final', 'abstract'}: new.append('virtual')
+                if 'override' in mods and (stack[-1] in ('class', 'sealed') or name in ('ToString', 'Equals', 'GetHashCode')): new += (['sealed'] if 'final' in mods else []) + ['override']
+                elif method and not ctor and 'sealed' not in stack[-1] and stack[-1] != 'interface' and not set(mods) & {'static', 'private', 'final', 'abstract'}: new.append('virtual')
                 if not method and 'final' in mods: new.append('readonly')
+                if 'volatile' in mods: new.append('volatile')
                 if ctor: head[0].text = name
                 kind = 'code'
                 if mods == ['static'] and not head and stop == '{' and classes: new, head = ['static'], [T('id', classes[-1][1]), T('op', '('), T('op', ')')]
             first = t[i].first or True
             made = [T('id', m) for m in new if not (new == ['internal'] and word == '')]
+            if not made and head: head[0].first = True
             if made: made[0].first, made[0].blank = first, t[i].blank if not keep else False
             t[i:e] = keep + made + head
             i += len(keep) + len(made) + len(head)
@@ -448,6 +504,7 @@ def show(t, level):
             inner = t[i + 1:k]
             if inner and all(y.kind == 'id' or y.text in ('.', '[', ']', '<', '>', ',') for y in inner) and k + 1 < len(t) and (i == 0 or t[i - 1].kind == 'op' and t[i - 1].text not in (')', ']') or t[i - 1].text in ('return', 'case', 'throw')):
                 n = t[k + 1]; name = inner[0].text
+                if n.text == 'where': continue
                 if (name in PRIMITIVES | {'bool', 'string', 'object'} or name[0].isupper() and (n.kind in ('id', 'str', 'num', 'chr') and n.text not in ('is', 'in') or n.text == '(')) and (n.kind in ('id', 'num', 'str', 'chr') or n.text in ('(', '-', '!', '~')): t[k].mark = 'cast'
         if x.text in ('-', '+', '!', '~') and (i == 0 or t[i - 1].kind == 'op' and t[i - 1].text not in (')', ']') and t[i - 1].mark != 'cast' or t[i - 1].mark == 'cast' or t[i - 1].text in ('return', 'case', '=>')): x.mark = 'unary'
 
@@ -562,6 +619,8 @@ def translate(java, inside=True, level=1, names=None, target=''):
             k = close(t, i, '<', '>') + 1
             t[i:k + 1] = [t[k]] + t[i:k]
     diamonds(t)
+    bounds(t)
+    locks(t)
     switches(t)
     iterators(t)
     types = {n: (re.split(r'\W', k)[0], k.endswith('[]'), k) for n, k in (names or {}).items()}
