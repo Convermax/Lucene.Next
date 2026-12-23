@@ -48,7 +48,7 @@ public class Optional<T>
     }
     public T Get()
     {
-        return _value;
+        return HasValue() ? _value : throw new NoSuchElementException();
     }
     public bool HasValue()
     {
@@ -66,7 +66,7 @@ public class Optional<T>
     }
     public T OrElseThrow()
     {
-        return HasValue() ? _value : throw new InvalidOperationException();
+        return HasValue() ? _value : throw new NoSuchElementException();
     }
     public T OrElseThrow(Func<Exception> cb)
     {

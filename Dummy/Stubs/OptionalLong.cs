@@ -52,6 +52,6 @@ public abstract class OptionalOfStruct<T>
     }
     public T OrElseThrow()
     {
-        return v.HasValue ? v.Value : throw new InvalidOperationException();
+        return v.HasValue ? v.Value : throw new NoSuchElementException();
     }
 }
