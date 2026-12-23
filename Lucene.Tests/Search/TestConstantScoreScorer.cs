@@ -302,7 +302,7 @@ public class TestConstantScoreScorer : LuceneTestCase
             // scattered deletions.
             FixedBitSet liveDocs = new FixedBitSet(maxDoc);
             liveDocs.Set(0, maxDoc);
-            int runLength = TestUtil.NextInt(Random(), 2 * 4096, 3 * 4096);
+            int runLength = TestUtil.NextInt(Random(), 2 * 4096, Math.Min(3 * 4096, maxDoc));
             int runStart = TestUtil.NextInt(Random(), 0, maxDoc - runLength);
             liveDocs.Clear(runStart, runStart + runLength);
             for (int i = 0, scattered = Random().NextInt(100); i < scattered; ++i)
