@@ -8,7 +8,7 @@ public class CountDownLatch
     public CountDownLatch(int m_remain)
     {
         this.m_remain = m_remain;
-        m_event = new ManualResetEvent(false);
+        m_event = new ManualResetEvent(m_remain <= 0);
     }
 
     public bool Await()
