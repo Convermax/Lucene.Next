@@ -4990,8 +4990,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     {
                         minResidual = Math.Min(minResidual, u.delGen);
                     }
+                    // The carried-over on-disk value already folds in every update applied before the
+                    // merge, so its delGen must order below both the smallest still-buffered update and the
+                    // last completed one. Otherwise an older update could overwrite it (and a tie trips
+                    // assertNoDupGen). Clamp to the lower of the two.
 
-                    long diskDelGen = minResidual != long.MaxValue ? minResidual - 1 : bufferedUpdatesStream.GetCompletedDelGen();
+                    long diskDelGen = minResidual != long.MaxValue ? Math.Min(minResidual - 1, bufferedUpdatesStream.GetCompletedDelGen()) : bufferedUpdatesStream.GetCompletedDelGen();
                     LongObjectHashMap<DocValuesFieldUpdates> byGen = mapped.ComputeIfAbsent(field, _ => new LongObjectHashMap<DocValuesFieldUpdates>());
 
                     // (A) flushed changes since baseline, collapsed at diskDelGen. Only when the field has
