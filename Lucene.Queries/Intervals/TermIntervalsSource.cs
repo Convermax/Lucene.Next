@@ -260,7 +260,7 @@ internal class TermIntervalsSource : IntervalsSource
         return 1;
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         return Collections.Singleton<IntervalsSource>(this);
     }

@@ -1,4 +1,5 @@
 using static Lucene.Queries.Intervals.Intervals;
+using Lucene.Search;
 using Lucene.Tests.Util;
 using J2N;
 using J2N.IO;
@@ -111,13 +112,14 @@ public class TestDisjunctionRewrites : LuceneTestCase
 
     public virtual void TestNotContainedBy()
     {
-        // the 'big' interval should not be minimized, the 'small' one should be
+        // the 'small' alternatives are separate sources, but an interval of one survives only if it is
+        // not contained by any of the 'big' alternatives, so those exclusions are applied in turn
         // NOT_CONTAINED_BY(or(BLOCK("a", "b"), "a"), or(BLOCK("c", "d"), "d"))
-        // => or(NOT_CONTAINED_BY(or(BLOCK("a", "b"), "a"), BLOCK("c", "d"))),
-        // NOT_CONTAINED_BY(or(BLOCK("a", "b"), "a"), "d"))
+        // => or(NOT_CONTAINED_BY(NOT_CONTAINED_BY(BLOCK("a", "b"), ...), ...),
+        // NOT_CONTAINED_BY(NOT_CONTAINED_BY("a", ...), ...))
         IntervalsSource actual = NotContainedBy(Or(Phrase("a", "b"), Term("a")), Or(Phrase("c", "d"), Term("d")));
-        IntervalsSource expected = Or(NotContainedBy(Or(Phrase("a", "b"), Term("a")), Phrase("c", "d")), NotContainedBy(Or(Phrase("a", "b"), Term("a")), Term("d")));
-        AssertEquals(expected, actual);
+        AssertEquals(2, Alternatives(actual));
+        AssertTrue(actual.ToString(), actual.ToString().Contains("NOT_CONTAINED_BY(NOT_CONTAINED_BY(", StringComparison.Ordinal));
     }
 
     public virtual void TestNotContaining()
@@ -138,11 +140,17 @@ public class TestDisjunctionRewrites : LuceneTestCase
         AssertNotEquals(ifRewritten, actual);
     }
 
+    // The number of separate sources that a maxgaps source was rewritten into
+    private static int Alternatives(IntervalsSource source)
+    {
+        return source is DisjunctionIntervalsSource disjunction ? disjunction.subSources.Count : 1;
+    }
+
     public virtual void TestFixedWidthAlternativesAreGrouped()
     {
-        IntervalsSource source = Intervals.Unordered(Term("a"), Or(Phrase("b", "c"), Phrase("d", "e"), Term("f"), Term("g")));
+        IntervalsSource source = Maxgaps(5, Intervals.Unordered(Term("a"), Or(Phrase("b", "c"), Phrase("d", "e"), Term("f"), Term("g"))));
         // one group of width 2, one of width 1
-        AssertEquals(2, source.PullUpDisjunctions().Count);
+        AssertEquals(2, Alternatives(source));
     }
 
     public virtual void TestFixedWidthGroupingShrinksCrossProduct()
@@ -150,21 +158,20 @@ public class TestDisjunctionRewrites : LuceneTestCase
         IntervalsSource left = Or(Term("a"), Prefix(new Lucene.Util.BytesRef("b")), Phrase("c", "d"), Phrase("e", "f"), Phrase("g", "h", "i"));
         IntervalsSource right = Or(Phrase("j", "k"), Phrase("l", "m"), Term("n"), Phrase("o", "p", "q"));
         // 3 widths on each side
-        AssertEquals(9, Intervals.Unordered(left, right).PullUpDisjunctions().Count);
-        AssertEquals(9, Maxgaps(3, Intervals.Unordered(left, right)).PullUpDisjunctions().Count);
+        AssertEquals(9, Alternatives(Maxgaps(3, Intervals.Unordered(left, right))));
     }
 
     public virtual void TestFixedWidthIsCarriedThroughWrappers()
     {
         IntervalsSource wrapped = Or(Maxgaps(0, Phrase("a", "b")), Containing(Phrase("c", "d"), Term("c")), Phrase("e", "f"));
-        AssertEquals(1, Intervals.Unordered(Term("x"), wrapped).PullUpDisjunctions().Count);
+        AssertEquals(1, Alternatives(Maxgaps(3, Intervals.Unordered(Term("x"), wrapped))));
     }
 
     public virtual void TestVariableWidthAlternativesAreNotGrouped()
     {
         IntervalsSource variable = Or(Maxwidth(5, Intervals.Ordered(Term("a"), Term("b"))), Term("c"));
         IntervalsSource variable2 = Intervals.Ordered(Term("d"), Term("e"));
-        AssertEquals(4, Intervals.Unordered(Term("x"), Or(variable, variable2, Phrase("f", "g"))).PullUpDisjunctions().Count);
+        AssertEquals(4, Alternatives(Maxgaps(3, Intervals.Unordered(Term("x"), Or(variable, variable2, Phrase("f", "g"))))));
     }
 
     public virtual void TestMaxExtent()
@@ -184,6 +191,72 @@ public class TestDisjunctionRewrites : LuceneTestCase
         // the fixed-width phrase(court, order)
         IntervalsSource disjunction = Or(Intervals.Extend(Term("court"), 1, 0), Phrase("court", "order"));
         IntervalsSource source = Intervals.Unordered(disjunction, Term("ruling"));
-        AssertEquals(2, source.PullUpDisjunctions().Count);
+        AssertEquals(2, Alternatives(Maxgaps(2, source)));
+    }
+
+    public virtual void TestMaxGapsExpandsNextToVariableWidthClause()
+    {
+        IntervalsSource source = Intervals.Unordered(Or(Term("a"), Term("b")), Term("c"), Ordered(Term("e"), Term("f")));
+        // which of a and b is chosen can change the gaps around the variable-width clause
+        AssertEquals(2, Alternatives(Maxgaps(2, source)));
+        // without a limit the unordered source never groups
+        AssertEquals(2, source.PullUpDisjunctions(int.MaxValue).Count);
+        AssertEquals(2, Alternatives(Containing(source, Term("x"))));
+        AssertEquals(2, Alternatives(Maxgaps(2, Containing(source, Term("x")))));
+    }
+
+    public virtual void TestMaxGapsGroupsOnlyCombinationsOfFixedWidthSources()
+    {
+        IntervalsSource source = Intervals.Unordered(Or(Term("a"), Term("b")), Or(Term("c"), Term("d"), Ordered(Term("e"), Term("f"))));
+        // [or(a,b), or(c,d)] is grouped, [or(a,b), ORDERED(e,f)] is split into a and b
+        AssertEquals(3, Alternatives(Maxgaps(2, source)));
+    }
+
+    public virtual void TestExpansionFallsBackToGroupingWhenTooLarge()
+    {
+        IntervalsSource source = Intervals.Unordered(Or(Term("a"), Term("b"), Term("c")), Or(Term("d"), Term("e"), Term("f")), Ordered(Term("x"), Term("y")));
+        int maxClauseCount = IndexSearcher.GetMaxClauseCount();
+        try
+        {
+            IndexSearcher.SetMaxClauseCount(4);
+            // splitting 3 x 3 alternatives would make too many sources, so they stay grouped
+            AssertEquals(1, Alternatives(Maxgaps(2, source)));
+            AssertEquals(1, Alternatives(Containing(source, Term("x"))));
+        }
+        finally
+        {
+            IndexSearcher.SetMaxClauseCount(maxClauseCount);
+        }
+    }
+
+    public virtual void TestNestedExpansionFallsBackToGroupingWhenTooLarge()
+    {
+        IntervalsSource inner = Intervals.Ordered(Or(Term("a"), Term("b"), Term("c")), Or(Term("d"), Term("e"), Term("f")));
+        int maxClauseCount = IndexSearcher.GetMaxClauseCount();
+        try
+        {
+            IndexSearcher.SetMaxClauseCount(4);
+            AssertEquals(1, Alternatives(Maxgaps(2, Intervals.Ordered(inner, Term("x")))));
+        }
+        finally
+        {
+            IndexSearcher.SetMaxClauseCount(maxClauseCount);
+        }
+    }
+
+    public virtual void TestExpansionIsCountedAcrossWidthGroups()
+    {
+        // two groups of alternatives that would each make 4 sources, which is 8 in all
+        IntervalsSource source = Intervals.Ordered(Or(Term("a"), Term("b"), Phrase("a", "a"), Phrase("b", "b")), Or(Term("c"), Term("d")));
+        int maxClauseCount = IndexSearcher.GetMaxClauseCount();
+        try
+        {
+            IndexSearcher.SetMaxClauseCount(4);
+            AssertEquals(2, Alternatives(Containing(source, Term("x"))));
+        }
+        finally
+        {
+            IndexSearcher.SetMaxClauseCount(maxClauseCount);
+        }
     }
 }

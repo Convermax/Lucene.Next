@@ -29,7 +29,7 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
             return subSources[0];
         }
 
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(subSources, (s) => new BlockIntervalsSource(s)));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(subSources, true, (s) => new BlockIntervalsSource(s)));
     }
 
     private static IList<IntervalsSource> Flatten(IList<IntervalsSource> sources)
@@ -82,7 +82,7 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
         return (int)Math.Min(maxExtent, int.MaxValue);
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         // Disjunctions already pulled up in build()
         return Collections.SingletonList<IntervalsSource>(this);

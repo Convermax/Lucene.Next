@@ -65,7 +65,11 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return deduplicated;
     }
 
-    private OrderedIntervalsSource(IList<IntervalsSource> sources) : base(sources)
+    private OrderedIntervalsSource(IList<IntervalsSource> sources) : this(sources, int.MaxValue)
+    {
+    }
+
+    private OrderedIntervalsSource(IList<IntervalsSource> sources, int maxGaps) : base(sources, maxGaps)
     {
     }
 
@@ -90,21 +94,22 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return int.MaxValue;
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        return Disjunctions.PullUp(subSources, v=> new OrderedIntervalsSource(v));
+        int limit = Math.Min(maxGaps, this.maxGaps);
+        return Disjunctions.PullUp(subSources, maxGaps != Disjunctions.UNLIMITED_GAPS, (s) => new OrderedIntervalsSource(s, limit));
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(subSources.Select(v=>v.GetHashCode()));
+        return Objects.Hash(subSources, maxGaps);
     }
 
     public override bool Equals(object other)
     {
         if (other is OrderedIntervalsSource s)
         {
-            return Objects.Equals(subSources, s.subSources);
+            return maxGaps == s.maxGaps && Objects.Equals(subSources, s.subSources);
         }
 
         return false;
@@ -135,13 +140,16 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
             return end;
         }
 
+        // Each pass through the outer loop is a 'round': the candidates that share the same last
+        // sub-interval, from widest to narrowest. The narrowest candidate that onMatch accepts is
+        // returned, so a candidate that is rejected cannot hide a wider one that is not.
         public override int NextInterval()
         {
             start = end = slop = IntervalIterator.NO_MORE_INTERVALS;
             int lastStart = int.MaxValue;
-            bool minimizing = false;
             var subIterators = this.subIterators;
             int currentIndex = i;
+            rounds:
             while (true)
             {
                 int prevEnd = subIterators[currentIndex - 1].End();
@@ -149,8 +157,14 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 {
                     if (prevEnd >= lastStart)
                     {
-                        i = currentIndex;
-                        return start;
+                        if (Finished(lastStart))
+                        {
+                            i = currentIndex;
+                            return start;
+                        }
+
+                        lastStart = int.MaxValue;
+                        goto rounds;
                     }
 
                     if (currentIndex == subIterators.Count)
@@ -159,7 +173,9 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     }
 
                     IntervalIterator current = subIterators[currentIndex];
-                    if (minimizing && (current.Start() > prevEnd))
+                    // once a candidate has been looked at, lastStart is the start of its last sub-interval,
+                    // and a sub-interval that is already past the previous one is kept rather than advanced
+                    if (lastStart != int.MaxValue && current.Start() > prevEnd)
                     {
                         break;
                     }
@@ -169,8 +185,14 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     {
                         if (current.End() >= lastStart || (currentStart = current.NextInterval()) == IntervalIterator.NO_MORE_INTERVALS)
                         {
-                            i = currentIndex;
-                            return start;
+                            if (Finished(lastStart))
+                            {
+                                i = currentIndex;
+                                return start;
+                            }
+
+                            lastStart = int.MaxValue;
+                            goto rounds;
                         }
                     }
                     while (currentStart <= prevEnd);
@@ -179,24 +201,31 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 }
 
                 var first = subIterators[0];
-                start = first.Start();
-                if (start == NO_MORE_INTERVALS)
+                int candidateStart = first.Start();
+                if (candidateStart == NO_MORE_INTERVALS)
                 {
+                    start = candidateStart;
                     i = currentIndex;
                     return end = NO_MORE_INTERVALS;
                 }
 
                 var last = subIterators[subIterators.Count - 1];
-                end = last.End();
-                slop = end - start + 1;
+                int candidateEnd = last.End();
+                int candidateSlop = candidateEnd - candidateStart + 1;
                 // use indexed loop since this is always a random access capable list to avoid allocations
                 // in a hot nested loop
                 for (int j = 0, n = subIterators.Count; j < n; j++)
                 {
-                    slop -= subIterators[j].Width();
+                    candidateSlop -= subIterators[j].Width();
                 }
 
-                onMatch();
+                if (onMatch(candidateSlop))
+                {
+                    start = candidateStart;
+                    end = candidateEnd;
+                    slop = candidateSlop;
+                }
+
                 currentIndex = 1;
                 if (first.NextInterval() == IntervalIterator.NO_MORE_INTERVALS)
                 {
@@ -205,8 +234,14 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 }
 
                 lastStart = last.Start();
-                minimizing = true;
             }
+        }
+
+        // A round that has accepted a candidate is over, as is one that has found nothing and cannot
+        // find anything more. Otherwise every candidate was rejected, so carry on to the next round
+        private bool Finished(int lastStart)
+        {
+            return start != NO_MORE_INTERVALS || lastStart == int.MaxValue;
         }
 
         public override int Gaps()

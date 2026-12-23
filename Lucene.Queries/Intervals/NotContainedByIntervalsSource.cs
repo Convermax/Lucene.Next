@@ -24,7 +24,21 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource minuend, IntervalsSource subtrahend)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(subtrahend, ((s) => new NotContainedByIntervalsSource(minuend, s))));
+        // The minuend alternatives are separate sources, but an interval of one survives only if every
+        // alternative of the subtrahend leaves it alone, so those are applied one after the other
+        IList<IntervalsSource> exclusions = Disjunctions.PullUpThrough(subtrahend, Disjunctions.UNLIMITED_GAPS, (s) => s);
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(minuend, Disjunctions.UNLIMITED_GAPS, (m) => Excluding(m, exclusions)));
+    }
+
+    private static IntervalsSource Excluding(IntervalsSource minuend, IList<IntervalsSource> exclusions)
+    {
+        IntervalsSource excluded = minuend;
+        foreach (IntervalsSource exclusion in exclusions)
+        {
+            excluded = new NotContainedByIntervalsSource(excluded, exclusion);
+        }
+
+        return excluded;
     }
 
     private NotContainedByIntervalsSource(IntervalsSource minuend, IntervalsSource subtrahend) : base(minuend, subtrahend)
@@ -36,8 +50,14 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
         return new NotContainedByIterator(minuend, subtrahend);
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
+        if (maxGaps != Disjunctions.UNLIMITED_GAPS)
+        {
+            // the disjunctions were pulled up when this was built, so this only applies the limit
+            return Disjunctions.PullUpThenLimitGaps(minuend, maxGaps, (m) => new NotContainedByIntervalsSource(m, subtrahend));
+        }
+
         return Collections.Singleton<IntervalsSource>(this);
     }
 

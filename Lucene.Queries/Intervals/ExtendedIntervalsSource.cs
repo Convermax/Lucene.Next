@@ -146,9 +146,9 @@ internal class ExtendedIntervalsSource : IntervalsSource
         return (int)Math.Max(0, Math.Min(maxExtent, int.MaxValue));
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        ICollection<IntervalsSource> inner = source.PullUpDisjunctions();
+        ICollection<IntervalsSource> inner = source.PullUpDisjunctions(maxGaps);
         if (inner.Count == 0)
         {
             return Collections.SingletonList<IntervalsSource>(this);

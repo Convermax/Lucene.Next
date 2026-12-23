@@ -24,7 +24,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource small, IntervalsSource big)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(big, ((s) => new ContainedByIntervalsSource(small, s))));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(big, Disjunctions.UNLIMITED_GAPS, (s) => new ContainedByIntervalsSource(small, s)));
     }
 
     private readonly IntervalsSource small;
@@ -97,9 +97,17 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         return small.MaxExtent();
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        return Disjunctions.PullUp(big, ((s) => new ContainedByIntervalsSource(small, s)));
+        // the gaps are those of small, but it is big that needs all of its intervals
+        ICollection<IntervalsSource> smalls = maxGaps == Disjunctions.UNLIMITED_GAPS ? new List<IntervalsSource> { small } : small.PullUpDisjunctions(maxGaps);
+        IList<IntervalsSource> pulledUp = new List<IntervalsSource>();
+        foreach (IntervalsSource s in smalls)
+        {
+            pulledUp.AddAll(Disjunctions.PullUpThrough(big, Disjunctions.UNLIMITED_GAPS, (b) => new ContainedByIntervalsSource(s, b)));
+        }
+
+        return pulledUp;
     }
 
     public override int GetHashCode()

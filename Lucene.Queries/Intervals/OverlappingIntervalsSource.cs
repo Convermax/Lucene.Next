@@ -24,7 +24,12 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
 {
     private readonly IntervalsSource source;
     private readonly IntervalsSource reference;
-    internal OverlappingIntervalsSource(IntervalsSource source, IntervalsSource reference) : base(DummyArrays.AsList(source, reference))
+    internal static IntervalsSource Build(IntervalsSource source, IntervalsSource reference)
+    {
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(DummyArrays.AsList(source, reference), true, (ss) => new OverlappingIntervalsSource(ss[0], ss[1])));
+    }
+
+    private OverlappingIntervalsSource(IntervalsSource source, IntervalsSource reference) : base(DummyArrays.AsList(source, reference))
     {
         this.source = source;
         this.reference = reference;
@@ -92,9 +97,26 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
         return source.MaxExtent();
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        return Disjunctions.PullUp(DummyArrays.AsList(source, reference), ((ss) => new OverlappingIntervalsSource(ss[0], ss[1])));
+        IList<IntervalsSource> pulledUp = Disjunctions.PullUp(DummyArrays.AsList(source, reference), true, (ss) => new OverlappingIntervalsSource(ss[0], ss[1]));
+        if (maxGaps != Disjunctions.UNLIMITED_GAPS)
+        {
+            // the expanded sources have nothing left to expand, so this only applies the limit
+            IList<IntervalsSource> limited = new List<IntervalsSource>();
+            foreach (IntervalsSource overlapping in pulledUp)
+            {
+                OverlappingIntervalsSource o = (OverlappingIntervalsSource)overlapping;
+                foreach (IntervalsSource limitedSource in Disjunctions.LimitGaps(new List<IntervalsSource> { o.source }, maxGaps))
+                {
+                    limited.Add(new OverlappingIntervalsSource(limitedSource, o.reference));
+                }
+            }
+
+            return limited;
+        }
+
+        return pulledUp;
     }
 
     public override int GetHashCode()

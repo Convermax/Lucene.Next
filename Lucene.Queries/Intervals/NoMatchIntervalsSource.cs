@@ -54,7 +54,7 @@ internal class NoMatchIntervalsSource : IntervalsSource
         return int.MaxValue;
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         return Collections.Singleton<IntervalsSource>(this);
     }

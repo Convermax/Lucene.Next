@@ -52,9 +52,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return null;
         }
 
-        return new MinimumShouldMatchIntervalIterator(iterators, minShouldMatch, (() =>
-        {
-        }));
+        return new MinimumShouldMatchIntervalIterator(iterators, minShouldMatch, ((_) => true));
     }
 
     public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
@@ -122,7 +120,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         return int.MaxValue;
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         return Collections.SingletonList<IntervalsSource>(this);
     }
@@ -229,7 +227,6 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             // then, minimize it
             do
             {
-                onMatch();
                 start = proximityQueue.Top().Start();
                 end = queueEnd;
                 slop = Width();
@@ -237,6 +234,9 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
                 {
                     slop -= it.Width();
                 }
+
+                // there is no limit on gaps, so every candidate is accepted
+                onMatch(slop);
 
                 if (proximityQueue.Top().End() == end)
                 {

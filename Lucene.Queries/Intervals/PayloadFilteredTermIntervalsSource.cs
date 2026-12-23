@@ -284,7 +284,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
         return 1;
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         return Collections.SingletonList<IntervalsSource>(this);
     }

@@ -31,8 +31,14 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
         return new NonOverlappingIterator(minuend, subtrahend);
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
+        if (maxGaps != Disjunctions.UNLIMITED_GAPS)
+        {
+            // a narrower minuend overlaps less, so hiding a wider one loses nothing
+            return Disjunctions.PullUpThrough(minuend, maxGaps, (m) => new NonOverlappingIntervalsSource(m, subtrahend));
+        }
+
         return Collections.Singleton<IntervalsSource>(this);
     }
 

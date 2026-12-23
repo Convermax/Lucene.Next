@@ -26,7 +26,10 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 {
     public static IntervalsSource MaxGaps(IntervalsSource @in, int maxGaps)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(@in, (s) => new MaxGapsClass(s, maxGaps)));
+        // Ordered and unordered sources apply the limit while minimizing, so they can group the
+        // alternatives of a disjunction. The filter is kept for sources that cannot do that, and so
+        // that the result still prints as a MaxGaps
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(@in, maxGaps, (s) => new MaxGapsClass(s, maxGaps)));
     }
 
     private class MaxGapsClass : FilteredIntervalsSource
@@ -35,6 +38,11 @@ public abstract class FilteredIntervalsSource : IntervalsSource
         internal MaxGapsClass(IntervalsSource @in, int maxGaps) : base("MAXGAPS/" + maxGaps, @in)
         {
             this.maxGaps = maxGaps;
+        }
+
+        public override ICollection<IntervalsSource> PullUpDisjunctions(int parentMaxGaps)
+        {
+            return Disjunctions.PullUpThrough(@in, parentMaxGaps, (s) => new MaxGapsClass(s, maxGaps));
         }
 
         protected override bool Accept(IntervalIterator it)
@@ -66,9 +74,9 @@ public abstract class FilteredIntervalsSource : IntervalsSource
             return Math.Min(@in.MaxExtent(), maxWidth);
         }
 
-        public override ICollection<IntervalsSource> PullUpDisjunctions()
+        public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
         {
-            return Disjunctions.PullUp(@in, ((s) => new MaxWidthClass(s, maxWidth)));
+            return Disjunctions.PullUpThrough(@in, maxGaps, ((s) => new MaxWidthClass(s, maxWidth)));
         }
     }
 
@@ -152,7 +160,7 @@ public abstract class FilteredIntervalsSource : IntervalsSource
         return @in.MaxExtent();
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
         return Collections.SingletonList<IntervalsSource>(this);
     }

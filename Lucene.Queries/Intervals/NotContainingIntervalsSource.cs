@@ -24,7 +24,7 @@ internal class NotContainingIntervalsSource : DifferenceIntervalsSource
 {
     internal static IntervalsSource Build(IntervalsSource minuend, IntervalsSource subtrahend)
     {
-        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUp(minuend, ((s) => new NotContainingIntervalsSource(s, subtrahend))));
+        return Lucene.Queries.Intervals.Intervals.Or(Disjunctions.PullUpThrough(minuend, Disjunctions.UNLIMITED_GAPS, (s) => new NotContainingIntervalsSource(s, subtrahend)));
     }
 
     private NotContainingIntervalsSource(IntervalsSource minuend, IntervalsSource subtrahend) : base(minuend, subtrahend)
@@ -36,8 +36,14 @@ internal class NotContainingIntervalsSource : DifferenceIntervalsSource
         return new NotContainingIterator(minuend, subtrahend);
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
+        if (maxGaps != Disjunctions.UNLIMITED_GAPS)
+        {
+            // the disjunctions were pulled up when this was built, so this only applies the limit
+            return Disjunctions.PullUpThenLimitGaps(minuend, maxGaps, (m) => new NotContainingIntervalsSource(m, subtrahend));
+        }
+
         return Collections.Singleton<IntervalsSource>(this);
     }
 

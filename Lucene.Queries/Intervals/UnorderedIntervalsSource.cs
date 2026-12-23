@@ -62,7 +62,11 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return deduplicated;
     }
 
-    private UnorderedIntervalsSource(IList<IntervalsSource> sources) : base(sources)
+    private UnorderedIntervalsSource(IList<IntervalsSource> sources) : this(sources, int.MaxValue)
+    {
+    }
+
+    private UnorderedIntervalsSource(IList<IntervalsSource> sources, int maxGaps) : base(sources, maxGaps)
     {
     }
 
@@ -87,21 +91,22 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return int.MaxValue;
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        return Disjunctions.PullUp(subSources, v=> new UnorderedIntervalsSource(v));
+        int limit = Math.Min(maxGaps, this.maxGaps);
+        return Disjunctions.PullUp(subSources, maxGaps != Disjunctions.UNLIMITED_GAPS, (s) => new UnorderedIntervalsSource(s, limit));
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(this.subSources.Select(v=>v.GetHashCode()));
+        return Objects.Hash(this.subSources, maxGaps);
     }
 
     public override bool Equals(object other)
     {
         if (other is UnorderedIntervalsSource o)
         {
-            return Objects.Equals(this.subSources, o.subSources);
+            return maxGaps == o.maxGaps && Objects.Equals(this.subSources, o.subSources);
         }
 
         return false;
@@ -148,47 +153,68 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
             }
         }
 
+        // Candidates within a round share the same right end and run from widest to narrowest. The
+        // narrowest that onMatch accepts is returned, so a candidate that is rejected cannot hide a
+        // wider one that is not.
         public override int NextInterval()
         {
-            // first, find a matching interval
-            while (this.queue.Count() == subIterators.Length && queue.Top().Start() == start)
+            while (true)
             {
-                IntervalIterator it = queue.Pop();
-                if (it != null && it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+                // first, find a matching interval
+                while (this.queue.Count() == subIterators.Length && queue.Top().Start() == start)
                 {
-                    queue.Add(it);
-                    UpdateRightExtreme(it);
-                }
-            }
-
-            if (this.queue.Count() < subIterators.Length)
-                return start = end = IntervalIterator.NO_MORE_INTERVALS;
-            // then, minimize it
-            do
-            {
-                start = queue.Top().Start();
-                end = queueEnd;
-                slop = Width();
-                foreach (IntervalIterator subit in subIterators)
-                {
-                    slop -= subit.Width();
+                    IntervalIterator it = queue.Pop();
+                    if (it != null && it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+                    {
+                        queue.Add(it);
+                        UpdateRightExtreme(it);
+                    }
                 }
 
-                onMatch();
-                if (queue.Top().End() == end)
+                if (this.queue.Count() < subIterators.Length)
+                    return start = end = IntervalIterator.NO_MORE_INTERVALS;
+                // then, minimize it
+                bool accepted = false;
+                int candidateStart, candidateEnd;
+                do
+                {
+                    candidateStart = queue.Top().Start();
+                    candidateEnd = queueEnd;
+                    int candidateSlop = candidateEnd - candidateStart + 1;
+                    foreach (IntervalIterator subit in subIterators)
+                    {
+                        candidateSlop -= subit.Width();
+                    }
+
+                    if (onMatch(candidateSlop))
+                    {
+                        accepted = true;
+                        start = candidateStart;
+                        end = candidateEnd;
+                        slop = candidateSlop;
+                    }
+
+                    if (queue.Top().End() == candidateEnd)
+                    {
+                        break;
+                    }
+
+                    IntervalIterator it = queue.Pop();
+                    if (it != null && it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
+                    {
+                        queue.Add(it);
+                        UpdateRightExtreme(it);
+                    }
+                }
+                while (this.queue.Count() == subIterators.Length && candidateEnd == queueEnd);
+                if (accepted)
                 {
                     return start;
                 }
 
-                IntervalIterator it = queue.Pop();
-                if (it != null && it.NextInterval() != IntervalIterator.NO_MORE_INTERVALS)
-                {
-                    queue.Add(it);
-                    UpdateRightExtreme(it);
-                }
+                // every candidate in this round was rejected, so skip past it and look for the next one
+                start = candidateStart;
             }
-            while (this.queue.Count() == subIterators.Length && end == queueEnd);
-            return start;
         }
 
         public override int Gaps()

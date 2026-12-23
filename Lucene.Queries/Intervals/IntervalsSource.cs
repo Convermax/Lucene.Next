@@ -63,9 +63,18 @@ public abstract class IntervalsSource: IEquatable<object>
     /// <summary>
     /// Expert: return the set of disjunctions that make up this IntervalsSource
     /// 
-    /// <p>Most implementations can return {@code Collections.singleton(this)}
+    /// <p>Sources that minimize their subintervals (for example, ordered and unordered) can miss
+    /// matches if the subinterval can vary in width across a document. To avoid this, sources can pull
+    /// up the disjunctions of their sub-sources and rewrite themselves so that, for example, {@code
+    /// ordered("a", or("b", "c d"))} becomes {@code or(ordered("a", "b"), ordered("a", "c d"))}.
+    /// 
+    /// <p>Sources that combine or wrap other sources should ask them for their disjunctions, and
+    /// rebuild themselves around each one. Most other implementations can return {@code
+    /// Collections.singleton(this)}
     /// </summary>
-    public abstract ICollection<IntervalsSource> PullUpDisjunctions();
+    /// <param name = "maxGaps">the maximum gaps that the parent will accept in an interval of this source, or
+    ///     {@link Integer#MAX_VALUE} if it does not limit them</param>
+    public abstract ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps);
     public abstract override int GetHashCode();
     public abstract override bool Equals(object other);
     public abstract override string ToString();

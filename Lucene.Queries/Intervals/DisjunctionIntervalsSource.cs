@@ -49,9 +49,9 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         HashSet<IntervalsSource> simplified = new HashSet<IntervalsSource>();
         foreach (IntervalsSource source in sources)
         {
-            if (source is DisjunctionIntervalsSource)
+            if (source is DisjunctionIntervalsSource nested && nested.pullUpDisjunctions)
             {
-                simplified.AddAll(source.PullUpDisjunctions());
+                simplified.AddAll(nested.subSources);
             }
             else
             {
@@ -160,14 +160,21 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         return maxExtent;
     }
 
-    public override ICollection<IntervalsSource> PullUpDisjunctions()
+    public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
-        if (pullUpDisjunctions)
+        if (pullUpDisjunctions == false)
         {
-            return subSources;
+            return Collections.SingletonList<IntervalsSource>(this);
         }
 
-        return Collections.SingletonList<IntervalsSource>(this);
+        // the sub-sources may themselves group disjunctions in a way the caller cannot accept
+        IList<IntervalsSource> pulledUp = new List<IntervalsSource>();
+        foreach (IntervalsSource subSource in subSources)
+        {
+            pulledUp.AddAll(subSource.PullUpDisjunctions(maxGaps));
+        }
+
+        return pulledUp;
     }
 
     internal class DisjunctionIntervalIterator : IntervalIterator

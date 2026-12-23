@@ -23,76 +23,236 @@ using Xunit.Abstractions;
 namespace Lucene.Queries.Intervals;
 internal sealed class Disjunctions
 {
-    public static IList<IntervalsSource> PullUp(IList<IntervalsSource> sources, Func<IList<IntervalsSource>, IntervalsSource> function)
+    /// <summary>
+    /// The limit on gaps to pass for a parent that does not limit them
+    /// </summary>
+    internal const int UNLIMITED_GAPS = int.MaxValue;
+
+    // Given a list of sources that contain disjunctions, and a combiner function,
+    // pulls the disjunctions to the top of the source tree
+    // eg FUNC(a, b, OR(c, "d e")) => [FUNC(a, b, c), FUNC(a, b, "d e")]
+    // Alternatives of the same fixed width are combined into one disjunction, but only in a
+    // combination of sources that all have a fixed width. Otherwise the alternative that is chosen
+    // can change the widths of the other sources, and with them the gaps of the combined source, so
+    // a match that is there when each alternative is combined separately can be missed when they are
+    // combined together. A source that cannot combine alternatives even then, such as an ordered
+    // source that does not limit gaps, passes false for groupFixedWidthSources.
+    // If expanding the combinations that cannot be grouped would make too many sources, then they are
+    // grouped anyway, rather than failing, which may miss matches
+    internal static IList<IntervalsSource> PullUp(IList<IntervalsSource> sources, bool groupFixedWidthSources, Func<IList<IntervalsSource>, IntervalsSource> combiner)
     {
-        IList<IList<IntervalsSource>> rewritten = new List<IList<IntervalsSource>>();
-        rewritten.Add(new List<IntervalsSource>());
+        IList<IList<GroupedSources>> clauses = new List<IList<GroupedSources>>();
         foreach (IntervalsSource source in sources)
         {
-            IList<IntervalsSource> disjuncts = SplitDisjunctions(source);
-            if (disjuncts.Count == 1)
+            // maxGaps is applied only at the top level
+            clauses.Add(GroupByWidth(source.PullUpDisjunctions(UNLIMITED_GAPS)));
+        }
+
+        IList<IList<GroupedSources>> combinations = new List<IList<GroupedSources>>();
+        combinations.Add(new List<GroupedSources>());
+        foreach (IList<GroupedSources> alternatives in clauses)
+        {
+            if (alternatives.Count == 1)
             {
-                rewritten.ForEach(((l) => l.Add(disjuncts[0])));
+                combinations.ForEach(((l) => l.Add(alternatives[0])));
             }
             else
             {
-                if (rewritten.Count * disjuncts.Count > IndexSearcher.GetMaxClauseCount())
+                CheckSize(combinations.Count * alternatives.Count);
+                IList<IList<GroupedSources>> toAdd = new List<IList<GroupedSources>>();
+                foreach (GroupedSources alternative in alternatives)
                 {
-                    throw new ArgumentException("Too many disjunctions to expand");
-                }
-
-                IList<IList<IntervalsSource>> toAdd = new List<IList<IntervalsSource>>();
-                foreach (IntervalsSource disj in disjuncts)
-                {
-                    // clone the rewritten list, then append the disjunct
-                    foreach (IList<IntervalsSource> subList in rewritten)
+                    // clone the combinations so far, then append the alternative
+                    foreach (IList<GroupedSources> combination in combinations)
                     {
-                        IList<IntervalsSource> l = new List<IntervalsSource>(subList);
-                        l.Add(disj);
+                        IList<GroupedSources> l = new List<GroupedSources>(combination);
+                        l.Add(alternative);
                         toAdd.Add(l);
                     }
                 }
 
-                rewritten = toAdd;
+                combinations = toAdd;
             }
         }
 
-        if (rewritten.Count == 1)
+        long expandedSize = 0;
+        foreach (IList<GroupedSources> combination in combinations)
         {
-            return Collections.SingletonList(function.Apply(rewritten[0]));
+            expandedSize += KeepsGroups(combination, groupFixedWidthSources) ? 1 : ExpandedSize(combination);
         }
 
-        return rewritten.Stream().Map(function).ToList();
-    }
-
-    // Given a source containing disjunctions, and a mapping function,
-    // pulls the disjunctions to the top of the source tree
-    public static IList<IntervalsSource> PullUp(IntervalsSource source, Func<IntervalsSource, IntervalsSource> function)
-    {
-        IList<IntervalsSource> disjuncts = SplitDisjunctions(source);
-        if (disjuncts.Count == 1)
+        bool tooMany = expandedSize > IndexSearcher.GetMaxClauseCount();
+        IList<IntervalsSource> rewritten = new List<IntervalsSource>();
+        foreach (IList<GroupedSources> combination in combinations)
         {
-            return Collections.SingletonList(function.Apply(disjuncts[0]));
+            if (tooMany || KeepsGroups(combination, groupFixedWidthSources))
+            {
+                rewritten.Add(Combine(combination, combiner));
+            }
+            else
+            {
+                Expand(combination, combiner, rewritten);
+            }
         }
 
-        return disjuncts.Stream().Map(function).ToList();
+        return rewritten;
     }
 
-    // Separate out disjunctions into individual sources
-    // Clauses that always match intervals of the same fixed width are grouped together by width
-    // and treated as a single source, as intervals of equal width can never strictly contain one
-    // another, so minimization cannot cause one to hide another. This covers single terms (width 1)
-    // and, for example, phrases of the same length. Variable-width clauses are kept separate.
-    private static IList<IntervalsSource> SplitDisjunctions(IntervalsSource source)
+    private static bool KeepsGroups(IList<GroupedSources> combination, bool groupFixedWidthSources)
     {
+        return !combination.Any(g => g.IsGroup()) || (groupFixedWidthSources && combination.All(g => g.FixedWidth()));
+    }
+
+    // The number of sources that a combination makes when its groups are expanded
+    private static long ExpandedSize(IList<GroupedSources> combination)
+    {
+        long size = 1;
+        foreach (GroupedSources group in combination)
+        {
+            size *= group.Sources.Count;
+            if (size > int.MaxValue)
+            {
+                return int.MaxValue;
+            }
+        }
+
+        return size;
+    }
+
+    private static IntervalsSource Combine(IList<GroupedSources> combination, Func<IList<IntervalsSource>, IntervalsSource> combiner)
+    {
+        return combiner.Apply(combination.Select(g => g.Combined()).ToList());
+    }
+
+    private static void Expand(IList<GroupedSources> combination, Func<IList<IntervalsSource>, IntervalsSource> combiner, IList<IntervalsSource> @out)
+    {
+        IList<IList<IntervalsSource>> product = new List<IList<IntervalsSource>>();
+        product.Add(new List<IntervalsSource>());
+        foreach (GroupedSources group in combination)
+        {
+            IList<IList<IntervalsSource>> next = new List<IList<IntervalsSource>>();
+            foreach (IntervalsSource member in group.Sources)
+            {
+                foreach (IList<IntervalsSource> prefix in product)
+                {
+                    IList<IntervalsSource> l = new List<IntervalsSource>(prefix);
+                    l.Add(member);
+                    next.Add(l);
+                }
+            }
+
+            product = next;
+        }
+
+        foreach (IList<IntervalsSource> sources in product)
+        {
+            @out.Add(combiner.Apply(sources));
+        }
+    }
+
+    private static void CheckSize(int size)
+    {
+        if (size > IndexSearcher.GetMaxClauseCount())
+        {
+            throw new ArgumentException("Too many disjunctions to expand");
+        }
+    }
+
+    // Sources that all have the same fixed width, so can be combined into one disjunction. A source
+    // without a fixed width, or with no others of its width, is on its own
+    private sealed record GroupedSources(IList<IntervalsSource> Sources)
+    {
+        internal bool IsGroup()
+        {
+            return Sources.Count > 1;
+        }
+
+        internal bool FixedWidth()
+        {
+            return IsFixedWidth(Sources[0]);
+        }
+
+        internal IntervalsSource Combined()
+        {
+            return IsGroup() ? Intervals.Or(Sources) : Sources[0];
+        }
+    }
+
+    /// <summary>
+    /// Pulls up the disjunctions of a wrapped source, groups them by fixed width, and re-combines each
+    /// group using the function.
+    /// 
+    /// <p>A limit on gaps is passed on to the wrapped source, which may then group its own
+    /// alternatives. Sources that need to apply the limit after all expansions should use {@link
+    /// #pullUpThenLimitGaps}.
+    /// </summary>
+    internal static IList<IntervalsSource> PullUpThrough(IntervalsSource source, int maxGaps, Func<IntervalsSource, IntervalsSource> function)
+    {
+        return PullUpThrough(source.PullUpDisjunctions(maxGaps), function);
+    }
+
+    private static IList<IntervalsSource> PullUpThrough(ICollection<IntervalsSource> disjuncts, Func<IntervalsSource, IntervalsSource> function)
+    {
+        IList<IntervalsSource> pulledUp = new List<IntervalsSource>();
+        foreach (GroupedSources group in GroupByWidth(disjuncts))
+        {
+            pulledUp.Add(function.Apply(group.Combined()));
+        }
+
+        return pulledUp;
+    }
+
+    /// <summary>
+    /// Like {@link #pullUpThrough}, but a limit on gaps is applied after wrapped sources are expanded.
+    /// 
+    /// <p>The wrapped source is pulled up with no limit, so it expands its disjunctions in full and
+    /// nothing under it is grouped, and the limit is then applied to each of the expanded
+    /// alternatives. Used by sources that look at the extent of the intervals they wrap, such as
+    /// {@code containing} or the not-sources: if the wrapped source grouped its alternatives, a
+    /// narrower interval could hide a wider one that the source would have accepted.
+    /// </summary>
+    internal static IList<IntervalsSource> PullUpThenLimitGaps(IntervalsSource source, int maxGaps, Func<IntervalsSource, IntervalsSource> function)
+    {
+        if (maxGaps != UNLIMITED_GAPS)
+        {
+            return PullUpThrough(LimitGaps(source.PullUpDisjunctions(UNLIMITED_GAPS), maxGaps), function);
+        }
+
+        return PullUpThrough(source, maxGaps, function);
+    }
+
+    /// <summary>
+    /// Applies a limit on gaps to sources whose disjunctions have already been expanded. Pulling up
+    /// such a source cannot expand anything further, it only returns it with the limit applied
+    /// </summary>
+    internal static IList<IntervalsSource> LimitGaps(ICollection<IntervalsSource> expanded, int maxGaps)
+    {
+        IList<IntervalsSource> limited = new List<IntervalsSource>();
+        foreach (IntervalsSource source in expanded)
+        {
+            limited.AddAll(source.PullUpDisjunctions(maxGaps));
+        }
+
+        return limited;
+    }
+
+    private static bool IsFixedWidth(IntervalsSource source)
+    {
+        return source.MinExtent() == source.MaxExtent();
+    }
+
+    // Group clauses that always match intervals of the same fixed width by that width.
+    // Variable-width clauses each form their own GroupedSources.
+    private static IList<GroupedSources> GroupByWidth(ICollection<IntervalsSource> disjuncts)
+    {
+        IList<GroupedSources> grouped = new List<GroupedSources>();
         IDictionary<int, IList<IntervalsSource>> fixedByWidth = new LinkedHashMap<int, IList<IntervalsSource>>();
         IList<IntervalsSource> variableWidth = new List<IntervalsSource>();
-        foreach (IntervalsSource disj in source.PullUpDisjunctions())
+        foreach (IntervalsSource disj in disjuncts)
         {
-            int width = disj.MinExtent();
-            if (width == disj.MaxExtent())
+            if (IsFixedWidth(disj))
             {
-                fixedByWidth.ComputeIfAbsent(width, (_) => new List<IntervalsSource>()).Add(disj);
+                fixedByWidth.ComputeIfAbsent(disj.MinExtent(), (_) => new List<IntervalsSource>()).Add(disj);
             }
             else
             {
@@ -100,13 +260,16 @@ internal sealed class Disjunctions
             }
         }
 
-        IList<IntervalsSource> split = new List<IntervalsSource>();
-        foreach (IList<IntervalsSource> group in fixedByWidth.Values)
+        foreach (IList<IntervalsSource> sources in fixedByWidth.Values)
         {
-            split.Add(group.Count == 1 ? group[0] : Intervals.Or(group));
+            grouped.Add(new GroupedSources(sources));
         }
 
-        split.AddAll(variableWidth);
-        return split;
+        foreach (IntervalsSource disj in variableWidth)
+        {
+            grouped.Add(new GroupedSources(new List<IntervalsSource> { disj }));
+        }
+
+        return grouped;
     }
 }

@@ -445,7 +445,7 @@ public sealed class Intervals
     /// <param name = "reference">the source to filter by</param>
     public static IntervalsSource Overlapping(IntervalsSource source, IntervalsSource reference)
     {
-        return new OverlappingIntervalsSource(source, reference);
+        return OverlappingIntervalsSource.Build(source, reference);
     }
 
     /// <summary>
