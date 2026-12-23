@@ -1,36 +1,36 @@
 name	state	total	failed	slow	skipped	seconds	names	slowNames
-Lucene.Tests.Analysis.TestLookaheadTokenFilter	done	3	0	0	0	13.3		
-Lucene.Tests.Analysis.TestMockAnalyzer	done	17	0	0	0	28.7		
-Lucene.Tests.Analysis.TestMockCharFilter	done	1	0	0	0	8.2		
-Lucene.Tests.Analysis.TestMockSynonymFilter	done	1	0	0	0	8.5		
-Lucene.Tests.Analysis.TestToken	done	5	0	0	0	8.6		
-Lucene.Tests.Codecs.Asserting.TestAssertingDocValuesFormat	done	142	0	0	9	118.3		
-Lucene.Tests.Codecs.Asserting.TestAssertingNormsFormat	done	31	1	0	2	92.3	TestMergeStability	
-Lucene.Tests.Codecs.Asserting.TestAssertingPointsFormat	done	21	1	0	1	28.9	TestMergeStability	
-Lucene.Tests.Codecs.Asserting.TestAssertingPostingsFormat	done	30	8	0	2	23.6	TestDocsAndFreqs|TestDocsAndFreqsAndPositions|TestDocsAndFreqsAndPositionsAndOffsets|TestDocsAndFreqsAndPositionsAndOffsetsAndPayloads|TestDocsAndFreqsAndPositionsAndPayloads|TestDocsOnly|TestInvertedWrite|TestRandom	
-Lucene.Tests.Codecs.Asserting.TestAssertingStoredFieldsFormat	done	19	0	0	2	34.2		
-Lucene.Tests.Codecs.Asserting.TestAssertingTermVectorsFormat	done	20	0	0	0	62.6		
-Lucene.Tests.Index.TestAssertingLeafReader	done	1	0	0	0	2.9		
-Lucene.Tests.Index.TestForceMergePolicy	done	1	0	0	0	2.1		
-Lucene.Tests.Index.TestMockRandomMergePolicy	done	1	0	0	0	3.3		
-Lucene.Tests.Mockfile.TestDisableFsyncFS	done	7	4	0	0	2.6	TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestFsyncWorks|TestHashCodeEquals	
-Lucene.Tests.Mockfile.TestExtrasFS	done	9	5	0	0	2	TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestExtraDirectory|TestExtraFile|TestHashCodeEquals	
-Lucene.Tests.Mockfile.TestHandleLimitFS	done	7	4	0	0	1.8	TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestHashCodeEquals|TestTooManyOpenFiles	
-Lucene.Tests.Mockfile.TestHandleTrackingFS	done	8	5	0	0	2.6	TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestHashCodeEquals|TestOnCloseThrowsException|TestOnOpenThrowsException	
-Lucene.Tests.Mockfile.TestLeakFS	done	11	5	0	0	3	TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestHashCodeEquals|TestLeakAsyncFileChannel|TestLeakByteChannel	
-Lucene.Tests.Mockfile.TestShuffleFS	done	10	4	0	0	3.5	TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestHashCodeEquals|TestShuffleWorks	
-Lucene.Tests.Mockfile.TestVerboseFS	done	16	13	0	0	4.1	TestAsyncFileChannel|TestByteChannel|TestCopy|TestCreateDirectory|TestDelete|TestDeleteIfExists|TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestFileChannel|TestHashCodeEquals|TestMove|TestNewOutputStream|TestVerboseFSNoSuchFileException	
-Lucene.Tests.Mockfile.TestVirusCheckingFS	done	7	3	1	0	64.8	TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestHashCodeEquals	TestDeleteSometimesFails
-Lucene.Tests.Mockfile.TestWindowsFS	done	12	8	0	0	5	TestDeleteIfExistsOpenFile|TestDeleteOpenFile|TestDirectoryStreamFiltered|TestDirectoryStreamGlobFiltered|TestHashCodeEquals|TestMove|TestOpenDeleteConcurrently|TestRenameOpenFile	
-Lucene.Tests.Search.TestAssertingLeafCollector	done	3	2	0	0	4.6	TestScoreRejectedDuringDocIdStreamCollection|TestScoreRejectedDuringRangeCollection	
-Lucene.Tests.Search.TestBaseExplanationTestCase	done	4	1	0	0	14.3	TestIncorrectExplainScores	
-Lucene.Tests.Search.TestPerThreadPKLookup	done	2	0	0	0	11.6		
-Lucene.Tests.Search.TestQueryUtils	done	10	9	0	0	15.5	TestCheckFirstSkipToDetectsBrokenAdvance|TestCheckFirstSkipToDetectsEarlyTermination|TestCheckFirstSkipToDetectsScoreMismatch|TestCheckFirstSkipToDetectsUnstableScore|TestCheckFirstSkipToDetectsWrongDocFromAdvance|TestCheckSkipToDetectsEarlyTermination|TestCheckSkipToDetectsScoreMismatch|TestCheckSkipToDetectsUnstableScore|TestCheckSkipToDetectsWrongDocFromAdvance	
-Lucene.Tests.Store.TestMockDirectoryWrapper	done	64	5	0	1	25.9	TestFsyncDoesntCreateNewFiles|TestIsLoaded|TestMapOfStrings|TestPendingDeletions|TestSetOfStrings	
-Lucene.Tests.Store.TestSerializedIOCountingDirectory	done	59	43	0	0	22.9	TestAlignedFloats|TestAlignedInts|TestAlignedLittleEndianLongs|TestByte|TestChecksum|TestCopyBytes|TestCopyBytesWithThreads|TestCopyFrom|TestCreateTempOutput|TestDataTypes|TestDoubleCloseInput|TestFloatsUnderflow|TestFsyncDoesntCreateNewFiles|TestGroupVInt|TestGroupVIntOverflow|TestInt|TestIntsUnderflow|TestLittleEndianLongsUnderflow|TestLong|TestMapOfStrings|TestParallelReads|TestPendingDeletions|TestPrefetch|TestPrefetchOnSlice|TestRandomByte|TestRandomInt|TestRandomLong|TestRandomShort|TestRename|TestSeekPastEOF|TestSeekToEOFThenBack|TestSequentialReads|TestSetOfStrings|TestShort|TestSliceOfSlice|TestString|TestUnalignedFloats|TestUnalignedInts|TestUnalignedLittleEndianLongs|TestVInt|TestVLong|TestZInt|TestZLong	
-Lucene.Tests.Util.TestExpectThrows	done	6	3	0	0	3.8	TestFail|TestNestedAssume|TestNestedFail	
-Lucene.Tests.Util.TestGroupFiltering	done	4	0	0	0	4		
-Lucene.Tests.Util.TestJvmInfo	done	1	0	0	0	2.5		
-Lucene.Tests.Util.TestLineFileDocs	done	1	0	0	0	3.4		
-Lucene.Tests.Util.TestPleaseFail	done	2	0	0	0	3.4		
-Lucene.Tests.Util.TestRamUsageTesterOnWildAnimals	done	1	0	0	0	4.8		
+Lucene.Tests.Analysis.TestLookaheadTokenFilter	done	3	3	0	0	1.9	TestMissedFirstToken|TestNeverCallingPeek|TestRandomStrings	
+Lucene.Tests.Analysis.TestMockAnalyzer	done	17	0	0	0	2.8		
+Lucene.Tests.Analysis.TestMockCharFilter	done	1	0	0	0	1.7		
+Lucene.Tests.Analysis.TestMockSynonymFilter	done	1	0	0	0	1.7		
+Lucene.Tests.Analysis.TestToken	done	5	0	0	0	1.7		
+Lucene.Tests.Codecs.Asserting.TestAssertingDocValuesFormat	done	142	0	0	9	26.6		
+Lucene.Tests.Codecs.Asserting.TestAssertingNormsFormat	done	31	0	0	3	24		
+Lucene.Tests.Codecs.Asserting.TestAssertingPointsFormat	done	21	0	0	2	6.3		
+Lucene.Tests.Codecs.Asserting.TestAssertingPostingsFormat	done	30	0	0	2	11.1		
+Lucene.Tests.Codecs.Asserting.TestAssertingStoredFieldsFormat	done	19	0	0	2	8.7		
+Lucene.Tests.Codecs.Asserting.TestAssertingTermVectorsFormat	done	20	0	0	0	18.7		
+Lucene.Tests.Index.TestAssertingLeafReader	done	1	0	0	0	1.7		
+Lucene.Tests.Index.TestForceMergePolicy	done	1	0	0	0	0.8		
+Lucene.Tests.Index.TestMockRandomMergePolicy	done	1	0	0	0	1.2		
+Lucene.Tests.Mockfile.TestDisableFsyncFS	done	7	0	0	0	0.9		
+Lucene.Tests.Mockfile.TestExtrasFS	done	9	0	0	0	1		
+Lucene.Tests.Mockfile.TestHandleLimitFS	done	7	0	0	0	1		
+Lucene.Tests.Mockfile.TestHandleTrackingFS	done	8	0	0	0	1		
+Lucene.Tests.Mockfile.TestLeakFS	done	11	0	0	0	1		
+Lucene.Tests.Mockfile.TestShuffleFS	done	10	0	0	0	1.2		
+Lucene.Tests.Mockfile.TestVerboseFS	done	16	0	0	0	1		
+Lucene.Tests.Mockfile.TestVirusCheckingFS	done	7	0	0	0	1		
+Lucene.Tests.Mockfile.TestWindowsFS	done	12	0	0	0	1.3		
+Lucene.Tests.Search.TestAssertingLeafCollector	done	3	2	0	0	1	TestScoreRejectedDuringDocIdStreamCollection|TestScoreRejectedDuringRangeCollection	
+Lucene.Tests.Search.TestBaseExplanationTestCase	done	4	0	0	0	2.7		
+Lucene.Tests.Search.TestPerThreadPKLookup	done	2	0	0	0	1.9		
+Lucene.Tests.Search.TestQueryUtils	done	10	9	0	0	2.9	TestCheckFirstSkipToDetectsBrokenAdvance|TestCheckFirstSkipToDetectsEarlyTermination|TestCheckFirstSkipToDetectsScoreMismatch|TestCheckFirstSkipToDetectsUnstableScore|TestCheckFirstSkipToDetectsWrongDocFromAdvance|TestCheckSkipToDetectsEarlyTermination|TestCheckSkipToDetectsScoreMismatch|TestCheckSkipToDetectsUnstableScore|TestCheckSkipToDetectsWrongDocFromAdvance	
+Lucene.Tests.Store.TestMockDirectoryWrapper	done	64	0	0	3	12.6		
+Lucene.Tests.Store.TestSerializedIOCountingDirectory	done	59	0	0	2	19.4		
+Lucene.Tests.Util.TestExpectThrows	done	6	2	0	2	1.2	TestFail|TestNestedFail	
+Lucene.Tests.Util.TestGroupFiltering	done	4	0	0	0	1.4		
+Lucene.Tests.Util.TestJvmInfo	done	1	0	0	0	0.8		
+Lucene.Tests.Util.TestLineFileDocs	done	1	0	0	0	1.6		
+Lucene.Tests.Util.TestPleaseFail	done	2	0	0	0	2.2		
+Lucene.Tests.Util.TestRamUsageTesterOnWildAnimals	done	1	0	0	0	2.6		
