@@ -507,7 +507,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         long size = RamUsageEstimator.ShallowSizeOf(values);
         foreach (ObjectCursor<VType> value in Values())
         {
-            size += RamUsageEstimator.SizeOfObject(value);
+            size += RamUsageEstimator.SizeOfObject(value.value);
         }
 
         return size;

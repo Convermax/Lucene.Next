@@ -506,7 +506,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
         long size = RamUsageEstimator.ShallowSizeOf(values);
         foreach (ObjectCursor<VType> value in Values())
         {
-            size += RamUsageEstimator.SizeOfObject(value);
+            size += RamUsageEstimator.SizeOfObject(value.value);
         }
 
         return size;

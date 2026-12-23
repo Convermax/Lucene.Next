@@ -1,5 +1,6 @@
 using static Lucene.Internal.Hppc.TestIntObjectHashMap;
 using Lucene.Tests.Util;
+using Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -630,6 +631,33 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertNotEquals(l1, l2);
         AssertEquals(l3.GetHashCode(), l2.GetHashCode());
         AssertEquals(l3, l2);
+    }
+
+    public virtual void TestRamBytesUsedCountsAccountableValues()
+    {
+        CharObjectHashMap<Accountable> map = new CharObjectHashMap<Accountable>();
+        Accountable value = new AnonymousAccountable();
+        map.Put((char)1, value);
+        AssertEquals(RamUsageEstimator.ShallowSizeOfInstance(typeof(CharObjectHashMap<Accountable>)) + RamUsageEstimator.SizeOf(map.keys) + RamUsageEstimator.ShallowSizeOf(map.values) + 10_000L, map.RamBytesUsed());
+    }
+
+    private sealed class AnonymousAccountable : Accountable
+    {
+        public long RamBytesUsed()
+        {
+            return 10_000L;
+        }
+    }
+
+    public virtual void TestRamBytesUsedMatchesRamUsageTester()
+    {
+        CharObjectHashMap<byte[]> map = new CharObjectHashMap<byte[]>();
+        for (char i = (char)1; i <= 10; i++)
+        {
+            map.Put(i, new byte[1000]);
+        }
+
+        AssertEquals(RamUsageTester.RamUsed(map), map.RamBytesUsed());
     }
 
     internal class Sub : CharObjectHashMap<object>
