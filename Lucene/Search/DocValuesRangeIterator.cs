@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Util;
+using Lucene.Internal.Hppc;
 using static Lucene.Search.SkipBlockRangeIterator.Match;
 using J2N;
 using J2N.IO;
@@ -115,7 +116,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     ///     equivalent to the contiguous range [min, max] and a cheaper range check can be used in
     ///     place of the per-doc bit lookup. Computed at construction time so callers don't have to
     ///     trust an undocumented invariant about the bounds of set bits in {@code ords}.</param>
-    private record OrdinalSet(long min, long max, LongBitSet ords, bool contiguous)
+    private record OrdinalSet(long min, long max, LongPredicate ords, bool contiguous)
     {
         internal virtual bool Disjoint(DocValuesSkipper skipper)
         {
@@ -128,33 +129,50 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         }
     }
 
-    private static OrdinalSet BuildOrdinalSet(Lucene.Index.TermsEnum termsEnum, long ordCount)
+    private static OrdinalSet BuildOrdinalSet(Lucene.Index.TermsEnum termsEnum)
     {
         if (termsEnum.Next() == null)
         {
             return null;
         }
 
-        // TODO can we be more memory efficient here? eg LongHashSet
-        LongBitSet ords = new LongBitSet(ordCount);
         long min = termsEnum.Ord();
-        ords.Set(min);
         long max = min;
-        // Count distinct ords via getAndSet so a TermsEnum that yields a duplicate ord doesn't fool
-        // the contiguity check below. The first set bit (min) is always new on a fresh bitset.
+        long[] collected = new long[] { min };
+        int count = 1;
+        long prev = min;
         long distinctCount = 1;
+        // Track distinct ords because a TermsEnum may yield duplicate ords.
         while (termsEnum.Next() != null)
         {
-            max = termsEnum.Ord();
-            if (ords.GetAndSet(max) == false)
+            long ord = termsEnum.Ord();
+            if (ord != prev)
             {
                 distinctCount++;
+                prev = ord;
             }
+
+            max = ord;
+            if (count == collected.Length)
+            {
+                collected = ArrayUtil.Grow(collected);
+            }
+
+            collected[count++] = ord;
         }
 
-        // If every ord in [min, max] is set, the set is equivalent to forOrdinalRange and can use the
-        // cheaper range check + block-level YES short-circuit.
-        return new OrdinalSet(min, max, ords, distinctCount == max - min + 1);
+        bool contiguous = distinctCount == max - min + 1;
+        if (contiguous)
+        {
+            return new OrdinalSet(min, max, _ => true, true);
+        }
+
+        LongHashSet ords = new LongHashSet(count);
+        for (int i = 0; i < count; i++)
+        {
+            ords.Add(collected[i]);
+        }
+        return new OrdinalSet(min, max, ords.Contains, false);
     }
 
     /// <summary>
@@ -165,7 +183,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
     public static DocValuesRangeIterator ForOrdinalSet(SortedDocValues values, DocValuesSkipper skipper, Lucene.Index.TermsEnum terms)
     {
-        OrdinalSet ordinalSet = BuildOrdinalSet(terms, values.GetValueCount());
+        OrdinalSet ordinalSet = BuildOrdinalSet(terms);
         if (ordinalSet == null || ordinalSet.Disjoint(skipper))
         {
             return new EmptyRangeIterator();
@@ -176,7 +194,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return ForOrdinalRange(values, skipper, ordinalSet.min, ordinalSet.max);
         }
 
-        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() => ordinalSet.ords[values.OrdValue()]);
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() => ordinalSet.ords(values.OrdValue()));
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.min, ordinalSet.max), check, 2);
     }
 
@@ -188,7 +206,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
     public static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, Lucene.Index.TermsEnum terms)
     {
-        OrdinalSet ordinalSet = BuildOrdinalSet(terms, values.GetValueCount());
+        OrdinalSet ordinalSet = BuildOrdinalSet(terms);
         return ForOrdinalSet(values, skipper, ordinalSet);
     }
 
@@ -204,7 +222,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     {
         // Pass contiguous=false: callers of this overload aren't required by the javadoc to keep all
         // set bits within [minOrd, maxOrd], so we can't infer contiguity from cardinality alone.
-        return ForOrdinalSet(values, skipper, new OrdinalSet(minOrd, maxOrd, ords, false));
+        return ForOrdinalSet(values, skipper, new OrdinalSet(minOrd, maxOrd, ords.Get, false));
     }
 
     private static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, OrdinalSet ordinalSet)
@@ -229,7 +247,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                     return false;
                 }
 
-                if (v >= ordinalSet.min && ordinalSet.ords[v])
+                if (v >= ordinalSet.min && ordinalSet.ords(v))
                 {
                     return true;
                 }
