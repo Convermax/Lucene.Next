@@ -63,6 +63,11 @@ public class RescoreTopNQuery : Query
         // A value source that reads the inner scorer's score must be consumed at the scorer's current
         // position, so those cannot be prefetched ahead and are scored as we go.
         int originalCount = valuesSource.NeedsScores() ? RescoreInline(reader, weight, rewrittenValueSource, queue) : RescoreWithPrefetch(reader, weight, rewrittenValueSource, queue);
+        if (queue.Size() == 0)
+        {
+            return new MatchNoDocsQuery("No documents to rescore");
+        }
+
         int i = 0;
         ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
         foreach (ScoreDoc topDoc in queue)
@@ -291,8 +296,8 @@ public class RescoreTopNQuery : Query
     /// <returns>the RescoreTopNQuery</returns>
     public static Query CreateFullPrecisionRescorerQuery(Query @in, float[] targetVector, string field, int n)
     {
-        DoubleValuesSource valuaSource = new FullPrecisionFloatVectorSimilarityValuesSource(targetVector, field);
-        return new RescoreTopNQuery(@in, valuaSource, n);
+        DoubleValuesSource valueSource = new FullPrecisionFloatVectorSimilarityValuesSource(targetVector, field);
+        return new RescoreTopNQuery(@in, valueSource, n);
     }
 
     /// <summary>

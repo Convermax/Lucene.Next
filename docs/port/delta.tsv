@@ -205,7 +205,7 @@ ffa9d816eeb	2026-10-26	core	28	273	ported		Skip index-sort range shortcuts on se
 f7bcc0abd81	2026-10-27	core	165	0	ported		Cleanup: Remove DirectPackedReader and DirectPacked64SingleBlockReader classes (#16873)
 20ced71c1e6	2026-10-27	core	8	0	ported		Support SIMD Faiss library variants with runtime fallback (#15287) (#16723)
 c5ab3e57b9b	2026-10-28	analysis/common,core,misc	18	28	ported		Change some more AssertionErrors to proper Exceptions (#16919)
-f85446cb1af	2026-10-28	core	7	26	todo		Address RescoreTopNQuery bug when inner query produces no results (#16926)
+f85446cb1af	2026-10-28	core	7	26	ported		Address RescoreTopNQuery bug when inner query produces no results (#16926)
 b40f497d736	2026-10-29	core	8	0	ported		Remove Version 10.7 (#16930)
 e8eeb385048	2026-10-29	core,test-framework	14	162	ported		[Backport] Use bulk applyMask in FixedBitSet.copyOf for LiveDocs (#16946)
 203699279f5	2026-10-29	core	583	317	todo		Consolidate Sort pruning logic (#16857)

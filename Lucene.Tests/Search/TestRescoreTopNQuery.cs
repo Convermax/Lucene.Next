@@ -48,6 +48,31 @@ public class TestRescoreTopNQuery : LuceneTestCase
         ExpectThrows(typeof(ArgumentException), (() => new RescoreTopNQuery(new TermQuery(new Term("test")), DoubleValuesSource.Constant(0), 0)));
     }
 
+    public virtual void TestInnerQueryMatchesNothing()
+    {
+        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(new KnnFloatVectorField(FIELD, RandomFloatVector(VECTOR_DIMENSION, Random()), VECTOR_SIMILARITY_FUNCTION));
+            writer.AddDocument(doc);
+        }
+
+        using (IndexReader reader = DirectoryReader.Open(directory))
+        {
+            IndexSearcher searcher = new IndexSearcher(reader);
+            float[] targetVector = RandomFloatVector(VECTOR_DIMENSION, Random());
+            int k = 5;
+            // the filter matches no document, so the inner query returns no hits to rescore
+            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FIELD, targetVector, k, new TermQuery(new Term("missing", "value")));
+
+            Query q = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FIELD, k);
+            AssertEquals(0, searcher.Search(q, k).scoreDocs.Length);
+
+            q = new RescoreTopNQuery(knnQuery, DoubleValuesSource.SCORES, k);
+            AssertEquals(0, searcher.Search(q, k).scoreDocs.Length);
+        }
+    }
+
     // TODO: incredibly slow
     [Nightly]
     public virtual void TestRescoreField()
