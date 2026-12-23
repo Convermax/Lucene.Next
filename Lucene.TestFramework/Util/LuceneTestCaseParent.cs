@@ -106,8 +106,8 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     public virtual void SetUp()
     {
+        OverrideClassDefaultQueryCache();
         OverrideTestDefaultQueryCache();
-        OverrideDefaultQueryCache();
         SetupCPUCoreCount();
         SetUpExecutorService();
     }
@@ -137,6 +137,8 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
             RestoreIndexWriterMaxDocs();
             TestRuleLimitSysouts.DetachTestCapture();
             ShutdownExecutorService();
+            ResetTestDefaultQueryCache();
+            ResetClassDefaultQueryCache();
             RandomizedContext.Current().TriggerClose();
         }
     }
@@ -2786,41 +2788,60 @@ public abstract class LuceneTestCaseParent : DummyAssert, IDisposable
 
     private static readonly QueryCache DEFAULT_QUERY_CACHE = IndexSearcher.GetDefaultQueryCache();
     private static readonly QueryCachingPolicy DEFAULT_CACHING_POLICY = IndexSearcher.GetDefaultQueryCachingPolicy();
-    private static readonly IList<LRUQueryCache> queryCacheList = new List<LRUQueryCache>();
-    [Before]
-    public virtual void OverrideTestDefaultQueryCache()
+    private static LRUQueryCache classQueryCache;
+
+    private static LRUQueryCache CreateAndOverrideDefaultQueryCache()
     {
-        // Make sure each test method has its own cache
-        OverrideDefaultQueryCache();
+        LRUQueryCache lruQueryCache = new LRUQueryCache(10000, 1 << 25, ((_) => true), float.PositiveInfinity);
+        IndexSearcher.SetDefaultQueryCache(lruQueryCache);
+        IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
+        return lruQueryCache;
     }
 
     [BeforeClass]
-    public static void OverrideDefaultQueryCache()
+    public static void OverrideClassDefaultQueryCache()
     {
         // we need to reset the query cache in an @BeforeClass so that tests that
         // instantiate an IndexSearcher in an @BeforeClass method use a fresh new cache
-        LRUQueryCache queryCacheTemp = new LRUQueryCache(10000, 1 << 25, ((_) => true), float.PositiveInfinity);
-        queryCacheList.Add(queryCacheTemp);
-        IndexSearcher.SetDefaultQueryCache(queryCacheTemp);
-        IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
+        classQueryCache = CreateAndOverrideDefaultQueryCache();
     }
 
     [AfterClass]
-    public static void ResetDefaultQueryCache()
+    public static void ResetClassDefaultQueryCache()
     {
         IndexSearcher.SetDefaultQueryCache(DEFAULT_QUERY_CACHE);
         IndexSearcher.SetDefaultQueryCachingPolicy(DEFAULT_CACHING_POLICY);
-        for (int i = 0; i < queryCacheList.Count; i++)
+        if (classQueryCache != null)
         {
-            try
-            {
-                queryCacheList[i].Dispose();
-            }
-            catch (System.IO.IOException e)
-            {
-                throw new Exception("Failed to dispose query cache", e);
-            }
+            classQueryCache.Clear();
         }
+
+        IOUtils.Dispose(classQueryCache);
+        classQueryCache = null;
+    }
+
+    private LRUQueryCache methodQueryCache;
+
+    [Before]
+    public virtual void OverrideTestDefaultQueryCache()
+    {
+        methodQueryCache = CreateAndOverrideDefaultQueryCache();
+    }
+
+    [After]
+    public virtual void ResetTestDefaultQueryCache()
+    {
+        // Restore the class-level cache so TestRules and @AfterClass still see a
+        // test-scoped cache rather than the process-wide production default.
+        IndexSearcher.SetDefaultQueryCache(classQueryCache);
+        IndexSearcher.SetDefaultQueryCachingPolicy(MAYBE_CACHE_POLICY);
+        if (methodQueryCache != null)
+        {
+            methodQueryCache.Clear();
+        }
+
+        IOUtils.Dispose(methodQueryCache);
+        methodQueryCache = null;
     }
 
     [BeforeClass]
