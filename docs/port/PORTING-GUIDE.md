@@ -53,6 +53,7 @@ Each of these compiled and gave wrong results or crashes. Check every new file f
 | Raw generic (`new ArrayList<>()`) | `new List()` | The type arguments written out |
 | `(byte) x`, `(short) x`, `(char) x` of a float or a double | The same cast. Since .NET 11 it clamps where Java wraps: `(byte)-89.8f` is 0, not 167 | `(byte)(int)x` |
 | `Math.round(x)` | `Math.Round(x)`, which rounds a half to the even neighbour | `MathUtils.Round(x)` |
+| `s.split("\\s+")` | `s.Split("\\s+")`, which looks for these four characters | `Regex.Split` |
 | `future.get()` | `Task.Result` or `Wait`, which wrap every failure in an `AggregateException` that no translated `catch` expects | The exception Java names: `ExecutionException`, `TimeoutException` |
 | `list.remove(i)`, `iterator.remove()` on a list behind an interface | `Remove(object)`, which looks for an equal element and may find none | `RemoveAt(i)` |
 | A copy of a collection that other threads change | `ToArray`, `ToList` or `new List` over an interface: they ask for the count and then copy, and fail when it grows in between | The copy the concurrent collection makes itself: `ConcurrentDictionary.Keys` or `.ToArray()`, or a copy under the lock |
