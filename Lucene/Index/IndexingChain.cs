@@ -706,13 +706,19 @@ internal sealed class IndexingChain : Accountable
         {
             if (hasHitAbortingException == false)
             {
-                // Finish each indexed field name seen in the document:
-                for (int i = 0; i < indexedFieldCount; i++)
+                try
                 {
-                    fields[i].Finish(docID);
+                    // Finish each indexed field name seen in the document:
+                    for (int i = 0; i < indexedFieldCount; i++)
+                    {
+                        fields[i].Finish(docID);
+                    }
+                }
+                finally
+                {
+                    FinishStoredFields();
                 }
 
-                FinishStoredFields();
                 // TODO: for broken docs, optimize termsHash.finishDocument
                 try
                 {
@@ -1021,14 +1027,19 @@ internal sealed class IndexingChain : Accountable
             {
                 if (hasHitAbortingException == false)
                 {
-                    for (int i = 0; i < indexedFieldCount; i++)
+                    try
                     {
-                        fields[i].Finish(segDocID);
+                        for (int i = 0; i < indexedFieldCount; i++)
+                        {
+                            fields[i].Finish(segDocID);
+                        }
                     }
-
-                    if (hasStored)
+                    finally
                     {
-                        FinishStoredFields();
+                        if (hasStored)
+                        {
+                            FinishStoredFields();
+                        }
                     }
 
                     if (hasInverted)

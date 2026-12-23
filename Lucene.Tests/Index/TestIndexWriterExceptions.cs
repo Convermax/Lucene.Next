@@ -10,6 +10,7 @@ using static Lucene.Tests.Store.MockDirectoryWrapper;
 using Lucene.Tests.Util;
 using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Util;
+using Lucene.Search.Similarities;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -2411,6 +2412,30 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 throw new Exception("bang");
             }
+        }
+    }
+
+    public virtual void TestPerFieldFinishExceptionDoesNotCorruptStoredFields()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.SetSimilarity(new AnonymousBM25Similarity());
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+
+        Lucene.Document.Document bad = new Lucene.Document.Document();
+        bad.Add(new TextField("text", "hello world", Field.Store.NO));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => w.AddDocument(bad));
+
+        w.Commit();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousBM25Similarity() : BM25Similarity
+    {
+        public override long ComputeNorm(FieldInvertState state)
+        {
+            return 0; // invalid return that triggers an exception
         }
     }
 
