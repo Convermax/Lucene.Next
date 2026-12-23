@@ -198,41 +198,69 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public J2N.Text.IAppendable Append(string? value)
     {
-        return Append(CharBuffer.Wrap(value));
+        Write(value ?? "null");
+        return this;
     }
 
     public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        string s = value ?? "null";
+        Objects.CheckFromIndexSize(startIndex, count, s.Length);
+        Reserve(count);
+        s.CopyTo(startIndex, buf, len, count);
+        len += count;
+        return this;
     }
 
     public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
     {
-        throw new NotImplementedException();
+        if (value == null)
+        {
+            Write("null");
+            return this;
+        }
+        return Append(value, 0, value.Length);
     }
 
     public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        if (value == null)
+            return Append((string?)null, startIndex, count);
+        Objects.CheckFromIndexSize(startIndex, count, value.Length);
+        Reserve(count);
+        value.CopyTo(startIndex, buf, len, count);
+        len += count;
+        return this;
     }
 
     public J2N.Text.IAppendable Append(char[]? value)
     {
-        throw new NotImplementedException();
+        if (value == null)
+        {
+            Write("null");
+            return this;
+        }
+        Write(value, 0, value.Length);
+        return this;
     }
 
     public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
     {
-        throw new NotImplementedException();
+        if (value == null)
+            return Append((string?)null, startIndex, count);
+        Objects.CheckFromIndexSize(startIndex, count, value.Length);
+        Write(value, startIndex, count);
+        return this;
     }
 
-    public bool HasValue => throw new NotImplementedException();
+    public bool HasValue => buf != null;
 
-    int ICharSequence.Length => throw new NotImplementedException();
+    int ICharSequence.Length => len;
 
-    public char this[int index] => throw new NotImplementedException();
+    public char this[int index] => buf[index];
+
     public ICharSequence Subsequence(int startIndex, int length)
     {
-        throw new NotImplementedException();
+        return SubSequence(startIndex, startIndex + length);
     }
 }
