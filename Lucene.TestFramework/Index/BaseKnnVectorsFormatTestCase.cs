@@ -1501,9 +1501,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     }
 
     /// <summary>
-    /// Index random vectors, sometimes skipping documents, sometimes deleting a document, sometimes
-    /// merging, sometimes sorting the index, and verify that the expected values can be read back
-    /// consistently.
+    /// Index random float32 or float16 vectors, sometimes skipping documents, sometimes deleting a
+    /// document, sometimes merging, sometimes sorting the index, and verify that the expected values
+    /// can be read back consistently.
     /// </summary>
     public virtual void TestRandom()
     {
@@ -1512,6 +1512,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
         }
+        // float32, or float16 when the format supports it
+        bool float16 = RandomVectorEncoding() == VectorEncoding.FLOAT16;
 
         string fieldName = "field";
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -1525,26 +1527,42 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             float[] scratch = new float[dimension];
+            short[] scratch16 = new short[dimension];
             int numValues = 0;
-            float[][] values = new float[numDoc][];
+            // a float[] or a short[] per doc, depending on float16
+            object[] values = new object[numDoc];
             for (int i = 0; i < numDoc; i++)
             {
                 if (Random().NextInt(7) != 3)
                 {
                     // usually index a vector value for a doc
-                    values[i] = RandomNormalizedVector(dimension);
+                    values[i] = float16 ? RandomNormalizedFloat16Vector(dimension) : RandomNormalizedVector(dimension);
                     ++numValues;
                 }
+                // sometimes use a shared scratch array
 
-                if (Random().NextBoolean() && values[i] != null)
+                bool useScratch = Random().NextBoolean() && values[i] != null;
+                if (float16)
                 {
-                    // sometimes use a shared scratch array
-                    Array.Copy(values[i], 0, scratch, 0, scratch.Length);
-                    Add(iw, fieldName, i, scratch, similarityFunction);
+                    short[] value = (short[])values[i];
+                    if (useScratch)
+                    {
+                        Array.Copy(value, 0, scratch16, 0, scratch16.Length);
+                        value = scratch16;
+                    }
+
+                    Add(iw, fieldName, i, value, similarityFunction);
                 }
                 else
                 {
-                    Add(iw, fieldName, i, values[i], similarityFunction);
+                    float[] value = (float[])values[i];
+                    if (useScratch)
+                    {
+                        Array.Copy(value, 0, scratch, 0, scratch.Length);
+                        value = scratch;
+                    }
+
+                    Add(iw, fieldName, i, value, similarityFunction);
                 }
 
                 if (Random().NextInt(10) == 2)
@@ -1572,7 +1590,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 int valueCount = 0, totalSize = 0;
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
-                    FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues(fieldName);
+                    KnnVectorValues vectorValues = float16 ? ctx.Reader().GetFloat16VectorValues(fieldName) : ctx.Reader().GetFloatVectorValues(fieldName);
                     if (vectorValues == null)
                     {
                         continue;
@@ -1586,13 +1604,31 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     {
                         if (!((docId = iterator.NextDoc()) != NO_MORE_DOCS))
                             break;
-                        float[] v = vectorValues.VectorValue(iterator.Index());
-                        AssertEquals(dimension, v.Length);
                         string idString = storedFields.Document(docId).GetField("id").StringValue();
                         int id = int.Parse(idString);
-                        if (ctx.Reader().GetLiveDocs() == null || ctx.Reader().GetLiveDocs()[docId])
+                        string message = idString + " " + docId;
+                        bool live = ctx.Reader().GetLiveDocs() == null || ctx.Reader().GetLiveDocs().Get(docId);
+                        if (float16)
                         {
-                            AssertArrayEquals(idString + " " + docId, values[id], v, 0);
+                            short[] v = ((Float16VectorValues)vectorValues).VectorValue(iterator.Index());
+                            AssertEquals(dimension, v.Length);
+                            if (live)
+                            {
+                                AssertArrayEquals(message, (short[])values[id], v);
+                            }
+                        }
+                        else
+                        {
+                            float[] v = ((FloatVectorValues)vectorValues).VectorValue(iterator.Index());
+                            AssertEquals(dimension, v.Length);
+                            if (live)
+                            {
+                                AssertArrayEquals(message, (float[])values[id], v, 0);
+                            }
+                        }
+
+                        if (live)
+                        {
                             ++valueCount;
                         }
                         else
@@ -1900,6 +1936,20 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     private void Add(Lucene.Index.IndexWriter iw, string field, int id, byte[] vector, VectorSimilarityFunction similarity)
     {
         Add(iw, field, id, Random().NextInt(100), vector, similarity);
+    }
+
+    private void Add(Lucene.Index.IndexWriter iw, string field, int id, short[] vector, VectorSimilarityFunction similarity)
+    {
+        Lucene.Document.Document doc = new Lucene.Document.Document();
+        if (vector != null)
+        {
+            doc.Add(new KnnFloat16VectorField(field, vector, similarity));
+        }
+
+        doc.Add(new NumericDocValuesField("sortkey", Random().NextInt(100)));
+        string idString = Convert.ToString(id);
+        doc.Add(new StringField("id", idString, Field.Store.YES));
+        iw.UpdateDocument(new Term("id", idString), doc);
     }
 
     private void Add(Lucene.Index.IndexWriter iw, string field, int id, int sortKey, byte[] vector)

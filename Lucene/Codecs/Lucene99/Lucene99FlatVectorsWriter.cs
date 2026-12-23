@@ -275,13 +275,129 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         VectorEncoding encoding = fieldInfo.GetVectorEncoding();
         long vectorDataOffset = AlignOutput(vectorData);
         // No need to use temporary file as we don't have to re-open for reading
-        DocsWithFieldSet docsWithField = encoding switch
+        DocsWithFieldSet docsWithField = CopyRawVectorData(fieldInfo, mergeState);
+        if (docsWithField == null)
         {
-            VectorEncoding.BYTE => WriteByteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState)),
-            FLOAT16 => WriteFloat16VectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState)),
-            VectorEncoding.FLOAT32 => WriteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState))};
+            docsWithField = encoding switch
+            {
+                VectorEncoding.BYTE => WriteByteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState)),
+                FLOAT16 => WriteFloat16VectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState)),
+                VectorEncoding.FLOAT32 => WriteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState))
+            };
+        }
+
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
         WriteMeta(fieldInfo, segmentWriteState.segmentInfo.MaxDoc(), vectorDataOffset, vectorDataLength, docsWithField);
+    }
+
+    /// <summary>
+    /// Merges a field by copying the stored bytes of each source segment's vectors, without decoding
+    /// and re-encoding them. Every source must expose the field through one of the off-heap value
+    /// classes that this format's reader creates, which read vector {@code ord} as the {@code
+    /// vectorByteLength} little-endian bytes at {@code ord * vectorByteLength} of their slice: exactly
+    /// what the per-vector path would write.
+    ///
+    /// <p>Sources are copied whole, in the same order as {@code KnnVectorsWriter.MergedVectorValues},
+    /// so a source must not have deletions.
+    /// </summary>
+    /// <returns>the merged documents with a vector, or {@code null}, having written nothing, if the
+    /// merge sorts documents or any source does not qualify</returns>
+    private DocsWithFieldSet CopyRawVectorData(FieldInfo fieldInfo, MergeState mergeState)
+    {
+        if (mergeState.needsIndexSort)
+        {
+            // documents of different segments interleave
+            return null;
+        }
+
+        int dimension = fieldInfo.GetVectorDimension();
+        long vectorByteLength = (long)dimension * fieldInfo.GetVectorEncoding().ByteSize();
+        IList<KnnVectorValues> sources = new List<KnnVectorValues>();
+        IList<MergeState.DocMap> docMaps = new List<MergeState.DocMap>();
+        for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
+        {
+            if (MergedVectorValues.HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name) == false)
+            {
+                continue;
+            }
+
+            if (mergeState.liveDocs[i] != null)
+            {
+                // deleted vectors split the copy into short runs, which are not worth it
+                return null;
+            }
+
+            KnnVectorsReader reader = mergeState.knnVectorsReaders[i];
+            if (reader == null)
+            {
+                continue;
+            }
+
+            KnnVectorValues values = fieldInfo.GetVectorEncoding() switch
+            {
+                VectorEncoding.BYTE => reader.GetByteVectorValues(fieldInfo.name),
+                VectorEncoding.FLOAT16 => reader.GetFloat16VectorValues(fieldInfo.name),
+                VectorEncoding.FLOAT32 => reader.GetFloatVectorValues(fieldInfo.name)
+            };
+            if (values == null || values.Size() == 0)
+            {
+                continue; // contributes no vectors; empty off-heap values have no slice
+            }
+
+            KnnVectorsReader fieldReader = reader.UnwrapReaderForField(fieldInfo.name);
+            if (CanCopyRaw(fieldReader, values, dimension, vectorByteLength) == false)
+            {
+                return null;
+            }
+
+            sources.Add(values);
+            docMaps.Add(mergeState.docMaps[i]);
+        }
+
+        DocsWithFieldSet docsWithField = new DocsWithFieldSet();
+        for (int i = 0; i < sources.Count; i++)
+        {
+            KnnVectorValues values = sources[i];
+            MergeState.DocMap docMap = docMaps[i];
+            IndexInput slice = ((HasIndexSlice)values).GetSlice().Clone();
+            slice.Seek(0);
+            vectorData.CopyBytes(slice, slice.Length());
+            KnnVectorValues.DocIndexIterator iterator = values.GetEnumerator();
+            for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
+            {
+                int mappedDoc = docMap(doc);
+                if (!(mappedDoc != -1))
+                    throw new InvalidOperationException("source without deletions maps doc " + doc + " to -1");
+                docsWithField.Add(mappedDoc);
+            }
+        }
+
+        return docsWithField;
+    }
+
+    /// <summary>
+    /// Returns whether the stored bytes of {@code values} can be copied as they are. {@code reader}
+    /// must read this format, directly or through {@link Lucene99HnswVectorsReader}, from files
+    /// written with the current version. {@code values} must be one of the value classes declared in
+    /// {@link OffHeapFloatVectorValues}, {@link OffHeapFloat16VectorValues} and {@link
+    /// OffHeapByteVectorValues}, which read vector {@code ord} as the bytes at {@code ord *
+    /// vectorByteLength} of their slice; the slice length proves that vectors are stored back to back
+    /// without padding.
+    /// </summary>
+    private static bool CanCopyRaw(KnnVectorsReader reader, KnnVectorValues values, int dimension, long vectorByteLength)
+    {
+        if (reader is Lucene99HnswVectorsReader hnswReader)
+        {
+            reader = hnswReader.GetFlatVectorsReader();
+        }
+
+        if ((reader is Lucene99FlatVectorsReader flatReader && flatReader.GetVersion() == Lucene99FlatVectorsFormat.VERSION_CURRENT) == false)
+        {
+            return false;
+        }
+
+        Type declaringClass = values.GetType().DeclaringType;
+        return (declaringClass == typeof(OffHeapFloatVectorValues) || declaringClass == typeof(OffHeapFloat16VectorValues) || declaringClass == typeof(OffHeapByteVectorValues)) && values.Dimension() == dimension && ((HasIndexSlice)values).GetSlice().Length() == values.Size() * vectorByteLength;
     }
 
     private void WriteMeta(FieldInfo field, int maxDoc, long vectorDataOffset, long vectorDataLength, DocsWithFieldSet docsWithField)

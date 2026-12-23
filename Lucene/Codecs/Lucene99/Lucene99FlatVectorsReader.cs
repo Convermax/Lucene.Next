@@ -47,6 +47,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     private IndexInput sequentialVectorData;
     // guarded by this
     private bool closed;
+    // format version of the segment's files
+    private readonly int version;
 
     /// <summary>
     /// Creates a Lucene99FlatVectorsReader.
@@ -58,6 +60,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     {
         this.fields = new IntObjectHashMap<FieldEntry>();
         int versionMeta = ReadMetadata(state);
+        this.version = versionMeta;
         this.vectorScorer = scorer;
         this.fieldInfos = state.fieldInfos;
         this.directory = state.directory;
@@ -82,6 +85,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     private Lucene99FlatVectorsReader(Lucene99FlatVectorsReader reader, IndexInput vectorData)
     {
         this.fields = reader.fields;
+        this.version = reader.version;
         this.vectorScorer = reader.vectorScorer;
         this.fieldInfos = reader.fieldInfos;
         this.dataContext = reader.dataContext;
@@ -89,6 +93,14 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         this.vectorDataFN = reader.vectorDataFN;
         this.original = reader.original;
         this.vectorData = vectorData;
+    }
+
+    /// <summary>
+    /// Returns the format version the segment's files were written with.
+    /// </summary>
+    internal int GetVersion()
+    {
+        return version;
     }
 
     private int ReadMetadata(SegmentReadState state)
