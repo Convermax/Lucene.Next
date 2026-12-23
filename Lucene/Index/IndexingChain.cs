@@ -772,7 +772,7 @@ internal sealed class IndexingChain : Accountable
                 case DictionaryColumn dc:
                     ColumnValidation.ValidateDictionaryColumn(dc, fieldType);
                     break;
-                case VectorColumn<object> vc:
+                case VectorColumn vc:
                     ColumnValidation.ValidateVectorColumn(vc, fieldType);
                     break;
                 case TokenStreamColumn tsc:
@@ -867,7 +867,7 @@ internal sealed class IndexingChain : Accountable
                 case DictionaryColumn dictCol:
                     ProcessDictionaryColumn(baseDocID, numDocs, dictCol, pf, fieldType);
                     break;
-                case VectorColumn<object> vectorCol:
+                case VectorColumn vectorCol:
                     ProcessVectorColumn(baseDocID, numDocs, vectorCol, pf, fieldType);
                     break;
                 default:
@@ -1391,11 +1391,10 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private static void ProcessVectorColumn(int baseDocID, int numDocs, VectorColumn<object> column, PerField pf, IndexableFieldType fieldType)
+    private static void ProcessVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IndexableFieldType fieldType)
     {
         VectorEncoding encoding = fieldType.VectorEncoding();
         int dimension = fieldType.VectorDimension();
-        ObjectTupleCursor<object> cursor = column.Tuples();
         int prevBatchDocID = -1;
         int consumed = 0;
         int batchDocID;
@@ -1403,12 +1402,13 @@ internal sealed class IndexingChain : Accountable
         {
             case VectorEncoding.FLOAT32:
             {
+                ObjectTupleCursor<float[]> cursor = ((VectorColumn<float[]>)column).Tuples();
                 KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter);
                 while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
                     ColumnValidation.CheckDocID(column, batchDocID, numDocs);
                     ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
-                    float[] vec = (float[])(cursor.Value());
+                    float[] vec = cursor.Value();
                     ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;
@@ -1419,12 +1419,13 @@ internal sealed class IndexingChain : Accountable
 
             case VectorEncoding.BYTE:
             {
+                ObjectTupleCursor<byte[]> cursor = ((VectorColumn<byte[]>)column).Tuples();
                 KnnFieldVectorsWriter<byte[]> writer = (KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter);
                 while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
                     ColumnValidation.CheckDocID(column, batchDocID, numDocs);
                     ColumnValidation.CheckVectorDocIDStrictlyIncreasing(column, batchDocID, prevBatchDocID);
-                    byte[] vec = (byte[])(cursor.Value());
+                    byte[] vec = cursor.Value();
                     ColumnValidation.CheckVectorDimension(column, vec.Length, dimension, batchDocID);
                     writer.AddValue(baseDocID + batchDocID, vec);
                     prevBatchDocID = batchDocID;

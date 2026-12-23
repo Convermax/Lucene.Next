@@ -276,7 +276,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Validates a {@link VectorColumn} against the field type it will feed.
     /// </summary>
-    public static void ValidateVectorColumn(VectorColumn<object> column, IndexableFieldType fieldType)
+    public static void ValidateVectorColumn(VectorColumn column, IndexableFieldType fieldType)
     {
         if (fieldType.VectorDimension() <= 0)
         {
@@ -314,7 +314,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Throws if a vector cursor doc-id is not strictly greater than the previous one.
     /// </summary>
-    public static void CheckVectorDocIDStrictlyIncreasing(VectorColumn<object> column, int batchDocID, int prevBatchDocID)
+    public static void CheckVectorDocIDStrictlyIncreasing(VectorColumn column, int batchDocID, int prevBatchDocID)
     {
         if (batchDocID <= prevBatchDocID)
         {
@@ -325,7 +325,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Throws if a vector value's length does not match the field's declared dimension.
     /// </summary>
-    public static void CheckVectorDimension(VectorColumn<object> column, int actual, int expected, int batchDocID)
+    public static void CheckVectorDimension(VectorColumn column, int actual, int expected, int batchDocID)
     {
         if (actual != expected)
         {

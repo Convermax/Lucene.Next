@@ -21,7 +21,17 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Document.Column;
-public abstract class VectorColumn<T> : Column
+/// <summary>
+/// Java's {@code VectorColumn<?>}: a column of vectors of any type.
+/// </summary>
+public abstract class VectorColumn : Column
+{
+    private protected VectorColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
+    {
+    }
+}
+
+public abstract class VectorColumn<T> : VectorColumn
 {
     /// <summary>
     /// Creates a VectorColumn with the given field name, type, and density.
