@@ -24,6 +24,11 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal class DocAndScoreQuery : Query
 {
+    /// <summary>
+    /// Optional hook to explain why a doc is missing. Returns null for the generic message.
+    /// </summary>
+    internal delegate Explanation NoMatchExplainer(LeafReaderContext context, int doc, int topN);
+
     private readonly int[] docs;
     private readonly float[] scores;
     private readonly float maxScore;
@@ -31,6 +36,9 @@ internal class DocAndScoreQuery : Query
     private readonly long visited;
     private readonly object contextIdentity;
     private readonly int reentryCount;
+    // Only used in explain(). Omitted from equals()/hashCode().
+    private readonly NoMatchExplainer noMatchExplainer;
+
     /// <summary>
     /// Constructor
     /// </summary>
@@ -45,7 +53,11 @@ internal class DocAndScoreQuery : Query
     ///     scores were evaluated.</param>
     /// <param name = "contextIdentity">an object identifying the reader context that was used to build this
     ///     query</param>
-    internal DocAndScoreQuery(int[] docs, float[] scores, float maxScore, int[] segmentStarts, long visited, object contextIdentity, int reentryCount)
+    internal DocAndScoreQuery(int[] docs, float[] scores, float maxScore, int[] segmentStarts, long visited, object contextIdentity, int reentryCount) : this(docs, scores, maxScore, segmentStarts, visited, contextIdentity, reentryCount, null)
+    {
+    }
+
+    internal DocAndScoreQuery(int[] docs, float[] scores, float maxScore, int[] segmentStarts, long visited, object contextIdentity, int reentryCount, NoMatchExplainer noMatchExplainer)
     {
         this.docs = docs;
         this.scores = scores;
@@ -54,9 +66,15 @@ internal class DocAndScoreQuery : Query
         this.visited = visited;
         this.contextIdentity = contextIdentity;
         this.reentryCount = reentryCount;
+        this.noMatchExplainer = noMatchExplainer;
     }
 
     internal static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount)
+    {
+        return CreateDocAndScoreQuery(reader, topK, reentryCount, null);
+    }
+
+    internal static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount, NoMatchExplainer noMatchExplainer)
     {
         int len = topK.scoreDocs.Length;
         if (!(len > 0))
@@ -72,7 +90,7 @@ internal class DocAndScoreQuery : Query
         }
 
         int[] segmentStarts = FindSegmentStarts(reader.Leaves(), docs);
-        return new DocAndScoreQuery(docs, scores, maxScore, segmentStarts, topK.totalHits.value, reader.GetContext().Id(), reentryCount);
+        return new DocAndScoreQuery(docs, scores, maxScore, segmentStarts, topK.totalHits.value, reader.GetContext().Id(), reentryCount, noMatchExplainer);
     }
 
     internal static int[] FindSegmentStarts(IList<LeafReaderContext> leaves, int[] docs)
@@ -220,10 +238,21 @@ internal class DocAndScoreQuery : Query
             int found = DummyArrays.BinarySearch(this.pclass.docs, doc + context.docBase);
             if (found < 0)
             {
-                return Explanation.NoMatch("not in top " + this.pclass.docs.Length + " docs");
+                // Defer to the originating query for a richer reason, but only when this leaf belongs
+                // to the reader this query was built against.
+                if (this.pclass.noMatchExplainer != null && ReaderUtil.GetTopLevelContext(context).Id() == this.pclass.contextIdentity)
+                {
+                    Explanation enriched = this.pclass.noMatchExplainer(context, doc, this.pclass.docs.Length);
+                    if (enriched != null)
+                    {
+                        return enriched;
+                    }
+                }
+
+                return Explanation.NoMatch("Not in top " + this.pclass.docs.Length + " doc(s)");
             }
 
-            return Explanation.Match(this.pclass.scores[found] * boost, "within top " + this.pclass.docs.Length + " docs");
+            return Explanation.Match(this.pclass.scores[found] * boost, "Within top " + this.pclass.docs.Length + " doc(s)");
         }
 
         public override int Count(LeafReaderContext context)
@@ -259,7 +288,7 @@ internal class DocAndScoreQuery : Query
 
     public override string ToString(string field)
     {
-        return "DocAndScoreQuery[" + docs[0] + ",...][" + JavaText.Format(scores[0]) + ",...]," + JavaText.Format(maxScore);
+        return "DocAndScoreQuery[" + docs.Length + " doc(s), maxScore=" + JavaText.Format(maxScore) + "]";
     }
 
     public override void Visit(QueryVisitor visitor)

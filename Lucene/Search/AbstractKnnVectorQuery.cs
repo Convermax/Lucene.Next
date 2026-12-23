@@ -140,10 +140,75 @@ public abstract class AbstractKnnVectorQuery : Query
 
         if (topK.scoreDocs.Length == 0)
         {
-            return MatchNoDocsQuery.INSTANCE;
+            return new MatchNoDocsQuery("No documents matched the nearest-neighbor search");
         }
 
-        return DocAndScoreQuery.CreateDocAndScoreQuery(reader, topK, reentryCount);
+        return DocAndScoreQuery.CreateDocAndScoreQuery(reader, topK, reentryCount, NoMatchExplainer(topK, filterWeight));
+    }
+
+    /// <summary>
+    /// Builds the explainer for documents this query did not collect, capturing minTopKScore.
+    /// </summary>
+    private DocAndScoreQuery.NoMatchExplainer NoMatchExplainer(TopDocs topK, Weight filterWeight)
+    {
+        // topK is score-descending, so the lowest collected score is the last entry.
+        float minTopKScore = topK.scoreDocs[topK.scoreDocs.Length - 1].score;
+        return (context, doc, topN) => ExplainNotCollected(context, doc, topN, filterWeight, minTopKScore);
+    }
+
+    /// <summary>
+    /// Explains why a doc was not collected, by recomputing its score. null when no vectors.
+    /// </summary>
+    private Explanation ExplainNotCollected(LeafReaderContext context, int doc, int topN, Weight filterWeight, float minTopKScore)
+    {
+        string prefix = "Not in top " + topN + " doc(s): ";
+        FieldInfo fi = context.Reader().GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0)
+        {
+            return null;
+        }
+
+        VectorScorer vectorScorer = CreateVectorScorer(context, fi);
+        if (vectorScorer == null)
+        {
+            return null;
+        }
+
+        if (vectorScorer.GetEnumerator().Advance(doc) != doc)
+        {
+            return Explanation.NoMatch(prefix + "no vector value in field \"" + field + "\"");
+        }
+
+        if (filterWeight != null && DocPassesFilter(filterWeight, context, doc) == false)
+        {
+            return Explanation.NoMatch(prefix + "excluded by filter");
+        }
+
+        float score = vectorScorer.Score();
+        if (score < minTopKScore)
+        {
+            return Explanation.NoMatch(prefix + "score " + JavaText.Format(score) + " < minimum top-K score " + JavaText.Format(minTopKScore));
+        }
+
+        // Score meets the cutoff but the doc was not collected (tie-break, recall miss, or rescoring).
+        return Explanation.NoMatch(prefix + "score " + JavaText.Format(score) + " >= minimum top-K score " + JavaText.Format(minTopKScore) + " (tie-break or approximate-search miss)");
+    }
+
+    private static bool DocPassesFilter(Weight filterWeight, LeafReaderContext context, int doc)
+    {
+        Scorer scorer = filterWeight.Scorer(context);
+        if (scorer == null)
+        {
+            return false;
+        }
+
+        TwoPhaseIterator twoPhase = scorer.TwoPhaseIterator();
+        if (twoPhase != null)
+        {
+            return twoPhase.Approximation().Advance(doc) == doc && twoPhase.Matches();
+        }
+
+        return scorer.GetEnumerator().Advance(doc) == doc;
     }
 
     private TopDocs RunSearchTasks(IList<Callable<TopDocs>> tasks, TaskExecutor taskExecutor, Dictionary<int, TopDocs> perLeafResults, IList<LeafReaderContext> leafReaderContexts)

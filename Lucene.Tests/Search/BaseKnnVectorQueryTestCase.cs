@@ -129,6 +129,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             AssertMatches(searcher, kvq, 0);
             Query q = searcher.Rewrite(kvq);
             AssertTrue(q is MatchNoDocsQuery);
+            AssertEquals("MatchNoDocsQuery(\"No documents matched the nearest-neighbor search\")", q.ToString());
         }
     }
 
@@ -434,12 +435,14 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 // scores vary widely due to quantization
                 AssertEquals(1 / 2F, matched.GetValue().DoubleValue(), 0.5);
                 AssertEquals(0, matched.GetDetails().Length);
-                AssertEquals("within top 3 docs", matched.GetDescription());
-                Explanation nomatch = searcher.Explain(query, 5);
+                AssertEquals("Within top 3 doc(s)", matched.GetDescription());
+
+                // Doc 0 ({0,0}) is farthest from the query {2,3}, so it is reliably ranked out.
+                Explanation nomatch = searcher.Explain(query, 0);
                 AssertFalse(nomatch.IsMatch());
                 AssertEquals(0F, (float)nomatch.GetValue());
                 AssertEquals(0, matched.GetDetails().Length);
-                AssertEquals("not in top 3 docs", nomatch.GetDescription());
+                AssertTrue(nomatch.GetDescription(), nomatch.GetDescription().StartsWith("Not in top 3 doc(s): score "));
             }
         }
     }
@@ -469,12 +472,101 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 // scores vary widely due to quantization
                 AssertEquals(1 / 2F, matched.GetValue().DoubleValue(), 0.5);
                 AssertEquals(0, matched.GetDetails().Length);
-                AssertEquals("within top 3 docs", matched.GetDescription());
-                Explanation nomatch = searcher.Explain(query, 4);
+                AssertEquals("Within top 3 doc(s)", matched.GetDescription());
+
+                // Doc 0 ({0,0}) is farthest from the query {2,3}, so it is reliably ranked out.
+                Explanation nomatch = searcher.Explain(query, 0);
                 AssertFalse(nomatch.IsMatch());
                 AssertEquals(0F, (float)nomatch.GetValue());
                 AssertEquals(0, matched.GetDetails().Length);
-                AssertEquals("not in top 3 docs", nomatch.GetDescription());
+                AssertTrue(nomatch.GetDescription(), nomatch.GetDescription().StartsWith("Not in top 3 doc(s): score "));
+            }
+        }
+    }
+
+    public virtual void TestExplainFiltered()
+    {
+        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        {
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            {
+                for (int j = 0; j < 5; j++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(GetKnnVectorField("field", new float[] { j, j }));
+                    doc.Add(new IntPoint("tag", j));
+                    w.AddDocument(doc);
+                }
+                // Doc 5 passes the filter (tag in range) but has no vector.
+                Lucene.Document.Document noVector = new Lucene.Document.Document();
+                noVector.Add(new IntPoint("tag", 1));
+                w.AddDocument(noVector);
+            }
+
+            using (IndexReader reader = DirectoryReader.Open(d))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                // Filter to docs 0-2, so docs 3 and 4 cannot be collected.
+                Query filter = IntPoint.NewRangeQuery("tag", 0, 2);
+                AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3, filter);
+
+                // Doc 4 has a vector but fails the filter.
+                Explanation filtered = searcher.Explain(query, 4);
+                AssertFalse(filtered.IsMatch());
+                AssertEquals("Not in top 3 doc(s): excluded by filter", filtered.GetDescription());
+
+                // Doc 5 passes the filter but has no vector, so blame the missing vector, not the filter.
+                Explanation noVector = searcher.Explain(query, 5);
+                AssertFalse(noVector.IsMatch());
+                AssertEquals("Not in top 3 doc(s): no vector value in field \"field\"", noVector.GetDescription());
+            }
+        }
+    }
+
+    public virtual void TestExplainTieBreak()
+    {
+        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        {
+            // All five docs share one vector, so they all score equally. With top k = 3, two are dropped
+            // due to tie-break.
+            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            {
+                for (int j = 0; j < 5; j++)
+                {
+                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    doc.Add(GetKnnVectorField("field", new float[] { 1, 1 }));
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader reader = DirectoryReader.Open(d))
+            {
+                IndexSearcher searcher = new IndexSearcher(reader);
+                AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 1, 1 }, 3);
+
+                HashSet<int> collected = new HashSet<int>();
+                foreach (ScoreDoc sd in searcher.Search(query, 3).scoreDocs)
+                {
+                    collected.Add(sd.doc);
+                }
+
+                int dropped = -1;
+                for (int doc = 0; doc < 5; doc++)
+                {
+                    if (collected.Contains(doc) == false)
+                    {
+                        dropped = doc;
+                        break;
+                    }
+                }
+
+                Explanation nomatch = searcher.Explain(query, dropped);
+                AssertFalse(nomatch.IsMatch());
+                string description = nomatch.GetDescription();
+                AssertTrue(description, description.StartsWith("Not in top 3 doc(s): score "));
+                AssertTrue(description, description.EndsWith(" (tie-break or approximate-search miss)"));
             }
         }
     }
@@ -1128,7 +1220,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         // Since a forceMerge could occur in this test, we must not assert that a specific doc_id is
         // matched
         // But that instead the string format is expected and that the max score is 1.0
-        AssertTrue(queryString.Matches("DocAndScoreQuery\\[\\d+,...]\\[\\d+.\\d+,...],1.0"));
+        AssertTrue(queryString, queryString.Matches("DocAndScoreQuery\\[\\d+ doc\\(s\\), maxScore=1.0]"));
     }
 
     /// <summary>
