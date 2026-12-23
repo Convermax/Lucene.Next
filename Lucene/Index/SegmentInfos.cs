@@ -358,14 +358,10 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 info = codec.SegmentInfoFormat().Read(directory, segName, segmentID, IOContext.READONCE);
             }
-            catch (Lucene.Util.ThreadInterruptedException)
+            catch (Exception e) when (e is Lucene.Index.CorruptIndexException or System.IO.EndOfStreamException or System.IO.FileNotFoundException)
             {
-                throw;
-            }
-            catch (Exception e)
-            {
-                // Corruption in a .si file can surface as almost anything the codec's reader happens to do
-                // with the bad bytes, so catch broadly, but keep the root cause: it is what names the file.
+                // The .si is missing, truncated or failed its checksum. Anything else, e.g. a transient I/O
+                // failure, is no evidence of corruption and must propagate as-is.
                 throw new CorruptSegmentInfoException(segName, "segment info file: " + segName + ".si cannot be read - it may be missing or corrupt", input, e);
             }
 

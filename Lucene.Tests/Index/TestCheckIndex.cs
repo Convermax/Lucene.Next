@@ -337,6 +337,75 @@ public class TestCheckIndex : BaseTestCheckIndex
         }
     }
 
+    public virtual void TestSegmentInfoIOExceptionDoesNotThrowCorruptionException()
+    {
+        foreach (string failure in ListUtils.Of("fail-open", "fail-read"))
+        {
+            using (Lucene.Store.Directory dir = NewDirectory())
+            {
+                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+                using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+                {
+                    for (int seg = 0; seg < 2; seg++)
+                    {
+                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
+                        iw.AddDocument(doc);
+                        iw.Commit();
+                    }
+                }
+
+                Lucene.Store.Directory failingDir = new AnonymousFilterDirectory(failure, dir);
+
+                System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => SegmentInfos.ReadCommit(failingDir, SegmentInfos.GetLastCommitSegmentsFileName(failingDir), 0));
+                AssertFalse(failure + ": " + e, e is CorruptIndexException);
+                AssertTrue(failure + ": " + e, e.GetMessage().StartsWith("simulated I/O failure"));
+
+                // ... and CheckIndex does not blame the segment for it
+                using (CheckIndex checker = new CheckIndex(failingDir))
+                {
+                    CheckIndex.Status status = checker.DoCheckIndex();
+
+                    AssertFalse(failure, status.clean);
+                    AssertTrue(failure, status.missingSegments);
+                    AssertNull(failure, status.brokenSegmentName);
+                }
+            }
+        }
+    }
+
+    private sealed class AnonymousFilterDirectory(string failure, Lucene.Store.Directory dir) : FilterDirectory(dir)
+    {
+        public override IndexInput OpenInput(string name, IOContext context)
+        {
+            if (name.Equals("_1.si") == false)
+            {
+                return base.OpenInput(name, context);
+            }
+
+            if (failure.Equals("fail-open"))
+            {
+                throw new System.IO.IOException("simulated I/O failure opening " + name);
+            }
+
+            IndexInput @in = base.OpenInput(name, context);
+            return new AnonymousFilterIndexInput(name, @in);
+        }
+
+        private sealed class AnonymousFilterIndexInput(string name, IndexInput @in) : FilterIndexInput("failing(" + @in + ")", @in)
+        {
+            public override byte ReadByte()
+            {
+                throw new System.IO.IOException("simulated I/O failure reading " + name);
+            }
+
+            public override void ReadBytes(byte[] b, int offset, int len)
+            {
+                throw new System.IO.IOException("simulated I/O failure reading " + name);
+            }
+        }
+    }
+
     /// <summary>
     /// Rewrites {@code name} keeping only its first 70% of bytes.
     /// </summary>
