@@ -396,7 +396,7 @@ public class CommonTermsQuery : Query
 
     private bool EqualsTo(CommonTermsQuery other)
     {
-        return FloatUtils.FloatToIntBits(highFreqBoost) == FloatUtils.FloatToIntBits(other.highFreqBoost) && highFreqOccur == other.highFreqOccur && lowFreqOccur == other.lowFreqOccur && FloatUtils.FloatToIntBits(lowFreqBoost) == FloatUtils.FloatToIntBits(other.lowFreqBoost) && FloatUtils.FloatToIntBits(maxTermFrequency) == FloatUtils.FloatToIntBits(other.maxTermFrequency) && lowFreqMinNrShouldMatch == other.lowFreqMinNrShouldMatch && highFreqMinNrShouldMatch == other.highFreqMinNrShouldMatch && terms.Equals(other.terms);
+        return FloatUtils.FloatToIntBits(highFreqBoost) == FloatUtils.FloatToIntBits(other.highFreqBoost) && highFreqOccur == other.highFreqOccur && lowFreqOccur == other.lowFreqOccur && FloatUtils.FloatToIntBits(lowFreqBoost) == FloatUtils.FloatToIntBits(other.lowFreqBoost) && FloatUtils.FloatToIntBits(maxTermFrequency) == FloatUtils.FloatToIntBits(other.maxTermFrequency) && lowFreqMinNrShouldMatch == other.lowFreqMinNrShouldMatch && highFreqMinNrShouldMatch == other.highFreqMinNrShouldMatch && Objects.Equals(terms, other.terms);
     }
 
     /// <summary>

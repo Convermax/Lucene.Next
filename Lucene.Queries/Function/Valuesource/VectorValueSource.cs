@@ -253,11 +253,11 @@ public class VectorValueSource : MultiValueSource
             return true;
         if (!(o is VectorValueSource that))
             return false;
-        return sources.Equals(that.sources);
+        return Objects.Equals(sources, that.sources);
     }
 
     public override int GetHashCode()
     {
-        return sources.GetHashCode();
+        return Objects.Hash(sources);
     }
 }

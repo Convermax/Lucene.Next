@@ -325,13 +325,13 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
     private bool EqualsTo(SpanNearQuery other)
     {
-        return inOrder == other.inOrder && slop == other.slop && clauses.Equals(other.clauses);
+        return inOrder == other.inOrder && slop == other.slop && Objects.Equals(clauses, other.clauses);
     }
 
     public override int GetHashCode()
     {
         int result = ClassHash();
-        result ^= clauses.GetHashCode();
+        result ^= Objects.Hash(clauses);
         result += slop;
         int fac = 1 + (inOrder ? 8 : 4);
         return fac * result;

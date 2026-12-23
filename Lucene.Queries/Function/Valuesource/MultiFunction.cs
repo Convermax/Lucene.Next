@@ -191,7 +191,7 @@ public abstract class MultiFunction : ValueSource
 
     public override int GetHashCode()
     {
-        return sources.GetHashCode() + Name().GetHashCode();
+        return Objects.Hash(sources) + Name().GetHashCode();
     }
 
     public override bool Equals(object o)
@@ -199,6 +199,6 @@ public abstract class MultiFunction : ValueSource
         if (this.GetType() != o.GetType())
             return false;
         MultiFunction other = (MultiFunction)(o);
-        return this.sources.Equals(other.sources);
+        return Objects.Equals(this.sources, other.sources);
     }
 }

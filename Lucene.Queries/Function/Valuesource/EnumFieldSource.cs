@@ -205,9 +205,9 @@ public class EnumFieldSource : FieldCacheSource
         if (!base.Equals(o))
             return false;
         EnumFieldSource that = (EnumFieldSource)(o);
-        if (!enumIntToStringMap.Equals(that.enumIntToStringMap))
+        if (!Objects.Equals(enumIntToStringMap, that.enumIntToStringMap))
             return false;
-        if (!enumStringToIntMap.Equals(that.enumStringToIntMap))
+        if (!Objects.Equals(enumStringToIntMap, that.enumStringToIntMap))
             return false;
         return true;
     }
@@ -215,8 +215,8 @@ public class EnumFieldSource : FieldCacheSource
     public override int GetHashCode()
     {
         int result = base.GetHashCode();
-        result = 31 * result + enumIntToStringMap.GetHashCode();
-        result = 31 * result + enumStringToIntMap.GetHashCode();
+        result = 31 * result + Objects.Hash(enumIntToStringMap);
+        result = 31 * result + Objects.Hash(enumStringToIntMap);
         return result;
     }
 }

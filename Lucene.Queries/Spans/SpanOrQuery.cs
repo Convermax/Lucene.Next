@@ -129,7 +129,7 @@ public sealed class SpanOrQuery : SpanQuery
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ clauses.GetHashCode();
+        return ClassHash() ^ Objects.Hash(clauses);
     }
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)

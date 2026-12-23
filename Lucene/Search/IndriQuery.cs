@@ -72,7 +72,7 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
 
     private bool EqualsTo(IndriQuery other)
     {
-        return clauses.Equals(other.clauses);
+        return Objects.Equals(clauses, other.clauses);
     }
 
     public override int GetHashCode()

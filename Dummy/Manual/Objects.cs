@@ -88,22 +88,12 @@ public class Objects
     {
         if (dic is null)
             return 0;
-        var hc = new HashCode();
-        var maxKeys = MaxHashInCollections;
-        foreach (var key in dic.Keys)
+        int hash = 0;
+        foreach (DictionaryEntry entry in dic)
         {
-            if (maxKeys-- == 0)
-                break;
-            hc.Add(GetBetterHashCode(key));
+            hash += HashCode.Combine(GetBetterHashCode(entry.Key), GetBetterHashCode(entry.Value));
         }
-        var maxValues = MaxHashInCollections;
-        foreach (var val in dic.Values)
-        {
-            if (maxValues-- == 0)
-                break;
-            hc.Add(GetBetterHashCode(val));
-        }
-        return hc.ToHashCode();
+        return hash;
     }
     public static int Hash(params IEquatable<object>[] objList)
     {
@@ -165,29 +155,24 @@ public class Objects
 
     public static bool Equals(object l, object r)
     {
-        if (l is null && r is null)
-            return true;
         if (l is null || r is null)
-            return false;
+            return l is null && r is null;
         return l.Equals(r);
     }
-    public static bool Equals<T>(IComparable<T> a,T  b)
-        where T: class
+    // Java's lists, sets and maps are equal when their content is; those of .NET compare references.
+    public static bool Equals<T>(ICollection<T> a, ICollection<T> b)
     {
-        if (a is null && b is null)
-            return true;
         if (a is null || b is null)
-            return false;
-        return a.CompareTo(b) == 0;
-    }
-    public static bool Equals<T>(IList<T> a, IList<T> b)
-        where T : class
-    {
-        if (a is null && b is null)
-            return true;
-        if (a is null || b is null)
-            return false;
+            return a is null && b is null;
+        if (a is ISet<T> || b is ISet<T>)
+            return a is ISet<T> set && b is ISet<T> && set.SetEquals(b);
         return Enumerable.SequenceEqual(a, b);
+    }
+    public static bool Equals<K, V>(IDictionary<K, V> a, IDictionary<K, V> b)
+    {
+        if (a is null || b is null)
+            return a is null && b is null;
+        return a.Count == b.Count && a.All(entry => b.TryGetValue(entry.Key, out V value) && Equals((object)entry.Value, value));
     }
     public static int GetHashCode(object l)
     {
@@ -203,17 +188,18 @@ public class Objects
         {
             return Hash(dic);
         }
-        if(next is IReadOnlyCollection<object> coll)
+        if (next is IList list)
         {
             var hc = new HashCode();
-            var maxItems = MaxHashInCollections;
-            foreach (var item in coll)
+            foreach (var item in list.Cast<object>().Take(MaxHashInCollections))
             {
-                if (maxItems-- == 0)
-                    break;
                 hc.Add(GetBetterHashCode(item));
             }
             return hc.ToHashCode();
+        }
+        if (next is IReadOnlyCollection<object> set)
+        {
+            return set.Sum(item => (long)GetBetterHashCode(item)).GetHashCode();
         }
         return next.GetHashCode();
     }

@@ -73,7 +73,7 @@ public sealed class AffixedWord
             return true;
         if (!(o is AffixedWord that))
             return false;
-        return word.Equals(that.word) && entry.Equals(that.entry) && prefixes.Equals(that.prefixes) && suffixes.Equals(that.suffixes);
+        return word.Equals(that.word) && entry.Equals(that.entry) && Objects.Equals(prefixes, that.prefixes) && Objects.Equals(suffixes, that.suffixes);
     }
 
     public override int GetHashCode()

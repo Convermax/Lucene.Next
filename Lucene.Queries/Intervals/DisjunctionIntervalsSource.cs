@@ -115,12 +115,12 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         if (o == null || GetType() != o.GetType())
             return false;
         DisjunctionIntervalsSource that = (DisjunctionIntervalsSource)(o);
-        return Enumerable.SequenceEqual(subSources, that.subSources);
+        return Objects.Equals(subSources, that.subSources);
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(subSources.Select(v=>v.GetHashCode()));
+        return Objects.Hash(subSources);
     }
 
     public override string ToString()

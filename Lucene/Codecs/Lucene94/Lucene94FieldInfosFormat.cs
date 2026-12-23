@@ -93,7 +93,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     long dvGen = input.ReadLong();
                     IDictionary<string, string> attributes = input.ReadMapOfStrings();
                     // just use the last field's map if its the same
-                    if (attributes.Equals(lastAttributes))
+                    if (Objects.Equals(attributes, lastAttributes))
                     {
                         attributes = lastAttributes;
                     }

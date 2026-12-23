@@ -110,23 +110,12 @@ public class DummyNumber: IComparable<DummyNumber>
    
     public int CompareTo(DummyNumber? other)
     {
-        if (b is int li && other.b is int ri)
-        {
-            return li - ri;
-        }
-        if (b is long ll && other.b is long rl)
-        {
-            return (int)Math.Min(Math.Max(ll - rl, int.MinValue), int.MaxValue);
-        }
-        if (b is float ls && other.b is float rs)
-        {
-            return (int)Math.Min(Math.Max(ls - rs, int.MinValue), int.MaxValue);
-        }
-        if (b is double ld && other.b is double rd)
-        {
-            return (int)Math.Min(Math.Max(ld - rd, int.MinValue), int.MaxValue);
-        }
-        throw new NotImplementedException(other.b.GetType().Name);
+        return ((IComparable)b).CompareTo(other.b);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is DummyNumber other && b.Equals(other.b);
     }
 
     public Type GetUnderlyingType()
