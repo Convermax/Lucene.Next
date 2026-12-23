@@ -242,7 +242,7 @@ a40bef9a787	2026-11-16	core	1	0	todo		Remove stale bytes copy when cloning CharT
 71d5b1160a6	2026-11-17	analysis/common,core,queryparser	10	0	todo		Update checksums for regenerated resources.
 b98f116b317	2026-11-18	core	6	0	todo		Skip unused window cardinality in DenseConjunctionBulkScorer (#17021)
 f1b0f8e7c68	2026-11-19	analysis/common,core	26	0	todo		Speed up Jflex regeneration by an order of magnitude (#17035)
-83253a1de80	2026-11-19	queryparser	3	12	todo		escape '=', '<', '>' and '@' in flexible QueryParserUtil.escape (#16892)
+83253a1de80	2026-11-19	queryparser	3	12	skipped	flexible queryparser is not in the build	escape '=', '<', '>' and '@' in flexible QueryParserUtil.escape (#16892)
 15b6826d849	2026-11-19	core	72	81	todo		Cache preset dict for LZ4WithPresetDictDecompressor (#14397)
 6474fbe3e80	2026-11-19	core	44	23	todo		Speed up building cached bit sets in LRUQueryCache (#16757)
 3221dd4cf3a	2026-11-20	analysis/common	1730	1150	todo		Add Albanian analyzer (org.apache.lucene.analysis.sq) (#16957)
