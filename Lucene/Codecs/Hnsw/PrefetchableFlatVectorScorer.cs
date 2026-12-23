@@ -131,14 +131,7 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
         public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
             Values().Prefetch(nodes, numNodes);
-            float max = float.NegativeInfinity;
-            for (int i = 0; i < numNodes; i++)
-            {
-                scores[i] = Score(nodes[i]);
-                max = Math.Max(max, scores[i]);
-            }
-
-            return max;
+            return ((RandomVectorScorer)@delegate).BulkScore(nodes, scores, numNodes);
         }
 
         public override int MaxOrd()
