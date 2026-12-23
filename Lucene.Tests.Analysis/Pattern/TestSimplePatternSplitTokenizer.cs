@@ -203,7 +203,35 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         a.AddTransition(start, mid2, 'a', 'z');
         a.AddTransition(mid1, end, 'b');
         a.AddTransition(mid2, end, 'b');
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SimplePatternSplitTokenizer(a)));
+        a.FinishState();
+        AssertFalse(a.IsDeterministic());
+        Tokenizer t = new SimplePatternSplitTokenizer(a);
+        t.SetReader(new System.IO.StringReader("1xb2ab3"));
+        AssertTokenStreamContents(t, new string[] { "1", "2", "3" }, new int[] { 0, 3, 6 }, new int[] { 1, 4, 7 });
+    }
+
+    public virtual void TestNonDeterministicRegExp()
+    {
+        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
+        Tokenizer t = new SimplePatternSplitTokenizer("ab|ac");
+        t.SetReader(new System.IO.StringReader("xabyacz"));
+        AssertTokenStreamContents(t, new string[] { "x", "y", "z" }, new int[] { 0, 3, 6 }, new int[] { 1, 4, 7 });
+    }
+
+    public virtual void TestTooComplexToDeterminize()
+    {
+        string regexp = "(a|b)*a(a|b){20}";
+        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), () =>
+            Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+        string separator = "a" + new string('b', 20);
+        Tokenizer t = new SimplePatternSplitTokenizer(regexp);
+        t.SetReader(new System.IO.StringReader("c" + separator + "c"));
+        AssertTokenStreamContents(t, new string[] { "c", "c" }, new int[] { 0, 22 }, new int[] { 1, 23 });
+    }
+
+    public virtual void TestRandomNFAMatchesDFA()
+    {
+        TestSimplePatternTokenizer.CheckRandomNFAMatchesDFA(Random(), a => new SimplePatternSplitTokenizer(a));
     }
 
     public virtual void TestOffsetCorrection()
@@ -259,6 +287,10 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         Analyzer b = new AnonymousAnalyzer1();
         CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
         b.Dispose();
+        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
+        Analyzer c = new AnonymousAnalyzer2();
+        CheckRandomData(Random(), c, 200 * RANDOM_MULTIPLIER);
+        c.Dispose();
     }
 
     private sealed class AnonymousAnalyzer : Analyzer
@@ -275,6 +307,15 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new SimplePatternSplitTokenizer("a");
+            return new TokenStreamComponents(tokenizer);
+        }
+    }
+
+    private sealed class AnonymousAnalyzer2 : Analyzer
+    {
+        public override TokenStreamComponents CreateComponents(string fieldName)
+        {
+            Tokenizer tokenizer = new SimplePatternSplitTokenizer("ab|ac");
             return new TokenStreamComponents(tokenizer);
         }
     }

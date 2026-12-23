@@ -30,15 +30,13 @@ public class SimplePatternSplitTokenizerFactory : TokenizerFactory
     /// </summary>
     public static readonly string NAME = "simplePatternSplit";
     public static readonly string PATTERN = "pattern";
-    private readonly Lucene.Util.Automaton.Automaton dfa;
-    private readonly int determinizeWorkLimit;
+    private readonly Lucene.Util.Automaton.Automaton automaton;
     /// <summary>
     /// Creates a new SimpleSplitPatternTokenizerFactory
     /// </summary>
     public SimplePatternSplitTokenizerFactory(Dictionary<string, string> args) : base(args)
     {
-        determinizeWorkLimit = GetInt(args, "determinizeWorkLimit", Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        dfa = Operations.Determinize(new RegExp(Require(args, PATTERN)).ToAutomaton(), determinizeWorkLimit);
+        automaton = new RegExp(Require(args, PATTERN)).ToAutomaton();
         if (args.IsEmpty() == false)
         {
             throw new ArgumentException("Unknown parameters: " + args);
@@ -55,6 +53,6 @@ public class SimplePatternSplitTokenizerFactory : TokenizerFactory
 
     public override SimplePatternSplitTokenizer Create(AttributeFactory factory)
     {
-        return new SimplePatternSplitTokenizer(factory, dfa);
+        return new SimplePatternSplitTokenizer(factory, automaton);
     }
 }

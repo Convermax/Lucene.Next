@@ -3,6 +3,8 @@ using Lucene.Analysis.Charfilter;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
+using Lucene.Tests.Util.Automaton;
+using Lucene.Util;
 using Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
@@ -152,7 +154,114 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         a.AddTransition(start, mid2, 'a', 'z');
         a.AddTransition(mid1, end, 'b');
         a.AddTransition(mid2, end, 'b');
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SimplePatternTokenizer(a)));
+        a.FinishState();
+        AssertFalse(a.IsDeterministic());
+        Tokenizer t = new SimplePatternTokenizer(a);
+        t.SetReader(new System.IO.StringReader("xb ab c"));
+        AssertTokenStreamContents(t, new string[] { "xb", "ab" }, new int[] { 0, 3 }, new int[] { 2, 5 });
+    }
+
+    public virtual void TestNonDeterministicRegExp()
+    {
+        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
+        Tokenizer t = new SimplePatternTokenizer("ab|ac");
+        t.SetReader(new System.IO.StringReader("ab ac ad"));
+        AssertTokenStreamContents(t, new string[] { "ab", "ac" }, new int[] { 0, 3 }, new int[] { 2, 5 });
+    }
+
+    public virtual void TestNonDeterministicRegExpGreedy()
+    {
+        AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic());
+        Tokenizer t = new SimplePatternTokenizer("[a-z]+|[a-z]+\\.[a-z]+");
+        t.SetReader(new System.IO.StringReader("foo.bar baz"));
+        AssertTokenStreamContents(t, new string[] { "foo.bar", "baz" }, new int[] { 0, 8 }, new int[] { 7, 11 });
+    }
+
+    public virtual void TestTooComplexToDeterminize()
+    {
+        string regexp = "(a|b)*a(a|b){20}";
+        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), () =>
+            Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
+        string token = "a" + new string('b', 20);
+        Tokenizer t = new SimplePatternTokenizer(regexp);
+        t.SetReader(new System.IO.StringReader("c " + token + " c"));
+        AssertTokenStreamContents(t, new string[] { token }, new int[] { 2 }, new int[] { 23 });
+    }
+
+    public virtual void TestRandomNFAMatchesDFA()
+    {
+        CheckRandomNFAMatchesDFA(Random(), a => new SimplePatternTokenizer(a));
+    }
+
+    internal static void CheckRandomNFAMatchesDFA(Random random, Func<Lucene.Util.Automaton.Automaton, Tokenizer> newTokenizer)
+    {
+        int iters = AtLeast(random, 100);
+        for (int iter = 0; iter < iters; iter++)
+        {
+            Lucene.Util.Automaton.Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.NONE).ToAutomaton();
+            if (nfa.IsDeterministic())
+            {
+                iter--;
+                continue;
+            }
+            Lucene.Util.Automaton.Automaton dfa;
+            AutomatonTestUtil.RandomAcceptedStrings acceptedStrings;
+            try
+            {
+                dfa = Operations.Determinize(nfa, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+                acceptedStrings = Operations.IsEmpty(dfa) ? null : new AutomatonTestUtil.RandomAcceptedStrings(dfa);
+            }
+            catch (TooComplexToDeterminizeException)
+            {
+                iter--;
+                continue;
+            }
+            // reuse the same NFA tokenizer for several inputs, to exercise its lazily built states
+            Tokenizer nfaTokenizer = newTokenizer(nfa);
+            for (int round = 0; round < 10; round++)
+            {
+                StringBuilder input = new StringBuilder();
+                int pieces = TestUtil.NextInt(random, 1, 5);
+                for (int piece = 0; piece < pieces; piece++)
+                {
+                    input.Append(TestUtil.RandomUnicodeString(random, 3));
+                    if (acceptedStrings != null)
+                    {
+                        int[] codePoints = acceptedStrings.GetRandomAcceptedString(random);
+                        input.Append(UnicodeUtil.NewString(codePoints, 0, codePoints.Length));
+                    }
+                }
+                AssertSameTokens(newTokenizer(dfa), nfaTokenizer, input.ToString());
+            }
+        }
+    }
+
+    private static void AssertSameTokens(Tokenizer expected, Tokenizer actual, string input)
+    {
+        CharTermAttribute termAtt = expected.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        OffsetAttribute offsetAtt = expected.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        List<string> terms = new List<string>();
+        List<int> startOffsets = new List<int>();
+        List<int> endOffsets = new List<int>();
+        expected.SetReader(new System.IO.StringReader(input));
+        expected.Reset();
+        while (expected.IncrementToken())
+        {
+            terms.Add(termAtt.ToString());
+            startOffsets.Add(offsetAtt.StartOffset());
+            endOffsets.Add(offsetAtt.EndOffset());
+        }
+        expected.End();
+        int finalOffset = offsetAtt.EndOffset();
+        expected.Dispose();
+
+        actual.SetReader(new System.IO.StringReader(input));
+        AssertTokenStreamContents(
+            actual,
+            terms.ToArray(),
+            startOffsets.ToArray(),
+            endOffsets.ToArray(),
+            finalOffset);
     }
 
     public virtual void TestOffsetCorrection()
@@ -208,6 +317,10 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         Analyzer b = new AnonymousAnalyzer1();
         CheckRandomData(Random(), b, 200 * RANDOM_MULTIPLIER);
         b.Dispose();
+        AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic());
+        Analyzer c = new AnonymousAnalyzer2();
+        CheckRandomData(Random(), c, 200 * RANDOM_MULTIPLIER);
+        c.Dispose();
     }
 
     private sealed class AnonymousAnalyzer : Analyzer
@@ -224,6 +337,15 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new SimplePatternTokenizer("a");
+            return new TokenStreamComponents(tokenizer);
+        }
+    }
+
+    private sealed class AnonymousAnalyzer2 : Analyzer
+    {
+        public override TokenStreamComponents CreateComponents(string fieldName)
+        {
+            Tokenizer tokenizer = new SimplePatternTokenizer("[a-z]+|[a-z]+\\.[a-z]+");
             return new TokenStreamComponents(tokenizer);
         }
     }

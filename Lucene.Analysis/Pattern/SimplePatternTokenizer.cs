@@ -29,6 +29,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
     private readonly CharTermAttribute termAtt ;
     private readonly OffsetAttribute offsetAtt;
     private readonly CharacterRunAutomaton runDFA;
+    private readonly NFARunAutomaton runNFA;
     private char[] pendingChars = new char[8];
     private int pendingLimit;
     private int pendingUpto;
@@ -40,40 +41,46 @@ public sealed class SimplePatternTokenizer : Tokenizer
     /// <summary>
     /// See {@link RegExp} for the accepted syntax.
     /// </summary>
-    public SimplePatternTokenizer(string regexp) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, regexp, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT)
+    public SimplePatternTokenizer(string regexp) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, new RegExp(regexp).ToAutomaton())
     {
     }
 
     /// <summary>
     /// Runs a pre-built automaton.
     /// </summary>
-    public SimplePatternTokenizer(Lucene.Util.Automaton.Automaton dfa) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, dfa)
+    public SimplePatternTokenizer(Lucene.Util.Automaton.Automaton automaton) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, automaton)
     {
     }
 
     /// <summary>
-    /// See {@link RegExp} for the accepted syntax.
+    /// Runs a pre-built automaton. A deterministic automaton is run as a DFA; otherwise it is
+    /// determinized lazily, as needed, while matching. To force up-front DFA execution, pass the
+    /// result of <see cref="Operations.Determinize"/>.
     /// </summary>
-    public SimplePatternTokenizer(AttributeFactory factory, string regexp, int determinizeWorkLimit) : this(factory, new RegExp(regexp).ToAutomaton())
-    {
-    }
-
-    /// <summary>
-    /// Runs a pre-built automaton.
-    /// </summary>
-    public SimplePatternTokenizer(AttributeFactory factory, Lucene.Util.Automaton.Automaton dfa) : base(factory)
+    public SimplePatternTokenizer(AttributeFactory factory, Lucene.Util.Automaton.Automaton automaton) : base(factory)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        // we require user to do this up front because it is a possibly very costly operation, and user
-        // may be creating us frequently, not
-        // realizing this ctor is otherwise trappy
-        if (dfa.IsDeterministic() == false)
+        if (automaton.IsDeterministic())
         {
-            throw new ArgumentException("please determinize the incoming automaton first");
+            runDFA = new CharacterRunAutomaton(automaton);
+            runNFA = null;
         }
+        else
+        {
+            runDFA = null;
+            runNFA = new NFARunAutomaton(automaton);
+        }
+    }
 
-        runDFA = new CharacterRunAutomaton(dfa);
+    private int Step(int state, int ch)
+    {
+        return runDFA != null ? runDFA.Step(state, ch) : runNFA.Step(state, ch);
+    }
+
+    private bool IsAccept(int state)
+    {
+        return runDFA != null ? runDFA.IsAccept(state) : runNFA.IsAccept(state);
     }
 
     public override bool IncrementToken()
@@ -89,14 +96,14 @@ public sealed class SimplePatternTokenizer : Tokenizer
                 return false;
             }
 
-            int state = runDFA.Step(0, ch);
+            int state = Step(0, ch);
             if (state != -1)
             {
                 // a token just possibly started; keep scanning to see if the token is accepted:
                 int lastAcceptLength = -1;
                 do
                 {
-                    if (runDFA.IsAccept(state))
+                    if (IsAccept(state))
                     {
                         // record that the token matches here, but keep scanning in case a longer match also
                         // works (greedy):
@@ -109,7 +116,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
                         break;
                     }
 
-                    state = runDFA.Step(state, ch);
+                    state = Step(state, ch);
                 }
                 while (state != -1);
                 if (lastAcceptLength != -1)
