@@ -1,6 +1,7 @@
 using Lucene.Analysis.Standard; using Lucene.Document; using Lucene.Index; using Lucene.Search; using Lucene.Store;
 using Doc = Lucene.Document.Document; using Field = Lucene.Document.Field; using LDir = Lucene.Store.Directory;
-// Indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer.
+// Indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer,
+// and the score of each first hit with the one its explanation prints.
 // usage: dotnet run --project tools/port/query-check -c Release [-- <number of seeds, 12 by default>]
 Console.WriteLine($"Lucene {System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(IndexWriter).Assembly).InformationalVersion} on .NET {Environment.Version}");
 int fails = 0, checks = 0; var bad = new Dictionary<string, int>();
@@ -37,6 +38,7 @@ for (int seed = 1; seed <= seeds; seed++)
         var want = Want(f); var got = Ids(q); Check(name, got.SetEquals(want), $"seed {seed} n {n} want {want.Count} got {got.Count} {q}"); Check(name + " count", s.Count(q) == want.Count, $"seed {seed} want {want.Count} got {s.Count(q)} {q}");
         var top = s.Search(q, 10).scoreDocs; var all = s.Search(q, n + 1).scoreDocs.Take(10).ToArray();
         Check(name + " top10", top.Length == all.Length && top.Zip(all).All(z => z.First.doc == z.Second.doc && Math.Abs(z.First.score - z.Second.score) < 1e-5), $"seed {seed} {q}");
+        if (top.Length > 0) { string why = s.Explain(q, top[0].doc).ToString().Split('\n')[0]; Check(name + " explain", Math.Abs(float.Parse(why.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) - top[0].score) < 1e-4, $"seed {seed} score {top[0].score} explained as {why}"); }
     });
     for (int k = 0; k < 12; k++)
     {

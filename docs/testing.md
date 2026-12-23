@@ -7,7 +7,7 @@ dotnet run --project tools/port/query-check -c Release
 dotnet run --project tools/port/writer-check -c Release
 ```
 
-`query-check` indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer. `writer-check` uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must reach the disk. Both take about a minute, and both have failed on packages we shipped, so they do find things.
+`query-check` indexes random documents and compares thirteen query shapes, top hits, sorting and nearest vectors with a brute-force answer, and scores with their explanations. `writer-check` uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must reach the disk. Both take about a minute, and both have failed on packages we shipped, so they do find things.
 
 Their first line names the build they loaded: `Lucene 1.0.0+<commit>` for a checkout, the version for a package. Read it. The commit is the one that was checked out; changes not committed do not show.
 

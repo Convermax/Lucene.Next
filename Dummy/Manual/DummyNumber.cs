@@ -165,11 +165,11 @@ public class DummyNumber: IComparable<DummyNumber>
     {
         if (b is float f)
         {
-            return f.ToString("f1", CultureInfo.InvariantCulture);
+            return global::J2N.JavaText.Format(f);
         }
         if (b is double d)
         {
-            return d.ToString("f1", CultureInfo.InvariantCulture);
+            return global::J2N.JavaText.Format(d);
         }
         return b.ToString();
     }
