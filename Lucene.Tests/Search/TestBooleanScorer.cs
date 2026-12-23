@@ -213,24 +213,29 @@ public class TestBooleanScorer : LuceneTestCase
 
     public virtual void TestConstantScoreScorerSupplierUsesIntoBitSet()
     {
-        int[] docs = new[]
+        // 104 docs out of 9000: dense enough for the scorer supplier to pick ConstantScoreBulkScorer
+        // (cost >= maxDoc / 128) but too sparse for DenseConjunctionBulkScorer (cost < maxDoc / 32).
+        int[] docs = new int[104];
+        docs[0] = 1;
+        docs[1] = 2;
+        for (int i = 0; i < 100; ++i)
         {
-            1,
-            2,
-            4097,
-            5000,
-            8195
-        };
+            docs[2 + i] = 4097 + i;
+        }
+
+        docs[102] = 5000;
+        docs[103] = 8195;
         CountingDocIdSetIterator iterator = new CountingDocIdSetIterator(docs);
         FixedBitSet liveDocs = new FixedBitSet(9000);
         liveDocs.Set(0, 9000);
         liveDocs.Clear(2);
-        liveDocs.Clear(4097);
+        liveDocs.Clear(4097, 4197);
         liveDocs.Clear(5000);
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
         LeafCollector collector = new AnonymousLeafCollector(docs, collected, count);
         BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(iterator, 1F, ScoreMode.COMPLETE_NO_SCORES, 9000).BulkScorer();
+        AssertThat(bulkScorer, InstanceOf(typeof(ConstantScoreBulkScorer)));
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, liveDocs, 0, 9000));
         AssertArrayEquals(new int[] { 1, 8195 }, DummyArrays.CopyOf(collected, count[0]));
         AssertEquals(3, iterator.intoBitSetCalls);

@@ -180,6 +180,22 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         AssertEquals(match, Collect(bulkScorer, maxDoc, null));
     }
 
+    public virtual void TestSupplierRoutesPlainIteratorsByCost()
+    {
+        int maxDoc = 100_000;
+        // Matches fewer than 1 doc out of SPARSE_THRESHOLD_INVERSE: collected one doc at a time.
+        FixedBitSet sparse = ModBitSet(maxDoc, 1000);
+        BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(sparse, sparse.Cardinality()), 1F, ScoreMode.COMPLETE_NO_SCORES, maxDoc).BulkScorer();
+        AssertTrue("expected DefaultBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is Weight.DefaultBulkScorer);
+        AssertEquals(sparse, Collect(bulkScorer, maxDoc, null));
+
+        // Denser, but below the threshold of DenseConjunctionBulkScorer: collected through bit sets.
+        FixedBitSet dense = ModBitSet(maxDoc, 64);
+        bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(dense, dense.Cardinality()), 1F, ScoreMode.COMPLETE_NO_SCORES, maxDoc).BulkScorer();
+        AssertTrue("expected ConstantScoreBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is ConstantScoreBulkScorer);
+        AssertEquals(dense, Collect(bulkScorer, maxDoc, null));
+    }
+
     public virtual void TestSupplierRoutesSparseNonBulkTwoPhase()
     {
         int maxDoc = 100000;

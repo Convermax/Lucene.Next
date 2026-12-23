@@ -23,6 +23,14 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal sealed class ConstantScoreBulkScorer : BulkScorer
 {
+    /// <summary>
+    /// Plain iterators that are expected to match less than one doc out of this number are better
+    /// collected one doc at a time: loading, collecting and clearing a window costs the same however
+    /// few matches it has. This is 32 matches per window of {@link
+    /// DenseConjunctionBulkScorer#WINDOW_SIZE} docs.
+    /// </summary>
+    internal static readonly int SPARSE_THRESHOLD_INVERSE = 128;
+
     private readonly Scorer scorer;
     private readonly DocIdSetIterator iterator;
     // When non-null, matches of the approximation must be confirmed via twoPhase#matches() /

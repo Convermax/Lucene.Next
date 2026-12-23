@@ -416,9 +416,9 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
             Scorer scorer = new ConjunctionScorer(filters, Collections.EmptyList<Scorer>());
             DocIdSetIterator iterator = scorer.GetEnumerator();
-            if ((cost >> 1) >= DenseConjunctionBulkScorer.WINDOW_SIZE)
+            TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iterator);
+            if ((cost >> 1) >= DenseConjunctionBulkScorer.WINDOW_SIZE && (twoPhase != null || cost >= maxDoc / ConstantScoreBulkScorer.SPARSE_THRESHOLD_INVERSE))
             {
-                TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iterator);
                 return twoPhase == null ? new ConstantScoreBulkScorer(0F, scoreMode, iterator) : new ConstantScoreBulkScorer(0F, scoreMode, twoPhase);
             }
 
