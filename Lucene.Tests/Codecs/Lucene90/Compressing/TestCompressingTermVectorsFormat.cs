@@ -50,7 +50,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         type.Freeze();
         using (Lucene.Store.Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB).SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
                 string[] values = new string[] { "a".Repeat(128), "b".Repeat(128), null, "c".Repeat(128), "d".Repeat(128), "e".Repeat(128) };
                 foreach (string value in values)
