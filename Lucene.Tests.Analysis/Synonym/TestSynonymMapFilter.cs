@@ -67,7 +67,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
         tokensIn.SetReader(new System.IO.StringReader(input));
         tokensOut.Reset();
-        string[] expected = output.Split(" ");
+        string[] expected = output.SplitJava(" ");
         int expectedUpto = 0;
         while (tokensOut.IncrementToken())
         {
@@ -79,7 +79,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             AssertTrue(expectedUpto < expected.Length);
             int startOffset = offsetAtt.StartOffset();
             int endOffset = offsetAtt.EndOffset();
-            string[] expectedAtPos = expected[expectedUpto++].Split("/");
+            string[] expectedAtPos = expected[expectedUpto++].SplitJava("/");
             for (int atPos = 0; atPos < expectedAtPos.Length; atPos++)
             {
                 if (atPos > 0)
@@ -329,7 +329,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
 
             foreach (string synOut in syn.@out)
             {
-                string[] synOutputs = synOut.Split(" ");
+                string[] synOutputs = synOut.SplitJava(" ");
                 AssertEquals(synOutputs.Length, (1 + synOut.Length) / 2);
                 int matchEnd = inputIDX + synOutputs.Length;
                 int synUpto = 0;
@@ -368,7 +368,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         }
 
         StringBuilder sb = new StringBuilder();
-        string[] inputTokens = doc.Split(" ");
+        string[] inputTokens = doc.SplitJava(" ");
         int limit = inputTokens.Length + maxOutputLength;
         for (int inputIDX = 0; inputIDX < limit; inputIDX++)
         {

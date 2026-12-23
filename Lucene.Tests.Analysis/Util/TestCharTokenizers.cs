@@ -46,7 +46,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         builder.Insert(1023, "𐐜");
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
         tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
-        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), builder.ToString().ToLowerCase(Locale.ROOT).Split(" "));
+        AssertTokenStreamContents(new LowerCaseFilter(tokenizer), builder.ToString().ToLowerCase(Locale.ROOT).SplitJava(" "));
     }
 
     /*

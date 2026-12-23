@@ -41,7 +41,7 @@ public class Dl4jModelReader : IDisposable
             {
                 System.IO.StreamReader reader = new System.IO.StreamReader(word2VecModelZipFile, Encoding.UTF8);
                 string header = reader.ReadLine();
-                string[] headerValues = header.Split(" ");
+                string[] headerValues = header.SplitJava(" ");
                 int dictionarySize = int.Parse(headerValues[0], CultureInfo.InvariantCulture);
                 int vectorDimension = int.Parse(headerValues[1], CultureInfo.InvariantCulture);
                 Word2VecModel model = new Word2VecModel(dictionarySize, vectorDimension);
@@ -49,14 +49,14 @@ public class Dl4jModelReader : IDisposable
                 bool isTermB64Encoded = false;
                 if (line != null)
                 {
-                    string[] tokens = line.Split(" ");
+                    string[] tokens = line.SplitJava(" ");
                     isTermB64Encoded = string.CompareOrdinal(tokens[0].Substring(0, 3).ToLowerCase(Locale.ROOT), "b64") == 0;
                     model.AddTermAndVector(ExtractTermAndVector(tokens, vectorDimension, isTermB64Encoded));
                 }
 
                 while ((line = reader.ReadLine()) != null)
                 {
-                    string[] tokens = line.Split(" ");
+                    string[] tokens = line.SplitJava(" ");
                     model.AddTermAndVector(ExtractTermAndVector(tokens, vectorDimension, isTermB64Encoded));
                 }
 

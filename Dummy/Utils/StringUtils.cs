@@ -50,6 +50,16 @@ public static class StringUtils
             end--;
         return end == parts.Length ? parts : parts[..end];
     }
+    public static string[] SplitJava(this string str, string separator)
+    {
+        if (!str.Contains(separator, StringComparison.Ordinal))
+            return [str];
+        string[] parts = str.Split(separator);
+        int end = parts.Length;
+        while (end > 0 && parts[end - 1].Length == 0)
+            end--;
+        return end == parts.Length ? parts : parts[..end];
+    }
 
     public static void AppendFromTo(this StringBuilder sb, string val, int start, int end)
     {

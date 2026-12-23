@@ -1507,8 +1507,8 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     {
         SynonymMap.Builder builder = new SynonymMap.Builder(false);
         // the rules must be lowercased up front, but the incoming tokens will be case insensitive:
-        CharsRef input = SynonymMap.Builder.Join(inputString.ToLowerCase(Locale.ROOT).Split(" "), new CharsRefBuilder());
-        CharsRef output = SynonymMap.Builder.Join(outputString.Split(" "), new CharsRefBuilder());
+        CharsRef input = SynonymMap.Builder.Join(inputString.ToLowerCase(Locale.ROOT).SplitJava(" "), new CharsRefBuilder());
+        CharsRef output = SynonymMap.Builder.Join(outputString.SplitJava(" "), new CharsRefBuilder());
         builder.Add(input, output, true);
         Analyzer analyzer = new CustomAnalyzer(builder.Build());
         TokenStream tokenStream = analyzer.TokenStream("field", inputString);

@@ -51,7 +51,7 @@ public sealed class CharacterDefinitionWriter<T>
     public void PutCharacterCategory(int codePoint, string characterClassName)
     {
         // use first
-        characterClassName = characterClassName.Split(" ")[0];
+        characterClassName = characterClassName.SplitJava(" ")[0];
         // category
         // class
         // Override Nakaguro

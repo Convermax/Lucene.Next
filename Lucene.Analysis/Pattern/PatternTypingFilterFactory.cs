@@ -67,7 +67,7 @@ public class PatternTypingFilterFactory : TokenFilterFactory, ResourceLoaderAwar
             int firstSpace = line.IndexOf(' ');
             int flagsVal = int.Parse(line.Substring(0, firstSpace), CultureInfo.InvariantCulture);
             line = line.Substring(firstSpace + 1);
-            string[] split = line.Split(" ::: "); // arbitrary, unlikely to occur in a useful regex easy to read
+            string[] split = line.SplitJava(" ::: "); // arbitrary, unlikely to occur in a useful regex easy to read
             if (split.Length != 2)
             {
                 throw new Exception("The PatternTypingFilter: Always two there are, no more, no less, a pattern and a replacement (separated by ' ::: ' )");

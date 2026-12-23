@@ -70,7 +70,7 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
 
     public virtual void Inform(ResourceLoader loader)
     {
-        string[] dicts = dictionaryFiles.Split(",");
+        string[] dicts = dictionaryFiles.SplitJava(",");
         System.IO.Stream affix = null;
         IList<System.IO.Stream> dictionaries = new List<Stream>();
         try

@@ -294,7 +294,7 @@ public abstract class RSLPStemmerBase
     {
         if (s.Length == 0)
             return null;
-        string[] list = s.Split(",");
+        string[] list = s.SplitJava(",");
         for (int i = 0; i < list.Length; i++)
             list[i] = ParseString(list[i].Trim());
         return list;

@@ -190,7 +190,7 @@ internal class ModifyingSuggester
                     continue;
                 }
 
-                if (candidate.Contains(" ") && DummyArrays.Stream(candidate.Split(" ")).AllMatch(this.CheckSimpleWord))
+                if (candidate.Contains(" ") && DummyArrays.Stream(candidate.SplitJava(" ")).AllMatch(this.CheckSimpleWord))
                 {
                     result.Add(CreateSuggestion(candidate));
                 }

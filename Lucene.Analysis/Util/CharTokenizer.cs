@@ -153,7 +153,8 @@ public abstract class CharTokenizer : Tokenizer
     /// </summary>
     public static CharTokenizer FromSeparatorCharPredicate(AttributeFactory factory, Func<int, bool> separatorCharPredicate)
     {
-        return FromTokenCharPredicate(factory, separatorCharPredicate);
+        Objects.RequireNonNull(separatorCharPredicate, "predicate must not be null.");
+        return FromTokenCharPredicate(factory, c => !separatorCharPredicate(c));
     }
 
     private int offset = 0, bufferIndex = 0, dataLen = 0, finalOffset = 0;
