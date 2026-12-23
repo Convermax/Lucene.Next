@@ -173,7 +173,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
         result.length = valueLength;
         int size = Size();
         int[] indices = Sort(comp);
-        return new AnonymousBytesRefIterator(this, indices, result);
+        return new AnonymousBytesRefIterator(this, indices, result, size);
     }
 
     private sealed class AnonymousBytesRefIterator : BytesRefIterator
@@ -181,7 +181,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
         internal int pos = 0;
         public BytesRef Next()
         {
-            if (pos < this.pclass.size)
+            if (pos < size)
             {
                 int index = indices[pos];
                 pos++;
@@ -196,11 +196,13 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
         private readonly FixedLengthBytesRefArray pclass;
         private readonly int[] indices;
         private readonly BytesRef result;
-        public AnonymousBytesRefIterator(FixedLengthBytesRefArray pclass, int[] indices, BytesRef result)
+        private readonly int size;
+        public AnonymousBytesRefIterator(FixedLengthBytesRefArray pclass, int[] indices, BytesRef result, int size)
         {
             this.pclass = pclass;
             this.indices = indices;
             this.result = result;
+            this.size = size;
         }
     }
 }

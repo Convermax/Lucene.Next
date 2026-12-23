@@ -143,7 +143,7 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
         {
             QuantizedByteVectorValues targetVectors = this.targetVectors.Copy();
             QuantizedByteVectorValues queryVectors = this.queryVectors.Copy();
-            return new AnonymousAbstractUpdateableRandomVectorScorer(targetVectors, this);
+            return new AnonymousAbstractUpdateableRandomVectorScorer(targetVectors, queryVectors, this);
         }
 
         private sealed class AnonymousAbstractUpdateableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
@@ -152,8 +152,8 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
             private byte[] vector = null;
             public override void SetScoringOrdinal(int node)
             {
-                vector = this.pclass.queryVectors.VectorValue(node);
-                queryCorrections = this.pclass.queryVectors.GetCorrectiveTerms(node);
+                vector = queryVectors.VectorValue(node);
+                queryCorrections = queryVectors.GetCorrectiveTerms(node);
             }
 
             public override float Score(int node)
@@ -163,14 +163,16 @@ public class Lucene104ScalarQuantizedVectorScorer : FlatVectorsScorer
                     throw new InvalidOperationException("setScoringOrdinal was not called");
                 }
 
-                return QuantizedScore(vector, queryCorrections, this.pclass.targetVectors, node, this.pclass.similarityFunction);
+                return QuantizedScore(vector, queryCorrections, targetVectors, node, this.pclass.similarityFunction);
             }
 
-            private readonly Lucene.Index.KnnVectorValues targetVectors;
+            private readonly QuantizedByteVectorValues targetVectors;
+            private readonly QuantizedByteVectorValues queryVectors;
             private readonly AsymmetricQuantizedRandomVectorScorerSupplier pclass;
-            public AnonymousAbstractUpdateableRandomVectorScorer(Lucene.Index.KnnVectorValues targetVectors, AsymmetricQuantizedRandomVectorScorerSupplier pclass) : base(targetVectors)
+            public AnonymousAbstractUpdateableRandomVectorScorer(QuantizedByteVectorValues targetVectors, QuantizedByteVectorValues queryVectors, AsymmetricQuantizedRandomVectorScorerSupplier pclass) : base(targetVectors)
             {
                 this.targetVectors = targetVectors;
+                this.queryVectors = queryVectors;
                 this.pclass = pclass;
             }
         }

@@ -92,7 +92,7 @@ public abstract class StringSorter : Lucene.Util.Sorter
 
     protected virtual Lucene.Util.Sorter FallbackSorter(IComparer<BytesRef> cmp)
     {
-        return new AnonymousIntroSorter(this);
+        return new AnonymousIntroSorter(this, cmp);
     }
 
     private sealed class AnonymousIntroSorter : IntroSorter
@@ -106,7 +106,7 @@ public abstract class StringSorter : Lucene.Util.Sorter
         {
             this.pclass.Get(this.pclass.scratch1, this.pclass.scratchBytes1, i);
             this.pclass.Get(this.pclass.scratch2, this.pclass.scratchBytes2, j);
-            return this.pclass.cmp.Compare(this.pclass.scratchBytes1, this.pclass.scratchBytes2);
+            return cmp.Compare(this.pclass.scratchBytes1, this.pclass.scratchBytes2);
         }
 
         protected override void SetPivot(int i)
@@ -117,13 +117,15 @@ public abstract class StringSorter : Lucene.Util.Sorter
         protected override int ComparePivot(int j)
         {
             this.pclass.Get(this.pclass.scratch1, this.pclass.scratchBytes1, j);
-            return this.pclass.cmp.Compare(this.pclass.pivot, this.pclass.scratchBytes1);
+            return cmp.Compare(this.pclass.pivot, this.pclass.scratchBytes1);
         }
 
         private readonly StringSorter pclass;
-        public AnonymousIntroSorter(StringSorter pclass)
+        private readonly IComparer<BytesRef> cmp;
+        public AnonymousIntroSorter(StringSorter pclass, IComparer<BytesRef> cmp)
         {
             this.pclass = pclass;
+            this.cmp = cmp;
         }
     }
 }
