@@ -22,12 +22,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-internal class DocAndScoreQuery : Query
+public class DocAndScoreQuery : Query
 {
     /// <summary>
     /// Optional hook to explain why a doc is missing. Returns null for the generic message.
     /// </summary>
-    internal delegate Explanation NoMatchExplainer(LeafReaderContext context, int doc, int topN);
+    public delegate Explanation NoMatchExplainer(LeafReaderContext context, int doc, int topN);
 
     private readonly int[] docs;
     private readonly float[] scores;
@@ -69,12 +69,33 @@ internal class DocAndScoreQuery : Query
         this.noMatchExplainer = noMatchExplainer;
     }
 
-    internal static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount)
+    /// <summary>
+    /// Create a query that matches exactly the documents in {@code topK} with precomputed scores.
+    /// </summary>
+    /// <remarks>@see #createDocAndScoreQuery(IndexReader, TopDocs, int, NoMatchExplainer)</remarks>
+    public static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount)
     {
         return CreateDocAndScoreQuery(reader, topK, reentryCount, null);
     }
 
-    internal static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount, NoMatchExplainer noMatchExplainer)
+    /// <summary>
+    /// Create a query that matches exactly the documents in {@code topK} with precomputed scores. The
+    /// docids in {@code topK} must be global docids with respect to {@code reader}, and the query may
+    /// only be executed against that reader; {@link Query#createWeight(IndexSearcher, ScoreMode,
+    /// float)} throws {@link IllegalStateException} otherwise.
+    ///
+    /// <p>The entries of {@code topK} are expected in descending score order, as produced by a
+    /// nearest-neighbors search. Note that the {@link TopDocs#scoreDocs} array is sorted by docid in
+    /// place, and the max score is captured from its first entry before that happens.
+    /// </summary>
+    /// <param name = "reader">the reader the {@code topK} docids were collected against</param>
+    /// <param name = "topK">the documents to match and their scores; must be non-empty and is modified in place
+    /// as described above</param>
+    /// <param name = "reentryCount">the number of leaves that were re-entered by the search that produced
+    /// {@code topK}, purely informational</param>
+    /// <param name = "noMatchExplainer">optional hook producing a richer explanation for documents not in
+    /// {@code topK}; may be null</param>
+    public static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount, NoMatchExplainer noMatchExplainer)
     {
         int len = topK.scoreDocs.Length;
         if (!(len > 0))
