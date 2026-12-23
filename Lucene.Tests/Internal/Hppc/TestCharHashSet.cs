@@ -163,18 +163,12 @@ public class TestCharHashSet : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousCharHashSet : CharHashSet
+    private sealed class AnonymousCharHashSet(int arg1, AtomicInt32 expands) : CharHashSet(arg1)
     {
         protected override void AllocateBuffers(int arraySize)
         {
             base.AllocateBuffers(arraySize);
             expands.IncrementAndGet();
-        }
-
-        private readonly AtomicInt32 expands;
-        public AnonymousCharHashSet(int arg1, AtomicInt32 expands) : base(arg1)
-        {
-            this.expands = expands;
         }
     }
 
@@ -268,7 +262,7 @@ public class TestCharHashSet : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousCharHashSet1 : CharHashSet
+    private sealed class AnonymousCharHashSet1(int elements, double loadFactor, AtomicInt32 reallocations) : CharHashSet(elements, loadFactor)
     {
         protected override double VerifyLoadFactor(double loadFactor)
         {
@@ -280,15 +274,6 @@ public class TestCharHashSet : LuceneTestCase
         {
             base.AllocateBuffers(arraySize);
             reallocations.IncrementAndGet();
-        }
-
-        private readonly int elements;
-        private readonly double loadFactor;
-        private readonly AtomicInt32 reallocations;
-        public AnonymousCharHashSet1(int elements, double loadFactor, AtomicInt32 reallocations) : base(elements, loadFactor)
-        {
-            this.elements = elements;
-            this.reallocations = reallocations;
         }
     }
 

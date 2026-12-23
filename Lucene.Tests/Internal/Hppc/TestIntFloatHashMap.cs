@@ -151,18 +151,12 @@ public class TestIntFloatHashMap : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousIntFloatHashMap : IntFloatHashMap
+    private sealed class AnonymousIntFloatHashMap(int arg1, AtomicInt32 expands) : IntFloatHashMap(arg1)
     {
         protected override void AllocateBuffers(int arraySize)
         {
             base.AllocateBuffers(arraySize);
             expands.IncrementAndGet();
-        }
-
-        private readonly AtomicInt32 expands;
-        public AnonymousIntFloatHashMap(int arg1, AtomicInt32 expands) : base(arg1)
-        {
-            this.expands = expands;
         }
     }
 
@@ -458,7 +452,7 @@ public class TestIntFloatHashMap : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousIntFloatHashMap1 : IntFloatHashMap
+    private sealed class AnonymousIntFloatHashMap1(int elements, double loadFactor, AtomicInt32 reallocations) : IntFloatHashMap(elements, loadFactor)
     {
         protected override double VerifyLoadFactor(double loadFactor)
         {
@@ -470,15 +464,6 @@ public class TestIntFloatHashMap : LuceneTestCase
         {
             base.AllocateBuffers(arraySize);
             reallocations.IncrementAndGet();
-        }
-
-        private readonly int elements;
-        private readonly double loadFactor;
-        private readonly AtomicInt32 reallocations;
-        public AnonymousIntFloatHashMap1(int elements, double loadFactor, AtomicInt32 reallocations) : base(elements, loadFactor)
-        {
-            this.elements = elements;
-            this.reallocations = reallocations;
         }
     }
 
@@ -556,7 +541,7 @@ public class TestIntFloatHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     float previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals(other.RemoveAt(key), ((previousValue) == 0) && !hadOldValue ?(float?)null : previousValue);
+                    AssertEquals((other.Remove(key, out float removed) ? removed : (float?)null), ((previousValue) == 0) && !hadOldValue ?(float?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

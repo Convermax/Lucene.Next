@@ -163,18 +163,12 @@ public class TestLongHashSet : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousLongHashSet : LongHashSet
+    private sealed class AnonymousLongHashSet(int arg1, AtomicInt32 expands) : LongHashSet(arg1)
     {
         protected override void AllocateBuffers(int arraySize)
         {
             base.AllocateBuffers(arraySize);
             expands.IncrementAndGet();
-        }
-
-        private readonly AtomicInt32 expands;
-        public AnonymousLongHashSet(int arg1, AtomicInt32 expands) : base(arg1)
-        {
-            this.expands = expands;
         }
     }
 
@@ -268,7 +262,7 @@ public class TestLongHashSet : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousLongHashSet1 : LongHashSet
+    private sealed class AnonymousLongHashSet1(int elements, double loadFactor, AtomicInt32 reallocations) : LongHashSet(elements, loadFactor)
     {
         protected override double VerifyLoadFactor(double loadFactor)
         {
@@ -280,15 +274,6 @@ public class TestLongHashSet : LuceneTestCase
         {
             base.AllocateBuffers(arraySize);
             reallocations.IncrementAndGet();
-        }
-
-        private readonly int elements;
-        private readonly double loadFactor;
-        private readonly AtomicInt32 reallocations;
-        public AnonymousLongHashSet1(int elements, double loadFactor, AtomicInt32 reallocations) : base(elements, loadFactor)
-        {
-            this.elements = elements;
-            this.reallocations = reallocations;
         }
     }
 

@@ -160,18 +160,12 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousIntLongHashMap : IntLongHashMap
+    private sealed class AnonymousIntLongHashMap(int arg1, AtomicInt32 expands) : IntLongHashMap(arg1)
     {
         protected override void AllocateBuffers(int arraySize)
         {
             base.AllocateBuffers(arraySize);
             expands.IncrementAndGet();
-        }
-
-        private readonly AtomicInt32 expands;
-        public AnonymousIntLongHashMap(int arg1, AtomicInt32 expands) : base(arg1)
-        {
-            this.expands = expands;
         }
     }
 
@@ -485,7 +479,7 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousIntLongHashMap1 : IntLongHashMap
+    private sealed class AnonymousIntLongHashMap1(int elements, double loadFactor, AtomicInt32 reallocations) : IntLongHashMap(elements, loadFactor)
     {
         protected override double VerifyLoadFactor(double loadFactor)
         {
@@ -497,15 +491,6 @@ public class TestIntLongHashMap : LuceneTestCase
         {
             base.AllocateBuffers(arraySize);
             reallocations.IncrementAndGet();
-        }
-
-        private readonly int elements;
-        private readonly double loadFactor;
-        private readonly AtomicInt32 reallocations;
-        public AnonymousIntLongHashMap1(int elements, double loadFactor, AtomicInt32 reallocations) : base(elements, loadFactor)
-        {
-            this.elements = elements;
-            this.reallocations = reallocations;
         }
     }
 
@@ -593,7 +578,7 @@ public class TestIntLongHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     long previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals(other.RemoveAt(key), ((previousValue) == 0) && !hadOldValue ?(long?)null : previousValue);
+                    AssertEquals((other.Remove(key, out long removed) ? removed : (long?)null), ((previousValue) == 0) && !hadOldValue ?(long?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());
