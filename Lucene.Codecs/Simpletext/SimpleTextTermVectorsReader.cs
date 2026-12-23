@@ -289,7 +289,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
 
         public override long GetSumTotalTermFreq()
         {
-            // TODO: make it constant-time
+            // TODO: make it constant-time by pre-computing during indexing
             long ttf = 0;
             Lucene.Index.TermsEnum iterator = GetEnumerator();
             for (BytesRef b = iterator.Next(); b != null; b = iterator.Next())
