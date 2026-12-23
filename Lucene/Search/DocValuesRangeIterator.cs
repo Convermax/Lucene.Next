@@ -81,7 +81,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             long ord = values.OrdValue();
             return ord >= min && ord <= max;
         });
-        return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkOrdinalRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2);
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkSortedRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2, min, max);
     }
 
     /// <summary>
@@ -469,9 +469,36 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     }
 
     /// <summary>
-    /// Bulk range iterator over ordinal (sorted / sorted-set) doc values. There is no columnar
-    /// range-decode like the numeric path, so MAYBE blocks confirm the ordinal predicate one doc at a
-    /// time, visiting only docs that have a value.
+    /// Bulk range iterator over single-valued sorted (ordinal) doc values. Delegates MAYBE blocks to
+    /// {@link SortedDocValues#ordinalRangeIntoBitSet} so that dense packed implementations can use
+    /// direct (SIMD) range evaluation over the ordinal array.
+    /// </summary>
+    private sealed class BulkSortedRangeIterator : BulkBlockRangeIterator
+    {
+        private readonly SortedDocValues sortedValues;
+        private readonly long minOrd;
+        private readonly long maxOrd;
+
+        internal BulkSortedRangeIterator(SortedDocValues values, SkipBlockRangeIterator blockIterator, IOBooleanSupplier predicate, float matchCost, long minOrd, long maxOrd) : base(values, blockIterator, predicate, matchCost)
+        {
+            this.sortedValues = values;
+            this.minOrd = minOrd;
+            this.maxOrd = maxOrd;
+        }
+
+        internal override void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset)
+        {
+            // sortedValues is the same instance as disi, so a preceding matches() call may have
+            // moved it beyond blockStart. Adjust the starting point.
+            int from = Math.Max(blockStart, sortedValues.DocID());
+            sortedValues.OrdinalRangeIntoBitSet(from, blockEnd, minOrd, maxOrd, bitSet, offset);
+        }
+    }
+
+    /// <summary>
+    /// Bulk range iterator over ordinal (sorted-set) doc values. There is no columnar range-decode
+    /// like the numeric path, and for multi-valued we must check the predicate (which walks the
+    /// per-doc ords), so MAYBE blocks confirm by visiting only docs that have a value.
     /// </summary>
     private sealed class BulkOrdinalRangeIterator : BulkBlockRangeIterator
     {

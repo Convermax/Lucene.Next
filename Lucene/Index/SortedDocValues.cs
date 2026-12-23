@@ -95,6 +95,32 @@ public abstract class SortedDocValues : DocValuesIterator
     }
 
     /// <summary>
+    /// Fills {@code bitSet} with the doc IDs in {@code [fromDoc, toDoc)} whose ordinals are in {@code
+    /// [minOrd, maxOrd]}. This is a bulk operation that avoids per-doc virtual dispatch overhead.
+    ///
+    /// <p>The default implementation falls back to per-doc evaluation via {@link #advanceExact} and
+    /// {@link #ordValue}. Subclasses with random-access storage (e.g., dense fixed-bitsPerValue
+    /// fields) can override this for significantly better performance.
+    /// </summary>
+    /// <param name = "fromDoc">first doc ID to evaluate (inclusive)</param>
+    /// <param name = "toDoc">last doc ID to evaluate (exclusive)</param>
+    /// <param name = "minOrd">lower bound of the ordinal range (inclusive)</param>
+    /// <param name = "maxOrd">upper bound of the ordinal range (inclusive)</param>
+    /// <param name = "bitSet">the bitset to fill</param>
+    /// <param name = "offset">subtracted from each doc ID before setting the bit</param>
+    public virtual void OrdinalRangeIntoBitSet(int fromDoc, int toDoc, long minOrd, long maxOrd, FixedBitSet bitSet, int offset)
+    {
+        for (int doc = DocID() >= fromDoc ? DocID() : Advance(fromDoc); doc < toDoc; doc = NextDoc())
+        {
+            long ord = OrdValue();
+            if (ord >= minOrd && ord <= maxOrd)
+            {
+                bitSet.Set(doc - offset);
+            }
+        }
+    }
+
+    /// <summary>
     /// Returns a {@link TermsEnum} over the values, filtered by a {@link CompiledAutomaton} The enum
     /// supports {@link TermsEnum#ord()}.
     /// </summary>

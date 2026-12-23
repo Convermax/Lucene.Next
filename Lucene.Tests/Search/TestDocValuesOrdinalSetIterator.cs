@@ -235,7 +235,14 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
 
         public override bool AdvanceExact(int target)
         {
-            throw new NotSupportedException();
+            if (DocHasValue(target))
+            {
+                doc = target;
+                return true;
+            }
+
+            doc = target;
+            return false;
         }
 
         public override int DocID()
@@ -556,7 +563,14 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
 
         public override bool AdvanceExact(int target)
         {
-            throw new NotSupportedException();
+            if (DocHasValue(target))
+            {
+                doc = target;
+                return true;
+            }
+
+            doc = target;
+            return false;
         }
 
         public override int DocID()

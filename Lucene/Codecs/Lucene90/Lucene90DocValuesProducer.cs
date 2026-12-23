@@ -1759,6 +1759,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
+        public override void OrdinalRangeIntoBitSet(int fromDoc, int toDoc, long minOrd, long maxOrd, FixedBitSet bitSet, int offset)
+        {
+            // Dense packed ordinals: bulk evaluate via the same SIMD path as NumericDocValues
+            Lucene90DocValuesProducer.RangeIntoBitSet(values, fromDoc, toDoc, minOrd, maxOrd, bitSet, offset);
+        }
+
         private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
         private readonly Util.LongValues values;
         public AnonymousBaseSortedDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Util.LongValues values) : base(entry, pclass)
@@ -1864,6 +1870,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             ords.IntoBitSet(upTo, bitSet, offset);
+        }
+
+        public override void OrdinalRangeIntoBitSet(int fromDoc, int toDoc, long minOrd, long maxOrd, FixedBitSet bitSet, int offset)
+        {
+            // Delegate to the underlying NumericDocValues which already has a (possibly SIMD)
+            // rangeIntoBitSet override.
+            ords.RangeIntoBitSet(fromDoc, toDoc, minOrd, maxOrd, bitSet, offset);
         }
 
         private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
