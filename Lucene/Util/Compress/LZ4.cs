@@ -21,6 +21,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Globalization;
+using System.Buffers.Binary;
+using System.Runtime.Intrinsics;
 
 namespace Lucene.Util.Compress;
 public sealed class LZ4
@@ -160,6 +162,106 @@ public sealed class LZ4
         }
         while (dOff < destEnd);
         return dOff;
+    }
+
+    /// <summary>
+    /// The same from memory, for a caller that knows the compressed length. HotSpot inlines the reads of single bytes from a
+    /// file, .NET does not.
+    /// </summary>
+    internal static int Decompress(ReadOnlySpan<byte> compressed, int decompressedLen, byte[] dest, int dOff)
+    {
+        int destEnd = dOff + decompressedLen;
+        int i = 0;
+        do
+        {
+            // literals
+            int token = compressed[i++];
+            int literalLen = token >>> 4;
+            if (literalLen != 0)
+            {
+                if (literalLen == 0x0F)
+                {
+                    literalLen += ReadLength(compressed, ref i);
+                }
+
+                if (literalLen <= 16 && i + 16 <= compressed.Length && dOff + 16 <= destEnd)
+                {
+                    Vector128.Create(compressed.Slice(i, 16)).CopyTo(dest, dOff);
+                }
+                else
+                {
+                    compressed.Slice(i, literalLen).CopyTo(dest.AsSpan(dOff));
+                }
+
+                i += literalLen;
+                dOff += literalLen;
+            }
+
+            if (dOff >= destEnd)
+            {
+                break;
+            }
+
+            // matches
+            int matchDec = BinaryPrimitives.ReadUInt16LittleEndian(compressed.Slice(i));
+            i += sizeof(short);
+            if (matchDec == 0)
+            {
+                throw new System.IO.IOException("offset 0 is invalid");
+            }
+
+            if (matchDec > dOff)
+            {
+                // The match would reference bytes before dest[0], which this call never wrote.
+                throw new System.IO.IOException("match offset " + matchDec + " is invalid, only " + dOff + " bytes are available");
+            }
+
+            int matchLen = token & 0x0F;
+            if (matchLen == 0x0F)
+            {
+                matchLen += ReadLength(compressed, ref i);
+            }
+
+            matchLen += MIN_MATCH;
+            if (matchLen <= 16 && matchDec >= 16 && dOff + 16 <= destEnd)
+            {
+                Vector128.Create(dest, dOff - matchDec).CopyTo(dest, dOff);
+                dOff += matchLen;
+            }
+            else if (matchDec >= matchLen)
+            {
+                // no overlap
+                dest.AsSpan(dOff - matchDec, matchLen).CopyTo(dest.AsSpan(dOff));
+                dOff += matchLen;
+            }
+            else if (matchLen >= MIN_BULK_OVERLAP_LEN)
+            {
+                dOff = CopyLongOverlap(matchLen, matchDec, dest, dOff);
+            }
+            else
+            {
+                // overlap -> naive incremental copy
+                for (int @ref = dOff - matchDec, end = dOff + matchLen; dOff < end; ++@ref, ++dOff)
+                {
+                    dest[dOff] = dest[@ref];
+                }
+            }
+        }
+        while (dOff < destEnd);
+        return dOff;
+    }
+
+    private static int ReadLength(ReadOnlySpan<byte> compressed, ref int i)
+    {
+        int len = 0;
+        byte b;
+        do
+        {
+            b = compressed[i++];
+            len += b;
+        }
+        while (b == 0xFF);
+        return len;
     }
 
     private static int CopyLongOverlap(int matchLen, int matchDec, byte[] dest, int dOff)

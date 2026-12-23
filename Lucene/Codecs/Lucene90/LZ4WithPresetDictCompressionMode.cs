@@ -57,10 +57,27 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
     {
         private int[] compressedLengths;
         private byte[] buffer;
+        private byte[] compressed;
         internal LZ4WithPresetDictDecompressor()
         {
             compressedLengths = new int[0];
             buffer = new byte[0];
+            compressed = new byte[0];
+        }
+
+        // Fetches the compressed block at once, where Java reads it from the file token by token.
+        private int Decompress(Lucene.Store.DataInput @in, int compressedLength, int decompressedLength, int offset)
+        {
+            compressed = ArrayUtil.GrowNoCopy(compressed, compressedLength);
+            @in.ReadBytes(compressed, 0, compressedLength);
+            try
+            {
+                return LZ4.Decompress(compressed.AsSpan(0, compressedLength), decompressedLength, buffer, offset);
+            }
+            catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException)
+            {
+                throw new Lucene.Index.CorruptIndexException("Illegal compressed block", @in, e);
+            }
         }
 
         private int ReadCompressedLengths(Lucene.Store.DataInput @in, int originalLength, int dictLength, int blockLength)
@@ -107,13 +124,14 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             {
                 // Read the dictionary
                 buffer = ArrayUtil.GrowNoCopy(buffer, dictLength + blockLength);
-                if (LZ4.Decompress(@in, dictLength, buffer, 0) != dictLength)
+                if (Decompress(@in, compressedLengths[0], dictLength, 0) != dictLength)
                 {
                     throw new Lucene.Index.CorruptIndexException("Illegal dict length", @in);
                 }
             }
 
             int offsetInBlock = dictLength;
+            int block = 1;
             int offsetInBytesRef = offset;
             if (offset >= dictLength)
             {
@@ -126,6 +144,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
                     numBytesToSkip += compressedBlockLength;
                     offsetInBlock += blockLength;
                     offsetInBytesRef -= blockLength;
+                    block++;
                 }
 
                 @in.SkipBytes(numBytesToSkip);
@@ -147,7 +166,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             while (offsetInBlock < offset + length)
             {
                 int bytesToDecompress = Math.Min(blockLength, offset + length - offsetInBlock);
-                LZ4.Decompress(@in, bytesToDecompress, buffer, dictLength);
+                Decompress(@in, compressedLengths[block++], bytesToDecompress, dictLength);
                 Array.Copy(buffer, dictLength, bytes.bytes, bytes.length, bytesToDecompress);
                 bytes.length += bytesToDecompress;
                 offsetInBlock += blockLength;
