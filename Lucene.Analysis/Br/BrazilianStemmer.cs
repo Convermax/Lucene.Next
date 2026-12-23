@@ -443,7 +443,7 @@ internal class BrazilianStemmer
 
             if (Suffix(CT, "logias") && Suffix(R2, "logias"))
             {
-                ReplaceSuffix(CT, "logias", "log");
+                CT = ReplaceSuffix(CT, "logias", "log");
                 return true;
             }
 

@@ -124,6 +124,18 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         Check("quiosque", "quiosqu");
     }
 
+    public virtual void TestLogiaSuffixes()
+    {
+        Check("metodologia", "metodolog");
+        Check("metodologias", "metodolog");
+        Check("antropologia", "antropolog");
+        Check("antropologias", "antropolog");
+        Check("terminologia", "terminolog");
+        Check("terminologias", "terminolog");
+        Check("biologia", "biolog");
+        Check("biologias", "biolog");
+    }
+
     public virtual void TestNormalization()
     {
         // lowercase by default
