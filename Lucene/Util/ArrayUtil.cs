@@ -551,7 +551,8 @@ public sealed class ArrayUtil
             throw new InvalidOperationException("size must be positive (got " + minSize + "): likely integer overflow?");
         if (array.Length < minSize)
         {
-            return new byte[Oversize(minSize, sizeof(byte))];
+            // whoever asks for an array without its content cannot rely on zeros either
+            return GC.AllocateUninitializedArray<byte>(Oversize(minSize, sizeof(byte)));
         }
         else
             return array;
