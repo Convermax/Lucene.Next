@@ -135,7 +135,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
             while (bufUpto < bufferLen)
             {
                 int codePoint = Character.CodePointAt(buffer, bufUpto, bufferLen);
-                if (fst.FindTargetArc(ignoreCase ? Character.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
+                if (fst.FindTargetArc(ignoreCase ? CharUtils.ToLower(codePoint) : codePoint, scratchArc, scratchArc, fstReader) == null)
                 {
                     return null;
                 }
@@ -196,7 +196,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
                 char[] buffer = charsSpare.Chars();
                 for (int i = 0; i < length;)
                 {
-                    i += Character.ToChars(Character.ToLower(Character.CodePointAt(input, i)), buffer, i);
+                    i += Character.ToChars(CharUtils.ToLower(Character.CodePointAt(input, i)), buffer, i);
                 }
 
                 spare.CopyChars(buffer, 0, length);

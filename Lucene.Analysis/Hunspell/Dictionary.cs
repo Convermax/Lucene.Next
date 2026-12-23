@@ -1261,7 +1261,7 @@ public class Dictionary
     private void AddHiddenCapitalizedWord(StringBuilder reuse, EntryAccumulator acc, string word, string afterSep)
     {
         reuse.SetLength(0);
-        reuse.Append(Char.ToUpper(word.CharAt(0)));
+        reuse.Append(CharUtils.ToUpper(word.CharAt(0)));
         for (int i = 1; i < word.Length; i++)
         {
             reuse.Append(CaseFold(word.CharAt(i)));
@@ -1287,7 +1287,7 @@ public class Dictionary
     internal virtual string ToTitleCase(string word)
     {
         char[] chars = new char[word.Length];
-        chars[0] = Char.ToUpper(word.CharAt(0));
+        chars[0] = CharUtils.ToUpper(word.CharAt(0));
         for (int i = 1; i < word.Length; i++)
         {
             chars[i] = CaseFold(word.CharAt(i));
@@ -1895,12 +1895,12 @@ public class Dictionary
             }
             else
             {
-                return Char.ToLower(c);
+                return CharUtils.ToLower(c);
             }
         }
         else
         {
-            return Char.ToLower(c);
+            return CharUtils.ToLower(c);
         }
     }
 

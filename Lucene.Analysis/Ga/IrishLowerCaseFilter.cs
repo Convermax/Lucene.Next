@@ -56,7 +56,7 @@ public sealed class IrishLowerCaseFilter : TokenFilter
 
             for (int i = idx; i < chLen;)
             {
-                i += Character.ToChars(char.ToLower(chArray[i]), chArray, i);
+                i += Character.ToChars(CharUtils.ToLower(chArray[i]), chArray, i);
             }
 
             return true;

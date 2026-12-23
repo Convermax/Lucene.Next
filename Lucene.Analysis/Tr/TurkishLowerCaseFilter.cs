@@ -75,7 +75,7 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
                     }
                 }
 
-                i += Character.ToChars(Character.ToLower(ch), buffer, i);
+                i += Character.ToChars(CharUtils.ToLower(ch), buffer, i);
             }
 
             termAtt.SetLength(length);

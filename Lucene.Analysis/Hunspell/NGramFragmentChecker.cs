@@ -166,7 +166,7 @@ public class NGramFragmentChecker : FragmentChecker
                 consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word.ToUpperCase(Locale.ROOT)));
                 if (word.Length > 1)
                 {
-                    string capitalized = char.ToUpper(word.CharAt(0)) + word.Substring(1, Math.Min(this.n, word.Length));
+                    string capitalized = CharUtils.ToUpper(word.CharAt(0)) + word.Substring(1, Math.Min(this.n, word.Length));
                     consumer.ProcessNGrams(this.n, CharBuffer.Wrap(capitalized));
                 }
             }

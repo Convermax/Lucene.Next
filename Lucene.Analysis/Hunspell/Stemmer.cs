@@ -190,11 +190,11 @@ internal sealed class Stemmer
             if (word[i] == '\'')
             {
                 char next = word[i + 1];
-                char upper = Char.ToUpper(next);
+                char upper = CharUtils.ToUpper(next);
                 if (upper != next)
                 {
                     char[] copy = ArrayUtil.CopyOfSubArray(word, 0, length);
-                    copy[i + 1] = Char.ToUpper(upper);
+                    copy[i + 1] = CharUtils.ToUpper(upper);
                     return copy;
                 }
             }

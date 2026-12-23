@@ -68,6 +68,7 @@ The namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they
 | Java | Written | Must be |
 | --- | --- | --- |
 | `a.compareTo(b)`, `startsWith`, `list.sort(null)`, a sorted collection of strings | The same call, which follows the machine's culture | `string.CompareOrdinal`, `StringComparison.Ordinal`, `StringComparer.Ordinal`. Analyzer rule CA1310 lists them |
+| `Character.toLowerCase(c)`, `toUpperCase` | `Character.ToLower(c)`, `char.ToLower(c)`, in the machine's culture: in Turkish `I` becomes `ı` | `CharUtils.ToLower(c)`, `ToUpper`. Analyzer rule CA1304 lists the others |
 | `Double.parseDouble(s)`, `"" + x`, `Double.toString(x)` | `double.Parse(s)`, `x.ToString()`, in the machine's culture | `CultureInfo.InvariantCulture`. Analyzer rule CA1305 lists them |
 | `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. Analyzer rule CA2241 finds what does not match its arguments |
 | `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)` |

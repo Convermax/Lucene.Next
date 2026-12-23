@@ -98,7 +98,7 @@ public sealed class GreekLowerCaseFilter : TokenFilter
                 /* reserved */
                 return 'ς';
             default:
-                return Character.ToLower(codepoint);
+                return CharUtils.ToLower(codepoint);
                 break;
         }
     }

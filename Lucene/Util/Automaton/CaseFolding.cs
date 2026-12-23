@@ -35,14 +35,14 @@ internal sealed class CaseFolding
         // add codepoint
         fn.Accept(c);
         // add uppercase from tables
-        int upper = Character.ToUpper(c);
+        int upper = CharUtils.ToUpper(c);
         if (upper != c)
         {
             fn.Accept(upper);
         }
 
         // add lowercase from tables
-        int lower = Character.ToLower(c);
+        int lower = CharUtils.ToLower(c);
         if (lower != c)
         {
             fn.Accept(lower);

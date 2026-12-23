@@ -1153,10 +1153,10 @@ public sealed class TestUtil
             switch (NextInt(random, 0, 2))
             {
                 case 0:
-                    builder.AppendCodePoint(Character.ToUpper(codePoint));
+                    builder.AppendCodePoint(CharUtils.ToUpper(codePoint));
                     break;
                 case 1:
-                    builder.AppendCodePoint(Character.ToLower(codePoint));
+                    builder.AppendCodePoint(CharUtils.ToLower(codePoint));
                     break;
                 case 2:
                     // leave intact

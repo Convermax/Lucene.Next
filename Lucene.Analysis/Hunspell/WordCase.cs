@@ -105,7 +105,7 @@ public static class WordCaseUtils
         {
             return CharCase.UPPER;
         }
-        if (Character.IsLower(c) && Character.ToUpper(c) != c)
+        if (Character.IsLower(c) && CharUtils.ToUpper(c) != c)
         {
             return CharCase.LOWER;
         }

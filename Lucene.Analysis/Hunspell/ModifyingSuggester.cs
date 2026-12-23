@@ -120,7 +120,7 @@ internal class ModifyingSuggester
         int tail = candidate.Length - space - 1;
         if (space > 0 && !misspelled.RegionMatches(misspelled.Length - tail, candidate, space + 1, tail, StringComparison.Ordinal))
         {
-            return CreateSuggestion(candidate.Substring(0, space + 1) + char.ToUpper(candidate.CharAt(space + 1)) + candidate.Substring(space + 2));
+            return CreateSuggestion(candidate.Substring(0, space + 1) + CharUtils.ToUpper(candidate.CharAt(space + 1)) + candidate.Substring(space + 2));
         }
 
         return null;
@@ -284,7 +284,7 @@ internal class ModifyingSuggester
         for (int i = 0; i < word.Length; i++)
         {
             char c = word.CharAt(i);
-            char up = char.ToUpper(c);
+            char up = CharUtils.ToUpper(c);
             if (up != c)
             {
                 TrySuggestion(word.Substring(0, i) + up + word.Substring(i + 1));

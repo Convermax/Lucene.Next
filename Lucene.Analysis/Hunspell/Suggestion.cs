@@ -47,7 +47,7 @@ internal class Suggestion
 
         if (char.IsUpper(misspelled.CharAt(0)))
         {
-            return char.ToUpper(candidate.CharAt(0)) + candidate.Substring(1);
+            return CharUtils.ToUpper(candidate.CharAt(0)) + candidate.Substring(1);
         }
 
         return candidate;

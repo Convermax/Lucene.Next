@@ -231,7 +231,7 @@ public class TestRegExp : LuceneTestCase
                 char[] chars = replacementPart.ToCharArray();
                 foreach (char c in chars)
                 {
-                    result.Append("[" + c + Character.ToUpper(c) + "]");
+                    result.Append("[" + c + CharUtils.ToUpper(c) + "]");
                 }
 
                 break;
@@ -267,11 +267,11 @@ public class TestRegExp : LuceneTestCase
                     int switchedP = p;
                     if (Character.IsLower(p))
                     {
-                        switchedP = Character.ToUpper(p);
+                        switchedP = CharUtils.ToUpper(p);
                     }
                     else
                     {
-                        switchedP = Character.ToLower(p);
+                        switchedP = CharUtils.ToLower(p);
                     }
 
                     switchedCase.AppendCodePoint(switchedP);

@@ -58,7 +58,7 @@ public sealed class CharacterUtils
             throw new InvalidOperationException("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
-            i += Character.ToChars(Character.ToLower(Character.CodePointAt(buffer, i, limit)), buffer, i);
+            i += Character.ToChars(CharUtils.ToLower(Character.CodePointAt(buffer, i, limit)), buffer, i);
         }
     }
 
@@ -77,7 +77,7 @@ public sealed class CharacterUtils
             throw new InvalidOperationException("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
-            i += Character.ToChars(Character.ToUpper(Character.CodePointAt(buffer, i, limit)), buffer, i);
+            i += Character.ToChars(CharUtils.ToUpper(Character.CodePointAt(buffer, i, limit)), buffer, i);
         }
     }
 

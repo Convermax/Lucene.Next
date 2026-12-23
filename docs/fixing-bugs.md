@@ -47,7 +47,7 @@ Run them after porting or repairing more than a few lines. Usage is in the first
 | `throw-asserts.py` | Not a check: rewrites asserts that would end the process or do nothing |
 | `compare-branches.py` | Repairs one branch has and the other lost |
 | `stacks.py` | Not a check: prints where a hanging process waits |
-| The compiler | CS0114 (method hidden, not overridden), CS0649 (outer instance never set), CS0472 (null check on a value type), CA1310 (text by culture), CA1305 (numbers by culture), CA2241 (format strings) |
+| The compiler | CS0114 (method hidden, not overridden), CS0649 (outer instance never set), CS0472 (null check on a value type), CA1310 (text by culture), CA1304 (upper and lower case by culture), CA1305 (numbers by culture), CA2241 (format strings) |
 
 The projects switch warnings off. To see them: `dotnet build <project> -c Release --no-incremental --no-dependencies -p:WarningLevel=4 -p:NoWarn=`. An analyzer rule is switched on for one build with a `.globalconfig` file next to the project, not to be committed:
 

@@ -331,7 +331,7 @@ public class MockTokenizer : Tokenizer
 
     protected virtual int Normalize(int c)
     {
-        return lowerCase ? Character.ToLower(c) : c;
+        return lowerCase ? CharUtils.ToLower(c) : c;
     }
 
     public override void Reset()

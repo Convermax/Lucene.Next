@@ -1,8 +1,11 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Lucene.Analysis;
 using Lucene.Analysis.Standard;
+using Lucene.Analysis.Tokenattributes;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -13,10 +16,10 @@ using Field = Lucene.Document.Field;
 
 // Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
 // Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
-// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|refused|clock|disk]...
+// usage: dotnet run --project tools/port/writer-check -c Release -- [locks|readers|documents|rejected|cache|commits|failures|refused|clock|culture|disk]...
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
 int failed = 0;
-(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("disk", Disk)];
+(string Name, Action Run)[] checks = [("locks", Locks), ("readers", Readers), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("culture", Culture), ("disk", Disk)];
 Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
 foreach (string unknown in args.Except(checks.Select(c => c.Name))) { Console.WriteLine($"unknown check: {unknown}"); return 2; }
 foreach ((string name, Action run) in checks) if (args.Length == 0 || args.Contains(name)) run();
@@ -259,6 +262,27 @@ void Clock()
     bool ended = Task.Run(() => limiter.Pause(2 << 20)).Wait(5000);
     double seconds = watch.Elapsed.TotalSeconds;
     Report("clock", ended && seconds is > 0.15 and < 2, $"a pause of 0.2 seconds {(ended ? $"took {seconds:F2}" : "did not end in 5")}");
+}
+
+// The machine's culture must not change what is indexed. Turkish has a letter of its own for the lower case of I, and a bare Linux container has no culture.
+void Culture()
+{
+    CultureInfo before = CultureInfo.CurrentCulture;
+    List<string> found = [];
+    foreach (string name in new[] { "en-US", "tr-TR", "" })
+    {
+        CultureInfo.CurrentCulture = new CultureInfo(name);
+        using StandardAnalyzer analyzer = new();
+        using TokenStream stream = analyzer.TokenStream("text", "TITLE \u0130zmir");
+        CharTermAttribute term = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        List<string> terms = [];
+        stream.Reset();
+        while (stream.IncrementToken()) terms.Add(term.ToString());
+        stream.End();
+        found.Add(string.Join(' ', terms));
+    }
+    CultureInfo.CurrentCulture = before;
+    Report("culture", found.All(terms => terms == "title izmir"), $"the terms are '{string.Join("', '", found)}'");
 }
 
 // The kernel counts the flushes of every disk. None means that a power failure loses what was committed.

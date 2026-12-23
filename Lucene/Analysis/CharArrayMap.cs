@@ -335,7 +335,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = 0; i < len;)
             {
                 int codePointAt = Character.CodePointAt(text1, off + i, limit);
-                if (Character.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
+                if (CharUtils.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
                     return false;
                 i += Character.CharCount(codePointAt);
             }
@@ -362,7 +362,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = 0; i < len;)
             {
                 int codePointAt = Character.CodePointAt(text1, i);
-                if (Character.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
+                if (CharUtils.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
                     return false;
                 i += Character.CharCount(codePointAt);
             }
@@ -390,7 +390,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = offset; i < stop;)
             {
                 int codePointAt = Character.CodePointAt(text, i, stop);
-                code = code * 31 + Character.ToLower(codePointAt);
+                code = code * 31 + CharUtils.ToLower(codePointAt);
                 i += Character.CharCount(codePointAt);
             }
 
@@ -411,7 +411,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = 0; i < len;)
             {
                 int codePointAt = Character.CodePointAt(text, i);
-                code = code * 31 + Character.ToLower(codePointAt);
+                code = code * 31 + CharUtils.ToLower(codePointAt);
                 i += Character.CharCount(codePointAt);
             }
         }

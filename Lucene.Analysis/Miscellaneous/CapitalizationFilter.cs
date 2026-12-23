@@ -145,7 +145,7 @@ public sealed class CapitalizationFilter : TokenFilter
         {
             for (int i = 0; i < length; i++)
             {
-                buffer[offset + i] = char.ToLower(buffer[offset + i]);
+                buffer[offset + i] = CharUtils.ToLower(buffer[offset + i]);
             }
 
             return;
@@ -155,7 +155,7 @@ public sealed class CapitalizationFilter : TokenFilter
         {
             if (wordCount == 0 && forceFirstLetter)
             {
-                buffer[offset] = char.ToUpper(buffer[offset]);
+                buffer[offset] = CharUtils.ToUpper(buffer[offset]);
             }
 
             return;
@@ -195,10 +195,10 @@ public sealed class CapitalizationFilter : TokenFilter
         /*char[] chars = w.toCharArray();
          StringBuilder word = new StringBuilder( w.length() );
          word.append( Character.toUpperCase( chars[0] ) );*/
-        buffer[offset] = char.ToUpper(buffer[offset]);
+        buffer[offset] = CharUtils.ToUpper(buffer[offset]);
         for (int i = 1; i < length; i++)
         {
-            buffer[offset + i] = char.ToLower(buffer[offset + i]);
+            buffer[offset + i] = CharUtils.ToLower(buffer[offset + i]);
         } // return word.toString();
     }
 }
