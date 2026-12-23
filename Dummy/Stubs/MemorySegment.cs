@@ -142,27 +142,27 @@ public class MemorySegmentImpl : MemorySegment
     }
     public byte Get(ValueLayout.OfByte layout, long i)
     {
-        if (segSize - i < 1)
+        if (i < 0 || segSize - i < 1)
             throw new IndexOutOfRangeException();
         return vStream.ReadByte(i + startOffset);
 
     }
     public int Get(ValueLayout.OfInt layout, long i)
     {
-        if (segSize - i < 4)
+        if (i < 0 || segSize - i < 4)
             throw new IndexOutOfRangeException();
         return vStream.ReadInt32(i + startOffset);
     }
     public short Get(ValueLayout.OfShort layout, long i)
     {
-        if (segSize - i < 2)
+        if (i < 0 || segSize - i < 2)
             throw new IndexOutOfRangeException();
 
         return vStream.ReadInt16(i + startOffset);
     }
     public long Get(ValueLayout.OfLong layout, long i)
     {
-        if (segSize - i < 8)
+        if (i < 0 || segSize - i < 8)
             throw new IndexOutOfRangeException();
 
         return vStream.ReadInt64(i + startOffset);
@@ -259,22 +259,22 @@ public class NullMemorySegment : MemorySegment
 
     public byte Get(ValueLayout.OfByte layout, long i)
     {
-        throw new NotImplementedException();
+        throw new IndexOutOfRangeException();
     }
 
     public int Get(ValueLayout.OfInt layout, long i)
     {
-        throw new NotImplementedException();
+        throw new IndexOutOfRangeException();
     }
 
     public long Get(ValueLayout.OfLong layout, long i)
     {
-        throw new NotImplementedException();
+        throw new IndexOutOfRangeException();
     }
 
     public short Get(ValueLayout.OfShort layout, long i)
     {
-        throw new NotImplementedException();
+        throw new IndexOutOfRangeException();
     }
 
     public MemorySegment.SegmentScope GetScope()
@@ -284,7 +284,7 @@ public class NullMemorySegment : MemorySegment
 
     public bool IsAccessibleBy(Thread currentThread)
     {
-        throw new NotImplementedException();
+        return true;
     }
 
     public bool IsLoaded()
