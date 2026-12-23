@@ -2316,30 +2316,30 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestNextUp()
     {
-        AssertTrue(0D.CompareTo(DoublePoint.NextUp(-0D)) == 0);
-        AssertTrue(double.MinValue.CompareTo(DoublePoint.NextUp(0D)) == 0);
-        AssertTrue(double.PositiveInfinity.CompareTo(DoublePoint.NextUp(double.MaxValue)) == 0);
-        AssertTrue(double.PositiveInfinity.CompareTo(DoublePoint.NextUp(double.PositiveInfinity)) == 0);
-        AssertTrue(-double.MaxValue.CompareTo(DoublePoint.NextUp(double.NegativeInfinity)) == 0);
-        AssertTrue(0F.CompareTo(FloatPoint.NextUp(-0F)) == 0);
-        AssertTrue(float.Epsilon.CompareTo(FloatPoint.NextUp(0F)) == 0);
-        AssertTrue(float.PositiveInfinity.CompareTo(FloatPoint.NextUp(float.MaxValue)) == 0);
-        AssertTrue(float.PositiveInfinity.CompareTo(FloatPoint.NextUp(float.PositiveInfinity)) == 0);
-        AssertTrue(-float.MaxValue.CompareTo(FloatPoint.NextUp(float.NegativeInfinity)) == 0);
+        AssertTrue(DoubleUtils.Compare(0D, DoublePoint.NextUp(-0D)) == 0);
+        AssertTrue(DoubleUtils.Compare(double.MinValue, DoublePoint.NextUp(0D)) == 0);
+        AssertTrue(DoubleUtils.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.MaxValue)) == 0);
+        AssertTrue(DoubleUtils.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.PositiveInfinity)) == 0);
+        AssertTrue(DoubleUtils.Compare(-double.MaxValue, DoublePoint.NextUp(double.NegativeInfinity)) == 0);
+        AssertTrue(FloatUtils.Compare(0F, FloatPoint.NextUp(-0F)) == 0);
+        AssertTrue(FloatUtils.Compare(float.Epsilon, FloatPoint.NextUp(0F)) == 0);
+        AssertTrue(FloatUtils.Compare(float.PositiveInfinity, FloatPoint.NextUp(float.MaxValue)) == 0);
+        AssertTrue(FloatUtils.Compare(float.PositiveInfinity, FloatPoint.NextUp(float.PositiveInfinity)) == 0);
+        AssertTrue(FloatUtils.Compare(-float.MaxValue, FloatPoint.NextUp(float.NegativeInfinity)) == 0);
     }
 
     public virtual void TestNextDown()
     {
-        AssertTrue(-0D.CompareTo(DoublePoint.NextDown(0D)) == 0);
-        AssertTrue(-double.MinValue.CompareTo(DoublePoint.NextDown(-0D)) == 0);
-        AssertTrue(double.NegativeInfinity.CompareTo(DoublePoint.NextDown(-double.MaxValue)) == 0);
-        AssertTrue(double.NegativeInfinity.CompareTo(DoublePoint.NextDown(double.NegativeInfinity)) == 0);
-        AssertTrue(double.MaxValue.CompareTo(DoublePoint.NextDown(double.PositiveInfinity)) == 0);
-        AssertTrue(-0F.CompareTo(FloatPoint.NextDown(0F)) == 0);
-        AssertTrue(-float.Epsilon.CompareTo(FloatPoint.NextDown(-0F)) == 0);
-        AssertTrue(float.NegativeInfinity.CompareTo(FloatPoint.NextDown(-float.MaxValue)) == 0);
-        AssertTrue(float.NegativeInfinity.CompareTo(FloatPoint.NextDown(float.NegativeInfinity)) == 0);
-        AssertTrue(float.MaxValue.CompareTo(FloatPoint.NextDown(float.PositiveInfinity)) == 0);
+        AssertTrue(DoubleUtils.Compare(-0D, DoublePoint.NextDown(0D)) == 0);
+        AssertTrue(DoubleUtils.Compare(-double.MinValue, DoublePoint.NextDown(-0D)) == 0);
+        AssertTrue(DoubleUtils.Compare(double.NegativeInfinity, DoublePoint.NextDown(-double.MaxValue)) == 0);
+        AssertTrue(DoubleUtils.Compare(double.NegativeInfinity, DoublePoint.NextDown(double.NegativeInfinity)) == 0);
+        AssertTrue(DoubleUtils.Compare(double.MaxValue, DoublePoint.NextDown(double.PositiveInfinity)) == 0);
+        AssertTrue(FloatUtils.Compare(-0F, FloatPoint.NextDown(0F)) == 0);
+        AssertTrue(FloatUtils.Compare(-float.Epsilon, FloatPoint.NextDown(-0F)) == 0);
+        AssertTrue(FloatUtils.Compare(float.NegativeInfinity, FloatPoint.NextDown(-float.MaxValue)) == 0);
+        AssertTrue(FloatUtils.Compare(float.NegativeInfinity, FloatPoint.NextDown(float.NegativeInfinity)) == 0);
+        AssertTrue(FloatUtils.Compare(float.MaxValue, FloatPoint.NextDown(float.PositiveInfinity)) == 0);
     }
 
     [Nightly]

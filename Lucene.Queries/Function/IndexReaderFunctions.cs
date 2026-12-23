@@ -415,7 +415,7 @@ public sealed class IndexReaderFunctions
                 return true;
             if (!(o is NoCacheConstantDoubleValuesSource that))
                 return false;
-            return that.value.CompareTo(value) == 0 && Objects.Equals(parent, that.parent);
+            return DoubleUtils.Compare(that.value, value) == 0 && Objects.Equals(parent, that.parent);
         }
 
         public override int GetHashCode()

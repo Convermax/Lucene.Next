@@ -72,13 +72,13 @@ public sealed class XYRectangle : XYGeometry
         if (o == null || GetType() != o.GetType())
             return false;
         XYRectangle rectangle = (XYRectangle)(o);
-        if (rectangle.minX.CompareTo(minX) != 0)
+        if (FloatUtils.Compare(rectangle.minX, minX) != 0)
             return false;
-        if (rectangle.minY.CompareTo(minY) != 0)
+        if (FloatUtils.Compare(rectangle.minY, minY) != 0)
             return false;
-        if (rectangle.maxX.CompareTo(maxX) != 0)
+        if (FloatUtils.Compare(rectangle.maxX, maxX) != 0)
             return false;
-        return rectangle.maxY.CompareTo(maxY) == 0;
+        return FloatUtils.Compare(rectangle.maxY, maxY) == 0;
     }
 
     /// <summary>

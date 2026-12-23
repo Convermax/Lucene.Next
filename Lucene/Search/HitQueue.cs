@@ -68,7 +68,7 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
 
     private static bool LessThan(ScoreDoc hitA, ScoreDoc hitB)
     {
-        int cmp = hitA.score.CompareTo(hitB.score);
+        int cmp = FloatUtils.Compare(hitA.score, hitB.score);
         if (cmp == 0)
         {
             return hitA.doc > hitB.doc;

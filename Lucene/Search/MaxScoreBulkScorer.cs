@@ -480,7 +480,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // Do not use Comparator#comparingDouble below, it might cause unnecessary allocations
         DummyArrays.Sort(scratch, WrapperUtils.Create<DisiWrapper>((scorer1, scorer2) =>
         {
-            return ((double)(scorer1.maxWindowScore) / Math.Max(1L, scorer1.cost)).CompareTo((double)(scorer2.maxWindowScore) / Math.Max(1L, scorer2.cost));
+            return DoubleUtils.Compare((double)(scorer1.maxWindowScore) / Math.Max(1L, scorer1.cost), (double)(scorer2.maxWindowScore) / Math.Max(1L, scorer2.cost));
         }));
         double maxScoreSum = 0;
         firstEssentialScorer = 0;

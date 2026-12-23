@@ -94,7 +94,7 @@ public sealed class XYCircle : XYGeometry
             return false;
         }
 
-        return x.CompareTo(circle.x) == 0 && y.CompareTo(circle.y) == 0 && radius.CompareTo(circle.radius) == 0;
+        return FloatUtils.Compare(x, circle.x) == 0 && FloatUtils.Compare(y, circle.y) == 0 && FloatUtils.Compare(radius, circle.radius) == 0;
     }
 
     public override int GetHashCode()

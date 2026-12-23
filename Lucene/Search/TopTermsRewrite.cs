@@ -231,7 +231,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
             if (this.boost == other.boost)
                 return other.bytes.Get().CompareTo(this.bytes.Get());
             else
-                return this.boost.CompareTo(other.boost);
+                return FloatUtils.Compare(this.boost, other.boost);
         }
     }
 }

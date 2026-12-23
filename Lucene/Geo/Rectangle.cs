@@ -218,13 +218,13 @@ public class Rectangle : LatLonGeometry
         if (o == null || GetType() != o.GetType())
             return false;
         Rectangle rectangle = (Rectangle)(o);
-        if (rectangle.minLat.CompareTo(minLat) != 0)
+        if (DoubleUtils.Compare(rectangle.minLat, minLat) != 0)
             return false;
-        if (rectangle.minLon.CompareTo(minLon) != 0)
+        if (DoubleUtils.Compare(rectangle.minLon, minLon) != 0)
             return false;
-        if (rectangle.maxLat.CompareTo(maxLat) != 0)
+        if (DoubleUtils.Compare(rectangle.maxLat, maxLat) != 0)
             return false;
-        return rectangle.maxLon.CompareTo(maxLon) == 0;
+        return DoubleUtils.Compare(rectangle.maxLon, maxLon) == 0;
     }
 
     public override int GetHashCode()

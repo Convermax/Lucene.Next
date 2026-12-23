@@ -402,7 +402,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
             public override int ComparePivot(int j)
             {
-                int cmp = pivotBias.CompareTo(this.pclass.biases[j]);
+                int cmp = FloatUtils.Compare(pivotBias, this.pclass.biases[j]);
                 if (cmp == 0)
                 {
                     // Tie break on the doc ID to preserve doc ID ordering as much as possible

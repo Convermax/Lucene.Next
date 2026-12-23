@@ -621,7 +621,7 @@ public static class CollectionUtils
         return WrapperUtils.Create((TK c1, TK c2) =>
         {
             int res = first.Compare(c1, c2);
-            return (res != 0) ? res : second(c1).CompareTo(second(c2));
+            return (res != 0) ? res : DoubleUtils.Compare(second(c1), second(c2));
         });
     }
     public static IComparer<TK> Reversed<TK>(this IComparer<TK> first)

@@ -99,7 +99,7 @@ internal abstract class IntervalScoreFunction
             if (o == null || GetType() != o.GetType())
                 return false;
             SaturationFunctionClass that = (SaturationFunctionClass)(o);
-            return that.pivot.CompareTo(pivot) == 0;
+            return FloatUtils.Compare(that.pivot, pivot) == 0;
         }
 
         public override int GetHashCode()
@@ -161,7 +161,7 @@ internal abstract class IntervalScoreFunction
             if (o == null || GetType() != o.GetType())
                 return false;
             SigmoidFunctionClass that = (SigmoidFunctionClass)(o);
-            return that.pivot.CompareTo(pivot) == 0 && that.a.CompareTo(a) == 0;
+            return FloatUtils.Compare(that.pivot, pivot) == 0 && FloatUtils.Compare(that.a, a) == 0;
         }
 
         public override int GetHashCode()

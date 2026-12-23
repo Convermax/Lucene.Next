@@ -411,7 +411,7 @@ public sealed class FunctionScoreQuery : Query
             if (o == null || GetType() != o.GetType())
                 return false;
             QueryBoostValuesSource that = (QueryBoostValuesSource)(o);
-            return that.boost.CompareTo(boost) == 0 && Objects.Equals(query, that.query);
+            return FloatUtils.Compare(that.boost, boost) == 0 && Objects.Equals(query, that.query);
         }
 
         public override int GetHashCode()

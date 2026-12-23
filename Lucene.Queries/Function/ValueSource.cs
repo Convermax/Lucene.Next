@@ -460,12 +460,12 @@ public abstract class ValueSource: IEquatable<object>
 
         public override int Compare(int slot1, int slot2)
         {
-            return values[slot1].CompareTo(values[slot2]);
+            return DoubleUtils.Compare(values[slot1], values[slot2]);
         }
 
         public override int CompareBottom(int doc)
         {
-            return bottom.CompareTo(docVals.DoubleVal(doc));
+            return DoubleUtils.Compare(bottom, docVals.DoubleVal(doc));
         }
 
         public override void Copy(int slot, int doc)
@@ -496,7 +496,7 @@ public abstract class ValueSource: IEquatable<object>
         public override int CompareTop(int doc)
         {
             double docValue = docVals.DoubleVal(doc);
-            return topValue.CompareTo(docValue);
+            return DoubleUtils.Compare(topValue, docValue);
         }
 
         private readonly ValueSource pclass;

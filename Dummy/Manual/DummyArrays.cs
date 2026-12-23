@@ -169,11 +169,20 @@ public class DummyArrays
         int aLength = aToIndex - aFromIndex;
         int bLength = bToIndex - bFromIndex;
         int length = Math.Min(aLength, bLength);
+        var comparer = Comparator.Natural<T>();
         for (int i = 0; i < length; i++)
         {
             T oa = a[aFromIndex++];
             T ob = b[bFromIndex++];
-            if (!oa.Equals(ob))
+            if (typeof(T) == typeof(double) || typeof(T) == typeof(float))
+            {
+                int v = comparer.Compare(oa, ob);
+                if (v != 0)
+                {
+                    return v;
+                }
+            }
+            else if (!oa.Equals(ob))
             {
                 int v = oa.CompareTo(ob);
                 if (v != 0)

@@ -170,8 +170,8 @@ public class TestSloppyMath : LuceneTestCase
             double lon1 = GeoTestUtil.NextLongitude();
             double lat2 = GeoTestUtil.NextLatitude();
             double lon2 = GeoTestUtil.NextLongitude();
-            int expected = Integer.Signum(HaversinMeters(centerLat, centerLon, lat1, lon1).CompareTo(HaversinMeters(centerLat, centerLon, lat2, lon2)));
-            int actual = Integer.Signum(HaversinSortKey(centerLat, centerLon, lat1, lon1).CompareTo(HaversinSortKey(centerLat, centerLon, lat2, lon2)));
+            int expected = Integer.Signum(DoubleUtils.Compare(HaversinMeters(centerLat, centerLon, lat1, lon1), HaversinMeters(centerLat, centerLon, lat2, lon2)));
+            int actual = Integer.Signum(DoubleUtils.Compare(HaversinSortKey(centerLat, centerLon, lat1, lon1), HaversinSortKey(centerLat, centerLon, lat2, lon2)));
             AssertEquals(expected, actual);
             AssertEquals(HaversinMeters(centerLat, centerLon, lat1, lon1), HaversinMeters(HaversinSortKey(centerLat, centerLon, lat1, lon1)), 0.0D);
             AssertEquals(HaversinMeters(centerLat, centerLon, lat2, lon2), HaversinMeters(HaversinSortKey(centerLat, centerLon, lat2, lon2)), 0.0D);

@@ -366,7 +366,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
             public override int ComparePivot(int j)
             {
-                int cmp = J2N.Numerics.Single.Compare(pivotBias, this.pclass.biases[j]);
+                int cmp = FloatUtils.Compare(pivotBias, this.pclass.biases[j]);
                 if (cmp == 0)
                 {
                     // Tie break on the ID to preserve ID ordering as much as possible

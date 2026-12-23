@@ -58,7 +58,7 @@ public class MutableValueFloat : MutableValue
         if (!(exists || 0.0F == value))
             throw new InvalidOperationException("exists||0.0F==value");
         MutableValueFloat b = (MutableValueFloat)(other);
-        int c = value.CompareTo(b.value);
+        int c = FloatUtils.Compare(value, b.value);
         if (c != 0)
             return c;
         if (exists == b.exists)

@@ -73,7 +73,7 @@ public sealed class SynonymQuery : Query
         /// </summary>
         public virtual Builder AddTerm(BytesRef term, float boost)
         {
-            if (float.IsNaN(boost) || boost.CompareTo(0F) <= 0 || boost.CompareTo(1F) > 0)
+            if (float.IsNaN(boost) || FloatUtils.Compare(boost, 0F) <= 0 || FloatUtils.Compare(boost, 1F) > 0)
             {
                 throw new ArgumentException("boost must be a positive float between 0 (exclusive) and 1 (inclusive)");
             }
@@ -801,7 +801,7 @@ public sealed class SynonymQuery : Query
         internal readonly NumericDocValues norms;
         public FreqBoostTermScorer(float boost, TermScorer @in, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(@in)
         {
-            if (float.IsNaN(boost) || boost.CompareTo(0F) < 0 || boost.CompareTo(1F) > 0)
+            if (float.IsNaN(boost) || FloatUtils.Compare(boost, 0F) < 0 || FloatUtils.Compare(boost, 1F) > 0)
             {
                 throw new ArgumentException("boost must be a positive float between 0 (exclusive) and 1 (inclusive)");
             }

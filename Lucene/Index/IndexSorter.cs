@@ -404,7 +404,7 @@ public interface IndexSorter
                 values[docID] = FloatUtils.IntBitsToFloat((int)(dvs.LongValue()));
             }
 
-            return ((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
+            return ((docID1, docID2) => reverseMul * FloatUtils.Compare(values[docID1], values[docID2]));
         }
 
         public string GetProviderName()
@@ -470,7 +470,7 @@ public interface IndexSorter
                 values[docID] = BitConverter.Int64BitsToDouble(dvs.LongValue());
             }
 
-            return (docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]);
+            return (docID1, docID2) => reverseMul * DoubleUtils.Compare(values[docID1], values[docID2]);
         }
 
         public string GetProviderName()

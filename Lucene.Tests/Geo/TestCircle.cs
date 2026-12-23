@@ -82,7 +82,7 @@ public class TestCircle : LuceneTestCase
         AssertEquals(circle, copy);
         AssertEquals(circle.GetHashCode(), copy.GetHashCode());
         Circle otherCircle = GeoTestUtil.NextCircle();
-        if (circle.GetLon().CompareTo(otherCircle.GetLon()) != 0 || circle.GetLat().CompareTo(otherCircle.GetLat()) != 0 || circle.GetRadius().CompareTo(otherCircle.GetRadius()) != 0)
+        if (DoubleUtils.Compare(circle.GetLon(), otherCircle.GetLon()) != 0 || DoubleUtils.Compare(circle.GetLat(), otherCircle.GetLat()) != 0 || DoubleUtils.Compare(circle.GetRadius(), otherCircle.GetRadius()) != 0)
         {
             AssertNotEquals(circle, otherCircle);
             AssertNotEquals(circle.GetHashCode(), otherCircle.GetHashCode());

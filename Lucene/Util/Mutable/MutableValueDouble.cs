@@ -58,7 +58,7 @@ public class MutableValueDouble : MutableValue
         if (!(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
         MutableValueDouble b = (MutableValueDouble)(other);
-        int c = value.CompareTo(b.value);
+        int c = DoubleUtils.Compare(value, b.value);
         if (c != 0)
             return c;
         if (exists == b.exists)

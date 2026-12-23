@@ -140,7 +140,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
 
         public virtual int CompareTo(Result o)
         {
-            int cmp = distance.CompareTo(o.distance);
+            int cmp = DoubleUtils.Compare(distance, o.distance);
             if (cmp == 0)
             {
                 return id.CompareTo(o.id);

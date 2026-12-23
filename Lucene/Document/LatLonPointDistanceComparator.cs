@@ -61,7 +61,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
 
     public override int Compare(int slot1, int slot2)
     {
-        return values[slot1].CompareTo(values[slot2]);
+        return DoubleUtils.Compare(values[slot1], values[slot2]);
     }
 
     public virtual void SetBottom(int slot)
@@ -131,7 +131,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
 
         if (doc < currentDocs.DocID())
         {
-            return bottom.CompareTo(double.PositiveInfinity);
+            return DoubleUtils.Compare(bottom, double.PositiveInfinity);
         }
 
         SetValues();
@@ -156,7 +156,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
             // only compute actual distance if its inside "competitive bounding box"
             double docLatitude = DecodeLatitude(latitudeBits);
             double docLongitude = DecodeLongitude(longitudeBits);
-            cmp = Math.Max(cmp, bottom.CompareTo(SloppyMath.HaversinSortKey(latitude, longitude, docLatitude, docLongitude)));
+            cmp = Math.Max(cmp, DoubleUtils.Compare(bottom, SloppyMath.HaversinSortKey(latitude, longitude, docLatitude, docLongitude)));
             // once we compete in the PQ, no need to continue.
             if (cmp > 0)
             {
@@ -193,7 +193,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
 
     public virtual int CompareTop(int doc)
     {
-        return topValue.CompareTo(Haversin2(SortKey(doc)));
+        return DoubleUtils.Compare(topValue, Haversin2(SortKey(doc)));
     }
 
     // TODO: optimize for single-valued case?

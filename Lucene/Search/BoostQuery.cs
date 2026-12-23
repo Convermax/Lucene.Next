@@ -32,7 +32,7 @@ public sealed class BoostQuery : Query
     public BoostQuery(Query query, float boost)
     {
         this.query = Objects.RequireNonNull(query);
-        if (float.IsFinite(boost) == false || boost.CompareTo(0F) < 0)
+        if (float.IsFinite(boost) == false || FloatUtils.Compare(boost, 0F) < 0)
         {
             throw new ArgumentException("boost must be a positive float, got " + boost);
         }

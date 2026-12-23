@@ -30,7 +30,7 @@ public interface FloatComparator
 
     static IComparer<T> Comparing<T>(ToFloatFunction<T> function)
     {
-        return WrapperUtils.Create<T>((a, b) => function(a).CompareTo(function(b)));
+        return WrapperUtils.Create<T>((a, b) => FloatUtils.Compare(function(a), function(b)));
     }
 
     /// <summary>

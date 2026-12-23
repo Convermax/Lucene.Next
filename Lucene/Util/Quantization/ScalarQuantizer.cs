@@ -578,7 +578,7 @@ public class ScalarQuantizer
 
         public override int ComparePivot(int j)
         {
-            return pivot.CompareTo(arr[j]);
+            return FloatUtils.Compare(pivot, arr[j]);
         }
 
         public override void Swap(int i, int j)

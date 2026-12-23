@@ -51,7 +51,7 @@ internal class NearestNeighbor
 
         public virtual int CompareTo(Cell other)
         {
-            return distanceSortKey.CompareTo(other.distanceSortKey);
+            return DoubleUtils.Compare(distanceSortKey, other.distanceSortKey);
         }
 
         public override string ToString()
@@ -70,7 +70,7 @@ internal class NearestNeighbor
         {
             // Keep the worst hit (highest distance) at the top so it can be evicted when a
             // better hit arrives.
-            int cmp = a.distanceSortKey.CompareTo(b.distanceSortKey);
+            int cmp = DoubleUtils.Compare(a.distanceSortKey, b.distanceSortKey);
             if (cmp != 0)
             {
                 return cmp > 0;

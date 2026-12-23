@@ -35,7 +35,7 @@ public class FloatComparator : NumericComparator<float>
 
     public override int Compare(int slot1, int slot2)
     {
-        return values[slot1].CompareTo(values[slot2]);
+        return FloatUtils.Compare(values[slot1], values[slot2]);
     }
 
     public override void SetTopValue(float value)
@@ -96,12 +96,12 @@ public class FloatComparator : NumericComparator<float>
 
         public override int CompareBottom(int doc)
         {
-            return this.pclass.bottom.CompareTo(GetValueForDoc(doc));
+            return FloatUtils.Compare(this.pclass.bottom, GetValueForDoc(doc));
         }
 
         public override int CompareTop(int doc)
         {
-            return this.pclass.topValue.CompareTo(GetValueForDoc(doc));
+            return FloatUtils.Compare(this.pclass.topValue, GetValueForDoc(doc));
         }
 
         public override void Copy(int slot, int doc)

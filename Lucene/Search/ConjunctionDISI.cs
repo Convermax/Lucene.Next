@@ -392,7 +392,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         {
             if (!(twoPhaseIterators.Count > 0))
                 throw new InvalidOperationException("twoPhaseIterators.Count>0");
-            CollectionUtil.TimSort(twoPhaseIterators,WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => o1.MatchCost().CompareTo(o2.MatchCost())));
+            CollectionUtil.TimSort(twoPhaseIterators,WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => FloatUtils.Compare(o1.MatchCost(), o2.MatchCost())));
             this.twoPhaseIterators = twoPhaseIterators.ToArray();
             // Compute the matchCost as the total matchCost of the sub iterators.
             // TODO: This could be too high because the matching is done cheapest first: give the lower

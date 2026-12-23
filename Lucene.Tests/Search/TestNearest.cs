@@ -241,7 +241,7 @@ public class TestNearest : LuceneTestCase
     {
         public int Compare(FieldDoc a, FieldDoc b)
         {
-            int cmp = ((double)(a.fields.GetValue(0))).CompareTo(((double)(b.fields.GetValue(0))));
+            int cmp = DoubleUtils.Compare((double)(a.fields.GetValue(0)), (double)(b.fields.GetValue(0)));
             if (cmp != 0)
             {
                 return cmp;

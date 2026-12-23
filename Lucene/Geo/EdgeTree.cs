@@ -348,10 +348,10 @@ internal sealed class EdgeTree
         // sort the edges then build a balanced tree from them
         DummyArrays.Sort(edges,WrapperUtils.Create<EdgeTree>((left, right) =>
         {
-            int ret = left.low.CompareTo(right.low);
+            int ret = DoubleUtils.Compare(left.low, right.low);
             if (ret == 0)
             {
-                ret = left.max.CompareTo(right.max);
+                ret = DoubleUtils.Compare(left.max, right.max);
             }
 
             return ret;

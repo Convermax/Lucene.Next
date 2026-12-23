@@ -138,7 +138,7 @@ public class AssertingScorer : Scorer
             throw new InvalidOperationException("NaN score for in=" + @in);
         if (!(lastShallowTarget == -1 || score <= GetMaxScore(DocID())))
             throw new InvalidOperationException("lastShallowTarget==-1||score<=GetMaxScore(DocID())");
-        if (!(score.CompareTo(0F) >= 0))
+        if (!(FloatUtils.Compare(score, 0F) >= 0))
             throw new InvalidOperationException(Convert.ToString(score));
         return score;
     }

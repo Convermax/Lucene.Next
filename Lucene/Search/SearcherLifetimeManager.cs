@@ -44,7 +44,7 @@ public class SearcherLifetimeManager : IDisposable
         // Newer searchers are sort before older ones:
         public virtual int CompareTo(SearcherTracker other)
         {
-            return other.recordTimeSec.CompareTo(recordTimeSec);
+            return DoubleUtils.Compare(other.recordTimeSec, recordTimeSec);
         }
 
         public virtual void Dispose()

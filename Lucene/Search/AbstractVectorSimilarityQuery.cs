@@ -254,7 +254,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && ((AbstractVectorSimilarityQuery)(o)).resultSimilarity.CompareTo(resultSimilarity) == 0 && ((AbstractVectorSimilarityQuery)(o)).decay.CompareTo(decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)(o)).searchStrategy);
+        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && FloatUtils.Compare(((AbstractVectorSimilarityQuery)(o)).resultSimilarity, resultSimilarity) == 0 && FloatUtils.Compare(((AbstractVectorSimilarityQuery)(o)).decay, decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)(o)).searchStrategy);
     }
 
     public override int GetHashCode()

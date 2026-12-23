@@ -219,7 +219,7 @@ internal sealed class Rectangle2D : Component2D
             return false;
         }
 
-        return minX.CompareTo(that.minX) == 0 && maxX.CompareTo(that.maxX) == 0 && minY.CompareTo(that.minY) == 0 && maxY.CompareTo(that.maxY) == 0;
+        return DoubleUtils.Compare(minX, that.minX) == 0 && DoubleUtils.Compare(maxX, that.maxX) == 0 && DoubleUtils.Compare(minY, that.minY) == 0 && DoubleUtils.Compare(maxY, that.maxY) == 0;
     }
 
     public override int GetHashCode()

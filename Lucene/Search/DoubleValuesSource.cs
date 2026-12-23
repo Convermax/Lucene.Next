@@ -445,7 +445,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             if (o == null || GetType() != o.GetType())
                 return false;
             ConstantValuesSource that = (ConstantValuesSource)(o);
-            return that.value.CompareTo(value) == 0;
+            return DoubleUtils.Compare(that.value, value) == 0;
         }
 
         public override string ToString()

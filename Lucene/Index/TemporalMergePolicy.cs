@@ -546,7 +546,7 @@ public class TemporalMergePolicy : MergePolicy
                 continue;
             }
 
-            bucketSegments.Sort(WrapperUtils.Create<SegmentCommitInfo> ((a, b) => deleteRatios.GetOrDefault(b, 0.0D).CompareTo(deleteRatios.GetOrDefault(a, 0.0D))));
+            bucketSegments.Sort(WrapperUtils.Create<SegmentCommitInfo> ((a, b) => DoubleUtils.Compare(deleteRatios.GetOrDefault(b, 0.0D), deleteRatios.GetOrDefault(a, 0.0D))));
             Lucene.Index.MergePolicy.MergeSpecification bucketSpec = BuildSequentialMerges(bucketSegments);
             if (bucketSpec == null)
             {

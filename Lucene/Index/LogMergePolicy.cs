@@ -490,7 +490,7 @@ public abstract class LogMergePolicy : MergePolicy
         // Sorts largest to smallest
         public virtual int CompareTo(SegmentInfoAndLevel other)
         {
-            return other.level.CompareTo(level);
+            return FloatUtils.Compare(other.level, level);
         }
     }
 

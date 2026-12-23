@@ -9,6 +9,15 @@ namespace J2N;
 
 public class DoubleUtils
 {
+    public static int Compare(double d1, double d2)
+    {
+        if (d1 < d2)
+            return -1;
+        if (d1 > d2)
+            return 1;
+        return DoubleToInt64Bits(d1).CompareTo(DoubleToInt64Bits(d2));
+    }
+
     public static long DoubleToInt64Bits(double value)
     {
         if (double.IsNaN(value))

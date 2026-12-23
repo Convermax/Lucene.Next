@@ -12,6 +12,15 @@ public class FloatUtils
 {
     public static float MIN_NORMAL = J2N.Numerics.Single.MinNormal;
 
+    public static int Compare(float f1, float f2)
+    {
+        if (f1 < f2)
+            return -1;
+        if (f1 > f2)
+            return 1;
+        return FloatToIntBits(f1).CompareTo(FloatToIntBits(f2));
+    }
+
     public static int FloatToIntBits(float f)
     {
         if (float.IsNaN(f))

@@ -291,12 +291,12 @@ public partial interface IDocValuesStats
         protected override void DoAccumulate(int count)
         {
             double val = BitConverter.Int64BitsToDouble(ndv.LongValue());
-            if (val.CompareTo(max) > 0)
+            if (DoubleUtils.Compare(val, max) > 0)
             {
                 max = val;
             }
 
-            if (val.CompareTo(min) < 0)
+            if (DoubleUtils.Compare(val, min) < 0)
             {
                 min = val;
             }
@@ -494,12 +494,12 @@ public partial interface IDocValuesStats
             while (numValues-- > 0)
             {
                 double val = BitConverter.Int64BitsToDouble(sndv.NextValue());
-                if (val.CompareTo(max) > 0)
+                if (DoubleUtils.Compare(val, max) > 0)
                 {
                     max = val;
                 }
 
-                if (val.CompareTo(min) < 0)
+                if (DoubleUtils.Compare(val, min) < 0)
                 {
                     min = val;
                 }
